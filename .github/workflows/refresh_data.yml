@@ -79,3 +79,11 @@ jobs:
         git add docs/data/ docs/*.json
         git add -f *.json *.png 2>/dev/null || true
         git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update analytics data" && git push)
+
+    # After the commit, so a failing test flags the run without holding back the data.
+    # Runs against this run's fresh outputs (e.g. new schedule team names need an alias).
+    - name: Run tests
+      if: ${{ !cancelled() && steps.pipeline.outcome != 'skipped' }}
+      run: |
+        pip install pytest
+        python -m pytest tests/ -q
