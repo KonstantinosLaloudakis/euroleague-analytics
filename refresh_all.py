@@ -53,6 +53,21 @@ def run_step(name, script, args=None):
         return False
 
 
+def pipeline_exit_code(results, n_core):
+    """Exit code for CI: 0 all passed, 1 a fetch/compute step failed, 2 only later steps failed.
+
+    results[:n_core] are the fetch + compute steps. Their failure means the data
+    may be partial or stale, so CI must not commit. A failure after that
+    (visualization, export, animation) leaves the data intact: CI commits it and
+    still marks the run failed, so a chart bug can't hold back a data update.
+    """
+    if not all(ok for _, ok in results[:n_core]):
+        return 1
+    if not all(ok for _, ok in results[n_core:]):
+        return 2
+    return 0
+
+
 def main():
     args = sys.argv[1:]
     skip_fetch = '--no-fetch' in args
@@ -182,7 +197,9 @@ def main():
         )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping compute engines{RESET}")
-    
+
+    n_core = len(results)  # fetch + compute steps; failures past this point are non-fatal
+
     # ── PHASE 3: VISUALIZATIONS ──
     print(f"\n{BOLD}🎨 PHASE 3: Generating Visualizations{RESET}")
     
@@ -261,9 +278,11 @@ def main():
         print(f"  {status} {name}")
     
     print(f"\n  {GREEN}{passed} passed{RESET}, {RED}{failed} failed{RESET}")
-    
-    if failed > 0:
-        sys.exit(1)
+
+    code = pipeline_exit_code(results, n_core)
+    if code == 2:
+        print(f"  {YELLOW}Only visualization/export steps failed: data outputs are safe to commit.{RESET}")
+    sys.exit(code)
 
 
 if __name__ == '__main__':

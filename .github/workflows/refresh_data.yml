@@ -45,8 +45,16 @@ jobs:
         key: fetch-cache-${{ steps.season.outputs.season }}-${{ github.run_id }}
         restore-keys: fetch-cache-${{ steps.season.outputs.season }}-
 
+    # Exit 0 = all passed, 1 = fetch/compute failed, 2 = only charts/export failed.
+    # On 2 the step still fails (so the run is flagged) but the data is committed.
     - name: Run refresh pipeline (skip WP model training — model is in repo)
-      run: python refresh_all.py --skip-wp-train
+      id: pipeline
+      run: |
+        set +e
+        python refresh_all.py --skip-wp-train
+        code=$?
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
       env:
         MPLBACKEND: Agg
       timeout-minutes: 30
@@ -64,6 +72,7 @@ jobs:
         key: fetch-cache-${{ steps.season.outputs.season }}-${{ github.run_id }}
 
     - name: Commit and push if changed
+      if: ${{ !cancelled() && contains(fromJSON('["0", "2"]'), steps.pipeline.outputs.exit_code) }}
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
