@@ -72,8 +72,8 @@
         "WIR":14.5416666667,
         "WIR_40":27.6929180718,
         "WIR_Rank":4,
-        "PIR_Rank":59,
-        "Rank_Diff":55
+        "PIR_Rank":58,
+        "Rank_Diff":54
     },
     {
         "player.code":"009733",
@@ -91,8 +91,8 @@
         "WIR":12.5090909091,
         "WIR_40":27.5544430538,
         "WIR_Rank":5,
-        "PIR_Rank":9,
-        "Rank_Diff":4
+        "PIR_Rank":8,
+        "Rank_Diff":3
     },
     {
         "player.code":"000796",
@@ -114,25 +114,6 @@
         "Rank_Diff":0
     },
     {
-        "player.code":"003842",
-        "player.name":"LESSORT, MATHIAS",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":14,
-        "mins_played":22.3523809524,
-        "pointsScored":11.1428571429,
-        "assists":1.5,
-        "totalRebounds":6.2857142857,
-        "TS%":64.5054581542,
-        "pir":17.2857142857,
-        "PIR_40":30.9331060929,
-        "WIR":15.2285714286,
-        "WIR_40":27.2518108223,
-        "WIR_Rank":7,
-        "PIR_Rank":7,
-        "Rank_Diff":0
-    },
-    {
         "player.code":"005928",
         "player.name":"CAMPAZZO, FACUNDO",
         "player.team.name":"MAD",
@@ -147,47 +128,28 @@
         "PIR_40":26.3086335826,
         "WIR":13.34,
         "WIR_40":27.2059823249,
-        "WIR_Rank":8,
+        "WIR_Rank":7,
         "PIR_Rank":19,
-        "Rank_Diff":11
-    },
-    {
-        "player.code":"003469",
-        "player.name":"VEZENKOV, SASHA",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":14,
-        "mins_played":27.8904761905,
-        "pointsScored":20.2142857143,
-        "assists":1.1428571429,
-        "totalRebounds":6.1428571429,
-        "TS%":70.4540928102,
-        "pir":23.8571428571,
-        "PIR_40":34.21546867,
-        "WIR":18.4928571429,
-        "WIR_40":26.5221102954,
-        "WIR_Rank":9,
-        "PIR_Rank":4,
-        "Rank_Diff":-5
+        "Rank_Diff":12
     },
     {
         "player.code":"000898",
         "player.name":"VALANCIUNAS, JONAS",
         "player.team.name":"ZAL",
         "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":20.8619047619,
-        "pointsScored":11.7142857143,
-        "assists":1.6428571429,
-        "totalRebounds":8.7857142857,
-        "TS%":59.9765944997,
-        "pir":18.6428571429,
-        "PIR_40":35.7452636384,
-        "WIR":13.8214285714,
-        "WIR_40":26.5007989044,
-        "WIR_Rank":10,
+        "gamesPlayed":15,
+        "mins_played":20.9077777778,
+        "pointsScored":12.1333333333,
+        "assists":1.6666666667,
+        "totalRebounds":8.6,
+        "TS%":61.5197404002,
+        "pir":18.8,
+        "PIR_40":35.9674762183,
+        "WIR":14.08,
+        "WIR_40":26.9373438912,
+        "WIR_Rank":8,
         "PIR_Rank":3,
-        "Rank_Diff":-7
+        "Rank_Diff":-5
     },
     {
         "player.code":"012640",
@@ -204,9 +166,66 @@
         "PIR_40":30.9136557144,
         "WIR":16.7166666667,
         "WIR_40":26.2766073573,
+        "WIR_Rank":9,
+        "PIR_Rank":7,
+        "Rank_Diff":-2
+    },
+    {
+        "player.code":"003469",
+        "player.name":"VEZENKOV, SASHA",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":15,
+        "mins_played":27.41,
+        "pointsScored":19.8,
+        "assists":1.0666666667,
+        "totalRebounds":6.0666666667,
+        "TS%":70.4726651481,
+        "pir":23.2666666667,
+        "PIR_40":33.9535449349,
+        "WIR":17.96,
+        "WIR_40":26.2094126231,
+        "WIR_Rank":10,
+        "PIR_Rank":4,
+        "Rank_Diff":-6
+    },
+    {
+        "player.code":"003842",
+        "player.name":"LESSORT, MATHIAS",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":15,
+        "mins_played":21.9488888889,
+        "pointsScored":10.6666666667,
+        "assists":1.4,
+        "totalRebounds":6.0666666667,
+        "TS%":62.656641604,
+        "pir":16.2,
+        "PIR_40":29.523134555,
+        "WIR":14.1866666667,
+        "WIR_40":25.8540042523,
         "WIR_Rank":11,
-        "PIR_Rank":8,
-        "Rank_Diff":-3
+        "PIR_Rank":9,
+        "Rank_Diff":-2
+    },
+    {
+        "player.code":"011981",
+        "player.name":"JONES, TYRIQUE",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":15,
+        "mins_played":13.9255555556,
+        "pointsScored":7.1333333333,
+        "assists":1.2,
+        "totalRebounds":3.4,
+        "TS%":70.468914647,
+        "pir":8.3333333333,
+        "PIR_40":23.93680683,
+        "WIR":8.8666666667,
+        "WIR_40":25.4687624671,
+        "WIR_Rank":12,
+        "PIR_Rank":35,
+        "Rank_Diff":23
     },
     {
         "player.code":"010568",
@@ -223,9 +242,9 @@
         "PIR_40":24.5210727969,
         "WIR":12.4571428571,
         "WIR_40":25.4552089035,
-        "WIR_Rank":12,
-        "PIR_Rank":30,
-        "Rank_Diff":18
+        "WIR_Rank":13,
+        "PIR_Rank":32,
+        "Rank_Diff":19
     },
     {
         "player.code":"013369",
@@ -242,28 +261,9 @@
         "PIR_40":25.3481458301,
         "WIR":18.0533333333,
         "WIR_40":25.4232514473,
-        "WIR_Rank":13,
-        "PIR_Rank":23,
-        "Rank_Diff":10
-    },
-    {
-        "player.code":"008192",
-        "player.name":"TUBELIS, AZUOLAS",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":24.0821428571,
-        "pointsScored":13.1428571429,
-        "assists":1.5,
-        "totalRebounds":5.7857142857,
-        "TS%":61.3660618997,
-        "pir":16.7142857143,
-        "PIR_40":27.7621236838,
-        "WIR":15.1928571429,
-        "WIR_40":25.2350585793,
         "WIR_Rank":14,
-        "PIR_Rank":13,
-        "Rank_Diff":-1
+        "PIR_Rank":25,
+        "Rank_Diff":11
     },
     {
         "player.code":"011247",
@@ -281,27 +281,8 @@
         "WIR":13.9066666667,
         "WIR_40":25.1729686243,
         "WIR_Rank":15,
-        "PIR_Rank":25,
-        "Rank_Diff":10
-    },
-    {
-        "player.code":"011981",
-        "player.name":"JONES, TYRIQUE",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":14,
-        "mins_played":14.1178571429,
-        "pointsScored":7.2142857143,
-        "assists":1.1428571429,
-        "totalRebounds":3.4285714286,
-        "TS%":70.2169076752,
-        "pir":8.3571428571,
-        "PIR_40":23.6782190741,
-        "WIR":8.8714285714,
-        "WIR_40":25.1353402479,
-        "WIR_Rank":16,
-        "PIR_Rank":35,
-        "Rank_Diff":19
+        "PIR_Rank":27,
+        "Rank_Diff":12
     },
     {
         "player.code":"014010",
@@ -318,47 +299,47 @@
         "PIR_40":23.5823369244,
         "WIR":11.76,
         "WIR_40":25.0597845389,
-        "WIR_Rank":17,
+        "WIR_Rank":16,
         "PIR_Rank":38,
-        "Rank_Diff":21
+        "Rank_Diff":22
     },
     {
         "player.code":"012796",
         "player.name":"KABENGELE, MFIONDU",
         "player.team.name":"DUB",
         "player.team.code":"DUB",
-        "gamesPlayed":14,
-        "mins_played":24.2214285714,
-        "pointsScored":14.0,
-        "assists":1.0714285714,
-        "totalRebounds":8.8571428571,
-        "TS%":59.0361445783,
-        "pir":17.7142857143,
-        "PIR_40":29.2539074019,
-        "WIR":15.1642857143,
-        "WIR_40":25.0427602477,
-        "WIR_Rank":18,
-        "PIR_Rank":10,
-        "Rank_Diff":-8
+        "gamesPlayed":15,
+        "mins_played":24.1144444444,
+        "pointsScored":13.8666666667,
+        "assists":1.0,
+        "totalRebounds":8.6,
+        "TS%":58.9836660617,
+        "pir":17.5333333333,
+        "PIR_40":29.0835368382,
+        "WIR":15.1066666667,
+        "WIR_40":25.0582868728,
+        "WIR_Rank":17,
+        "PIR_Rank":12,
+        "Rank_Diff":-5
     },
     {
-        "player.code":"015165",
-        "player.name":"WATERS, TREMONT",
-        "player.team.name":"ASV",
-        "player.team.code":"ASV",
-        "gamesPlayed":13,
-        "mins_played":18.0525641026,
-        "pointsScored":9.3076923077,
-        "assists":3.7692307692,
-        "totalRebounds":1.1538461538,
-        "TS%":52.553856845,
-        "pir":9.1538461538,
-        "PIR_40":20.2826503799,
-        "WIR":11.3,
-        "WIR_40":25.0379944606,
-        "WIR_Rank":19,
-        "PIR_Rank":67,
-        "Rank_Diff":48
+        "player.code":"008192",
+        "player.name":"TUBELIS, AZUOLAS",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":23.8466666667,
+        "pointsScored":12.8,
+        "assists":1.4,
+        "totalRebounds":5.6,
+        "TS%":60.7902735562,
+        "pir":15.9333333333,
+        "PIR_40":26.7263069611,
+        "WIR":14.6866666667,
+        "WIR_40":24.6351691361,
+        "WIR_Rank":18,
+        "PIR_Rank":17,
+        "Rank_Diff":-1
     },
     {
         "player.code":"014008",
@@ -375,8 +356,8 @@
         "PIR_40":22.8739867354,
         "WIR":13.68,
         "WIR_40":24.1945467944,
-        "WIR_Rank":20,
-        "PIR_Rank":45,
+        "WIR_Rank":19,
+        "PIR_Rank":44,
         "Rank_Diff":25
     },
     {
@@ -394,9 +375,9 @@
         "PIR_40":25.9362772499,
         "WIR":12.3923076923,
         "WIR_40":24.0134153158,
-        "WIR_Rank":21,
-        "PIR_Rank":20,
-        "Rank_Diff":-1
+        "WIR_Rank":20,
+        "PIR_Rank":21,
+        "Rank_Diff":1
     },
     {
         "player.code":"011052",
@@ -413,9 +394,9 @@
         "PIR_40":25.6089943785,
         "WIR":12.8,
         "WIR_40":23.9850093691,
-        "WIR_Rank":22,
-        "PIR_Rank":22,
-        "Rank_Diff":0
+        "WIR_Rank":21,
+        "PIR_Rank":24,
+        "Rank_Diff":3
     },
     {
         "player.code":"013929",
@@ -432,9 +413,28 @@
         "PIR_40":20.3024865419,
         "WIR":10.38,
         "WIR_40":23.9477057165,
-        "WIR_Rank":23,
-        "PIR_Rank":66,
+        "WIR_Rank":22,
+        "PIR_Rank":65,
         "Rank_Diff":43
+    },
+    {
+        "player.code":"015165",
+        "player.name":"WATERS, TREMONT",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":14,
+        "mins_played":18.0452380952,
+        "pointsScored":9.0714285714,
+        "assists":3.7857142857,
+        "totalRebounds":1.0714285714,
+        "TS%":52.427344782,
+        "pir":8.5,
+        "PIR_40":18.8415358227,
+        "WIR":10.8,
+        "WIR_40":23.9398337512,
+        "WIR_Rank":23,
+        "PIR_Rank":86,
+        "Rank_Diff":63
     },
     {
         "player.code":"013370",
@@ -452,8 +452,8 @@
         "WIR":12.4153846154,
         "WIR_40":23.8228782288,
         "WIR_Rank":24,
-        "PIR_Rank":50,
-        "Rank_Diff":26
+        "PIR_Rank":51,
+        "Rank_Diff":27
     },
     {
         "player.code":"012403",
@@ -471,27 +471,27 @@
         "WIR":10.2333333333,
         "WIR_40":23.7508864677,
         "WIR_Rank":25,
-        "PIR_Rank":32,
-        "Rank_Diff":7
+        "PIR_Rank":34,
+        "Rank_Diff":9
     },
     {
-        "player.code":"012731",
-        "player.name":"NDIAYE, MBAYE",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
+        "player.code":"011194",
+        "player.name":"PETRUSEV, FILIP",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
         "gamesPlayed":14,
-        "mins_played":16.1976190476,
-        "pointsScored":7.7857142857,
-        "assists":1.0714285714,
-        "totalRebounds":3.3571428571,
-        "TS%":70.1957753735,
-        "pir":9.5714285714,
-        "PIR_40":23.6366308981,
-        "WIR":9.55,
-        "WIR_40":23.5837130678,
+        "mins_played":15.4488095238,
+        "pointsScored":8.5714285714,
+        "assists":0.7857142857,
+        "totalRebounds":2.9285714286,
+        "TS%":68.2128240109,
+        "pir":11.2857142857,
+        "PIR_40":29.2209293365,
+        "WIR":9.1071428571,
+        "WIR_40":23.580180319,
         "WIR_Rank":26,
-        "PIR_Rank":36,
-        "Rank_Diff":10
+        "PIR_Rank":10,
+        "Rank_Diff":-16
     },
     {
         "player.code":"012788",
@@ -509,8 +509,8 @@
         "WIR":12.5,
         "WIR_40":23.4705053982,
         "WIR_Rank":27,
-        "PIR_Rank":21,
-        "Rank_Diff":-6
+        "PIR_Rank":22,
+        "Rank_Diff":-5
     },
     {
         "player.code":"014124",
@@ -528,8 +528,8 @@
         "WIR":11.88,
         "WIR_40":23.369214797,
         "WIR_Rank":28,
-        "PIR_Rank":17,
-        "Rank_Diff":-11
+        "PIR_Rank":16,
+        "Rank_Diff":-12
     },
     {
         "player.code":"005791",
@@ -547,8 +547,8 @@
         "WIR":11.9333333333,
         "WIR_40":23.2417225709,
         "WIR_Rank":29,
-        "PIR_Rank":12,
-        "Rank_Diff":-17
+        "PIR_Rank":13,
+        "Rank_Diff":-16
     },
     {
         "player.code":"012878",
@@ -585,8 +585,27 @@
         "WIR":10.5384615385,
         "WIR_40":22.9994404029,
         "WIR_Rank":31,
-        "PIR_Rank":52,
-        "Rank_Diff":21
+        "PIR_Rank":53,
+        "Rank_Diff":22
+    },
+    {
+        "player.code":"011196",
+        "player.name":"HALL, DONTA",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":14,
+        "mins_played":14.2619047619,
+        "pointsScored":5.2857142857,
+        "assists":0.7142857143,
+        "totalRebounds":3.2142857143,
+        "TS%":71.4285714286,
+        "pir":9.3571428571,
+        "PIR_40":26.2437395659,
+        "WIR":8.1857142857,
+        "WIR_40":22.958263773,
+        "WIR_Rank":32,
+        "PIR_Rank":20,
+        "Rank_Diff":-12
     },
     {
         "player.code":"013278",
@@ -603,9 +622,9 @@
         "PIR_40":27.7036430618,
         "WIR":8.9846153846,
         "WIR_40":22.9488334016,
-        "WIR_Rank":32,
+        "WIR_Rank":33,
         "PIR_Rank":15,
-        "Rank_Diff":-17
+        "Rank_Diff":-18
     },
     {
         "player.code":"009863",
@@ -622,9 +641,28 @@
         "PIR_40":21.833449965,
         "WIR":13.6266666667,
         "WIR_40":22.8859342197,
-        "WIR_Rank":33,
-        "PIR_Rank":54,
+        "WIR_Rank":34,
+        "PIR_Rank":55,
         "Rank_Diff":21
+    },
+    {
+        "player.code":"013380",
+        "player.name":"FOURNIER, EVAN",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":12,
+        "mins_played":26.5083333333,
+        "pointsScored":15.1666666667,
+        "assists":4.5,
+        "totalRebounds":2.25,
+        "TS%":53.554613936,
+        "pir":12.9166666667,
+        "PIR_40":19.4907261867,
+        "WIR":15.1583333333,
+        "WIR_40":22.8733102798,
+        "WIR_Rank":35,
+        "PIR_Rank":75,
+        "Rank_Diff":40
     },
     {
         "player.code":"012707",
@@ -641,9 +679,9 @@
         "PIR_40":18.416596105,
         "WIR":11.94,
         "WIR_40":22.7476714649,
-        "WIR_Rank":34,
-        "PIR_Rank":92,
-        "Rank_Diff":58
+        "WIR_Rank":36,
+        "PIR_Rank":93,
+        "Rank_Diff":57
     },
     {
         "player.code":"014163",
@@ -660,47 +698,66 @@
         "PIR_40":18.115787225,
         "WIR":9.5,
         "WIR_40":22.7301858577,
-        "WIR_Rank":35,
-        "PIR_Rank":93,
-        "Rank_Diff":58
+        "WIR_Rank":37,
+        "PIR_Rank":97,
+        "Rank_Diff":60
+    },
+    {
+        "player.code":"012731",
+        "player.name":"NDIAYE, MBAYE",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":15,
+        "mins_played":16.4055555556,
+        "pointsScored":7.5333333333,
+        "assists":1.0,
+        "totalRebounds":3.2,
+        "TS%":66.9431279621,
+        "pir":9.2,
+        "PIR_40":22.4314256688,
+        "WIR":9.3133333333,
+        "WIR_40":22.7077548256,
+        "WIR_Rank":38,
+        "PIR_Rank":48,
+        "Rank_Diff":10
     },
     {
         "player.code":"006661",
         "player.name":"WILBEKIN, SCOTTIE",
         "player.team.name":"BES",
         "player.team.code":"BES",
-        "gamesPlayed":14,
-        "mins_played":23.4047619048,
-        "pointsScored":13.5714285714,
-        "assists":3.4285714286,
-        "totalRebounds":2.0714285714,
-        "TS%":56.0273649446,
-        "pir":12.0714285714,
-        "PIR_40":20.6307222787,
-        "WIR":13.2928571429,
-        "WIR_40":22.7182095626,
-        "WIR_Rank":36,
-        "PIR_Rank":64,
-        "Rank_Diff":28
+        "gamesPlayed":15,
+        "mins_played":23.48,
+        "pointsScored":13.5333333333,
+        "assists":3.4,
+        "totalRebounds":2.0,
+        "TS%":55.634729226,
+        "pir":11.8666666667,
+        "PIR_40":20.215786485,
+        "WIR":13.16,
+        "WIR_40":22.4190800681,
+        "WIR_Rank":39,
+        "PIR_Rank":66,
+        "Rank_Diff":27
     },
     {
-        "player.code":"014207",
-        "player.name":"OMORUYI, EUGENE",
-        "player.team.name":"BES",
-        "player.team.code":"BES",
-        "gamesPlayed":13,
-        "mins_played":19.7448717949,
-        "pointsScored":9.1538461538,
-        "assists":3.0769230769,
-        "totalRebounds":3.3076923077,
-        "TS%":52.2113022113,
-        "pir":9.5384615385,
-        "PIR_40":19.3234205571,
-        "WIR":11.1,
-        "WIR_40":22.4868515031,
-        "WIR_Rank":37,
-        "PIR_Rank":80,
-        "Rank_Diff":43
+        "player.code":"015164",
+        "player.name":"BESSON, HUGO",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":14,
+        "mins_played":18.6964285714,
+        "pointsScored":10.7857142857,
+        "assists":2.5,
+        "totalRebounds":2.7142857143,
+        "TS%":67.1469228033,
+        "pir":11.5714285714,
+        "PIR_40":24.7564469914,
+        "WIR":10.4357142857,
+        "WIR_40":22.3266475645,
+        "WIR_Rank":40,
+        "PIR_Rank":30,
+        "Rank_Diff":-10
     },
     {
         "player.code":"010545",
@@ -717,28 +774,28 @@
         "PIR_40":26.4442231076,
         "WIR":9.96,
         "WIR_40":22.3207171315,
-        "WIR_Rank":38,
+        "WIR_Rank":41,
         "PIR_Rank":18,
-        "Rank_Diff":-20
+        "Rank_Diff":-23
     },
     {
-        "player.code":"011196",
-        "player.name":"HALL, DONTA",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":13,
-        "mins_played":14.1884615385,
-        "pointsScored":4.6153846154,
-        "assists":0.7692307692,
-        "totalRebounds":3.1538461538,
-        "TS%":68.8073394495,
-        "pir":8.4615384615,
-        "PIR_40":23.8547031716,
-        "WIR":7.9076923077,
-        "WIR_40":22.2933044185,
-        "WIR_Rank":39,
-        "PIR_Rank":34,
-        "Rank_Diff":-5
+        "player.code":"014207",
+        "player.name":"OMORUYI, EUGENE",
+        "player.team.name":"BES",
+        "player.team.code":"BES",
+        "gamesPlayed":14,
+        "mins_played":19.9238095238,
+        "pointsScored":8.9285714286,
+        "assists":3.1428571429,
+        "totalRebounds":3.5,
+        "TS%":51.3980263158,
+        "pir":9.7142857143,
+        "PIR_40":19.5028680688,
+        "WIR":11.0785714286,
+        "WIR_40":22.241873805,
+        "WIR_Rank":42,
+        "PIR_Rank":74,
+        "Rank_Diff":32
     },
     {
         "player.code":"009862",
@@ -755,47 +812,9 @@
         "PIR_40":24.6307468275,
         "WIR":13.29,
         "WIR_40":22.1177449553,
-        "WIR_Rank":40,
-        "PIR_Rank":29,
-        "Rank_Diff":-11
-    },
-    {
-        "player.code":"015162",
-        "player.name":"WASHINGTON JR, TYTY",
-        "player.team.name":"ASV",
-        "player.team.code":"ASV",
-        "gamesPlayed":10,
-        "mins_played":20.5133333333,
-        "pointsScored":9.9,
-        "assists":3.2,
-        "totalRebounds":2.8,
-        "TS%":64.2523364486,
-        "pir":10.8,
-        "PIR_40":21.0594735132,
-        "WIR":11.33,
-        "WIR_40":22.0929476763,
-        "WIR_Rank":41,
-        "PIR_Rank":60,
-        "Rank_Diff":19
-    },
-    {
-        "player.code":"012720",
-        "player.name":"BROWN, STERLING",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":17.6761904762,
-        "pointsScored":9.4285714286,
-        "assists":1.2857142857,
-        "totalRebounds":2.8571428571,
-        "TS%":65.1658767773,
-        "pir":9.2857142857,
-        "PIR_40":21.0129310345,
-        "WIR":9.7428571429,
-        "WIR_40":22.0474137931,
-        "WIR_Rank":42,
-        "PIR_Rank":61,
-        "Rank_Diff":19
+        "WIR_Rank":43,
+        "PIR_Rank":31,
+        "Rank_Diff":-12
     },
     {
         "player.code":"014178",
@@ -812,28 +831,9 @@
         "PIR_40":20.7874015748,
         "WIR":11.6615384615,
         "WIR_40":22.0375529982,
-        "WIR_Rank":43,
-        "PIR_Rank":63,
-        "Rank_Diff":20
-    },
-    {
-        "player.code":"011194",
-        "player.name":"PETRUSEV, FILIP",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":13,
-        "mins_played":15.541025641,
-        "pointsScored":8.3076923077,
-        "assists":0.6923076923,
-        "totalRebounds":2.7692307692,
-        "TS%":68.9479060266,
-        "pir":10.6153846154,
-        "PIR_40":27.3222240554,
-        "WIR":8.5615384615,
-        "WIR_40":22.0359676621,
         "WIR_Rank":44,
-        "PIR_Rank":16,
-        "Rank_Diff":-28
+        "PIR_Rank":62,
+        "Rank_Diff":18
     },
     {
         "player.code":"014015",
@@ -851,8 +851,27 @@
         "WIR":6.5,
         "WIR_40":21.9821512447,
         "WIR_Rank":45,
-        "PIR_Rank":109,
-        "Rank_Diff":64
+        "PIR_Rank":108,
+        "Rank_Diff":63
+    },
+    {
+        "player.code":"004554",
+        "player.name":"ZIZIC, ANTE",
+        "player.team.name":"BES",
+        "player.team.code":"BES",
+        "gamesPlayed":14,
+        "mins_played":16.3714285714,
+        "pointsScored":7.0,
+        "assists":0.8571428571,
+        "totalRebounds":4.6428571429,
+        "TS%":69.4838343732,
+        "pir":10.5,
+        "PIR_40":25.6544502618,
+        "WIR":8.9214285714,
+        "WIR_40":21.797556719,
+        "WIR_Rank":46,
+        "PIR_Rank":23,
+        "Rank_Diff":-23
     },
     {
         "player.code":"009846",
@@ -869,9 +888,9 @@
         "PIR_40":27.7451354445,
         "WIR":15.8133333333,
         "WIR_40":21.7199542159,
-        "WIR_Rank":46,
+        "WIR_Rank":47,
         "PIR_Rank":14,
-        "Rank_Diff":-32
+        "Rank_Diff":-33
     },
     {
         "player.code":"007866",
@@ -888,9 +907,9 @@
         "PIR_40":23.450971376,
         "WIR":6.5416666667,
         "WIR_40":21.6576618002,
-        "WIR_Rank":47,
+        "WIR_Rank":48,
         "PIR_Rank":41,
-        "Rank_Diff":-6
+        "Rank_Diff":-7
     },
     {
         "player.code":"011284",
@@ -907,25 +926,6 @@
         "PIR_40":25.1464810092,
         "WIR":11.8818181818,
         "WIR_40":21.6226649204,
-        "WIR_Rank":48,
-        "PIR_Rank":26,
-        "Rank_Diff":-22
-    },
-    {
-        "player.code":"004554",
-        "player.name":"ZIZIC, ANTE",
-        "player.team.name":"BES",
-        "player.team.code":"BES",
-        "gamesPlayed":13,
-        "mins_played":15.9282051282,
-        "pointsScored":6.5384615385,
-        "assists":0.9230769231,
-        "totalRebounds":4.5384615385,
-        "TS%":67.7182919057,
-        "pir":9.8461538462,
-        "PIR_40":24.7263361236,
-        "WIR":8.6,
-        "WIR_40":21.596909208,
         "WIR_Rank":49,
         "PIR_Rank":28,
         "Rank_Diff":-21
@@ -946,8 +946,8 @@
         "WIR":8.2357142857,
         "WIR_40":21.5883913247,
         "WIR_Rank":50,
-        "PIR_Rank":86,
-        "Rank_Diff":36
+        "PIR_Rank":87,
+        "Rank_Diff":37
     },
     {
         "player.code":"010390",
@@ -965,8 +965,27 @@
         "WIR":10.7916666667,
         "WIR_40":21.5265272198,
         "WIR_Rank":51,
-        "PIR_Rank":46,
-        "Rank_Diff":-5
+        "PIR_Rank":45,
+        "Rank_Diff":-6
+    },
+    {
+        "player.code":"012720",
+        "player.name":"BROWN, STERLING",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":17.5988888889,
+        "pointsScored":9.1333333333,
+        "assists":1.2666666667,
+        "totalRebounds":2.6666666667,
+        "TS%":63.9231056364,
+        "pir":8.8666666667,
+        "PIR_40":20.1527874234,
+        "WIR":9.4266666667,
+        "WIR_40":21.4255950502,
+        "WIR_Rank":52,
+        "PIR_Rank":68,
+        "Rank_Diff":16
     },
     {
         "player.code":"011305",
@@ -983,9 +1002,47 @@
         "PIR_40":19.4696206781,
         "WIR":10.5933333333,
         "WIR_40":21.3360187983,
-        "WIR_Rank":52,
-        "PIR_Rank":75,
+        "WIR_Rank":53,
+        "PIR_Rank":76,
         "Rank_Diff":23
+    },
+    {
+        "player.code":"015162",
+        "player.name":"WASHINGTON JR, TYTY",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":11,
+        "mins_played":20.046969697,
+        "pointsScored":9.8181818182,
+        "assists":3.0,
+        "totalRebounds":2.6363636364,
+        "TS%":65.91796875,
+        "pir":10.5454545455,
+        "PIR_40":21.0414934623,
+        "WIR":10.6727272727,
+        "WIR_40":21.2954425214,
+        "WIR_Rank":54,
+        "PIR_Rank":59,
+        "Rank_Diff":5
+    },
+    {
+        "player.code":"007975",
+        "player.name":"FRANCISCO, SYLVAIN",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":15,
+        "mins_played":22.5422222222,
+        "pointsScored":13.0666666667,
+        "assists":4.4666666667,
+        "totalRebounds":2.2666666667,
+        "TS%":53.0762564991,
+        "pir":12.8,
+        "PIR_40":22.7129337539,
+        "WIR":12.0,
+        "WIR_40":21.2933753943,
+        "WIR_Rank":55,
+        "PIR_Rank":46,
+        "Rank_Diff":-9
     },
     {
         "player.code":"007553",
@@ -1002,9 +1059,9 @@
         "PIR_40":22.193513293,
         "WIR":8.6933333333,
         "WIR_40":21.2796627456,
-        "WIR_Rank":53,
-        "PIR_Rank":49,
-        "Rank_Diff":-4
+        "WIR_Rank":56,
+        "PIR_Rank":50,
+        "Rank_Diff":-6
     },
     {
         "player.code":"008099",
@@ -1021,28 +1078,9 @@
         "PIR_40":23.5124621812,
         "WIR":12.2933333333,
         "WIR_40":21.2534216972,
-        "WIR_Rank":54,
+        "WIR_Rank":57,
         "PIR_Rank":39,
-        "Rank_Diff":-15
-    },
-    {
-        "player.code":"015164",
-        "player.name":"BESSON, HUGO",
-        "player.team.name":"ASV",
-        "player.team.code":"ASV",
-        "gamesPlayed":13,
-        "mins_played":18.5615384615,
-        "pointsScored":9.9230769231,
-        "assists":2.5384615385,
-        "totalRebounds":2.7692307692,
-        "TS%":64.1408114558,
-        "pir":10.6923076923,
-        "PIR_40":23.04185661,
-        "WIR":9.8615384615,
-        "WIR_40":21.2515540821,
-        "WIR_Rank":55,
-        "PIR_Rank":43,
-        "Rank_Diff":-12
+        "Rank_Diff":-18
     },
     {
         "player.code":"015168",
@@ -1059,9 +1097,9 @@
         "PIR_40":19.9714213667,
         "WIR":10.53,
         "WIR_40":21.2423299992,
-        "WIR_Rank":56,
-        "PIR_Rank":71,
-        "Rank_Diff":15
+        "WIR_Rank":58,
+        "PIR_Rank":70,
+        "Rank_Diff":12
     },
     {
         "player.code":"013290",
@@ -1078,9 +1116,9 @@
         "PIR_40":19.0795711473,
         "WIR":8.6571428571,
         "WIR_40":21.2150827802,
-        "WIR_Rank":57,
-        "PIR_Rank":81,
-        "Rank_Diff":24
+        "WIR_Rank":59,
+        "PIR_Rank":80,
+        "Rank_Diff":21
     },
     {
         "player.code":"015163",
@@ -1097,8 +1135,8 @@
         "PIR_40":24.3883495146,
         "WIR":11.3666666667,
         "WIR_40":21.1883495146,
-        "WIR_Rank":58,
-        "PIR_Rank":31,
+        "WIR_Rank":60,
+        "PIR_Rank":33,
         "Rank_Diff":-27
     },
     {
@@ -1116,9 +1154,9 @@
         "PIR_40":21.9428571429,
         "WIR":7.7,
         "WIR_40":21.12,
-        "WIR_Rank":59,
-        "PIR_Rank":53,
-        "Rank_Diff":-6
+        "WIR_Rank":61,
+        "PIR_Rank":54,
+        "Rank_Diff":-7
     },
     {
         "player.code":"013383",
@@ -1135,9 +1173,9 @@
         "PIR_40":16.8801362257,
         "WIR":9.1230769231,
         "WIR_40":21.0735174354,
-        "WIR_Rank":60,
-        "PIR_Rank":111,
-        "Rank_Diff":51
+        "WIR_Rank":62,
+        "PIR_Rank":110,
+        "Rank_Diff":48
     },
     {
         "player.code":"003958",
@@ -1154,9 +1192,9 @@
         "PIR_40":23.6322398628,
         "WIR":10.54,
         "WIR_40":20.9902085523,
-        "WIR_Rank":61,
+        "WIR_Rank":63,
         "PIR_Rank":37,
-        "Rank_Diff":-24
+        "Rank_Diff":-26
     },
     {
         "player.code":"011219",
@@ -1173,9 +1211,28 @@
         "PIR_40":22.2350009584,
         "WIR":9.0333333333,
         "WIR_40":20.7782250335,
-        "WIR_Rank":62,
-        "PIR_Rank":48,
-        "Rank_Diff":-14
+        "WIR_Rank":64,
+        "PIR_Rank":49,
+        "Rank_Diff":-15
+    },
+    {
+        "player.code":"011987",
+        "player.name":"EDWARDS, CARSEN",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":23.1522222222,
+        "pointsScored":16.3333333333,
+        "assists":2.6,
+        "totalRebounds":1.5333333333,
+        "TS%":55.2000720981,
+        "pir":12.0,
+        "PIR_40":20.7323511062,
+        "WIR":12.02,
+        "WIR_40":20.7669050247,
+        "WIR_Rank":65,
+        "PIR_Rank":63,
+        "Rank_Diff":-2
     },
     {
         "player.code":"013374",
@@ -1192,47 +1249,9 @@
         "PIR_40":23.5006119951,
         "WIR":7.0666666667,
         "WIR_40":20.758873929,
-        "WIR_Rank":63,
+        "WIR_Rank":66,
         "PIR_Rank":40,
-        "Rank_Diff":-23
-    },
-    {
-        "player.code":"011987",
-        "player.name":"EDWARDS, CARSEN",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":22.9845238095,
-        "pointsScored":15.9285714286,
-        "assists":2.7142857143,
-        "totalRebounds":1.2857142857,
-        "TS%":55.1543332014,
-        "pir":11.5,
-        "PIR_40":20.0134666183,
-        "WIR":11.85,
-        "WIR_40":20.6225721241,
-        "WIR_Rank":64,
-        "PIR_Rank":70,
-        "Rank_Diff":6
-    },
-    {
-        "player.code":"013380",
-        "player.name":"FOURNIER, EVAN",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":11,
-        "mins_played":26.7363636364,
-        "pointsScored":14.9090909091,
-        "assists":4.0909090909,
-        "totalRebounds":2.0,
-        "TS%":52.9989658738,
-        "pir":11.5454545455,
-        "PIR_40":17.2730363822,
-        "WIR":13.7818181818,
-        "WIR_40":20.6188371302,
-        "WIR_Rank":65,
-        "PIR_Rank":104,
-        "Rank_Diff":39
+        "Rank_Diff":-26
     },
     {
         "player.code":"012609",
@@ -1249,9 +1268,9 @@
         "PIR_40":21.6498888744,
         "WIR":13.14,
         "WIR_40":20.6144594065,
-        "WIR_Rank":66,
+        "WIR_Rank":67,
         "PIR_Rank":56,
-        "Rank_Diff":-10
+        "Rank_Diff":-11
     },
     {
         "player.code":"013667",
@@ -1268,9 +1287,9 @@
         "PIR_40":23.8797423049,
         "WIR":9.975,
         "WIR_40":20.5640658554,
-        "WIR_Rank":67,
-        "PIR_Rank":33,
-        "Rank_Diff":-34
+        "WIR_Rank":68,
+        "PIR_Rank":36,
+        "Rank_Diff":-32
     },
     {
         "player.code":"013699",
@@ -1287,9 +1306,9 @@
         "PIR_40":17.977979991,
         "WIR":11.3,
         "WIR_40":20.4514604595,
-        "WIR_Rank":68,
-        "PIR_Rank":97,
-        "Rank_Diff":29
+        "WIR_Rank":69,
+        "PIR_Rank":100,
+        "Rank_Diff":31
     },
     {
         "player.code":"014735",
@@ -1306,28 +1325,9 @@
         "PIR_40":22.1136395365,
         "WIR":10.1416666667,
         "WIR_40":20.3881055424,
-        "WIR_Rank":69,
-        "PIR_Rank":51,
-        "Rank_Diff":-18
-    },
-    {
-        "player.code":"007975",
-        "player.name":"FRANCISCO, SYLVAIN",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":14,
-        "mins_played":22.6666666667,
-        "pointsScored":12.5,
-        "assists":4.5,
-        "totalRebounds":2.3571428571,
-        "TS%":51.6041519226,
-        "pir":12.1428571429,
-        "PIR_40":21.4285714286,
-        "WIR":11.4785714286,
-        "WIR_40":20.256302521,
         "WIR_Rank":70,
-        "PIR_Rank":57,
-        "Rank_Diff":-13
+        "PIR_Rank":52,
+        "Rank_Diff":-18
     },
     {
         "player.code":"011078",
@@ -1349,6 +1349,44 @@
         "Rank_Diff":76
     },
     {
+        "player.code":"011212",
+        "player.name":"OKOBO, ELIE",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":15,
+        "mins_played":25.8277777778,
+        "pointsScored":9.9333333333,
+        "assists":4.4666666667,
+        "totalRebounds":2.1333333333,
+        "TS%":57.0269442743,
+        "pir":11.9333333333,
+        "PIR_40":18.4813938481,
+        "WIR":13.06,
+        "WIR_40":20.2262852226,
+        "WIR_Rank":72,
+        "PIR_Rank":91,
+        "Rank_Diff":19
+    },
+    {
+        "player.code":"011286",
+        "player.name":"BACON, DWAYNE",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":15,
+        "mins_played":27.0622222222,
+        "pointsScored":16.1333333333,
+        "assists":2.5333333333,
+        "totalRebounds":4.1333333333,
+        "TS%":59.7944257758,
+        "pir":17.0,
+        "PIR_40":25.1272786993,
+        "WIR":13.6533333333,
+        "WIR_40":20.1806536377,
+        "WIR_Rank":73,
+        "PIR_Rank":29,
+        "Rank_Diff":-44
+    },
+    {
         "player.code":"013384",
         "player.name":"BROOKS, ARMONI",
         "player.team.name":"PAM",
@@ -1363,9 +1401,9 @@
         "PIR_40":20.9508963367,
         "WIR":10.7866666667,
         "WIR_40":20.1777084957,
-        "WIR_Rank":72,
-        "PIR_Rank":62,
-        "Rank_Diff":-10
+        "WIR_Rank":74,
+        "PIR_Rank":60,
+        "Rank_Diff":-14
     },
     {
         "player.code":"007831",
@@ -1382,28 +1420,28 @@
         "PIR_40":22.4801242804,
         "WIR":12.1933333333,
         "WIR_40":20.0566572238,
-        "WIR_Rank":73,
+        "WIR_Rank":75,
         "PIR_Rank":47,
-        "Rank_Diff":-26
+        "Rank_Diff":-28
     },
     {
-        "player.code":"011286",
-        "player.name":"BACON, DWAYNE",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":14,
-        "mins_played":27.5976190476,
-        "pointsScored":16.2142857143,
-        "assists":2.6428571429,
-        "totalRebounds":4.1428571429,
-        "TS%":59.5863082738,
-        "pir":17.1428571429,
-        "PIR_40":24.8468639462,
-        "WIR":13.7071428571,
-        "WIR_40":19.867138297,
-        "WIR_Rank":74,
-        "PIR_Rank":27,
-        "Rank_Diff":-47
+        "player.code":"013285",
+        "player.name":"DOTSON, DEVON",
+        "player.team.name":"BES",
+        "player.team.code":"BES",
+        "gamesPlayed":13,
+        "mins_played":19.6769230769,
+        "pointsScored":7.4615384615,
+        "assists":3.1538461538,
+        "totalRebounds":2.3076923077,
+        "TS%":63.382122321,
+        "pir":9.3076923077,
+        "PIR_40":18.9210320563,
+        "WIR":9.8615384615,
+        "WIR_40":20.0469116497,
+        "WIR_Rank":76,
+        "PIR_Rank":84,
+        "Rank_Diff":8
     },
     {
         "player.code":"013363",
@@ -1420,9 +1458,28 @@
         "PIR_40":25.3469097798,
         "WIR":11.6266666667,
         "WIR_40":19.8228747336,
-        "WIR_Rank":75,
-        "PIR_Rank":24,
+        "WIR_Rank":77,
+        "PIR_Rank":26,
         "Rank_Diff":-51
+    },
+    {
+        "player.code":"011204",
+        "player.name":"GRANT, JERIAN",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":13,
+        "mins_played":14.1769230769,
+        "pointsScored":5.6923076923,
+        "assists":2.1538461538,
+        "totalRebounds":1.2307692308,
+        "TS%":61.2582781457,
+        "pir":6.5384615385,
+        "PIR_40":18.4481823114,
+        "WIR":7.0076923077,
+        "WIR_40":19.7721106891,
+        "WIR_Rank":78,
+        "PIR_Rank":92,
+        "Rank_Diff":14
     },
     {
         "player.code":"015166",
@@ -1439,28 +1496,9 @@
         "PIR_40":16.9209262748,
         "WIR":11.2833333333,
         "WIR_40":19.7508053243,
-        "WIR_Rank":76,
+        "WIR_Rank":79,
         "PIR_Rank":106,
-        "Rank_Diff":30
-    },
-    {
-        "player.code":"011980",
-        "player.name":"SESTINA, NATHAN",
-        "player.team.name":"ASV",
-        "player.team.code":"ASV",
-        "gamesPlayed":14,
-        "mins_played":14.169047619,
-        "pointsScored":5.8571428571,
-        "assists":1.0714285714,
-        "totalRebounds":2.2857142857,
-        "TS%":57.0077864294,
-        "pir":4.7857142857,
-        "PIR_40":13.5103343976,
-        "WIR":6.9857142857,
-        "WIR_40":19.7210552848,
-        "WIR_Rank":77,
-        "PIR_Rank":159,
-        "Rank_Diff":82
+        "Rank_Diff":27
     },
     {
         "player.code":"014741",
@@ -1477,9 +1515,28 @@
         "PIR_40":13.4171907757,
         "WIR":6.3153846154,
         "WIR_40":19.6705600479,
-        "WIR_Rank":78,
-        "PIR_Rank":163,
-        "Rank_Diff":85
+        "WIR_Rank":80,
+        "PIR_Rank":162,
+        "Rank_Diff":82
+    },
+    {
+        "player.code":"009048",
+        "player.name":"MILLER-MCINTYRE, CODI",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":14,
+        "mins_played":22.5726190476,
+        "pointsScored":7.8571428571,
+        "assists":5.2142857143,
+        "totalRebounds":2.6428571429,
+        "TS%":53.4188034188,
+        "pir":8.9285714286,
+        "PIR_40":15.8219503191,
+        "WIR":11.0785714286,
+        "WIR_40":19.6318759559,
+        "WIR_Rank":81,
+        "PIR_Rank":124,
+        "Rank_Diff":43
     },
     {
         "player.code":"012611",
@@ -1496,9 +1553,9 @@
         "PIR_40":14.4943450093,
         "WIR":9.9133333333,
         "WIR_40":19.5937191172,
-        "WIR_Rank":79,
-        "PIR_Rank":136,
-        "Rank_Diff":57
+        "WIR_Rank":82,
+        "PIR_Rank":138,
+        "Rank_Diff":56
     },
     {
         "player.code":"007947",
@@ -1515,9 +1572,9 @@
         "PIR_40":14.5020260183,
         "WIR":8.8230769231,
         "WIR_40":19.5692045212,
-        "WIR_Rank":80,
-        "PIR_Rank":135,
-        "Rank_Diff":55
+        "WIR_Rank":83,
+        "PIR_Rank":137,
+        "Rank_Diff":54
     },
     {
         "player.code":"015143",
@@ -1534,28 +1591,9 @@
         "PIR_40":14.392549739,
         "WIR":9.625,
         "WIR_40":19.5569352335,
-        "WIR_Rank":81,
-        "PIR_Rank":140,
-        "Rank_Diff":59
-    },
-    {
-        "player.code":"002328",
-        "player.name":"GRIGONIS, MARIUS",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":18.6916666667,
-        "pointsScored":9.6428571429,
-        "assists":1.8571428571,
-        "totalRebounds":2.0714285714,
-        "TS%":70.8735825283,
-        "pir":10.1428571429,
-        "PIR_40":21.7056238456,
-        "WIR":9.1285714286,
-        "WIR_40":19.5350614611,
-        "WIR_Rank":82,
-        "PIR_Rank":55,
-        "Rank_Diff":-27
+        "WIR_Rank":84,
+        "PIR_Rank":142,
+        "Rank_Diff":58
     },
     {
         "player.code":"014134",
@@ -1572,9 +1610,9 @@
         "PIR_40":16.217552534,
         "WIR":8.2166666667,
         "WIR_40":19.500618047,
-        "WIR_Rank":83,
+        "WIR_Rank":85,
         "PIR_Rank":117,
-        "Rank_Diff":34
+        "Rank_Diff":32
     },
     {
         "player.code":"002939",
@@ -1591,9 +1629,9 @@
         "PIR_40":15.9382449767,
         "WIR":10.2214285714,
         "WIR_40":19.4936996254,
-        "WIR_Rank":84,
+        "WIR_Rank":86,
         "PIR_Rank":121,
-        "Rank_Diff":37
+        "Rank_Diff":35
     },
     {
         "player.code":"014737",
@@ -1610,9 +1648,28 @@
         "PIR_40":18.9935064935,
         "WIR":10.6733333333,
         "WIR_40":19.4926948052,
-        "WIR_Rank":85,
-        "PIR_Rank":83,
-        "Rank_Diff":-2
+        "WIR_Rank":87,
+        "PIR_Rank":82,
+        "Rank_Diff":-5
+    },
+    {
+        "player.code":"011980",
+        "player.name":"SESTINA, NATHAN",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":15,
+        "mins_played":14.52,
+        "pointsScored":5.6,
+        "assists":1.2,
+        "totalRebounds":2.5333333333,
+        "TS%":56.8181818182,
+        "pir":4.8666666667,
+        "PIR_40":13.406795225,
+        "WIR":7.0733333333,
+        "WIR_40":19.4857667585,
+        "WIR_Rank":88,
+        "PIR_Rank":163,
+        "Rank_Diff":75
     },
     {
         "player.code":"015103",
@@ -1629,28 +1686,9 @@
         "PIR_40":19.3654524089,
         "WIR":6.9,
         "WIR_40":19.4594594595,
-        "WIR_Rank":86,
+        "WIR_Rank":89,
         "PIR_Rank":79,
-        "Rank_Diff":-7
-    },
-    {
-        "player.code":"011212",
-        "player.name":"OKOBO, ELIE",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":14,
-        "mins_played":25.7916666667,
-        "pointsScored":9.7142857143,
-        "assists":4.3571428571,
-        "totalRebounds":2.0,
-        "TS%":56.3660477454,
-        "pir":11.4285714286,
-        "PIR_40":17.7244403416,
-        "WIR":12.5214285714,
-        "WIR_40":19.4193399492,
-        "WIR_Rank":87,
-        "PIR_Rank":99,
-        "Rank_Diff":12
+        "Rank_Diff":-10
     },
     {
         "player.code":"006739",
@@ -1667,28 +1705,9 @@
         "PIR_40":14.3071898813,
         "WIR":10.3333333333,
         "WIR_40":19.283603753,
-        "WIR_Rank":88,
-        "PIR_Rank":143,
-        "Rank_Diff":55
-    },
-    {
-        "player.code":"013285",
-        "player.name":"DOTSON, DEVON",
-        "player.team.name":"BES",
-        "player.team.code":"BES",
-        "gamesPlayed":12,
-        "mins_played":20.3666666667,
-        "pointsScored":7.5,
-        "assists":3.25,
-        "totalRebounds":2.25,
-        "TS%":62.5,
-        "pir":9.1666666667,
-        "PIR_40":18.0032733224,
-        "WIR":9.8166666667,
-        "WIR_40":19.2798690671,
-        "WIR_Rank":89,
-        "PIR_Rank":95,
-        "Rank_Diff":6
+        "WIR_Rank":90,
+        "PIR_Rank":144,
+        "Rank_Diff":54
     },
     {
         "player.code":"007201",
@@ -1705,9 +1724,9 @@
         "PIR_40":17.4660236738,
         "WIR":7.0384615385,
         "WIR_40":19.2547128452,
-        "WIR_Rank":90,
-        "PIR_Rank":101,
-        "Rank_Diff":11
+        "WIR_Rank":91,
+        "PIR_Rank":103,
+        "Rank_Diff":12
     },
     {
         "player.code":"002580",
@@ -1724,8 +1743,8 @@
         "PIR_40":18.593250755,
         "WIR":13.0857142857,
         "WIR_40":19.2445397645,
-        "WIR_Rank":91,
-        "PIR_Rank":88,
+        "WIR_Rank":92,
+        "PIR_Rank":89,
         "Rank_Diff":-3
     },
     {
@@ -1743,9 +1762,9 @@
         "PIR_40":23.0079155673,
         "WIR":12.1466666667,
         "WIR_40":19.2295514512,
-        "WIR_Rank":92,
-        "PIR_Rank":44,
-        "Rank_Diff":-48
+        "WIR_Rank":93,
+        "PIR_Rank":43,
+        "Rank_Diff":-50
     },
     {
         "player.code":"014742",
@@ -1762,28 +1781,9 @@
         "PIR_40":15.4073199528,
         "WIR":9.0416666667,
         "WIR_40":19.2148760331,
-        "WIR_Rank":93,
-        "PIR_Rank":129,
-        "Rank_Diff":36
-    },
-    {
-        "player.code":"011204",
-        "player.name":"GRANT, JERIAN",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":12,
-        "mins_played":15.0305555556,
-        "pointsScored":6.0,
-        "assists":2.25,
-        "totalRebounds":1.25,
-        "TS%":61.6438356164,
-        "pir":6.6666666667,
-        "PIR_40":17.7416374053,
-        "WIR":7.1916666667,
-        "WIR_40":19.138791351,
         "WIR_Rank":94,
-        "PIR_Rank":98,
-        "Rank_Diff":4
+        "PIR_Rank":129,
+        "Rank_Diff":35
     },
     {
         "player.code":"009783",
@@ -1801,27 +1801,8 @@
         "WIR":9.36,
         "WIR_40":19.1345826235,
         "WIR_Rank":95,
-        "PIR_Rank":65,
-        "Rank_Diff":-30
-    },
-    {
-        "player.code":"011927",
-        "player.name":"SLEVA, DUSTIN",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":17.8261904762,
-        "pointsScored":6.3571428571,
-        "assists":1.0,
-        "totalRebounds":3.7857142857,
-        "TS%":58.2460732984,
-        "pir":6.2857142857,
-        "PIR_40":14.1044477094,
-        "WIR":8.5214285714,
-        "WIR_40":19.1211433151,
-        "WIR_Rank":96,
-        "PIR_Rank":148,
-        "Rank_Diff":52
+        "PIR_Rank":64,
+        "Rank_Diff":-31
     },
     {
         "player.code":"014102",
@@ -1838,8 +1819,8 @@
         "PIR_40":18.9598420013,
         "WIR":7.26,
         "WIR_40":19.1178406847,
-        "WIR_Rank":97,
-        "PIR_Rank":84,
+        "WIR_Rank":96,
+        "PIR_Rank":83,
         "Rank_Diff":-13
     },
     {
@@ -1857,9 +1838,9 @@
         "PIR_40":17.9847649718,
         "WIR":9.1714285714,
         "WIR_40":19.0846596891,
-        "WIR_Rank":98,
-        "PIR_Rank":96,
-        "Rank_Diff":-2
+        "WIR_Rank":97,
+        "PIR_Rank":99,
+        "Rank_Diff":2
     },
     {
         "player.code":"014802",
@@ -1876,9 +1857,9 @@
         "PIR_40":13.339509032,
         "WIR":6.86,
         "WIR_40":19.0643816582,
-        "WIR_Rank":99,
+        "WIR_Rank":98,
         "PIR_Rank":164,
-        "Rank_Diff":65
+        "Rank_Diff":66
     },
     {
         "player.code":"011217",
@@ -1895,9 +1876,28 @@
         "PIR_40":19.52131638,
         "WIR":11.3266666667,
         "WIR_40":19.0613313388,
-        "WIR_Rank":100,
-        "PIR_Rank":74,
+        "WIR_Rank":99,
+        "PIR_Rank":73,
         "Rank_Diff":-26
+    },
+    {
+        "player.code":"002328",
+        "player.name":"GRIGONIS, MARIUS",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":18.7288888889,
+        "pointsScored":9.3333333333,
+        "assists":1.9333333333,
+        "totalRebounds":2.0,
+        "TS%":69.9161006792,
+        "pir":9.7333333333,
+        "PIR_40":20.7878500237,
+        "WIR":8.9133333333,
+        "WIR_40":19.0365448505,
+        "WIR_Rank":100,
+        "PIR_Rank":61,
+        "Rank_Diff":-39
     },
     {
         "player.code":"004132",
@@ -1915,8 +1915,8 @@
         "WIR":8.825,
         "WIR_40":18.9544335894,
         "WIR_Rank":101,
-        "PIR_Rank":72,
-        "Rank_Diff":-29
+        "PIR_Rank":71,
+        "Rank_Diff":-30
     },
     {
         "player.code":"014006",
@@ -1934,27 +1934,27 @@
         "WIR":8.7571428571,
         "WIR_40":18.9294904786,
         "WIR_Rank":102,
-        "PIR_Rank":77,
-        "Rank_Diff":-25
+        "PIR_Rank":78,
+        "Rank_Diff":-24
     },
     {
-        "player.code":"009048",
-        "player.name":"MILLER-MCINTYRE, CODI",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":13,
-        "mins_played":22.4858974359,
-        "pointsScored":7.6923076923,
-        "assists":5.0769230769,
-        "totalRebounds":2.7692307692,
-        "TS%":52.0399666944,
-        "pir":8.6923076923,
-        "PIR_40":15.4626831632,
-        "WIR":10.6076923077,
-        "WIR_40":18.8699469753,
+        "player.code":"011927",
+        "player.name":"SLEVA, DUSTIN",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":17.7622222222,
+        "pointsScored":6.2666666667,
+        "assists":0.9333333333,
+        "totalRebounds":3.8,
+        "TS%":57.8248031496,
+        "pir":6.1333333333,
+        "PIR_40":13.8120855749,
+        "WIR":8.3466666667,
+        "WIR_40":18.796446891,
         "WIR_Rank":103,
-        "PIR_Rank":128,
-        "Rank_Diff":25
+        "PIR_Rank":153,
+        "Rank_Diff":50
     },
     {
         "player.code":"011823",
@@ -1972,8 +1972,8 @@
         "WIR":6.6428571429,
         "WIR_40":18.7831355718,
         "WIR_Rank":104,
-        "PIR_Rank":68,
-        "Rank_Diff":-36
+        "PIR_Rank":67,
+        "Rank_Diff":-37
     },
     {
         "player.code":"006904",
@@ -1991,8 +1991,8 @@
         "WIR":6.8181818182,
         "WIR_40":18.7149095446,
         "WIR_Rank":105,
-        "PIR_Rank":187,
-        "Rank_Diff":82
+        "PIR_Rank":188,
+        "Rank_Diff":83
     },
     {
         "player.code":"014782",
@@ -2029,8 +2029,8 @@
         "WIR":5.525,
         "WIR_40":18.6980023502,
         "WIR_Rank":107,
-        "PIR_Rank":76,
-        "Rank_Diff":-31
+        "PIR_Rank":77,
+        "Rank_Diff":-30
     },
     {
         "player.code":"003733",
@@ -2048,8 +2048,8 @@
         "WIR":8.8428571429,
         "WIR_40":18.6891432885,
         "WIR_Rank":108,
-        "PIR_Rank":118,
-        "Rank_Diff":10
+        "PIR_Rank":119,
+        "Rank_Diff":11
     },
     {
         "player.code":"010393",
@@ -2067,8 +2067,8 @@
         "WIR":7.04,
         "WIR_40":18.6737400531,
         "WIR_Rank":109,
-        "PIR_Rank":73,
-        "Rank_Diff":-36
+        "PIR_Rank":72,
+        "Rank_Diff":-37
     },
     {
         "player.code":"004888",
@@ -2090,23 +2090,23 @@
         "Rank_Diff":-41
     },
     {
-        "player.code":"014027",
-        "player.name":"DIAKITE, MAMADI",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":13,
-        "mins_played":10.7602564103,
-        "pointsScored":4.5384615385,
-        "assists":0.3846153846,
-        "totalRebounds":1.6153846154,
-        "TS%":65.0352733686,
-        "pir":4.6153846154,
-        "PIR_40":17.1571547718,
-        "WIR":4.9538461538,
-        "WIR_40":18.4153461218,
+        "player.code":"013389",
+        "player.name":"LEE, SABEN",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":12,
+        "mins_played":18.8305555556,
+        "pointsScored":6.0833333333,
+        "assists":4.0,
+        "totalRebounds":1.4166666667,
+        "TS%":50.9491903964,
+        "pir":7.0833333333,
+        "PIR_40":15.0464670305,
+        "WIR":8.675,
+        "WIR_40":18.4274966809,
         "WIR_Rank":111,
-        "PIR_Rank":105,
-        "Rank_Diff":-6
+        "PIR_Rank":132,
+        "Rank_Diff":21
     },
     {
         "player.code":"013506",
@@ -2124,27 +2124,27 @@
         "WIR":7.4071428571,
         "WIR_40":18.2704448686,
         "WIR_Rank":112,
-        "PIR_Rank":108,
-        "Rank_Diff":-4
+        "PIR_Rank":107,
+        "Rank_Diff":-5
     },
     {
         "player.code":"014786",
         "player.name":"NOWELL, JAYLEN",
         "player.team.name":"BES",
         "player.team.code":"BES",
-        "gamesPlayed":10,
-        "mins_played":21.6866666667,
-        "pointsScored":11.3,
-        "assists":2.2,
-        "totalRebounds":2.7,
-        "TS%":50.7910823445,
-        "pir":7.8,
-        "PIR_40":14.3867199508,
-        "WIR":9.84,
-        "WIR_40":18.1494005533,
+        "gamesPlayed":11,
+        "mins_played":20.9590909091,
+        "pointsScored":11.0,
+        "assists":2.0,
+        "totalRebounds":2.5454545455,
+        "TS%":50.1824817518,
+        "pir":7.3636363636,
+        "PIR_40":14.0533506831,
+        "WIR":9.5272727273,
+        "WIR_40":18.1826068098,
         "WIR_Rank":113,
-        "PIR_Rank":141,
-        "Rank_Diff":28
+        "PIR_Rank":148,
+        "Rank_Diff":35
     },
     {
         "player.code":"014107",
@@ -2204,25 +2204,6 @@
         "Rank_Diff":-31
     },
     {
-        "player.code":"013389",
-        "player.name":"LEE, SABEN",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":11,
-        "mins_played":19.25,
-        "pointsScored":6.1818181818,
-        "assists":3.9090909091,
-        "totalRebounds":1.3636363636,
-        "TS%":50.5050505051,
-        "pir":6.7272727273,
-        "PIR_40":13.9787485242,
-        "WIR":8.6363636364,
-        "WIR_40":17.945690673,
-        "WIR_Rank":117,
-        "PIR_Rank":150,
-        "Rank_Diff":33
-    },
-    {
         "player.code":"009754",
         "player.name":"LOYD, JORDAN",
         "player.team.name":"IST",
@@ -2237,9 +2218,9 @@
         "PIR_40":18.6657076065,
         "WIR":11.0733333333,
         "WIR_40":17.9212371876,
-        "WIR_Rank":118,
-        "PIR_Rank":87,
-        "Rank_Diff":-31
+        "WIR_Rank":117,
+        "PIR_Rank":88,
+        "Rank_Diff":-29
     },
     {
         "player.code":"014168",
@@ -2256,28 +2237,9 @@
         "PIR_40":14.4758735441,
         "WIR":9.7909090909,
         "WIR_40":17.9201331115,
-        "WIR_Rank":119,
-        "PIR_Rank":137,
-        "Rank_Diff":18
-    },
-    {
-        "player.code":"013900",
-        "player.name":"GACH, BOTH",
-        "player.team.name":"ASV",
-        "player.team.code":"ASV",
-        "gamesPlayed":14,
-        "mins_played":21.4797619048,
-        "pointsScored":9.4285714286,
-        "assists":1.7857142857,
-        "totalRebounds":2.0714285714,
-        "TS%":66.9099756691,
-        "pir":9.9285714286,
-        "PIR_40":18.489164773,
-        "WIR":9.6214285714,
-        "WIR_40":17.9171978052,
-        "WIR_Rank":120,
-        "PIR_Rank":90,
-        "Rank_Diff":-30
+        "WIR_Rank":118,
+        "PIR_Rank":139,
+        "Rank_Diff":21
     },
     {
         "player.code":"005637",
@@ -2294,9 +2256,9 @@
         "PIR_40":16.062992126,
         "WIR":8.8333333333,
         "WIR_40":17.885264342,
-        "WIR_Rank":121,
-        "PIR_Rank":119,
-        "Rank_Diff":-2
+        "WIR_Rank":119,
+        "PIR_Rank":120,
+        "Rank_Diff":1
     },
     {
         "player.code":"015139",
@@ -2313,9 +2275,9 @@
         "PIR_40":13.0832969908,
         "WIR":6.8266666667,
         "WIR_40":17.8630614915,
-        "WIR_Rank":122,
-        "PIR_Rank":167,
-        "Rank_Diff":45
+        "WIR_Rank":120,
+        "PIR_Rank":168,
+        "Rank_Diff":48
     },
     {
         "player.code":"014115",
@@ -2332,9 +2294,9 @@
         "PIR_40":11.0310559006,
         "WIR":4.9666666667,
         "WIR_40":17.7689440994,
-        "WIR_Rank":123,
-        "PIR_Rank":185,
-        "Rank_Diff":62
+        "WIR_Rank":121,
+        "PIR_Rank":186,
+        "Rank_Diff":65
     },
     {
         "player.code":"011199",
@@ -2351,9 +2313,9 @@
         "PIR_40":21.2094653812,
         "WIR":10.13,
         "WIR_40":17.7563540754,
-        "WIR_Rank":124,
-        "PIR_Rank":58,
-        "Rank_Diff":-66
+        "WIR_Rank":122,
+        "PIR_Rank":57,
+        "Rank_Diff":-65
     },
     {
         "player.code":"014738",
@@ -2370,9 +2332,9 @@
         "PIR_40":15.4963680387,
         "WIR":8.4,
         "WIR_40":17.750385208,
-        "WIR_Rank":125,
-        "PIR_Rank":127,
-        "Rank_Diff":2
+        "WIR_Rank":123,
+        "PIR_Rank":128,
+        "Rank_Diff":5
     },
     {
         "player.code":"007200",
@@ -2389,9 +2351,47 @@
         "PIR_40":18.487028559,
         "WIR":9.2363636364,
         "WIR_40":17.7196424678,
+        "WIR_Rank":124,
+        "PIR_Rank":90,
+        "Rank_Diff":-34
+    },
+    {
+        "player.code":"013900",
+        "player.name":"GACH, BOTH",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":15,
+        "mins_played":21.4688888889,
+        "pointsScored":9.1333333333,
+        "assists":1.8666666667,
+        "totalRebounds":2.0666666667,
+        "TS%":65.8907272028,
+        "pir":9.8666666667,
+        "PIR_40":18.3831901459,
+        "WIR":9.48,
+        "WIR_40":17.6627678294,
+        "WIR_Rank":125,
+        "PIR_Rank":95,
+        "Rank_Diff":-30
+    },
+    {
+        "player.code":"012610",
+        "player.name":"WARD, TYSON",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":15,
+        "mins_played":23.7622222222,
+        "pointsScored":8.4,
+        "assists":2.2,
+        "totalRebounds":3.7333333333,
+        "TS%":53.1018206339,
+        "pir":9.6,
+        "PIR_40":16.1601047414,
+        "WIR":10.4733333333,
+        "WIR_40":17.6302253811,
         "WIR_Rank":126,
-        "PIR_Rank":91,
-        "Rank_Diff":-35
+        "PIR_Rank":118,
+        "Rank_Diff":-8
     },
     {
         "player.code":"014026",
@@ -2409,27 +2409,8 @@
         "WIR":6.7545454545,
         "WIR_40":17.5580937377,
         "WIR_Rank":127,
-        "PIR_Rank":124,
-        "Rank_Diff":-3
-    },
-    {
-        "player.code":"012712",
-        "player.name":"HERNANGOMEZ, JUANCHO",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":11,
-        "mins_played":15.5151515152,
-        "pointsScored":4.5454545455,
-        "assists":0.2727272727,
-        "totalRebounds":4.0,
-        "TS%":70.1459034792,
-        "pir":7.5454545455,
-        "PIR_40":19.453125,
-        "WIR":6.8090909091,
-        "WIR_40":17.5546875,
-        "WIR_Rank":128,
-        "PIR_Rank":78,
-        "Rank_Diff":-50
+        "PIR_Rank":123,
+        "Rank_Diff":-4
     },
     {
         "player.code":"008987",
@@ -2446,9 +2427,9 @@
         "PIR_40":23.314576919,
         "WIR":9.1,
         "WIR_40":17.3903811445,
-        "WIR_Rank":129,
+        "WIR_Rank":128,
         "PIR_Rank":42,
-        "Rank_Diff":-87
+        "Rank_Diff":-86
     },
     {
         "player.code":"013367",
@@ -2465,9 +2446,9 @@
         "PIR_40":12.8676744359,
         "WIR":7.4692307692,
         "WIR_40":17.3534887184,
-        "WIR_Rank":130,
-        "PIR_Rank":169,
-        "Rank_Diff":39
+        "WIR_Rank":129,
+        "PIR_Rank":170,
+        "Rank_Diff":41
     },
     {
         "player.code":"015029",
@@ -2484,28 +2465,28 @@
         "PIR_40":13.7359384251,
         "WIR":9.76,
         "WIR_40":17.3357015986,
-        "WIR_Rank":131,
-        "PIR_Rank":156,
-        "Rank_Diff":25
+        "WIR_Rank":130,
+        "PIR_Rank":157,
+        "Rank_Diff":27
     },
     {
-        "player.code":"013250",
-        "player.name":"DEJULIUS, DAVID",
-        "player.team.name":"BES",
-        "player.team.code":"BES",
-        "gamesPlayed":11,
-        "mins_played":16.7348484848,
-        "pointsScored":6.6363636364,
-        "assists":2.4545454545,
-        "totalRebounds":0.9090909091,
-        "TS%":56.6770186335,
-        "pir":6.0909090909,
-        "PIR_40":14.5586238117,
-        "WIR":7.2272727273,
-        "WIR_40":17.2747849706,
-        "WIR_Rank":132,
-        "PIR_Rank":134,
-        "Rank_Diff":2
+        "player.code":"006832",
+        "player.name":"PONS, YVES",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":10,
+        "mins_played":13.0416666667,
+        "pointsScored":4.1,
+        "assists":0.2,
+        "totalRebounds":2.2,
+        "TS%":64.1426783479,
+        "pir":4.1,
+        "PIR_40":12.5750798722,
+        "WIR":5.62,
+        "WIR_40":17.2370607029,
+        "WIR_Rank":131,
+        "PIR_Rank":173,
+        "Rank_Diff":42
     },
     {
         "player.code":"011205",
@@ -2522,28 +2503,9 @@
         "PIR_40":16.2283996995,
         "WIR":10.8266666667,
         "WIR_40":17.2254386353,
-        "WIR_Rank":133,
+        "WIR_Rank":132,
         "PIR_Rank":116,
-        "Rank_Diff":-17
-    },
-    {
-        "player.code":"012606",
-        "player.name":"WRIGHT IV, MCKINLEY",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":14,
-        "mins_played":24.4345238095,
-        "pointsScored":8.4285714286,
-        "assists":3.0714285714,
-        "totalRebounds":2.7142857143,
-        "TS%":54.347826087,
-        "pir":8.5714285714,
-        "PIR_40":14.0316686967,
-        "WIR":10.4928571429,
-        "WIR_40":17.1771010962,
-        "WIR_Rank":134,
-        "PIR_Rank":149,
-        "Rank_Diff":15
+        "Rank_Diff":-16
     },
     {
         "player.code":"008384",
@@ -2560,9 +2522,9 @@
         "PIR_40":19.0306008488,
         "WIR":5.7909090909,
         "WIR_40":17.0739334376,
-        "WIR_Rank":135,
-        "PIR_Rank":82,
-        "Rank_Diff":-53
+        "WIR_Rank":133,
+        "PIR_Rank":81,
+        "Rank_Diff":-52
     },
     {
         "player.code":"015140",
@@ -2579,9 +2541,9 @@
         "PIR_40":16.4483703929,
         "WIR":6.22,
         "WIR_40":17.0514773073,
-        "WIR_Rank":136,
+        "WIR_Rank":134,
         "PIR_Rank":114,
-        "Rank_Diff":-22
+        "Rank_Diff":-20
     },
     {
         "player.code":"006835",
@@ -2598,9 +2560,9 @@
         "PIR_40":16.5428341241,
         "WIR":10.5466666667,
         "WIR_40":16.9940023275,
-        "WIR_Rank":137,
+        "WIR_Rank":135,
         "PIR_Rank":113,
-        "Rank_Diff":-24
+        "Rank_Diff":-22
     },
     {
         "player.code":"012700",
@@ -2617,9 +2579,28 @@
         "PIR_40":15.8419657914,
         "WIR":9.7933333333,
         "WIR_40":16.9867501807,
-        "WIR_Rank":138,
-        "PIR_Rank":123,
-        "Rank_Diff":-15
+        "WIR_Rank":136,
+        "PIR_Rank":122,
+        "Rank_Diff":-14
+    },
+    {
+        "player.code":"014027",
+        "player.name":"DIAKITE, MAMADI",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":14,
+        "mins_played":10.7321428571,
+        "pointsScored":4.3571428571,
+        "assists":0.3571428571,
+        "totalRebounds":1.5,
+        "TS%":60.5639396346,
+        "pir":3.9285714286,
+        "PIR_40":14.6422628952,
+        "WIR":4.55,
+        "WIR_40":16.9584026622,
+        "WIR_Rank":137,
+        "PIR_Rank":136,
+        "Rank_Diff":-1
     },
     {
         "player.code":"009992",
@@ -2636,9 +2617,9 @@
         "PIR_40":13.8086481998,
         "WIR":8.5071428571,
         "WIR_40":16.9547422742,
-        "WIR_Rank":139,
-        "PIR_Rank":153,
-        "Rank_Diff":14
+        "WIR_Rank":138,
+        "PIR_Rank":154,
+        "Rank_Diff":16
     },
     {
         "player.code":"014736",
@@ -2655,28 +2636,28 @@
         "PIR_40":13.867884149,
         "WIR":7.6076923077,
         "WIR_40":16.9325153374,
-        "WIR_Rank":140,
+        "WIR_Rank":139,
         "PIR_Rank":152,
-        "Rank_Diff":12
+        "Rank_Diff":13
     },
     {
-        "player.code":"012610",
-        "player.name":"WARD, TYSON",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":14,
-        "mins_played":23.6023809524,
-        "pointsScored":8.1428571429,
-        "assists":2.1428571429,
-        "totalRebounds":3.7142857143,
-        "TS%":51.6678752719,
-        "pir":9.0,
-        "PIR_40":15.2526984767,
-        "WIR":9.9642857143,
-        "WIR_40":16.8869161707,
-        "WIR_Rank":141,
-        "PIR_Rank":130,
-        "Rank_Diff":-11
+        "player.code":"012606",
+        "player.name":"WRIGHT IV, MCKINLEY",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":15,
+        "mins_played":24.1577777778,
+        "pointsScored":8.0,
+        "assists":3.1333333333,
+        "totalRebounds":2.6,
+        "TS%":52.8355054597,
+        "pir":8.1333333333,
+        "PIR_40":13.467022353,
+        "WIR":10.1933333333,
+        "WIR_40":16.877932113,
+        "WIR_Rank":140,
+        "PIR_Rank":161,
+        "Rank_Diff":21
     },
     {
         "player.code":"012742",
@@ -2693,9 +2674,9 @@
         "PIR_40":11.7259402341,
         "WIR":5.6181818182,
         "WIR_40":16.8526303829,
-        "WIR_Rank":142,
-        "PIR_Rank":181,
-        "Rank_Diff":39
+        "WIR_Rank":141,
+        "PIR_Rank":182,
+        "Rank_Diff":41
     },
     {
         "player.code":"015244",
@@ -2712,9 +2693,9 @@
         "PIR_40":13.7409527925,
         "WIR":5.4166666667,
         "WIR_40":16.8521119153,
-        "WIR_Rank":143,
-        "PIR_Rank":155,
-        "Rank_Diff":12
+        "WIR_Rank":142,
+        "PIR_Rank":156,
+        "Rank_Diff":14
     },
     {
         "player.code":"015085",
@@ -2731,9 +2712,9 @@
         "PIR_40":8.9588706393,
         "WIR":6.8733333333,
         "WIR_40":16.7938102348,
-        "WIR_Rank":144,
-        "PIR_Rank":193,
-        "Rank_Diff":49
+        "WIR_Rank":143,
+        "PIR_Rank":194,
+        "Rank_Diff":51
     },
     {
         "player.code":"007464",
@@ -2750,9 +2731,28 @@
         "PIR_40":14.7923494595,
         "WIR":10.1714285714,
         "WIR_40":16.7177028812,
+        "WIR_Rank":144,
+        "PIR_Rank":135,
+        "Rank_Diff":-9
+    },
+    {
+        "player.code":"013250",
+        "player.name":"DEJULIUS, DAVID",
+        "player.team.name":"BES",
+        "player.team.code":"BES",
+        "gamesPlayed":12,
+        "mins_played":17.7236111111,
+        "pointsScored":6.25,
+        "assists":2.75,
+        "totalRebounds":1.0,
+        "TS%":51.7955801105,
+        "pir":5.8333333333,
+        "PIR_40":13.165112452,
+        "WIR":7.375,
+        "WIR_40":16.6444636,
         "WIR_Rank":145,
-        "PIR_Rank":133,
-        "Rank_Diff":-12
+        "PIR_Rank":167,
+        "Rank_Diff":22
     },
     {
         "player.code":"005368",
@@ -2770,8 +2770,46 @@
         "WIR":5.4142857143,
         "WIR_40":16.641053787,
         "WIR_Rank":146,
-        "PIR_Rank":110,
-        "Rank_Diff":-36
+        "PIR_Rank":109,
+        "Rank_Diff":-37
+    },
+    {
+        "player.code":"006760",
+        "player.name":"BONGA, ISAAC",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":13,
+        "mins_played":18.3166666667,
+        "pointsScored":5.8461538462,
+        "assists":0.5384615385,
+        "totalRebounds":2.6153846154,
+        "TS%":65.6077348066,
+        "pir":6.3846153846,
+        "PIR_40":13.9427451529,
+        "WIR":7.5230769231,
+        "WIR_40":16.4289213971,
+        "WIR_Rank":147,
+        "PIR_Rank":151,
+        "Rank_Diff":4
+    },
+    {
+        "player.code":"012712",
+        "player.name":"HERNANGOMEZ, JUANCHO",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":12,
+        "mins_played":16.1111111111,
+        "pointsScored":4.4166666667,
+        "assists":0.25,
+        "totalRebounds":4.0833333333,
+        "TS%":66.1177644711,
+        "pir":7.3333333333,
+        "PIR_40":18.2068965517,
+        "WIR":6.6083333333,
+        "WIR_40":16.4068965517,
+        "WIR_Rank":148,
+        "PIR_Rank":96,
+        "Rank_Diff":-52
     },
     {
         "player.code":"013402",
@@ -2788,104 +2826,85 @@
         "PIR_40":18.0151133501,
         "WIR":9.04,
         "WIR_40":16.3949622166,
-        "WIR_Rank":147,
-        "PIR_Rank":94,
-        "Rank_Diff":-53
-    },
-    {
-        "player.code":"010357",
-        "player.name":"YABUSELE, GUERSCHON",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":14,
-        "mins_played":23.8178571429,
-        "pointsScored":8.4285714286,
-        "assists":1.1428571429,
-        "totalRebounds":5.0,
-        "TS%":52.4351226449,
-        "pir":10.0714285714,
-        "PIR_40":16.914080072,
-        "WIR":9.7428571429,
-        "WIR_40":16.3622732044,
-        "WIR_Rank":148,
-        "PIR_Rank":107,
-        "Rank_Diff":-41
+        "WIR_Rank":149,
+        "PIR_Rank":98,
+        "Rank_Diff":-51
     },
     {
         "player.code":"009035",
         "player.name":"BOLOMBOY, JOEL",
         "player.team.name":"ASV",
         "player.team.code":"ASV",
-        "gamesPlayed":12,
-        "mins_played":18.7402777778,
-        "pointsScored":6.0833333333,
-        "assists":0.8333333333,
-        "totalRebounds":4.4166666667,
-        "TS%":71.9637223975,
-        "pir":8.6666666667,
-        "PIR_40":18.4984806937,
-        "WIR":7.6166666667,
-        "WIR_40":16.2573186096,
-        "WIR_Rank":149,
-        "PIR_Rank":89,
-        "Rank_Diff":-60
-    },
-    {
-        "player.code":"008962",
-        "player.name":"HAYES-DAVIS, NIGEL",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":12,
-        "mins_played":27.5444444444,
-        "pointsScored":11.5833333333,
-        "assists":1.3333333333,
-        "totalRebounds":3.4166666667,
-        "TS%":58.3053691275,
-        "pir":11.9166666667,
-        "PIR_40":17.3053650666,
-        "WIR":11.1583333333,
-        "WIR_40":16.2041145623,
+        "gamesPlayed":13,
+        "mins_played":18.7243589744,
+        "pointsScored":6.1538461538,
+        "assists":0.7692307692,
+        "totalRebounds":4.3846153846,
+        "TS%":72.5163161711,
+        "pir":8.6153846154,
+        "PIR_40":18.4046559397,
+        "WIR":7.6692307692,
+        "WIR_40":16.3834303321,
         "WIR_Rank":150,
-        "PIR_Rank":103,
-        "Rank_Diff":-47
+        "PIR_Rank":94,
+        "Rank_Diff":-56
     },
     {
         "player.code":"003526",
         "player.name":"LIGHTY, DAVID",
         "player.team.name":"ASV",
         "player.team.code":"ASV",
-        "gamesPlayed":12,
-        "mins_played":11.4263888889,
-        "pointsScored":3.6666666667,
-        "assists":0.75,
-        "totalRebounds":0.9166666667,
-        "TS%":66.265060241,
-        "pir":4.0833333333,
-        "PIR_40":14.2943964993,
-        "WIR":4.6083333333,
-        "WIR_40":16.1322474778,
+        "gamesPlayed":13,
+        "mins_played":11.1333333333,
+        "pointsScored":3.5384615385,
+        "assists":0.7692307692,
+        "totalRebounds":1.0769230769,
+        "TS%":65.3409090909,
+        "pir":4.2307692308,
+        "PIR_40":15.2003684938,
+        "WIR":4.5461538462,
+        "WIR_40":16.3334868724,
         "WIR_Rank":151,
-        "PIR_Rank":144,
-        "Rank_Diff":-7
+        "PIR_Rank":130,
+        "Rank_Diff":-21
+    },
+    {
+        "player.code":"001133",
+        "player.name":"SHENGELIA, TORNIKE",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":14,
+        "mins_played":15.7226190476,
+        "pointsScored":7.0,
+        "assists":1.0714285714,
+        "totalRebounds":2.9285714286,
+        "TS%":57.3501872659,
+        "pir":6.5714285714,
+        "PIR_40":16.7184069054,
+        "WIR":6.3714285714,
+        "WIR_40":16.2095858257,
+        "WIR_Rank":152,
+        "PIR_Rank":111,
+        "Rank_Diff":-41
     },
     {
         "player.code":"015161",
         "player.name":"FODZO DADA, MARC-OWEN",
         "player.team.name":"ASV",
         "player.team.code":"ASV",
-        "gamesPlayed":13,
-        "mins_played":14.1307692308,
-        "pointsScored":6.4615384615,
-        "assists":2.1538461538,
-        "totalRebounds":1.2307692308,
-        "TS%":59.4900849858,
-        "pir":5.6153846154,
-        "PIR_40":15.8954817637,
-        "WIR":5.6769230769,
-        "WIR_40":16.0696788242,
-        "WIR_Rank":152,
-        "PIR_Rank":122,
-        "Rank_Diff":-30
+        "gamesPlayed":14,
+        "mins_played":14.6964285714,
+        "pointsScored":6.5714285714,
+        "assists":2.2142857143,
+        "totalRebounds":1.2857142857,
+        "TS%":57.0719602978,
+        "pir":5.5,
+        "PIR_40":14.9696233293,
+        "WIR":5.9357142857,
+        "WIR_40":16.1555285541,
+        "WIR_Rank":153,
+        "PIR_Rank":133,
+        "Rank_Diff":-20
     },
     {
         "player.code":"012515",
@@ -2902,9 +2921,9 @@
         "PIR_40":13.1964809384,
         "WIR":6.5909090909,
         "WIR_40":15.9457478006,
-        "WIR_Rank":153,
+        "WIR_Rank":154,
         "PIR_Rank":166,
-        "Rank_Diff":13
+        "Rank_Diff":12
     },
     {
         "player.code":"014005",
@@ -2921,9 +2940,28 @@
         "PIR_40":17.3308719731,
         "WIR":8.1533333333,
         "WIR_40":15.9365837767,
-        "WIR_Rank":154,
+        "WIR_Rank":155,
+        "PIR_Rank":104,
+        "Rank_Diff":-51
+    },
+    {
+        "player.code":"008962",
+        "player.name":"HAYES-DAVIS, NIGEL",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":13,
+        "mins_played":27.4269230769,
+        "pointsScored":11.6153846154,
+        "assists":1.3076923077,
+        "totalRebounds":3.6923076923,
+        "TS%":57.6511912034,
+        "pir":12.0,
+        "PIR_40":17.5010517459,
+        "WIR":10.8769230769,
+        "WIR_40":15.8631328004,
+        "WIR_Rank":156,
         "PIR_Rank":102,
-        "Rank_Diff":-52
+        "Rank_Diff":-54
     },
     {
         "player.code":"005713",
@@ -2940,9 +2978,9 @@
         "PIR_40":12.8236002408,
         "WIR":7.9545454545,
         "WIR_40":15.8037326911,
-        "WIR_Rank":155,
-        "PIR_Rank":171,
-        "Rank_Diff":16
+        "WIR_Rank":157,
+        "PIR_Rank":172,
+        "Rank_Diff":15
     },
     {
         "player.code":"014029",
@@ -2959,9 +2997,9 @@
         "PIR_40":10.5846774194,
         "WIR":5.21,
         "WIR_40":15.7560483871,
-        "WIR_Rank":156,
-        "PIR_Rank":189,
-        "Rank_Diff":33
+        "WIR_Rank":158,
+        "PIR_Rank":190,
+        "Rank_Diff":32
     },
     {
         "player.code":"011924",
@@ -2978,9 +3016,9 @@
         "PIR_40":16.3316980535,
         "WIR":7.4272727273,
         "WIR_40":15.5151131508,
-        "WIR_Rank":157,
+        "WIR_Rank":159,
         "PIR_Rank":115,
-        "Rank_Diff":-42
+        "Rank_Diff":-44
     },
     {
         "player.code":"010581",
@@ -2997,8 +3035,8 @@
         "PIR_40":9.5767053114,
         "WIR":7.9333333333,
         "WIR_40":15.4003774602,
-        "WIR_Rank":158,
-        "PIR_Rank":191,
+        "WIR_Rank":160,
+        "PIR_Rank":193,
         "Rank_Diff":33
     },
     {
@@ -3016,28 +3054,28 @@
         "PIR_40":12.9689286085,
         "WIR":4.3857142857,
         "WIR_40":15.313311857,
-        "WIR_Rank":159,
-        "PIR_Rank":168,
-        "Rank_Diff":9
+        "WIR_Rank":161,
+        "PIR_Rank":169,
+        "Rank_Diff":8
     },
     {
-        "player.code":"009680",
-        "player.name":"MORGAN, CONOR",
-        "player.team.name":"BES",
-        "player.team.code":"BES",
-        "gamesPlayed":14,
-        "mins_played":18.9821428571,
-        "pointsScored":7.0,
-        "assists":1.4285714286,
-        "totalRebounds":2.8571428571,
-        "TS%":68.1312569522,
-        "pir":7.2142857143,
-        "PIR_40":15.2022577611,
-        "WIR":7.25,
-        "WIR_40":15.2775164628,
-        "WIR_Rank":160,
-        "PIR_Rank":131,
-        "Rank_Diff":-29
+        "player.code":"010357",
+        "player.name":"YABUSELE, GUERSCHON",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":15,
+        "mins_played":23.3788888889,
+        "pointsScored":7.8666666667,
+        "assists":1.0666666667,
+        "totalRebounds":4.6666666667,
+        "TS%":51.5193852602,
+        "pir":9.0666666667,
+        "PIR_40":15.5125706953,
+        "WIR":8.9266666667,
+        "WIR_40":15.2730383537,
+        "WIR_Rank":162,
+        "PIR_Rank":127,
+        "Rank_Diff":-35
     },
     {
         "player.code":"004004",
@@ -3054,9 +3092,9 @@
         "PIR_40":14.1364747722,
         "WIR":8.1785714286,
         "WIR_40":15.2700600133,
-        "WIR_Rank":161,
+        "WIR_Rank":163,
         "PIR_Rank":146,
-        "Rank_Diff":-15
+        "Rank_Diff":-17
     },
     {
         "player.code":"013284",
@@ -3073,28 +3111,9 @@
         "PIR_40":12.2371899786,
         "WIR":6.72,
         "WIR_40":15.2285030845,
-        "WIR_Rank":162,
-        "PIR_Rank":175,
+        "WIR_Rank":164,
+        "PIR_Rank":177,
         "Rank_Diff":13
-    },
-    {
-        "player.code":"006760",
-        "player.name":"BONGA, ISAAC",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":12,
-        "mins_played":17.575,
-        "pointsScored":5.1666666667,
-        "assists":0.5833333333,
-        "totalRebounds":2.3333333333,
-        "TS%":60.4524180967,
-        "pir":5.0,
-        "PIR_40":11.3798008535,
-        "WIR":6.6583333333,
-        "WIR_40":15.1541014699,
-        "WIR_Rank":163,
-        "PIR_Rank":183,
-        "Rank_Diff":20
     },
     {
         "player.code":"014127",
@@ -3111,8 +3130,8 @@
         "PIR_40":17.6292668875,
         "WIR":8.74,
         "WIR_40":15.1058620193,
-        "WIR_Rank":164,
-        "PIR_Rank":100,
+        "WIR_Rank":165,
+        "PIR_Rank":101,
         "Rank_Diff":-64
     },
     {
@@ -3130,9 +3149,28 @@
         "PIR_40":13.9554201855,
         "WIR":4.1181818182,
         "WIR_40":15.0519174858,
-        "WIR_Rank":165,
-        "PIR_Rank":151,
-        "Rank_Diff":-14
+        "WIR_Rank":166,
+        "PIR_Rank":149,
+        "Rank_Diff":-17
+    },
+    {
+        "player.code":"011231",
+        "player.name":"BLOSSOMGAME, JARON",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":15,
+        "mins_played":17.6966666667,
+        "pointsScored":6.6666666667,
+        "assists":0.4,
+        "totalRebounds":2.6,
+        "TS%":64.0040962622,
+        "pir":7.5333333333,
+        "PIR_40":17.0276888303,
+        "WIR":6.6533333333,
+        "WIR_40":15.0386136749,
+        "WIR_Rank":167,
+        "PIR_Rank":105,
+        "Rank_Diff":-62
     },
     {
         "player.code":"006643",
@@ -3149,9 +3187,9 @@
         "PIR_40":14.3822987093,
         "WIR":5.4333333333,
         "WIR_40":15.0276582667,
-        "WIR_Rank":166,
-        "PIR_Rank":142,
-        "Rank_Diff":-24
+        "WIR_Rank":168,
+        "PIR_Rank":143,
+        "Rank_Diff":-25
     },
     {
         "player.code":"014740",
@@ -3168,27 +3206,8 @@
         "PIR_40":11.823780199,
         "WIR":5.0461538462,
         "WIR_40":14.9161534818,
-        "WIR_Rank":167,
-        "PIR_Rank":178,
-        "Rank_Diff":11
-    },
-    {
-        "player.code":"002676",
-        "player.name":"BUTKEVICIUS, ARNAS",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":20.3083333333,
-        "pointsScored":4.1428571429,
-        "assists":1.0714285714,
-        "totalRebounds":3.8571428571,
-        "TS%":58.1861958266,
-        "pir":6.0,
-        "PIR_40":11.8178087813,
-        "WIR":7.5642857143,
-        "WIR_40":14.8988803564,
-        "WIR_Rank":168,
-        "PIR_Rank":179,
+        "WIR_Rank":169,
+        "PIR_Rank":180,
         "Rank_Diff":11
     },
     {
@@ -3206,8 +3225,8 @@
         "PIR_40":13.780680027,
         "WIR":7.8571428571,
         "WIR_40":14.8615176762,
-        "WIR_Rank":169,
-        "PIR_Rank":154,
+        "WIR_Rank":170,
+        "PIR_Rank":155,
         "Rank_Diff":-15
     },
     {
@@ -3225,8 +3244,8 @@
         "PIR_40":13.6136136136,
         "WIR":8.6266666667,
         "WIR_40":14.8033748034,
-        "WIR_Rank":170,
-        "PIR_Rank":157,
+        "WIR_Rank":171,
+        "PIR_Rank":158,
         "Rank_Diff":-13
     },
     {
@@ -3244,9 +3263,28 @@
         "PIR_40":11.9539703441,
         "WIR":7.18,
         "WIR_40":14.7981908742,
-        "WIR_Rank":171,
-        "PIR_Rank":177,
-        "Rank_Diff":6
+        "WIR_Rank":172,
+        "PIR_Rank":179,
+        "Rank_Diff":7
+    },
+    {
+        "player.code":"012618",
+        "player.name":"MASSA, BODIAN",
+        "player.team.name":"ASV",
+        "player.team.code":"ASV",
+        "gamesPlayed":15,
+        "mins_played":14.8166666667,
+        "pointsScored":3.2666666667,
+        "assists":0.7333333333,
+        "totalRebounds":2.8,
+        "TS%":58.7248322148,
+        "pir":4.6,
+        "PIR_40":12.418447694,
+        "WIR":5.4266666667,
+        "WIR_40":14.6501687289,
+        "WIR_Rank":173,
+        "PIR_Rank":175,
+        "Rank_Diff":2
     },
     {
         "player.code":"014152",
@@ -3263,47 +3301,28 @@
         "PIR_40":12.4403897989,
         "WIR":8.3714285714,
         "WIR_40":14.5801368443,
-        "WIR_Rank":172,
-        "PIR_Rank":173,
-        "Rank_Diff":1
+        "WIR_Rank":174,
+        "PIR_Rank":174,
+        "Rank_Diff":0
     },
     {
         "player.code":"014316",
         "player.name":"JOSEPH, CORY",
         "player.team.name":"OLY",
         "player.team.code":"OLY",
-        "gamesPlayed":13,
-        "mins_played":19.5230769231,
-        "pointsScored":7.0,
-        "assists":1.8461538462,
-        "totalRebounds":0.7692307692,
-        "TS%":63.3351893096,
-        "pir":6.6153846154,
-        "PIR_40":13.5539795114,
-        "WIR":7.0384615385,
-        "WIR_40":14.4208037825,
-        "WIR_Rank":173,
-        "PIR_Rank":158,
-        "Rank_Diff":-15
-    },
-    {
-        "player.code":"012618",
-        "player.name":"MASSA, BODIAN",
-        "player.team.name":"ASV",
-        "player.team.code":"ASV",
         "gamesPlayed":14,
-        "mins_played":14.644047619,
-        "pointsScored":3.2142857143,
-        "assists":0.6428571429,
-        "totalRebounds":2.8571428571,
-        "TS%":58.1095041322,
-        "pir":4.5714285714,
-        "PIR_40":12.4867896919,
-        "WIR":5.2714285714,
-        "WIR_40":14.3988293635,
-        "WIR_Rank":174,
-        "PIR_Rank":172,
-        "Rank_Diff":-2
+        "mins_played":19.8047619048,
+        "pointsScored":7.1428571429,
+        "assists":2.0,
+        "totalRebounds":0.7857142857,
+        "TS%":65.1720542231,
+        "pir":7.0,
+        "PIR_40":14.1380139457,
+        "WIR":7.1142857143,
+        "WIR_40":14.3688386631,
+        "WIR_Rank":175,
+        "PIR_Rank":145,
+        "Rank_Diff":-30
     },
     {
         "player.code":"008829",
@@ -3320,9 +3339,9 @@
         "PIR_40":15.8059949529,
         "WIR":8.1,
         "WIR_40":14.3583430787,
-        "WIR_Rank":175,
+        "WIR_Rank":176,
         "PIR_Rank":125,
-        "Rank_Diff":-50
+        "Rank_Diff":-51
     },
     {
         "player.code":"010391",
@@ -3339,9 +3358,28 @@
         "PIR_40":8.3858403024,
         "WIR":6.9333333333,
         "WIR_40":14.2971703517,
-        "WIR_Rank":176,
-        "PIR_Rank":197,
-        "Rank_Diff":21
+        "WIR_Rank":177,
+        "PIR_Rank":196,
+        "Rank_Diff":19
+    },
+    {
+        "player.code":"009680",
+        "player.name":"MORGAN, CONOR",
+        "player.team.name":"BES",
+        "player.team.code":"BES",
+        "gamesPlayed":15,
+        "mins_played":18.9322222222,
+        "pointsScored":6.7333333333,
+        "assists":1.3333333333,
+        "totalRebounds":2.8666666667,
+        "TS%":64.8100616016,
+        "pir":6.6,
+        "PIR_40":13.9444803099,
+        "WIR":6.74,
+        "WIR_40":14.2402723165,
+        "WIR_Rank":178,
+        "PIR_Rank":150,
+        "Rank_Diff":-28
     },
     {
         "player.code":"013373",
@@ -3358,28 +3396,28 @@
         "PIR_40":11.2735974475,
         "WIR":4.7785714286,
         "WIR_40":14.2302579101,
-        "WIR_Rank":177,
-        "PIR_Rank":184,
-        "Rank_Diff":7
+        "WIR_Rank":179,
+        "PIR_Rank":185,
+        "Rank_Diff":6
     },
     {
-        "player.code":"011231",
-        "player.name":"BLOSSOMGAME, JARON",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":14,
-        "mins_played":17.9166666667,
-        "pointsScored":6.7857142857,
-        "assists":0.2857142857,
-        "totalRebounds":2.5,
-        "TS%":62.7642706131,
-        "pir":7.1428571429,
-        "PIR_40":15.9468438538,
-        "WIR":6.3142857143,
-        "WIR_40":14.0970099668,
-        "WIR_Rank":178,
-        "PIR_Rank":120,
-        "Rank_Diff":-58
+        "player.code":"002676",
+        "player.name":"BUTKEVICIUS, ARNAS",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":20.2033333333,
+        "pointsScored":4.0666666667,
+        "assists":1.0,
+        "totalRebounds":3.7333333333,
+        "TS%":57.7214231643,
+        "pir":5.8,
+        "PIR_40":11.4832535885,
+        "WIR":7.1066666667,
+        "WIR_40":14.0702854314,
+        "WIR_Rank":180,
+        "PIR_Rank":184,
+        "Rank_Diff":4
     },
     {
         "player.code":"015142",
@@ -3396,28 +3434,28 @@
         "PIR_40":11.6473442977,
         "WIR":5.4166666667,
         "WIR_40":14.0199514694,
-        "WIR_Rank":179,
-        "PIR_Rank":182,
-        "Rank_Diff":3
+        "WIR_Rank":181,
+        "PIR_Rank":183,
+        "Rank_Diff":2
     },
     {
         "player.code":"003091",
         "player.name":"BIRSEN, METECAN",
         "player.team.name":"BES",
         "player.team.code":"BES",
-        "gamesPlayed":11,
-        "mins_played":12.946969697,
-        "pointsScored":3.6363636364,
-        "assists":1.0,
-        "totalRebounds":3.1818181818,
-        "TS%":45.9558823529,
-        "pir":2.9090909091,
-        "PIR_40":8.9877121123,
-        "WIR":4.4909090909,
-        "WIR_40":13.8747805734,
-        "WIR_Rank":180,
+        "gamesPlayed":12,
+        "mins_played":12.9638888889,
+        "pointsScored":3.5,
+        "assists":0.9166666667,
+        "totalRebounds":3.25,
+        "TS%":47.1698113208,
+        "pir":3.25,
+        "PIR_40":10.0278551532,
+        "WIR":4.5416666667,
+        "WIR_40":14.0132847654,
+        "WIR_Rank":182,
         "PIR_Rank":192,
-        "Rank_Diff":12
+        "Rank_Diff":10
     },
     {
         "player.code":"011982",
@@ -3434,8 +3472,8 @@
         "PIR_40":14.4226471319,
         "WIR":7.7466666667,
         "WIR_40":13.8505090638,
-        "WIR_Rank":181,
-        "PIR_Rank":138,
+        "WIR_Rank":183,
+        "PIR_Rank":140,
         "Rank_Diff":-43
     },
     {
@@ -3453,9 +3491,9 @@
         "PIR_40":12.8331265774,
         "WIR":8.9733333333,
         "WIR_40":13.8187106985,
-        "WIR_Rank":182,
-        "PIR_Rank":170,
-        "Rank_Diff":-12
+        "WIR_Rank":184,
+        "PIR_Rank":171,
+        "Rank_Diff":-13
     },
     {
         "player.code":"008173",
@@ -3472,28 +3510,28 @@
         "PIR_40":12.17750258,
         "WIR":4.7571428571,
         "WIR_40":13.746130031,
-        "WIR_Rank":183,
-        "PIR_Rank":176,
+        "WIR_Rank":185,
+        "PIR_Rank":178,
         "Rank_Diff":-7
     },
     {
-        "player.code":"001133",
-        "player.name":"SHENGELIA, TORNIKE",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":13,
-        "mins_played":15.5358974359,
-        "pointsScored":6.1538461538,
-        "assists":0.9230769231,
-        "totalRebounds":2.6153846154,
-        "TS%":53.5618639529,
-        "pir":5.2307692308,
-        "PIR_40":13.4675689058,
-        "WIR":5.3384615385,
-        "WIR_40":13.7448423832,
-        "WIR_Rank":184,
-        "PIR_Rank":162,
-        "Rank_Diff":-22
+        "player.code":"002329",
+        "player.name":"ULANOVAS, EDGARAS",
+        "player.team.name":"ZAL",
+        "player.team.code":"ZAL",
+        "gamesPlayed":15,
+        "mins_played":15.4077777778,
+        "pointsScored":4.5333333333,
+        "assists":1.0666666667,
+        "totalRebounds":2.4666666667,
+        "TS%":58.2191780822,
+        "pir":5.8,
+        "PIR_40":15.0573303526,
+        "WIR":5.28,
+        "WIR_40":13.7073628038,
+        "WIR_Rank":186,
+        "PIR_Rank":131,
+        "Rank_Diff":-55
     },
     {
         "player.code":"014416",
@@ -3510,9 +3548,9 @@
         "PIR_40":13.4907251265,
         "WIR":7.44,
         "WIR_40":13.6869538556,
-        "WIR_Rank":185,
-        "PIR_Rank":160,
-        "Rank_Diff":-25
+        "WIR_Rank":187,
+        "PIR_Rank":159,
+        "Rank_Diff":-28
     },
     {
         "player.code":"014732",
@@ -3529,8 +3567,8 @@
         "PIR_40":12.3438648053,
         "WIR":7.1083333333,
         "WIR_40":13.6744372453,
-        "WIR_Rank":186,
-        "PIR_Rank":174,
+        "WIR_Rank":188,
+        "PIR_Rank":176,
         "Rank_Diff":-12
     },
     {
@@ -3548,9 +3586,9 @@
         "PIR_40":13.4746624074,
         "WIR":7.8066666667,
         "WIR_40":13.6024393785,
-        "WIR_Rank":187,
-        "PIR_Rank":161,
-        "Rank_Diff":-26
+        "WIR_Rank":189,
+        "PIR_Rank":160,
+        "Rank_Diff":-29
     },
     {
         "player.code":"002849",
@@ -3567,8 +3605,8 @@
         "PIR_40":14.4221270991,
         "WIR":6.75,
         "WIR_40":13.3355284821,
-        "WIR_Rank":188,
-        "PIR_Rank":139,
+        "WIR_Rank":190,
+        "PIR_Rank":141,
         "Rank_Diff":-49
     },
     {
@@ -3586,9 +3624,9 @@
         "PIR_40":11.7276793109,
         "WIR":4.7214285714,
         "WIR_40":13.1389763127,
-        "WIR_Rank":189,
-        "PIR_Rank":180,
-        "Rank_Diff":-9
+        "WIR_Rank":191,
+        "PIR_Rank":181,
+        "Rank_Diff":-10
     },
     {
         "player.code":"001844",
@@ -3605,66 +3643,28 @@
         "PIR_40":10.9903923857,
         "WIR":4.6230769231,
         "WIR_40":12.951423184,
-        "WIR_Rank":190,
-        "PIR_Rank":186,
-        "Rank_Diff":-4
-    },
-    {
-        "player.code":"002329",
-        "player.name":"ULANOVAS, EDGARAS",
-        "player.team.name":"ZAL",
-        "player.team.code":"ZAL",
-        "gamesPlayed":14,
-        "mins_played":15.6273809524,
-        "pointsScored":4.2142857143,
-        "assists":1.0714285714,
-        "totalRebounds":2.3571428571,
-        "TS%":59.5718901454,
-        "pir":5.5714285714,
-        "PIR_40":14.2606840862,
-        "WIR":4.9285714286,
-        "WIR_40":12.6152205378,
-        "WIR_Rank":191,
-        "PIR_Rank":145,
-        "Rank_Diff":-46
+        "WIR_Rank":192,
+        "PIR_Rank":187,
+        "Rank_Diff":-5
     },
     {
         "player.code":"007527",
         "player.name":"BADIO, BRANCOU",
         "player.team.name":"PAN",
         "player.team.code":"PAN",
-        "gamesPlayed":13,
-        "mins_played":17.091025641,
-        "pointsScored":4.0769230769,
-        "assists":2.2307692308,
-        "totalRebounds":2.2307692308,
-        "TS%":45.5639614856,
-        "pir":3.7692307692,
-        "PIR_40":8.8215437702,
-        "WIR":5.3615384615,
-        "WIR_40":12.5481959343,
-        "WIR_Rank":192,
-        "PIR_Rank":194,
-        "Rank_Diff":2
-    },
-    {
-        "player.code":"001255",
-        "player.name":"PAPANIKOLAOU, KOSTAS",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":13,
-        "mins_played":15.3756410256,
-        "pointsScored":3.0769230769,
-        "assists":1.0769230769,
-        "totalRebounds":2.1538461538,
-        "TS%":47.258979206,
-        "pir":3.3846153846,
-        "PIR_40":8.8051363295,
-        "WIR":4.7923076923,
-        "WIR_40":12.4672725757,
+        "gamesPlayed":14,
+        "mins_played":16.575,
+        "pointsScored":3.9285714286,
+        "assists":2.1428571429,
+        "totalRebounds":2.1428571429,
+        "TS%":45.7114361702,
+        "pir":3.4285714286,
+        "PIR_40":8.2740788623,
+        "WIR":5.1428571429,
+        "WIR_40":12.4111182935,
         "WIR_Rank":193,
-        "PIR_Rank":195,
-        "Rank_Diff":2
+        "PIR_Rank":197,
+        "Rank_Diff":4
     },
     {
         "player.code":"006896",
@@ -3682,8 +3682,27 @@
         "WIR":3.7166666667,
         "WIR_40":12.0867208672,
         "WIR_Rank":194,
-        "PIR_Rank":188,
-        "Rank_Diff":-6
+        "PIR_Rank":189,
+        "Rank_Diff":-5
+    },
+    {
+        "player.code":"001255",
+        "player.name":"PAPANIKOLAOU, KOSTAS",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":14,
+        "mins_played":14.7654761905,
+        "pointsScored":2.8571428571,
+        "assists":1.0,
+        "totalRebounds":2.0714285714,
+        "TS%":45.1263537906,
+        "pir":2.8571428571,
+        "PIR_40":7.740062888,
+        "WIR":4.3214285714,
+        "WIR_40":11.7068451181,
+        "WIR_Rank":195,
+        "PIR_Rank":198,
+        "Rank_Diff":3
     },
     {
         "player.code":"010431",
@@ -3700,9 +3719,28 @@
         "PIR_40":5.4852320675,
         "WIR":3.6933333333,
         "WIR_40":11.6877637131,
-        "WIR_Rank":195,
-        "PIR_Rank":201,
-        "Rank_Diff":6
+        "WIR_Rank":196,
+        "PIR_Rank":203,
+        "Rank_Diff":7
+    },
+    {
+        "player.code":"014731",
+        "player.name":"MINTZ, DAVION",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":10,
+        "mins_played":12.1333333333,
+        "pointsScored":2.3,
+        "assists":0.9,
+        "totalRebounds":1.5,
+        "TS%":39.0625,
+        "pir":1.7,
+        "PIR_40":5.6043956044,
+        "WIR":3.46,
+        "WIR_40":11.4065934066,
+        "WIR_Rank":197,
+        "PIR_Rank":202,
+        "Rank_Diff":5
     },
     {
         "player.code":"002968",
@@ -3719,8 +3757,8 @@
         "PIR_40":2.8419182948,
         "WIR":3.0769230769,
         "WIR_40":11.3676731794,
-        "WIR_Rank":196,
-        "PIR_Rank":203,
+        "WIR_Rank":198,
+        "PIR_Rank":205,
         "Rank_Diff":7
     },
     {
@@ -3738,9 +3776,9 @@
         "PIR_40":10.2963374911,
         "WIR":5.4090909091,
         "WIR_40":11.3450385318,
-        "WIR_Rank":197,
-        "PIR_Rank":190,
-        "Rank_Diff":-7
+        "WIR_Rank":199,
+        "PIR_Rank":191,
+        "Rank_Diff":-8
     },
     {
         "player.code":"011837",
@@ -3757,8 +3795,8 @@
         "PIR_40":14.8447722136,
         "WIR":3.2833333333,
         "WIR_40":11.2477697157,
-        "WIR_Rank":198,
-        "PIR_Rank":132,
+        "WIR_Rank":200,
+        "PIR_Rank":134,
         "Rank_Diff":-66
     },
     {
@@ -3776,9 +3814,9 @@
         "PIR_40":8.6054552439,
         "WIR":3.3181818182,
         "WIR_40":11.2178255859,
-        "WIR_Rank":199,
-        "PIR_Rank":196,
-        "Rank_Diff":-3
+        "WIR_Rank":201,
+        "PIR_Rank":195,
+        "Rank_Diff":-6
     },
     {
         "player.code":"006482",
@@ -3795,9 +3833,9 @@
         "PIR_40":7.3538173462,
         "WIR":3.7357142857,
         "WIR_40":10.6834624223,
-        "WIR_Rank":200,
-        "PIR_Rank":198,
-        "Rank_Diff":-2
+        "WIR_Rank":202,
+        "PIR_Rank":199,
+        "Rank_Diff":-3
     },
     {
         "player.code":"007736",
@@ -3814,8 +3852,8 @@
         "PIR_40":5.1737518324,
         "WIR":3.6357142857,
         "WIR_40":10.5337587307,
-        "WIR_Rank":201,
-        "PIR_Rank":202,
+        "WIR_Rank":203,
+        "PIR_Rank":204,
         "Rank_Diff":1
     },
     {
@@ -3833,9 +3871,9 @@
         "PIR_40":6.5580406841,
         "WIR":3.525,
         "WIR_40":10.2742637385,
-        "WIR_Rank":202,
-        "PIR_Rank":200,
-        "Rank_Diff":-2
+        "WIR_Rank":204,
+        "PIR_Rank":201,
+        "Rank_Diff":-3
     },
     {
         "player.code":"012710",
@@ -3852,8 +3890,8 @@
         "PIR_40":7.3304825901,
         "WIR":3.7571428571,
         "WIR_40":9.639584606,
-        "WIR_Rank":203,
-        "PIR_Rank":199,
-        "Rank_Diff":-4
+        "WIR_Rank":205,
+        "PIR_Rank":200,
+        "Rank_Diff":-5
     }
 ]

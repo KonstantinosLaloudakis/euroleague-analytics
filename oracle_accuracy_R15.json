@@ -1,38 +1,38 @@
 {
-  "n_games": 263,
-  "accuracy": 62.4,
-  "brier_score": 0.2239,
-  "log_loss": 0.6376,
+  "n_games": 269,
+  "accuracy": 63.2,
+  "brier_score": 0.2191,
+  "log_loss": 0.6259,
   "calibration": [
     {
       "Bucket": "50-60%",
-      "Count": 94,
-      "Accuracy": 53.2,
+      "Count": 91,
+      "Accuracy": 51.6,
       "AvgConfidence": 56.1
     },
     {
       "Bucket": "60-70%",
-      "Count": 70,
-      "Accuracy": 52.9,
-      "AvgConfidence": 65.5
+      "Count": 76,
+      "Accuracy": 56.6,
+      "AvgConfidence": 65.8
     },
     {
       "Bucket": "70-80%",
-      "Count": 54,
-      "Accuracy": 70.4,
-      "AvgConfidence": 76.1
+      "Count": 55,
+      "Accuracy": 70.9,
+      "AvgConfidence": 76.2
     },
     {
       "Bucket": "80-90%",
-      "Count": 27,
-      "Accuracy": 85.2,
-      "AvgConfidence": 84.4
+      "Count": 25,
+      "Accuracy": 84.0,
+      "AvgConfidence": 84.8
     },
     {
       "Bucket": "90%+",
-      "Count": 18,
-      "Accuracy": 88.9,
-      "AvgConfidence": 92.5
+      "Count": 22,
+      "Accuracy": 90.9,
+      "AvgConfidence": 92.8
     }
   ],
   "per_round": [
@@ -49,22 +49,22 @@
     {
       "Round": 3,
       "Games": 10,
-      "Accuracy": 60.0
+      "Accuracy": 70.0
     },
     {
       "Round": 4,
       "Games": 10,
-      "Accuracy": 60.0
+      "Accuracy": 50.0
     },
     {
       "Round": 5,
       "Games": 20,
-      "Accuracy": 70.0
+      "Accuracy": 75.0
     },
     {
       "Round": 6,
       "Games": 30,
-      "Accuracy": 56.7
+      "Accuracy": 60.0
     },
     {
       "Round": 7,
@@ -74,7 +74,7 @@
     {
       "Round": 8,
       "Games": 20,
-      "Accuracy": 70.0
+      "Accuracy": 65.0
     },
     {
       "Round": 9,
@@ -84,7 +84,7 @@
     {
       "Round": 10,
       "Games": 20,
-      "Accuracy": 35.0
+      "Accuracy": 40.0
     },
     {
       "Round": 11,
@@ -108,8 +108,8 @@
     },
     {
       "Round": 15,
-      "Games": 14,
-      "Accuracy": 57.1
+      "Games": 20,
+      "Accuracy": 60.0
     }
   ]
 }

@@ -2142,7 +2142,7 @@
     "arenaname": "TURKCELL BASKETBALL DEVELOPMENT CENTER",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "15",
@@ -2157,7 +2157,7 @@
     "arenaname": "SUNEL ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "15",
@@ -2187,7 +2187,7 @@
     "arenaname": "ZALGIRIO ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "15",
@@ -2349,7 +2349,7 @@
     "homecode": "PAR",
     "awayteam": "FC BARCELONA",
     "awaycode": "BAR",
-    "arenaname": "BELGRADE ARENA",
+    "arenaname": "ALEKSANDAR NIKOLIC HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -3123,7 +3123,7 @@
     "gameday": "21",
     "round": "RS",
     "date": "Jan 07, 2027",
-    "startime": "18:00",
+    "startime": "18:20",
     "gamecode": "E2026_203",
     "hometeam": "MACCABI RAPYD TEL AVIV",
     "homecode": "TEL",
@@ -3288,7 +3288,7 @@
     "gameday": "22",
     "round": "RS",
     "date": "Jan 12, 2027",
-    "startime": "20:30",
+    "startime": "20:05",
     "gamecode": "E2026_214",
     "hometeam": "MACCABI RAPYD TEL AVIV",
     "homecode": "TEL",

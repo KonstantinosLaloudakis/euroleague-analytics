@@ -1,8 +1,8 @@
 [
     {
         "Team": "OLY",
-        "Elo": 1594.9,
-        "Delta": 94.9
+        "Elo": 1597.0,
+        "Delta": 97.0
     },
     {
         "Team": "ULK",
@@ -15,14 +15,14 @@
         "Delta": 61.8
     },
     {
+        "Team": "PAN",
+        "Elo": 1551.4,
+        "Delta": 51.4
+    },
+    {
         "Team": "PAM",
         "Elo": 1549.3,
         "Delta": 49.3
-    },
-    {
-        "Team": "PAN",
-        "Elo": 1546.5,
-        "Delta": 46.5
     },
     {
         "Team": "BAR",
@@ -31,13 +31,8 @@
     },
     {
         "Team": "DUB",
-        "Elo": 1525.3,
-        "Delta": 25.3
-    },
-    {
-        "Team": "ZAL",
-        "Elo": 1511.8,
-        "Delta": 11.8
+        "Elo": 1530.8,
+        "Delta": 30.8
     },
     {
         "Team": "RED",
@@ -55,14 +50,19 @@
         "Delta": 7.7
     },
     {
+        "Team": "ZAL",
+        "Elo": 1506.3,
+        "Delta": 6.3
+    },
+    {
         "Team": "PAR",
         "Elo": 1492.6,
         "Delta": -7.4
     },
     {
         "Team": "BES",
-        "Elo": 1490.3,
-        "Delta": -9.7
+        "Elo": 1485.4,
+        "Delta": -14.6
     },
     {
         "Team": "MIL",
@@ -96,7 +96,7 @@
     },
     {
         "Team": "ASV",
-        "Elo": 1413.1,
-        "Delta": -86.9
+        "Elo": 1411.0,
+        "Delta": -89.0
     }
 ]

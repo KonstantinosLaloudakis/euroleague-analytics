@@ -2,23 +2,19 @@
     {
         "Team": "OLY",
         "Rank": 1,
-        "Record": "11-3",
-        "Wins": 11,
+        "Record": "12-3",
+        "Wins": 12,
         "Losses": 3,
-        "Adj_Off": 90.06,
-        "Adj_Def": 80.84,
-        "Adj_Net": 9.22,
-        "Raw_Net": 9.14,
-        "Remaining_SOS": 53.67,
-        "SOS_WinPct": 0.5367,
-        "Remaining_Games": 24,
-        "Home_Games": 12,
+        "Adj_Off": 89.71,
+        "Adj_Def": 80.66,
+        "Adj_Net": 9.05,
+        "Raw_Net": 9.6,
+        "Remaining_SOS": 55.23,
+        "SOS_WinPct": 0.5523,
+        "Remaining_Games": 23,
+        "Home_Games": 11,
         "Away_Games": 12,
         "Remaining_Opponents": [
-            {
-                "team": "ASV",
-                "loc": "home"
-            },
             {
                 "team": "PAN",
                 "loc": "away"
@@ -119,9 +115,9 @@
         "Record": "9-6",
         "Wins": 9,
         "Losses": 6,
-        "Adj_Off": 97.49,
-        "Adj_Def": 90.53,
-        "Adj_Net": 6.95,
+        "Adj_Off": 97.41,
+        "Adj_Def": 90.55,
+        "Adj_Net": 6.87,
         "Raw_Net": 6.6,
         "Remaining_SOS": 50.0,
         "SOS_WinPct": 0.5,
@@ -226,23 +222,19 @@
     {
         "Team": "PAN",
         "Rank": 3,
-        "Record": "10-4",
-        "Wins": 10,
+        "Record": "11-4",
+        "Wins": 11,
         "Losses": 4,
-        "Adj_Off": 84.95,
-        "Adj_Def": 78.52,
-        "Adj_Net": 6.43,
-        "Raw_Net": 7.14,
-        "Remaining_SOS": 49.72,
-        "SOS_WinPct": 0.4972,
-        "Remaining_Games": 24,
+        "Adj_Off": 84.64,
+        "Adj_Def": 78.15,
+        "Adj_Net": 6.48,
+        "Raw_Net": 7.47,
+        "Remaining_SOS": 51.15,
+        "SOS_WinPct": 0.5115,
+        "Remaining_Games": 23,
         "Home_Games": 11,
-        "Away_Games": 13,
+        "Away_Games": 12,
         "Remaining_Opponents": [
-            {
-                "team": "BES",
-                "loc": "away"
-            },
             {
                 "team": "OLY",
                 "loc": "home"
@@ -343,12 +335,12 @@
         "Record": "10-5",
         "Wins": 10,
         "Losses": 5,
-        "Adj_Off": 84.87,
-        "Adj_Def": 78.92,
-        "Adj_Net": 5.94,
+        "Adj_Off": 84.81,
+        "Adj_Def": 78.91,
+        "Adj_Net": 5.9,
         "Raw_Net": 5.93,
-        "Remaining_SOS": 48.8,
-        "SOS_WinPct": 0.488,
+        "Remaining_SOS": 48.52,
+        "SOS_WinPct": 0.4852,
         "Remaining_Games": 23,
         "Home_Games": 11,
         "Away_Games": 12,
@@ -453,12 +445,12 @@
         "Record": "11-4",
         "Wins": 11,
         "Losses": 4,
-        "Adj_Off": 91.89,
-        "Adj_Def": 86.27,
+        "Adj_Off": 92.04,
+        "Adj_Def": 86.42,
         "Adj_Net": 5.62,
         "Raw_Net": 6.47,
-        "Remaining_SOS": 53.29,
-        "SOS_WinPct": 0.5329,
+        "Remaining_SOS": 53.22,
+        "SOS_WinPct": 0.5322,
         "Remaining_Games": 23,
         "Home_Games": 11,
         "Away_Games": 12,
@@ -558,17 +550,127 @@
         ]
     },
     {
-        "Team": "PAR",
+        "Team": "DUB",
         "Rank": 6,
+        "Record": "10-5",
+        "Wins": 10,
+        "Losses": 5,
+        "Adj_Off": 86.19,
+        "Adj_Def": 84.8,
+        "Adj_Net": 1.39,
+        "Raw_Net": 1.8,
+        "Remaining_SOS": 49.71,
+        "SOS_WinPct": 0.4971,
+        "Remaining_Games": 23,
+        "Home_Games": 12,
+        "Away_Games": 11,
+        "Remaining_Opponents": [
+            {
+                "team": "BES",
+                "loc": "home"
+            },
+            {
+                "team": "PAM",
+                "loc": "away"
+            },
+            {
+                "team": "ASV",
+                "loc": "away"
+            },
+            {
+                "team": "PAN",
+                "loc": "home"
+            },
+            {
+                "team": "MAD",
+                "loc": "away"
+            },
+            {
+                "team": "MUN",
+                "loc": "home"
+            },
+            {
+                "team": "ULK",
+                "loc": "home"
+            },
+            {
+                "team": "TEL",
+                "loc": "home"
+            },
+            {
+                "team": "IST",
+                "loc": "away"
+            },
+            {
+                "team": "BAR",
+                "loc": "away"
+            },
+            {
+                "team": "PAN",
+                "loc": "away"
+            },
+            {
+                "team": "VIR",
+                "loc": "home"
+            },
+            {
+                "team": "BES",
+                "loc": "away"
+            },
+            {
+                "team": "OLY",
+                "loc": "home"
+            },
+            {
+                "team": "PAM",
+                "loc": "home"
+            },
+            {
+                "team": "RED",
+                "loc": "away"
+            },
+            {
+                "team": "MIL",
+                "loc": "home"
+            },
+            {
+                "team": "BAS",
+                "loc": "home"
+            },
+            {
+                "team": "HTA",
+                "loc": "away"
+            },
+            {
+                "team": "PRS",
+                "loc": "away"
+            },
+            {
+                "team": "ZAL",
+                "loc": "home"
+            },
+            {
+                "team": "PAR",
+                "loc": "away"
+            },
+            {
+                "team": "ASV",
+                "loc": "home"
+            }
+        ]
+    },
+    {
+        "Team": "PAR",
+        "Rank": 7,
         "Record": "9-6",
         "Wins": 9,
         "Losses": 6,
-        "Adj_Off": 79.27,
-        "Adj_Def": 77.91,
-        "Adj_Net": 1.37,
+        "Adj_Off": 79.2,
+        "Adj_Def": 77.85,
+        "Adj_Net": 1.35,
         "Raw_Net": 2.0,
-        "Remaining_SOS": 49.42,
-        "SOS_WinPct": 0.4942,
+        "Remaining_SOS": 49.43,
+        "SOS_WinPct": 0.4943,
         "Remaining_Games": 23,
         "Home_Games": 12,
         "Away_Games": 11,
@@ -669,16 +771,16 @@
     },
     {
         "Team": "BAR",
-        "Rank": 7,
+        "Rank": 8,
         "Record": "8-7",
         "Wins": 8,
         "Losses": 7,
-        "Adj_Off": 88.86,
-        "Adj_Def": 87.78,
-        "Adj_Net": 1.08,
+        "Adj_Off": 88.83,
+        "Adj_Def": 87.76,
+        "Adj_Net": 1.07,
         "Raw_Net": 0.07,
-        "Remaining_SOS": 48.21,
-        "SOS_WinPct": 0.4821,
+        "Remaining_SOS": 48.55,
+        "SOS_WinPct": 0.4855,
         "Remaining_Games": 23,
         "Home_Games": 11,
         "Away_Games": 12,
@@ -778,131 +880,17 @@
         ]
     },
     {
-        "Team": "ZAL",
-        "Rank": 8,
-        "Record": "8-6",
-        "Wins": 8,
-        "Losses": 6,
-        "Adj_Off": 87.78,
-        "Adj_Def": 86.83,
-        "Adj_Net": 0.95,
-        "Raw_Net": 0.64,
-        "Remaining_SOS": 49.16,
-        "SOS_WinPct": 0.4916,
-        "Remaining_Games": 24,
-        "Home_Games": 13,
-        "Away_Games": 11,
-        "Remaining_Opponents": [
-            {
-                "team": "DUB",
-                "loc": "home"
-            },
-            {
-                "team": "BAS",
-                "loc": "home"
-            },
-            {
-                "team": "TEL",
-                "loc": "away"
-            },
-            {
-                "team": "HTA",
-                "loc": "away"
-            },
-            {
-                "team": "PAM",
-                "loc": "home"
-            },
-            {
-                "team": "PAR",
-                "loc": "away"
-            },
-            {
-                "team": "PRS",
-                "loc": "home"
-            },
-            {
-                "team": "ASV",
-                "loc": "away"
-            },
-            {
-                "team": "RED",
-                "loc": "home"
-            },
-            {
-                "team": "VIR",
-                "loc": "home"
-            },
-            {
-                "team": "BAS",
-                "loc": "away"
-            },
-            {
-                "team": "IST",
-                "loc": "away"
-            },
-            {
-                "team": "BES",
-                "loc": "home"
-            },
-            {
-                "team": "MAD",
-                "loc": "home"
-            },
-            {
-                "team": "PAM",
-                "loc": "away"
-            },
-            {
-                "team": "BAR",
-                "loc": "home"
-            },
-            {
-                "team": "MIL",
-                "loc": "home"
-            },
-            {
-                "team": "PAN",
-                "loc": "away"
-            },
-            {
-                "team": "TEL",
-                "loc": "home"
-            },
-            {
-                "team": "MUN",
-                "loc": "away"
-            },
-            {
-                "team": "HTA",
-                "loc": "home"
-            },
-            {
-                "team": "DUB",
-                "loc": "away"
-            },
-            {
-                "team": "OLY",
-                "loc": "away"
-            },
-            {
-                "team": "ULK",
-                "loc": "home"
-            }
-        ]
-    },
-    {
         "Team": "RED",
         "Rank": 9,
         "Record": "8-7",
         "Wins": 8,
         "Losses": 7,
-        "Adj_Off": 84.24,
+        "Adj_Off": 84.22,
         "Adj_Def": 83.86,
-        "Adj_Net": 0.38,
+        "Adj_Net": 0.36,
         "Raw_Net": 1.07,
-        "Remaining_SOS": 48.17,
-        "SOS_WinPct": 0.4817,
+        "Remaining_SOS": 47.93,
+        "SOS_WinPct": 0.4793,
         "Remaining_Games": 23,
         "Home_Games": 12,
         "Away_Games": 11,
@@ -1007,8 +995,8 @@
         "Record": "6-9",
         "Wins": 6,
         "Losses": 9,
-        "Adj_Off": 84.61,
-        "Adj_Def": 84.66,
+        "Adj_Off": 84.57,
+        "Adj_Def": 84.62,
         "Adj_Net": -0.05,
         "Raw_Net": -0.13,
         "Remaining_SOS": 49.71,
@@ -1112,103 +1100,27 @@
         ]
     },
     {
-        "Team": "DUB",
+        "Team": "HTA",
         "Rank": 11,
-        "Record": "9-5",
-        "Wins": 9,
-        "Losses": 5,
-        "Adj_Off": 84.28,
-        "Adj_Def": 84.37,
-        "Adj_Net": -0.08,
-        "Raw_Net": 0.57,
-        "Remaining_SOS": 50.0,
-        "SOS_WinPct": 0.5,
-        "Remaining_Games": 24,
+        "Record": "7-8",
+        "Wins": 7,
+        "Losses": 8,
+        "Adj_Off": 88.12,
+        "Adj_Def": 88.24,
+        "Adj_Net": -0.12,
+        "Raw_Net": 0.2,
+        "Remaining_SOS": 51.45,
+        "SOS_WinPct": 0.5145,
+        "Remaining_Games": 23,
         "Home_Games": 12,
-        "Away_Games": 12,
+        "Away_Games": 11,
         "Remaining_Opponents": [
             {
-                "team": "ZAL",
-                "loc": "away"
-            },
-            {
-                "team": "BES",
-                "loc": "home"
-            },
-            {
-                "team": "PAM",
-                "loc": "away"
-            },
-            {
                 "team": "ASV",
-                "loc": "away"
-            },
-            {
-                "team": "PAN",
-                "loc": "home"
-            },
-            {
-                "team": "MAD",
-                "loc": "away"
-            },
-            {
-                "team": "MUN",
                 "loc": "home"
             },
             {
                 "team": "ULK",
-                "loc": "home"
-            },
-            {
-                "team": "TEL",
-                "loc": "home"
-            },
-            {
-                "team": "IST",
-                "loc": "away"
-            },
-            {
-                "team": "BAR",
-                "loc": "away"
-            },
-            {
-                "team": "PAN",
-                "loc": "away"
-            },
-            {
-                "team": "VIR",
-                "loc": "home"
-            },
-            {
-                "team": "BES",
-                "loc": "away"
-            },
-            {
-                "team": "OLY",
-                "loc": "home"
-            },
-            {
-                "team": "PAM",
-                "loc": "home"
-            },
-            {
-                "team": "RED",
-                "loc": "away"
-            },
-            {
-                "team": "MIL",
-                "loc": "home"
-            },
-            {
-                "team": "BAS",
-                "loc": "home"
-            },
-            {
-                "team": "HTA",
-                "loc": "away"
-            },
-            {
-                "team": "PRS",
                 "loc": "away"
             },
             {
@@ -1217,11 +1129,83 @@
             },
             {
                 "team": "PAR",
+                "loc": "home"
+            },
+            {
+                "team": "TEL",
+                "loc": "home"
+            },
+            {
+                "team": "MIL",
                 "loc": "away"
             },
             {
-                "team": "ASV",
+                "team": "PRS",
                 "loc": "home"
+            },
+            {
+                "team": "PAM",
+                "loc": "home"
+            },
+            {
+                "team": "PAN",
+                "loc": "home"
+            },
+            {
+                "team": "ASV",
+                "loc": "away"
+            },
+            {
+                "team": "OLY",
+                "loc": "home"
+            },
+            {
+                "team": "PAR",
+                "loc": "away"
+            },
+            {
+                "team": "BAS",
+                "loc": "home"
+            },
+            {
+                "team": "VIR",
+                "loc": "away"
+            },
+            {
+                "team": "MAD",
+                "loc": "away"
+            },
+            {
+                "team": "MUN",
+                "loc": "away"
+            },
+            {
+                "team": "BAR",
+                "loc": "away"
+            },
+            {
+                "team": "ULK",
+                "loc": "home"
+            },
+            {
+                "team": "DUB",
+                "loc": "home"
+            },
+            {
+                "team": "ZAL",
+                "loc": "away"
+            },
+            {
+                "team": "BES",
+                "loc": "away"
+            },
+            {
+                "team": "RED",
+                "loc": "home"
+            },
+            {
+                "team": "IST",
+                "loc": "away"
             }
         ]
     },
@@ -1231,12 +1215,12 @@
         "Record": "9-6",
         "Wins": 9,
         "Losses": 6,
-        "Adj_Off": 91.59,
-        "Adj_Def": 91.76,
-        "Adj_Net": -0.17,
+        "Adj_Off": 91.55,
+        "Adj_Def": 91.71,
+        "Adj_Net": -0.16,
         "Raw_Net": -0.53,
-        "Remaining_SOS": 51.79,
-        "SOS_WinPct": 0.5179,
+        "Remaining_SOS": 52.33,
+        "SOS_WinPct": 0.5233,
         "Remaining_Games": 23,
         "Home_Games": 12,
         "Away_Games": 11,
@@ -1336,43 +1320,39 @@
         ]
     },
     {
-        "Team": "HTA",
+        "Team": "ZAL",
         "Rank": 13,
-        "Record": "7-8",
-        "Wins": 7,
-        "Losses": 8,
-        "Adj_Off": 88.03,
-        "Adj_Def": 88.26,
-        "Adj_Net": -0.23,
-        "Raw_Net": 0.2,
-        "Remaining_SOS": 51.79,
-        "SOS_WinPct": 0.5179,
+        "Record": "8-7",
+        "Wins": 8,
+        "Losses": 7,
+        "Adj_Off": 88.27,
+        "Adj_Def": 88.88,
+        "Adj_Net": -0.6,
+        "Raw_Net": -0.67,
+        "Remaining_SOS": 48.55,
+        "SOS_WinPct": 0.4855,
         "Remaining_Games": 23,
         "Home_Games": 12,
         "Away_Games": 11,
         "Remaining_Opponents": [
             {
-                "team": "ASV",
-                "loc": "home"
-            },
-            {
-                "team": "ULK",
-                "loc": "away"
-            },
-            {
-                "team": "ZAL",
-                "loc": "home"
-            },
-            {
-                "team": "PAR",
+                "team": "BAS",
                 "loc": "home"
             },
             {
                 "team": "TEL",
+                "loc": "away"
+            },
+            {
+                "team": "HTA",
+                "loc": "away"
+            },
+            {
+                "team": "PAM",
                 "loc": "home"
             },
             {
-                "team": "MIL",
+                "team": "PAR",
                 "loc": "away"
             },
             {
@@ -1380,59 +1360,7 @@
                 "loc": "home"
             },
             {
-                "team": "PAM",
-                "loc": "home"
-            },
-            {
-                "team": "PAN",
-                "loc": "home"
-            },
-            {
                 "team": "ASV",
-                "loc": "away"
-            },
-            {
-                "team": "OLY",
-                "loc": "home"
-            },
-            {
-                "team": "PAR",
-                "loc": "away"
-            },
-            {
-                "team": "BAS",
-                "loc": "home"
-            },
-            {
-                "team": "VIR",
-                "loc": "away"
-            },
-            {
-                "team": "MAD",
-                "loc": "away"
-            },
-            {
-                "team": "MUN",
-                "loc": "away"
-            },
-            {
-                "team": "BAR",
-                "loc": "away"
-            },
-            {
-                "team": "ULK",
-                "loc": "home"
-            },
-            {
-                "team": "DUB",
-                "loc": "home"
-            },
-            {
-                "team": "ZAL",
-                "loc": "away"
-            },
-            {
-                "team": "BES",
                 "loc": "away"
             },
             {
@@ -1440,8 +1368,64 @@
                 "loc": "home"
             },
             {
+                "team": "VIR",
+                "loc": "home"
+            },
+            {
+                "team": "BAS",
+                "loc": "away"
+            },
+            {
                 "team": "IST",
                 "loc": "away"
+            },
+            {
+                "team": "BES",
+                "loc": "home"
+            },
+            {
+                "team": "MAD",
+                "loc": "home"
+            },
+            {
+                "team": "PAM",
+                "loc": "away"
+            },
+            {
+                "team": "BAR",
+                "loc": "home"
+            },
+            {
+                "team": "MIL",
+                "loc": "home"
+            },
+            {
+                "team": "PAN",
+                "loc": "away"
+            },
+            {
+                "team": "TEL",
+                "loc": "home"
+            },
+            {
+                "team": "MUN",
+                "loc": "away"
+            },
+            {
+                "team": "HTA",
+                "loc": "home"
+            },
+            {
+                "team": "DUB",
+                "loc": "away"
+            },
+            {
+                "team": "OLY",
+                "loc": "away"
+            },
+            {
+                "team": "ULK",
+                "loc": "home"
             }
         ]
     },
@@ -1451,12 +1435,12 @@
         "Record": "6-9",
         "Wins": 6,
         "Losses": 9,
-        "Adj_Off": 89.35,
-        "Adj_Def": 90.69,
-        "Adj_Net": -1.34,
+        "Adj_Off": 89.33,
+        "Adj_Def": 90.65,
+        "Adj_Net": -1.32,
         "Raw_Net": -2.2,
-        "Remaining_SOS": 47.34,
-        "SOS_WinPct": 0.4734,
+        "Remaining_SOS": 46.82,
+        "SOS_WinPct": 0.4682,
         "Remaining_Games": 23,
         "Home_Games": 12,
         "Away_Games": 11,
@@ -1561,12 +1545,12 @@
         "Record": "5-10",
         "Wins": 5,
         "Losses": 10,
-        "Adj_Off": 83.73,
-        "Adj_Def": 85.57,
-        "Adj_Net": -1.85,
+        "Adj_Off": 83.65,
+        "Adj_Def": 85.48,
+        "Adj_Net": -1.83,
         "Raw_Net": -3.53,
-        "Remaining_SOS": 48.5,
-        "SOS_WinPct": 0.485,
+        "Remaining_SOS": 47.95,
+        "SOS_WinPct": 0.4795,
         "Remaining_Games": 23,
         "Home_Games": 11,
         "Away_Games": 12,
@@ -1668,23 +1652,19 @@
     {
         "Team": "BES",
         "Rank": 16,
-        "Record": "6-8",
+        "Record": "6-9",
         "Wins": 6,
-        "Losses": 8,
-        "Adj_Off": 85.08,
-        "Adj_Def": 88.77,
-        "Adj_Net": -3.69,
-        "Raw_Net": -2.86,
-        "Remaining_SOS": 46.86,
-        "SOS_WinPct": 0.4686,
-        "Remaining_Games": 24,
-        "Home_Games": 12,
+        "Losses": 9,
+        "Adj_Off": 84.63,
+        "Adj_Def": 88.61,
+        "Adj_Net": -3.97,
+        "Raw_Net": -3.47,
+        "Remaining_SOS": 46.24,
+        "SOS_WinPct": 0.4624,
+        "Remaining_Games": 23,
+        "Home_Games": 11,
         "Away_Games": 12,
         "Remaining_Opponents": [
-            {
-                "team": "PAN",
-                "loc": "home"
-            },
             {
                 "team": "DUB",
                 "loc": "away"
@@ -1780,127 +1760,17 @@
         ]
     },
     {
-        "Team": "MUN",
+        "Team": "TEL",
         "Rank": 17,
         "Record": "4-11",
         "Wins": 4,
         "Losses": 11,
-        "Adj_Off": 88.14,
-        "Adj_Def": 95.35,
-        "Adj_Net": -7.21,
-        "Raw_Net": -6.27,
-        "Remaining_SOS": 50.3,
-        "SOS_WinPct": 0.503,
-        "Remaining_Games": 23,
-        "Home_Games": 12,
-        "Away_Games": 11,
-        "Remaining_Opponents": [
-            {
-                "team": "MIL",
-                "loc": "away"
-            },
-            {
-                "team": "MAD",
-                "loc": "away"
-            },
-            {
-                "team": "PAN",
-                "loc": "home"
-            },
-            {
-                "team": "OLY",
-                "loc": "home"
-            },
-            {
-                "team": "BES",
-                "loc": "home"
-            },
-            {
-                "team": "DUB",
-                "loc": "away"
-            },
-            {
-                "team": "TEL",
-                "loc": "away"
-            },
-            {
-                "team": "PAN",
-                "loc": "away"
-            },
-            {
-                "team": "MIL",
-                "loc": "home"
-            },
-            {
-                "team": "PAM",
-                "loc": "home"
-            },
-            {
-                "team": "RED",
-                "loc": "home"
-            },
-            {
-                "team": "OLY",
-                "loc": "away"
-            },
-            {
-                "team": "VIR",
-                "loc": "away"
-            },
-            {
-                "team": "ASV",
-                "loc": "home"
-            },
-            {
-                "team": "IST",
-                "loc": "home"
-            },
-            {
-                "team": "HTA",
-                "loc": "home"
-            },
-            {
-                "team": "PAR",
-                "loc": "away"
-            },
-            {
-                "team": "MAD",
-                "loc": "home"
-            },
-            {
-                "team": "ZAL",
-                "loc": "home"
-            },
-            {
-                "team": "BAS",
-                "loc": "away"
-            },
-            {
-                "team": "BAR",
-                "loc": "away"
-            },
-            {
-                "team": "ULK",
-                "loc": "home"
-            },
-            {
-                "team": "PRS",
-                "loc": "away"
-            }
-        ]
-    },
-    {
-        "Team": "TEL",
-        "Rank": 18,
-        "Record": "4-11",
-        "Wins": 4,
-        "Losses": 11,
-        "Adj_Off": 82.73,
-        "Adj_Def": 89.94,
-        "Adj_Net": -7.22,
+        "Adj_Off": 82.81,
+        "Adj_Def": 89.95,
+        "Adj_Net": -7.14,
         "Raw_Net": -7.4,
-        "Remaining_SOS": 50.6,
-        "SOS_WinPct": 0.506,
+        "Remaining_SOS": 50.29,
+        "SOS_WinPct": 0.5029,
         "Remaining_Games": 23,
         "Home_Games": 12,
         "Away_Games": 11,
@@ -2001,16 +1871,16 @@
     },
     {
         "Team": "BAS",
-        "Rank": 19,
+        "Rank": 18,
         "Record": "3-12",
         "Wins": 3,
         "Losses": 12,
-        "Adj_Off": 81.24,
-        "Adj_Def": 88.47,
-        "Adj_Net": -7.24,
+        "Adj_Off": 81.32,
+        "Adj_Def": 88.49,
+        "Adj_Net": -7.16,
         "Raw_Net": -8.27,
-        "Remaining_SOS": 52.1,
-        "SOS_WinPct": 0.521,
+        "Remaining_SOS": 51.74,
+        "SOS_WinPct": 0.5174,
         "Remaining_Games": 23,
         "Home_Games": 11,
         "Away_Games": 12,
@@ -2110,25 +1980,131 @@
         ]
     },
     {
-        "Team": "ASV",
-        "Rank": 20,
-        "Record": "4-10",
+        "Team": "MUN",
+        "Rank": 19,
+        "Record": "4-11",
         "Wins": 4,
-        "Losses": 10,
-        "Adj_Off": 88.32,
-        "Adj_Def": 96.9,
-        "Adj_Net": -8.58,
-        "Raw_Net": -8.21,
-        "Remaining_SOS": 49.43,
-        "SOS_WinPct": 0.4943,
-        "Remaining_Games": 24,
-        "Home_Games": 11,
-        "Away_Games": 13,
+        "Losses": 11,
+        "Adj_Off": 87.98,
+        "Adj_Def": 95.22,
+        "Adj_Net": -7.24,
+        "Raw_Net": -6.27,
+        "Remaining_SOS": 50.59,
+        "SOS_WinPct": 0.5059,
+        "Remaining_Games": 23,
+        "Home_Games": 12,
+        "Away_Games": 11,
         "Remaining_Opponents": [
+            {
+                "team": "MIL",
+                "loc": "away"
+            },
+            {
+                "team": "MAD",
+                "loc": "away"
+            },
+            {
+                "team": "PAN",
+                "loc": "home"
+            },
+            {
+                "team": "OLY",
+                "loc": "home"
+            },
+            {
+                "team": "BES",
+                "loc": "home"
+            },
+            {
+                "team": "DUB",
+                "loc": "away"
+            },
+            {
+                "team": "TEL",
+                "loc": "away"
+            },
+            {
+                "team": "PAN",
+                "loc": "away"
+            },
+            {
+                "team": "MIL",
+                "loc": "home"
+            },
+            {
+                "team": "PAM",
+                "loc": "home"
+            },
+            {
+                "team": "RED",
+                "loc": "home"
+            },
             {
                 "team": "OLY",
                 "loc": "away"
             },
+            {
+                "team": "VIR",
+                "loc": "away"
+            },
+            {
+                "team": "ASV",
+                "loc": "home"
+            },
+            {
+                "team": "IST",
+                "loc": "home"
+            },
+            {
+                "team": "HTA",
+                "loc": "home"
+            },
+            {
+                "team": "PAR",
+                "loc": "away"
+            },
+            {
+                "team": "MAD",
+                "loc": "home"
+            },
+            {
+                "team": "ZAL",
+                "loc": "home"
+            },
+            {
+                "team": "BAS",
+                "loc": "away"
+            },
+            {
+                "team": "BAR",
+                "loc": "away"
+            },
+            {
+                "team": "ULK",
+                "loc": "home"
+            },
+            {
+                "team": "PRS",
+                "loc": "away"
+            }
+        ]
+    },
+    {
+        "Team": "ASV",
+        "Rank": 20,
+        "Record": "4-11",
+        "Wins": 4,
+        "Losses": 11,
+        "Adj_Off": 88.2,
+        "Adj_Def": 96.75,
+        "Adj_Net": -8.55,
+        "Raw_Net": -8.73,
+        "Remaining_SOS": 48.84,
+        "SOS_WinPct": 0.4884,
+        "Remaining_Games": 23,
+        "Home_Games": 11,
+        "Away_Games": 12,
+        "Remaining_Opponents": [
             {
                 "team": "HTA",
                 "loc": "away"
