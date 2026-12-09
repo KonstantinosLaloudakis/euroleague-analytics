@@ -68,7 +68,7 @@
         '" class="hub-spark-mid"/><path d="' + sparklinePath(g.wp, { width: W, height: H, winnerIsHome: homeWon }) + '" class="hub-spark-line"/></svg>';
     }
     const p = tp && Array.isArray(tp.players) && tp.players[0];
-    const top = p ? '<p class="hub-top">Top performer: ' + deps.playerLink(p.name) + ' (' + escapeHtml(p.team) + '), ' +
+    const top = p ? '<p class="hub-top">Round\'s top performer: ' + deps.playerLink(p.name) + ' (' + escapeHtml(p.team) + '), ' +
       escapeHtml(p.pts) + ' pts, ' + escapeHtml(p.reb) + ' reb, ' + escapeHtml(p.ast) + ' ast, ' + escapeHtml(p.pir) + ' PIR</p>' : '';
     return '<div class="hub-game card"><div class="hub-game-label">Game of the round</div><div class="hub-game-body">' +
       '<div class="hub-game-main"><div class="hub-teams">' + team(g.home, g.home_score, homeWon) + team(g.away, g.away_score, !homeWon) +

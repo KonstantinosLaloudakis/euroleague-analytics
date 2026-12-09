@@ -16,8 +16,9 @@ def test_hub_latest_loaded_after_logos_and_links():
     assert order == sorted(order)
 
 
-def test_about_has_stats():
-    assert "hero-stats" in (DOCS / "about.html").read_text(encoding="utf-8")
+def test_about_still_has_stats():
+    about = (DOCS / "about.html").read_text(encoding="utf-8")
+    assert "5,000+" in about and "2M+" in about
 
 
 def test_hub_does_not_fetch_heavy_files():

@@ -26,7 +26,10 @@
     .hub-section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5rem; }
     .hub-section-head h2 { font-family: 'Outfit', sans-serif; font-size: 1.05rem; margin: 0; }
     .hub-section-head a, .hub-replay { color: var(--accent, #a855f7); font-size: .85rem; text-decoration: none; }
-    .hub-res-strip { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .4rem; }
+    .hub-res-strip { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; }
+    .hub-res-strip::-webkit-scrollbar { height: 6px; }
+    .hub-res-strip::-webkit-scrollbar-track { background: transparent; }
+    .hub-res-strip::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
     .hub-res { flex: 0 0 auto; min-width: 112px; background: var(--bg-card); border: 1px solid var(--border);
         border-radius: var(--radius); padding: .45rem .65rem; color: var(--text-secondary); text-decoration: none; }
     .hub-res:hover { border-color: var(--text-secondary); }
