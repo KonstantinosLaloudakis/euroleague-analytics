@@ -49,7 +49,7 @@
         row(g.home, g.home_score, hw) + row(g.away, g.away_score, !hw) + '</a>';
     }).join('');
     return '<div class="hub-results"><div class="hub-section-head"><h2>Round ' + escapeHtml(lr.round) + ' results</h2>' +
-      '<a href="recap.html?round=' + R + '">Full recap &rarr;</a></div><div class="hub-res-strip">' + cards + '</div></div>';
+      '<a href="recap.html?round=' + R + '">Full recap &rarr;</a></div><div class="hub-res-strip scroll-x">' + cards + '</div></div>';
   }
 
   function gameHtml(g, tp, deps) {

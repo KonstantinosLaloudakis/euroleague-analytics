@@ -166,8 +166,8 @@ function _renderLeaderboard() {
         : '';
 
     container.innerHTML = `
-        <div style="overflow-x:auto">
-        <table class="leaderboard-tbl">
+        <div class="scroll-x">
+        <table class="leaderboard-tbl" data-sticky-cols="2">
             <thead><tr>
                 <th></th>
                 <th style="text-align:left">Player</th>
@@ -276,8 +276,8 @@ function renderMvpRace(mvpList, playerStats) {
     }).join('');
 
     document.getElementById('mvp-race-table').innerHTML = `
-        <div style="overflow-x:auto">
-        <table class="mvp-race-tbl">
+        <div class="scroll-x">
+        <table class="mvp-race-tbl" data-sticky-cols="2">
             <thead><tr>
                 <th></th>
                 <th>Player</th>
@@ -479,8 +479,8 @@ function _renderRapm() {
         : '';
 
     container.innerHTML = `
-        <div style="overflow-x:auto">
-        <table class="leaderboard-tbl">
+        <div class="scroll-x">
+        <table class="leaderboard-tbl" data-sticky-cols="2">
             <thead><tr>
                 <th></th>
                 <th style="text-align:left">Player</th>

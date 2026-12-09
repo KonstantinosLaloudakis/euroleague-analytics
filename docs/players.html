@@ -100,35 +100,20 @@
             text-align: left;
         }
 
-        .leaderboard-tbl tr:hover td { background: rgba(255,255,255,0.03); }
+        .leaderboard-tbl tr:hover td:not(.sticky-col) { background: rgba(255,255,255,0.03); }
+        /* Pinned cells stay opaque on hover: tint layered over the card color */
+        .leaderboard-tbl tr:hover .sticky-col,
+        .mvp-race-tbl tr:hover .sticky-col { --sticky-bg: linear-gradient(rgba(255,255,255,0.03), rgba(255,255,255,0.03)), var(--bg-card); }
 
         .lb-rank {
             font-weight: 700;
             color: var(--text-muted);
             width: 2rem;
-            position: sticky;
-            left: 0;
-            background: var(--bg-card);
-            z-index: 2;
         }
 
         .lb-player-cell {
             min-width: 160px;
-            position: sticky;
-            left: 2rem;
-            background: var(--bg-card);
-            z-index: 2;
         }
-
-        .leaderboard-tbl thead th:nth-child(1),
-        .leaderboard-tbl thead th:nth-child(2) {
-            position: sticky;
-            background: var(--bg-card);
-            z-index: 3;
-        }
-
-        .leaderboard-tbl thead th:nth-child(1) { left: 0; }
-        .leaderboard-tbl thead th:nth-child(2) { left: 2rem; }
 
         .lb-player-name {
             font-weight: 600;
@@ -504,7 +489,7 @@
         .mvp-race-tbl td:nth-child(1),
         .mvp-race-tbl td:nth-child(2) { text-align: left; }
 
-        .mvp-race-tbl tr:hover td { background: rgba(255,255,255,0.03); }
+        .mvp-race-tbl tr:hover td:not(.sticky-col) { background: rgba(255,255,255,0.03); }
 
         .mvp-score-pill {
             display: inline-block;
@@ -692,6 +677,7 @@
     <script src="constants.js"></script>
     <script src="team-logos.js"></script>
 <script src="error-state.js"></script>
+<script src="scroll-hint.js"></script>
 <script src="players.js"></script>
 <!-- Cloudflare Web Analytics -->
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>

@@ -69,7 +69,6 @@
     .card-sub   { font-size: 11px; color: var(--text-muted); margin-bottom: 12px; }
     .chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
     .chart-peak   { font-size: 11px; color: var(--text-muted); }
-    .pir-chart    { overflow-x: auto; }
     .chart-legend { display: flex; gap: 14px; margin-top: 8px; }
     .legend-item  { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-muted); }
     .legend-dot   { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
@@ -113,7 +112,9 @@
       background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);
       border-radius: 6px; padding: 5px 8px; font-size: 12px; font-family: inherit; max-width: 100%;
     }
-    .gc-scroll { overflow-x: auto; max-width: 100%; }
+    .gc-scroll { max-width: 100%; }
+    .gc-log .stat-table { --sticky-bg: var(--bg-secondary); }
+    .gc-log .stat-table tbody tr:hover .sticky-col { --sticky-bg: #1a2744; }
     .gc-scroll .stat-table { min-width: 100%; }
     .gc-scroll .stat-table th, .gc-scroll .stat-table td { white-space: nowrap; }
     #gc-splits-card .stat-table thead th:nth-child(2),
@@ -149,6 +150,7 @@
   <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
   <script src="names.js"></script>
   <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
   <main class="player-page">
     <header class="page-head">

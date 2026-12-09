@@ -19,7 +19,6 @@
     <link rel="stylesheet" href="style.css">
     <style>
         /* ── MVP Ladder table ─────────────────────────────────── */
-        .mvp-table-wrap { overflow-x: auto; }
 
         .mvp-tbl {
             width: 100%;
@@ -205,6 +204,7 @@
     <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
     <script src="names.js"></script>
     <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
     <main>
         <header class="page-head">
@@ -221,7 +221,7 @@
             <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.75rem">
                 Score = 45% PIR + 25% WPA + 15% Team Win% + 10% Clutch + 5% Consistency. Click a row to see details.
             </p>
-            <div class="mvp-table-wrap">
+            <div class="mvp-table-wrap scroll-x">
                 <table class="mvp-tbl" id="mvp-table">
                     <thead></thead>
                     <tbody id="mvp-tbody"></tbody>

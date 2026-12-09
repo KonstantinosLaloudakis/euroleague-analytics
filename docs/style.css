@@ -544,10 +544,6 @@ button:focus-visible,
     color: var(--text-primary);
 }
 
-.box-score-wrap {
-    overflow-x: auto;
-}
-
 .box-score-table {
     width: 100%;
     border-collapse: collapse;
@@ -1067,7 +1063,6 @@ footer {
 
 /* ── Standings table ─────────────────────────────────────── */
 .standings-table-wrap {
-    overflow-x: auto;
     width: 100%;
 }
 
@@ -1119,6 +1114,16 @@ footer {
 
 .standings-tbl tbody tr:nth-child(even):hover {
     background: rgba(168, 85, 247, 0.07);
+}
+
+/* Pinned team cells stay opaque: the row tints are layered over the card color */
+.standings-tbl { --sticky-bg: var(--bg-card); }
+.standings-tbl tbody tr:nth-child(even) .sticky-col {
+    --sticky-bg: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)), var(--bg-card);
+}
+.standings-tbl tbody tr:hover .sticky-col,
+.standings-tbl tbody tr:nth-child(even):hover .sticky-col {
+    --sticky-bg: linear-gradient(rgba(168, 85, 247, 0.07), rgba(168, 85, 247, 0.07)), var(--bg-card);
 }
 
 /* ── Form dots (Last 5) ─────────────────────────────────── */
@@ -2077,7 +2082,6 @@ footer {
 .series-timeline {
   display: flex;
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 8px;
 }
 .series-game-box {
@@ -2279,3 +2283,26 @@ footer {
   border: none; border-radius: 8px; padding: 8px 22px; font-size: 13px; font-weight: 700;
   cursor: pointer; font-family: inherit; text-decoration: none; }
 .error-state-actions a:hover, .error-state-actions button:hover { filter: brightness(1.1); }
+
+/* Horizontal scroll hint (docs/scroll-hint.js) */
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.can-scroll-left {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+.can-scroll-left.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+.has-sticky.can-scroll-left { -webkit-mask-image: none; mask-image: none; }
+.has-sticky.can-scroll-left.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.sticky-col { position: sticky; z-index: 1; background: var(--sticky-bg, var(--bg-card)); }
+th.sticky-col { z-index: 2; }
+.can-scroll-left .sticky-col-last, .can-scroll-right .sticky-col-last { box-shadow: inset -1px 0 0 var(--border); }

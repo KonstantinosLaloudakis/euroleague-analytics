@@ -41,7 +41,23 @@ function buildRoundPills() {
     wrap.innerHTML = _rounds.map(r =>
         `<span class="round-pill${r === _currentRound ? ' active' : ''}" onclick="goToRound(${r})">${r}</span>`
     ).join('');
+    centerActivePill();
 }
+
+function centerActivePill() {
+    const wrap = document.getElementById('round-jump');
+    const pill = wrap && wrap.querySelector('.round-pill.active');
+    if (pill) wrap.scrollLeft = pill.offsetLeft - (wrap.clientWidth - pill.offsetWidth) / 2;
+}
+
+// A late web-font swap changes pill widths; re-center unless the visitor has started swiping.
+let _pillsTouched = false;
+(function () {
+    const wrap = document.getElementById('round-jump');
+    if (wrap) ['pointerdown', 'touchstart', 'wheel'].forEach(ev =>
+        wrap.addEventListener(ev, () => { _pillsTouched = true; }, { passive: true }));
+    if (document.fonts) document.fonts.ready.then(() => { if (!_pillsTouched) centerActivePill(); });
+})();
 
 function goToRound(r) {
     _currentRound = r;
@@ -138,7 +154,7 @@ function renderRound() {
                     <span class="bs-tab active" onclick="event.stopPropagation(); showTab(${i}, 'home')" id="tab-home-${i}">${g.home}</span>
                     <span class="bs-tab" onclick="event.stopPropagation(); showTab(${i}, 'away')" id="tab-away-${i}">${g.away}</span>
                 </div>
-                <div class="box-score-table-wrap" id="bs-content-${i}"></div>
+                <div class="box-score-table-wrap scroll-x" id="bs-content-${i}"></div>
                 <div class="oracle-mini">
                     <div>
                         <div class="oracle-mini-label">Oracle Prediction</div>
@@ -249,7 +265,7 @@ async function renderBoxScore(idx, roster, totals, color) {
 
     const starterRows = starters.map(p => playerRow(p)).join('');
     const benchRows = bench.length > 0
-        ? `<tr class="bench-sep"><td colspan="${cols.length + 1}">Bench</td></tr>` + bench.map(p => playerRow(p)).join('')
+        ? `<tr class="bench-sep"><td colspan="${cols.length + 1}"><span class="bench-label">Bench</span></td></tr>` + bench.map(p => playerRow(p)).join('')
         : '';
 
     const totalsRow = `<tr class="totals-row">
@@ -269,7 +285,7 @@ async function renderBoxScore(idx, roster, totals, color) {
     </tr>`;
 
     container.innerHTML = `
-        <table class="box-score-tbl" style="border-top:3px solid ${color}">
+        <table class="box-score-tbl" data-sticky-cols="1" style="border-top:3px solid ${color}">
             <thead>${header}</thead>
             <tbody>
                 ${starterRows}
@@ -278,18 +294,5 @@ async function renderBoxScore(idx, roster, totals, color) {
             </tbody>
         </table>
     `;
-
-    // Show scroll fade hint if table overflows
-    requestAnimationFrame(() => {
-        if (container.scrollWidth > container.clientWidth) {
-            container.classList.add('has-scroll');
-            container.addEventListener('scroll', function onScroll() {
-                const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 5;
-                container.classList.toggle('has-scroll', !atEnd);
-            });
-        } else {
-            container.classList.remove('has-scroll');
-        }
-    });
 }
 

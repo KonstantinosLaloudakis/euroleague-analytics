@@ -371,9 +371,9 @@ function extremesTable(title, rows) {
         <td class="num">${f1(r.pace40)}</td>
         <td class="num">${f1(r.poss)}</td>
         <td class="num">${r.ot ? (r.ot > 1 ? r.ot + 'OT' : 'OT') : ''}</td></tr>`).join('');
-    return `<div class="table-wrap"><h4>${title}</h4><table class="pace-table">
+    return `<div class="table-wrap"><h4>${title}</h4><div class="scroll-x"><table class="pace-table">
         <thead><tr><th>Season</th><th>Game</th><th class="num">Per 40</th><th class="num">Poss.</th><th class="num">OT</th></tr></thead>
-        <tbody>${body}</tbody></table></div>`;
+        <tbody>${body}</tbody></table></div></div>`;
 }
 
 function renderExtremes() {

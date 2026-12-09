@@ -62,7 +62,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      overflow-x: auto;
     }
     .lineups-table {
       width: 100%;
@@ -110,6 +109,7 @@
   <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
   <script src="names.js"></script>
   <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
   <main class="lineups-page">
     <header class="page-head">
@@ -129,7 +129,7 @@
     </div>
 
     <div class="lineups-card">
-      <div id="lineups-table-container"></div>
+      <div id="lineups-table-container" class="scroll-x"></div>
       <p class="lineups-count" id="lineups-count"></p>
     </div>
   </main>

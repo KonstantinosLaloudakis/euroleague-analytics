@@ -104,7 +104,7 @@ function renderStandings(teams) {
     ];
 
     function buildTable(sorted) {
-        let html = '<div class="standings-table-wrap"><table class="standings-tbl"><thead><tr>';
+        let html = '<div class="standings-table-wrap scroll-x"><table class="standings-tbl" data-sticky-cols="2"><thead><tr>';
         cols.forEach(c => {
             const sortable = c.sortKey ? 'sortable' : '';
             const active = sortState.col === c.sortKey ? 'sort-active' : '';
