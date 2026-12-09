@@ -14,9 +14,6 @@ the states after picking a team, player or game. Ordered by impact within each s
    5,000+ / 2M+). Returning visitors want last night's results and the standings. Lead with a results strip
    for the latest round plus one featured story (e.g. the Maccabi–Olympiacos double buzzer-beater), then the
    standings.
-6. **Use the team logos.** `docs/logos/` has all of them, but the team picker, standings, recap cards and
-   Head-to-Head use text badges.
-
 ## Color and readability
 
 7. **Standings odds columns:** Top 4 / Top 6 / Top 10 use three different hues (purple, green, blue) for the
@@ -89,3 +86,9 @@ the states after picking a team, player or game. Ordered by impact within each s
   `<main>` on all 20 pages (68px on desktop, was ~230px); no emoji in titles (the gradient text fill painted them as
   purple blocks); Compare, Careers and Series got headers; Season Hub intro and stats moved below it for now.
   `tests/test_page_header.py` enforces it. Spec: `superpowers/specs/2026-12-09-compact-header-design.md`.
+- **6. Team logos** (2026-12-09, merge `3c63c8c3`): `docs/team-logos.js` (`TeamLogos.html(code, {size})`) with 64px
+  thumbnails in `docs/logos/64/` (`make_logo_thumbs.py`), white circle backing so dark logos (EA7 Milan, ASVEL) stay
+  visible; standings, Oracle forecast, team pickers (Team, Playmaking), recap cards, H2H, Player Stats, MVP. Falls back
+  to the colored code badge when a logo is missing. Spec: `superpowers/specs/2026-12-09-team-logos-design.md`.
+- **8. (partial) Team names in team colors**: neutral text next to logos on recap cards, H2H titles and team picker
+  chips (same merge). Other team-colored text remains.
