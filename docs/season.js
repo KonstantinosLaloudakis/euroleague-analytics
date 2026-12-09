@@ -265,8 +265,6 @@ function renderPowerScatter(teams) {
         text,
         hovertext: hoverText,
         hoverinfo: 'text',
-        textposition: 'top center',
-        textfont: { color: '#f0f0f5', size: 10, family: 'Inter' },
         marker: {
             size: 14,
             color: colors,
@@ -281,15 +279,12 @@ function renderPowerScatter(teams) {
         },
     };
 
-    Plotly.newPlot('power-scatter', [trace], layout, { displayModeBar: false, responsive: true });
-}
-
-let _scatterLabelsOn = false;
-function toggleScatterLabels() {
-    _scatterLabelsOn = !_scatterLabelsOn;
-    Plotly.restyle('power-scatter', { mode: _scatterLabelsOn ? 'markers+text' : 'markers' });
-    const btn = document.getElementById('scatter-label-btn');
-    if (btn) btn.textContent = _scatterLabelsOn ? 'Hide Labels' : 'Show Labels';
+    const gd = document.getElementById('power-scatter');
+    Promise.resolve(Plotly.newPlot(gd, [trace], layout, { displayModeBar: false, responsive: true }))
+        .then(() => ChartLabels.apply(gd, {
+            texts: text,
+            font: { size: 10, family: 'Inter', color: '#f0f0f5' },
+        }));
 }
 
 // ── MVP Race bar chart ────────────────────────────────────────────────────
