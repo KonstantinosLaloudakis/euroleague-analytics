@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const r = await loadPlayoffDashboard();
     dashboard = r.dash;
     const season = r.archived ? r.archivedSeason : dashboardSeason(dashboard);
-    document.getElementById('chase-title').textContent = `🏆 ${seasonLabel(season)} Championship Chase`;
+    document.getElementById('chase-title').textContent = `${seasonLabel(season)} Championship Chase`;
     document.getElementById('chase-banner').innerHTML = seasonBannerHTML(r);
   } catch {
     document.getElementById('chase-hero').innerHTML =

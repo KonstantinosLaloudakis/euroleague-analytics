@@ -13,9 +13,6 @@
   <style>
     .records-page { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
 
-    .page-header { margin-bottom: 24px; }
-    .page-header h1 { font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px; }
-    .page-header p  { font-size: 13px; color: var(--text-muted); }
 
     .cat-tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
     .cat-tab {
@@ -127,10 +124,12 @@
   <script src="nav.js"></script>
 
   <main class="records-page">
-    <div class="page-header">
-      <h1>🏆 All-Time Records</h1>
-      <p>20 seasons · 2007–08 to 2026–27 · Euroleague only</p>
-    </div>
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>All-Time Records</h1>
+      </div>
+      <p class="subtitle">20 seasons · 2007–08 to 2026–27 · Euroleague only</p>
+    </header>
     <div id="records-content">
       <p class="error-msg">Loading…</p>
     </div>

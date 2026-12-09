@@ -34,9 +34,14 @@
         <span class="playoff-banner-arrow">→</span>
     </a>
 
-    <header>
-        <h1>📊 Season Hub</h1>
+    <main>
+        <header class="page-head">
+        <div class="page-head-row">
+            <h1>Season Hub</h1>
+            <p id="last-updated" class="last-updated" style="display:none"></p>
+        </div>
         <p class="subtitle">Standings · Power Ratings · Playoff Odds · MVP Race · Oracle Forecast</p>
+        </header>
         <p class="hero-intro">
             An independent analytics platform covering 20 seasons of Euroleague basketball
             — advanced ratings, win probability models, and game-level insights, built from
@@ -56,10 +61,7 @@
                 <div class="hero-stat-label">Play-by-Play Events</div>
             </div>
         </div>
-        <p id="last-updated" class="last-updated" style="display:none"></p>
-    </header>
 
-    <main>
         <!-- Tab Bar -->
         <div class="tab-bar" role="tablist">
             <button class="tab-btn active" onclick="switchTab('tab-standings', SEASON_TABS, SEASON_TAB_OPTS)">

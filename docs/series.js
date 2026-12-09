@@ -11,7 +11,7 @@ function teamName(code) {
 }
 
 function renderError(root, msg) {
-  root.innerHTML = `<div class="series-error"><h1>Series not found</h1><p>${msg}</p></div>`;
+  root.innerHTML = `<div class="series-error"><h2>Series not found</h2><p>${msg}</p></div>`;
 }
 
 function renderIndex(root, series) {
@@ -22,7 +22,7 @@ function renderIndex(root, series) {
       : 'TBD';
     return `<li><a href="series.html?id=${id}">${s.label || id} — ${teams}</a></li>`;
   }).join('');
-  root.innerHTML = `<h1>All series</h1><ul class="series-index">${items}</ul>`;
+  root.innerHTML = `<h2>All series</h2><ul class="series-index">${items}</ul>`;
 }
 
 async function main() {
@@ -151,7 +151,7 @@ function renderHero(container, entry) {
   container.innerHTML = `
     <div class="series-hero">
       <div class="series-hero-top">
-        <h1 class="series-title">${label}</h1>
+        <h2 class="series-title">${label}</h2>
         <div class="series-hero-meta">
           ${statusChip()}
           <span class="series-format-chip">${fmtLine()}</span>

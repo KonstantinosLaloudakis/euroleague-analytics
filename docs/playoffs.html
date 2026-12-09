@@ -880,13 +880,15 @@
     <script src="names.js"></script>
     <script src="nav.js"></script>
 
-    <header>
-        <h1>🏆 Playoff Simulator</h1>
-        <p class="subtitle" id="playoffs-subtitle">Build your bracket — click a team to advance, click a winner to undo. Probabilities update in real-time.</p>
-        <p id="last-updated" class="last-updated" style="display:none"></p>
-    </header>
-
     <main>
+        <header class="page-head">
+        <div class="page-head-row">
+            <h1>Playoff Simulator</h1>
+            <p id="last-updated" class="last-updated" style="display:none"></p>
+        </div>
+        <p class="subtitle" id="playoffs-subtitle">Build your bracket — click a team to advance, click a winner to undo. Probabilities update in real-time.</p>
+        </header>
+
         <div id="whatif-banner" class="season-banner" style="display:none"></div>
         <div class="stat-card">
             <div class="bracket-controls">
