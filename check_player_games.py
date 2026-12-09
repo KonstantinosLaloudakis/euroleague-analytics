@@ -32,8 +32,8 @@ def compare_with_mvp_stats(table, mvp_games):
         gc = int(game['Gamecode'])
         if gc not in games:
             continue
-        for side in ('local', 'road'):
-            for p in game.get(side, {}).get('players', []):
+        for side in ('local.players', 'road.players'):
+            for p in game.get(side) or []:
                 stats = p.get('stats') or {}
                 if (stats.get('timePlayed') or 0) > 0:
                     theirs[(gc, str(p['player']['person']['code']).strip())] = stats

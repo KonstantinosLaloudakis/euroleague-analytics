@@ -9,8 +9,8 @@ def _mvp(players_local, players_road=()):
                 'stats': {'points': points, 'timePlayed': secs, 'totalRebounds': reb,
                           'assistances': ast, 'valuation': val}}
     return [{'Gamecode': 5,
-             'local': {'players': [entry(*p) for p in players_local]},
-             'road': {'players': [entry(*p) for p in players_road]}}]
+             'local.players': [entry(*p) for p in players_local],
+             'road.players': [entry(*p) for p in players_road]}]
 
 
 def _table(rows):
