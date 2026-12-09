@@ -126,6 +126,10 @@ def main():
             'Fetching per-game player box scores',
             'fetch_player_games.py'
         )))
+        results.append(('Build Player Pages', run_step(
+            'Building per-player game files and filling career-data gaps',
+            'build_player_pages.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping data fetch{RESET}")
     

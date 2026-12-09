@@ -1,0 +1,122 @@
+"""Pipeline step: per-player game files, career-data gap fill, and link/search index rebuild."""
+import glob
+import json
+import os
+
+import pandas as pd
+
+import player_games
+from fetch_player_career_stats import (
+    OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index,
+)
+from player_pages import fill_gaps, find_aliases, game_file
+from season_config import CURRENT_SEASON
+
+PLAYERS_DIR = os.path.join('docs', 'data', 'players')
+CSV_GLOB = os.path.join('data_cache', 'player_games_*.csv')
+KNOWN_PHASES = {'RS', 'TS', 'PI', 'PO', 'FF'}
+
+
+def _dump(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+
+
+def _write_if_changed(path, data):
+    """Write bytes unless the file already holds them. Returns True if written."""
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            if f.read() == data:
+                return False
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
+    return True
+
+
+def default_schedule_loader(season):
+    from fetch_player_games import schedule_path
+    path = schedule_path(season)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def _team_names(rows):
+    names = {}
+    for r in rows:
+        for code, name in ((r.get('homecode'), r.get('hometeam')), (r.get('awaycode'), r.get('awayteam'))):
+            if code and name:
+                names[code] = str(name).title()
+    return names
+
+
+def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
+          schedule_loader=default_schedule_loader, search_path=OUT_SEARCH):
+    report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
+              'aliases': {}, 'unknown_phases': []}
+
+    frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in sorted(glob.glob(csv_glob))]
+    games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
+
+    with open(career_path, encoding='utf-8') as f:
+        career = json.load(f)
+    players, index = career['players'], career['index']
+
+    report['unknown_phases'] = sorted(set(games['phase'].dropna()) - KNOWN_PHASES)
+
+    box = games.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
+    aliases = find_aliases(dict(zip(box['player_id'], box['player_name'])), players)
+    if aliases:
+        games = games.copy()
+        games['player_id'] = games['player_id'].replace(aliases)
+    report['aliases'] = aliases
+
+    seasons = sorted({int(s) for s in games['season'].dropna()})
+    schedules = {s: schedule_loader(s) for s in seasons}
+    names_by_season = {s: _team_names(rows) for s, rows in schedules.items()}
+
+    new_players, gaps = fill_gaps(players, games, names_by_season)
+    touched = {g['code'] for g in gaps}
+    report['gap_rows'] = len(gaps)
+    created = [c for c in touched if c not in players]
+    report['new_players'] = len(created)
+
+    by_code = {e['code']: e for e in index}
+    for code in touched:
+        p = new_players[code]
+        entry = {'code': code, 'name': p['name'], 'current_team': p['seasons'][0]['team_code'],
+                 'seasons': len(p['seasons'])}
+        if code in by_code:
+            by_code[code].update(entry)
+        else:
+            index.append(entry)
+    career['index'] = sorted(index, key=lambda x: x['name'])
+    career['players'] = new_players
+
+    _write_if_changed(career_path, _dump(career))
+    name_to_code, _ = build_name_index(new_players)
+    _write_if_changed(index_path, _dump(name_to_code))
+
+    current_rows = schedules.get(CURRENT_SEASON)
+    if current_rows is None:
+        current_rows = schedule_loader(CURRENT_SEASON)
+    if search_path:
+        _write_if_changed(search_path, _dump(build_search_index(new_players, current_rows, CURRENT_SEASON)))
+
+    for code in sorted(games['player_id'].unique()):
+        if _write_if_changed(os.path.join(players_dir, f'{code}.json'), _dump(game_file(code, games))):
+            report['files_written'] += 1
+        else:
+            report['files_unchanged'] += 1
+    return report
+
+
+if __name__ == '__main__':
+    rep = build()
+    print(f"Player pages: {rep['files_written']} written, {rep['files_unchanged']} unchanged, "
+          f"{rep['gap_rows']} gap rows, {rep['new_players']} new players")
+    if rep['aliases']:
+        print(f"  Aliases: {rep['aliases']}")
+    if rep['unknown_phases']:
+        print(f"  Unknown phases: {rep['unknown_phases']}")

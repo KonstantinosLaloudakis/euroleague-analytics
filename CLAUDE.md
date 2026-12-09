@@ -31,7 +31,7 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 ### Data Pipeline (refresh_all.py orchestrates all phases)
 
 ```
-Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, parse_mvp_data.py, generate_clutch_data.py
+Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, parse_mvp_data.py, generate_clutch_data.py
 Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, simulate_monte_carlo
 Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, export_dashboard_data.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
@@ -83,6 +83,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `mvp_all_game_stats_{season}.json` — Per-player per-game box scores
 - `data_cache/games_{season}.csv` — Game results with scores
 - `data_cache/player_games_{season}.csv` — Official per-player per-game box scores, all seasons since 2007-08 (written by fetch_player_games.py)
+- `docs/data/players/{code}.json` — Per-player game log (all seasons), written by `build_player_pages.py`, which also fills career-data gaps with `source: "box"` season rows
 - `data_cache/pbp_lineups_{season}.csv` — Play-by-play with 5-man lineup arrays
 - `docs/data/current/search_index.json` — Nav search index (players since 2007-08 + current teams), written by `fetch_player_career_stats.py`
 - `docs/data/current/pace.json` — League/team pace by season, written by `calculate_game_records.py`
