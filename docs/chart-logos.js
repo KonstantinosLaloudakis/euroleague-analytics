@@ -25,35 +25,65 @@
     }));
   }
 
-  function rangeKey(fl) {
-    return [fl.xaxis.range, fl.yaxis.range, fl.xaxis._length, fl.yaxis._length].join('|');
+  // Range [min, max] widened by padLowPx / padHighPx pixels at each end of a
+  // lengthPx-long axis, so the data fills the remaining pixels.
+  function paddedRange(lo, hi, lengthPx, padLowPx, padHighPx) {
+    const avail = lengthPx - padLowPx - padHighPx;
+    const span = (hi - lo) || 1;
+    if (!(avail > 0)) return [lo, hi];
+    const unit = span / avail;
+    return [lo - padLowPx * unit, hi + padHighPx * unit];
   }
 
-  function run(gd, retry) {
+  // Everything that depends on the chart width: logo size, caption offset,
+  // and axis ranges that leave room for logos and corner captions.
+  // reversedY: the y axis is drawn high-to-low, so range comes back reversed.
+  function plan(o) {
+    const px = logoPx(o.width);
+    const rad = (px + 4) / 2;
+    const shift = rad + 4;
+    const pad = shift + o.capH + 4;
+    const plotW = o.width - o.margin.l - o.margin.r;
+    const plotH = o.height - o.margin.t - o.margin.b;
+    const xrange = paddedRange(Math.min(...o.xs), Math.max(...o.xs), plotW, rad + 2, rad + 2);
+    const yr = paddedRange(Math.min(...o.ys), Math.max(...o.ys), plotH, pad, pad);
+    return { px, markerSize: px + 4, shift, xrange, yrange: o.reversedY ? [yr[1], yr[0]] : yr };
+  }
+
+  function run(gd) {
     const fl = gd._fullLayout;
     const tr = gd.data && gd.data[0];
     const o = gd._clOpts;
     if (!fl || !fl.xaxis || !fl.yaxis || !tr || !o) return Promise.resolve();
-    const key = rangeKey(fl);
-    const imgs = images(o.codes, tr.x, tr.y, logoPx(gd.offsetWidth), fl.xaxis, fl.yaxis);
-    return Plotly.relayout(gd, { images: imgs }).then(() => {
-      // Axis ranges can shift once the images are set; size once more to match.
-      if (retry && gd._fullLayout && rangeKey(gd._fullLayout) !== key) return run(gd, false);
-    });
+    const w = gd.offsetWidth;
+    const b = o.build(w, gd.offsetHeight);
+    const imgs = images(o.codes, tr.x, tr.y, logoPx(w),
+      { range: b.xrange, _length: fl.xaxis._length },
+      { range: b.yrange, _length: fl.yaxis._length });
+    return Promise.resolve(Plotly.restyle(gd, { 'marker.size': b.markerSize }, [0]))
+      .then(() => Plotly.relayout(gd, {
+        annotations: b.annotations,
+        'xaxis.autorange': false, 'xaxis.range': b.xrange,
+        'yaxis.autorange': false, 'yaxis.range': b.yrange,
+        images: imgs,
+      }));
   }
 
   function schedule(gd) {
-    if (gd._clBusy) return;
+    if (gd._clBusy) { gd._clPending = true; return; }
     gd._clBusy = true;
-    const done = () => { gd._clBusy = false; };
+    const done = () => {
+      gd._clBusy = false;
+      if (gd._clPending) { gd._clPending = false; schedule(gd); }
+    };
     let p;
-    try { p = run(gd, true); } catch (e) { done(); return; }
+    try { p = run(gd); } catch (e) { done(); return; }
     Promise.resolve(p).then(done, done);
   }
 
   function apply(gd, opts) {
     if (!gd || !gd._fullLayout) return;
-    gd._clOpts = { codes: opts.codes };
+    gd._clOpts = { codes: opts.codes, build: opts.build };
     schedule(gd);
     if (gd._clObserver || typeof ResizeObserver === 'undefined') return;
     let last = gd.offsetWidth + 'x' + gd.offsetHeight, timer = null;
@@ -62,12 +92,12 @@
       if (now === last) return;
       last = now;
       clearTimeout(timer);
-      timer = setTimeout(() => { if (gd._fullLayout) schedule(gd); }, 150);
+      timer = setTimeout(() => { if (gd._fullLayout) schedule(gd); }, 250);
     });
     gd._clObserver.observe(gd);
   }
 
-  const api = { dataSize, logoPx, images, apply };
+  const api = { dataSize, logoPx, images, paddedRange, plan, apply };
   if (typeof window !== 'undefined') window.ChartLogos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

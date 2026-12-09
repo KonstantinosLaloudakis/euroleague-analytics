@@ -166,41 +166,50 @@ function renderScatter() {
     const names = codes.map(c => TEAM_NAMES[c] || c);
 
     const gd = document.getElementById('scatter-plot');
-    const px = ChartLogos.logoPx(gd.offsetWidth);
-    const rad = (px + 4) / 2;
+    const margin = { t: 20, r: 20, b: 50, l: 55 };
     const xLo = Math.min(...x), xHi = Math.max(...x);
     const yLo = Math.min(...y), yHi = Math.max(...y);
-    const cap = (cx, cy, xanchor, yanchor, yshift, text) => ({
-        x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift, text,
-        showarrow: false, font: { size: 10, color: '#6b7280' },
-    });
+
+    // Width-dependent pieces: marker size, corner captions (two lines on phones), padded axis ranges.
+    const build = (w, h) => {
+        const narrow = w < 500;
+        const p = ChartLogos.plan({ width: w, height: h, margin, xs: x, ys: y, capH: narrow ? 26 : 14, reversedY: false });
+        const t = s => (narrow ? s.replace(' · ', '<br>') : s);
+        const cap = (cx, cy, xanchor, yanchor, yshift, text) => ({
+            x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift, text,
+            showarrow: false, font: { size: 10, color: '#6b7280' },
+        });
+        p.annotations = [
+            cap(xHi, yHi, 'right', 'bottom', p.shift, t('High control · High drama')),
+            cap(xLo, yHi, 'left', 'bottom', p.shift, t('Low control · High drama')),
+            cap(xHi, yLo, 'right', 'top', -p.shift, t('High control · Low drama')),
+            cap(xLo, yLo, 'left', 'top', -p.shift, t('Low control · Low drama')),
+        ];
+        return p;
+    };
+    const init = build(gd.offsetWidth, gd.offsetHeight);
 
     const trace = {
         x, y,
         mode: 'markers',
         type: 'scatter',
         text: names,
-        marker: { size: px + 4, color: '#ffffff', line: { width: 1, color: '#1a1b26' } },
+        marker: { size: init.markerSize, color: '#ffffff', line: { width: 1, color: '#1a1b26' } },
         customdata: codes,
         hovertemplate: '%{text}<br>GCI: %{x:.1f}<br>Drama: %{y:.1f}<extra></extra>',
     };
 
     const layout = Object.assign({}, PLOTLY_THEME, {
-        xaxis: Object.assign({}, PLOTLY_THEME.xaxis, { title: 'GCI Rating' }),
-        yaxis: Object.assign({}, PLOTLY_THEME.yaxis, { title: 'Drama Index' }),
-        margin: { t: 20, r: 20, b: 50, l: 55 },
+        xaxis: Object.assign({}, PLOTLY_THEME.xaxis, { title: 'GCI Rating', range: init.xrange, autorange: false }),
+        yaxis: Object.assign({}, PLOTLY_THEME.yaxis, { title: 'Drama Index', range: init.yrange, autorange: false }),
+        margin,
         hoverlabel: { font: { color: '#111111' } },
-        annotations: [
-            cap(xHi, yHi, 'right', 'bottom', rad + 4, 'High control · High drama'),
-            cap(xLo, yHi, 'left', 'bottom', rad + 4, 'Low control · High drama'),
-            cap(xHi, yLo, 'right', 'top', -(rad + 4), 'High control · Low drama'),
-            cap(xLo, yLo, 'left', 'top', -(rad + 4), 'Low control · Low drama'),
-        ],
+        annotations: init.annotations,
     });
 
     const done = Plotly.newPlot(gd, [trace], layout, PLOTLY_CONFIG);
 
-    Promise.resolve(done).then(() => ChartLogos.apply(gd, { codes }));
+    Promise.resolve(done).then(() => ChartLogos.apply(gd, { codes, build }));
 
     // Click handler
     gd.on('plotly_click', ev => {
