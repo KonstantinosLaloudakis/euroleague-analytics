@@ -67,7 +67,8 @@ function renderTeamGrid() {
         return `<div class="team-chip" id="chip-${code}"
                      onclick="selectTeam('${code}')"
                      style="border-top:3px solid ${color}99">
-            <span class="team-chip-name" style="color:${color}">${name}</span>
+            ${TeamLogos.html(code, { size: 28 })}
+            <span class="team-chip-name">${name}</span>
         </div>`;
     }).join('');
 }
@@ -408,7 +409,6 @@ function showPlayerDetail(playerId) {
     const player = team.players.find(p => p.id === playerId);
     if (!player) return;
 
-    const color = teamInk(_selected);
     const teamName = TEAM_NAMES[_selected] || _selected;
 
     document.getElementById('pd-name').textContent = PlayerNames.full(player.name);

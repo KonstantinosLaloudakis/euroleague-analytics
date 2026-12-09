@@ -699,8 +699,8 @@ function _renderForecastTable() {
         html += `<tr style="${rowBg}">
             <td style="color:var(--text-muted);text-align:center">${globalRank}</td>
             <td style="text-align:left;font-weight:600">${shortName}</td>
-            <td>${TeamLogos.html(p.Team, { size: 16 })}</td>
-            <td>${p.Opponent ? TeamLogos.html(p.Opponent, { size: 16 }) : ''}</td>
+            <td>${TeamLogos.html(p.Team, { size: 16 })} <span style="color:var(--text-muted);font-size:0.75rem">${p.Team}</span></td>
+            <td>${p.Opponent ? `${TeamLogos.html(p.Opponent, { size: 16 })} <span style="color:var(--text-muted);font-size:0.75rem">${p.Opponent}</span>` : ''}</td>
             <td style="color:${haColor};font-weight:700;text-align:center">${ha}</td>
             <td style="text-align:right">${(p.AvgPIR || 0).toFixed(1)}</td>
             <td style="text-align:right;color:${formColor}">${formStr}</td>

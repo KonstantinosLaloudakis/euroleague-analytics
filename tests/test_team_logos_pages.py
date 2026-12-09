@@ -44,3 +44,4 @@ def test_logo_text_is_neutral():
     assert m and "teamInk(" not in m.group(0)
     assert "teamInk(" not in "".join(re.findall(r'h2h-team-title[^\n]*', _read("h2h.js")))
     assert "teamInk(" not in "".join(re.findall(r'team-chip-code[^\n]*', _read("team.js")))
+    assert "teamInk(" not in "".join(re.findall(r'team-chip-name[^\n]*', _read("network.js")))
