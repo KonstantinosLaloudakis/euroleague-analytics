@@ -12,6 +12,11 @@ COLUMNS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home'
            'player_id', 'player_name', 'starter', 'minutes', 'pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta',
            'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov', 'blk', 'blk_against', 'pf', 'fd', 'pir', 'plus_minus']
 
+# Readers of the table must use these dtypes: ids keep leading zeros ('003367') and nullable
+# integer columns survive NaN without turning into floats on the next write.
+DTYPES = {'player_id': str, 'date': str, 'phase': str, 'round': 'Int64', 'team_pts': 'Int64',
+          'opp_pts': 'Int64', 'plus_minus': 'Int64'}
+
 # output column -> box-score column
 STAT_COLUMNS = {
     'pts': 'Points', 'fg2m': 'FieldGoalsMade2', 'fg2a': 'FieldGoalsAttempted2', 'fg3m': 'FieldGoalsMade3',
@@ -64,7 +69,7 @@ def game_rows(box, season, gamecode, context):
     context = context or {}
     ids = box['Player_ID'].astype(str).str.strip()
     totals = box[ids == 'Total']
-    team_pts = {int(r['Home']): r['Points'] for _, r in totals.iterrows()}
+    team_pts = {int(r['Home']): pd.to_numeric(r['Points'], errors='coerce') for _, r in totals.iterrows()}
     team_code = {int(r['Home']): r['Team'] for _, r in totals.iterrows()}
 
     players = box[~ids.isin(['Team', 'Total'])].copy()

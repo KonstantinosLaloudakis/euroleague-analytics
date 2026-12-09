@@ -1,6 +1,7 @@
 import pandas as pd
 
-from check_player_games import compare_with_game_highs, compare_with_mvp_stats, coverage
+from check_player_games import (compare_with_game_highs, compare_with_mvp_stats, coverage, played_or_none,
+                                points_mismatches)
 
 
 def _mvp(players_local, players_road=()):
@@ -54,3 +55,21 @@ def test_compare_with_game_highs():
 def test_coverage_lists_games_without_dates():
     table = pd.DataFrame({'gamecode': [1, 1, 2], 'date': ['2024-10-01', '2024-10-01', None]})
     assert coverage(table, [1, 2, 3]) == {'games': 2, 'rows': 3, 'missing': [3], 'no_date': [2]}
+
+
+def test_points_mismatches_flags_team_games_whose_player_points_differ():
+    table = pd.DataFrame([
+        {'gamecode': 1, 'team': 'OLY', 'pts': 60, 'team_pts': 88},
+        {'gamecode': 1, 'team': 'OLY', 'pts': 28, 'team_pts': 88},
+        {'gamecode': 1, 'team': 'PAN', 'pts': 71, 'team_pts': 81},
+        {'gamecode': 1, 'team': 'PAN', 'pts': 10, 'team_pts': 81},
+    ])
+    assert points_mismatches(table) == []
+    table.loc[3, 'pts'] = 9
+    msgs = points_mismatches(table)
+    assert len(msgs) == 1 and 'PAN' in msgs[0] and 'game 1' in msgs[0]
+
+
+def test_played_or_none_reports_missing_schedule(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert played_or_none(1999) is None

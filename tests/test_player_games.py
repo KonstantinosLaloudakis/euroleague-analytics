@@ -121,3 +121,12 @@ def test_schedule_context_skips_malformed_rows():
            {'gamecode': 'E2007_10', 'date': 'Oct 25, 2007', 'round': 'RS'},
            {'date': 'Oct 25, 2007', 'round': 'RS', 'gameday': '1'}]
     assert schedule_context(bad + [good]) == {8: {'date': '2007-10-25', 'phase': 'RS', 'round': 1}}
+
+
+def test_string_typed_total_points_are_coerced():
+    box = _box()
+    box['Points'] = box['Points'].astype(object)
+    box.loc[box['Player_ID'] == 'Total', 'Points'] = ['88', '81']
+    out = game_rows(box, 2007, 1, CTX)
+    home = out[out['home']].iloc[0]
+    assert (home['team_pts'], home['opp_pts'], home['won']) == (88, 81, True)

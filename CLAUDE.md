@@ -42,7 +42,7 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 
 `season_config.py` holds `CURRENT_SEASON` (default 2026, override with env `EUROLEAGUE_SEASON`), plus `ALL_SEASONS`, `COMPLETED_SEASONS`, `season_label()`, `season_code()`. Scripts never hardcode a year (enforced by `tests/test_no_hardcoded_season.py`).
 
-- `fetch_schedule.py` runs first and writes `schedule_{S}.json` / `official_schedule_{S}.xml`; `fetch_pbp.py`, `fetch_shot_data.py`, `fetch_lineups.py` use `incremental_fetch.py` to fetch only played games not yet cached (`--rebuild` deletes a cache to refetch, e.g. a game cached mid-game). `fetch_lineups.py` writes `data_cache/pbp_lineups_{S}.csv` and `games_{S}.csv`.
+- `fetch_schedule.py` runs first and writes `schedule_{S}.json` / `official_schedule_{S}.xml`; `fetch_pbp.py`, `fetch_shot_data.py`, `fetch_lineups.py` use `incremental_fetch.py` to fetch only played games not yet cached (`--rebuild` deletes a cache to refetch, e.g. a game cached mid-game). `fetch_player_games.py` (writes `data_cache/player_games_{S}.csv`; read it with `player_games.DTYPES`) also takes `--rebuild` (delete the season CSV) and `--refetch GC [GC ...]` (drop just those games, then refetch). `fetch_lineups.py` writes `data_cache/pbp_lineups_{S}.csv` and `games_{S}.csv`.
 - `chart_utils.ratings_path(base)` returns the current-round ratings file or None; scripts skip rather than read last season's unsuffixed files (export uses `load_with_fallback(..., strict=True)`).
 - Early season: metrics with minimum-games thresholds (MVP ≥5 GP, TPM/WIR ≥10 GP, GCI needs WP replay data) skip gracefully and fill in as rounds accumulate.
 - `archive/{year}/` holds that season's round outputs; `docs/data/archive/{year}/dashboard.json` is its final dashboard, shown (with a banner) on series/title-race pages until the new playoffs start.
@@ -50,10 +50,11 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 **Annual season rollover:**
 1. Bump `CURRENT_SEASON` in `season_config.py`.
 2. Move root `*_R[0-9]*.*` and `oracle_forecast_round_*` files to `archive/{prev}/`, plus last season's unsuffixed outputs (`adjusted_ratings.json`, `elo_ratings.json`, `monte_carlo_results.json`, `wpa_ratings.json`, `tpm_ratings.json`, `wir_ratings.json`, `rapm_ratings.json`, `oracle_accuracy_ml.json`, `team_advanced_stats.json`), `player_forecast_*` and `manual_round_*`. (The MVP race timeline is rebuilt from the round-suffixed `mvp_rankings_{S}_R{N}.json` files, so archiving those resets it.)
+   Also copy `schedule_{prev}.json` to `data_cache/schedule_{prev}.json` (past seasons' schedules live in data_cache).
 3. Copy `docs/data/current/dashboard.json` to `docs/data/archive/{prev}/dashboard.json`.
 4. Check new teams in `team_aliases.py`, `docs/constants.js`, and the Python color dicts.
 5. Switch the `refresh_data.yml` cron back to Wed–Sat (`'0 1 * * 3,4,5,6'`).
-6. Commit last season's final fetch caches, which are gitignored and live only in the CI cache during the season: `git add -f data_cache/games_{prev}.csv data_cache/pbp_lineups_{prev}.csv data_cache/player_games_{prev}.csv` (download them from the last CI cache or rebuild with `fetch_lineups.py`).
+6. Commit last season's final fetch caches, which are gitignored and live only in the CI cache during the season: `git add -f data_cache/games_{prev}.csv data_cache/pbp_lineups_{prev}.csv data_cache/player_games_{prev}.csv` (download them from the last CI cache or rebuild with `fetch_lineups.py` and `fetch_player_games.py --season {prev}`).
 
 ### Round Suffixing
 

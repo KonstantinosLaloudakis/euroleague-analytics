@@ -10,6 +10,7 @@ import pandas as pd
 
 from fetch_player_games import CACHE_DIR, schedule_path
 from incremental_fetch import played_gamecodes
+from player_games import DTYPES
 from season_config import ALL_SEASONS
 
 HIGHS_PATH = os.path.join('docs', 'data', 'current', 'game_highs.json')
@@ -84,11 +85,29 @@ def coverage(table, played):
             'missing': sorted(set(played) - have), 'no_date': sorted(no_date)}
 
 
+def points_mismatches(table):
+    """Messages for (gamecode, team) whose summed player pts differ from the team's box-score total."""
+    messages = []
+    for (gc, team), g in table.groupby(['gamecode', 'team']):
+        total = g['team_pts'].iloc[0]
+        if pd.isna(total) or int(g['pts'].sum()) != int(total):
+            messages.append(f"game {gc} {team}: players pts={int(g['pts'].sum())} team_pts={total}")
+    return messages
+
+
+def played_or_none(season):
+    """Played gamecodes from the season's schedule, or None when the schedule file is missing."""
+    try:
+        return played_gamecodes(schedule_path(season))
+    except FileNotFoundError:
+        return None
+
+
 def _load_table(season):
     path = os.path.join(CACHE_DIR, f'player_games_{season}.csv')
     if not os.path.exists(path):
         return None
-    return pd.read_csv(path, dtype={'player_id': str, 'date': str})
+    return pd.read_csv(path, dtype=DTYPES)
 
 
 def _print_messages(title, messages):
@@ -98,26 +117,28 @@ def _print_messages(title, messages):
 
 
 def main():
-    tables, mvp_messages = {}, []
+    tables, mvp_messages, points_messages = {}, [], []
     for season in ALL_SEASONS:
         table = _load_table(season)
         if table is None:
             print(f"{season}: not fetched")
             continue
         tables[season] = table
-        try:
-            played = played_gamecodes(schedule_path(season))
-        except FileNotFoundError:
-            played = []
-        cov = coverage(table, played)
-        missing = f"{len(cov['missing'])} (first: {cov['missing'][:10]})" if cov['missing'] else 'none'
+        played = played_or_none(season)
+        cov = coverage(table, played or [])
+        if played is None:
+            missing = 'unknown (schedule missing)'
+        else:
+            missing = f"{len(cov['missing'])} (first: {cov['missing'][:10]})" if cov['missing'] else 'none'
         print(f"{season}: {cov['rows']} rows, {cov['games']} games, missing {missing}, "
               f"no_date {cov['no_date'][:10] or 'none'}")
         mvp_path = f'mvp_all_game_stats_{season}.json'
         if os.path.exists(mvp_path):
             with open(mvp_path, encoding='utf-8') as f:
                 mvp_messages += [f"{season} {m}" for m in compare_with_mvp_stats(table, json.load(f))]
+        points_messages += [f"{season} {m}" for m in points_mismatches(table)]
 
+    _print_messages('team points (sum of player pts vs team_pts)', points_messages)
     _print_messages('mvp_all_game_stats comparison', mvp_messages)
     if os.path.exists(HIGHS_PATH):
         with open(HIGHS_PATH, encoding='utf-8') as f:

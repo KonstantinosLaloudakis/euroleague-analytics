@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import sys
@@ -7,7 +8,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.dirname(__file__))
-from fetch_player_games import fetch_season, schedule_path
+from fetch_player_games import drop_games, fetch_season, schedule_path
 from player_games import COLUMNS
 from season_config import ALL_SEASONS, CURRENT_SEASON
 from test_player_games import _box
@@ -69,3 +70,56 @@ def test_empty_api_result_is_reported_not_written(season_dir):
     assert failed == [2]
     csv_path = os.path.join('data_cache', f'player_games_{PAST}.csv')
     assert set(pd.read_csv(csv_path)['gamecode']) == {1}
+
+
+def _seed_numeric_ids(path):
+    row = {c: 0 for c in COLUMNS}
+    row.update({'season': PAST, 'gamecode': 1, 'date': '2007-10-25', 'phase': 'RS', 'round': '',
+                'team': 'OLY', 'opp': 'PAN', 'home': True, 'won': True, 'team_pts': 88, 'opp_pts': 81,
+                'player_name': 'X', 'starter': False, 'minutes': 10.0, 'plus_minus': ''})
+    rows = [dict(row, player_id='003367'), dict(row, player_id='014163')]
+    pd.DataFrame(rows, columns=COLUMNS).to_csv(path, index=False)
+
+
+def test_resume_preserves_ids_and_integer_columns(season_dir):
+    path = os.path.join('data_cache', f'player_games_{PAST}.csv')
+    _seed_numeric_ids(path)
+    fetch_season(PAST, box=FakeBox(), sleep=no_sleep)
+    with open(path, encoding='utf-8', newline='') as f:
+        rows = list(csv.DictReader(f))                     # raw text, no pandas dtype inference
+    assert {r['player_id'] for r in rows if r['gamecode'] == '1'} == {'003367', '014163'}
+    assert {r['round'] for r in rows if r['gamecode'] == '2'} == {'1'}      # not 1.0
+    assert {r['round'] for r in rows if r['gamecode'] == '1'} == {''}
+    assert {r['team_pts'] for r in rows if r['gamecode'] == '2'} == {'88', '81'}
+    assert 'AAA' in {r['player_id'] for r in rows}
+    assert {r['plus_minus'] for r in rows if r['player_id'] == 'AAA'} == {'-3'}
+
+
+def test_drop_games_removes_rows_and_keeps_dtypes(season_dir):
+    fetch_season(PAST, box=FakeBox(), sleep=no_sleep)
+    assert drop_games(PAST, [2]) == 3
+    path = os.path.join('data_cache', f'player_games_{PAST}.csv')
+    text = open(path, encoding='utf-8').read()
+    assert set(pd.read_csv(path)['gamecode']) == {1}
+    assert '1.0' not in text.split('\n')[1].split(',')[4:5]
+    assert drop_games(PAST, [99]) == 0
+    assert drop_games(PAST + 100, [1]) == 0          # no file: nothing to drop
+
+
+def test_refetch_games_replaces_them(season_dir):
+    fake = FakeBox()
+    fetch_season(PAST, box=fake, sleep=no_sleep)
+    calls = fake.calls
+    drop_games(PAST, [2])
+    fetch_season(PAST, box=fake, sleep=no_sleep)
+    assert fake.calls == calls + 1
+    assert set(pd.read_csv(os.path.join('data_cache', f'player_games_{PAST}.csv'))['gamecode']) == {1, 2}
+
+
+def test_rebuild_deletes_csv_then_refetches(season_dir):
+    fake = FakeBox()
+    fetch_season(PAST, box=fake, sleep=no_sleep)
+    calls = fake.calls
+    df, failed = fetch_season(PAST, box=fake, sleep=no_sleep, rebuild=True)
+    assert fake.calls == calls + 2 and failed == []
+    assert df['gamecode'].nunique() == 2
