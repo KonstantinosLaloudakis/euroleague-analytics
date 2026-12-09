@@ -32,8 +32,8 @@ Promise.all([
     if (a && b) onSelectionChange();
     else if (!a && !b) applyTopicalDefault(highlights);
 }).catch(err => {
-    document.getElementById('h2h-stat-bars').innerHTML =
-        `<p style="color:var(--accent-red);padding:1rem">Failed to load data: ${err}</p>`;
+    console.error('Failed to load data:', err);
+    document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
 });
 
 // ── Dropdowns ─────────────────────────────────────────────────────────────

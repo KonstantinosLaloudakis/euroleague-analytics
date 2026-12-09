@@ -379,7 +379,14 @@
     if (!nav) return;
     const ui = renderNav(nav, currentPage(window.location.pathname));
     setupMenus(ui);
-    setupSearch(ui, setupCompactBar(ui));
+    const bar = setupCompactBar(ui);
+    setupSearch(ui, bar);
+    window.SiteNav = {
+      openSearch() {
+        bar.revealSearch();
+        ui.input.focus();
+      },
+    };
   }
 
   if (typeof document !== 'undefined') initNav();

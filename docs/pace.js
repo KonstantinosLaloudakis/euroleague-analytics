@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Failed to load pace data:', err);
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('load-error').classList.remove('hidden');
+            document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
         });
 });
 

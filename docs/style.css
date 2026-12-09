@@ -258,6 +258,20 @@ button:focus-visible,
     gap: 1rem;
 }
 
+#replay-message:not(:empty) {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    z-index: 2;
+}
+
+#replay-message .error-state {
+    margin: 0 16px;
+}
+
 #placeholder.hidden {
     display: none;
 }
@@ -2253,3 +2267,15 @@ footer {
 .team-logo-wrap .team-badge { display: none; }
 .team-logo-wrap.no-logo .team-badge { display: inline-flex; }
 .team-logo-wrap.no-logo .team-logo { display: none; }
+
+/* Shared error box (error-state.js) */
+.error-state { max-width: 520px; margin: 48px auto; padding: 28px 24px; text-align: center;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+#load-error .error-state { margin: 0 auto; }
+.error-state h2 { margin: 0 0 8px; font-size: 18px; color: var(--text-primary); }
+.error-state p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.error-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.error-state-actions a, .error-state-actions button { background: var(--accent-blue); color: #fff;
+  border: none; border-radius: 8px; padding: 8px 22px; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: inherit; text-decoration: none; }
+.error-state-actions a:hover, .error-state-actions button:hover { filter: brightness(1.1); }

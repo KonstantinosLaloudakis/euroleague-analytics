@@ -31,8 +31,8 @@ Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready])
         }
     })
     .catch(err => {
-        document.getElementById('game-grid').innerHTML =
-            `<p style="color:var(--accent-red)">Failed to load game recaps. ${err.message}</p>`;
+        console.error('Failed to load game recaps:', err);
+        document.getElementById('game-grid').innerHTML = ErrorState.loadFailed();
     });
 
 // ── Round navigation ─────────────────────────────────────────────────────

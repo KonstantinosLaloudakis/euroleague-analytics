@@ -19,8 +19,8 @@ Promise.all([
     renderAll();
     if (_paintData) renderPaintProfiles();
 }).catch(err => {
-    document.getElementById('court-chart').innerHTML =
-        `<p style="color:var(--accent-red);padding:1rem">Failed to load shot data: ${err}</p>`;
+    console.error('Failed to load shot data:', err);
+    document.getElementById('court-chart').innerHTML = ErrorState.loadFailed();
 });
 
 function populateFilters() {

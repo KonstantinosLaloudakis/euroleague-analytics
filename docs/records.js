@@ -31,9 +31,9 @@ const TABS = [
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         _data = await fetch(DATA_URL).then(r => r.json());
-    } catch {
-        document.getElementById('records-content').innerHTML =
-            '<p class="error-msg">Could not load player data. Run the data pipeline first.</p>';
+    } catch (e) {
+        console.error('records data load failed', e);
+        document.getElementById('records-content').innerHTML = ErrorState.loadFailed();
         return;
     }
     document.title = 'All-Time Records — EL Analytics';
@@ -204,7 +204,7 @@ async function loadJson(url) {
     }
 }
 
-function errorMsg(what)     { return `<p class="error-msg">Could not load ${what} data. Run the data pipeline first.</p>`; }
+function errorMsg(what)     { console.error(`records: could not load ${what} data`); return ErrorState.loadFailed(); }
 function legend(html)       { return `<div class="filter-row"><span class="filter-legend">${html}</span></div>`; }
 function sinceLabel(d)      { return d.seasons && d.seasons.length ? seasonLbl(d.seasons[0]) : ''; }
 function rankCls(r)         { return r.rank === 1 ? 'rank-1' : r.rank === 2 ? 'rank-2' : r.rank === 3 ? 'rank-3' : ''; }

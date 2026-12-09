@@ -81,8 +81,8 @@ fetchJSON('data/current/dashboard.json')
         if (hash && document.getElementById(hash)) switchTab(hash, PLAYER_TABS);
     })
     .catch(err => {
-        document.getElementById('leaderboard-table').innerHTML =
-            `<p style="color:var(--accent-red);padding:1rem">Failed to load data: ${err}</p>`;
+        console.error('Failed to load data:', err);
+        document.getElementById('leaderboard-table').innerHTML = ErrorState.loadFailed();
     });
 
 // ── Leaderboard ───────────────────────────────────────────────────────────
