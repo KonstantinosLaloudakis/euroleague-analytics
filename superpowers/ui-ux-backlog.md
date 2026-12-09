@@ -10,10 +10,6 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Consistency and first impression
 
-4. **One page-header style.** There are three today: a centered purple gradient title with an emoji (most
-   pages), a plain left-aligned heading (Records, Lineups, Title Race) and no header (Compare, Careers,
-   Series). Several emoji show up as plain purple squares (Season Hub, Game Recap). The big header also takes
-   ~230px on every page before any data. Use one compact header everywhere.
 5. **Season Hub should lead with what's new.** The first screen is spent on vanity stats (20 seasons /
    5,000+ / 2M+). Returning visitors want last night's results and the standings. Lead with a results strip
    for the latest round plus one featured story (e.g. the Maccabi–Olympiacos double buzzer-beater), then the
@@ -89,3 +85,7 @@ the states after picking a team, player or game. Ordered by impact within each s
   (19) Pace: team dots open Team Deep-Dive on desktop, full club names under each extremes score, shorter phone
   axis title; (20) site favicon on every page. Still open from 19: whether Pace belongs under Teams, Season or
   History in the menu (owner's call).
+- **4. One compact page header** (2026-12-09, merge `df8a2903`): left-aligned `header.page-head` as the first element of
+  `<main>` on all 20 pages (68px on desktop, was ~230px); no emoji in titles (the gradient text fill painted them as
+  purple blocks); Compare, Careers and Series got headers; Season Hub intro and stats moved below it for now.
+  `tests/test_page_header.py` enforces it. Spec: `superpowers/specs/2026-12-09-compact-header-design.md`.
