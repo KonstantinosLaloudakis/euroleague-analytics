@@ -11,7 +11,10 @@ function teamName(code) {
 }
 
 function renderError(root, msg) {
-  root.innerHTML = `<div class="series-error"><h2>Series not found</h2><p>${msg}</p></div>`;
+  root.innerHTML = ErrorState.html({
+    title: 'Series not found', text: msg,
+    actions: [{ label: 'All playoffs', href: 'playoffs.html' }],
+  });
 }
 
 function renderIndex(root, series) {
@@ -36,7 +39,8 @@ async function main() {
     banner = seasonBannerHTML(r);
     _dashSeason = dashboardSeason(dashboard);
   } catch (err) {
-    renderError(root, 'Could not load dashboard data.');
+    console.error('dashboard load failed', err);
+    root.innerHTML = ErrorState.loadFailed();
     return;
   }
 

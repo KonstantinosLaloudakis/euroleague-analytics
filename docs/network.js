@@ -19,6 +19,7 @@ Promise.all([
     })
     .catch(err => {
         console.error('Failed to load assist network:', err);
+        document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
         document.getElementById('load-error').classList.remove('hidden');
     });
 

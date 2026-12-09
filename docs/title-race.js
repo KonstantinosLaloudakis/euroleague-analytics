@@ -58,9 +58,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const season = r.archived ? r.archivedSeason : dashboardSeason(dashboard);
     document.getElementById('chase-title').textContent = `${seasonLabel(season)} Championship Chase`;
     document.getElementById('chase-banner').innerHTML = seasonBannerHTML(r);
-  } catch {
-    document.getElementById('chase-hero').innerHTML =
-      '<p style="color:var(--text-muted);padding:40px;text-align:center">Could not load data.</p>';
+  } catch (e) {
+    console.error('title race data load failed', e);
+    document.getElementById('chase-hero').innerHTML = ErrorState.loadFailed();
     return;
   }
 

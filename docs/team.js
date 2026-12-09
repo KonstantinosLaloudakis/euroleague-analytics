@@ -40,8 +40,8 @@ Promise.all([
         }
     })
     .catch(err => {
-        document.getElementById('team-selector-grid').innerHTML =
-            `<p style="color:var(--accent-red);padding:1rem">Failed to load data: ${err}</p>`;
+        console.error('Failed to load data:', err);
+        document.getElementById('team-selector-grid').innerHTML = ErrorState.loadFailed();
     });
 
 // ── Selector grid ─────────────────────────────────────────────────────────

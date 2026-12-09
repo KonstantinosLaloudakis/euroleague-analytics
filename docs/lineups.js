@@ -15,8 +15,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     [lineupData] = await Promise.all([fetchJSON(LINEUPS_URL), PlayerLinks.ready]);
   } catch (e) {
-    document.getElementById('lineups-table-container').innerHTML =
-      '<p style="color:var(--text-muted);padding:40px;text-align:center">Could not load lineup data.</p>';
+    console.error('lineup data load failed', e);
+    document.getElementById('lineups-table-container').innerHTML = ErrorState.loadFailed();
     return;
   }
 

@@ -251,8 +251,8 @@ async function init() {
         renderPlayoffPlayerStats(data.playoff_player_stats || []);
         renderChampionshipFinals(data.championship_finals_history || []);
     } catch (err) {
-        document.getElementById('bracket').innerHTML =
-            `<p style="color:var(--accent-red);padding:1rem">Failed to load data: ${err}</p>`;
+        console.error('Failed to load data:', err);
+        document.getElementById('bracket').innerHTML = ErrorState.loadFailed();
     }
 }
 

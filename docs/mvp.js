@@ -41,8 +41,9 @@ async function init() {
         renderLegend();
         renderRaceChart();
     } catch (err) {
+        console.error('Failed to load data:', err);
         document.getElementById('mvp-tbody').innerHTML =
-            `<tr><td colspan="7" style="color:var(--accent-red);padding:1rem">Failed to load data: ${err}</td></tr>`;
+            `<tr><td colspan="7">${ErrorState.loadFailed()}</td></tr>`;
     }
 }
 

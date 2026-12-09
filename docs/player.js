@@ -20,11 +20,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         careerData = await fetch(DATA_URL).then(r => r.json());
     } catch (e) {
-        showError('Could not load player data. Run the data pipeline first.'); return;
+        console.error('player data load failed', e);
+        showError(ErrorState.loadFailed()); return;
     }
 
     const player = careerData.players[code];
-    if (!player) { showError(`Player not found: ${code}`); return; }
+    if (!player) { showError(ErrorState.html({
+        title: "We don't have a page for this player",
+        text: 'The link may be old, or the player has no Euroleague games since 2007-08.',
+        actions: [{ label: 'Search players', action: 'search' }, { label: 'Player Stats', href: 'players.html' }],
+    })); return; }
 
     document.title = `${PlayerNames.full(player.name)} — EL Analytics`;
 
@@ -302,9 +307,9 @@ async function addTopPerformers(el) {
     } catch { /* section stays absent */ }
 }
 
-function showError(msg) {
+function showError(html) {
     const el = document.getElementById('player-content');
-    if (el) el.innerHTML = `<p class="error-msg">${msg}</p>`;
+    if (el) el.innerHTML = html;
 }
 
 // ── Game-log cards (career highs, game log, splits) ───────────────────────────

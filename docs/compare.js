@@ -349,9 +349,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   let data;
   try {
     [data] = await Promise.all([fetchJSON(COMPARE_DATA_URL), PlayerLinks.ready]);
-  } catch {
-    document.getElementById('compare-heroes').innerHTML =
-      '<p class="compare-empty">Could not load player data.</p>';
+  } catch (e) {
+    console.error('compare data load failed', e);
+    document.getElementById('compare-heroes').innerHTML = ErrorState.loadFailed();
     return;
   }
   buildLookup(data);
