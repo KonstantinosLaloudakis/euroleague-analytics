@@ -26,8 +26,9 @@
 
   function fmtMin(sec) {
     if (sec == null) return '\u2014';
-    const m = Math.floor(sec / 60);
-    const s = Math.round(sec - m * 60);
+    const total = Math.round(sec);
+    const m = Math.floor(total / 60);
+    const s = total - m * 60;
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
   function fmtStat(key, row) {
@@ -120,7 +121,7 @@
   function readForm() {
     let from = Number($('f-from').value);
     let to = Number($('f-to').value);
-    if (from > to) { const t = from; from = to; to = t; }
+    if (from > to) { const t = from; from = to; to = t; $('f-from').value = String(from); $('f-to').value = String(to); }
     const conds = [];
     $('f-conds').querySelectorAll('.cond-row').forEach(r => {
       const raw = r.querySelector('.c-val').value;
@@ -448,7 +449,7 @@
   }
 
   async function restoreFromUrl() {
-    if (!location.search.replace(/^\?/, '')) { await runDefault(); return; }
+    if (!FC.hasSearchParams(location.search)) { await runDefault(); return; }
     const s = FC.decodeSearch(location.search, seasons, current);
     writeForm(s);
     await runSearch(s, 'none');

@@ -202,10 +202,16 @@
     return s;
   }
 
+  const SEARCH_KEYS = ['from', 'to', 'ph', 'team', 'opp', 'ha', 'res', 'role', 'dd', 'td', 'p', 'c', 'view', 'sort'];
+  function hasSearchParams(query) {
+    const q = new URLSearchParams(String(query || '').replace(/^\?/, ''));
+    return SEARCH_KEYS.some(k => q.has(k));
+  }
+
   const api = {
     STATS, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, tens, matchRow, filterRows,
     defaultSort, sortRows, groupByPlayer, encodeSearch, decodeSearch, defaultSearch,
-    fallbackSearch, seasonsInRange,
+    fallbackSearch, seasonsInRange, hasSearchParams,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

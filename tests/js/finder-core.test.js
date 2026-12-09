@@ -222,3 +222,11 @@ test('test_default_seasons_when_current_missing', () => {
   assert.deepStrictEqual(f.conds, s.conds);
   assert.strictEqual(FC.fallbackSearch(search({ from: 2007, to: 2007 }), seasons), null);
 });
+
+test('hasSearchParams only counts recognized keys', () => {
+  assert.strictEqual(FC.hasSearchParams(''), false);
+  assert.strictEqual(FC.hasSearchParams('?'), false);
+  assert.strictEqual(FC.hasSearchParams('fbclid=x&utm_source=y'), false);
+  assert.strictEqual(FC.hasSearchParams('c=pts:ge:40'), true);
+  assert.strictEqual(FC.hasSearchParams('fbclid=x&from=2010'), true);
+});
