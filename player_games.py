@@ -1,0 +1,91 @@
+"""Player-game table: one row per player per game from the official Euroleague box score.
+
+Normalizes the frames returned by ``BoxScoreData.get_players_boxscore_stats`` into the
+``COLUMNS`` schema. The table is written to ``data_cache/player_games_{season}.csv``;
+this module is pure normalization (no network, no file I/O).
+"""
+from datetime import datetime
+
+import pandas as pd
+
+COLUMNS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts',
+           'player_id', 'player_name', 'starter', 'minutes', 'pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta',
+           'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov', 'blk', 'blk_against', 'pf', 'fd', 'pir', 'plus_minus']
+
+# output column -> box-score column
+STAT_COLUMNS = {
+    'pts': 'Points', 'fg2m': 'FieldGoalsMade2', 'fg2a': 'FieldGoalsAttempted2', 'fg3m': 'FieldGoalsMade3',
+    'fg3a': 'FieldGoalsAttempted3', 'ftm': 'FreeThrowsMade', 'fta': 'FreeThrowsAttempted',
+    'oreb': 'OffensiveRebounds', 'dreb': 'DefensiveRebounds', 'reb': 'TotalRebounds', 'ast': 'Assistances',
+    'stl': 'Steals', 'tov': 'Turnovers', 'blk': 'BlocksFavour', 'blk_against': 'BlocksAgainst',
+    'pf': 'FoulsCommited', 'fd': 'FoulsReceived', 'pir': 'Valuation',
+}
+
+
+def parse_minutes(value):
+    """'32:03' -> 32.05 decimal minutes; None for DNP, blank, NaN or 00:00."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    text = str(value).strip()
+    if ':' not in text:
+        return None
+    try:
+        mins, secs = text.split(':')
+        total = int(mins) + int(secs) / 60
+    except ValueError:
+        return None
+    return round(total, 2) if total > 0 else None
+
+
+def normalize_player_id(value):
+    """Strip whitespace and one leading 'P' ('PBFY' -> 'BFY'); other IDs are unchanged."""
+    text = str(value).strip()
+    return text[1:] if text.startswith('P') else text
+
+
+def schedule_context(schedule_rows):
+    """gamecode -> {'date', 'phase', 'round'} from schedule_{S}.json rows."""
+    context = {}
+    for row in schedule_rows:
+        gamecode = int(str(row['gamecode']).split('_')[-1])
+        context[gamecode] = {
+            'date': datetime.strptime(row['date'], '%b %d, %Y').strftime('%Y-%m-%d'),
+            'phase': row['round'],
+            'round': int(row['gameday']),
+        }
+    return context
+
+
+def game_rows(box, season, gamecode, context):
+    """One row per player who played (minutes > 0), columns exactly ``COLUMNS``."""
+    context = context or {}
+    ids = box['Player_ID'].astype(str).str.strip()
+    totals = box[ids == 'Total']
+    team_pts = {int(r['Home']): r['Points'] for _, r in totals.iterrows()}
+    team_code = {int(r['Home']): r['Team'] for _, r in totals.iterrows()}
+
+    players = box[~ids.isin(['Team', 'Total'])].copy()
+    players['minutes'] = players['Minutes'].map(parse_minutes)
+    players = players[players['minutes'].notna()]
+
+    home = players['Home'].astype(int)
+    out = pd.DataFrame(index=players.index)
+    out['season'] = season
+    out['gamecode'] = gamecode
+    out['date'] = context.get('date')
+    out['phase'] = context.get('phase')
+    out['round'] = pd.array([context.get('round')] * len(out), dtype='Int64')
+    out['team'] = players['Team']
+    out['opp'] = (1 - home).map(team_code)
+    out['home'] = home == 1
+    out['team_pts'] = pd.array(home.map(team_pts), dtype='Int64')
+    out['opp_pts'] = pd.array((1 - home).map(team_pts), dtype='Int64')
+    out['won'] = out['team_pts'] > out['opp_pts']
+    out['player_id'] = players['Player_ID'].map(normalize_player_id)
+    out['player_name'] = players['Player']
+    out['starter'] = players['IsStarter'] == 1
+    out['minutes'] = players['minutes']
+    for col, src in STAT_COLUMNS.items():
+        out[col] = players[src].fillna(0).astype(int)
+    out['plus_minus'] = pd.array(players['Plusminus'].round(), dtype='Int64')
+    return out[COLUMNS].reset_index(drop=True)

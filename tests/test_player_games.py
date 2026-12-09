@@ -1,0 +1,103 @@
+import os
+import sys
+
+import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from player_games import COLUMNS, game_rows, normalize_player_id, parse_minutes, schedule_context
+
+CTX = {'date': '2007-10-25', 'phase': 'RS', 'round': 1}
+
+_STATS = ['Points', 'FieldGoalsMade2', 'FieldGoalsAttempted2', 'FieldGoalsMade3', 'FieldGoalsAttempted3',
+          'FreeThrowsMade', 'FreeThrowsAttempted', 'OffensiveRebounds', 'DefensiveRebounds', 'TotalRebounds',
+          'Assistances', 'Steals', 'Turnovers', 'BlocksFavour', 'BlocksAgainst', 'FoulsCommited', 'FoulsReceived',
+          'Valuation', 'Plusminus']
+
+
+def _row(player_id, team, home, minutes, name=None, starter=0.0, **stats):
+    row = {'Season': 2007, 'Gamecode': 1, 'Home': home, 'Player_ID': player_id, 'IsStarter': starter,
+           'IsPlaying': 0.0, 'Team': team, 'Dorsal': '1', 'Player': name or player_id, 'Minutes': minutes}
+    row.update({c: 0.0 for c in _STATS})
+    row.update(stats)
+    return row
+
+
+def _box(home_team='OLY', away_team='PAN'):
+    return pd.DataFrame([
+        _row('PAAA', home_team, 1, '32:03', 'WOODS, QYNTEL', starter=1.0, Points=19.0, Valuation=17.0,
+             Plusminus=-3.0),
+        _row('PBBB', home_team, 1, '07:57', 'SMITH, JOHN', Points=5.0),
+        _row('PCCC', home_team, 1, 'DNP', 'BENCH, DNP'),
+        _row('PDDD', away_team, 0, '25:30', 'JONES, TOM', starter=1.0, Points=12.0),
+        _row('PEEE', away_team, 0, '00:00', 'ZERO, MIN'),
+        _row('Team', home_team, 1, '', 'Team'),
+        _row('Total', home_team, 1, '200:00', 'Total', Points=88.0),
+        _row('Team', away_team, 0, '', 'Team'),
+        _row('Total', away_team, 0, '200:00', 'Total', Points=81.0),
+    ])
+
+
+def test_parse_minutes():
+    assert parse_minutes('32:03') == 32.05
+    assert parse_minutes('45:30') == 45.5      # overtime
+    assert parse_minutes('01:23') == 1.38
+    for v in ('DNP', '', None, float('nan'), '00:00'):
+        assert parse_minutes(v) is None
+
+
+def test_normalize_player_id():
+    assert normalize_player_id('PBFY') == 'BFY'
+    assert normalize_player_id('P003367') == '003367'
+    assert normalize_player_id(' PTFV ') == 'TFV'
+    assert normalize_player_id('014163') == '014163'
+
+
+def test_schedule_context():
+    ctx = schedule_context([{'gamecode': 'E2007_8', 'date': 'Oct 25, 2007', 'round': 'RS', 'gameday': '1',
+                             'played': 'true'}])
+    assert ctx == {8: {'date': '2007-10-25', 'phase': 'RS', 'round': 1}}
+
+
+def test_drops_team_total_and_dnp_rows():
+    out = game_rows(_box(), 2007, 1, CTX)
+    assert list(out.columns) == COLUMNS
+    assert len(out) == 3                                   # 2 home + 1 away who played
+    assert not out['player_id'].isin(['Team', 'Total']).any()
+    assert out['minutes'].gt(0).all()
+
+
+def test_game_context_and_result():
+    out = game_rows(_box(), 2007, 1, CTX)
+    home = out[out['home']].iloc[0]
+    assert (home['team_pts'], home['opp_pts'], home['won']) == (88, 81, True)
+    assert (home['team'], home['opp']) == ('OLY', 'PAN')
+    away = out[~out['home']].iloc[0]
+    assert (away['team_pts'], away['opp_pts'], away['won']) == (81, 88, False)
+    assert (away['team'], away['opp']) == ('PAN', 'OLY')
+    assert (home['season'], home['gamecode'], home['date'], home['phase'], home['round']) == (
+        2007, 1, '2007-10-25', 'RS', 1)
+
+
+def test_stat_mapping():
+    stats = {c: float(i + 1) for i, c in enumerate(_STATS)}
+    box = pd.concat([pd.DataFrame([_row('PXYZ', 'OLY', 1, '10:30', 'DOE, JANE', starter=1.0, **stats)]),
+                     _box().iloc[[5, 6, 7, 8]]], ignore_index=True)
+    r = game_rows(box, 2007, 1, CTX).iloc[0]
+    expected = {'pts': 'Points', 'fg2m': 'FieldGoalsMade2', 'fg2a': 'FieldGoalsAttempted2',
+                'fg3m': 'FieldGoalsMade3', 'fg3a': 'FieldGoalsAttempted3', 'ftm': 'FreeThrowsMade',
+                'fta': 'FreeThrowsAttempted', 'oreb': 'OffensiveRebounds', 'dreb': 'DefensiveRebounds',
+                'reb': 'TotalRebounds', 'ast': 'Assistances', 'stl': 'Steals', 'tov': 'Turnovers',
+                'blk': 'BlocksFavour', 'blk_against': 'BlocksAgainst', 'pf': 'FoulsCommited',
+                'fd': 'FoulsReceived', 'pir': 'Valuation', 'plus_minus': 'Plusminus'}
+    for out_col, src in expected.items():
+        assert r[out_col] == stats[src], out_col
+    assert r['starter'] is True or r['starter'] == True  # noqa: E712
+    assert r['player_name'] == 'DOE, JANE'
+    assert r['player_id'] == 'XYZ'
+    assert r['minutes'] == 10.5
+
+
+def test_missing_schedule_row_leaves_context_empty():
+    out = game_rows(_box(), 2007, 1, None)
+    assert out['date'].isna().all() and out['phase'].isna().all() and out['round'].isna().all()
+    assert len(out) == 3
