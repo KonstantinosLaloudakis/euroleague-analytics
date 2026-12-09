@@ -21,6 +21,7 @@ const teamFilter = document.getElementById('team-filter');
 const gameSelect = document.getElementById('game-select');
 const chartDiv = document.getElementById('wp-chart');
 const placeholder = document.getElementById('placeholder');
+const replayMessage = document.getElementById('replay-message');
 const keyPlaysSection = document.getElementById('key-plays');
 const keyPlaysList = document.getElementById('key-plays-list');
 const gameSummary = document.getElementById('game-summary');
@@ -32,6 +33,24 @@ const fmtTime = (secs) => {
     const s = Math.floor(secs % 60);
     return `${m}:${s.toString().padStart(2, '0')}`;
 };
+
+// ── Chart-area message (errors, missing games) ──────────
+function showMessage(html) {
+    replayMessage.innerHTML = html;
+    placeholder.classList.add('hidden');
+}
+
+function clearMessage() {
+    replayMessage.innerHTML = '';
+    if (!_gc) placeholder.classList.remove('hidden');
+}
+
+function showNotInReplay() {
+    showMessage(ErrorState.html({
+        title: "This game isn't in Game Replay yet",
+        text: 'New games are added each morning after they\'re played.',
+    }));
+}
 
 // ── Topical default ──────────────────────────────────────
 // With no ?season/?game, preselect the round's most dramatic game from highlights.json.
@@ -87,6 +106,7 @@ async function applyTopicalDefault() {
 async function init() {
     try {
         const resp = await fetch(`${DATA_BASE}/seasons.json`);
+        if (!resp.ok) throw new Error(`seasons.json: HTTP ${resp.status}`);
         seasonsData = await resp.json();
 
         seasonSelect.innerHTML = '<option value="">— Select Season —</option>';
@@ -107,41 +127,44 @@ async function init() {
         const urlGame = params.get('game') || params.get('gamecode');
         if (urlSeason && seasonSelect.querySelector(`option[value="${urlSeason}"]`)) {
             seasonSelect.value = urlSeason;
-            seasonSelect.dispatchEvent(new Event('change'));
-            if (urlGame) {
-                // Wait for the season change handler to load games, then select
-                const waitForGames = setInterval(() => {
-                    if (gameSelect.querySelector(`option[value="${urlGame}"]`)) {
-                        clearInterval(waitForGames);
-                        gameSelect.value = urlGame;
-                        gameSelect.dispatchEvent(new Event('change'));
-                    }
-                }, 50);
-                // Safety timeout: stop polling after 5s
-                setTimeout(() => clearInterval(waitForGames), 5000);
+            const ok = await loadSeason();
+            // Season-only link, a failed games load (already explained), or the visitor
+            // changed season/team/game while the list loaded: nothing more to do
+            if (!urlGame || !ok) return;
+            if (seasonSelect.value !== urlSeason || gameSelect.value || teamFilter.value) return;
+            if (!gameSelect.querySelector(`option[value="${CSS.escape(urlGame)}"]`)) {
+                showNotInReplay();
+                return;
             }
-        } else if (!urlSeason && !urlGame) {
+            gameSelect.value = urlGame;
+            gameSelect.dispatchEvent(new Event('change'));
+        } else if (urlSeason || urlGame) {
+            showNotInReplay();
+        } else {
             applyTopicalDefault();   // not awaited: replay renders as today first
         }
     } catch (err) {
         seasonSelect.innerHTML = '<option value="">Error loading seasons</option>';
         console.error('Failed to load seasons:', err);
+        showMessage(ErrorState.loadFailed());
     }
 }
 
 // ── Season Changed ───────────────────────────────────────
 seasonSelect.addEventListener('change', () => {
+    clearMessage();
     if (!_applyingDefault) removeTopicalLabel();
     return loadSeason();
 });
 
 // Loads the selected season's games list; resolves once the game select is populated
 // (or has shown an error), so callers can await it instead of polling.
+// Resolves true when the list loaded, false otherwise.
 async function loadSeason() {
     const season = seasonSelect.value;
     if (!season) {
         resetDownstream();
-        return;
+        return false;
     }
 
     gameSelect.innerHTML = '<option value=""><span class="loading-spinner"></span>Loading games...</option>';
@@ -150,6 +173,7 @@ async function loadSeason() {
 
     try {
         const resp = await fetch(`${DATA_BASE}/${season}/games.json`);
+        if (!resp.ok) throw new Error(`games.json: HTTP ${resp.status}`);
         currentGames = await resp.json();
 
         const teamMap = new Map();
@@ -170,9 +194,12 @@ async function loadSeason() {
         teamFilter.disabled = false;
 
         populateGames();
+        return true;
     } catch (err) {
         gameSelect.innerHTML = '<option value="">Error loading games</option>';
         console.error('Failed to load games:', err);
+        showMessage(ErrorState.loadFailed());
+        return false;
     }
 }
 
@@ -216,15 +243,18 @@ gameSelect.addEventListener('change', async () => {
     const season = seasonSelect.value;
     if (!gc || !season) return;
 
+    replayMessage.innerHTML = '';
     placeholder.classList.add('hidden');
 
     try {
         const resp = await fetch(`${DATA_BASE}/${season}/${gc}.json`);
+        if (!resp.ok) throw new Error(`${gc}.json: HTTP ${resp.status}`);
         const data = await resp.json();
         const option = gameSelect.options[gameSelect.selectedIndex];
         renderChart(data, option.dataset.taName, option.dataset.tbName);
     } catch (err) {
         console.error('Failed to load game data:', err);
+        showMessage(ErrorState.loadFailed());
     }
 });
 
@@ -900,6 +930,7 @@ function resetDownstream() {
     teamFilter.disabled = true;
     gameSelect.innerHTML = '<option value="">Select a season first</option>';
     gameSelect.disabled = true;
+    replayMessage.innerHTML = '';
     placeholder.classList.remove('hidden');
     keyPlaysSection.classList.add('hidden');
     gameSummary.classList.add('hidden');

@@ -63,6 +63,7 @@
                 <button id="btn-mode-margin">Score Margin</button>
             </div>
             <div id="wp-chart"></div>
+            <div id="replay-message"></div>
             <div id="placeholder">
                 <div class="placeholder-icon">📈</div>
                 <p>Select a season and game above to see the Win Probability Replay</p>
@@ -151,6 +152,7 @@
         <div>20 seasons · 5,000+ games · Updated daily</div>
     </footer>
 
+    <script src="error-state.js"></script>
     <script src="app.js"></script>
     <script>
         fetch('data/current/dashboard.json').then(r=>r.json()).then(d=>{
