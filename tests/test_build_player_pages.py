@@ -65,7 +65,7 @@ def test_build_is_idempotent(tmp_path):
     build(**kw)
     before = [(tmp_path / n).read_bytes() for n in ('career.json', 'index.json', 'search.json')]
     rep = build(**kw)
-    assert rep['files_written'] == 0 and rep['gap_rows'] == 0
+    assert rep['files_written'] == 0 and rep['gap_rows'] == 2  # rows are re-derived every build
     assert before == [(tmp_path / n).read_bytes() for n in ('career.json', 'index.json', 'search.json')]
 
 
@@ -114,3 +114,40 @@ def test_api_team_names_ignores_joined_box_and_prefers_latest():
     players = {'A': {'seasons': [row('E2010', 'IST', 'Old'), row('E2012', 'IST', 'New'),
                                  row('E2012', 'IST;LIE', 'Old / New'), row('E2013', 'BAR', 'Box', source='box')]}}
     assert api_team_names(players) == {'IST': 'New'}
+
+
+def _read(tmp_path):
+    return [(tmp_path / n).read_bytes() for n in ('career.json', 'index.json', 'search.json')]
+
+
+def test_build_is_byte_identical_from_fresh_or_filled_career(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    fresh = (tmp_path / 'career.json').read_bytes()
+    build(**kw)
+    a = _read(tmp_path)
+    build(**kw)
+    assert _read(tmp_path) == a
+    (tmp_path / 'career.json').write_bytes(fresh)
+    build(**kw)
+    assert _read(tmp_path) == a
+
+
+def test_build_rederives_box_row_when_games_change(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    build(**kw)
+    _setup(tmp_path, [{}, {'player_id': 'P2', 'player_name': 'ROE, RICHARD', 'pts': 30}])
+    build(**kw)
+    career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
+    assert career['players']['P2']['seasons'][0]['ppg'] == 30.0
+
+
+def test_build_drops_box_only_player_missing_from_csvs(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    build(**kw)
+    _setup(tmp_path, [{}])
+    build(**kw)
+    career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
+    assert 'P2' not in career['players'] and [e['code'] for e in career['index']] == ['P1']
+    assert normalize_name('ROE, RICHARD') not in json.loads((tmp_path / 'index.json').read_text(encoding='utf-8'))
+    search = json.loads((tmp_path / 'search.json').read_text(encoding='utf-8'))
+    assert 'P2' not in {p['c'] for p in search['players']}

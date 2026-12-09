@@ -7,7 +7,7 @@ import pandas as pd
 
 import player_games
 from fetch_player_career_stats import (
-    OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index,
+    OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
 from player_pages import fill_gaps, find_aliases, game_file
 from season_config import CURRENT_SEASON
@@ -81,6 +81,33 @@ def api_team_names(players):
     return {c: n for c, (_, n) in best.items()}
 
 
+def strip_box_rows(players, index):
+    """Remove everything an earlier build added: box season rows, box-only players and their index entries.
+    Players keeping API rows get career and index entry recomputed. Returns (players, index)."""
+    players = dict(players)
+    index = list(index)
+    gone = set()
+    for code in list(players):
+        p = players[code]
+        seasons = p.get('seasons') or []
+        kept = [r for r in seasons if r.get('source') != 'box']
+        if len(kept) == len(seasons):
+            continue
+        if not kept:
+            del players[code]
+            gone.add(code)
+            continue
+        p = dict(p)
+        p['seasons'] = kept
+        p['career'] = career_summary(kept)
+        players[code] = p
+        for e in index:
+            if e['code'] == code:
+                e['seasons'] = len(kept)
+                e['current_team'] = kept[0]['team_code']
+    return players, [e for e in index if e['code'] not in gone]
+
+
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
           schedule_loader=default_schedule_loader, search_path=OUT_SEARCH):
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
@@ -91,7 +118,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
 
     with open(career_path, encoding='utf-8') as f:
         career = json.load(f)
-    players, index = career['players'], career['index']
+    players, index = strip_box_rows(career['players'], career['index'])
 
     report['unknown_phases'] = sorted(set(games['phase'].dropna()) - KNOWN_PHASES)
 
