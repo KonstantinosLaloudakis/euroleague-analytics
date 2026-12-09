@@ -316,8 +316,11 @@ function gcMinutes(min) {
     return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 }
 function gcReplayUrl(g) { return `replay.html?season=${g.season}&game=${g.gc}`; }
+function gcOppCode(code, size) {
+    return TeamLogos.html(code, { size }) + `<span class="gc-opp-code">${gcEsc(code)}</span>`;
+}
 function gcOpp(g) {
-    return (g.home === 1 ? '' : '@ ') + TeamLogos.html(g.opp, { size: 18 });
+    return (g.home === 1 ? '' : '@ ') + gcOppCode(g.opp, 18);
 }
 function gcFixed(v, d) { return v == null ? gcDash : v.toFixed(d); }
 
@@ -372,10 +375,13 @@ function renderHighsCard(games) {
     const defs = [['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['fg3m','3PM'],['pir','PIR'],['min','MIN']];
     const tiles = defs.filter(([k]) => highs[k]).map(([k, lbl]) => {
         const h = highs[k], g = h.game;
+        if (!h.value) {
+            return `<div class="gc-high"><div class="lbl">${lbl}</div><div class="val">\u2014</div></div>`;
+        }
         const v = k === 'min' ? gcMinutes(h.value) : (Number.isInteger(h.value) ? h.value : h.value.toFixed(1));
         return `<a class="gc-high" href="${gcReplayUrl(g)}">
           <div class="lbl">${lbl}</div><div class="val">${v}</div>
-          <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${TeamLogos.html(g.opp, { size: 16 })}</div>
+          <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
           <div class="ctx">${gcEsc(g.date)}</div></a>`;
     }).join('');
     return `<div class="card">
@@ -438,13 +444,13 @@ function setupSplitsCard(file, seasons, allGames) {
             if (!rows.length) return '';
             const body = rows.map(r => {
                 const label = grp.group === 'Opponent'
-                    ? `<span class="gc-opp-cell">${TeamLogos.html(r.key, { size: 18 })}</span>` : gcEsc(r.label);
+                    ? `<span class="gc-opp-cell">${gcOppCode(r.key, 18)}</span>` : gcEsc(r.label);
                 return `<tr><td>${label}</td><td>${r.gp}</td><td>${gcMinutes(r.min)}</td><td>${gcFixed(r.pts, 1)}</td>
                   <td>${gcFixed(r.reb, 1)}</td><td>${gcFixed(r.ast, 1)}</td><td>${gcFixed(r.pir, 1)}</td>
                   <td>${fmtPct(r.fg2_pct)}</td><td>${fmtPct(r.fg3_pct)}</td><td>${fmtPct(r.ft_pct)}</td></tr>`;
             }).join('');
             return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll">
-              <table class="stat-table"><thead><tr><th>${gcEsc(grp.group)}</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th>
+              <table class="stat-table"><thead><tr><th></th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th>
               <th>AST</th><th>PIR</th><th>2P%</th><th>3P%</th><th>FT%</th></tr></thead><tbody>${body}</tbody></table></div>`;
         }).join('');
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>

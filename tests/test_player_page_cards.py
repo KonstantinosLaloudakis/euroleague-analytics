@@ -33,3 +33,10 @@ def test_box_rows_get_dagger_and_footnote():
 def test_cards_use_shared_helpers():
     for needle in ("CareerGames.", "TeamLogos.html", "replay.html?season="):
         assert needle in JS, needle
+
+
+def test_opponent_code_next_to_logo_and_blank_split_header():
+    assert "gc-opp-code" in JS
+    assert "TeamLogos.html(g.opp" not in JS and "TeamLogos.html(r.key" not in JS
+    assert "<th></th><th>GP" in JS
+    assert "if (!h.value)" in JS
