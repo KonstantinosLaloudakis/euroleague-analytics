@@ -218,6 +218,15 @@ def test_build_writes_finder_files(tmp_path):
     assert rep['finder_written'] == 3
 
 
+def test_finder_index_has_team_names(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    build(**kw)
+    index = json.loads((tmp_path / 'finder' / 'index.json').read_text(encoding='utf-8'))
+    # IST has an API season row (name 'X', wins); BAR only appears in the schedule
+    assert index['names'] == {'BAR': smart_title('FC BARCELONA'), 'IST': 'X'}
+    assert list(index['names']) == sorted(index['names'])
+
+
 def test_finder_uses_aliased_codes(tmp_path):
     kw = _setup(tmp_path, [{'player_id': 'P9', 'player_name': 'Doe, John'}])
     build(**kw)

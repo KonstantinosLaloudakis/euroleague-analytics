@@ -24,16 +24,37 @@
   const RAW_SORT_KEYS = ['date', 'team', 'opp', 'won', 'st'];
   const TEN_STATS = ['pts', 'reb', 'ast', 'stl', 'blk'];
 
+  const FINDER_COLS = ['p', 'gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'sec',
+    'pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov',
+    'blk', 'pf', 'pir', 'pm'];
+
+  // Fixed-shape row literals keep V8 out of dictionary mode (about 6x less heap than computed keys).
   function decodeSeason(file) {
     const cols = file.cols;
     const n = cols.length ? (file.data[0] || []).length : 0;
-    const out = [];
+    const ix = {};
+    cols.forEach((c, j) => { ix[c] = j; });
+    const d = {};
+    FINDER_COLS.forEach(c => { d[c] = c in ix ? file.data[ix[c]] : []; });
+    const out = new Array(n);
     for (let i = 0; i < n; i++) {
-      const r = { season: file.season };
-      cols.forEach((c, j) => { r[c] = file.data[j][i]; });
-      out.push(r);
+      out[i] = {
+        season: file.season,
+        p: d.p[i], gc: d.gc[i], date: d.date[i], ph: d.ph[i], rd: d.rd[i], team: d.team[i], opp: d.opp[i],
+        home: d.home[i], won: d.won[i], tp: d.tp[i], op: d.op[i], st: d.st[i], sec: d.sec[i],
+        pts: d.pts[i], fg2m: d.fg2m[i], fg2a: d.fg2a[i], fg3m: d.fg3m[i], fg3a: d.fg3a[i],
+        ftm: d.ftm[i], fta: d.fta[i], oreb: d.oreb[i], dreb: d.dreb[i], reb: d.reb[i], ast: d.ast[i],
+        stl: d.stl[i], tov: d.tov[i], blk: d.blk[i], pf: d.pf[i], pir: d.pir[i], pm: d.pm[i],
+      };
     }
     return out;
+  }
+
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Same output as the career game log's date (player.js gcDate); unparseable input comes back as text.
+  function formatDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso == null ? '' : iso));
+    return m ? Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1] : String(iso == null ? '' : iso);
   }
 
   function tens(row) {
@@ -202,16 +223,29 @@
     return s;
   }
 
-  const SEARCH_KEYS = ['from', 'to', 'ph', 'team', 'opp', 'ha', 'res', 'role', 'dd', 'td', 'p', 'c', 'view', 'sort'];
+  const FLAG_KEYS = ['dd', 'td'];
+  // True when the query holds at least one recognized key with a usable value.
   function hasSearchParams(query) {
     const q = new URLSearchParams(String(query || '').replace(/^\?/, ''));
-    return SEARCH_KEYS.some(k => q.has(k));
+    const num = v => v != null && v.trim() !== '' && Number.isFinite(Number(v));
+    const sort = (q.get('sort') || '').split(':');
+    return num(q.get('from')) || num(q.get('to'))
+      || (q.get('ph') || '').split(',').some(p => PHASES.indexOf(p) >= 0)
+      || !!q.get('team') || !!q.get('opp') || !!q.get('p')
+      || ['home', 'away'].indexOf(q.get('ha')) >= 0
+      || ['W', 'L'].indexOf(q.get('res')) >= 0
+      || ['starter', 'bench'].indexOf(q.get('role')) >= 0
+      || FLAG_KEYS.some(k => q.get(k) === '1')
+      || q.getAll('c').some(c => parseCond(c))
+      || q.get('view') === 'players'
+      || (sort.length === 2 && (sort[1] === 'asc' || sort[1] === 'desc')
+          && (Object.prototype.hasOwnProperty.call(STATS, sort[0]) || RAW_SORT_KEYS.indexOf(sort[0]) >= 0));
   }
 
   const api = {
     STATS, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, tens, matchRow, filterRows,
     defaultSort, sortRows, groupByPlayer, encodeSearch, decodeSearch, defaultSearch,
-    fallbackSearch, seasonsInRange, hasSearchParams,
+    fallbackSearch, seasonsInRange, hasSearchParams, formatDate,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

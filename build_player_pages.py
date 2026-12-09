@@ -186,11 +186,11 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
             report['files_unchanged'] += 1
 
     if finder_dir:
-        _write_finder(finder_dir, games, new_players, report)
+        _write_finder(finder_dir, games, new_players, report, names_by_season)
     return report
 
 
-def _write_finder(finder_dir, games, new_players, report):
+def _write_finder(finder_dir, games, new_players, report, names_by_season):
     """Per-season finder files, players.json (code -> name) and index.json, from the alias-remapped games."""
     def put(name, obj):
         key = 'finder_written' if _write_if_changed(os.path.join(finder_dir, name), _dump(obj)) \
@@ -207,7 +207,11 @@ def _write_finder(finder_dir, games, new_players, report):
              for code in sorted(set(games['player_id']))}
     put('players.json', names)
     teams = sorted(set(games['team'].dropna()) | set(games['opp'].dropna()))
-    put('index.json', {'seasons': seasons, 'current': CURRENT_SEASON, 'teams': teams})
+    team_names = {}
+    for season in sorted(names_by_season):          # later seasons win; API names already win inside each season
+        team_names.update(names_by_season[season])
+    put('index.json', {'seasons': seasons, 'current': CURRENT_SEASON, 'teams': teams,
+                       'names': {c: team_names[c] for c in teams if c in team_names}})
 
 
 if __name__ == '__main__':

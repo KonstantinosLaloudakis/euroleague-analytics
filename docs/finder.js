@@ -16,8 +16,9 @@
   let seasons = [];
   let current = 0;
   let teams = [];
+  let teamNames = {};          // code -> name for codes the site's TEAM_NAMES lacks
   let players = {};            // code -> "LAST, FIRST"
-  const cache = new Map();     // season -> decoded rows
+  const cache = new Map();     // season -> promise of decoded rows
   let pickedCode = '';
   let state = null;            // { search, rows, failed, loaded, sorted, groups, shown }
   let runId = 0;
@@ -37,7 +38,9 @@
     return v == null ? '\u2014' : String(v);
   }
   function playerName(code) { return players[code] || code; }
-  function teamText(code) { return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || code; }
+  function teamText(code) {
+    return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || teamNames[code] || code;
+  }
   function teamCell(code) {
     return '<span class="team-cell">' + TeamLogos.html(code, { size: 18 }) + '<span>' + esc(code) + '</span></span>';
   }
@@ -166,13 +169,17 @@
 
   /* ---------- loading ---------- */
 
-  async function loadSeason(y) {
+  // Caches the promise so overlapping searches share one fetch; a failure is dropped so it can be retried.
+  function loadSeason(y) {
     if (cache.has(y)) return cache.get(y);
-    const res = await fetch(DATA + y + '.json');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const rows = FC.decodeSeason(await res.json());
-    cache.set(y, rows);
-    return rows;
+    const p = (async () => {
+      const res = await fetch(DATA + y + '.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return FC.decodeSeason(await res.json());
+    })();
+    cache.set(y, p);
+    p.catch(() => { if (cache.get(y) === p) cache.delete(y); });
+    return p;
   }
 
   async function loadRange(search, onProgress) {
@@ -207,7 +214,6 @@
   // Loads and filters; renders the result unless `quiet`. Returns the new state, or null if superseded.
   async function execute(search, historyMode, quiet) {
     const id = ++runId;
-    const status = $('status');
     if (!quiet) {
       $('results').innerHTML = '<p class="result-status" id="status"></p>';
     }
@@ -246,7 +252,10 @@
     const text = $('f-player').value.trim();
     if (text && !pickedCode) {
       const hits = matchPlayers(text);
-      if (hits.length === 1) setPlayer(hits[0]);
+      const want = text.toLowerCase();
+      const exact = hits.filter(c => PlayerNames.full(playerName(c)).toLowerCase() === want);
+      if (exact.length === 1) setPlayer(exact[0]);
+      else if (hits.length === 1) setPlayer(hits[0]);
       else {
         $('f-msg').textContent = 'Pick a player from the list';
         showSuggest();
@@ -269,7 +278,7 @@
     });
     const cols = [
       { key: 'date', label: 'Date', left: true, sortable: true,
-        html: r => '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' + esc(r.date) + '</a>' },
+        html: r => '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' + esc(FC.formatDate(r.date)) + '</a>' },
       { key: 'p', label: 'Player', left: true, sortable: false,
         html: r => PlayerLinks.link(playerName(r.p), null, { code: r.p }) },
       { key: 'team', label: 'Team', left: true, sortable: true, html: r => teamCell(r.team) },
@@ -312,7 +321,7 @@
     const body = st.groups.slice(0, st.shown).map(g =>
       '<tr><td class="l"><button type="button" class="pick-player" data-p="' + esc(g.p) + '">' +
       PlayerNames.responsiveHtml(playerName(g.p)) + '</button></td>' +
-      '<td class="key">' + g.games + '</td><td>' + esc(g.first) + '</td><td>' + esc(g.last) + '</td>' +
+      '<td class="key">' + g.games + '</td><td>' + esc(FC.formatDate(g.first)) + '</td><td>' + esc(FC.formatDate(g.last)) + '</td>' +
       '<td>' + esc(stat === 'min' ? fmtMin(g.best * 60) : String(g.best)) + '</td></tr>').join('');
     return tableHtml(head, body, st.groups.length);
   }
@@ -451,6 +460,9 @@
   async function restoreFromUrl() {
     if (!FC.hasSearchParams(location.search)) { await runDefault(); return; }
     const s = FC.decodeSearch(location.search, seasons, current);
+    if (teams.indexOf(s.team) < 0) s.team = '';
+    if (teams.indexOf(s.opp) < 0) s.opp = '';
+    if (s.player && !Object.prototype.hasOwnProperty.call(players, s.player)) s.player = '';
     writeForm(s);
     await runSearch(s, 'none');
   }
@@ -469,6 +481,7 @@
       seasons = (index.seasons || []).slice().sort((a, b) => a - b);
       current = index.current;
       teams = index.teams || [];
+      teamNames = index.names || {};
       players = names || {};
       if (!seasons.length) throw new Error('no seasons');
     } catch (e) {

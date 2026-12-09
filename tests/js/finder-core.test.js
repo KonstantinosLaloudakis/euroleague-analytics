@@ -230,3 +230,42 @@ test('hasSearchParams only counts recognized keys', () => {
   assert.strictEqual(FC.hasSearchParams('c=pts:ge:40'), true);
   assert.strictEqual(FC.hasSearchParams('fbclid=x&from=2010'), true);
 });
+
+test('decodeSeason rows carry every column plus season', () => {
+  const data = COLS.map((c, j) => [j, j + 100]);
+  const rows = FC.decodeSeason({ season: 2015, cols: COLS, data });
+  rows.forEach((r, i) => {
+    assert.deepStrictEqual(Object.keys(r).sort(), COLS.concat('season').sort());
+    COLS.forEach((c, j) => assert.strictEqual(r[c], j + 100 * i));
+    assert.strictEqual(r.season, 2015);
+  });
+});
+
+test('decodeSeason leaves a column the file lacks undefined', () => {
+  const cols = COLS.filter(c => c !== 'pm');
+  const rows = FC.decodeSeason({ season: 2015, cols, data: cols.map(() => [1]) });
+  assert.strictEqual(rows.length, 1);
+  assert.ok('pm' in rows[0]);
+  assert.strictEqual(rows[0].pm, undefined);
+});
+
+test('formatDate matches the career game log style', () => {
+  assert.strictEqual(FC.formatDate('2026-11-17'), '17 Nov 2026');
+  assert.strictEqual(FC.formatDate('2020-01-05'), '5 Jan 2020');
+  assert.strictEqual(FC.formatDate('2020-12-31T10:00:00'), '31 Dec 2020');
+  assert.strictEqual(FC.formatDate('garbage'), 'garbage');
+  assert.strictEqual(FC.formatDate(null), '');
+});
+
+test('hasSearchParams ignores recognized keys with invalid values', () => {
+  assert.strictEqual(FC.hasSearchParams('view=nope'), false);
+  assert.strictEqual(FC.hasSearchParams('view=players'), true);
+  assert.strictEqual(FC.hasSearchParams('from=abc'), false);
+  assert.strictEqual(FC.hasSearchParams('c=bogus:ge:3'), false);
+  assert.strictEqual(FC.hasSearchParams('ha=sideways&res=X'), false);
+  assert.strictEqual(FC.hasSearchParams('ph=ZZ'), false);
+  assert.strictEqual(FC.hasSearchParams('sort=pts:up'), false);
+  assert.strictEqual(FC.hasSearchParams('view=nope&c=pts:ge:40'), true);
+  assert.strictEqual(FC.hasSearchParams('ha=home'), true);
+  assert.strictEqual(FC.hasSearchParams('ph=FF'), true);
+});
