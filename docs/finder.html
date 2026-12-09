@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Game Finder — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Find any Euroleague player game since 2007-08: filter by stat lines, team, opponent, phase, role and result.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .finder-page { max-width: 1280px; margin: 0 auto; padding: 24px 16px; min-width: 0; }
+    .finder-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+    .finder-form { padding: 16px; margin-bottom: 12px; }
+    .ff-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; }
+    .ff-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .ff-field > label, .ff-legend { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+    .ff-wide { grid-column: span 2; }
+    .ff-full { grid-column: 1 / -1; }
+    .finder-form select, .finder-form input[type="text"], .finder-form input[type="number"] {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+      border-radius: 6px; padding: 6px 8px; font-size: 13px; font-family: inherit; min-width: 0; width: 100%;
+    }
+    .finder-form select:focus, .finder-form input:focus { outline: 1px solid var(--accent-blue); border-color: var(--accent-blue); }
+    .ff-years { display: flex; gap: 8px; align-items: center; }
+    .ff-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-secondary); padding-top: 2px; }
+    .ff-checks label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+    .ff-player { position: relative; }
+    .ff-player-row { display: flex; gap: 6px; }
+    .ff-clear { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; padding: 0 10px; cursor: pointer; font-size: 14px; }
+    .ff-clear:hover { color: var(--text-primary); border-color: var(--border-hover); }
+    .ff-suggest { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px 0; list-style: none;
+      background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .ff-suggest li { padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    .ff-suggest li:hover, .ff-suggest li.active { background: #1a2744; }
+    .ff-msg { color: var(--accent-orange); font-size: 12px; min-height: 0; }
+    .ff-msg:empty { display: none; }
+    .cond-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 32px; gap: 8px; margin-bottom: 6px; max-width: 460px; }
+    .cond-row button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; cursor: pointer; }
+    .cond-row button:hover { color: var(--accent-red); border-color: var(--accent-red); }
+    .link-btn { background: transparent; border: none; color: var(--accent-blue); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 0; font-family: inherit; }
+    .link-btn:hover { text-decoration: underline; }
+    .ff-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .btn-search { background: var(--accent-blue); color: #fff; border: none; border-radius: 8px; padding: 8px 22px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-search:hover { filter: brightness(1.1); }
+    .examples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 16px; font-size: 11px; color: var(--text-muted); }
+    .example-chip { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: 4px 12px; font-size: 11px; cursor: pointer; font-family: inherit; }
+    .example-chip:hover { border-color: var(--accent-blue); color: var(--text-primary); }
+
+    .result-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .result-summary { font-size: 14px; font-weight: 600; }
+    .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .view-toggle button { background: transparent; border: none; color: var(--text-muted); padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .view-toggle button.active { background: var(--bg-secondary); color: var(--text-primary); }
+    .result-fails { font-size: 12px; color: var(--accent-orange); margin-bottom: 8px; }
+    .result-status { font-size: 13px; color: var(--text-muted); padding: 8px 0; }
+    .table-scroll { overflow-x: auto; max-width: 100%; }
+    .finder-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .finder-table thead th {
+      padding: 8px 10px; font-size: 9px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: .06em; background: var(--bg-primary); text-align: right; white-space: nowrap; user-select: none;
+    }
+    .finder-table thead th.sortable { cursor: pointer; }
+    .finder-table thead th.sortable:hover { color: var(--text-secondary); }
+    .finder-table thead th.sorted { color: var(--text-primary); }
+    .finder-table .l { text-align: left; }
+    .finder-table tbody tr { border-bottom: 1px solid #0f1929; }
+    .finder-table tbody tr:hover { background: #1a2744; }
+    .finder-table td { padding: 7px 10px; text-align: right; color: var(--text-secondary); white-space: nowrap; }
+    .finder-table td.l { text-align: left; }
+    .finder-table td.key { color: var(--text-primary); font-weight: 700; }
+    .finder-table a { color: inherit; text-decoration: none; }
+    .finder-table a:hover { color: var(--accent-blue); }
+    .finder-table .opp-cell, .finder-table .team-cell { display: inline-flex; align-items: center; gap: 6px; }
+    .res-w { color: var(--accent-green); }
+    .res-l { color: var(--accent-red); }
+    .more-wrap { text-align: center; padding: 12px; }
+    .btn-more { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; padding: 6px 18px; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .btn-more:hover { border-color: var(--accent-blue); color: var(--text-primary); }
+    .pick-player { background: none; border: none; color: var(--text-primary); font-weight: 600; font-size: 12px; cursor: pointer; padding: 0; font-family: inherit; }
+    .pick-player:hover { color: var(--accent-blue); }
+
+    @media (max-width: 900px) { .ff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) {
+      .finder-page { padding: 16px 10px; }
+      .ff-grid { grid-template-columns: minmax(0, 1fr); }
+      .ff-wide { grid-column: auto; }
+      .cond-row { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <script src="constants.js"></script>
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="finder-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Game Finder</h1>
+      </div>
+      <p class="subtitle">Every player box score since 2007-08</p>
+    </header>
+
+    <form class="finder-card finder-form" id="finder-form" autocomplete="off">
+      <div class="ff-grid">
+        <div class="ff-field ff-wide">
+          <span class="ff-legend">Seasons</span>
+          <div class="ff-years">
+            <select id="f-from" aria-label="From season"></select>
+            <span aria-hidden="true">to</span>
+            <select id="f-to" aria-label="To season"></select>
+          </div>
+        </div>
+        <div class="ff-field ff-wide">
+          <span class="ff-legend">Phase (none = any)</span>
+          <div class="ff-checks" id="f-phases"></div>
+        </div>
+        <div class="ff-field"><label for="f-team">Team</label><select id="f-team"></select></div>
+        <div class="ff-field"><label for="f-opp">Opponent</label><select id="f-opp"></select></div>
+        <div class="ff-field"><label for="f-ha">Home / away</label>
+          <select id="f-ha"><option value="">Any</option><option value="home">Home</option><option value="away">Away</option></select></div>
+        <div class="ff-field"><label for="f-res">Result</label>
+          <select id="f-res"><option value="">Any</option><option value="W">Win</option><option value="L">Loss</option></select></div>
+        <div class="ff-field"><label for="f-role">Role</label>
+          <select id="f-role"><option value="">Any</option><option value="starter">Starter</option><option value="bench">Bench</option></select></div>
+        <div class="ff-field">
+          <span class="ff-legend">Milestones</span>
+          <div class="ff-checks">
+            <label><input type="checkbox" id="f-dd"> Double-double</label>
+            <label><input type="checkbox" id="f-td"> Triple-double</label>
+          </div>
+        </div>
+        <div class="ff-field ff-wide ff-player">
+          <label for="f-player">Player</label>
+          <div class="ff-player-row">
+            <input type="text" id="f-player" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-controls="f-suggest" aria-autocomplete="list">
+            <button type="button" class="ff-clear" id="f-clear" aria-label="Clear player" hidden>&#10005;</button>
+          </div>
+          <ul class="ff-suggest" id="f-suggest" role="listbox" hidden></ul>
+          <div class="ff-msg" id="f-msg" role="alert"></div>
+        </div>
+        <div class="ff-field ff-full">
+          <span class="ff-legend">Stat conditions</span>
+          <div id="f-conds"></div>
+          <div><button type="button" class="link-btn" id="f-add">+ Add condition</button></div>
+        </div>
+      </div>
+      <div class="ff-actions"><button type="submit" class="btn-search">Search</button></div>
+    </form>
+
+    <div class="examples" id="examples"><span>Try:</span></div>
+
+    <section id="results" aria-live="polite">
+      <p class="result-status" id="status">Loading…</p>
+    </section>
+  </main>
+
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="finder-core.js"></script>
+  <script src="finder.js"></script>
+</body>
+</html>
