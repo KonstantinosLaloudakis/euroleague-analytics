@@ -71,7 +71,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      overflow-x: auto;
     }
     .chase-table {
       width: 100%;
@@ -134,12 +133,13 @@
 
     <div class="chase-table-card">
       <div class="chase-card-title" style="margin-bottom:12px">Round-by-Round Odds</div>
-      <div id="chase-table"></div>
+      <div id="chase-table" class="scroll-x"></div>
     </div>
   </main>
 
   <script src="constants.js"></script>
   <script src="error-state.js"></script>
+  <script src="scroll-hint.js"></script>
   <script src="title-race.js"></script>
   <!-- Cloudflare Web Analytics -->
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>

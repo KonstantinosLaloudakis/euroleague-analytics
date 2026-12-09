@@ -544,10 +544,6 @@ button:focus-visible,
     color: var(--text-primary);
 }
 
-.box-score-wrap {
-    overflow-x: auto;
-}
-
 .box-score-table {
     width: 100%;
     border-collapse: collapse;
@@ -1067,7 +1063,6 @@ footer {
 
 /* ── Standings table ─────────────────────────────────────── */
 .standings-table-wrap {
-    overflow-x: auto;
     width: 100%;
 }
 
@@ -1119,6 +1114,16 @@ footer {
 
 .standings-tbl tbody tr:nth-child(even):hover {
     background: rgba(168, 85, 247, 0.07);
+}
+
+/* Pinned team cells stay opaque: the row tints are layered over the card color */
+.standings-tbl { --sticky-bg: var(--bg-card); }
+.standings-tbl tbody tr:nth-child(even) .sticky-col {
+    --sticky-bg: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)), var(--bg-card);
+}
+.standings-tbl tbody tr:hover .sticky-col,
+.standings-tbl tbody tr:nth-child(even):hover .sticky-col {
+    --sticky-bg: linear-gradient(rgba(168, 85, 247, 0.07), rgba(168, 85, 247, 0.07)), var(--bg-card);
 }
 
 /* ── Form dots (Last 5) ─────────────────────────────────── */

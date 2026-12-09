@@ -59,8 +59,6 @@
         }
 
         .bracket-wrap {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
             padding-bottom: 1rem;
         }
 
@@ -879,6 +877,7 @@
     <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
     <script src="names.js"></script>
     <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
     <main>
         <header class="page-head">
@@ -897,7 +896,7 @@
                 <button class="bracket-ctrl-btn" id="share-btn" onclick="copyBracketLink()">Share Bracket</button>
                 <button class="bracket-ctrl-btn reset-btn" onclick="resetBracket()">Reset</button>
             </div>
-            <div class="bracket-wrap">
+            <div class="bracket-wrap scroll-x">
                 <div class="bracket" id="bracket">
                     <div class="loading-placeholder">
                         <span class="loading-spinner"></span> Loading bracket data...
@@ -934,7 +933,7 @@
                 upcoming rounds with probabilities from 10,000-run Monte Carlo. Click any alive
                 team's row to see the branching tree of possible future opponents.
             </p>
-            <div style="overflow-x:auto">
+            <div class="scroll-x">
                 <table class="ptt-table" id="ptt-table">
                     <thead>
                         <tr>
@@ -960,7 +959,7 @@
                     <option value="">All Teams</option>
                 </select>
             </div>
-            <div style="overflow-x:auto">
+            <div class="scroll-x">
                 <table class="poff-table" id="poff-table">
                     <thead>
                         <tr>

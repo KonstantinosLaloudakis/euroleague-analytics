@@ -309,7 +309,7 @@
     }).join('');
     const body = st.sorted.slice(0, st.shown).map(r =>
       '<tr>' + cols.map(c => '<td class="' + (c.left ? 'l' : '') + (c.strong ? ' key' : '') + '">' + c.html(r) + '</td>').join('') + '</tr>').join('');
-    return tableHtml(head, body, st.sorted.length);
+    return tableHtml(head, body, st.sorted.length, 'data-sticky-cols="2"');
   }
 
   function playersTable(st) {
@@ -323,12 +323,12 @@
       PlayerNames.responsiveHtml(playerName(g.p)) + '</button></td>' +
       '<td class="key">' + g.games + '</td><td>' + esc(FC.formatDate(g.first)) + '</td><td>' + esc(FC.formatDate(g.last)) + '</td>' +
       '<td>' + esc(stat === 'min' ? fmtMin(g.best * 60) : String(g.best)) + '</td></tr>').join('');
-    return tableHtml(head, body, st.groups.length);
+    return tableHtml(head, body, st.groups.length, 'data-sticky-cols="1"');
   }
 
-  function tableHtml(head, body, total) {
+  function tableHtml(head, body, total, stickyAttr) {
     const shown = Math.min(total, state.shown);
-    return '<div class="finder-card"><div class="table-scroll"><table class="finder-table"><thead><tr>' + head +
+    return '<div class="finder-card"><div class="table-scroll scroll-x"><table class="finder-table" ' + stickyAttr + '><thead><tr>' + head +
       '</tr></thead><tbody>' + body + '</tbody></table></div>' +
       (total > shown ? '<div class="more-wrap"><button type="button" class="btn-more" id="f-more">Show more (' +
         shown + ' of ' + total + ')</button></div>' : '') + '</div>';

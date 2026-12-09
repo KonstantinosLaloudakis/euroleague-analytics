@@ -65,7 +65,7 @@
         }
 
         /* ── Zone table ────────────────────────────────────────── */
-        .zone-table-wrap { flex: 1; min-width: min(300px, 100%); overflow-x: auto; }
+        .zone-table-wrap { flex: 1; min-width: min(300px, 100%); }
 
         .zone-tbl {
             width: 100%;
@@ -128,8 +128,6 @@
             margin-right: 0.2rem;
         }
         /* ── Paint profiles ─────────────────────────────────── */
-        .paint-table-wrap { overflow-x: auto; }
-
         .paint-tag {
             font-size: 0.68rem;
             font-weight: 700;
@@ -197,6 +195,7 @@
     <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
     <script src="names.js"></script>
     <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
     <main>
         <header class="page-head">
@@ -232,7 +231,7 @@
                 <div class="court-chart-wrap">
                     <div id="court-chart"></div>
                 </div>
-                <div class="zone-table-wrap">
+                <div class="zone-table-wrap scroll-x">
                     <table class="zone-tbl">
                         <thead>
                             <tr>
@@ -273,7 +272,7 @@
 
             <!-- Tables -->
             <div id="paint-players" class="paint-tab-content">
-                <div class="paint-table-wrap">
+                <div class="paint-table-wrap scroll-x">
                     <table class="zone-tbl">
                         <thead>
                             <tr>
@@ -294,7 +293,7 @@
                 </div>
             </div>
             <div id="paint-teams" class="paint-tab-content hidden">
-                <div class="paint-table-wrap">
+                <div class="paint-table-wrap scroll-x">
                     <table class="zone-tbl">
                         <thead>
                             <tr>
@@ -313,7 +312,7 @@
                 </div>
             </div>
             <div id="paint-defense" class="paint-tab-content hidden">
-                <div class="paint-table-wrap">
+                <div class="paint-table-wrap scroll-x">
                     <table class="zone-tbl">
                         <thead>
                             <tr>

@@ -138,7 +138,7 @@ function renderRound() {
                     <span class="bs-tab active" onclick="event.stopPropagation(); showTab(${i}, 'home')" id="tab-home-${i}">${g.home}</span>
                     <span class="bs-tab" onclick="event.stopPropagation(); showTab(${i}, 'away')" id="tab-away-${i}">${g.away}</span>
                 </div>
-                <div class="box-score-table-wrap" id="bs-content-${i}"></div>
+                <div class="box-score-table-wrap scroll-x" id="bs-content-${i}"></div>
                 <div class="oracle-mini">
                     <div>
                         <div class="oracle-mini-label">Oracle Prediction</div>
@@ -269,7 +269,7 @@ async function renderBoxScore(idx, roster, totals, color) {
     </tr>`;
 
     container.innerHTML = `
-        <table class="box-score-tbl" style="border-top:3px solid ${color}">
+        <table class="box-score-tbl" data-sticky-cols="1" style="border-top:3px solid ${color}">
             <thead>${header}</thead>
             <tbody>
                 ${starterRows}
@@ -278,18 +278,5 @@ async function renderBoxScore(idx, roster, totals, color) {
             </tbody>
         </table>
     `;
-
-    // Show scroll fade hint if table overflows
-    requestAnimationFrame(() => {
-        if (container.scrollWidth > container.clientWidth) {
-            container.classList.add('has-scroll');
-            container.addEventListener('scroll', function onScroll() {
-                const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 5;
-                container.classList.toggle('has-scroll', !atEnd);
-            });
-        } else {
-            container.classList.remove('has-scroll');
-        }
-    });
 }
 

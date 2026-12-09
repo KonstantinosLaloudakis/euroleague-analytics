@@ -224,22 +224,11 @@
         }
 
         .box-score-table-wrap {
-            overflow-x: auto;
             position: relative;
         }
 
-        .box-score-table-wrap.has-scroll::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 40px;
-            height: 100%;
-            background: linear-gradient(to right, transparent, var(--bg-card));
-            pointer-events: none;
-        }
-
         .box-score-tbl {
+            --sticky-bg: var(--bg-card);
             width: 100%;
             border-collapse: collapse;
             font-size: 0.78rem;
@@ -346,6 +335,7 @@
     <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
     <script src="names.js"></script>
     <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
     <main>
         <header class="page-head">

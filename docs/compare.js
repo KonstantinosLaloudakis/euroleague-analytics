@@ -309,7 +309,7 @@ function buildSeasonTable(player) {
   }).join('');
 
   return `
-    <div class="compare-table-wrap">
+    <div class="compare-table-wrap scroll-x">
       <div class="compare-table-header" style="background:${color};color:${lastTeamOn(player)}">${PlayerNames.responsiveHtml(player.name)}</div>
       <table class="stat-table">
         <thead>

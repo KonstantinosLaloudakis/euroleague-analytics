@@ -142,7 +142,7 @@ function renderTableSection(player) {
     return `
     <div class="card" style="padding:0;margin-bottom:0">
       <div class="tab-bar" id="season-tabs">${tabs}</div>
-      <div id="table-wrap" style="overflow-x:auto;padding:12px 0 0">${buildTable(player, 'scoring')}</div>
+      <div style="padding:12px 0 0"><div id="table-wrap" class="scroll-x">${buildTable(player, 'scoring')}</div></div>
       ${player.seasons.some(s => s.source === 'box')
         ? '<div class="dagger-note">\u2020 From box scores; not in the official season stats</div>' : ''}
     </div>`;
@@ -434,8 +434,8 @@ function setupLogCard(file, seasons) {
           <div class="gc-head"><div class="card-title">Game Log</div>
             <div class="gc-controls"><select class="gc-select" aria-label="Season">${opts}</select>
               <div class="tab-bar">${btns}</div></div></div>
-          <div class="gc-scroll">${rows.length
-            ? `<table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
+          <div class="gc-scroll scroll-x">${rows.length
+            ? `<table class="stat-table" data-sticky-cols="1"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
             : '<div class="gc-empty">No games.</div>'}</div></div>`;
         host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
         host.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { state.phase = b.dataset.phase; draw(); }));
@@ -479,7 +479,7 @@ function setupSplitsCard(file, seasons, allGames) {
                   <td>${gcFixed(r.reb, 1)}</td><td>${gcFixed(r.ast, 1)}</td><td>${gcFixed(r.pir, 1)}</td>
                   <td>${fmtPct(r.fg2_pct)}</td><td>${fmtPct(r.fg3_pct)}</td><td>${fmtPct(r.ft_pct)}</td></tr>`;
             }).join('');
-            return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll">
+            return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll scroll-x">
               <table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
         }).join('');
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>

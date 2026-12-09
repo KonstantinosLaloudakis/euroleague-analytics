@@ -56,7 +56,7 @@
     .view-toggle button.active { background: var(--bg-secondary); color: var(--text-primary); }
     .result-fails { font-size: 12px; color: var(--accent-orange); margin-bottom: 8px; }
     .result-status { font-size: 13px; color: var(--text-muted); padding: 8px 0; }
-    .table-scroll { overflow-x: auto; max-width: 100%; }
+    .table-scroll { max-width: 100%; }
     .finder-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .finder-table thead th {
       padding: 8px 10px; font-size: 9px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
@@ -68,6 +68,8 @@
     .finder-table .l { text-align: left; }
     .finder-table tbody tr { border-bottom: 1px solid #0f1929; }
     .finder-table tbody tr:hover { background: #1a2744; }
+    .finder-table { --sticky-bg: var(--bg-secondary); }
+    .finder-table tbody tr:hover .sticky-col { --sticky-bg: #1a2744; }
     .finder-table td { padding: 7px 10px; text-align: right; color: var(--text-secondary); white-space: nowrap; }
     .finder-table td.l { text-align: left; }
     .finder-table td.key { color: var(--text-primary); font-weight: 700; }
@@ -96,6 +98,7 @@
   <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
   <script src="names.js"></script>
   <script src="nav.js"></script>
+    <script src="scroll-hint.js"></script>
 
   <main class="finder-page">
     <header class="page-head">
