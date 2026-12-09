@@ -37,8 +37,8 @@ def _download_schedule_xml(season, retries=3, wait=10):
     raise RuntimeError(f"Could not fetch schedule for {season} after {retries} attempts")
 
 
-def fetch_and_cache_schedule(season=CURRENT_SEASON):
-    out_path = f'schedule_{season}.json'
+def fetch_and_cache_schedule(season=CURRENT_SEASON, out_dir='.'):
+    out_path = os.path.join(out_dir, f'schedule_{season}.json')
     force_fetch = '--force' in sys.argv
 
     if os.path.exists(out_path) and not force_fetch:
@@ -48,7 +48,8 @@ def fetch_and_cache_schedule(season=CURRENT_SEASON):
 
     print(f"Fetching schedule for {season} season...")
     xml_text = _download_schedule_xml(season)
-    with open(f'official_schedule_{season}.xml', 'w', encoding='utf-8') as f:
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, f'official_schedule_{season}.xml'), 'w', encoding='utf-8') as f:
         f.write(xml_text)
     df = pd.DataFrame(xmltodict.parse(xml_text)['schedule']['item'])
 
