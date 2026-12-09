@@ -39,6 +39,7 @@ the states after picking a team, player or game. Ordered by impact within each s
 15. **Series page** is a bare list of links ("Quarterfinal 1 — OLY vs MCO") with no header. Show each series
     as a card with logos and the series score.
 16. **Spelling:** the brand says "Euroleague"; the competition's own spelling is "EuroLeague". Pick one.
+
 *(Items 17–18 done — see "Done" below.)*
 
 ## Data gaps seen on the site (not UI, but visible)
