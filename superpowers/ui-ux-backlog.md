@@ -26,10 +26,8 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Mobile
 
-11. **Wide tables are cut off with no sign they scroll sideways** (standings, GCI leaderboard, Lineups,
-    Player Stats). Add a sticky first column and an edge fade so it's clear there's more.
-12. **Game Recap round picker** wraps with round 12 alone on a second line. Make it a single scrollable row
-    or a dropdown on phones.
+*(Items 11–12 done — see "Done" below.)*
+
 13. **Small scatter-plot labels overlap** on GCI History / Game Control ("Control vs Drama") and the Season
     Hub power ratings. Label only the notable teams on phones and show the rest on tap.
 
@@ -95,3 +93,9 @@ the states after picking a team, player or game. Ordered by impact within each s
   error box (`docs/error-state.js`, `ErrorState.html` / `loadFailed()`, Reload and Search-players actions via
   `SiteNav.openSearch()`) on every page in place of bare text and raw browser errors; Series escapes the link text.
   `tests/test_error_states.py` enforces it. Spec: `superpowers/specs/2026-12-09-replay-links-and-error-states-design.md`.
+- **11. Wide tables on phones + 12. Recap round picker** (2026-12-09, merge `af9a1f11`): shared `docs/scroll-hint.js`
+  fades the edge of every `.scroll-x` / `.tab-bar` scroller that has more content that way; `data-sticky-cols="N"`
+  pins the name column (standings, GCI leaderboard, Player Stats, Game Finder, career game log, Recap box score;
+  Lineups fade only). Re-checks after re-renders, resizes and web-font loads. Recap round picker is one swipeable row
+  at ≤640px, opening centered on the current round. `tests/test_scroll_hint.py`, `tests/js/scroll-hint.test.js`.
+  Spec: `superpowers/specs/2026-12-09-mobile-tables-and-round-picker-design.md`. Only checked in Chromium.
