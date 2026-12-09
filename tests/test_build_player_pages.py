@@ -9,6 +9,7 @@ import pandas as pd
 import player_games
 from build_player_pages import api_team_names, build, smart_title
 from fetch_player_career_stats import normalize_name
+from season_config import CURRENT_SEASON
 
 
 def _g(**kw):
@@ -43,7 +44,7 @@ def _setup(tmp_path, rows):
     return dict(players_dir=str(tmp_path / 'players'), career_path=str(career),
                 index_path=str(tmp_path / 'index.json'), csv_glob=str(cache / 'player_games_*.csv'),
                 schedule_loader=lambda s: SCHEDULE, search_path=str(tmp_path / 'search.json'),
-                required_seasons=[2008])
+                required_seasons=[2008], finder_dir=str(tmp_path / 'finder'))
 
 
 ROWS = [{}, {'player_id': 'P2', 'player_name': 'ROE, RICHARD'}]
@@ -201,3 +202,44 @@ def test_build_reports_names_taken_over_by_box_only_player(tmp_path):
     (tmp_path / 'career.json').write_text(json.dumps(career), encoding='utf-8')
     rep = build(**kw)
     assert rep['taken_over_names'] == [normalize_name('ROE, RICHARD')]
+
+
+def test_build_writes_finder_files(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    rep = build(**kw)
+    fdir = tmp_path / 'finder'
+    season = json.loads((fdir / '2008.json').read_text(encoding='utf-8'))
+    assert season['season'] == 2008 and len(season['data'][0]) == 2
+    players = json.loads((fdir / 'players.json').read_text(encoding='utf-8'))
+    assert players == {'P1': 'DOE, JOHN', 'P2': 'ROE, RICHARD'}
+    index = json.loads((fdir / 'index.json').read_text(encoding='utf-8'))
+    assert index['seasons'] == [2008] and index['teams'] == ['BAR', 'IST']   # team and opp codes
+    assert index['current'] == CURRENT_SEASON
+    assert rep['finder_written'] == 3
+
+
+def test_finder_uses_aliased_codes(tmp_path):
+    kw = _setup(tmp_path, [{'player_id': 'P9', 'player_name': 'Doe, John'}])
+    build(**kw)
+    fdir = tmp_path / 'finder'
+    season = json.loads((fdir / '2008.json').read_text(encoding='utf-8'))
+    assert season['data'][season['cols'].index('p')] == ['P1']
+    assert 'P9' not in (fdir / '2008.json').read_text(encoding='utf-8')
+    players = json.loads((fdir / 'players.json').read_text(encoding='utf-8'))
+    assert 'P9' not in players and players['P1'] == 'DOE, JOHN'
+
+
+def test_finder_files_are_byte_identical_on_rerun(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    build(**kw)
+    before = {p.name: p.read_bytes() for p in (tmp_path / 'finder').iterdir()}
+    rep = build(**kw)
+    assert {p.name: p.read_bytes() for p in (tmp_path / 'finder').iterdir()} == before
+    assert rep['finder_written'] == 0 and rep['finder_unchanged'] == 3
+
+
+def test_finder_not_written_when_required_csv_missing(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    kw['required_seasons'] = [2008, 2009]
+    build(**kw)
+    assert not (tmp_path / 'finder').exists()

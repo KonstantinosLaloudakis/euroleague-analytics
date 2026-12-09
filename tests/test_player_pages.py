@@ -4,7 +4,7 @@ import pandas as pd
 
 import player_games
 from fetch_player_career_stats import career_summary
-from player_pages import GAME_COLS, box_season_row, fill_gaps, find_aliases, game_file, season_mismatches
+from player_pages import FINDER_COLS, GAME_COLS, box_season_row, fill_gaps, find_aliases, finder_season, game_file, season_mismatches
 
 
 def _g(**kw):
@@ -145,3 +145,19 @@ def test_season_mismatches_matching_and_mismatching():
     players['P1'] = api(3, 10.0, 3.0, 2.0)
     assert [(m['code'], m['field']) for m in season_mismatches(games, players)] == [
         ('P1', 'gp'), ('P2', 'ppg')]
+
+
+def test_finder_season_is_column_major_and_ordered():
+    sg = _df(dict(player_id='B', gamecode=2, date='2008-10-21', minutes=20.5),
+             dict(player_id='A', gamecode=2, date='2008-10-21', minutes=30.0),
+             dict(player_id='C', gamecode=1, date='2008-10-20', minutes=0.99))
+    f = finder_season(2008, sg)
+    assert f['season'] == 2008 and f['cols'] == FINDER_COLS
+    assert len(f['data']) == len(FINDER_COLS)
+    assert all(len(col) == 3 for col in f['data'])
+    p = f['data'][FINDER_COLS.index('p')]
+    assert p == ['C', 'A', 'B']                     # date, then gamecode, then team, then code
+    sec = f['data'][FINDER_COLS.index('sec')]
+    assert sec == [59, 1800, 1230] and all(isinstance(s, int) for s in sec)
+    home = f['data'][FINDER_COLS.index('home')]
+    assert set(home) <= {0, 1}
