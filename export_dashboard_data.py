@@ -65,13 +65,15 @@ def safe_build_highlights(out_dir, teams, oracle, game_control, mvp, player_stat
                 career_codes = set((json.load(f) or {}).values())
         except (OSError, ValueError, AttributeError, TypeError):
             career_codes = set()
+        game_winners = load_json(os.path.join(out_dir, 'game_winners.json'))
         return build_highlights(teams, oracle, game_control, mvp, player_stats,
-                                recaps, career_codes, season, round_num)
+                                recaps, career_codes, season, round_num,
+                                game_winners=game_winners)
     except Exception as e:  # noqa: BLE001
         print(f"  Highlights failed, writing empty file: {e!r}")
         return {'season': season, 'round': round_num, 'headline_matchup': None,
                 'game_of_round': None, 'standings_leader': None, 'mvp_top2': None,
-                'top_performers': None}
+                'top_performers': None, 'latest_round': None}
 
 
 def export_recaps_and_highlights(out_dir, build_recaps, teams, oracle, game_control,
@@ -105,8 +107,56 @@ def export_recaps_and_highlights(out_dir, build_recaps, teams, oracle, game_cont
         raise recaps_err
 
 
+def build_latest_round(recaps):
+    """Latest played round of game_recaps.json as {round, games[...]}, or None."""
+    rounds = (recaps or {}).get('rounds') or {}
+    played = [int(r) for r, games in rounds.items() if games]
+    if not played:
+        return None
+    latest = max(played)
+    return {'round': latest, 'games': [
+        {'gamecode': g.get('gameCode'), 'home': g.get('home'), 'away': g.get('away'),
+         'home_score': g.get('homePts'), 'away_score': g.get('awayPts')}
+        for g in rounds[str(latest)]]}
+
+
+def downsample_wp(curve, max_points=60):
+    """Evenly thin a [t, home_wp] curve to <= max_points, keeping both ends; round to 3."""
+    if not curve:
+        return None
+    n = len(curve)
+    if n <= max_points:
+        idx = range(n)
+    else:
+        idx = sorted({round(i * (n - 1) / (max_points - 1)) for i in range(max_points)})
+    return [[round(curve[i][0], 3), round(curve[i][1], 3)] for i in idx]
+
+
+def build_game_story(gor, wp, game_winners, season):
+    """One-line story for the game of the round: winner shot -> comeback -> margin."""
+    if not gor:
+        return None
+    for rec in (game_winners or {}).get('all') or []:
+        if rec.get('season') == season and rec.get('gamecode') == gor.get('gamecode'):
+            return {'type': 'winner', 'player': rec.get('player'),
+                    'player_name': rec.get('player_name'), 'team': rec.get('team'),
+                    'shot': rec.get('shot'), 'clock': rec.get('clock'),
+                    'buzzer': rec.get('buzzer')}
+    hs, as_ = gor.get('home_score'), gor.get('away_score')
+    if hs is None or as_ is None or hs == as_:
+        return None
+    home_won = hs > as_
+    team = gor.get('home') if home_won else gor.get('away')
+    if wp:
+        wps = [pt[1] if home_won else 1 - pt[1] for pt in wp]
+        low = min(wps)
+        if low < 0.25:
+            return {'type': 'comeback', 'team': team, 'min_wp': round(low * 100)}
+    return {'type': 'margin', 'team': team, 'margin': abs(hs - as_)}
+
+
 def build_highlights(teams, oracle, game_control, mvp, player_stats, recaps,
-                     career_codes, season, round_num):
+                     career_codes, season, round_num, game_winners=None):
     """Topical defaults for pages that open without a selection (highlights.json).
 
     Any section that cannot be computed is None.
@@ -132,6 +182,9 @@ def build_highlights(teams, oracle, game_control, mvp, player_stats, recaps,
         game_of_round = {'season': season}
         for k in ('gamecode', 'round', 'home', 'away', 'home_score', 'away_score'):
             game_of_round[k] = gor.get(k)
+        game_of_round['wp'] = downsample_wp(gor.get('wp_curve'))
+        game_of_round['story'] = build_game_story(
+            gor, gor.get('wp_curve'), game_winners, season)
 
     leader = next((t['team'] for t in (teams or []) if t.get('position') == 1), None)
 
@@ -177,6 +230,7 @@ def build_highlights(teams, oracle, game_control, mvp, player_stats, recaps,
         'headline_matchup': headline, 'game_of_round': game_of_round,
         'standings_leader': leader, 'mvp_top2': mvp_top2,
         'top_performers': top_performers,
+        'latest_round': build_latest_round(recaps),
     }
 
 

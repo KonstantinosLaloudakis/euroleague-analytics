@@ -20,6 +20,34 @@
         rel="stylesheet">
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+    .hub-latest { margin: 1rem 0 1.5rem; }
+    .hub-section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5rem; }
+    .hub-section-head h2 { font-family: 'Outfit', sans-serif; font-size: 1.05rem; margin: 0; }
+    .hub-section-head a, .hub-replay { color: var(--accent, #a855f7); font-size: .85rem; text-decoration: none; }
+    .hub-res-strip { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; }
+    .hub-res-strip::-webkit-scrollbar { height: 6px; }
+    .hub-res-strip::-webkit-scrollbar-track { background: transparent; }
+    .hub-res-strip::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+    .hub-res { flex: 0 0 auto; min-width: 112px; background: var(--bg-card); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: .45rem .65rem; color: var(--text-secondary); text-decoration: none; }
+    .hub-res:hover { border-color: var(--text-secondary); }
+    .hub-res-row { display: flex; align-items: center; gap: .4rem; font-size: .8rem; line-height: 1.7; }
+    .hub-res-score { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .hub-res-row.win { color: var(--text-primary, #fff); font-weight: 700; }
+    .hub-game { margin-top: 1rem; padding: 1rem 1.1rem; }
+    .hub-game-label { color: var(--text-secondary); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .5rem; }
+    .hub-game-body { display: flex; gap: 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .hub-team { display: flex; align-items: center; gap: .55rem; line-height: 2; color: var(--text-secondary); }
+    .hub-team.win { color: var(--text-primary, #fff); font-weight: 700; }
+    .hub-team-score { margin-left: .5rem; font-family: 'Outfit', sans-serif; font-variant-numeric: tabular-nums; }
+    .hub-headline { font-family: 'Outfit', sans-serif; font-size: 1.1rem; margin: .5rem 0 .25rem; }
+    .hub-top { color: var(--text-secondary); font-size: .85rem; margin: .25rem 0 .5rem; }
+    .hub-spark { flex: 0 0 auto; max-width: 100%; }
+    .hub-spark-mid { stroke: var(--border); stroke-dasharray: 3 3; }
+    .hub-spark-line { fill: none; stroke: #a855f7; stroke-width: 2; stroke-linejoin: round; }
+    </style>
 </head>
 
 <body>
@@ -40,27 +68,9 @@
             <h1>Season Hub</h1>
             <p id="last-updated" class="last-updated" style="display:none"></p>
         </div>
-        <p class="subtitle">Standings · Power Ratings · Playoff Odds · MVP Race · Oracle Forecast</p>
+        <p class="subtitle">Independent analytics for 20 seasons of Euroleague basketball</p>
         </header>
-        <p class="hero-intro">
-            An independent analytics platform covering 20 seasons of Euroleague basketball
-            — advanced ratings, win probability models, and game-level insights, built from
-            scratch with Python and vanilla JS.
-        </p>
-        <div class="hero-stats">
-            <div class="hero-stat">
-                <div class="hero-stat-number" id="hero-season-count">20</div>
-                <div class="hero-stat-label">Seasons</div>
-            </div>
-            <div class="hero-stat">
-                <div class="hero-stat-number">5,000+</div>
-                <div class="hero-stat-label">Games</div>
-            </div>
-            <div class="hero-stat">
-                <div class="hero-stat-number">2M+</div>
-                <div class="hero-stat-label">Play-by-Play Events</div>
-            </div>
-        </div>
+        <section id="hub-latest" class="hub-latest" aria-label="Latest round"></section>
 
         <!-- Tab Bar -->
         <div class="tab-bar" role="tablist">
@@ -216,13 +226,11 @@
     <script src="constants.js"></script>
     <script src="team-logos.js"></script>
     <script src="player-links.js"></script>
+    <script src="hub-latest.js"></script>
 <script src="season.js"></script>
 <script>
 fetchJSON('data/current/dashboard.json')
     .then(d => { if (playoffsStarted(d)) document.getElementById('playoff-banner').classList.remove('hidden'); })
-    .catch(() => {});
-fetchJSON('data/seasons.json')
-    .then(s => { if (Array.isArray(s) && s.length) document.getElementById('hero-season-count').textContent = s.length; })
     .catch(() => {});
 </script>
 <!-- Cloudflare Web Analytics -->
