@@ -23,9 +23,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
 0. **Player-game table, all 20 seasons.** Done, see below.
 1. **Game logs, career highs and splits on career pages.** Done, see below. Home/away, W/L, by opponent, month, starter/bench,
    quarter, phase. Extends `player.html`, which shows season totals only today.
-2. **Game Finder ("has anyone ever...?").** Filter every player and team game by stat thresholds, opponent,
-   home/away, phase, result, season range; shareable URLs. Plain JS over compact per-season files (~150k rows) rather
-   than DuckDB-WASM, to keep the no-build-step site.
+2. **Game Finder ("has anyone ever...?").** Done, see below.
 3. **Round-by-round hooks.** Milestones tracker (label "since 2007-08"; careers before then are incomplete),
    active streaks on Season Hub, On This Day (birth dates are cached). Fits backlog item 5.
 4. **Percentile player cards.** Color-coded percentile bars vs a switchable peer group, image download. On Careers
@@ -66,3 +64,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   `docs/data/players/`, season game logs with Replay links, career highs and splits (home/away, W/L, starter/bench,
   phase, month, opponent) on career pages; 1,045 players missing from the API got pages from box scores (†).
   Spec: `superpowers/specs/2026-12-09-career-game-logs-design.md`.
+- **2. Game Finder** (2026-12-09, branch `feat/game-finder`, not yet merged): `finder.html` searches every player-game
+  since 2007-08 (~110k rows in compact per-season files `docs/data/finder/{S}.json`, written by
+  `build_player_pages.py`) by season range, phase, team, opponent, home/away, result, starter/bench, player, up to six
+  stat conditions and double/triple-double; Games and Players views; every search is a shareable URL. Player games
+  only; team-game search not built. Spec: `superpowers/specs/2026-12-09-game-finder-design.md`.

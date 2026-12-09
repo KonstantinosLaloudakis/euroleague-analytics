@@ -271,6 +271,7 @@
                 <li><span class="metric-name">Playoffs</span> — Interactive playoff bracket with live result tracking. Completed games are locked into the bracket with actual scores and series status, while unplayed games remain interactive for "what if" simulation. Championship Odds Tracker: a Plotly line chart showing how each team's title probability evolves after every playoff game day, with eliminated teams grayed out. Post-game Recap Cards for every completed playoff game, showing scores, series status, pre-game win probability, upset badges (when the underdog wins), and championship odds deltas. Path to Title: a per-team grid showing each road to the championship (completed rounds with actual results, upcoming rounds with probabilities); click any alive team's row to expand a branching tree of possible future opponents. Probabilities use model-based matchup odds (adjusted ratings + Elo + ML win probability) with a 10,000-run Monte Carlo. Share your bracket via URL. Until the regular season is complete the bracket is a labelled "if the season ended today" what-if seeded from the current standings, with its own clearly labelled what-if championship odds; the official championship odds, odds tracker and Path to Title are published only once the seeds are final.</li>
                 <li><span class="metric-name">Series Hub</span> — A dedicated page per playoff matchup (quarterfinals, semifinals, final). Each bracket matchup line and recap card clicks through to a hub with the series hero (seeds, best-of-5 format, live series-win probability bar), a <strong>Tale of the Tape</strong> (8-row stat comparison covering pace, adjusted ratings, shooting splits, FT rate, and bench share, plus a deterministic <em>Edges</em> panel surfacing the three sharpest matchup advantages including regular-season head-to-head), a <strong>Series Momentum</strong> chart that tracks series win probability after each completed game with a biggest-swing callout, a game-by-game timeline with scheduled tip-off dates and times for upcoming games (sourced from the official Euroleague schedule), scores and replay links for completed ones, the regular-season head-to-head between the two teams with combined margin, and the full set of playoff recap cards for that matchup.</li>
                 <li><span class="metric-name">MVP Race</span> — Composite MVP rankings with sortable columns, plus a race chart showing how rankings evolved across rounds.</li>
+                <li><span class="metric-name">Game Finder</span> — Search every player box score since 2007-08 by season range, phase, team, opponent, home/away, result, starter/bench, player and up to six stat conditions (for example 30+ points and 10+ rebounds), with double-double and triple-double switches. Shows matching games or players, and every search is a shareable link.</li>
                 <li><span class="metric-name">Game Control</span> — How teams win, not just that they win. The Game Control Index (GCI) uses Win Probability trajectory analysis to measure dominance, drama, comeback resilience, crunch-time performance, and killer instinct for every game and team.</li>
                 <li><span class="metric-name">GCI History</span> — 20 seasons of Euroleague evolution through the GCI lens. Hero trend cards with sparklines show how drama, comebacks, and GCI spread changed from 2007 to 2026. Interactive team comparison chart across all 33 historical teams, era breakdown (Expansion, Contraction, Modern), and all-time superlatives for most dramatic game, biggest comeback, most dominant game, and highest single-season GCI.</li>
             </ul>
@@ -591,6 +592,23 @@
             </p>
             <p>
                 Coverage: the Comebacks, Game Highs and Game-Winners boards only include games with a play-by-play log. A few 2012–13 and 2018–19 games are missing from the source, and a game whose log ends before the 4th quarter is skipped.
+            </p>
+        </div>
+
+        <!-- ── Game Finder ───────────────────────────────────────── -->
+        <div class="about-section">
+            <h3>Game Finder</h3>
+            <p>
+                The Game Finder answers "has anyone ever...?" It searches every player box score since 2007&ndash;08 (about 110,000 player-games), taken from the official Euroleague box scores (<code style="color:var(--accent-blue)">data_cache/player_games_{S}.csv</code> &rarr; <code style="color:var(--accent-blue)">docs/data/finder/</code>, rebuilt by <code style="color:var(--accent-blue)">build_player_pages.py</code> with each data refresh).
+            </p>
+            <p>
+                Filters: a season range; phase (Regular season, Top 16, Play-in, Playoffs, Final Four; none checked means any phase); team and opponent; home or away; win or loss; starter or bench; a single player; and up to six stat conditions, each &ge; or &le; a value on points, rebounds, offensive and defensive rebounds, assists, steals, blocks, turnovers, fouls, PIR, 2- and 3-point and free-throw makes and attempts, minutes or plus/minus. Double-double and triple-double switches count points, rebounds, assists, steals and blocks at 10 or more.
+            </p>
+            <p>
+                Two views: Games lists each matching player-game (sortable, newest first among ties, with a replay link), and Players groups matches by player with the number of games and the best value of the first condition. Every search lives in the page link, so a result can be shared or bookmarked. With no search in the link, the page shows this season's 30-point games.
+            </p>
+            <p>
+                Coverage: the Khimki&ndash;Efes game of 19 October 2018 is missing from the official data, so it is not searchable. Minutes and plus/minus are as the official box score reports them.
             </p>
         </div>
 
