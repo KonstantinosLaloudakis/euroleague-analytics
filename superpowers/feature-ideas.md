@@ -1,0 +1,63 @@
+# Feature ideas
+
+From a survey of ~25 stats sites (NBA, European basketball, football, baseball, hockey, cricket) on 2026-12-09,
+checked against the codebase the same day. The goal is ideas, not copies. Ranked order is the build order.
+Shipped items move to "Done" with their merge commit, like `ui-ux-backlog.md`.
+
+## Data coverage (as of 2026-12-09)
+
+| Data | Seasons |
+|---|---|
+| Play-by-play (`data_cache/pbp_{S}.csv`) | all 20 (2007–2026) |
+| Shot locations (`shot_data_{S}_{S}.csv`) | all 20 |
+| Birth dates (`data_cache/birth_dates.json`) | yes |
+| Full box scores (`mvp_all_game_stats_{S}.json`: minutes, FG%) | 2024–2026 only |
+| 5-man lineups (`data_cache/pbp_lineups_{S}.csv`) | 2024–2026 only |
+
+`game_highs.py` already turns play-by-play into a points/rebounds/assists/threes/PIR line for every player in every
+game since 2007, but exports only the top lines. A full player-game table is the shared foundation for ideas 1, 2,
+5, 6 and 8.
+
+## Build order
+
+0. **Player-game table, all 20 seasons.** One row per player per game, built from play-by-play with the existing
+   `game_highs` code. Older seasons still need minutes and shooting splits (rebuild lineups from play-by-play, or
+   fetch box scores from the API).
+1. **Game logs, career highs and splits on career pages.** Home/away, W/L, by opponent, month, starter/bench,
+   quarter, phase. Extends `player.html`, which shows season totals only today.
+2. **Game Finder ("has anyone ever...?").** Filter every player and team game by stat thresholds, opponent,
+   home/away, phase, result, season range; shareable URLs. Plain JS over compact per-season files (~150k rows) rather
+   than DuckDB-WASM, to keep the no-build-step site.
+3. **Round-by-round hooks.** Milestones tracker (label "since 2007-08"; careers before then are incomplete),
+   active streaks on Season Hub, On This Day (birth dates are cached). Fits backlog item 5.
+4. **Percentile player cards.** Color-coded percentile bars vs a switchable peer group, image download. On Careers
+   and Compare.
+5. **WOWY / on-off.** Player with/without up to three teammates or opponents: team ratings, per-100 line, shot chart.
+   2024–26 only unless lineups are rebuilt for older seasons.
+6. **Garbage-time filter.** Defined by the existing WP model, adapted to 40 minutes. Touches RAPM, lineups and
+   ratings.
+
+## Later
+
+- **Rotation charts and coach minute heatmaps.** Small; stints exist for 2024–26. Good for Recap and Replay.
+- **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
+- **Historical twins / career paths.** Needs role groups (position data is weak).
+- **Role archetypes and lineup chemistry.** Shares the role-group work with twins.
+- **Expected points (xPTS) and shot-making.** Highest ceiling, highest cost. 20 seasons of shots available. Label it
+  shot-location quality, not contest quality.
+- **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
+
+## Skipped for now
+
+- **Daily grid / trivia game.** Off-mission for a reference site.
+
+## Sites that inspired these
+
+Basketball-Reference and Stathead (Game Finder, span/streak finders, milestones, On This Day), Cleaning the Glass and
+Hoops Junkie (garbage time, percentiles, on/off), databallr (WOWY), BBall Index, CraftedNBA and FiveThirtyEight
+CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat and FotMob (xG), Natural Stat Trick
+(with/against), ESPNcricinfo Statsguru (records generator).
+
+## Done
+
+*(none yet)*

@@ -56,14 +56,15 @@ def _write_atomic(df, cache_path):
 
 
 def fetch_missing_games(cache_path, gamecodes, fetch_one, gamecode_col='Gamecode',
-                        delay=0.5, max_retries=4, sleep=time.sleep, flush_every=10):
+                        delay=0.5, max_retries=4, sleep=time.sleep, flush_every=10, dtype=None):
     """Fetch games in `gamecodes` that aren't in the CSV at `cache_path`.
 
+    `dtype` is passed to read_csv when re-reading the cache (keeps ids as text, nullable ints).
     Returns (full DataFrame, list of gamecodes that still failed).
     """
     existing = pd.DataFrame()
     if os.path.exists(cache_path):
-        existing = pd.read_csv(cache_path, low_memory=False)
+        existing = pd.read_csv(cache_path, low_memory=False, dtype=dtype)
     have = set()
     if not existing.empty and gamecode_col in existing.columns:
         have = set(existing[gamecode_col].dropna().astype(int))

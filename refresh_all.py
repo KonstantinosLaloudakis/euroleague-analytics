@@ -122,6 +122,10 @@ def main():
             'Generating clutch stats from play-by-play',
             'generate_clutch_data.py'
         )))
+        results.append(('Fetch Player Games', run_step(
+            'Fetching per-game player box scores',
+            'fetch_player_games.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping data fetch{RESET}")
     

@@ -15,3 +15,8 @@ def test_wpa_runs_before_mvp_scores():
     # score). If WPA runs later, the first run of every round scores WPA as 0.
     order = _step_order()
     assert order.index('calculate_wpa.py') < order.index('calculate_mvp_scores.py')
+
+
+def test_player_games_fetched_after_schedule():
+    order = _step_order()
+    assert order.index('fetch_schedule.py') < order.index('fetch_player_games.py')
