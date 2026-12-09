@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   (`data_cache/player_games_{S}.csv`, ~108k rows; `fetch_player_games.py`, `check_player_games.py`). Past seasons
   committed; the current season lives in the CI cache. Known gap: 2018-19 game 21 (malformed API data).
   Spec: `superpowers/specs/2026-12-09-player-games-table-design.md`.
-- **1. Game logs, career highs and splits** (2026-12-09, branch `feat/career-game-logs`): per-player game files in
+- **1. Game logs, career highs and splits** (2026-12-09, merge `0e217e05`): per-player game files in
   `docs/data/players/`, season game logs with Replay links, career highs and splits (home/away, W/L, starter/bench,
   phase, month, opponent) on career pages; 1,045 players missing from the API got pages from box scores (†).
   Spec: `superpowers/specs/2026-12-09-career-game-logs-design.md`.

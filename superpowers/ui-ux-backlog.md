@@ -53,7 +53,7 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Done
 
-- **Players with few games have no career page** (2026-12-09, branch `feat/career-game-logs`): players missing from the
+- **Players with few games have no career page** (2026-12-09, merge `0e217e05`): players missing from the
   API's season stats now get pages built from official box scores (`build_player_pages.py`), marked † in the season
   table; 1,045 new players. Records and Compare include these seasons.
 - **Bug batch** (2026-11-18, `30cccf5a`): MVP scoring order (WPA before MVP), MVP race timeline, game counts,
