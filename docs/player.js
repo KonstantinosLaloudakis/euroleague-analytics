@@ -136,7 +136,7 @@ function renderTableSection(player) {
     ).join('');
     return `
     <div class="card" style="padding:0;margin-bottom:0">
-      <div class="tab-bar">${tabs}</div>
+      <div class="tab-bar" id="season-tabs">${tabs}</div>
       <div id="table-wrap" style="overflow-x:auto;padding:12px 0 0">${buildTable(player, 'scoring')}</div>
       ${player.seasons.some(s => s.source === 'box')
         ? '<div class="dagger-note">\u2020 From box scores; not in the official season stats</div>' : ''}
@@ -170,9 +170,10 @@ function buildTable(player, tabKey) {
 }
 
 function setupTabs(player) {
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    const bar = document.getElementById('season-tabs');
+    bar.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             _sortCol = null; _sortAsc = false; // reset sort state on tab switch
             document.getElementById('table-wrap').innerHTML =
@@ -195,7 +196,7 @@ function setupSort(player) {
                 const va = a[col] ?? -Infinity, vb = b[col] ?? -Infinity;
                 return _sortAsc ? va - vb : vb - va;
             });
-            const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'scoring';
+            const activeTab = document.querySelector('#season-tabs .tab-btn.active')?.dataset.tab || 'scoring';
             document.getElementById('table-wrap').innerHTML =
                 '<div style="padding:0">' + buildTable({...player, seasons: sorted}, activeTab) + '</div>';
             setupSort(player);
@@ -315,6 +316,11 @@ function gcMinutes(min) {
     const t = Math.round(min * 60);
     return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 }
+const GC_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function gcDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+    return m ? `${Number(m[3])} ${GC_MONTHS[Number(m[2]) - 1]} ${m[1]}` : gcEsc(iso ?? '');
+}
 function gcReplayUrl(g) { return `replay.html?season=${g.season}&game=${g.gc}`; }
 function gcOppCode(code, size) {
     return TeamLogos.html(code, { size }) + `<span class="gc-opp-code">${gcEsc(code)}</span>`;
@@ -326,7 +332,7 @@ function gcFixed(v, d) { return v == null ? gcDash : v.toFixed(d); }
 
 // Sortable game-log columns: [header, cell html, sort value]
 const GC_COLS = [
-    ['Date', g => `<a href="${gcReplayUrl(g)}">${gcEsc(g.date)}</a>`, g => g.date],
+    ['Date', g => `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>`, g => g.date],
     ['Rd',   g => g.rd ?? '\u2014', g => g.rd ?? -1],
     ['Opp',  g => `<span class="gc-opp-cell">${gcOpp(g)}</span>`, g => g.opp],
     ['Res',  g => `<span class="${g.won === 1 ? 'gc-win' : 'gc-loss'}">${g.won === 1 ? 'W' : 'L'} ${g.tp}-${g.op}</span>`,
@@ -382,7 +388,7 @@ function renderHighsCard(games) {
         return `<a class="gc-high" href="${gcReplayUrl(g)}">
           <div class="lbl">${lbl}</div><div class="val">${v}</div>
           <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
-          <div class="ctx">${gcEsc(g.date)}</div></a>`;
+          <div class="ctx">${gcDate(g.date)}</div></a>`;
     }).join('');
     return `<div class="card">
       <div class="card-title">Career Highs</div>
@@ -437,11 +443,26 @@ function setupLogCard(file, seasons) {
 function setupSplitsCard(file, seasons, allGames) {
     const host = document.getElementById('gc-splits-card');
     const fmtPct = v => (v == null ? gcDash : v.toFixed(1));
+    const SPLIT_COLS = [['', 'label'], ['GP', 'gp'], ['MIN', 'min'], ['PTS', 'pts'], ['REB', 'reb'], ['AST', 'ast'],
+        ['PIR', 'pir'], ['2P%', 'fg2_pct'], ['3P%', 'fg3_pct'], ['FT%', 'ft_pct']];
+    const oppSort = { key: null, asc: false };
     function draw(scope) {
         const games = scope === 'career' ? allGames : CareerGames.decode(file, scope);
         const tables = CareerGames.splits(games).map(grp => {
             const rows = grp.rows.filter(r => r.gp > 0);
             if (!rows.length) return '';
+            const sortable = grp.group === 'Opponent';
+            if (sortable && oppSort.key) {
+                const k = oppSort.key, dir = oppSort.asc ? 1 : -1;
+                rows.sort((a, b) => {
+                    const va = k === 'label' ? a.key : (a[k] ?? -Infinity);
+                    const vb = k === 'label' ? b.key : (b[k] ?? -Infinity);
+                    return (va < vb ? -1 : va > vb ? 1 : 0) * dir || (a.key < b.key ? -1 : 1);
+                });
+            }
+            const head = SPLIT_COLS.map(([lbl, k]) => sortable
+                ? `<th data-split-sort="${k}" style="cursor:pointer">${lbl}${oppSort.key === k ? (oppSort.asc ? ' \u25b2' : ' \u25bc') : ''}</th>`
+                : `<th>${lbl}</th>`).join('');
             const body = rows.map(r => {
                 const label = grp.group === 'Opponent'
                     ? `<span class="gc-opp-cell">${gcOppCode(r.key, 18)}</span>` : gcEsc(r.label);
@@ -450,8 +471,7 @@ function setupSplitsCard(file, seasons, allGames) {
                   <td>${fmtPct(r.fg2_pct)}</td><td>${fmtPct(r.fg3_pct)}</td><td>${fmtPct(r.ft_pct)}</td></tr>`;
             }).join('');
             return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll">
-              <table class="stat-table"><thead><tr><th></th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th>
-              <th>AST</th><th>PIR</th><th>2P%</th><th>3P%</th><th>FT%</th></tr></thead><tbody>${body}</tbody></table></div>`;
+              <table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
         }).join('');
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>
             `<option value="${k}"${k === scope ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
@@ -460,6 +480,12 @@ function setupSplitsCard(file, seasons, allGames) {
             <div class="gc-controls"><select class="gc-select" aria-label="Splits scope">${opts}</select></div></div>
           ${tables}</div>`;
         host.querySelector('select').addEventListener('change', e => draw(e.target.value));
+        host.querySelectorAll('th[data-split-sort]').forEach(th => th.addEventListener('click', () => {
+            const k = th.dataset.splitSort;
+            oppSort.asc = oppSort.key === k ? !oppSort.asc : (k === 'label');
+            oppSort.key = k;
+            draw(scope);
+        }));
     }
     draw('career');
 }

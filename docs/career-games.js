@@ -1,4 +1,4 @@
-/* Pure helpers that turn a player's game file (data/players/games/{code}.json) into
+/* Pure helpers that turn a player's game file (data/players/{code}.json) into
    career highs, counters and splits. No DOM, no fetch.
    Defines one browser global, CareerGames; also exported for Node. */
 

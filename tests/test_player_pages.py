@@ -4,7 +4,7 @@ import pandas as pd
 
 import player_games
 from fetch_player_career_stats import career_summary
-from player_pages import GAME_COLS, box_season_row, fill_gaps, find_aliases, game_file
+from player_pages import GAME_COLS, box_season_row, fill_gaps, find_aliases, game_file, season_mismatches
 
 
 def _g(**kw):
@@ -123,3 +123,25 @@ def test_game_file_shape():
     assert [r[0] for r in rows] == [2, 5]
     r = dict(zip(GAME_COLS, rows[1]))
     assert r['home'] == 1 and r['won'] == 0 and r['st'] == 1 and r['min'] == 20.46 and r['pm'] == 5
+
+
+def test_find_aliases_skips_name_colliding_between_career_players():
+    career = {'A': {'name': 'SMITH, JOHN'}, 'B': {'name': 'Smith, John'}}
+    assert find_aliases({'X': 'SMITH, JOHN'}, career) == {}
+
+
+def test_season_mismatches_matching_and_mismatching():
+    # P1 plays 2 games in 2008: pts 10 and 10 -> ppg 10.0, rpg 3.0, apg 2.0
+    games = _df({}, {'gamecode': 2, 'date': '2008-10-27'},
+                {'player_id': 'P2', 'player_name': 'ROE, RICHARD'},
+                {'player_id': 'P3', 'player_name': 'NEW, NINA'})
+
+    def api(gp, ppg, rpg, apg):
+        return {'name': 'X', 'seasons': [dict(season_code='E2008', gp=gp, ppg=ppg, rpg=rpg, apg=apg)]}
+    players = {'P1': api(2, 10.05, 3.0, 2.0), 'P2': api(1, 14.0, 3.0, 2.0)}
+    out = season_mismatches(games, players)
+    assert [(m['code'], m['field']) for m in out] == [('P2', 'ppg')]
+    assert out[0]['box'] == 10.0 and out[0]['api'] == 14.0 and out[0]['diff'] == 4.0
+    players['P1'] = api(3, 10.0, 3.0, 2.0)
+    assert [(m['code'], m['field']) for m in season_mismatches(games, players)] == [
+        ('P1', 'gp'), ('P2', 'ppg')]

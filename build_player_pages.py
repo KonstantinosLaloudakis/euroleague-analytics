@@ -2,6 +2,7 @@
 import glob
 import json
 import os
+import sys
 
 import pandas as pd
 
@@ -10,7 +11,7 @@ from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
 from player_pages import fill_gaps, find_aliases, game_file
-from season_config import CURRENT_SEASON
+from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
 CSV_GLOB = os.path.join('data_cache', 'player_games_*.csv')
@@ -109,9 +110,19 @@ def strip_box_rows(players, index):
 
 
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
-          schedule_loader=default_schedule_loader, search_path=OUT_SEARCH):
+          schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None):
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
-              'aliases': {}, 'unknown_phases': []}
+              'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
+              'taken_over_names': []}
+
+    required = list(COMPLETED_SEASONS if required_seasons is None else required_seasons)
+    missing = [s for s in required
+               if not glob.glob(csv_glob.replace('*', str(s)) if '*' in csv_glob else csv_glob)]
+    if missing:
+        report['missing_seasons'] = missing
+        report['error'] = (f"missing player_games CSV for season(s) {missing}; refusing to build "
+                           f"(it would drop their box-score rows). Fetch or commit them first.")
+        return report
 
     frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in sorted(glob.glob(csv_glob))]
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
@@ -154,6 +165,10 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
 
     _write_if_changed(career_path, _dump(career))
     name_to_code, _ = build_name_index(new_players)
+    _, api_collisions = build_name_index(players)
+    report['taken_over_names'] = sorted(
+        n for n in api_collisions
+        if name_to_code.get(n) in created)
     _write_if_changed(index_path, _dump(name_to_code))
 
     current_rows = schedules.get(CURRENT_SEASON)
@@ -162,8 +177,8 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     if search_path:
         _write_if_changed(search_path, _dump(build_search_index(new_players, current_rows, CURRENT_SEASON)))
 
-    for code in sorted(games['player_id'].unique()):
-        if _write_if_changed(os.path.join(players_dir, f'{code}.json'), _dump(game_file(code, games))):
+    for code, pg in sorted(games.groupby('player_id', sort=True), key=lambda kv: kv[0]):
+        if _write_if_changed(os.path.join(players_dir, f'{code}.json'), _dump(game_file(code, games, pg))):
             report['files_written'] += 1
         else:
             report['files_unchanged'] += 1
@@ -172,9 +187,14 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
 
 if __name__ == '__main__':
     rep = build()
+    if rep['error']:
+        print(f"ERROR: {rep['error']}", file=sys.stderr)
+        sys.exit(1)
     print(f"Player pages: {rep['files_written']} written, {rep['files_unchanged']} unchanged, "
           f"{rep['gap_rows']} gap rows, {rep['new_players']} new players")
     if rep['aliases']:
         print(f"  Aliases: {rep['aliases']}")
+    if rep['taken_over_names']:
+        print(f"  Names taken over by box-only players (already colliding): {rep['taken_over_names']}")
     if rep['unknown_phases']:
         print(f"  Unknown phases: {rep['unknown_phases']}")

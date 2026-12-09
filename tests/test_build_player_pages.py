@@ -42,7 +42,8 @@ def _setup(tmp_path, rows):
                           encoding='utf-8')
     return dict(players_dir=str(tmp_path / 'players'), career_path=str(career),
                 index_path=str(tmp_path / 'index.json'), csv_glob=str(cache / 'player_games_*.csv'),
-                schedule_loader=lambda s: SCHEDULE, search_path=str(tmp_path / 'search.json'))
+                schedule_loader=lambda s: SCHEDULE, search_path=str(tmp_path / 'search.json'),
+                required_seasons=[2008])
 
 
 ROWS = [{}, {'player_id': 'P2', 'player_name': 'ROE, RICHARD'}]
@@ -179,3 +180,24 @@ def test_build_output_is_independent_of_hash_seed(tmp_path):
                        check=True)
         outputs.append(_read(tmp_path))
     assert outputs[0] == outputs[1] == outputs[2]
+
+
+def test_build_aborts_without_writing_when_required_season_csv_missing(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    before = (tmp_path / 'career.json').read_bytes()
+    rep = build(**dict(kw, required_seasons=[2008, 2007]))
+    assert rep['error'] and rep['missing_seasons'] == [2007]
+    assert (tmp_path / 'career.json').read_bytes() == before
+    assert not (tmp_path / 'players').exists()
+    assert not (tmp_path / 'index.json').exists() and not (tmp_path / 'search.json').exists()
+
+
+def test_build_reports_names_taken_over_by_box_only_player(tmp_path):
+    kw = _setup(tmp_path, [{'player_id': 'P5', 'player_name': 'ROE, RICHARD'}])
+    career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
+    p1 = career['players']['P1']
+    career['players']['A1'] = dict(p1, name='ROE, RICHARD')
+    career['players']['A2'] = dict(p1, name='Roe, Richard')
+    (tmp_path / 'career.json').write_text(json.dumps(career), encoding='utf-8')
+    rep = build(**kw)
+    assert rep['taken_over_names'] == [normalize_name('ROE, RICHARD')]

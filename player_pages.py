@@ -66,7 +66,7 @@ def find_aliases(box_codes_names, career_players):
         if key in collisions:
             continue
         target = index.get(key)
-        if target is not None and target != code:
+        if target is not None:
             aliases[code] = target
     return aliases
 
@@ -116,9 +116,43 @@ def _cell(col, value):
     return value
 
 
-def game_file(code, games):
-    """Per-player file: {'code', 'cols', 'seasons': {'<S>': [[...], ...]}}, rows by date then gamecode."""
-    g = games[games['player_id'] == code].sort_values(['date', 'gamecode'], kind='stable')
+def season_mismatches(games, players, tolerance=0.1):
+    """Compare box-score season aggregates with API season rows for players present in both.
+
+    Returns records {'code', 'season_code', 'field', 'box', 'api', 'diff'} where GP differs or
+    PPG/RPG/APG differ by more than `tolerance`. Seasons with several API rows are skipped."""
+    out = []
+    for code, pg in games.groupby('player_id', sort=True):
+        if code not in players:
+            continue
+        api_rows = {}
+        for s in players[code].get('seasons') or []:
+            if s.get('source') != 'box':
+                api_rows.setdefault(s['season_code'], []).append(s)
+        for season, sg in pg.groupby('season', sort=True):
+            season_code = f'E{int(season)}'
+            rows = api_rows.get(season_code)
+            if not rows or len(rows) != 1:
+                continue
+            box = box_season_row(sg, int(season), {})
+            api = rows[0]
+            for field in ('gp', 'ppg', 'rpg', 'apg'):
+                a, b = box[field], api.get(field)
+                if b is None:
+                    continue
+                diff = abs(a - b)
+                if diff > (0 if field == 'gp' else tolerance + 1e-9):
+                    out.append({'code': code, 'season_code': season_code, 'field': field,
+                                'box': a, 'api': b, 'diff': round(diff, 2)})
+    return out
+
+
+def game_file(code, games, player_games=None):
+    """Per-player file: {'code', 'cols', 'seasons': {'<S>': [[...], ...]}}, rows by date then gamecode.
+
+    `player_games` may hold this player's rows already (callers doing many players group once)."""
+    pg = games[games['player_id'] == code] if player_games is None else player_games
+    g = pg.sort_values(['date', 'gamecode'], kind='stable')
     seasons = {}
     for season, sg in g.groupby('season', sort=True):
         seasons[str(int(season))] = [
