@@ -52,7 +52,8 @@ function renderSelector(teams) {
         return `<div class="team-chip" id="chip-${t.team}"
                     onclick="selectTeam('${t.team}')"
                     style="border-top: 3px solid ${teamInk(t.team)}99">
-            <span class="team-chip-code" style="color:${teamInk(t.team)}">${name}</span>
+            ${TeamLogos.html(t.team, { size: 28 })}
+            <span class="team-chip-code">${name}</span>
             <span class="team-chip-record">${t.wins}–${t.losses}</span>
         </div>`;
     }).join('');

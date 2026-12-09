@@ -109,12 +109,12 @@ function renderHeader(a, b) {
 
     document.getElementById('h2h-header').innerHTML = `
         <div style="text-align:center;flex:1">
-            <div class="h2h-team-title" style="color:${colA}">${TEAM_NAMES[a.team] || a.team}</div>
+            <div class="h2h-team-title">${TeamLogos.html(a.team, { size: 28 })} ${TEAM_NAMES[a.team] || a.team}</div>
             <div class="h2h-team-record">${a.wins}W – ${a.losses}L &nbsp;${formDots(a)}</div>
         </div>
         <div class="h2h-vs-big">VS</div>
         <div style="text-align:center;flex:1">
-            <div class="h2h-team-title" style="color:${colB}">${TEAM_NAMES[b.team] || b.team}</div>
+            <div class="h2h-team-title">${TeamLogos.html(b.team, { size: 28 })} ${TEAM_NAMES[b.team] || b.team}</div>
             <div class="h2h-team-record">${b.wins}W – ${b.losses}L &nbsp;${formDots(b)}</div>
         </div>`;
 }

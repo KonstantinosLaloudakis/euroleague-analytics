@@ -117,8 +117,7 @@ function renderStandings(teams) {
 
         sorted.forEach((t, i) => {
             const rank = i + 1;
-            const badgeColor = TEAM_COLORS[t.team] || '#555';
-            const badge = `<span class="team-badge" style="background:${badgeColor};color:${teamOnColor(t.team)}">${t.team.substring(0,3)}</span>`;
+            const badge = TeamLogos.html(t.team, { size: 20 });
             const netColor = t.adj_net >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
             const netStr = (t.adj_net >= 0 ? '+' : '') + t.adj_net.toFixed(2);
 
@@ -566,7 +565,7 @@ function renderOracleCards(oracle) {
             ${dateStr ? `<div class="oracle-game-date">${dateStr}${timeStr ? ' · ' + timeStr : ''}</div>` : ''}
             <div class="oracle-matchup">
                 <div class="oracle-team home-team${homeGlow}">
-                    <span class="team-badge" style="background:${homeColor};color:${teamOnColor(p.Local)}">${(p.Local||'').substring(0,3)}</span>
+                    ${TeamLogos.html(p.Local || '', { size: 20 })}
                     <span class="oracle-team-name">${p.LocalName || p.Local}</span>
                     <span class="ha-badge ha-home">HOME</span>
                 </div>
@@ -574,7 +573,7 @@ function renderOracleCards(oracle) {
                 <div class="oracle-team away-team${awayGlow}">
                     <span class="ha-badge ha-away">AWAY</span>
                     <span class="oracle-team-name">${p.RoadName || p.Road}</span>
-                    <span class="team-badge" style="background:${awayColor};color:${teamOnColor(p.Road)}">${(p.Road||'').substring(0,3)}</span>
+                    ${TeamLogos.html(p.Road || '', { size: 20 })}
                 </div>
             </div>
             <div class="wp-bar-wrap">
@@ -691,8 +690,6 @@ function _renderForecastTable() {
         const pirHighlight = p.PredictedPIR >= 20 ? 'color:var(--accent-gold);font-weight:700' : '';
         const ha = p.IsHome ? 'H' : 'A';
         const haColor = p.IsHome ? 'var(--accent-green)' : 'var(--accent-blue)';
-        const teamColor = TEAM_COLORS[p.Team] || '#555';
-        const teamName = _forecastTeamNames[p.Team] || p.Team;
         const shortName = PlayerNames.escape(PlayerNames.short(p.Player || ''));
         const formPct = p.FormFactor ? ((p.FormFactor - 1) * 100).toFixed(0) : '0';
         const formColor = p.FormFactor >= 1 ? 'var(--accent-green)' : 'var(--accent-red)';
@@ -702,8 +699,8 @@ function _renderForecastTable() {
         html += `<tr style="${rowBg}">
             <td style="color:var(--text-muted);text-align:center">${globalRank}</td>
             <td style="text-align:left;font-weight:600">${shortName}</td>
-            <td><span class="team-badge sm" style="background:${teamColor};color:${teamOnColor(p.Team)}" title="${teamName}">${p.Team}</span></td>
-            <td>${p.Opponent ? `<span class="team-badge sm" style="background:${TEAM_COLORS[p.Opponent]||'#555'};color:${teamOnColor(p.Opponent)}" title="${_forecastTeamNames[p.Opponent]||p.Opponent}">${p.Opponent}</span>` : ''}</td>
+            <td>${TeamLogos.html(p.Team, { size: 16 })} <span style="color:var(--text-muted);font-size:0.75rem">${p.Team}</span></td>
+            <td>${p.Opponent ? `${TeamLogos.html(p.Opponent, { size: 16 })} <span style="color:var(--text-muted);font-size:0.75rem">${p.Opponent}</span>` : ''}</td>
             <td style="color:${haColor};font-weight:700;text-align:center">${ha}</td>
             <td style="text-align:right">${(p.AvgPIR || 0).toFixed(1)}</td>
             <td style="text-align:right;color:${formColor}">${formStr}</td>

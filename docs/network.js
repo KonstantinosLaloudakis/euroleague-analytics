@@ -67,7 +67,8 @@ function renderTeamGrid() {
         return `<div class="team-chip" id="chip-${code}"
                      onclick="selectTeam('${code}')"
                      style="border-top:3px solid ${color}99">
-            <span class="team-chip-name" style="color:${color}">${name}</span>
+            ${TeamLogos.html(code, { size: 28 })}
+            <span class="team-chip-name">${name}</span>
         </div>`;
     }).join('');
 }
@@ -408,14 +409,11 @@ function showPlayerDetail(playerId) {
     const player = team.players.find(p => p.id === playerId);
     if (!player) return;
 
-    const color = teamInk(_selected);
     const teamName = TEAM_NAMES[_selected] || _selected;
 
     document.getElementById('pd-name').textContent = PlayerNames.full(player.name);
     const badge = document.getElementById('pd-badge');
-    badge.textContent = teamName;
-    badge.style.background = color + '22';
-    badge.style.color = color;
+    badge.innerHTML = `${TeamLogos.html(_selected, { size: 16 })} ${teamName}`;
 
     // Assists given section
     const givenEdges = team.edges
@@ -479,7 +477,7 @@ const COMBO_COLS = [
     { key: '#',        label: '#',       fmt: (_, i) => i + 1 },
     { key: 'passer',   label: 'Passer',  fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {apiId: row.passer_id}) },
     { key: 'scorer',   label: 'Scorer',  fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {apiId: row.scorer_id}) },
-    { key: 'team',     label: 'Team',    fmt: v => `<span class="tbl-team-badge" style="background:${teamInk(v)}22;color:${teamInk(v)}">${v}</span>` },
+    { key: 'team',     label: 'Team',    fmt: v => TeamLogos.html(v, { size: 16 }) },
     { key: 'count',    label: 'AST',     fmt: v => v },
     { key: 'fg2',      label: '2PT',     fmt: v => v },
     { key: 'fg3',      label: '3PT',     fmt: v => v },
@@ -489,7 +487,7 @@ const COMBO_COLS = [
 const PLAYMAKER_COLS = [
     { key: '#',              label: '#',          fmt: (_, i) => i + 1 },
     { key: 'player',         label: 'Player',     fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {apiId: row.player_id}) },
-    { key: 'team',           label: 'Team',       fmt: v => `<span class="tbl-team-badge" style="background:${teamInk(v)}22;color:${teamInk(v)}">${v}</span>` },
+    { key: 'team',           label: 'Team',       fmt: v => TeamLogos.html(v, { size: 16 }) },
     { key: 'ast',            label: 'AST',        fmt: v => v },
     { key: 'per_game',       label: '/Game',      fmt: v => v.toFixed(1) },
     { key: 'unique_targets', label: 'Targets',    fmt: v => v },
