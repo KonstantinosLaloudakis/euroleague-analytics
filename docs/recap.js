@@ -41,6 +41,8 @@ function buildRoundPills() {
     wrap.innerHTML = _rounds.map(r =>
         `<span class="round-pill${r === _currentRound ? ' active' : ''}" onclick="goToRound(${r})">${r}</span>`
     ).join('');
+    const pill = wrap.querySelector('.round-pill.active');
+    if (pill) wrap.scrollLeft = pill.offsetLeft - (wrap.clientWidth - pill.offsetWidth) / 2;
 }
 
 function goToRound(r) {

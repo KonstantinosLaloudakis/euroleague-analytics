@@ -69,3 +69,13 @@ def test_no_inline_overflow_divs():
     bad = [p.name for p in DOCS.glob("*") if p.suffix in (".html", ".js")
            and p.name != "scroll-hint.js" and pat.search(p.read_text(encoding="utf-8"))]
     assert not bad, bad
+
+
+def test_recap_round_row_on_phones():
+    html = read("recap.html")
+    assert re.search(r'class="[^"]*\bscroll-x\b[^"]*"\s+id="round-jump"|id="round-jump"[^>]*class="[^"]*\bscroll-x\b', html)
+    m = re.search(r"@media \(max-width: 640px\)\s*\{(.*?)\n        \}", html, re.S)
+    assert m
+    body = m.group(1)
+    assert "flex-wrap: nowrap" in body and "justify-content: flex-start" in body
+    assert "scrollIntoView" not in read("recap.js")

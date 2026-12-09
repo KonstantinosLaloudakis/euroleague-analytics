@@ -56,6 +56,12 @@
             gap: 0.3rem;
             justify-content: center;
             margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        @media (max-width: 640px) {
+            .round-jump { flex-wrap: nowrap; justify-content: flex-start; }
+            .round-pill { flex-shrink: 0; }
         }
 
         .round-pill {
@@ -354,7 +360,7 @@
                 <button class="round-nav-btn" id="btn-next" onclick="changeRound(1)">Next &rarr;</button>
                 <button class="round-nav-btn" id="btn-latest" onclick="goToRound(_rounds[_rounds.length-1])" style="margin-left:0.5rem;font-size:0.75rem;display:none">Latest &raquo;</button>
             </div>
-            <div class="round-jump" id="round-jump"></div>
+            <div class="round-jump scroll-x" id="round-jump"></div>
         </div>
 
         <!-- Round summary -->
