@@ -21,7 +21,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
 ## Build order
 
 0. **Player-game table, all 20 seasons.** Done, see below.
-1. **Game logs, career highs and splits on career pages.** Home/away, W/L, by opponent, month, starter/bench,
+1. **Game logs, career highs and splits on career pages.** Done, see below. Home/away, W/L, by opponent, month, starter/bench,
    quarter, phase. Extends `player.html`, which shows season totals only today.
 2. **Game Finder ("has anyone ever...?").** Filter every player and team game by stat thresholds, opponent,
    home/away, phase, result, season range; shareable URLs. Plain JS over compact per-season files (~150k rows) rather
@@ -62,3 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   (`data_cache/player_games_{S}.csv`, ~108k rows; `fetch_player_games.py`, `check_player_games.py`). Past seasons
   committed; the current season lives in the CI cache. Known gap: 2018-19 game 21 (malformed API data).
   Spec: `superpowers/specs/2026-12-09-player-games-table-design.md`.
+- **1. Game logs, career highs and splits** (2026-12-09, branch `feat/career-game-logs`): per-player game files in
+  `docs/data/players/`, season game logs with Replay links, career highs and splits (home/away, W/L, starter/bench,
+  phase, month, opponent) on career pages; 1,045 players missing from the API got pages from box scores (†).
+  Spec: `superpowers/specs/2026-12-09-career-game-logs-design.md`.

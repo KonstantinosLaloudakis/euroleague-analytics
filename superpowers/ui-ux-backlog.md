@@ -48,16 +48,14 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Data gaps seen on the site (not UI, but visible)
 
-- **Players with few games have no career page.** `fetch_player_career_stats.py` uses the API's per-game season
-  stats, which omit low-game players (this season's rows start at 7 GP). On 2026-11-18, 13 of 255 current players
-  (5–6 GP, e.g. Antonio Reeves, Nikola Djurisic) and ~4% of Lineups names had no page, so their names can't link.
-  Fix in the pipeline (fetch without the minimum, or build those players' rows from box scores).
-
 - MVP Race timeline has no rounds 10–11: no rankings were saved while the refresh workflow was failing
   (fixed 2026-11-18). They can't be rebuilt exactly; leave the gap or reconstruct approximately.
 
 ## Done
 
+- **Players with few games have no career page** (2026-12-09, branch `feat/career-game-logs`): players missing from the
+  API's season stats now get pages built from official box scores (`build_player_pages.py`), marked † in the season
+  table; 1,045 new players. Records and Compare include these seasons.
 - **Bug batch** (2026-11-18, `30cccf5a`): MVP scoring order (WPA before MVP), MVP race timeline, game counts,
   About copy, Game Control auto-scroll, mobile chart fixes.
 - **Grouped navigation + player/team search** (2026-11-18, merge `0ef745ef`): four menus, search box with `/`
