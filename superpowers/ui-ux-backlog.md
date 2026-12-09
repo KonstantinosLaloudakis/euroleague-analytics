@@ -39,12 +39,7 @@ the states after picking a team, player or game. Ordered by impact within each s
 15. **Series page** is a bare list of links ("Quarterfinal 1 — OLY vs MCO") with no header. Show each series
     as a card with logos and the series score.
 16. **Spelling:** the brand says "Euroleague"; the competition's own spelling is "EuroLeague". Pick one.
-17. **Game Replay deep links** (`replay.html?season=…&game=…`) give up after 5 seconds of waiting for the game
-    list and fail silently. Couldn't confirm in a real browser (seen only in headless Chrome), but a slow phone
-    connection would hit the same limit. Wait for the list to load instead of polling with a timeout, and show
-    a message if the game isn't available yet.
-18. **Bare error states:** e.g. Careers shows only "Player not found: P003469" on an empty page. Say what
-    happened and link to search.
+*(Items 17–18 done — see "Done" below.)*
 
 ## Data gaps seen on the site (not UI, but visible)
 
@@ -93,3 +88,9 @@ the states after picking a team, player or game. Ordered by impact within each s
   comeback or margin), win-probability sparkline, replay link and the round's top performer, from
   `highlights.json` (`latest_round`, `game_of_round.story`/`wp`). Vanity stat boxes left the Hub (About already
   had them). Spec: `superpowers/specs/2026-12-09-hub-whats-new-design.md`.
+- **17. Replay deep links + 18. error states** (2026-12-09, merge `40d69496`): Replay waits for the game list
+  however long it takes (no 5-second polling); a game not in Replay yet shows "This game isn't in Game Replay yet"
+  over the chart; failed game loads show a message; stale responses can't replace the picked game. One shared
+  error box (`docs/error-state.js`, `ErrorState.html` / `loadFailed()`, Reload and Search-players actions via
+  `SiteNav.openSearch()`) on every page in place of bare text and raw browser errors; Series escapes the link text.
+  `tests/test_error_states.py` enforces it. Spec: `superpowers/specs/2026-12-09-replay-links-and-error-states-design.md`.
