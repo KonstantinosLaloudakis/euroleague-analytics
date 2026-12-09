@@ -2241,3 +2241,9 @@ footer {
   .pn-full { display: none; }
   .pn-short { display: inline; }
 }
+
+/* Team logos (docs/team-logos.js) */
+.team-logo { object-fit: contain; vertical-align: middle; flex-shrink: 0; }
+.team-logo-wrap .team-badge { display: none; }
+.team-logo-wrap.no-logo .team-badge { display: inline-flex; }
+.team-logo-wrap.no-logo .team-logo { display: none; }

@@ -1,0 +1,36 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { createTeamLogos } = require('../../docs/team-logos.js');
+
+const L = createTeamLogos({
+  names: { OLY: 'Olympiacos', XYZ: 'A & "B"' },
+  colorOf: () => '#ff0000',
+  onColorOf: () => '#ffffff',
+});
+
+test('html renders the thumbnail at the requested size', () => {
+  const h = L.html('OLY', { size: 28 });
+  assert.ok(h.includes('src="logos/64/OLY.png"'));
+  assert.ok(h.includes('width="28" height="28"'));
+  assert.ok(L.html('OLY').includes('width="20" height="20"'));
+});
+
+test('html carries the full name as alt and title', () => {
+  const h = L.html('OLY');
+  assert.ok(h.includes('alt="Olympiacos"'));
+  assert.ok(h.includes('title="Olympiacos"'));
+});
+
+test('test_html_fallback_badge: badge has team colors and code', () => {
+  const h = L.html('OLY');
+  assert.ok(h.includes('class="team-badge" style="background:#ff0000;color:#ffffff">OLY</span>'));
+  assert.ok(h.includes(`onerror="this.parentNode.classList.add('no-logo')"`));
+});
+
+test('test_html_escapes', () => {
+  assert.ok(L.html('XYZ').includes('A &amp; &quot;B&quot;'));
+});
+
+test('unknown code falls back to the code as name', () => {
+  assert.ok(L.html('ABC').includes('alt="ABC"'));
+});
