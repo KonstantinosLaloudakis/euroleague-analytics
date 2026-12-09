@@ -141,7 +141,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     report['new_players'] = len(created)
 
     by_code = {e['code']: e for e in index}
-    for code in touched:
+    for code in sorted(touched):
         p = new_players[code]
         entry = {'code': code, 'name': p['name'], 'current_team': p['seasons'][0]['team_code'],
                  'seasons': len(p['seasons'])}

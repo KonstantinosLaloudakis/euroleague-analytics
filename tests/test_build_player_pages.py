@@ -1,5 +1,8 @@
 import json
 import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pandas as pd
 
@@ -151,3 +154,28 @@ def test_build_drops_box_only_player_missing_from_csvs(tmp_path):
     assert normalize_name('ROE, RICHARD') not in json.loads((tmp_path / 'index.json').read_text(encoding='utf-8'))
     search = json.loads((tmp_path / 'search.json').read_text(encoding='utf-8'))
     assert 'P2' not in {p['c'] for p in search['players']}
+
+
+_SCRIPT = (
+    "import json, sys\n"
+    "from build_player_pages import build\n"
+    "kw = json.loads(sys.argv[1])\n"
+    "build(schedule_loader=lambda s: json.loads(sys.argv[2]), **kw)\n"
+)
+
+
+def test_build_output_is_independent_of_hash_seed(tmp_path):
+    rows = [{}, {'player_id': 'P2', 'player_name': 'ROE, RICHARD'},
+            {'player_id': 'P3', 'player_name': 'ROE, RICHARD'}, {'player_id': 'P4', 'player_name': 'ABE, AL'}]
+    kw = _setup(tmp_path, rows)
+    fresh = (tmp_path / 'career.json').read_bytes()
+    kw_json = json.dumps({k: v for k, v in kw.items() if k != 'schedule_loader'})
+    root = Path(__file__).resolve().parent.parent
+    outputs = []
+    for seed in ('1', '2', '3'):
+        (tmp_path / 'career.json').write_bytes(fresh)
+        env = dict(os.environ, PYTHONHASHSEED=seed)
+        subprocess.run([sys.executable, '-c', _SCRIPT, kw_json, json.dumps(SCHEDULE)], cwd=root, env=env,
+                       check=True)
+        outputs.append(_read(tmp_path))
+    assert outputs[0] == outputs[1] == outputs[2]
