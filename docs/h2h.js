@@ -33,7 +33,7 @@ Promise.all([
     else if (!a && !b) applyTopicalDefault(highlights);
 }).catch(err => {
     console.error('Failed to load data:', err);
-    document.getElementById('h2h-stat-bars').innerHTML = ErrorState.loadFailed();
+    document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
 });
 
 // ── Dropdowns ─────────────────────────────────────────────────────────────

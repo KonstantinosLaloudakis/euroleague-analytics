@@ -485,7 +485,8 @@
       players = names || {};
       if (!seasons.length) throw new Error('no seasons');
     } catch (e) {
-      $('results').innerHTML = '<p class="error-msg">Game Finder data could not be loaded.</p>';
+      console.error('Game Finder data load failed', e);
+      $('results').innerHTML = ErrorState.loadFailed();
       return;
     }
     buildForm();
