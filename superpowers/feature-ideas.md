@@ -64,7 +64,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   `docs/data/players/`, season game logs with Replay links, career highs and splits (home/away, W/L, starter/bench,
   phase, month, opponent) on career pages; 1,045 players missing from the API got pages from box scores (†).
   Spec: `superpowers/specs/2026-12-09-career-game-logs-design.md`.
-- **2. Game Finder** (2026-12-09, branch `feat/game-finder`, not yet merged): `finder.html` searches every player-game
+- **2. Game Finder** (2026-12-09, merge `41ffc88b`): `finder.html` searches every player-game
   since 2007-08 (~110k rows in compact per-season files `docs/data/finder/{S}.json`, written by
   `build_player_pages.py`) by season range, phase, team, opponent, home/away, result, starter/bench, player, up to six
   stat conditions and double/triple-double; Games and Players views; every search is a shareable URL. Player games
