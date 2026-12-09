@@ -48,6 +48,52 @@ def attempt_weighted_pct(seasons, made_key, att_key):
     return round(total_made / total_att * 100, 1) if total_att > 0 else None
 
 
+# Per-game display stats (rounded to 1 decimal for display)
+STAT_COLS = ['gp', 'ppg', 'rpg', 'oreb', 'dreb', 'apg',
+             'spg', 'bpg', 'tpg', 'fg2_pct', 'fg3_pct', 'ft_pct', 'pir']
+# Made/attempted stored per season for attempt-weighted career % computation
+MADE_ATT_COLS = ['fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_att']
+
+
+def career_summary(seasons):
+    """Career block from season rows: GP total, raw totals, GP-weighted averages, attempt-weighted %."""
+    total_gp = sum(s['gp'] for s in seasons if s['gp'])
+
+    # Career totals: raw sums before rounding
+    total_pts = sum((s['ppg'] or 0) * (s['gp'] or 0) for s in seasons)
+    total_ast = sum((s['apg'] or 0) * (s['gp'] or 0) for s in seasons)
+    total_reb = sum((s['rpg'] or 0) * (s['gp'] or 0) for s in seasons)
+    total_stl = sum((s['spg'] or 0) * (s['gp'] or 0) for s in seasons)
+
+    career = {'gp': total_gp,
+              'total_pts': round(total_pts, 1),
+              'total_ast': round(total_ast, 1),
+              'total_reb': round(total_reb, 1),
+              'total_stl': round(total_stl, 1)}
+
+    for c in [c for c in STAT_COLS if c not in ('gp', 'fg2_pct', 'fg3_pct', 'ft_pct')]:
+        vals = [(s[c], s['gp']) for s in seasons if s[c] is not None and s['gp']]
+        career[c] = round(sum(v * g for v, g in vals) / sum(g for _, g in vals), 1) if vals else None
+
+    # Career shooting %: attempt-weighted
+    career['fg2_pct'] = attempt_weighted_pct(seasons, 'fg2_made', 'fg2_att')
+    career['fg3_pct'] = attempt_weighted_pct(seasons, 'fg3_made', 'fg3_att')
+    career['ft_pct'] = attempt_weighted_pct(seasons, 'ft_made', 'ft_att')
+    return career
+
+
+def build_name_index(players):
+    """normalized name -> code (later players win on collision) and the set of colliding names."""
+    name_to_code = {}
+    collisions = set()
+    for code, p in players.items():
+        key = normalize_name(p['name'])
+        if key in name_to_code and name_to_code[key] != code:
+            collisions.add(key)
+        name_to_code[key] = code
+    return name_to_code, collisions
+
+
 def build_search_index(players, schedule_rows, season):
     """Compact player/team list for the nav search box (docs/data/current/search_index.json)."""
     entries = []
@@ -152,17 +198,11 @@ def fetch_career_stats():
             df[final_col] = df[raw_col].apply(pct_to_float)
             df.drop(columns=[raw_col], inplace=True)
 
-    # Per-game display stats (rounded to 1 decimal for display)
-    stat_cols = ['gp', 'ppg', 'rpg', 'oreb', 'dreb', 'apg',
-                 'spg', 'bpg', 'tpg', 'fg2_pct', 'fg3_pct', 'ft_pct', 'pir']
-    # Made/attempted stored per season for attempt-weighted career % computation
-    made_att_cols = ['fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_att']
+    stat_cols = STAT_COLS
+    made_att_cols = MADE_ATT_COLS
 
     players_dict = {}
     index_list   = []
-    name_to_code = {}
-    name_collisions = set()
-
     for code, grp in df.groupby('player_code', sort=False):
         grp = grp.sort_values('seasonCode', ascending=False)
         row0 = grp.iloc[0]
@@ -183,29 +223,7 @@ def fetch_career_stats():
                 s[c] = round(float(val), 2) if pd.notna(val) else None
             seasons.append(s)
 
-        total_gp = sum(s['gp'] for s in seasons if s['gp'])
-
-        # --- Career totals (fix 1): raw sums before rounding ---
-        total_pts  = sum((s['ppg'] or 0) * (s['gp'] or 0) for s in seasons)
-        total_ast  = sum((s['apg'] or 0) * (s['gp'] or 0) for s in seasons)
-        total_reb  = sum((s['rpg'] or 0) * (s['gp'] or 0) for s in seasons)
-        total_stl  = sum((s['spg'] or 0) * (s['gp'] or 0) for s in seasons)
-
-        # --- Career averages (GP-weighted for rate stats) ---
-        career = {'gp': total_gp,
-                  'total_pts': round(total_pts, 1),
-                  'total_ast': round(total_ast, 1),
-                  'total_reb': round(total_reb, 1),
-                  'total_stl': round(total_stl, 1)}
-
-        for c in [c for c in stat_cols if c not in ('gp', 'fg2_pct', 'fg3_pct', 'ft_pct')]:
-            vals = [(s[c], s['gp']) for s in seasons if s[c] is not None and s['gp']]
-            career[c] = round(sum(v * g for v, g in vals) / sum(g for _, g in vals), 1) if vals else None
-
-        # --- Career shooting %: attempt-weighted (fix 2) ---
-        career['fg2_pct'] = attempt_weighted_pct(seasons, 'fg2_made', 'fg2_att')
-        career['fg3_pct'] = attempt_weighted_pct(seasons, 'fg3_made', 'fg3_att')
-        career['ft_pct']  = attempt_weighted_pct(seasons, 'ft_made',  'ft_att')
+        career = career_summary(seasons)
 
         name = str(row0.get('player_name', ''))
         raw_img = row0.get('image_url')
@@ -227,11 +245,7 @@ def fetch_career_stats():
             'seasons':      len(seasons),
         })
 
-        # --- Name index: normalized key, collision detection (fixes 3 & 5) ---
-        key = normalize_name(name)
-        if key in name_to_code and name_to_code[key] != code:
-            name_collisions.add(key)
-        name_to_code[key] = code  # most recent iteration wins on collision
+    name_to_code, name_collisions = build_name_index(players_dict)
 
     if name_collisions:
         print(f"  Warning: {len(name_collisions)} name collision(s) in index: {name_collisions}")
