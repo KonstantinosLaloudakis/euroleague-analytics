@@ -1,0 +1,200 @@
+"""Pipeline step: per-player game files, career-data gap fill, and link/search index rebuild."""
+import glob
+import json
+import os
+import sys
+
+import pandas as pd
+
+import player_games
+from fetch_player_career_stats import (
+    OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
+)
+from player_pages import fill_gaps, find_aliases, game_file
+from season_config import COMPLETED_SEASONS, CURRENT_SEASON
+
+PLAYERS_DIR = os.path.join('docs', 'data', 'players')
+CSV_GLOB = os.path.join('data_cache', 'player_games_*.csv')
+KNOWN_PHASES = {'RS', 'TS', 'PI', 'PO', 'FF'}
+
+
+def _dump(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+
+
+def _write_if_changed(path, data):
+    """Write bytes unless the file already holds them. Returns True if written."""
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            if f.read() == data:
+                return False
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
+    return True
+
+
+def default_schedule_loader(season):
+    from fetch_player_games import schedule_path
+    path = schedule_path(season)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+ACRONYMS = {'AJ', 'CSKA', 'BC', 'KK', 'BK', 'PAOK', 'AEK', 'ASVEL', 'CB', 'UNICS', 'MBC', 'SIG', 'SLUC',
+            'FC', 'AS', 'SK', 'KD'}
+_VOWELS = set('AEIOUY')
+
+
+def smart_title(name):
+    """Title-case an uppercase club name, keeping acronyms and short vowel-less words uppercase."""
+    out = []
+    for w in str(name).split():
+        bare = w.strip('.,')
+        if bare in ACRONYMS or (2 <= len(bare) <= 4 and bare.isalpha() and not (set(bare) & _VOWELS)):
+            out.append(w)
+        else:
+            out.append(w.title())
+    return ' '.join(out)
+
+
+def _team_names(rows):
+    names = {}
+    for r in rows:
+        for code, name in ((r.get('homecode'), r.get('hometeam')), (r.get('awaycode'), r.get('awayteam'))):
+            if code and name:
+                names[code] = smart_title(name)
+    return names
+
+
+def api_team_names(players):
+    """team code -> official name from API season rows (not box), latest season wins; joined codes skipped."""
+    best = {}
+    for p in players.values():
+        for s in p.get('seasons') or []:
+            code = s.get('team_code') or ''
+            if s.get('source') == 'box' or ';' in code or not s.get('team_name'):
+                continue
+            if code not in best or s['season_code'] > best[code][0]:
+                best[code] = (s['season_code'], s['team_name'])
+    return {c: n for c, (_, n) in best.items()}
+
+
+def strip_box_rows(players, index):
+    """Remove everything an earlier build added: box season rows, box-only players and their index entries.
+    Players keeping API rows get career and index entry recomputed. Returns (players, index)."""
+    players = dict(players)
+    index = list(index)
+    gone = set()
+    for code in list(players):
+        p = players[code]
+        seasons = p.get('seasons') or []
+        kept = [r for r in seasons if r.get('source') != 'box']
+        if len(kept) == len(seasons):
+            continue
+        if not kept:
+            del players[code]
+            gone.add(code)
+            continue
+        p = dict(p)
+        p['seasons'] = kept
+        p['career'] = career_summary(kept)
+        players[code] = p
+        for e in index:
+            if e['code'] == code:
+                e['seasons'] = len(kept)
+                e['current_team'] = kept[0]['team_code']
+    return players, [e for e in index if e['code'] not in gone]
+
+
+def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
+          schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None):
+    report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
+              'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
+              'taken_over_names': []}
+
+    required = list(COMPLETED_SEASONS if required_seasons is None else required_seasons)
+    missing = [s for s in required
+               if not glob.glob(csv_glob.replace('*', str(s)) if '*' in csv_glob else csv_glob)]
+    if missing:
+        report['missing_seasons'] = missing
+        report['error'] = (f"missing player_games CSV for season(s) {missing}; refusing to build "
+                           f"(it would drop their box-score rows). Fetch or commit them first.")
+        return report
+
+    frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in sorted(glob.glob(csv_glob))]
+    games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
+
+    with open(career_path, encoding='utf-8') as f:
+        career = json.load(f)
+    players, index = strip_box_rows(career['players'], career['index'])
+
+    report['unknown_phases'] = sorted(set(games['phase'].dropna()) - KNOWN_PHASES)
+
+    box = games.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
+    aliases = find_aliases(dict(zip(box['player_id'], box['player_name'])), players)
+    if aliases:
+        games = games.copy()
+        games['player_id'] = games['player_id'].replace(aliases)
+    report['aliases'] = aliases
+
+    seasons = sorted({int(s) for s in games['season'].dropna()})
+    schedules = {s: schedule_loader(s) for s in seasons}
+    api_names = api_team_names(players)
+    names_by_season = {s: {**_team_names(rows), **api_names} for s, rows in schedules.items()}
+
+    new_players, gaps = fill_gaps(players, games, names_by_season)
+    touched = {g['code'] for g in gaps}
+    report['gap_rows'] = len(gaps)
+    created = [c for c in touched if c not in players]
+    report['new_players'] = len(created)
+
+    by_code = {e['code']: e for e in index}
+    for code in sorted(touched):
+        p = new_players[code]
+        entry = {'code': code, 'name': p['name'], 'current_team': p['seasons'][0]['team_code'],
+                 'seasons': len(p['seasons'])}
+        if code in by_code:
+            by_code[code].update(entry)
+        else:
+            index.append(entry)
+    career['index'] = sorted(index, key=lambda x: x['name'])
+    career['players'] = new_players
+
+    _write_if_changed(career_path, _dump(career))
+    name_to_code, _ = build_name_index(new_players)
+    _, api_collisions = build_name_index(players)
+    report['taken_over_names'] = sorted(
+        n for n in api_collisions
+        if name_to_code.get(n) in created)
+    _write_if_changed(index_path, _dump(name_to_code))
+
+    current_rows = schedules.get(CURRENT_SEASON)
+    if current_rows is None:
+        current_rows = schedule_loader(CURRENT_SEASON)
+    if search_path:
+        _write_if_changed(search_path, _dump(build_search_index(new_players, current_rows, CURRENT_SEASON)))
+
+    for code, pg in sorted(games.groupby('player_id', sort=True), key=lambda kv: kv[0]):
+        if _write_if_changed(os.path.join(players_dir, f'{code}.json'), _dump(game_file(code, games, pg))):
+            report['files_written'] += 1
+        else:
+            report['files_unchanged'] += 1
+    return report
+
+
+if __name__ == '__main__':
+    rep = build()
+    if rep['error']:
+        print(f"ERROR: {rep['error']}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Player pages: {rep['files_written']} written, {rep['files_unchanged']} unchanged, "
+          f"{rep['gap_rows']} gap rows, {rep['new_players']} new players")
+    if rep['aliases']:
+        print(f"  Aliases: {rep['aliases']}")
+    if rep['taken_over_names']:
+        print(f"  Names taken over by box-only players (already colliding): {rep['taken_over_names']}")
+    if rep['unknown_phases']:
+        print(f"  Unknown phases: {rep['unknown_phases']}")

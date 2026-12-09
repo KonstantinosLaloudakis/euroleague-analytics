@@ -1,12 +1,12 @@
 // player.js
 const DATA_URL = 'data/current/player_career_stats.json';
-let CURRENT_SEASON_CODE = 'E2025';  // overwritten from dashboard.json season
+let CURRENT_SEASON_CODE = null;  // set from dashboard.json season
 
-// Season of the live dashboard (pre-2026 dashboards had no field -> 2025).
+// Season of the live dashboard.
 async function loadCurrentSeasonCode() {
     try {
         const dash = await fetch('data/current/dashboard.json').then(r => r.json());
-        CURRENT_SEASON_CODE = 'E' + (dash.season || 2025);
+        if (dash.season) CURRENT_SEASON_CODE = 'E' + dash.season;
     } catch { /* keep default */ }
 }
 
@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.innerHTML = renderHero(player) + renderChart(player.seasons) + renderTableSection(player);
     setupTabs(player);
     setupSort(player);
+    loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
 });
 
 // ── Hero card ──────────────────────────────────────────────────────────────────
@@ -135,8 +136,10 @@ function renderTableSection(player) {
     ).join('');
     return `
     <div class="card" style="padding:0;margin-bottom:0">
-      <div class="tab-bar">${tabs}</div>
+      <div class="tab-bar" id="season-tabs">${tabs}</div>
       <div id="table-wrap" style="overflow-x:auto;padding:12px 0 0">${buildTable(player, 'scoring')}</div>
+      ${player.seasons.some(s => s.source === 'box')
+        ? '<div class="dagger-note">\u2020 From box scores; not in the official season stats</div>' : ''}
     </div>`;
 }
 
@@ -152,7 +155,7 @@ function buildTable(player, tabKey) {
         const isCur = s.season_code === CURRENT_SEASON_CODE;
         const cells = cols.map(c => `<td class="${hl(c)}">${fmt(s[c])}</td>`).join('');
         return `<tr class="${isCur ? 'current-szn' : ''}">
-          <td><span class="szn-link">${s.season}</span></td>
+          <td><span class="szn-link">${s.season}${s.source === 'box' ? '\u2020' : ''}</span></td>
           <td>${s.team_name || s.team_code}</td>
           <td style="text-align:right">${s.gp ?? '—'}</td>${cells}</tr>`;
     }).join('');
@@ -167,9 +170,10 @@ function buildTable(player, tabKey) {
 }
 
 function setupTabs(player) {
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    const bar = document.getElementById('season-tabs');
+    bar.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             _sortCol = null; _sortAsc = false; // reset sort state on tab switch
             document.getElementById('table-wrap').innerHTML =
@@ -192,7 +196,7 @@ function setupSort(player) {
                 const va = a[col] ?? -Infinity, vb = b[col] ?? -Infinity;
                 return _sortAsc ? va - vb : vb - va;
             });
-            const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'scoring';
+            const activeTab = document.querySelector('#season-tabs .tab-btn.active')?.dataset.tab || 'scoring';
             document.getElementById('table-wrap').innerHTML =
                 '<div style="padding:0">' + buildTable({...player, seasons: sorted}, activeTab) + '</div>';
             setupSort(player);
@@ -234,7 +238,7 @@ async function showWelcome() {
             const y = parseInt(String(s.season_code).slice(1), 10);
             if (y) years.add(y);
         }));
-        const lastYear = years.size ? Math.max(...years) : 2025;
+        const lastYear = years.size ? Math.max(...years) : '';
         document.getElementById('player-count').textContent =
             `${index.length.toLocaleString()} players · ${years.size} seasons · 2007–${lastYear}`;
     } catch { return; }
@@ -301,4 +305,187 @@ async function addTopPerformers(el) {
 function showError(msg) {
     const el = document.getElementById('player-content');
     if (el) el.innerHTML = `<p class="error-msg">${msg}</p>`;
+}
+
+// ── Game-log cards (career highs, game log, splits) ───────────────────────────
+const gcEsc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gcDash = '<span style="color:var(--text-muted)">\u2014</span>';
+
+function gcMinutes(min) {
+    if (min == null) return '\u2014';
+    const t = Math.round(min * 60);
+    return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+}
+const GC_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function gcDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+    return m ? `${Number(m[3])} ${GC_MONTHS[Number(m[2]) - 1]} ${m[1]}` : gcEsc(iso ?? '');
+}
+function gcReplayUrl(g) { return `replay.html?season=${g.season}&game=${g.gc}`; }
+function gcOppCode(code, size) {
+    return TeamLogos.html(code, { size }) + `<span class="gc-opp-code">${gcEsc(code)}</span>`;
+}
+function gcOpp(g) {
+    return (g.home === 1 ? '' : '@ ') + gcOppCode(g.opp, 18);
+}
+function gcFixed(v, d) { return v == null ? gcDash : v.toFixed(d); }
+
+// Sortable game-log columns: [header, cell html, sort value]
+const GC_COLS = [
+    ['Date', g => `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>`, g => g.date],
+    ['Rd',   g => g.rd ?? '\u2014', g => g.rd ?? -1],
+    ['Opp',  g => `<span class="gc-opp-cell">${gcOpp(g)}</span>`, g => g.opp],
+    ['Res',  g => `<span class="${g.won === 1 ? 'gc-win' : 'gc-loss'}">${g.won === 1 ? 'W' : 'L'} ${g.tp}-${g.op}</span>`,
+             g => (g.won === 1 ? 1000 : -1000) + (g.tp - g.op)],
+    ['GS',   g => g.st === 1 ? '\u2713' : '', g => g.st],
+    ['MIN',  g => gcMinutes(g.min), g => g.min],
+    ['PTS',  g => g.pts, g => g.pts],
+    ['2P',   g => `${g.fg2m}-${g.fg2a}`, g => g.fg2m],
+    ['3P',   g => `${g.fg3m}-${g.fg3a}`, g => g.fg3m],
+    ['FT',   g => `${g.ftm}-${g.fta}`, g => g.ftm],
+    ['REB',  g => g.reb, g => g.reb],
+    ['AST',  g => g.ast, g => g.ast],
+    ['STL',  g => g.stl, g => g.stl],
+    ['TOV',  g => g.tov, g => g.tov],
+    ['BLK',  g => g.blk, g => g.blk],
+    ['PF',   g => g.pf, g => g.pf],
+    ['PIR',  g => g.pir, g => g.pir],
+    ['+/-',  g => g.pm == null ? '\u2014' : (g.pm > 0 ? '+' + g.pm : g.pm), g => g.pm],
+];
+const GC_PHASES = [['rs', 'Regular season'], ['po', 'Playoffs'], ['ff', 'Final Four']];
+
+async function loadGameCards(code, el) {
+    let file;
+    try {
+        const r = await fetch(`data/players/${encodeURIComponent(code)}.json`);
+        if (!r.ok) return;
+        file = await r.json();
+    } catch { return; }
+    try {
+        const games = CareerGames.decode(file);
+        if (!games.length) return;
+        const seasons = Object.keys(file.seasons).filter(k => file.seasons[k].length)
+            .sort((a, b) => Number(b) - Number(a));
+        const host = document.createElement('div');
+        host.className = 'gc-stack';
+        host.innerHTML = renderHighsCard(games) + '<div id="gc-log-card"></div><div id="gc-splits-card"></div>';
+        el.appendChild(host);
+        setupLogCard(file, seasons);
+        setupSplitsCard(file, seasons, games);
+    } catch (e) { console.error('game cards', e); }
+}
+
+function renderHighsCard(games) {
+    const highs = CareerGames.careerHighs(games);
+    const cnt = CareerGames.counters(games);
+    const defs = [['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['fg3m','3PM'],['pir','PIR'],['min','MIN']];
+    const tiles = defs.filter(([k]) => highs[k]).map(([k, lbl]) => {
+        const h = highs[k], g = h.game;
+        if (!h.value) {
+            return `<div class="gc-high"><div class="lbl">${lbl}</div><div class="val">\u2014</div></div>`;
+        }
+        const v = k === 'min' ? gcMinutes(h.value) : (Number.isInteger(h.value) ? h.value : h.value.toFixed(1));
+        return `<a class="gc-high" href="${gcReplayUrl(g)}">
+          <div class="lbl">${lbl}</div><div class="val">${v}</div>
+          <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
+          <div class="ctx">${gcDate(g.date)}</div></a>`;
+    }).join('');
+    return `<div class="card">
+      <div class="card-title">Career Highs</div>
+      <div class="card-sub">Best single game in each category \u00b7 click for the game replay</div>
+      <div class="gc-highs">${tiles}</div>
+      <div class="gc-counters">
+        <span><b>${cnt.pts20}</b>20+ point games</span>
+        <span><b>${cnt.doubleDoubles}</b>Double-doubles</span>
+      </div></div>`;
+}
+
+function setupLogCard(file, seasons) {
+    const host = document.getElementById('gc-log-card');
+    const state = { season: seasons[0], phase: 'all', col: 0, asc: false };
+
+    function draw() {
+        const all = CareerGames.decode(file, state.season);
+        const present = GC_PHASES.filter(([k]) => all.some(g => CareerGames.phaseBucket(g.ph) === k));
+        if (state.phase !== 'all' && !present.some(([k]) => k === state.phase)) state.phase = 'all';
+        const rows = all.filter(g => state.phase === 'all' || CareerGames.phaseBucket(g.ph) === state.phase);
+        const sv = GC_COLS[state.col][2];
+        rows.sort((a, b) => {
+            const va = sv(a), vb = sv(b);
+            const c = va < vb ? -1 : va > vb ? 1 : 0;
+            return (state.asc ? c : -c) || (a.date < b.date ? -1 : 1);
+        });
+        const opts = seasons.map(k =>
+            `<option value="${k}"${k === state.season ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
+        const btns = [...present, ['all', 'All']].map(([k, lbl]) =>
+            `<button class="tab-btn${state.phase === k ? ' active' : ''}" data-phase="${k}">${lbl}</button>`).join('');
+        const head = GC_COLS.map((c, i) => `<th data-gc="${i}">${c[0]}${i === state.col ? (state.asc ? ' \u25b2' : ' \u25bc') : ''}</th>`).join('');
+        const body = rows.map(g => `<tr>${GC_COLS.map(c => `<td>${c[1](g)}</td>`).join('')}</tr>`).join('');
+        host.innerHTML = `<div class="card gc-log">
+          <div class="gc-head"><div class="card-title">Game Log</div>
+            <div class="gc-controls"><select class="gc-select" aria-label="Season">${opts}</select>
+              <div class="tab-bar">${btns}</div></div></div>
+          <div class="gc-scroll">${rows.length
+            ? `<table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
+            : '<div class="gc-empty">No games.</div>'}</div></div>`;
+        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
+        host.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { state.phase = b.dataset.phase; draw(); }));
+        host.querySelectorAll('th[data-gc]').forEach(th => th.addEventListener('click', () => {
+            const i = Number(th.dataset.gc);
+            state.asc = state.col === i ? !state.asc : false;
+            state.col = i;
+            draw();
+        }));
+    }
+    draw();
+}
+
+function setupSplitsCard(file, seasons, allGames) {
+    const host = document.getElementById('gc-splits-card');
+    const fmtPct = v => (v == null ? gcDash : v.toFixed(1));
+    const SPLIT_COLS = [['', 'label'], ['GP', 'gp'], ['MIN', 'min'], ['PTS', 'pts'], ['REB', 'reb'], ['AST', 'ast'],
+        ['PIR', 'pir'], ['2P%', 'fg2_pct'], ['3P%', 'fg3_pct'], ['FT%', 'ft_pct']];
+    const oppSort = { key: null, asc: false };
+    function draw(scope) {
+        const games = scope === 'career' ? allGames : CareerGames.decode(file, scope);
+        const tables = CareerGames.splits(games).map(grp => {
+            const rows = grp.rows.filter(r => r.gp > 0);
+            if (!rows.length) return '';
+            const sortable = grp.group === 'Opponent';
+            if (sortable && oppSort.key) {
+                const k = oppSort.key, dir = oppSort.asc ? 1 : -1;
+                rows.sort((a, b) => {
+                    const va = k === 'label' ? a.key : (a[k] ?? -Infinity);
+                    const vb = k === 'label' ? b.key : (b[k] ?? -Infinity);
+                    return (va < vb ? -1 : va > vb ? 1 : 0) * dir || (a.key < b.key ? -1 : 1);
+                });
+            }
+            const head = SPLIT_COLS.map(([lbl, k]) => sortable
+                ? `<th data-split-sort="${k}" style="cursor:pointer">${lbl}${oppSort.key === k ? (oppSort.asc ? ' \u25b2' : ' \u25bc') : ''}</th>`
+                : `<th>${lbl}</th>`).join('');
+            const body = rows.map(r => {
+                const label = grp.group === 'Opponent'
+                    ? `<span class="gc-opp-cell">${gcOppCode(r.key, 18)}</span>` : gcEsc(r.label);
+                return `<tr><td>${label}</td><td>${r.gp}</td><td>${gcMinutes(r.min)}</td><td>${gcFixed(r.pts, 1)}</td>
+                  <td>${gcFixed(r.reb, 1)}</td><td>${gcFixed(r.ast, 1)}</td><td>${gcFixed(r.pir, 1)}</td>
+                  <td>${fmtPct(r.fg2_pct)}</td><td>${fmtPct(r.fg3_pct)}</td><td>${fmtPct(r.ft_pct)}</td></tr>`;
+            }).join('');
+            return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll">
+              <table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+        }).join('');
+        const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>
+            `<option value="${k}"${k === scope ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
+        host.innerHTML = `<div class="card">
+          <div class="gc-head"><div class="card-title">Splits</div>
+            <div class="gc-controls"><select class="gc-select" aria-label="Splits scope">${opts}</select></div></div>
+          ${tables}</div>`;
+        host.querySelector('select').addEventListener('change', e => draw(e.target.value));
+        host.querySelectorAll('th[data-split-sort]').forEach(th => th.addEventListener('click', () => {
+            const k = th.dataset.splitSort;
+            oppSort.asc = oppSort.key === k ? !oppSort.asc : (k === 'label');
+            oppSort.key = k;
+            draw(scope);
+        }));
+    }
+    draw('career');
 }

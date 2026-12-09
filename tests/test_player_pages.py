@@ -1,0 +1,147 @@
+import copy
+
+import pandas as pd
+
+import player_games
+from fetch_player_career_stats import career_summary
+from player_pages import GAME_COLS, box_season_row, fill_gaps, find_aliases, game_file, season_mismatches
+
+
+def _g(**kw):
+    base = dict(season=2008, gamecode=1, date='2008-10-20', phase='RS', round=1, team='IST', opp='BAR',
+                home=True, won=True, team_pts=80, opp_pts=70, player_id='P1', player_name='DOE, JOHN',
+                starter=True, minutes=20.5, pts=10, fg2m=3, fg2a=4, fg3m=0, fg3a=0, ftm=1, fta=2, oreb=1,
+                dreb=2, reb=3, ast=2, stl=1, tov=1, blk=0, blk_against=0, pf=2, fd=1, pir=12, plus_minus=5)
+    base.update(kw)
+    return base
+
+
+def _df(*rows):
+    return pd.DataFrame([_g(**r) for r in rows], columns=player_games.COLUMNS)
+
+
+NAMES = {'IST': 'Istanbul', 'LIE': 'Liege'}
+
+
+def test_career_summary_matches_previous_inline_result():
+    def s(sc, gp, ppg, apg, rpg, spg, m2, a2):
+        return dict(season_code=sc, gp=gp, ppg=ppg, rpg=rpg, oreb=1.0, dreb=2.0, apg=apg, spg=spg, bpg=0.5,
+                    tpg=1.0, fg2_pct=None, fg3_pct=None, ft_pct=None, pir=10.0, fg2_made=m2, fg2_att=a2,
+                    fg3_made=1.0, fg3_att=0.0, ft_made=None, ft_att=None)
+    seasons = [s('E2009', 10, 10.0, 2.0, 4.0, 1.0, 3.0, 6.0), s('E2008', 20, 20.0, 4.0, 5.0, 0.5, 5.0, 8.0)]
+    c = career_summary(seasons)
+    assert c['gp'] == 30
+    assert c['total_pts'] == 500.0 and c['total_ast'] == 100.0
+    assert c['total_reb'] == 140.0 and c['total_stl'] == 20.0
+    assert c['ppg'] == 16.7 and c['apg'] == 3.3 and c['rpg'] == 4.7 and c['spg'] == 0.7
+    assert c['fg2_pct'] == round((30 + 100) / (60 + 160) * 100, 1)
+    assert c['fg3_pct'] is None and c['ft_pct'] is None
+
+
+def test_box_season_row_basic():
+    df = _df({'pts': 10, 'fg2m': 3, 'fg2a': 4}, {'gamecode': 2, 'date': '2008-10-27', 'pts': 20,
+                                                  'fg2m': 1, 'fg2a': 2})
+    r = box_season_row(df, 2008, NAMES)
+    assert r['gp'] == 2 and r['ppg'] == 15.0
+    assert r['fg2_made'] == 2.0 and r['fg2_att'] == 3.0 and r['fg2_pct'] == 66.7
+    assert r['season'] == '2008-09' and r['season_code'] == 'E2008' and r['source'] == 'box'
+
+
+def test_box_season_row_traded():
+    df = _df({}, {'gamecode': 2, 'date': '2008-10-27', 'team': 'LIE'})
+    r = box_season_row(df, 2008, NAMES)
+    assert r['team_code'] == 'IST;LIE' and r['team_name'] == 'Istanbul / Liege' and r['gp'] == 2
+
+
+def test_box_season_row_zero_attempts():
+    r = box_season_row(_df({}), 2008, NAMES)
+    assert r['fg3_pct'] is None and r['fg3_att'] == 0.0
+
+
+def _career_player():
+    api = dict(season='2009-10', season_code='E2009', team_code='IST', team_name='Istanbul', gp=10, ppg=8.0,
+               rpg=2.0, oreb=1.0, dreb=1.0, apg=1.0, spg=0.5, bpg=0.1, tpg=1.0, fg2_pct=50.0, fg3_pct=None,
+               ft_pct=75.0, pir=7.0, fg2_made=2.0, fg2_att=4.0, fg3_made=0.0, fg3_att=0.0, ft_made=1.5,
+               ft_att=2.0)
+    return {'P1': {'name': 'DOE, JOHN', 'image': 'x', 'position': '', 'nationality': '', 'seasons': [api],
+                   'career': career_summary([api])}}
+
+
+def _two_seasons():
+    return _df({}, {'gamecode': 2, 'date': '2008-10-27'},
+               {'season': 2009, 'gamecode': 3, 'date': '2009-10-20'})
+
+
+def test_fill_gaps_adds_only_missing_season():
+    players = _career_player()
+    api_row = copy.deepcopy(players['P1']['seasons'][0])
+    out, report = fill_gaps(players, _two_seasons(), {2008: NAMES, 2009: NAMES})
+    seasons = out['P1']['seasons']
+    assert [s['season_code'] for s in seasons] == ['E2009', 'E2008']
+    assert seasons[0] == api_row
+    assert seasons[1]['source'] == 'box' and seasons[1]['gp'] == 2
+    assert out['P1']['career']['gp'] == 12
+    assert report == [{'code': 'P1', 'season': 'E2008'}]
+
+
+def test_fill_gaps_new_player():
+    out, report = fill_gaps({}, _df({}), {2008: NAMES})
+    p = out['P1']
+    assert p['image'] is None and p['position'] == '' and len(p['seasons']) == 1
+    assert p['name'] == 'DOE, JOHN' and p['career']['gp'] == 1
+    assert report == [{'code': 'P1', 'season': 'E2008'}]
+
+
+def test_fill_gaps_does_not_mutate_input():
+    players = _career_player()
+    before = copy.deepcopy(players)
+    fill_gaps(players, _two_seasons(), {})
+    assert players == before
+
+
+def test_fill_gaps_idempotent():
+    once, _ = fill_gaps(_career_player(), _two_seasons(), {2008: NAMES})
+    twice, report = fill_gaps(once, _two_seasons(), {2008: NAMES})
+    assert twice == once and report == []
+
+
+def test_find_aliases():
+    career = {'THY': {'name': 'MILOSEVIC, STRAHINJA'}, 'P1': {'name': 'DOE, JOHN'}}
+    box = {'TGY': 'MILOŠEVIĆ, STRAHINJA', 'P1': 'MILOSEVIC, STRAHINJA', 'ZZZ': 'NOBODY, X'}
+    assert find_aliases(box, career) == {'TGY': 'THY'}
+
+
+def test_game_file_shape():
+    df = _df({'gamecode': 5, 'date': '2008-11-01', 'minutes': 20.456, 'won': False},
+             {'gamecode': 2, 'date': '2008-10-20'},
+             {'season': 2009, 'gamecode': 9, 'date': '2009-10-20'},
+             {'player_id': 'P2', 'gamecode': 3})
+    f = game_file('P1', df)
+    assert f['code'] == 'P1' and f['cols'] == GAME_COLS
+    assert list(f['seasons']) == ['2008', '2009']
+    rows = f['seasons']['2008']
+    assert [r[0] for r in rows] == [2, 5]
+    r = dict(zip(GAME_COLS, rows[1]))
+    assert r['home'] == 1 and r['won'] == 0 and r['st'] == 1 and r['min'] == 20.46 and r['pm'] == 5
+
+
+def test_find_aliases_skips_name_colliding_between_career_players():
+    career = {'A': {'name': 'SMITH, JOHN'}, 'B': {'name': 'Smith, John'}}
+    assert find_aliases({'X': 'SMITH, JOHN'}, career) == {}
+
+
+def test_season_mismatches_matching_and_mismatching():
+    # P1 plays 2 games in 2008: pts 10 and 10 -> ppg 10.0, rpg 3.0, apg 2.0
+    games = _df({}, {'gamecode': 2, 'date': '2008-10-27'},
+                {'player_id': 'P2', 'player_name': 'ROE, RICHARD'},
+                {'player_id': 'P3', 'player_name': 'NEW, NINA'})
+
+    def api(gp, ppg, rpg, apg):
+        return {'name': 'X', 'seasons': [dict(season_code='E2008', gp=gp, ppg=ppg, rpg=rpg, apg=apg)]}
+    players = {'P1': api(2, 10.05, 3.0, 2.0), 'P2': api(1, 14.0, 3.0, 2.0)}
+    out = season_mismatches(games, players)
+    assert [(m['code'], m['field']) for m in out] == [('P2', 'ppg')]
+    assert out[0]['box'] == 10.0 and out[0]['api'] == 14.0 and out[0]['diff'] == 4.0
+    players['P1'] = api(3, 10.0, 3.0, 2.0)
+    assert [(m['code'], m['field']) for m in season_mismatches(games, players)] == [
+        ('P1', 'gp'), ('P2', 'ppg')]

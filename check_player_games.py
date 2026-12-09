@@ -11,7 +11,10 @@ import pandas as pd
 from fetch_player_games import CACHE_DIR, schedule_path
 from incremental_fetch import played_gamecodes
 from player_games import DTYPES
+from player_pages import season_mismatches
 from season_config import ALL_SEASONS
+
+CAREER_PATH = os.path.join('docs', 'data', 'current', 'player_career_stats.json')
 
 HIGHS_PATH = os.path.join('docs', 'data', 'current', 'game_highs.json')
 # table column -> mvp_all_game_stats stat key
@@ -116,6 +119,18 @@ def _print_messages(title, messages):
         print('  ' + m)
 
 
+def career_consistency(tables, career_path=CAREER_PATH):
+    """Box-score vs API season rows (GP exact, PPG/RPG/APG within 0.1). Returns (count, 10 largest) or None."""
+    if not tables or not os.path.exists(career_path):
+        return None
+    with open(career_path, encoding='utf-8') as f:
+        players = json.load(f)['players']
+    games = pd.concat(list(tables.values()), ignore_index=True)
+    found = season_mismatches(games, players)
+    found.sort(key=lambda m: (-m['diff'], m['code'], m['season_code'], m['field']))
+    return len(found), found[:10]
+
+
 def main():
     tables, mvp_messages, points_messages = {}, [], []
     for season in ALL_SEASONS:
@@ -140,6 +155,14 @@ def main():
 
     _print_messages('team points (sum of player pts vs team_pts)', points_messages)
     _print_messages('mvp_all_game_stats comparison', mvp_messages)
+    result = career_consistency(tables)
+    if result is None:
+        print("\nbox vs API season rows: skipped (no tables or career file)")
+    else:
+        count, top = result
+        print(f"\nbox vs API season rows: {count} mismatches (10 largest)")
+        for m in top:
+            print(f"  {m['code']} {m['season_code']} {m['field']}: box={m['box']} api={m['api']} diff={m['diff']}")
     if os.path.exists(HIGHS_PATH):
         with open(HIGHS_PATH, encoding='utf-8') as f:
             _print_messages('game_highs comparison', compare_with_game_highs(tables, json.load(f)))
