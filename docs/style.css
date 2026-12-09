@@ -2082,7 +2082,6 @@ footer {
 .series-timeline {
   display: flex;
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 8px;
 }
 .series-game-box {
@@ -2306,4 +2305,4 @@ footer {
 }
 .sticky-col { position: sticky; z-index: 1; background: var(--sticky-bg, var(--bg-card)); }
 th.sticky-col { z-index: 2; }
-.sticky-col-last { box-shadow: inset -1px 0 0 var(--border); }
+.can-scroll-left .sticky-col-last, .can-scroll-right .sticky-col-last { box-shadow: inset -1px 0 0 var(--border); }

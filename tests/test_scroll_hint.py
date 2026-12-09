@@ -38,9 +38,10 @@ def test_sticky_counts():
     assert 'class="mvp-race-tbl" data-sticky-cols="2"' in p
     assert p.count('class="leaderboard-tbl" data-sticky-cols="2"') == 2
     f = read("finder.js")
-    assert 'data-sticky-cols="2"' in f and 'data-sticky-cols="1"' in f
-    assert 'data-sticky-cols="1"' in read("player.js")
-    assert 'data-sticky-cols="1"' in read("recap.js")
+    assert re.search(r"tableHtml\(head, body, st\.sorted\.length, 'data-sticky-cols=\"2\"'\)", f)
+    assert re.search(r"tableHtml\(head, body, st\.groups\.length, 'data-sticky-cols=\"1\"'\)", f)
+    assert '<table class="stat-table" data-sticky-cols="1">' in read("player.js")
+    assert 'class="box-score-tbl" data-sticky-cols="1"' in read("recap.js")
 
 
 def test_lineups_not_pinned():
@@ -74,8 +75,9 @@ def test_no_inline_overflow_divs():
 def test_recap_round_row_on_phones():
     html = read("recap.html")
     assert re.search(r'class="[^"]*\bscroll-x\b[^"]*"\s+id="round-jump"|id="round-jump"[^>]*class="[^"]*\bscroll-x\b', html)
-    m = re.search(r"@media \(max-width: 640px\)\s*\{(.*?)\n        \}", html, re.S)
+    m = re.search(r"@media \(max-width: 640px\)\s*\{(.*?)\n\s*\}\s*\n", html, re.S)
     assert m
     body = m.group(1)
+    assert "position: relative" in _rule_body(html, ".round-jump")
     assert "flex-wrap: nowrap" in body and "justify-content: flex-start" in body
     assert "scrollIntoView" not in read("recap.js")

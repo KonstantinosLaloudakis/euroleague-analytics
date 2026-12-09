@@ -184,7 +184,7 @@ function renderTimeline(container, entry) {
   const boxes = visible.map(g => renderGameBox(g, entry)).join('');
   container.innerHTML = `
     <h2 class="series-section-title">${title}</h2>
-    <div class="series-timeline">${boxes}</div>
+    <div class="series-timeline scroll-x">${boxes}</div>
   `;
   startCountdowns(container);
 }

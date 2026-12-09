@@ -41,9 +41,23 @@ function buildRoundPills() {
     wrap.innerHTML = _rounds.map(r =>
         `<span class="round-pill${r === _currentRound ? ' active' : ''}" onclick="goToRound(${r})">${r}</span>`
     ).join('');
-    const pill = wrap.querySelector('.round-pill.active');
+    centerActivePill();
+}
+
+function centerActivePill() {
+    const wrap = document.getElementById('round-jump');
+    const pill = wrap && wrap.querySelector('.round-pill.active');
     if (pill) wrap.scrollLeft = pill.offsetLeft - (wrap.clientWidth - pill.offsetWidth) / 2;
 }
+
+// A late web-font swap changes pill widths; re-center unless the visitor has started swiping.
+let _pillsTouched = false;
+(function () {
+    const wrap = document.getElementById('round-jump');
+    if (wrap) ['pointerdown', 'touchstart', 'wheel'].forEach(ev =>
+        wrap.addEventListener(ev, () => { _pillsTouched = true; }, { passive: true }));
+    if (document.fonts) document.fonts.ready.then(() => { if (!_pillsTouched) centerActivePill(); });
+})();
 
 function goToRound(r) {
     _currentRound = r;
@@ -251,7 +265,7 @@ async function renderBoxScore(idx, roster, totals, color) {
 
     const starterRows = starters.map(p => playerRow(p)).join('');
     const benchRows = bench.length > 0
-        ? `<tr class="bench-sep"><td colspan="${cols.length + 1}">Bench</td></tr>` + bench.map(p => playerRow(p)).join('')
+        ? `<tr class="bench-sep"><td colspan="${cols.length + 1}"><span class="bench-label">Bench</span></td></tr>` + bench.map(p => playerRow(p)).join('')
         : '';
 
     const totalsRow = `<tr class="totals-row">

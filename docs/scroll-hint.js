@@ -24,6 +24,18 @@
     return out;
   }
 
+  // Which cells of a row to pin: a cell pins only when it lies entirely within the
+  // first n columns; `last` marks the one ending exactly at column n.
+  function pinPlan(colSpans, n) {
+    let col = 0;
+    return colSpans.map(span => {
+      const start = col;
+      const end = col + span;
+      col = end;
+      return { pin: end <= n, col: start, last: end === n };
+    });
+  }
+
   let rescan = null;
 
   function startBrowser() {
@@ -37,6 +49,7 @@
       ? new ResizeObserver(entries => {
         entries.forEach(en => {
           const el = en.target;
+          if (!el.isConnected) { ro.unobserve(el); return; }
           const sc = el.matches && el.matches(SELECTOR) ? el : el.closest(SELECTOR);
           if (!sc) return;
           if (el.tagName === 'TABLE') applySticky(sc, el);
@@ -50,7 +63,10 @@
     }
 
     function update(sc) {
-      const e = edges(sc.scrollLeft, sc.clientWidth, sc.scrollWidth);
+      const ox = getComputedStyle(sc).overflowX;
+      const e = (ox === 'auto' || ox === 'scroll')
+        ? edges(sc.scrollLeft, sc.clientWidth, sc.scrollWidth)
+        : { left: false, right: false };
       sc.classList.toggle('can-scroll-left', e.left);
       sc.classList.toggle('can-scroll-right', e.right);
     }
@@ -71,20 +87,20 @@
       const n = parseInt(table.getAttribute('data-sticky-cols'), 10);
       if (!(n > 0)) return;
       sc.classList.add('has-sticky');
-      const lefts = stickyLefts(columnWidths(table), n);
+      const widths = columnWidths(table);
+      const lefts = stickyLefts(widths, n);
       if (!lefts.length) return;
+      const limit = lefts.length;
       const rows = table.querySelectorAll('thead tr, tbody tr, tfoot tr');
       Array.prototype.forEach.call(rows, tr => {
-        let col = 0;
-        Array.prototype.forEach.call(tr.cells, c => {
-          const span = c.colSpan || 1;
-          const end = col + span;
-          if (end <= lefts.length) {
-            c.classList.add('sticky-col');
-            c.style.left = lefts[col] + 'px';
-            c.classList.toggle('sticky-col-last', end === lefts.length);
-          }
-          col = end;
+        const cells = tr.cells;
+        const plan = pinPlan(Array.prototype.map.call(cells, c => c.colSpan || 1), limit);
+        plan.forEach((p, i) => {
+          if (!p.pin) return;
+          const c = cells[i];
+          c.classList.add('sticky-col');
+          c.style.left = lefts[p.col] + 'px';
+          c.classList.toggle('sticky-col-last', p.last);
         });
       });
     }
@@ -110,8 +126,24 @@
       requestAnimationFrame(scan);
     }
 
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    // Only churn that can affect a scroller matters; when in doubt, schedule.
+    function relevant(rec) {
+      const t = rec.target;
+      if (!t || t.nodeType !== 1) return true;
+      if (t.closest && t.closest('.js-plotly-plot, #site-nav')) return false;
+      if (t.closest && t.closest(SELECTOR)) return true;
+      if (t.matches && t.matches(SELECTOR)) return true;
+      if (t.querySelector && t.querySelector(SELECTOR)) return true;
+      return Array.prototype.some.call(rec.addedNodes, n =>
+        n.nodeType === 1 && ((n.matches && n.matches(SELECTOR)) || (n.querySelector && n.querySelector(SELECTOR))));
+    }
+    new MutationObserver(recs => { if (recs.some(relevant)) schedule(); })
+      .observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', schedule);
+    if (document.fonts) {
+      document.fonts.ready.then(schedule);
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', schedule);
+    }
     rescan = scan;
     scan();
   }
@@ -125,7 +157,7 @@
     else startBrowser();
   }
 
-  const api = { edges, stickyLefts, refresh };
+  const api = { edges, stickyLefts, pinPlan, refresh };
   if (typeof window !== 'undefined') window.ScrollHint = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

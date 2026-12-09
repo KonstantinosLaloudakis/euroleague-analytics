@@ -109,7 +109,7 @@ function renderChart(seasons) {
         </div>
         ${peakSzn ? `<div class="chart-peak">Peak: ${peak.toFixed(1)} (${peakSzn.season})</div>` : ''}
       </div>
-      <div class="pir-chart">
+      <div class="pir-chart scroll-x">
         <svg viewBox="0 0 ${totalW} ${H + 20}" style="width:100%;min-width:${Math.min(totalW, 300)}px;height:90px">
           ${bars}
         </svg>
