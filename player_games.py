@@ -47,12 +47,15 @@ def schedule_context(schedule_rows):
     """gamecode -> {'date', 'phase', 'round'} from schedule_{S}.json rows."""
     context = {}
     for row in schedule_rows:
-        gamecode = int(str(row['gamecode']).split('_')[-1])
-        context[gamecode] = {
-            'date': datetime.strptime(row['date'], '%b %d, %Y').strftime('%Y-%m-%d'),
-            'phase': row['round'],
-            'round': int(row['gameday']),
-        }
+        try:
+            gamecode = int(str(row['gamecode']).split('_')[-1])
+            context[gamecode] = {
+                'date': datetime.strptime(row['date'], '%b %d, %Y').strftime('%Y-%m-%d'),
+                'phase': row['round'],
+                'round': int(row['gameday']),
+            }
+        except (KeyError, ValueError, TypeError):
+            continue  # one malformed row must not abort the season; its game gets empty context
     return context
 
 
@@ -86,6 +89,6 @@ def game_rows(box, season, gamecode, context):
     out['starter'] = players['IsStarter'] == 1
     out['minutes'] = players['minutes']
     for col, src in STAT_COLUMNS.items():
-        out[col] = players[src].fillna(0).astype(int)
-    out['plus_minus'] = pd.array(players['Plusminus'].round(), dtype='Int64')
+        out[col] = pd.to_numeric(players[src], errors='coerce').fillna(0).astype(int)
+    out['plus_minus'] = pd.array(pd.to_numeric(players['Plusminus'], errors='coerce').round(), dtype='Int64')
     return out[COLUMNS].reset_index(drop=True)

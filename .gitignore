@@ -30,6 +30,8 @@ mvp_race_images/
 data/shot_data_*_*.csv
 data_cache/pbp_lineups_*.csv
 data_cache/games_*.csv
+data_cache/player_games_*.csv
+data_cache/official_schedule_*.xml
 
 # Tooling state (Claude Code, Playwright MCP, superpowers)
 .claude/

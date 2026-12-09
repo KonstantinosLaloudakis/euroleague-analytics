@@ -31,7 +31,7 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 ### Data Pipeline (refresh_all.py orchestrates all phases)
 
 ```
-Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, parse_mvp_data.py, generate_clutch_data.py
+Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, parse_mvp_data.py, generate_clutch_data.py
 Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, simulate_monte_carlo
 Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, export_dashboard_data.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
@@ -53,7 +53,7 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 3. Copy `docs/data/current/dashboard.json` to `docs/data/archive/{prev}/dashboard.json`.
 4. Check new teams in `team_aliases.py`, `docs/constants.js`, and the Python color dicts.
 5. Switch the `refresh_data.yml` cron back to Wed–Sat (`'0 1 * * 3,4,5,6'`).
-6. Commit last season's final fetch caches, which are gitignored and live only in the CI cache during the season: `git add -f data_cache/games_{prev}.csv data_cache/pbp_lineups_{prev}.csv` (download them from the last CI cache or rebuild with `fetch_lineups.py`).
+6. Commit last season's final fetch caches, which are gitignored and live only in the CI cache during the season: `git add -f data_cache/games_{prev}.csv data_cache/pbp_lineups_{prev}.csv data_cache/player_games_{prev}.csv` (download them from the last CI cache or rebuild with `fetch_lineups.py`).
 
 ### Round Suffixing
 
@@ -80,6 +80,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `mvp_standings_derived.json` — Current season standings, source of truth for round number
 - `mvp_all_game_stats_{season}.json` — Per-player per-game box scores
 - `data_cache/games_{season}.csv` — Game results with scores
+- `data_cache/player_games_{season}.csv` — Official per-player per-game box scores, all seasons since 2007-08 (written by fetch_player_games.py)
 - `data_cache/pbp_lineups_{season}.csv` — Play-by-play with 5-man lineup arrays
 - `docs/data/current/search_index.json` — Nav search index (players since 2007-08 + current teams), written by `fetch_player_career_stats.py`
 - `docs/data/current/pace.json` — League/team pace by season, written by `calculate_game_records.py`

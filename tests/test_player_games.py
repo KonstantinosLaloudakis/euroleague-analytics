@@ -101,3 +101,23 @@ def test_missing_schedule_row_leaves_context_empty():
     out = game_rows(_box(), 2007, 1, None)
     assert out['date'].isna().all() and out['phase'].isna().all() and out['round'].isna().all()
     assert len(out) == 3
+
+
+def test_blank_stats_in_object_columns_become_zero():
+    box = _box()
+    box['Points'] = box['Points'].astype(object)
+    box.loc[box['Player_ID'] == 'PBBB', 'Points'] = ''
+    box['Plusminus'] = box['Plusminus'].astype(object)
+    box.loc[box['Player_ID'] == 'PBBB', 'Plusminus'] = None
+    out = game_rows(box, 2007, 1, CTX)
+    smith = out[out['player_id'] == 'BBB'].iloc[0]
+    assert smith['pts'] == 0
+    assert pd.isna(smith['plus_minus'])
+
+
+def test_schedule_context_skips_malformed_rows():
+    good = {'gamecode': 'E2007_8', 'date': 'Oct 25, 2007', 'round': 'RS', 'gameday': '1'}
+    bad = [{'gamecode': 'E2007_9', 'date': 'not a date', 'round': 'RS', 'gameday': '1'},
+           {'gamecode': 'E2007_10', 'date': 'Oct 25, 2007', 'round': 'RS'},
+           {'date': 'Oct 25, 2007', 'round': 'RS', 'gameday': '1'}]
+    assert schedule_context(bad + [good]) == {8: {'date': '2007-10-25', 'phase': 'RS', 'round': 1}}
