@@ -10,10 +10,11 @@ import player_games
 from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
-from player_pages import fill_gaps, find_aliases, game_file
+from player_pages import fill_gaps, find_aliases, finder_season, game_file
 from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
+FINDER_DIR = os.path.join('docs', 'data', 'finder')
 CSV_GLOB = os.path.join('data_cache', 'player_games_*.csv')
 KNOWN_PHASES = {'RS', 'TS', 'PI', 'PO', 'FF'}
 
@@ -110,10 +111,11 @@ def strip_box_rows(players, index):
 
 
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
-          schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None):
+          schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None,
+          finder_dir=FINDER_DIR):
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
               'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
-              'taken_over_names': []}
+              'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0}
 
     required = list(COMPLETED_SEASONS if required_seasons is None else required_seasons)
     missing = [s for s in required
@@ -182,7 +184,34 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
             report['files_written'] += 1
         else:
             report['files_unchanged'] += 1
+
+    if finder_dir:
+        _write_finder(finder_dir, games, new_players, report, names_by_season)
     return report
+
+
+def _write_finder(finder_dir, games, new_players, report, names_by_season):
+    """Per-season finder files, players.json (code -> name) and index.json, from the alias-remapped games."""
+    def put(name, obj):
+        key = 'finder_written' if _write_if_changed(os.path.join(finder_dir, name), _dump(obj)) \
+            else 'finder_unchanged'
+        report[key] += 1
+
+    seasons = sorted({int(s) for s in games['season'].dropna()})
+    for season in seasons:
+        put(f'{season}.json', finder_season(season, games[games['season'] == season]))
+
+    latest = games.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
+    csv_names = dict(zip(latest['player_id'], latest['player_name']))
+    names = {code: (new_players.get(code) or {}).get('name') or csv_names[code]
+             for code in sorted(set(games['player_id']))}
+    put('players.json', names)
+    teams = sorted(set(games['team'].dropna()) | set(games['opp'].dropna()))
+    team_names = {}
+    for season in sorted(names_by_season):          # later seasons win; API names already win inside each season
+        team_names.update(names_by_season[season])
+    put('index.json', {'seasons': seasons, 'current': CURRENT_SEASON, 'teams': teams,
+                       'names': {c: team_names[c] for c in teams if c in team_names}})
 
 
 if __name__ == '__main__':
@@ -192,6 +221,7 @@ if __name__ == '__main__':
         sys.exit(1)
     print(f"Player pages: {rep['files_written']} written, {rep['files_unchanged']} unchanged, "
           f"{rep['gap_rows']} gap rows, {rep['new_players']} new players")
+    print(f"Finder: {rep['finder_written']} written, {rep['finder_unchanged']} unchanged")
     if rep['aliases']:
         print(f"  Aliases: {rep['aliases']}")
     if rep['taken_over_names']:

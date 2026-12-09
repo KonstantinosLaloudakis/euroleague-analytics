@@ -75,7 +75,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - Team logos go through `docs/team-logos.js` (`TeamLogos.html(code, {size})`), 64px thumbnails in `docs/logos/64/`
 - JS unit tests: `node --test tests/js/*.test.js`
 
-**Pages:** index.html (Season Hub), team.html, players.html, h2h.html, recap.html, shots.html, network.html (Playmaking), replay.html, playoffs.html, mvp.html, pace.html (Pace), about.html
+**Pages:** index.html (Season Hub), team.html, players.html, h2h.html, recap.html, shots.html, network.html (Playmaking), replay.html, playoffs.html, mvp.html, pace.html (Pace), finder.html (Game Finder), about.html
 
 ### Key Data Files
 
@@ -86,6 +86,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `docs/data/players/{code}.json` — Per-player game log (all seasons), written by `build_player_pages.py`, which also fills career-data gaps with `source: "box"` season rows
 - `data_cache/pbp_lineups_{season}.csv` — Play-by-play with 5-man lineup arrays
 - `docs/data/current/search_index.json` — Nav search index (players since 2007-08 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
+- `docs/data/finder/{S}.json` — Per-season player-games for the Game Finder (column-major), plus `players.json` and `index.json`; written by `build_player_pages.py`
 - `docs/data/current/pace.json` — League/team pace by season, written by `calculate_game_records.py`
 - `docs/data/current/highlights.json` — Topical picks for page defaults (headline matchup, game of the round, standings leader, MVP top 2, top performers), written by `export_dashboard_data.py`
 - `docs/data/current/dashboard.json` — Aggregated export consumed by the frontend

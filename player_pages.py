@@ -19,6 +19,11 @@ _SRC = {'gc': 'gamecode', 'date': 'date', 'ph': 'phase', 'rd': 'round', 'team': 
         'tov': 'tov', 'blk': 'blk', 'pf': 'pf', 'pir': 'pir', 'pm': 'plus_minus'}
 _BOOL = {'home', 'won', 'st'}
 
+# Game Finder season files: one list per column; 'p' is the player code, 'sec' is minutes in whole seconds
+FINDER_COLS = ['p', 'gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'sec', 'pts',
+               'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov',
+               'blk', 'pf', 'pir', 'pm']
+
 
 def _pct(made, att):
     return round(made / att * 100, 1) if att > 0 else None
@@ -159,3 +164,18 @@ def game_file(code, games, player_games=None):
             [_cell(c, row[_SRC[c]]) for c in GAME_COLS] for _, row in sg.iterrows()
         ]
     return {'code': code, 'cols': list(GAME_COLS), 'seasons': seasons}
+
+
+def finder_season(season, sg):
+    """Column-major finder file for one season: {'season', 'cols', 'data': [[...] per column]},
+    rows ordered by date, gamecode, team, player code."""
+    g = sg.sort_values(['date', 'gamecode', 'team', 'player_id'], kind='stable')
+    data = []
+    for c in FINDER_COLS:
+        if c == 'p':
+            data.append([str(v) for v in g['player_id']])
+        elif c == 'sec':
+            data.append([None if pd.isna(v) else int(round(float(v) * 60)) for v in g['minutes']])
+        else:
+            data.append([_cell(c, v) for v in g[_SRC[c]]])
+    return {'season': int(season), 'cols': list(FINDER_COLS), 'data': data}
