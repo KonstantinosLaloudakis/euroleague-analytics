@@ -17,16 +17,6 @@
   <style>
     .lineups-page { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
 
-    .lineups-header { margin-bottom: 20px; }
-    .lineups-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-    }
-    .lineups-subtitle { font-size: 13px; color: var(--text-muted); }
-
     .lineups-controls {
       display: flex;
       flex-wrap: wrap;
@@ -111,7 +101,6 @@
     }
 
     @media (max-width: 767px) {
-      .lineups-title { font-size: 22px; }
       .lineups-controls { flex-direction: column; align-items: flex-start; }
     }
   </style>
@@ -123,10 +112,12 @@
   <script src="nav.js"></script>
 
   <main class="lineups-page">
-    <div class="lineups-header">
-      <h1 class="lineups-title">Lineup Net Ratings</h1>
-      <p class="lineups-subtitle">Offensive, defensive, and net rating per 100 possessions · 5-man lineups and 2-man pairs</p>
-    </div>
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Lineup Net Ratings</h1>
+      </div>
+      <p class="subtitle">Offensive, defensive, and net rating per 100 possessions · 5-man lineups and 2-man pairs</p>
+    </header>
 
     <div class="lineups-controls">
       <select id="season-select" aria-label="Season"></select>

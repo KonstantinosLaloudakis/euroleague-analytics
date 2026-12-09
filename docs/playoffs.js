@@ -240,7 +240,7 @@ async function init() {
         if (_realResults) {
             const h1 = document.querySelector('header h1');
             const sub = document.querySelector('header .subtitle');
-            if (h1) h1.textContent = '\u{1F3C6} Playoff Bracket';
+            if (h1) h1.textContent = 'Playoff Bracket';
             if (sub) sub.textContent = 'Live results are locked. Click unplayed matchups to simulate forward.';
         }
         loadFromURL();

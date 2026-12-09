@@ -36,22 +36,38 @@ body {
 }
 
 /* ── Header ──────────────────────────────────────────── */
-header {
-    text-align: center;
-    padding: 2.5rem 1rem 1.5rem;
-    background: linear-gradient(180deg, #15161e 0%, var(--bg-primary) 100%);
+.page-head {
+    padding: 0 0 0.85rem;
+    margin-bottom: 1rem;
     border-bottom: 1px solid var(--border);
 }
 
-header h1 {
+.page-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.page-head h1 {
     font-family: 'Outfit', sans-serif;
-    font-size: 2.2rem;
+    font-size: 1.5rem;
     font-weight: 800;
+    line-height: 1.25;
     background: linear-gradient(135deg, #f0f0f5 0%, #a855f7 50%, #3b82f6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    margin-bottom: 0.4rem;
+}
+
+.page-head .subtitle {
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+}
+
+.page-head .last-updated {
+    margin: 0;
 }
 
 .subtitle {
@@ -615,10 +631,6 @@ footer {
 
 /* ── Responsive ──────────────────────────────────────── */
 @media (max-width: 640px) {
-    header h1 {
-        font-size: 1.5rem;
-    }
-
     .controls {
         flex-direction: column;
     }
@@ -1722,16 +1734,17 @@ footer {
         font-size: 0.82rem;
     }
 
-    header h1 {
-        font-size: 1.3rem;
+    .page-head h1 {
+        font-size: 1.25rem;
+    }
+
+    .page-head-row {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .subtitle {
         font-size: 0.85rem;
-    }
-
-    header {
-        padding: 1.5rem 0.75rem 1rem;
     }
 
     main {
@@ -2148,7 +2161,7 @@ footer {
 
 .series-empty { color: #9fb7d9; font-size: 14px; }
 .series-error { text-align: center; padding: 40px 16px; }
-.series-error h1 { color: #fff; }
+.series-error h2 { color: #fff; }
 .series-error p { color: #9fb7d9; }
 .series-index { list-style: none; padding: 0; }
 .series-index li { padding: 8px 0; border-bottom: 1px solid #2a4a70; }

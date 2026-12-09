@@ -531,13 +531,15 @@
     <script src="names.js"></script>
     <script src="nav.js"></script>
 
-    <header>
-        <h1>🏅 Player Stats Hub</h1>
-        <p class="subtitle">Season Leaderboards · Shooting Splits · MVP Race · Player Comparison</p>
-        <p id="last-updated" class="last-updated" style="display:none"></p>
-    </header>
-
     <main>
+        <header class="page-head">
+        <div class="page-head-row">
+            <h1>Player Stats Hub</h1>
+            <p id="last-updated" class="last-updated" style="display:none"></p>
+        </div>
+        <p class="subtitle">Season Leaderboards · Shooting Splits · MVP Race · Player Comparison</p>
+        </header>
+
         <!-- Tab Bar -->
         <div class="tab-bar" role="tablist">
             <button class="tab-btn active" onclick="switchTab('tab-leaderboards', PLAYER_TABS)">
