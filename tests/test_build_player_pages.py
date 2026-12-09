@@ -4,7 +4,7 @@ import os
 import pandas as pd
 
 import player_games
-from build_player_pages import build
+from build_player_pages import api_team_names, build, smart_title
 from fetch_player_career_stats import normalize_name
 
 
@@ -52,7 +52,7 @@ def test_build_writes_game_files_and_fills_gaps(tmp_path):
     assert rep['files_written'] == 2 and rep['new_players'] == 1 and rep['gap_rows'] == 2
     career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
     assert any(s['season_code'] == 'E2008' for s in career['players']['P1']['seasons'])
-    assert career['players']['P2']['seasons'][0]['team_name'] == 'Anadolu Efes Istanbul'
+    assert career['players']['P2']['seasons'][0]['team_name'] == 'X'  # API name from P1's 2007 row beats the schedule
     assert [e['code'] for e in career['index']] == ['P1', 'P2']
     idx = json.loads((tmp_path / 'index.json').read_text(encoding='utf-8'))
     assert idx[normalize_name('ROE, RICHARD')] == 'P2'
@@ -89,3 +89,28 @@ def test_build_applies_alias(tmp_path):
     assert rep['aliases'] == {'P9': 'P1'} and rep['new_players'] == 0
     assert os.path.exists(tmp_path / 'players' / 'P1.json')
     assert not os.path.exists(tmp_path / 'players' / 'P9.json')
+
+
+def test_api_name_wins_over_schedule(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
+    career['players']['P1']['seasons'][0]['team_name'] = 'Official Istanbul'
+    (tmp_path / 'career.json').write_text(json.dumps(career), encoding='utf-8')
+    build(**kw)
+    career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
+    assert career['players']['P2']['seasons'][0]['team_name'] == 'Official Istanbul'
+
+
+def test_smart_title_keeps_acronyms():
+    assert smart_title('CSKA MOSCOW') == 'CSKA Moscow'
+    assert smart_title('AJ MILANO') == 'AJ Milano'
+    assert smart_title('KK CRVENA ZVEZDA') == 'KK Crvena Zvezda'
+    assert smart_title('FC BARCELONA') == 'FC Barcelona'
+
+
+def test_api_team_names_ignores_joined_box_and_prefers_latest():
+    def row(sc, tc, tn, **kw):
+        return dict(season_code=sc, team_code=tc, team_name=tn, **kw)
+    players = {'A': {'seasons': [row('E2010', 'IST', 'Old'), row('E2012', 'IST', 'New'),
+                                 row('E2012', 'IST;LIE', 'Old / New'), row('E2013', 'BAR', 'Box', source='box')]}}
+    assert api_team_names(players) == {'IST': 'New'}

@@ -42,13 +42,43 @@ def default_schedule_loader(season):
         return json.load(f)
 
 
+ACRONYMS = {'AJ', 'CSKA', 'BC', 'KK', 'BK', 'PAOK', 'AEK', 'ASVEL', 'CB', 'UNICS', 'MBC', 'SIG', 'SLUC',
+            'FC', 'AS', 'SK', 'KD'}
+_VOWELS = set('AEIOUY')
+
+
+def smart_title(name):
+    """Title-case an uppercase club name, keeping acronyms and short vowel-less words uppercase."""
+    out = []
+    for w in str(name).split():
+        bare = w.strip('.,')
+        if bare in ACRONYMS or (2 <= len(bare) <= 4 and bare.isalpha() and not (set(bare) & _VOWELS)):
+            out.append(w)
+        else:
+            out.append(w.title())
+    return ' '.join(out)
+
+
 def _team_names(rows):
     names = {}
     for r in rows:
         for code, name in ((r.get('homecode'), r.get('hometeam')), (r.get('awaycode'), r.get('awayteam'))):
             if code and name:
-                names[code] = str(name).title()
+                names[code] = smart_title(name)
     return names
+
+
+def api_team_names(players):
+    """team code -> official name from API season rows (not box), latest season wins; joined codes skipped."""
+    best = {}
+    for p in players.values():
+        for s in p.get('seasons') or []:
+            code = s.get('team_code') or ''
+            if s.get('source') == 'box' or ';' in code or not s.get('team_name'):
+                continue
+            if code not in best or s['season_code'] > best[code][0]:
+                best[code] = (s['season_code'], s['team_name'])
+    return {c: n for c, (_, n) in best.items()}
 
 
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
@@ -74,7 +104,8 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
 
     seasons = sorted({int(s) for s in games['season'].dropna()})
     schedules = {s: schedule_loader(s) for s in seasons}
-    names_by_season = {s: _team_names(rows) for s, rows in schedules.items()}
+    api_names = api_team_names(players)
+    names_by_season = {s: {**_team_names(rows), **api_names} for s, rows in schedules.items()}
 
     new_players, gaps = fill_gaps(players, games, names_by_season)
     touched = {g['code'] for g in gaps}
