@@ -106,7 +106,7 @@ function renderRound() {
         <div class="game-card" id="game-${i}" onclick="toggleBoxScore(${i})">
             <div class="game-card-header">
                 <div class="game-card-team">
-                    <div class="game-card-code" style="color:${teamInk(g.home)}">${g.home}</div>
+                    <div class="game-card-code">${TeamLogos.html(g.home, { size: 20 })} ${g.home}</div>
                     <div class="game-card-name">${g.homeName}</div>
                 </div>
                 <div class="game-card-score">
@@ -115,7 +115,7 @@ function renderRound() {
                     <span class="${homeWon ? 'loser-score' : 'winner-score'}">${g.awayPts}</span>
                 </div>
                 <div class="game-card-team">
-                    <div class="game-card-code" style="color:${teamInk(g.away)}">${g.away}</div>
+                    <div class="game-card-code">${TeamLogos.html(g.away, { size: 20 })} ${g.away}</div>
                     <div class="game-card-name">${g.awayName}</div>
                 </div>
             </div>

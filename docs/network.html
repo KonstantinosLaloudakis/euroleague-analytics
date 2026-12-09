@@ -138,7 +138,7 @@
             font-weight: 800;
         }
 
-        .pd-team-badge {
+        .pd-team {
             font-size: 0.75rem;
             padding: 0.2rem 0.6rem;
             border-radius: 4px;
@@ -239,14 +239,7 @@
             background: rgba(168, 85, 247, 0.07);
         }
 
-        .tbl-team-badge {
-            display: inline-block;
-            padding: 0.1rem 0.4rem;
-            border-radius: 3px;
-            font-size: 0.7rem;
-            font-weight: 600;
-        }
-    </style>
+            </style>
 </head>
 
 <body>
@@ -285,7 +278,7 @@
             <div id="player-detail" class="stat-card" style="background:var(--bg-secondary);">
                 <div class="pd-header">
                     <span class="pd-name" id="pd-name"></span>
-                    <span class="pd-team-badge" id="pd-badge"></span>
+                    <span class="pd-team" id="pd-badge"></span>
                 </div>
                 <div class="pd-grid">
                     <div class="pd-section">
@@ -347,6 +340,7 @@
     <div class="chord-tooltip" id="chord-tooltip"></div>
 
     <script src="constants.js"></script>
+    <script src="team-logos.js"></script>
     <script src="player-links.js"></script>
     <script src="network.js"></script>
 <!-- Cloudflare Web Analytics -->

@@ -1408,6 +1408,10 @@ footer {
     box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
 }
 
+.winner-glow .team-logo {
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+}
+
 /* ── Win probability bar ─────────────────────────────────── */
 .wp-bar-wrap {
     display: flex;
