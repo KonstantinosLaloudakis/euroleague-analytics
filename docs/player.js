@@ -246,7 +246,11 @@ async function showWelcome() {
         const lastYear = years.size ? Math.max(...years) : '';
         document.getElementById('player-count').textContent =
             `${index.length.toLocaleString()} players · ${years.size} seasons · 2007–${lastYear}`;
-    } catch { return; }
+    } catch (e) {
+        console.error('player data load failed', e);
+        showError(ErrorState.loadFailed());
+        return;
+    }
 
     const input = document.getElementById('welcome-search');
     const drop  = document.getElementById('welcome-dropdown');

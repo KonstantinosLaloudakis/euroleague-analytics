@@ -50,8 +50,8 @@ async function init() {
 
     } catch (err) {
         console.error('Dashboard load error:', err);
-        document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
         document.getElementById('load-error').classList.remove('hidden');
+        document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
         // Hide loading placeholders
         document.querySelectorAll('.loading-placeholder').forEach(el => { el.classList.add('hidden'); });
     }

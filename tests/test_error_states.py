@@ -45,3 +45,27 @@ def test_no_old_error_wording_in_html():
         for i, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
             if pat.search(line) and 'console.' not in line and 'result-fails' not in line:
                 raise AssertionError(f'{p.name}:{i}: {line.strip()}')
+
+
+def test_player_js_has_no_silent_catch_return():
+    # The welcome page's career-data load must report failures (game cards below are optional)
+    src = (DOCS / 'player.js').read_text(encoding='utf-8')
+    src = src[src.index('async function showWelcome'):src.index('async function addTopPerformers')]
+    assert not re.search(r'catch\s*(\(\w*\))?\s*\{\s*return;?\s*\}', src)
+
+
+def test_no_pipeline_instructions_in_static_load_error_blocks():
+    for html in DOCS.glob('*.html'):
+        m = re.search(r'<div id="load-error".*?</div>', html.read_text(encoding='utf-8'), re.S)
+        if m:
+            assert 'export_dashboard_data' not in m.group(0), html.name
+
+
+def test_series_error_has_no_developer_wording():
+    src = (DOCS / 'series.js').read_text(encoding='utf-8')
+    assert 'Invalid series id' not in src and 'Valid ids' not in src
+
+
+def test_replay_message_overlays_chart_area():
+    css = (DOCS / 'style.css').read_text(encoding='utf-8')
+    assert re.search(r'#replay-message:not\(:empty\)\s*\{[^}]*position:\s*absolute', css)

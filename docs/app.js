@@ -125,7 +125,7 @@ async function init() {
         const params = new URLSearchParams(window.location.search);
         const urlSeason = params.get('season');
         const urlGame = params.get('game') || params.get('gamecode');
-        if (urlSeason && seasonSelect.querySelector(`option[value="${urlSeason}"]`)) {
+        if (urlSeason && seasonSelect.querySelector(`option[value="${CSS.escape(urlSeason)}"]`)) {
             seasonSelect.value = urlSeason;
             const ok = await loadSeason();
             // Season-only link, a failed games load (already explained), or the visitor
@@ -174,7 +174,10 @@ async function loadSeason() {
     try {
         const resp = await fetch(`${DATA_BASE}/${season}/games.json`);
         if (!resp.ok) throw new Error(`games.json: HTTP ${resp.status}`);
-        currentGames = await resp.json();
+        const games = await resp.json();
+        // The visitor picked another season while this list loaded: drop the stale result
+        if (seasonSelect.value !== season) return false;
+        currentGames = games;
 
         const teamMap = new Map();
         currentGames.forEach(g => {
@@ -196,6 +199,7 @@ async function loadSeason() {
         populateGames();
         return true;
     } catch (err) {
+        if (seasonSelect.value !== season) return false;
         gameSelect.innerHTML = '<option value="">Error loading games</option>';
         console.error('Failed to load games:', err);
         showMessage(ErrorState.loadFailed());
@@ -237,10 +241,12 @@ function populateGames() {
 }
 
 // ── Game Selected ────────────────────────────────────────
+let _gameSeq = 0;
 gameSelect.addEventListener('change', async () => {
     if (!_applyingDefault) removeTopicalLabel();
     const gc = gameSelect.value;
     const season = seasonSelect.value;
+    const seq = ++_gameSeq;
     if (!gc || !season) return;
 
     replayMessage.innerHTML = '';
@@ -250,10 +256,12 @@ gameSelect.addEventListener('change', async () => {
         const resp = await fetch(`${DATA_BASE}/${season}/${gc}.json`);
         if (!resp.ok) throw new Error(`${gc}.json: HTTP ${resp.status}`);
         const data = await resp.json();
+        if (seq !== _gameSeq) return;
         const option = gameSelect.options[gameSelect.selectedIndex];
         renderChart(data, option.dataset.taName, option.dataset.tbName);
     } catch (err) {
         console.error('Failed to load game data:', err);
+        if (seq !== _gameSeq) return;
         showMessage(ErrorState.loadFailed());
     }
 });

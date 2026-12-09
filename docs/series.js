@@ -51,13 +51,13 @@ async function main() {
     return;
   }
   if (!VALID_SLOTS.includes(slotId)) {
-    renderError(root, `Invalid series id: "${slotId}". Valid ids: ${VALID_SLOTS.join(', ')}.`);
+    renderError(root, "This series doesn't exist or hasn't been drawn yet.");
     return;
   }
 
   const entry = series[slotId];
   if (!entry) {
-    renderError(root, `No data available for "${slotId}".`);
+    renderError(root, "This series doesn't exist or hasn't been drawn yet.");
     return;
   }
 

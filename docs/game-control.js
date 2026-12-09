@@ -49,8 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(err => {
             console.error('Failed to load GCI data:', err);
             document.getElementById('loading').classList.add('hidden');
-            document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
             document.getElementById('load-error').classList.remove('hidden');
+            document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
         });
 });
 
