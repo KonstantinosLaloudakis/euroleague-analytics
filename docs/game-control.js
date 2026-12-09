@@ -163,15 +163,24 @@ function renderScatter() {
     const codes = Object.keys(teams);
     const x = codes.map(c => teams[c].gci);
     const y = codes.map(c => teams[c].drama_avg);
-    const colors = codes.map(c => teamInk(c));
     const names = codes.map(c => TEAM_NAMES[c] || c);
+
+    const gd = document.getElementById('scatter-plot');
+    const px = ChartLogos.logoPx(gd.offsetWidth);
+    const rad = (px + 4) / 2;
+    const xLo = Math.min(...x), xHi = Math.max(...x);
+    const yLo = Math.min(...y), yHi = Math.max(...y);
+    const cap = (cx, cy, xanchor, yanchor, yshift, text) => ({
+        x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift, text,
+        showarrow: false, font: { size: 10, color: '#6b7280' },
+    });
 
     const trace = {
         x, y,
         mode: 'markers',
         type: 'scatter',
         text: names,
-        marker: { size: 12, color: colors, line: { width: 1, color: '#1a1b26' } },
+        marker: { size: px + 4, color: '#ffffff', line: { width: 1, color: '#1a1b26' } },
         customdata: codes,
         hovertemplate: '%{text}<br>GCI: %{x:.1f}<br>Drama: %{y:.1f}<extra></extra>',
     };
@@ -182,22 +191,16 @@ function renderScatter() {
         margin: { t: 20, r: 20, b: 50, l: 55 },
         hoverlabel: { font: { color: '#111111' } },
         annotations: [
-            { xref: 'paper', yref: 'paper', x: 1, y: 1, xanchor: 'right', yanchor: 'top', text: 'High Control<br>High Drama', showarrow: false, font: { size: 9, color: '#6b7280' } },
-            { xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'top', text: 'Low Control<br>High Drama', showarrow: false, font: { size: 9, color: '#6b7280' } },
-            { xref: 'paper', yref: 'paper', x: 1, y: 0, xanchor: 'right', yanchor: 'bottom', text: 'High Control<br>Low Drama', showarrow: false, font: { size: 9, color: '#6b7280' } },
-            { xref: 'paper', yref: 'paper', x: 0, y: 0, xanchor: 'left', yanchor: 'bottom', text: 'Low Control<br>Low Drama', showarrow: false, font: { size: 9, color: '#6b7280' } },
+            cap(xHi, yHi, 'right', 'bottom', rad + 4, 'High control · High drama'),
+            cap(xLo, yHi, 'left', 'bottom', rad + 4, 'Low control · High drama'),
+            cap(xHi, yLo, 'right', 'top', -(rad + 4), 'High control · Low drama'),
+            cap(xLo, yLo, 'left', 'top', -(rad + 4), 'Low control · Low drama'),
         ],
     });
 
-    const gd = document.getElementById('scatter-plot');
     const done = Plotly.newPlot(gd, [trace], layout, PLOTLY_CONFIG);
 
-    // Codes on phones, full names otherwise; hover keeps the full name.
-    const labelOpts = {
-        texts: w => (w < 500 ? codes : names),
-        font: { size: 10, family: 'Inter', color: '#9ca3af' },
-    };
-    Promise.resolve(done).then(() => ChartLabels.apply(gd, labelOpts));
+    Promise.resolve(done).then(() => ChartLogos.apply(gd, { codes }));
 
     // Click handler
     gd.on('plotly_click', ev => {
