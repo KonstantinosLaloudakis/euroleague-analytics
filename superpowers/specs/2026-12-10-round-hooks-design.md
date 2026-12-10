@@ -44,8 +44,11 @@ ROUND 15 · Milestones, streaks and history                       since 2007-08
 All career numbers come from `data_cache/player_games_{S}.csv`, every season since 2007-08, all phases. They are
 labelled "since 2007-08" because earlier careers are not in the data (only one active player started before then).
 
-**Latest round.** The games of the current season's most recent round: the (phase, round) of the latest game date in
-the current season's box scores. With a double-round week, only the later round counts.
+**Latest round.** The highest round number played in the current season (round numbers keep rising through the
+play-in, playoffs and Final Four), and its games are every current-season game dated on or after that round's first
+game. This matches the round the latest-round section shows. With a double-round week, only the later round counts.
+(Changed after the final review: the first rule, "the round of the latest game date", picked an old round whenever a
+postponed game was the newest game, which happened at least 8 times in 2025-26.)
 
 **Played recently.** A player has played recently if he appears in the box score of at least one of his team's last
 two games. We have no injury data; this rule is how injured players (e.g. Mike James, out since Round 3) drop out of
@@ -124,6 +127,8 @@ updates Wednesday to Saturday.
     ranked and cut to what the cards show, with the player codes the page needs for links.
   - `docs/data/current/on_this_day.json`: keyed by `MM-DD` (366 keys), each with up to 3 games and the birthdays
     (name, player code, birth year). About 15KB compressed.
+  - Before the first game of a season (after the season rollover), the build still writes both files: an empty
+    round_hooks.json, so last season's cards disappear, and On this day without birthdays.
   - Both files are rewritten only when their contents change, and a second run with the same data changes nothing.
 - **Page:** a new `docs/hub-hooks.js` (same module shape as `hub-latest.js`: pure render functions exported for Node
   tests, a small DOM bootstrap), loaded by `index.html`. Styles inline in `index.html` next to `.hub-latest`.
