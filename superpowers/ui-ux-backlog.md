@@ -14,15 +14,7 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Color and readability
 
-7. **Standings odds columns:** Top 4 / Top 6 / Top 10 use three different hues (purple, green, blue) for the
-   same kind of number. Use one hue that gets darker as the odds rise.
-8. **Team names written in team colors** are hard to read for dark brand colors (Fenerbahce navy, Bayern
-   blue, Real Madrid purple-grey) on the dark background. Use neutral text with a small team-color chip or the
-   logo beside it.
-9. **Traffic-light text colors** in Shot Lab paint profiles and elsewhere (green/yellow/red percentages) are
-   hard to read and rely on color alone. Use neutral text, with color as a secondary cue.
-10. **MVP Race timeline uses smoothed curves**, which overshoot between rounds (lines bulge above values that
-    never happened). Use straight segments.
+*(Items 7–10 done — see "Done" below.)*
 
 ## Mobile
 
@@ -79,8 +71,9 @@ the states after picking a team, player or game. Ordered by impact within each s
   thumbnails in `docs/logos/64/` (`make_logo_thumbs.py`), white circle backing so dark logos (EA7 Milan, ASVEL) stay
   visible; standings, Oracle forecast, team pickers (Team, Playmaking), recap cards, H2H, Player Stats, MVP. Falls back
   to the colored code badge when a logo is missing. Spec: `superpowers/specs/2026-12-09-team-logos-design.md`.
-- **8. (partial) Team names in team colors**: neutral text next to logos on recap cards, H2H titles and team picker
-  chips (same merge). Other team-colored text remains.
+- **8. Team names in team colors** (logos merge, then measured 2026-12-10): neutral text next to logos on recap
+  cards, H2H titles and team picker chips; all other team-colored text already passes 4.5:1 via `teamInk()`. The
+  only failure was GCI History's unselected pills (browser-default black), fixed in merge `8b8fb5e9`.
 - **5. Season Hub leads with what's new** (2026-12-09, merge `ef10795e`): latest-round results strip (logos, each
   score links to its recap) and a game-of-the-round card with a data-written headline (last-second winner,
   comeback or margin), win-probability sparkline, replay link and the round's top performer, from
@@ -106,3 +99,12 @@ the states after picking a team, player or game. Ordered by impact within each s
   wrong corners: now Elite (good at both), Defense-first (good D, weak O), Offense-first (good O, weak D) and
   Struggling (weak at both). GCI History has no team scatter. `tests/js/chart-logos.test.js`,
   `tests/test_scatter_logos.py`. Spec: `superpowers/specs/2026-12-10-scatter-logos-design.md`. Only checked in Chromium.
+- **7. Standings odds + 9. traffic-light colors + 10. MVP lines, plus the muted grey** (2026-12-10, merge `8b8fb5e9`):
+  one rule, one purple `#a855f7` that gets darker as the value rises, with neutral readable text, via shared
+  `docs/heat-shade.js` (`HeatShade.style/scale`). Standings Top 4/6/10 cells and the Team page odds bars are one
+  purple; standings cutoff rows are neutral. Shot Lab FG% (tables and paint-court picture) use the same shading,
+  with no green/yellow/red. Playoff bracket series-win % and Recap PIR use neutral text; the Oracle accuracy dots
+  are one color. The MVP Race uses straight lines. `--text-muted` is `#8b93a1` (was `#6b7280`, 3.3–3.9:1) and
+  muted chart text follows; Title Race eliminated rows are dimmed. Team schedule-difficulty colors stay (they
+  have Hard/Easy/Average text). `tests/test_color_batch.py`, `tests/js/heat-shade.test.js`. Spec:
+  `superpowers/specs/2026-12-10-color-batch-design.md`. Only checked at desktop width in Chromium.
