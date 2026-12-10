@@ -213,8 +213,31 @@ def test_on_this_day_keys_and_ranking():
     assert [x['pir'] for x in day] == [49, 39, 20, 20]
     assert [x['pts'] for x in day[2:]] == [15, 11]
     assert set(day[0]) == {'year', 'season', 'gamecode', 'player_id', 'name', 'team', 'opp',
-                           'pts', 'reb', 'ast', 'pir'}
+                           'pts', 'reb', 'ast', 'pir', 'team_pts', 'opp_pts'}
     assert day[0]['year'] == 2021 and day[0]['name'] == 'B'
+
+
+def test_on_this_day_scores():
+    games = make_games([
+        g('1', '2019-12-10', 1, player_id='001', pir=30, team_pts=98, opp_pts=89),
+        g('2', '2020-12-10', 1, player_id='002', pir=20, team_pts=pd.NA, opp_pts=80)])
+    games['team_pts'] = games['team_pts'].astype('Int64')
+    games['opp_pts'] = games['opp_pts'].astype('Int64')
+    day = on_this_day(games, [])['12-10']['games']
+    assert (day[0]['team_pts'], day[0]['opp_pts']) == (98, 89)
+    assert type(day[0]['team_pts']) is int and type(day[0]['opp_pts']) is int
+    assert (day[1]['team_pts'], day[1]['opp_pts']) == (None, 80)
+
+
+def test_milestone_has_step():
+    reached = [m for m in milestones(make_games(
+        [dict(g(0, '2025-01-01', 1), season=2025, pts=990), g(1, '2026-01-01', 1, pts=15)]), S)
+        if m['kind'] == 'reached']
+    assert reached[0]['stat'] == 'pts' and reached[0]['step'] == 1000
+    up = [m for m in milestones(make_games(
+        [dict(g(0, '2025-01-01', 1), season=2025, fg3m=95), g(1, '2026-01-01', 1, fg3m=3)]), S)
+        if m['kind'] == 'upcoming' and m['stat'] == 'fg3m']
+    assert up and up[0]['step'] == 100
 
 
 def test_on_this_day_per_day_cap():

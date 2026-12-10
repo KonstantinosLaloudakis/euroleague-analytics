@@ -104,7 +104,8 @@ def milestones(games, season, limit=5):
                         best = (key, stat, value)
         if best:
             reached.append({'kind': 'reached', 'player_id': pid, 'name': name, 'team': team,
-                            'stat': best[1], 'value': best[2], 'gap': 0})
+                            'stat': best[1], 'value': best[2], 'gap': 0,
+                            'step': STEPS[best[1]]})
             continue
         if not played_recently(cur, pid):
             continue
@@ -122,7 +123,8 @@ def milestones(games, season, limit=5):
         if best:
             upcoming.append((best[0], name, {'kind': 'upcoming', 'player_id': pid, 'name': name,
                                              'team': team, 'stat': best[1], 'value': best[2],
-                                             'gap': best[3]}))
+                                             'gap': best[3],
+                                             'step': STEPS[best[1]]}))
 
     reached.sort(key=lambda e: (_PRIORITY[e['stat']], -e['value'] / STEPS[e['stat']], e['name']))
     upcoming.sort(key=lambda t: (t[0], t[1]))
@@ -177,6 +179,10 @@ def build_round_hooks(games, season):
             'milestones': milestones(games, season), 'streaks': streaks(cur)}
 
 
+def _int_or_none(v):
+    return None if pd.isna(v) else int(v)
+
+
 def on_this_day(games, birthdays, per_group=3):
     """'MM-DD' -> games (PIR, then points) plus birthdays.
 
@@ -205,7 +211,8 @@ def on_this_day(games, birthdays, per_group=3):
         day['games'].append({
             'year': int(date[:4]), 'season': int(r.season), 'gamecode': int(r.gamecode),
             'player_id': r.player_id, 'name': r.player_name, 'team': r.team, 'opp': r.opp,
-            'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast), 'pir': int(r.pir)})
+            'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast), 'pir': int(r.pir),
+            'team_pts': _int_or_none(r.team_pts), 'opp_pts': _int_or_none(r.opp_pts)})
     for day in out.values():
         day['games'].sort(key=lambda x: (-x['pir'], -x['pts']))
     for b in sorted(birthdays, key=lambda b: (b['birth_date'][:4], b['name'])):
