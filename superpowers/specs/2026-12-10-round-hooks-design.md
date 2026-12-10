@@ -61,8 +61,10 @@ games played every 100.
 - **Coming up:** current-season players who have played recently and whose gap to the next step is positive and no
   more than their current-season average per game for that stat (games played: gap of exactly 1). Shows the gap
   ("12 from 4,000 points"). Ranked by gap divided by that average, smallest first.
-- Order: Reached first, then Coming up, 5 lines in total. If more than 5 milestones were reached, the larger
-  milestones win (higher step value relative to its stat's step size, then name).
+- Order: Reached first, then Coming up, 5 lines in total. Reached takes at most 3 lines when there are Coming-up
+  entries (if there are fewer Coming-up entries, Reached fills the rest). Reached is ranked by stat (points, assists,
+  rebounds, threes, games), then the higher step value relative to its stat's step size, then name. (Changed during
+  the build: on Round 15 data the old rule showed five Reached lines, two of them "200 games", and no Coming up.)
 - One line per player per section; if a player qualifies for several, keep his biggest.
 
 ### Hot streaks card
@@ -80,7 +82,8 @@ latest game, are shown.
 | Double-double | two of PTS/REB/AST ≥ 10 | 3 |
 
 - One line per player: his streak with the highest length divided by its minimum.
-- Top 5 by that ratio, ties by length, then name.
+- Top 5 by that ratio, ties by length, then name, with at most 2 lines of the same streak type. (Added during the build:
+  on Round 15 data four of five lines were "a three made".)
 - Wording: "11 straight 15+ PIR games"; when the streak covers every game he has played this season, "a three in all
   15 games".
 
