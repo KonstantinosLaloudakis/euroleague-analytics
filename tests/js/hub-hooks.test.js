@@ -174,26 +174,23 @@ test('team logo replaces the team code text', () => {
   assert.ok(!html.includes('hub-hook-team'));
 });
 
-test('progress bar for an upcoming milestone', () => {
-  const html = ms();
-  assert.ok(html.includes('role="progressbar"'));
-  assert.ok(html.includes('width:98.8%'));
-  assert.ok(html.includes('aria-valuenow="99"') && html.includes('aria-valuemin="0"') && html.includes('aria-valuemax="100"'));
-  assert.ok(html.includes('aria-label="3,988 of 4,000 points"'));
-  assert.ok(ms({ stat: 'gp', value: 200, gap: 1, step: 100 }).includes('aria-label="199 of 200 games"'));
-  const zero = ms({ gap: 1000 });
-  assert.ok(zero.includes('width:0%') && zero.includes('aria-valuenow="0"'));
+test('upcoming milestones show a muted running count', () => {
+  assert.ok(ms().includes('<span class="hub-hook-count">3,988 / 4,000</span>'));
+  assert.ok(ms({ stat: 'gp', value: 200, gap: 1, step: 100 }).includes('199 / 200'));
+  assert.ok(!ms({ gap: undefined }).includes('hub-hook-count'));
+  assert.ok(!ms({ value: 'x' }).includes('hub-hook-count'));
 });
 
-test('no progress bar for reached milestones or a missing step', () => {
-  assert.ok(!renderHubHooks(hooks, null, deps).split('Coming up')[0].includes('progressbar'));
-  assert.ok(!ms({ step: undefined }).includes('progressbar'));
+test('no progress bar anywhere; reached lines have no count', () => {
+  const html = renderHubHooks(hooks, null, deps);
+  assert.ok(!html.includes('progressbar'));
+  assert.ok(!html.split('Coming up')[0].includes('hub-hook-count'));
 });
 
 test('On this day score line with en dash, and fallback', () => {
   const withScore = renderHubHooks({ phase: null, milestones: [], streaks: [] },
     { month: 12, day: 10, games: [game(2009, 49, { team_pts: 98, opp_pts: 89 })], birthdays: [] }, deps);
-  assert.ok(withScore.includes('>Partizan 98\u201389 Anadolu Efes</a>'));
+  assert.ok(withScore.includes('Partizan <span class="hub-hook-score">98\u201389</span> Anadolu Efes</a>'));
   const missing = renderHubHooks({ phase: null, milestones: [], streaks: [] },
     { month: 12, day: 10, games: [game(2009, 49, { team_pts: null, opp_pts: 89 })], birthdays: [] }, deps);
   assert.ok(missing.includes('>Partizan vs Anadolu Efes</a>'));
@@ -202,5 +199,5 @@ test('On this day score line with en dash, and fallback', () => {
 test('On this day falls back to the code when a name is missing', () => {
   const html = renderHubHooks({ phase: null, milestones: [], streaks: [] },
     { month: 12, day: 10, games: [game(2009, 49, { team: 'ZZZ', team_pts: 1, opp_pts: 2 })], birthdays: [] }, deps);
-  assert.ok(html.includes('>ZZZ 1\u20132 Anadolu Efes</a>'));
+  assert.ok(html.includes('>ZZZ <span class="hub-hook-score">1\u20132</span> Anadolu Efes</a>'));
 });

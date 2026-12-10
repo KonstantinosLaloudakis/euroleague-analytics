@@ -70,21 +70,16 @@
   const logoHtml = (deps, code) => '<span class="hub-hook-logo">' + deps.logo(code, LOGO_SIZE) + '</span>';
   const ach = text => '<strong class="hub-hook-ach">' + escapeHtml(text) + '</strong>';
 
-  // Thin bar under an upcoming milestone: how far along the step toward the target.
-  function progressBar(m) {
-    const step = Number(m.step), gap = Number(m.gap);
-    if (!(step > 0) || !isFinite(gap)) return '';
-    const pct = Math.min(100, Math.max(0, (step - gap) / step * 100));
-    const word = STAT_WORDS[m.stat] || m.stat;
-    const label = num(Number(m.value) - gap) + ' of ' + num(m.value) + ' ' + word;
-    return '<div class="hub-hook-bar" role="progressbar" aria-valuenow="' + Math.round(pct) +
-      '" aria-valuemin="0" aria-valuemax="100" aria-label="' + escapeHtml(label) +
-      '"><span style="width:' + pct.toFixed(1).replace(/\.0$/, '') + '%"></span></div>';
+  // Muted running total after an upcoming milestone, e.g. "3,988 / 4,000".
+  function countSpan(m) {
+    const value = Number(m.value), gap = Number(m.gap);
+    if (m.value == null || m.gap == null || !isFinite(value) || !isFinite(gap)) return '';
+    return ' <span class="hub-hook-count">' + num(value - gap) + ' / ' + num(value) + '</span>';
   }
 
   function milestonesCard(ms, deps) {
     const line = m => logoHtml(deps, m.team) + ' ' + deps.playerLink(m.name, deps.short(m.name), { code: m.player_id }) +
-      ' ' + ach(milestoneText(m)) + (m.kind === 'reached' ? '' : progressBar(m));
+      ' ' + ach(milestoneText(m)) + (m.kind === 'reached' ? '' : countSpan(m));
     const list = (ms || []).filter(m => milestoneText(m)).slice(0, MAX_LINES);
     const reached = list.filter(m => m.kind === 'reached');
     const upcoming = list.filter(m => m.kind !== 'reached');
@@ -115,7 +110,7 @@
       escapeHtml(g.ast) + ' ast</strong> · ' +
       '<a class="hub-hook-replay" href="replay.html?season=' + encodeURIComponent(g.season) + '&amp;game=' +
       encodeURIComponent(g.gamecode) + '">' + escapeHtml(nameOf(g.team)) + ' ' +
-      (hasScore(g) ? escapeHtml(g.team_pts) + '\u2013' + escapeHtml(g.opp_pts) : 'vs') + ' ' +
+      (hasScore(g) ? '<span class="hub-hook-score">' + escapeHtml(g.team_pts) + '\u2013' + escapeHtml(g.opp_pts) + '</span>' : 'vs') + ' ' +
       escapeHtml(nameOf(g.opp)) + '</a>');
     const bds = day.birthdays || [];
     if (bds.length) {
