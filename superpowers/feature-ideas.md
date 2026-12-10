@@ -24,8 +24,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
 1. **Game logs, career highs and splits on career pages.** Done, see below. Home/away, W/L, by opponent, month, starter/bench,
    quarter, phase. Extends `player.html`, which shows season totals only today.
 2. **Game Finder ("has anyone ever...?").** Done, see below.
-3. **Round-by-round hooks.** Milestones tracker (label "since 2007-08"; careers before then are incomplete),
-   active streaks on Season Hub, On This Day (birth dates are cached). Fits backlog item 5.
+3. **Round-by-round hooks.** Done, see below.
 4. **Percentile player cards.** Color-coded percentile bars vs a switchable peer group, image download. On Careers
    and Compare.
 5. **WOWY / on-off.** Player with/without up to three teammates or opponents: team ratings, per-100 line, shot chart.
@@ -69,3 +68,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   `build_player_pages.py`) by season range, phase, team, opponent, home/away, result, starter/bench, player, up to six
   stat conditions and double/triple-double; Games and Players views; every search is a shareable URL. Player games
   only; team-game search not built. Spec: `superpowers/specs/2026-12-09-game-finder-design.md`.
+- **3. Round-by-round extras** (2026-12-10, branch `feat/round-hooks`, not yet merged): three Season Hub cards,
+  Milestones (career totals reached last round and coming up, counted since 2007-08), Hot streaks (this season; a missed
+  game does not end a streak) and On this day (best performances on today's date in past seasons, plus birthdays).
+  `build_round_hooks.py` writes `docs/data/current/round_hooks.json` and `on_this_day.json`; birth dates are cached in
+  `data_cache/roster_{S}.json`. Spec: `superpowers/specs/2026-12-10-round-hooks-design.md`.
