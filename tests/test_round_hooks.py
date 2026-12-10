@@ -1,6 +1,7 @@
 import pandas as pd
 
-from round_hooks import build_round_hooks, latest_round, milestones, played_recently, streaks
+from round_hooks import (build_round_hooks, fetch_birthdays, latest_round, milestones, on_this_day,
+                         played_recently, streaks)
 
 COLS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts',
         'opp_pts', 'player_id', 'player_name', 'starter', 'minutes', 'pts', 'fg2m', 'fg2a', 'fg3m',
@@ -166,3 +167,81 @@ def test_build_round_hooks_shape():
     assert (out['phase'], out['round']) == ('RS', 3)
     empty = pd.DataFrame(columns=COLS)
     assert build_round_hooks(empty, S)['streaks'] == []
+
+
+# ---- On this day ----
+
+def test_on_this_day_keys_and_ranking():
+    games = make_games([
+        g('1', '2019-12-10', 1, player_id='001', player_name='A', pir=39, pts=10),
+        g('2', '2021-12-10', 1, player_id='002', player_name='B', pir=49, pts=5),
+        g('3', '2022-12-10', 1, player_id='003', player_name='C', pir=20, pts=11),
+        g('4', '2023-12-10', 1, player_id='004', player_name='D', pir=20, pts=15),
+        g('5', '2023-12-11', 1, player_id='005', player_name='E', pir=90, pts=40),
+    ])
+    out = on_this_day(games, [])
+    assert len(out) == 366 and '02-29' in out
+    assert out['02-29'] == {'games': [], 'birthdays': []}
+    day = out['12-10']['games']
+    assert [x['pir'] for x in day] == [49, 39, 20, 20]
+    assert [x['pts'] for x in day[2:]] == [15, 11]
+    assert set(day[0]) == {'year', 'season', 'gamecode', 'player_id', 'name', 'team', 'opp',
+                           'pts', 'reb', 'ast', 'pir'}
+    assert day[0]['year'] == 2021 and day[0]['name'] == 'B'
+
+
+def test_on_this_day_per_day_cap():
+    games = make_games([g(str(i), '2019-12-10', 1, player_id=str(i), pir=i) for i in range(10)])
+    assert len(on_this_day(games, [])['12-10']['games']) == 6
+
+
+def test_on_this_day_birthdays():
+    out = on_this_day(make_games([g('1', '2019-12-10', 1)]), [
+        {'player_id': '2', 'name': 'Younger', 'birth_date': '1992-12-10'},
+        {'player_id': '1', 'name': 'Older', 'birth_date': '1986-12-10'},
+        {'player_id': '3', 'name': 'Leap', 'birth_date': '1996-02-29'},
+    ])
+    assert out['12-10']['birthdays'] == [
+        {'player_id': '1', 'name': 'Older', 'year': 1986},
+        {'player_id': '2', 'name': 'Younger', 'year': 1992}]
+    assert out['02-29']['birthdays'][0]['name'] == 'Leap'
+
+
+class FakeResp:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.payload
+
+
+def test_fetch_birthdays_parses_and_caches(tmp_path):
+    cache = tmp_path / 'roster.json'
+    payload = {'data': [
+        {'person': {'code': '006590', 'name': 'BEAUBOIS, RODRIGUE', 'birthDate': '1988-02-24T00:00:00'}},
+        {'person': {'code': '000001', 'name': 'NO DATE', 'birthDate': None}}]}
+    seen = {}
+
+    def get(url, timeout):
+        seen['url'] = url
+        return FakeResp(payload)
+
+    out = fetch_birthdays(2026, str(cache), get=get)
+    assert out == [{'player_id': '006590', 'name': 'BEAUBOIS, RODRIGUE', 'birth_date': '1988-02-24'}]
+    assert cache.exists()
+    assert 'seasons/E2026/people?personType=J' in seen['url']
+
+
+def test_fetch_birthdays_falls_back(tmp_path):
+    cache = tmp_path / 'roster.json'
+
+    def boom(url, timeout):
+        raise RuntimeError('offline')
+
+    assert fetch_birthdays(2026, str(cache), get=boom) == []
+    cache.write_text('[{"player_id": "1", "name": "X", "birth_date": "1990-01-01"}]', encoding='utf-8')
+    assert fetch_birthdays(2026, str(cache), get=boom)[0]['player_id'] == '1'
+    assert fetch_birthdays(2026, str(cache), get=lambda u, timeout: FakeResp({'oops': 1}))[0]['name'] == 'X'

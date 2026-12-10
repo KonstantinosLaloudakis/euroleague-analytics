@@ -130,6 +130,10 @@ def main():
             'Building per-player game files and filling career-data gaps',
             'build_player_pages.py'
         )))
+        results.append(('Build Round Hooks', run_step(
+            'Building Hub milestones, streaks and On this day',
+            'build_round_hooks.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping data fetch{RESET}")
     

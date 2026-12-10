@@ -4,7 +4,12 @@ All functions take a DataFrame with the ``player_games`` columns. Career totals
 cover every season in the frame ("since 2007-08"); streaks and "upcoming"
 only look at the current season.
 """
+import calendar
+import json
+import os
+
 import pandas as pd
+import requests
 
 STEPS = {'pts': 1000, 'reb': 500, 'ast': 500, 'fg3m': 100, 'gp': 100}
 STREAKS = [('pts20', 3), ('pts10', 8), ('three', 8), ('pir15', 5), ('dd', 3)]
@@ -150,3 +155,55 @@ def build_round_hooks(games, season):
     phase, rnd = latest_round(cur)
     return {'season': season, 'phase': phase, 'round': rnd,
             'milestones': milestones(games, season), 'streaks': streaks(cur)}
+
+
+def on_this_day(games, birthdays, per_day=6):
+    """'MM-DD' -> top games (PIR, then points) from every date in ``games`` plus birthdays."""
+    out = {}
+    for m in range(1, 13):
+        for d in range(1, calendar.monthrange(2024, m)[1] + 1):
+            out[f'{m:02d}-{d:02d}'] = {'games': [], 'birthdays': []}
+    df = games[games['date'].notna()].copy()
+    df['_pir'] = pd.to_numeric(df['pir'], errors='coerce').fillna(0)
+    df['_pts'] = pd.to_numeric(df['pts'], errors='coerce').fillna(0)
+    df = df.sort_values(['_pir', '_pts'], ascending=False, kind='stable')
+    for r in df.itertuples():
+        date = str(r.date)
+        day = out.get(date[5:10])
+        if day is None or len(day['games']) >= per_day:
+            continue
+        day['games'].append({
+            'year': int(date[:4]), 'season': int(r.season), 'gamecode': int(r.gamecode),
+            'player_id': r.player_id, 'name': r.player_name, 'team': r.team, 'opp': r.opp,
+            'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast), 'pir': int(r.pir)})
+    for b in sorted(birthdays, key=lambda b: (b['birth_date'][:4], b['name'])):
+        day = out.get(b['birth_date'][5:10])
+        if day is not None:
+            day['birthdays'].append({'player_id': b['player_id'], 'name': b['name'],
+                                     'year': int(b['birth_date'][:4])})
+    return out
+
+
+def fetch_birthdays(season, cache_path, get=requests.get):
+    """Roster birth dates for the season; falls back to the cache file, else []."""
+    url = (f'https://api-live.euroleague.net/v2/competitions/E/seasons/E{season}'
+           f'/people?personType=J')
+    try:
+        resp = get(url, timeout=10)
+        resp.raise_for_status()
+        out = []
+        for item in resp.json()['data']:
+            p = item['person']
+            if p.get('birthDate') and p.get('code'):
+                out.append({'player_id': str(p['code']), 'name': p['name'],
+                            'birth_date': p['birthDate'][:10]})
+    except Exception:
+        try:
+            with open(cache_path, encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            return []
+    os.makedirs(os.path.dirname(cache_path) or '.', exist_ok=True)
+    with open(cache_path, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False)
+    return out
