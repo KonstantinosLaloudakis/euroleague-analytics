@@ -28,8 +28,7 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 *(Items 11–12 done — see "Done" below.)*
 
-13. **Small scatter-plot labels overlap** on GCI History / Game Control ("Control vs Drama") and the Season
-    Hub power ratings. Label only the notable teams on phones and show the rest on tap.
+*(Item 13 done — see "Done" below.)*
 
 ## Small things
 
@@ -99,3 +98,11 @@ the states after picking a team, player or game. Ordered by impact within each s
   Lineups fade only). Re-checks after re-renders, resizes and web-font loads. Recap round picker is one swipeable row
   at ≤640px, opening centered on the current round. `tests/test_scroll_hint.py`, `tests/js/scroll-hint.test.js`.
   Spec: `superpowers/specs/2026-12-09-mobile-tables-and-round-picker-design.md`. Only checked in Chromium.
+- **13. Scatter-plot labels overlap** (2026-12-10, merge `d9628f3c`): solved with team logos instead of labels.
+  On the Season Hub power ratings and Game Control's "Control vs Drama", each team is its 64px logo (`docs/logos/64/`)
+  in a white circle (18px under 500px chart width, 24px otherwise), with no text labels; hover/tap shows the team,
+  and a Game Control tap still opens the deep-dive. Shared `docs/chart-logos.js` sizes the logos, pads the axis
+  ranges so the corner captions fit, and re-runs on resize; zoom is off on both charts. The Hub captions were in the
+  wrong corners: now Elite (good at both), Defense-first (good D, weak O), Offense-first (good O, weak D) and
+  Struggling (weak at both). GCI History has no team scatter. `tests/js/chart-logos.test.js`,
+  `tests/test_scatter_logos.py`. Spec: `superpowers/specs/2026-12-10-scatter-logos-design.md`. Only checked in Chromium.
