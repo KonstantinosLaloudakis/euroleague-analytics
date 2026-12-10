@@ -13,6 +13,7 @@
   const STAT_WORDS = { pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes', gp: 'games' };
   const PHASES = { RS: null, PI: 'Play-in', PO: 'Playoffs', FF: 'Final Four', TS: 'Top 16' };
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const SITE = 'Euroleague Analytics';
   const MAX_LINES = 5, MAX_GAMES = 3, MAX_BIRTHDAYS = 5;
 
   const num = n => Number(n).toLocaleString('en-US');
@@ -55,9 +56,9 @@
     return { month, day: dayOfMonth, games, birthdays };
   }
 
-  function card(title, body) {
+  function card(title, body, foot) {
     return '<div class="hub-hook card"><h3>' + title + '</h3>' + body +
-      '<div class="hub-hook-foot">Euroleague Analytics' + (title === 'Milestones' ? ' · since 2007-08' : '') + '</div></div>';
+      '<div class="hub-hook-foot">' + foot + '</div></div>';
   }
 
   function lines(items) {
@@ -67,22 +68,22 @@
   function milestonesCard(ms, deps) {
     const line = m => deps.playerLink(m.name, deps.short(m.name), { code: m.player_id }) +
       ' <span class="hub-hook-team">' + escapeHtml(m.team) + '</span> ' + escapeHtml(milestoneText(m));
-    const list = (ms || []).slice(0, MAX_LINES);
+    const list = (ms || []).filter(m => milestoneText(m)).slice(0, MAX_LINES);
     const reached = list.filter(m => m.kind === 'reached');
     const upcoming = list.filter(m => m.kind !== 'reached');
     if (!reached.length && !upcoming.length) return '';
     let body = '';
     if (reached.length) body += '<div class="hub-hook-sub">Reached</div>' + lines(reached.map(line));
     if (upcoming.length) body += '<div class="hub-hook-sub">Coming up</div>' + lines(upcoming.map(line));
-    return card('Milestones', body);
+    return card('Milestones', body, SITE + ' · since 2007-08');
   }
 
   function streaksCard(ss, deps) {
-    const list = (ss || []).slice(0, MAX_LINES).filter(s => streakText(s));
+    const list = (ss || []).filter(s => streakText(s)).slice(0, MAX_LINES);
     if (!list.length) return '';
     return card('Hot streaks', lines(list.map(s =>
       deps.playerLink(s.name, deps.short(s.name), { code: s.player_id }) +
-      ' <span class="hub-hook-team">' + escapeHtml(s.team) + '</span> ' + escapeHtml(streakText(s)))));
+      ' <span class="hub-hook-team">' + escapeHtml(s.team) + '</span> ' + escapeHtml(streakText(s)))), SITE);
   }
 
   function dayCard(day, deps) {
@@ -100,7 +101,7 @@
       items.push('Birthdays: ' + shown.join(', ') + (more > 0 ? ' and ' + more + ' more' : ''));
     }
     if (!items.length) return '';
-    return card('On this day · ' + escapeHtml(day.day) + ' ' + MONTHS[day.month - 1], lines(items));
+    return card('On this day · ' + escapeHtml(day.day) + ' ' + MONTHS[day.month - 1], lines(items), SITE);
   }
 
   function headingText(hooks) {

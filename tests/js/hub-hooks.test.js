@@ -104,7 +104,8 @@ test('untrusted text is escaped', () => {
   const html = renderHubHooks(h, { month: 1, day: 1, games: [game(2009, 5, { team: '<b>', opp: '<i>' })], birthdays: [] }, deps);
   assert.ok(!html.includes('<b>') && !html.includes('<i>'));
   assert.ok(html.includes('&lt;b&gt;'));
-  assert.ok(html.includes('&#39;') || html.includes('O\'NEALE') === false);
+  assert.ok(html.includes('O&#39;NEALE'));
+  assert.ok(!html.includes("O'NEALE"));
 });
 
 test('birthdays: 7 names show 5 plus and 2 more', () => {
@@ -118,4 +119,26 @@ test('birthdays: 7 names show 5 plus and 2 more', () => {
   assert.ok(!html.includes('Name5'));
   assert.ok(html.includes('and 2 more'));
   assert.ok(html.indexOf('Name0') < html.indexOf('Name4'));
+});
+
+test('unknown streak type does not take a slot', () => {
+  const ss = [];
+  for (let i = 0; i < 6; i++) ss.push({ player_id: String(i), name: 'P' + i + ', X', team: 'OLY', type: i === 0 ? 'bogus' : 'dd', length: 3, all_season: false });
+  const html = renderHubHooks({ phase: 'RS', round: 3, milestones: [], streaks: ss }, null, deps);
+  assert.strictEqual((html.match(/<li>/g) || []).length, 5);
+});
+
+test('birthday-only day with no hooks renders just On this day', () => {
+  const d = { month: 3, day: 5, games: [], birthdays: [{ player_id: '1', name: 'NOVI, MICHELE', age: 38 }] };
+  for (const h of [null, undefined]) {
+    const html = renderHubHooks(h, d, deps);
+    assert.ok(html.includes('On this day · 5 Mar') && html.includes('Birthdays: '));
+    assert.ok(!html.includes('Hot streaks') && !html.includes('>Milestones<'));
+  }
+});
+
+test('heading when phase is null', () => {
+  const html = renderHubHooks({ phase: null, milestones: [], streaks: [] }, day, deps);
+  assert.ok(html.includes('<h2>Milestones, streaks and history</h2>'));
+  assert.ok(!html.includes('Round '));
 });
