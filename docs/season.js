@@ -201,60 +201,66 @@ function renderPowerScatter(teams) {
     const x = teams.map(t => t.adj_off);
     const y = teams.map(t => t.adj_def);
     const text = teams.map(t => t.team);
-    const colors = teams.map(t => t.adj_net);
     const hoverText = teams.map(t =>
         `<b>${t.name} (${t.team})</b><br>Adj Off: ${t.adj_off.toFixed(1)}<br>Adj Def: ${t.adj_def.toFixed(1)}<br>Adj Net: ${t.adj_net >= 0 ? '+' : ''}${t.adj_net.toFixed(2)}`
     );
 
-    const xMin = Math.min(...x) - 2, xMax = Math.max(...x) + 2;
-    const yMin = Math.min(...y) - 2, yMax = Math.max(...y) + 2;
+    const gd = document.getElementById('power-scatter');
+    const margin = { t: 10, b: 50, l: 55, r: 10 };
+    const xLo = Math.min(...x), xHi = Math.max(...x);
+    const yBest = Math.min(...y), yWorst = Math.max(...y);  // y axis is reversed: best defense on top
 
-    // Quadrant label positions
-    const quadrants = [
-        { x: xMax - 0.5, y: yMin + 0.5, text: 'Elite', xanchor: 'right', yanchor: 'bottom' },
-        { x: xMin + 0.5, y: yMin + 0.5, text: 'Offensive', xanchor: 'left', yanchor: 'bottom' },
-        { x: xMax - 0.5, y: yMax - 0.5, text: 'Defensive', xanchor: 'right', yanchor: 'top' },
-        { x: xMin + 0.5, y: yMax - 0.5, text: 'Weak', xanchor: 'left', yanchor: 'top' },
-    ];
-
-    const annotations = quadrants.map(q => ({
-        x: q.x, y: q.y,
-        text: q.text,
-        xanchor: q.xanchor,
-        yanchor: q.yanchor,
-        showarrow: false,
-        font: { color: 'rgba(156,163,175,0.35)', size: 13, family: 'Outfit' },
-    }));
+    // Width-dependent pieces: marker size, corner captions, padded axis ranges.
+    const build = (w, h) => {
+        const p = ChartLogos.plan({ width: w, height: h, margin, xs: x, ys: y, capH: 28, reversedY: true });
+        const cap = (cx, cy, xanchor, yanchor, yshift, title, sub) => ({
+            x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift,
+            text: `${title}<br><span style="font-size:10px;color:#6b7280">${sub}</span>`,
+            showarrow: false,
+            font: { color: 'rgba(156,163,175,0.35)', size: 13, family: 'Outfit' },
+        });
+        p.annotations = [
+            cap(xHi, yBest, 'right', 'bottom', p.shift, 'Elite', 'good at both'),
+            cap(xLo, yBest, 'left', 'bottom', p.shift, 'Defense-first', 'good D, weak O'),
+            cap(xHi, yWorst, 'right', 'top', -p.shift, 'Offense-first', 'good O, weak D'),
+            cap(xLo, yWorst, 'left', 'top', -p.shift, 'Struggling', 'weak at both'),
+        ];
+        return p;
+    };
+    const init = build(gd.offsetWidth, gd.offsetHeight);
+    const annotations = init.annotations;
 
     const layout = {
         paper_bgcolor: 'transparent',
         plot_bgcolor: '#0f1117',
         font: { color: '#9ca3af', family: 'Inter' },
-        margin: { t: 10, b: 50, l: 55, r: 10 },
+        margin,
         xaxis: {
             title: 'Adj. Offensive Rating',
+            fixedrange: true,
+            range: init.xrange,
             gridcolor: '#2d2e3a',
             zerolinecolor: '#2d2e3a',
             tickfont: { size: 11 },
         },
         yaxis: {
             title: 'Adj. Defensive Rating',
-            autorange: 'reversed',
+            fixedrange: true,
+            range: init.yrange,
             gridcolor: '#2d2e3a',
             zerolinecolor: '#2d2e3a',
             tickfont: { size: 11 },
         },
         shapes: [
             // Vertical mean line
-            { type: 'line', x0: meanOff, x1: meanOff, y0: yMin, y1: yMax,
+            { type: 'line', x0: meanOff, x1: meanOff, y0: 0, y1: 1, yref: 'paper',
               line: { color: 'rgba(156,163,175,0.3)', width: 1, dash: 'dot' } },
             // Horizontal mean line
-            { type: 'line', x0: xMin, x1: xMax, y0: meanDef, y1: meanDef,
+            { type: 'line', x0: 0, x1: 1, xref: 'paper', y0: meanDef, y1: meanDef,
               line: { color: 'rgba(156,163,175,0.3)', width: 1, dash: 'dot' } },
         ],
         annotations,
         showlegend: false,
-        coloraxis: { showscale: false },
         hovermode: 'closest',
     };
 
@@ -265,31 +271,11 @@ function renderPowerScatter(teams) {
         text,
         hovertext: hoverText,
         hoverinfo: 'text',
-        textposition: 'top center',
-        textfont: { color: '#f0f0f5', size: 10, family: 'Inter' },
-        marker: {
-            size: 14,
-            color: colors,
-            colorscale: [
-                [0, '#ef4444'],
-                [0.5, '#f59e0b'],
-                [1, '#22c55e'],
-            ],
-            cmin: Math.min(...colors),
-            cmax: Math.max(...colors),
-            line: { color: '#1f2029', width: 1.5 },
-        },
+        marker: { size: init.markerSize, color: '#ffffff', line: { color: '#1a1b26', width: 1 } },
     };
 
-    Plotly.newPlot('power-scatter', [trace], layout, { displayModeBar: false, responsive: true });
-}
-
-let _scatterLabelsOn = false;
-function toggleScatterLabels() {
-    _scatterLabelsOn = !_scatterLabelsOn;
-    Plotly.restyle('power-scatter', { mode: _scatterLabelsOn ? 'markers+text' : 'markers' });
-    const btn = document.getElementById('scatter-label-btn');
-    if (btn) btn.textContent = _scatterLabelsOn ? 'Hide Labels' : 'Show Labels';
+    Promise.resolve(Plotly.newPlot(gd, [trace], layout, { displayModeBar: false, responsive: true }))
+        .then(() => ChartLogos.apply(gd, { codes: text, build }));
 }
 
 // ── MVP Race bar chart ────────────────────────────────────────────────────
