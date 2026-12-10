@@ -66,9 +66,20 @@
     return '<ul class="hub-hook-list">' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
   }
 
+  const LOGO_SIZE = 18;
+  const logoHtml = (deps, code) => '<span class="hub-hook-logo">' + deps.logo(code, LOGO_SIZE) + '</span>';
+  const ach = text => '<strong class="hub-hook-ach">' + escapeHtml(text) + '</strong>';
+
+  // Muted running total after an upcoming milestone, e.g. "3,988 / 4,000".
+  function countSpan(m) {
+    const value = Number(m.value), gap = Number(m.gap);
+    if (m.value == null || m.gap == null || !isFinite(value) || !isFinite(gap)) return '';
+    return ' <span class="hub-hook-count">' + num(value - gap) + ' / ' + num(value) + '</span>';
+  }
+
   function milestonesCard(ms, deps) {
-    const line = m => deps.playerLink(m.name, deps.short(m.name), { code: m.player_id }) +
-      ' <span class="hub-hook-team">' + escapeHtml(m.team) + '</span> ' + escapeHtml(milestoneText(m));
+    const line = m => logoHtml(deps, m.team) + ' ' + deps.playerLink(m.name, deps.short(m.name), { code: m.player_id }) +
+      ' ' + ach(milestoneText(m)) + (m.kind === 'reached' ? '' : countSpan(m));
     const list = (ms || []).filter(m => milestoneText(m)).slice(0, MAX_LINES);
     const reached = list.filter(m => m.kind === 'reached');
     const upcoming = list.filter(m => m.kind !== 'reached');
@@ -83,17 +94,24 @@
     const list = (ss || []).filter(s => streakText(s)).slice(0, MAX_LINES);
     if (!list.length) return '';
     return card('Hot streaks', lines(list.map(s =>
-      deps.playerLink(s.name, deps.short(s.name), { code: s.player_id }) +
-      ' <span class="hub-hook-team">' + escapeHtml(s.team) + '</span> ' + escapeHtml(streakText(s)))), SITE);
+      logoHtml(deps, s.team) + ' ' + deps.playerLink(s.name, deps.short(s.name), { code: s.player_id }) +
+      ' ' + ach(streakText(s)))), SITE);
   }
 
   function dayCard(day, deps) {
     if (!day) return '';
+    const names = deps.names || {};
+    const nameOf = c => (Object.prototype.hasOwnProperty.call(names, c) && names[c]) || c;
+    const hasScore = g => g.team_pts != null && g.opp_pts != null;
     const items = (day.games || []).slice(0, MAX_GAMES).map(g =>
-      escapeHtml(g.year) + ' ' + deps.playerLink(g.name, deps.short(g.name), { code: g.player_id }) + ' ' +
+      '<span class="hub-hook-year">' + escapeHtml(g.year) + '</span> ' +
+      deps.playerLink(g.name, deps.short(g.name), { code: g.player_id }) + ' ' +
+      '<strong class="hub-hook-stat">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb) + ' reb ' +
+      escapeHtml(g.ast) + ' ast</strong> · ' +
       '<a class="hub-hook-replay" href="replay.html?season=' + encodeURIComponent(g.season) + '&amp;game=' +
-      encodeURIComponent(g.gamecode) + '">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb) + ' reb ' +
-      escapeHtml(g.ast) + ' ast · ' + escapeHtml(g.team) + ' vs ' + escapeHtml(g.opp) + '</a>');
+      encodeURIComponent(g.gamecode) + '">' + escapeHtml(nameOf(g.team)) + ' ' +
+      (hasScore(g) ? '<span class="hub-hook-score">' + escapeHtml(g.team_pts) + '\u2013' + escapeHtml(g.opp_pts) + '</span>' : 'vs') + ' ' +
+      escapeHtml(nameOf(g.opp)) + '</a>');
     const bds = day.birthdays || [];
     if (bds.length) {
       const shown = bds.slice(0, MAX_BIRTHDAYS).map(b =>
@@ -132,6 +150,8 @@
           const deps = {
             short: n => (typeof PlayerNames !== 'undefined' ? PlayerNames.short(n) : n),
             surname: n => (typeof PlayerNames !== 'undefined' ? PlayerNames.surname(n) : n),
+            names: typeof TEAM_NAMES !== 'undefined' ? TEAM_NAMES : {},
+            logo: (c, size) => (typeof TeamLogos !== 'undefined' ? TeamLogos.html(c, { size }) : escapeHtml(c)),
             playerLink: (n, label, ids) => (typeof PlayerLinks !== 'undefined' ? PlayerLinks.link(n, label, ids) : escapeHtml(label)),
           };
           const html = renderHubHooks(hooks, pickDay(otd, new Date()), deps);

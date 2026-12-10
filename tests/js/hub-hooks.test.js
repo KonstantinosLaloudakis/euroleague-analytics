@@ -4,10 +4,11 @@ const { pickDay, milestoneText, streakText, renderHubHooks } = require('../../do
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const deps = {
-  names: { OLY: 'Olympiacos' },
+  names: { OLY: 'Olympiacos', PAR: 'Partizan', IST: 'Anadolu Efes' },
   short: n => 'S. ' + n.split(', ')[0],
   surname: n => n.split(', ')[0].charAt(0) + n.split(', ')[0].slice(1).toLowerCase(),
   // like PlayerLinks.link: escapes the label itself
+  logo: (c, size) => '<img class="logo" data-c="' + esc(c) + '" data-s="' + size + '">',
   playerLink: (n, label, ids) => '<a href="player.html?code=' + ids.code + '">' + esc(label) + '</a>',
 };
 
@@ -74,8 +75,8 @@ test('streakText copy', () => {
 const hooks = {
   phase: 'RS', round: 15,
   milestones: [
-    { kind: 'reached', player_id: '12', name: 'WRIGHT, MOSES', team: 'MIL', stat: 'pts', value: 1000, gap: 0 },
-    { kind: 'upcoming', player_id: '34', name: 'VEZENKOV, SASHA', team: 'OLY', stat: 'pts', value: 4000, gap: 12 },
+    { kind: 'reached', player_id: '12', name: 'WRIGHT, MOSES', team: 'MIL', stat: 'pts', value: 1000, gap: 0, step: 1000 },
+    { kind: 'upcoming', player_id: '34', name: 'VEZENKOV, SASHA', team: 'OLY', stat: 'pts', value: 4000, gap: 12, step: 1000 },
   ],
   streaks: [{ player_id: '34', name: 'VEZENKOV, SASHA', team: 'OLY', type: 'pir15', length: 11, all_season: false }],
 };
@@ -88,7 +89,8 @@ test('renderHubHooks full render', () => {
   assert.ok(html.includes('1,000 points') && html.includes('12 from 4,000 points'));
   assert.ok(html.includes('11 straight 15+ PIR games'));
   assert.ok(html.includes('On this day · 10 Dec'));
-  assert.ok(html.includes('2009 ') && html.includes('34 pts 16 reb 1 ast · PAR vs IST'));
+  assert.ok(html.includes('<span class="hub-hook-year">2009</span>') && html.includes('34 pts 16 reb 1 ast</strong> · '));
+  assert.ok(html.includes('>Partizan vs Anadolu Efes</a>'));
   assert.ok(html.includes('replay.html?season=2009&amp;game=7'));
   assert.ok(html.includes('Euroleague Analytics · since 2007-08'));
 });
@@ -154,4 +156,48 @@ test('heading when phase is null', () => {
   const html = renderHubHooks({ phase: null, milestones: [], streaks: [] }, day, deps);
   assert.ok(html.includes('<h2>Milestones, streaks and history</h2>'));
   assert.ok(!html.includes('Round '));
+});
+
+const ms = (extra) => renderHubHooks({ phase: 'RS', round: 1, streaks: [], milestones: [Object.assign(
+  { kind: 'upcoming', player_id: '34', name: 'VEZENKOV, SASHA', team: 'OLY', stat: 'pts', value: 4000, gap: 12, step: 1000 }, extra)] }, null, deps);
+
+test('achievement text is wrapped in the bold accent element', () => {
+  const html = renderHubHooks(hooks, null, deps);
+  assert.ok(html.includes('<strong class="hub-hook-ach">1,000 points</strong>'));
+  assert.ok(html.includes('<strong class="hub-hook-ach">12 from 4,000 points</strong>'));
+  assert.ok(html.includes('<strong class="hub-hook-ach">11 straight 15+ PIR games</strong>'));
+});
+
+test('team logo replaces the team code text', () => {
+  const html = renderHubHooks(hooks, null, deps);
+  assert.ok(html.includes('data-c="OLY" data-s="18"') && html.includes('data-c="MIL" data-s="18"'));
+  assert.ok(!html.includes('hub-hook-team'));
+});
+
+test('upcoming milestones show a muted running count', () => {
+  assert.ok(ms().includes('<span class="hub-hook-count">3,988 / 4,000</span>'));
+  assert.ok(ms({ stat: 'gp', value: 200, gap: 1, step: 100 }).includes('199 / 200'));
+  assert.ok(!ms({ gap: undefined }).includes('hub-hook-count'));
+  assert.ok(!ms({ value: 'x' }).includes('hub-hook-count'));
+});
+
+test('no progress bar anywhere; reached lines have no count', () => {
+  const html = renderHubHooks(hooks, null, deps);
+  assert.ok(!html.includes('progressbar'));
+  assert.ok(!html.split('Coming up')[0].includes('hub-hook-count'));
+});
+
+test('On this day score line with en dash, and fallback', () => {
+  const withScore = renderHubHooks({ phase: null, milestones: [], streaks: [] },
+    { month: 12, day: 10, games: [game(2009, 49, { team_pts: 98, opp_pts: 89 })], birthdays: [] }, deps);
+  assert.ok(withScore.includes('Partizan <span class="hub-hook-score">98\u201389</span> Anadolu Efes</a>'));
+  const missing = renderHubHooks({ phase: null, milestones: [], streaks: [] },
+    { month: 12, day: 10, games: [game(2009, 49, { team_pts: null, opp_pts: 89 })], birthdays: [] }, deps);
+  assert.ok(missing.includes('>Partizan vs Anadolu Efes</a>'));
+});
+
+test('On this day falls back to the code when a name is missing', () => {
+  const html = renderHubHooks({ phase: null, milestones: [], streaks: [] },
+    { month: 12, day: 10, games: [game(2009, 49, { team: 'ZZZ', team_pts: 1, opp_pts: 2 })], birthdays: [] }, deps);
+  assert.ok(html.includes('>ZZZ <span class="hub-hook-score">1\u20132</span> Anadolu Efes</a>'));
 });
