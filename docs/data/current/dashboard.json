@@ -3,7 +3,7 @@
   "season": 2026,
   "season_label": "2026-27",
   "regular_season_complete": false,
-  "updated": "2026-12-09T22:05:50Z",
+  "updated": "2026-12-10T15:21:09Z",
   "teams": [
     {
       "team": "OLY",
@@ -7128,7 +7128,7 @@
       "mvp_score": 90.73,
       "avg_pir": 19.73,
       "avg_gmsc": 13.34,
-      "wpa": 648.6,
+      "wpa": 707.6,
       "team_win_pct": 73.3,
       "clutch_eff": 1.0289,
       "clutch_pts": 28.0,
@@ -7151,23 +7151,9 @@
     },
     {
       "rank": 4,
-      "player": "JONES, CARLIK",
-      "team": "PAR",
-      "mvp_score": 85.77,
-      "avg_pir": 18.0,
-      "avg_gmsc": 12.71,
-      "wpa": 656.4,
-      "team_win_pct": 60.0,
-      "clutch_eff": 1.1772,
-      "clutch_pts": 28.0,
-      "consistency": 0.6218,
-      "gp": 15
-    },
-    {
-      "rank": 5,
       "player": "NUNN, KENDRICK",
       "team": "PAN",
-      "mvp_score": 85.71,
+      "mvp_score": 85.7,
       "avg_pir": 17.22,
       "avg_gmsc": 12.62,
       "wpa": 582.5,
@@ -7178,10 +7164,24 @@
       "gp": 9
     },
     {
+      "rank": 5,
+      "player": "JONES, CARLIK",
+      "team": "PAR",
+      "mvp_score": 84.89,
+      "avg_pir": 18.0,
+      "avg_gmsc": 12.71,
+      "wpa": 615.7,
+      "team_win_pct": 60.0,
+      "clutch_eff": 1.1772,
+      "clutch_pts": 28.0,
+      "consistency": 0.6218,
+      "gp": 15
+    },
+    {
       "rank": 6,
       "player": "MONTERO, JEAN",
       "team": "OLY",
-      "mvp_score": 83.58,
+      "mvp_score": 83.57,
       "avg_pir": 20.33,
       "avg_gmsc": 12.93,
       "wpa": 290.4,
@@ -7209,10 +7209,10 @@
       "rank": 8,
       "player": "DIARRA, ALIOU",
       "team": "VIR",
-      "mvp_score": 79.97,
+      "mvp_score": 80.07,
       "avg_pir": 20.0,
       "avg_gmsc": 13.43,
-      "wpa": 459.1,
+      "wpa": 462.9,
       "team_win_pct": 40.0,
       "clutch_eff": 0.8276,
       "clutch_pts": 17.0,
@@ -7237,7 +7237,7 @@
       "rank": 10,
       "player": "MALEDON, THEO",
       "team": "MAD",
-      "mvp_score": 77.14,
+      "mvp_score": 77.13,
       "avg_pir": 20.92,
       "avg_gmsc": 13.56,
       "wpa": 343.7,
@@ -7251,7 +7251,7 @@
       "rank": 11,
       "player": "BACON, DWAYNE",
       "team": "DUB",
-      "mvp_score": 76.72,
+      "mvp_score": 76.71,
       "avg_pir": 17.0,
       "avg_gmsc": 11.17,
       "wpa": 508.4,
@@ -7265,7 +7265,7 @@
       "rank": 12,
       "player": "LESSORT, MATHIAS",
       "team": "PAN",
-      "mvp_score": 76.11,
+      "mvp_score": 76.1,
       "avg_pir": 16.2,
       "avg_gmsc": 10.19,
       "wpa": 328.2,
@@ -7279,7 +7279,7 @@
       "rank": 13,
       "player": "KABENGELE, MFIONDU",
       "team": "DUB",
-      "mvp_score": 74.96,
+      "mvp_score": 74.95,
       "avg_pir": 17.53,
       "avg_gmsc": 11.51,
       "wpa": 391.8,
@@ -7293,7 +7293,7 @@
       "rank": 14,
       "player": "VALANCIUNAS, JONAS",
       "team": "ZAL",
-      "mvp_score": 73.73,
+      "mvp_score": 73.72,
       "avg_pir": 18.8,
       "avg_gmsc": 10.83,
       "wpa": 336.6,
@@ -7307,7 +7307,7 @@
       "rank": 15,
       "player": "EDWARDS, CARSEN",
       "team": "ZAL",
-      "mvp_score": 73.42,
+      "mvp_score": 73.41,
       "avg_pir": 12.0,
       "avg_gmsc": 9.45,
       "wpa": 599.1,
@@ -7902,23 +7902,23 @@
     },
     {
       "round": 15,
-      "player": "JONES, CARLIK",
-      "team": "PAR",
-      "score": 85.77,
+      "player": "NUNN, KENDRICK",
+      "team": "PAN",
+      "score": 85.7,
       "rank": 4
     },
     {
       "round": 15,
-      "player": "NUNN, KENDRICK",
-      "team": "PAN",
-      "score": 85.71,
+      "player": "JONES, CARLIK",
+      "team": "PAR",
+      "score": 84.89,
       "rank": 5
     },
     {
       "round": 15,
       "player": "MONTERO, JEAN",
       "team": "OLY",
-      "score": 83.58,
+      "score": 83.57,
       "rank": 6
     },
     {
@@ -7932,7 +7932,7 @@
       "round": 15,
       "player": "DIARRA, ALIOU",
       "team": "VIR",
-      "score": 79.97,
+      "score": 80.07,
       "rank": 8
     },
     {
@@ -7946,7 +7946,7 @@
       "round": 15,
       "player": "MALEDON, THEO",
       "team": "MAD",
-      "score": 77.14,
+      "score": 77.13,
       "rank": 10
     }
   ],
@@ -8055,9 +8055,9 @@
       "fg_pct": 68.3,
       "fg3_pct": 0.0,
       "ft_pct": 73.6,
-      "mvp_score": 80.0,
+      "mvp_score": 80.1,
       "mvp_rank": 8,
-      "wpa": 459.1,
+      "wpa": 462.9,
       "consistency": 0.737,
       "clutch_eff": 0.828
     },
@@ -8101,7 +8101,7 @@
       "ft_pct": 75.0,
       "mvp_score": 90.7,
       "mvp_rank": 2,
-      "wpa": 648.6,
+      "wpa": 707.6,
       "consistency": 0.791,
       "clutch_eff": 1.029
     },
@@ -8143,9 +8143,9 @@
       "fg_pct": 45.6,
       "fg3_pct": 33.3,
       "ft_pct": 85.3,
-      "mvp_score": 85.8,
-      "mvp_rank": 4,
-      "wpa": 656.4,
+      "mvp_score": 84.9,
+      "mvp_rank": 5,
+      "wpa": 615.7,
       "consistency": 0.622,
       "clutch_eff": 1.177
     },
@@ -8188,7 +8188,7 @@
       "fg3_pct": 40.4,
       "ft_pct": 94.3,
       "mvp_score": 85.7,
-      "mvp_rank": 5,
+      "mvp_rank": 4,
       "wpa": 582.5,
       "consistency": 0.676,
       "clutch_eff": 2.226
@@ -8319,7 +8319,7 @@
       "fg_pct": 45.5,
       "fg3_pct": 36.0,
       "ft_pct": 91.2,
-      "mvp_score": 71.1,
+      "mvp_score": 71.0,
       "mvp_rank": 21,
       "wpa": 386.4,
       "consistency": 0.604,
@@ -8341,7 +8341,7 @@
       "fg_pct": 42.6,
       "fg3_pct": 31.0,
       "ft_pct": 86.4,
-      "mvp_score": 64.7,
+      "mvp_score": 64.6,
       "mvp_rank": 34,
       "wpa": 343.9,
       "consistency": 0.641,
@@ -8627,9 +8627,9 @@
       "fg_pct": 49.4,
       "fg3_pct": 39.5,
       "ft_pct": 94.9,
-      "mvp_score": 68.2,
+      "mvp_score": 68.4,
       "mvp_rank": 27,
-      "wpa": 303.3,
+      "wpa": 310.0,
       "consistency": 0.701,
       "clutch_eff": 0.52
     },
@@ -8759,8 +8759,8 @@
       "fg_pct": 39.7,
       "fg3_pct": 33.3,
       "ft_pct": 79.1,
-      "mvp_score": 72.6,
-      "mvp_rank": 17,
+      "mvp_score": 72.5,
+      "mvp_rank": 16,
       "wpa": 440.0,
       "consistency": 0.551,
       "clutch_eff": 0.785
@@ -9023,9 +9023,9 @@
       "fg_pct": 62.7,
       "fg3_pct": 0.0,
       "ft_pct": 44.4,
-      "mvp_score": 65.0,
+      "mvp_score": 65.3,
       "mvp_rank": 32,
-      "wpa": 270.3,
+      "wpa": 281.1,
       "consistency": 0.647,
       "clutch_eff": 0.638
     },
@@ -9111,9 +9111,9 @@
       "fg_pct": 49.2,
       "fg3_pct": 40.4,
       "ft_pct": 80.8,
-      "mvp_score": 64.9,
+      "mvp_score": 64.8,
       "mvp_rank": 33,
-      "wpa": 334.8,
+      "wpa": 331.8,
       "consistency": 0.612,
       "clutch_eff": 0.339
     },
@@ -9243,9 +9243,9 @@
       "fg_pct": 44.9,
       "fg3_pct": 38.8,
       "ft_pct": 83.3,
-      "mvp_score": 73.0,
-      "mvp_rank": 16,
-      "wpa": 521.2,
+      "mvp_score": 72.5,
+      "mvp_rank": 17,
+      "wpa": 502.9,
       "consistency": 0.605,
       "clutch_eff": 1.146
     },
@@ -9464,7 +9464,7 @@
       "fg3_pct": 29.6,
       "ft_pct": 80.0,
       "mvp_score": 57.3,
-      "mvp_rank": 74,
+      "mvp_rank": 73,
       "wpa": 145.2,
       "consistency": 0.545,
       "clutch_eff": 0.5
@@ -9507,9 +9507,9 @@
       "fg_pct": 43.0,
       "fg3_pct": 38.5,
       "ft_pct": 84.8,
-      "mvp_score": 62.3,
+      "mvp_score": 62.4,
       "mvp_rank": 46,
-      "wpa": 457.7,
+      "wpa": 460.0,
       "consistency": 0.618,
       "clutch_eff": 0.512
     },
@@ -9793,8 +9793,8 @@
       "fg_pct": 54.1,
       "fg3_pct": 42.9,
       "ft_pct": 70.4,
-      "mvp_score": 57.3,
-      "mvp_rank": 75,
+      "mvp_score": 57.2,
+      "mvp_rank": 74,
       "wpa": 305.4,
       "consistency": 0.609,
       "clutch_eff": 1.0
@@ -9839,7 +9839,7 @@
       "ft_pct": 73.8,
       "mvp_score": 58.9,
       "mvp_rank": 62,
-      "wpa": 441.5,
+      "wpa": 440.7,
       "consistency": 0.549,
       "clutch_eff": 0.204
     },
@@ -10432,7 +10432,7 @@
       "fg3_pct": 66.7,
       "ft_pct": 100.0,
       "mvp_score": 47.1,
-      "mvp_rank": 162,
+      "mvp_rank": 161,
       "wpa": 79.6,
       "consistency": 0.437,
       "clutch_eff": 0.125
@@ -10541,9 +10541,9 @@
       "fg_pct": 51.7,
       "fg3_pct": 0.0,
       "ft_pct": 60.4,
-      "mvp_score": 47.7,
-      "mvp_rank": 152,
-      "wpa": 164.4,
+      "mvp_score": 47.8,
+      "mvp_rank": 150,
+      "wpa": 168.2,
       "consistency": 0.555,
       "clutch_eff": 0.0
     },
@@ -10717,9 +10717,9 @@
       "fg_pct": 34.3,
       "fg3_pct": 31.0,
       "ft_pct": 90.0,
-      "mvp_score": 57.5,
-      "mvp_rank": 73,
-      "wpa": 411.9,
+      "mvp_score": 57.2,
+      "mvp_rank": 75,
+      "wpa": 400.7,
       "consistency": 0.584,
       "clutch_eff": 0.715
     },
@@ -11070,7 +11070,7 @@
       "fg3_pct": 42.9,
       "ft_pct": 71.4,
       "mvp_score": 47.8,
-      "mvp_rank": 150,
+      "mvp_rank": 151,
       "wpa": 48.5,
       "consistency": 0.654,
       "clutch_eff": 0.0
@@ -11113,9 +11113,9 @@
       "fg_pct": 49.2,
       "fg3_pct": 35.5,
       "ft_pct": 83.3,
-      "mvp_score": 48.3,
-      "mvp_rank": 145,
-      "wpa": 203.7,
+      "mvp_score": 48.4,
+      "mvp_rank": 144,
+      "wpa": 206.2,
       "consistency": 0.561,
       "clutch_eff": 0.125
     },
@@ -11509,7 +11509,7 @@
       "fg_pct": 50.0,
       "fg3_pct": 39.6,
       "ft_pct": 66.7,
-      "mvp_score": 53.0,
+      "mvp_score": 52.9,
       "mvp_rank": 105,
       "wpa": 332.1,
       "consistency": 0.523,
@@ -11620,7 +11620,7 @@
       "fg3_pct": 26.7,
       "ft_pct": 77.8,
       "mvp_score": 47.7,
-      "mvp_rank": 151,
+      "mvp_rank": 152,
       "wpa": 163.2,
       "consistency": 0.432,
       "clutch_eff": 0.051
@@ -11994,7 +11994,7 @@
       "fg3_pct": 34.2,
       "ft_pct": 82.8,
       "mvp_score": 48.3,
-      "mvp_rank": 144,
+      "mvp_rank": 145,
       "wpa": 248.1,
       "consistency": 0.377,
       "clutch_eff": 0.0
@@ -12279,9 +12279,9 @@
       "fg_pct": 31.1,
       "fg3_pct": 34.4,
       "ft_pct": 75.0,
-      "mvp_score": 47.1,
-      "mvp_rank": 161,
-      "wpa": 152.0,
+      "mvp_score": 47.0,
+      "mvp_rank": 162,
+      "wpa": 148.8,
       "consistency": 0.488,
       "clutch_eff": 0.05
     },
@@ -12347,7 +12347,7 @@
       "ft_pct": 75.0,
       "mvp_score": 44.0,
       "mvp_rank": 182,
-      "wpa": 194.1,
+      "wpa": 194.4,
       "consistency": 0.474,
       "clutch_eff": 0.233
     },
@@ -12610,7 +12610,7 @@
       "fg3_pct": 50.0,
       "ft_pct": 71.4,
       "mvp_score": 38.9,
-      "mvp_rank": 222,
+      "mvp_rank": 223,
       "wpa": 79.3,
       "consistency": 0.453,
       "clutch_eff": 0.0
@@ -12851,9 +12851,9 @@
       "fg_pct": 52.2,
       "fg3_pct": 25.0,
       "ft_pct": 84.6,
-      "mvp_score": 38.8,
-      "mvp_rank": 223,
-      "wpa": 74.1,
+      "mvp_score": 38.9,
+      "mvp_rank": 222,
+      "wpa": 76.0,
       "consistency": 0.462,
       "clutch_eff": 0.154
     },
@@ -13962,13 +13962,13 @@
     {
       "player": "SHORTS, TJ",
       "team": "PAM",
-      "RAPM": 2.56,
-      "ORAPM": 1.75,
+      "RAPM": 2.55,
+      "ORAPM": 1.74,
       "DRAPM": 0.81,
       "RAPM_basic": 1.47,
       "prior": 1.25,
       "est_minutes": 759.0,
-      "possessions": 1328.0,
+      "possessions": 1329.0,
       "RAPM_Rank": 1
     },
     {
@@ -14023,12 +14023,12 @@
       "player": "NUNN, KENDRICK",
       "team": "PAN",
       "RAPM": 1.72,
-      "ORAPM": 1.4,
-      "DRAPM": 0.31,
+      "ORAPM": 1.39,
+      "DRAPM": 0.32,
       "RAPM_basic": 0.44,
       "prior": 1.38,
-      "est_minutes": 449.0,
-      "possessions": 786.0,
+      "est_minutes": 450.0,
+      "possessions": 787.0,
       "RAPM_Rank": 6
     },
     {
@@ -14036,7 +14036,7 @@
       "team": "PAM",
       "RAPM": 1.72,
       "ORAPM": 1.48,
-      "DRAPM": 0.25,
+      "DRAPM": 0.24,
       "RAPM_basic": 0.99,
       "prior": 0.88,
       "est_minutes": 689.0,
@@ -14143,12 +14143,12 @@
       "player": "TAYLOR, KAMERON",
       "team": "PAM",
       "RAPM": 1.45,
-      "ORAPM": 0.65,
-      "DRAPM": 0.8,
+      "ORAPM": 0.64,
+      "DRAPM": 0.81,
       "RAPM_basic": 1.12,
       "prior": 0.44,
-      "est_minutes": 756.0,
-      "possessions": 1324.0,
+      "est_minutes": 757.0,
+      "possessions": 1325.0,
       "RAPM_Rank": 16
     },
     {
@@ -14239,7 +14239,7 @@
       "player": "LARKIN, SHANE",
       "team": "ULK",
       "RAPM": 1.26,
-      "ORAPM": 0.62,
+      "ORAPM": 0.61,
       "DRAPM": 0.64,
       "RAPM_basic": 0.76,
       "prior": 0.52,
@@ -14311,7 +14311,7 @@
       "player": "GIBSON, UMOJA",
       "team": "BAR",
       "RAPM": 1.17,
-      "ORAPM": 0.83,
+      "ORAPM": 0.82,
       "DRAPM": 0.34,
       "RAPM_basic": 0.3,
       "prior": 0.9,
@@ -14335,7 +14335,7 @@
       "player": "MONEKE, CHIMA",
       "team": "RED",
       "RAPM": 1.12,
-      "ORAPM": 0.86,
+      "ORAPM": 0.85,
       "DRAPM": 0.28,
       "RAPM_basic": 0.63,
       "prior": 0.55,
@@ -14383,12 +14383,12 @@
       "player": "MIROTIC, NIKOLA",
       "team": "PAM",
       "RAPM": 1.05,
-      "ORAPM": 1.16,
-      "DRAPM": -0.11,
+      "ORAPM": 1.15,
+      "DRAPM": -0.1,
       "RAPM_basic": 0.1,
       "prior": 1.07,
-      "est_minutes": 405.0,
-      "possessions": 709.0,
+      "est_minutes": 406.0,
+      "possessions": 710.0,
       "RAPM_Rank": 36
     },
     {
@@ -14507,8 +14507,8 @@
       "DRAPM": 1.01,
       "RAPM_basic": 1.17,
       "prior": -0.34,
-      "est_minutes": 654.0,
-      "possessions": 1145.0,
+      "est_minutes": 655.0,
+      "possessions": 1146.0,
       "RAPM_Rank": 46
     },
     {
@@ -14516,7 +14516,7 @@
       "team": "RED",
       "RAPM": 0.85,
       "ORAPM": 0.46,
-      "DRAPM": 0.38,
+      "DRAPM": 0.39,
       "RAPM_basic": 0.15,
       "prior": 0.72,
       "est_minutes": 634.0,
@@ -14566,7 +14566,7 @@
       "ORAPM": 0.59,
       "DRAPM": 0.23,
       "RAPM_basic": 0.47,
-      "prior": 0.31,
+      "prior": 0.32,
       "est_minutes": 442.0,
       "possessions": 774.0,
       "RAPM_Rank": 51
@@ -14576,7 +14576,7 @@
       "team": "BES",
       "RAPM": 0.82,
       "ORAPM": 0.71,
-      "DRAPM": 0.1,
+      "DRAPM": 0.11,
       "RAPM_basic": -0.12,
       "prior": 1.0,
       "est_minutes": 393.0,
@@ -14587,7 +14587,7 @@
       "player": "JOKSIMOVIC, STEFAN",
       "team": "BAS",
       "RAPM": 0.81,
-      "ORAPM": 0.04,
+      "ORAPM": 0.05,
       "DRAPM": 0.76,
       "RAPM_basic": 0.57,
       "prior": 0.19,
@@ -14683,24 +14683,24 @@
       "player": "HERNANGOMEZ, JUANCHO",
       "team": "PAN",
       "RAPM": 0.73,
-      "ORAPM": -0.05,
-      "DRAPM": 0.78,
+      "ORAPM": -0.06,
+      "DRAPM": 0.79,
       "RAPM_basic": 0.93,
       "prior": -0.23,
-      "est_minutes": 401.0,
-      "possessions": 702.0,
+      "est_minutes": 402.0,
+      "possessions": 703.0,
       "RAPM_Rank": 61
     },
     {
       "player": "GRANT, JERIAN",
       "team": "PAN",
       "RAPM": 0.71,
-      "ORAPM": 0.12,
-      "DRAPM": 0.59,
+      "ORAPM": 0.11,
+      "DRAPM": 0.6,
       "RAPM_basic": 0.43,
       "prior": 0.25,
       "est_minutes": 378.0,
-      "possessions": 661.0,
+      "possessions": 662.0,
       "RAPM_Rank": 62
     },
     {
@@ -14731,7 +14731,7 @@
       "player": "OTURU, DAN",
       "team": "HTA",
       "RAPM": 0.67,
-      "ORAPM": 0.64,
+      "ORAPM": 0.63,
       "DRAPM": 0.03,
       "RAPM_basic": 0.29,
       "prior": 0.42,
@@ -14923,7 +14923,7 @@
       "player": "NWORA, JORDAN",
       "team": "RED",
       "RAPM": 0.6,
-      "ORAPM": 0.54,
+      "ORAPM": 0.53,
       "DRAPM": 0.06,
       "RAPM_basic": -0.03,
       "prior": 0.68,
@@ -14970,7 +14970,7 @@
     {
       "player": "FAYE, MOUHAMED",
       "team": "PRS",
-      "RAPM": 0.57,
+      "RAPM": 0.56,
       "ORAPM": 0.35,
       "DRAPM": 0.21,
       "RAPM_basic": 0.45,
@@ -14984,7 +14984,7 @@
       "team": "PAN",
       "RAPM": 0.55,
       "ORAPM": -0.21,
-      "DRAPM": 0.77,
+      "DRAPM": 0.76,
       "RAPM_basic": 0.88,
       "prior": -0.41,
       "est_minutes": 490.0,
@@ -15154,7 +15154,7 @@
       "ORAPM": -0.07,
       "DRAPM": 0.49,
       "RAPM_basic": 0.14,
-      "prior": 0.23,
+      "prior": 0.24,
       "est_minutes": 697.0,
       "possessions": 1220.0,
       "RAPM_Rank": 100
@@ -15295,7 +15295,7 @@
       "player": "NOWELL, JAYLEN",
       "team": "BES",
       "RAPM": 0.36,
-      "ORAPM": 0.37,
+      "ORAPM": 0.38,
       "DRAPM": -0.01,
       "RAPM_basic": -0.18,
       "prior": 0.5,
@@ -15320,7 +15320,7 @@
       "team": "BAS",
       "RAPM": 0.34,
       "ORAPM": 0.53,
-      "DRAPM": -0.19,
+      "DRAPM": -0.18,
       "RAPM_basic": -0.23,
       "prior": 0.58,
       "est_minutes": 499.0,
@@ -15344,7 +15344,7 @@
       "team": "PAM",
       "RAPM": 0.33,
       "ORAPM": -0.07,
-      "DRAPM": 0.4,
+      "DRAPM": 0.39,
       "RAPM_basic": 0.24,
       "prior": 0.13,
       "est_minutes": 571.0,
@@ -15355,7 +15355,7 @@
       "player": "RICCI, GIAMPAOLO",
       "team": "MIL",
       "RAPM": 0.31,
-      "ORAPM": -0.47,
+      "ORAPM": -0.46,
       "DRAPM": 0.78,
       "RAPM_basic": 0.72,
       "prior": -0.48,
@@ -15379,8 +15379,8 @@
       "player": "CARDENAS, ALVARO",
       "team": "PAM",
       "RAPM": 0.29,
-      "ORAPM": -0.2,
-      "DRAPM": 0.49,
+      "ORAPM": -0.19,
+      "DRAPM": 0.48,
       "RAPM_basic": 0.31,
       "prior": -0.05,
       "est_minutes": 345.0,
@@ -15703,7 +15703,7 @@
       "player": "LUWAWU-CABARROT, TIMOTHE",
       "team": "MAD",
       "RAPM": -0.04,
-      "ORAPM": 0.47,
+      "ORAPM": 0.48,
       "DRAPM": -0.51,
       "RAPM_basic": -0.37,
       "prior": 0.46,
@@ -15776,7 +15776,7 @@
       "team": "BAS",
       "RAPM": -0.09,
       "ORAPM": -0.68,
-      "DRAPM": 0.59,
+      "DRAPM": 0.58,
       "RAPM_basic": -0.12,
       "prior": -0.04,
       "est_minutes": 512.0,
@@ -15896,7 +15896,7 @@
       "team": "BAR",
       "RAPM": -0.2,
       "ORAPM": -0.54,
-      "DRAPM": 0.34,
+      "DRAPM": 0.33,
       "RAPM_basic": 0.03,
       "prior": -0.26,
       "est_minutes": 232.0,
@@ -16123,12 +16123,12 @@
       "player": "SAINT-SUPERY, MARIO",
       "team": "PAM",
       "RAPM": -0.36,
-      "ORAPM": -0.58,
-      "DRAPM": 0.22,
+      "ORAPM": -0.59,
+      "DRAPM": 0.23,
       "RAPM_basic": 0.04,
       "prior": -0.45,
-      "est_minutes": 352.0,
-      "possessions": 616.0,
+      "est_minutes": 353.0,
+      "possessions": 617.0,
       "RAPM_Rank": 181
     },
     {
@@ -16195,7 +16195,7 @@
       "player": "PARRA, JOEL",
       "team": "BAR",
       "RAPM": -0.45,
-      "ORAPM": 0.13,
+      "ORAPM": 0.14,
       "DRAPM": -0.58,
       "RAPM_basic": -0.52,
       "prior": 0.09,
@@ -16219,7 +16219,7 @@
       "player": "WALKUP, THOMAS",
       "team": "DUB",
       "RAPM": -0.46,
-      "ORAPM": -0.69,
+      "ORAPM": -0.68,
       "DRAPM": 0.23,
       "RAPM_basic": -0.04,
       "prior": -0.48,
@@ -16315,7 +16315,7 @@
       "player": "KALAITZAKIS, PANAGIOTIS",
       "team": "PAN",
       "RAPM": -0.57,
-      "ORAPM": -1.03,
+      "ORAPM": -1.02,
       "DRAPM": 0.46,
       "RAPM_basic": 0.07,
       "prior": -0.69,
@@ -16436,7 +16436,7 @@
       "team": "RED",
       "RAPM": -0.77,
       "ORAPM": -1.72,
-      "DRAPM": 0.95,
+      "DRAPM": 0.94,
       "RAPM_basic": -0.13,
       "prior": -0.76,
       "est_minutes": 595.0,
@@ -16678,7 +16678,7 @@
       "ORAPM": -0.84,
       "DRAPM": -0.44,
       "RAPM_basic": -0.62,
-      "prior": -0.73,
+      "prior": -0.72,
       "est_minutes": 429.0,
       "possessions": 751.0,
       "RAPM_Rank": 227
@@ -16688,7 +16688,7 @@
       "team": "TEL",
       "RAPM": -1.33,
       "ORAPM": -1.09,
-      "DRAPM": -0.24,
+      "DRAPM": -0.25,
       "RAPM_basic": -1.2,
       "prior": -0.21,
       "est_minutes": 734.0,
@@ -16723,7 +16723,7 @@
       "player": "AYAYI, JOEL",
       "team": "PRS",
       "RAPM": -1.35,
-      "ORAPM": -0.85,
+      "ORAPM": -0.84,
       "DRAPM": -0.5,
       "RAPM_basic": -1.23,
       "prior": -0.22,
@@ -16808,24 +16808,24 @@
       "rank": 2
     },
     {
+      "player": "SHORTS, TJ",
+      "team": "PAM",
+      "wpa": 707.57,
+      "plays": 712,
+      "rank": 3
+    },
+    {
       "player": "ROBINSON, JUSTIN",
       "team": "BAR",
       "wpa": 696.76,
       "plays": 598,
-      "rank": 3
+      "rank": 4
     },
     {
       "player": "JONES, CARLIK",
       "team": "PAR",
-      "wpa": 656.45,
-      "plays": 623,
-      "rank": 4
-    },
-    {
-      "player": "SHORTS, TJ",
-      "team": "PAM",
-      "wpa": 648.62,
-      "plays": 711,
+      "wpa": 615.75,
+      "plays": 624,
       "rank": 5
     },
     {
@@ -16850,17 +16850,17 @@
       "rank": 8
     },
     {
-      "player": "BROOKS, ARMONI",
-      "team": "PAM",
-      "wpa": 521.18,
-      "plays": 503,
-      "rank": 9
-    },
-    {
       "player": "BACON, DWAYNE",
       "team": "DUB",
       "wpa": 508.36,
       "plays": 533,
+      "rank": 9
+    },
+    {
+      "player": "BROOKS, ARMONI",
+      "team": "PAM",
+      "wpa": 502.89,
+      "plays": 503,
       "rank": 10
     },
     {
@@ -16880,14 +16880,14 @@
     {
       "player": "DIARRA, ALIOU",
       "team": "VIR",
-      "wpa": 459.14,
-      "plays": 547,
+      "wpa": 462.87,
+      "plays": 548,
       "rank": 13
     },
     {
       "player": "MOORE, WENDELL",
       "team": "VIR",
-      "wpa": 457.71,
+      "wpa": 459.96,
       "plays": 477,
       "rank": 14
     },
@@ -16908,7 +16908,7 @@
     {
       "player": "CARR, MARCUS",
       "team": "VIR",
-      "wpa": 441.47,
+      "wpa": 440.7,
       "plays": 519,
       "rank": 17
     },
@@ -16979,21 +16979,21 @@
       "player": "MADAR, YAM",
       "team": "TEL",
       "wpa": 418.8,
-      "plays": 515,
+      "plays": 516,
       "rank": 27
-    },
-    {
-      "player": "FRAZIER, TRENT",
-      "team": "VIR",
-      "wpa": 411.87,
-      "plays": 458,
-      "rank": 28
     },
     {
       "player": "ALSTON JR., DERRICK",
       "team": "VIR",
       "wpa": 401.77,
       "plays": 415,
+      "rank": 28
+    },
+    {
+      "player": "FRAZIER, TRENT",
+      "team": "VIR",
+      "wpa": 400.67,
+      "plays": 458,
       "rank": 29
     },
     {
@@ -17123,24 +17123,24 @@
       "rank": 47
     },
     {
-      "player": "TAYLOR, KAMERON",
-      "team": "PAM",
-      "wpa": 334.84,
-      "plays": 477,
-      "rank": 48
-    },
-    {
       "player": "BROWN, STERLING",
       "team": "ZAL",
       "wpa": 333.22,
       "plays": 333,
-      "rank": 49
+      "rank": 48
     },
     {
       "player": "MORGAN, CONOR",
       "team": "BES",
       "wpa": 332.11,
       "plays": 333,
+      "rank": 49
+    },
+    {
+      "player": "TAYLOR, KAMERON",
+      "team": "PAM",
+      "wpa": 331.84,
+      "plays": 477,
       "rank": 50
     },
     {
@@ -17207,31 +17207,31 @@
       "rank": 59
     },
     {
+      "player": "MIROTIC, NIKOLA",
+      "team": "PAM",
+      "wpa": 310.03,
+      "plays": 332,
+      "rank": 60
+    },
+    {
       "player": "LEDAY, ZACH",
       "team": "HTA",
       "wpa": 309.33,
-      "plays": 388,
-      "rank": 60
+      "plays": 387,
+      "rank": 61
     },
     {
       "player": "OBST, ANDREAS",
       "team": "MUN",
       "wpa": 309.09,
       "plays": 400,
-      "rank": 61
+      "rank": 62
     },
     {
       "player": "SORKIN, ROMAN",
       "team": "TEL",
       "wpa": 305.41,
       "plays": 380,
-      "rank": 62
-    },
-    {
-      "player": "MIROTIC, NIKOLA",
-      "team": "PAM",
-      "wpa": 303.26,
-      "plays": 332,
       "rank": 63
     },
     {
@@ -17284,38 +17284,38 @@
       "rank": 70
     },
     {
+      "player": "SAKO, NEAL",
+      "team": "PAM",
+      "wpa": 281.1,
+      "plays": 484,
+      "rank": 71
+    },
+    {
       "player": "HAYES, KEVARRIUS",
       "team": "PAR",
       "wpa": 280.41,
       "plays": 354,
-      "rank": 71
+      "rank": 72
     },
     {
       "player": "CROWDER, JAE",
       "team": "ASV",
       "wpa": 279.58,
       "plays": 415,
-      "rank": 72
+      "rank": 73
     },
     {
       "player": "BUTLER, JARED",
       "team": "RED",
       "wpa": 277.07,
       "plays": 391,
-      "rank": 73
+      "rank": 74
     },
     {
       "player": "WATERS, TREMONT",
       "team": "ASV",
       "wpa": 272.92,
       "plays": 418,
-      "rank": 74
-    },
-    {
-      "player": "SAKO, NEAL",
-      "team": "PAM",
-      "wpa": 270.3,
-      "plays": 484,
       "rank": 75
     },
     {
@@ -17378,7 +17378,7 @@
       "player": "HOARD, JAYLEN",
       "team": "TEL",
       "wpa": 255.99,
-      "plays": 410,
+      "plays": 409,
       "rank": 84
     },
     {
@@ -17615,7 +17615,7 @@
     {
       "player": "KLINTMAN, BO",
       "team": "VIR",
-      "wpa": 203.66,
+      "wpa": 206.24,
       "plays": 290,
       "rank": 118
     },
@@ -17650,7 +17650,7 @@
     {
       "player": "BELLO, RASHEED",
       "team": "VIR",
-      "wpa": 194.14,
+      "wpa": 194.44,
       "plays": 393,
       "rank": 123
     },
@@ -17777,7 +17777,7 @@
       "player": "EDWARDS, KESSLER",
       "team": "VIR",
       "wpa": 174.27,
-      "plays": 375,
+      "plays": 374,
       "rank": 141
     },
     {
@@ -17804,7 +17804,7 @@
     {
       "player": "DIOUF, MOUHAMET",
       "team": "VIR",
-      "wpa": 164.41,
+      "wpa": 168.2,
       "plays": 359,
       "rank": 145
     },
@@ -17858,17 +17858,17 @@
       "rank": 152
     },
     {
-      "player": "OSETKOWSKI, DYLAN",
-      "team": "PAM",
-      "wpa": 151.96,
-      "plays": 374,
-      "rank": 153
-    },
-    {
       "player": "THOMPSON, DARIUS",
       "team": "MIL",
       "wpa": 151.41,
       "plays": 325,
+      "rank": 153
+    },
+    {
+      "player": "OSETKOWSKI, DYLAN",
+      "team": "PAM",
+      "wpa": 148.78,
+      "plays": 374,
       "rank": 154
     },
     {
@@ -18253,7 +18253,7 @@
       "player": "PAPANIKOLAOU, KOSTAS",
       "team": "OLY",
       "wpa": 78.53,
-      "plays": 187,
+      "plays": 188,
       "rank": 209
     },
     {
@@ -18264,38 +18264,38 @@
       "rank": 210
     },
     {
+      "player": "HACKETT, DANIEL",
+      "team": "VIR",
+      "wpa": 75.97,
+      "plays": 223,
+      "rank": 211
+    },
+    {
       "player": "PONS, YVES",
       "team": "ASV",
       "wpa": 75.54,
       "plays": 176,
-      "rank": 211
+      "rank": 212
     },
     {
       "player": "EVBUOMWAN, TOSAN",
       "team": "BAR",
       "wpa": 75.52,
       "plays": 184,
-      "rank": 212
+      "rank": 213
     },
     {
       "player": "DOSSOU-YOVO, MATHIS",
       "team": "ASV",
       "wpa": 75.4,
       "plays": 108,
-      "rank": 213
+      "rank": 214
     },
     {
       "player": "SLOUKAS, KOSTAS",
       "team": "PAN",
       "wpa": 74.41,
       "plays": 118,
-      "rank": 214
-    },
-    {
-      "player": "HACKETT, DANIEL",
-      "team": "VIR",
-      "wpa": 74.06,
-      "plays": 223,
       "rank": 215
     },
     {
@@ -23118,7 +23118,7 @@
         "Conf": 91.9,
         "Insight": "❄️ ASVEL Lost 6 Straight\nAdj Net: -0.1 v -8.6  |  Elo: 1508 v 1411\nL5: 1-4 v 0-5  |  H: 4-3 v A: 1-6\nKey players — H: Bryant  |  A: Mills",
         "Date": "Dec 10, 2026",
-        "Time": "19:00"
+        "Time": "19:45"
       },
       {
         "Round": 16,
