@@ -17,13 +17,13 @@
 - Progress bar: 4px, rounded, track `var(--border)`, fill `var(--accent-purple)`, width = `(step - gap) / step` as a percent; `role="progressbar"`, `aria-valuenow` (rounded percent), `aria-valuemin="0"`, `aria-valuemax="100"`, `aria-label` "3,988 of 4,000 points" (current total = value − gap, thousands separators, same stat words as the line).
 - Player links in the cards: underline on `:hover` and `:focus-visible` only.
 - Footer `.65rem`, `var(--text-secondary)`, no extra opacity.
-- On-this-day line: year as a small muted tag, name, bold stats, then ` · ` + score `PAR 98–89 IST` (en dash U+2013, team's points first) linked to Replay; with `team_pts` or `opp_pts` missing, fall back to `PAR vs IST` (today's text).
+- On-this-day line: year as a small muted tag, name, bold stats, then ` · ` + score with club names from `TEAM_NAMES` (`deps.names`), e.g. `Partizan 98–89 Anadolu Efes` (en dash U+2013, team's name and points first; code when a name is missing) linked to Replay; with `team_pts` or `opp_pts` missing, `Partizan vs Anadolu Efes`. (Owner decision mid-build: codes are cryptic.)
 - Everything still escaped; names via `PlayerNames`/`PlayerLinks` as today.
 - Output files still rewritten only when bytes change.
 
 ## Review Focus
 
-1. An old game with missing `team_pts`/`opp_pts` in the box scores: the line falls back to `PAR vs IST`, no "undefined" or "NaN".
+1. An old game with missing `team_pts`/`opp_pts` in the box scores: the line falls back to `Partizan vs Anadolu Efes`, no "undefined" or "NaN".
 2. An old club with no logo file: `TeamLogos.html` falls back to its badge; the line still reads.
 3. Progress bar at the edges: gap equal to the step (just passed the previous milestone) → near 0%, never negative; never over 100%.
 4. A `games` milestone ("1 from 200 games"): label reads "199 of 200 games".
@@ -52,7 +52,7 @@
 **Interfaces:**
 - Consumes: Task 1's `step`, `team_pts`, `opp_pts`. `deps` gains `logo: (code, size) => html` (same as `hub-latest.js`'s bootstrap).
 
-- [ ] **Step 1: Failing tests:** achievement wrapped in the bold accent element for a reached, an upcoming and a streak line; `deps.logo` called with the team code and 18 and no team-code text span rendered; progress bar for gap 12, value 4000, step 1000 → width `98.8%`, `aria-valuenow="99"`, `aria-label="3,988 of 4,000 points"`; games milestone gap 1, value 200 → `aria-label="199 of 200 games"`; gap 1000 with step 1000 → `0%`; score line `PAR 98–89 IST` with an en dash; missing scores → `PAR vs IST`; year rendered in its tag element.
+- [ ] **Step 1: Failing tests:** achievement wrapped in the bold accent element for a reached, an upcoming and a streak line; `deps.logo` called with the team code and 18 and no team-code text span rendered; progress bar for gap 12, value 4000, step 1000 → width `98.8%`, `aria-valuenow="99"`, `aria-label="3,988 of 4,000 points"`; games milestone gap 1, value 200 → `aria-label="199 of 200 games"`; gap 1000 with step 1000 → `0%`; score line `Partizan 98–89 Anadolu Efes` with an en dash; missing scores → `Partizan vs Anadolu Efes`; missing name → code; year rendered in its tag element.
 - [ ] **Step 2: Run** `node --test tests/js/hub-hooks.test.js` — new tests fail.
 - [ ] **Step 3: Implement** in `hub-hooks.js` and the styles in `index.html` (hover/focus underline, footer size, bar, year tag, logo spacing).
 - [ ] **Step 4: Run** `node --test tests/js/*.test.js` and `.venv/Scripts/python.exe -m pytest tests/ -q` — all pass.

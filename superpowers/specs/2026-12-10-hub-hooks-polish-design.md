@@ -21,7 +21,7 @@ Hub cards read like a plain list; the achievement doesn't stand out in a screens
 5. **Quieter footer:** the "Euroleague Analytics" footer drops to `.65rem`. It stays at `var(--text-secondary)` without
    the extra opacity, so it remains readable (the site's readable-grey rule from the colour batch).
 6. **Final score in On this day:** each game line ends with the score from the player's team's side, linked to Replay:
-   `PAR 98–89 IST` (en dash). The year becomes a small muted tag before the name. Data gains `team_pts` and `opp_pts`
+   `Partizan 98–89 Anadolu Efes` (en dash), using the club names from `TEAM_NAMES` (owner's choice: codes are cryptic for most readers; the code is the fallback when a name is missing). The year becomes a small muted tag before the name. Data gains `team_pts` and `opp_pts`
    on each On-this-day game (from the box-score columns of the same names).
 
 New line shapes:
@@ -31,7 +31,7 @@ New line shapes:
 [logo] S. Vezenkov  12 from 4,000 points
        ███████████████████████████░
 [logo] S. Vezenkov  11 straight 15+ PIR games
-[2009] A. Maric  34 pts 16 reb 1 ast  · PAR 98–89 IST
+[2009] A. Maric  34 pts 16 reb 1 ast  · Partizan 93–92 Anadolu Efes
 ```
 
 ## Approaches
