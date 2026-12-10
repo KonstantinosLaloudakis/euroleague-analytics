@@ -11,11 +11,11 @@ Hub cards read like a plain list; the achievement doesn't stand out in a screens
    bold, primary colour.
 2. **Team logos instead of team codes** in Milestones and Hot streaks: `TeamLogos.html(code, { size: 18 })` before the
    name, replacing the grey code. Same white-circle look as the rest of the site.
-3. **Progress bar under each Coming-up line:** a thin bar (4px, rounded, track `var(--border)`, fill
-   `var(--accent-purple)`) showing how far the player is through the current step, e.g. Vezenkov at 3,988 towards
-   4,000 with step 1,000 is 98.8% full. Accessible: `role="progressbar"` with `aria-valuenow` (rounded percent),
-   `aria-valuemin="0"`, `aria-valuemax="100"`, and an `aria-label` like "3,988 of 4,000 points". The data gains a
-   `step` field on every milestone (1000/500/500/100/100) so the page doesn't duplicate the step table.
+3. **Current total after each Coming-up line** (owner decision, replacing the progress bar): a muted
+   `<span class="hub-hook-count">3,988 / 4,000</span>` (current total = value − gap, thousands separators) after the
+   achievement, in `var(--text-secondary)`, smaller than the line, `white-space: nowrap`. Why: Coming up only lists
+   players within about one game of the milestone, so a bar was always 95–100% full and read as an underline. The data
+   keeps its `step` field (1000/500/500/100/100); the page no longer needs it.
 4. **Names look clickable:** player links in the three cards get an underline on hover and focus (no colour change at
    rest).
 5. **Quieter footer:** the "Euroleague Analytics" footer drops to `.65rem`. It stays at `var(--text-secondary)` without

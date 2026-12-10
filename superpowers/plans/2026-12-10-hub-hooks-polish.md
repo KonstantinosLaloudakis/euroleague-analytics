@@ -57,3 +57,11 @@
 - [ ] **Step 3: Implement** in `hub-hooks.js` and the styles in `index.html` (hover/focus underline, footer size, bar, year tag, logo spacing).
 - [ ] **Step 4: Run** `node --test tests/js/*.test.js` and `.venv/Scripts/python.exe -m pytest tests/ -q` — all pass.
 - [ ] **Step 5: Commit** `feat: clearer Hub milestone, streak and On this day cards`
+
+## Owner decision after Task 2 (2026-12-10)
+
+The progress bar is replaced by a muted count `3,988 / 4,000` after each Coming-up line (`hub-hook-count`,
+`var(--text-secondary)`, smaller, `white-space: nowrap`): Coming up lists only players within about one game of a
+milestone, so the bar was always 95–100% full. The On this day score (`Partizan 93–92 Anadolu Efes`) gets
+`white-space: nowrap` on the score so it never breaks after the en dash. Tests: count `3,988 / 4,000` and
+`199 / 200` for the games case; no `progressbar` anywhere; reached lines have no count.
