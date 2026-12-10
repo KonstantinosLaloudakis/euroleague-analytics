@@ -1,6 +1,6 @@
 # UI/UX backlog
 
-From the full-site review on 2026-11-18: all 19 pages at desktop (1440px) and phone (390px) widths, including
+From the full-site review on 2026-11-18 (items 1–18) and the second review on 2026-12-10 (items 19–34): all 19 pages at desktop (1440px) and phone (390px) widths, including
 the states after picking a team, player or game. Ordered by impact within each section. Finished items move to
 "Done" at the bottom with their merge commit.
 
@@ -30,6 +30,62 @@ the states after picking a team, player or game. Ordered by impact within each s
 16. **Spelling:** the brand says "Euroleague"; the competition's own spelling is "EuroLeague". Pick one.
 
 *(Items 17–18 done — see "Done" below.)*
+
+## Second review (2026-12-10)
+
+All 21 pages at phone (390px) and desktop (1280/1440px): automated checks (contrast, sideways scroll, tap
+targets, text size, console errors, failed requests, alt text, page weight) plus a visual pass. Clean: no
+console errors, no failed requests, no page scrolls sideways, one h1 per page, no images without alt text.
+Ordered by impact.
+
+### Phones
+
+19. **Team pickers push the content off the screen** on Team Deep-Dive and Playmaking: the 20-card team grid
+    is about 1,400px tall on a phone, so the selected team's data starts two screens down. On phones use a
+    compact picker (a swipeable logo row or a dropdown) and keep the data on the first screen.
+20. **Tap targets too small** (guideline ~44px; these are 13–28px tall): Game Finder phase/milestone
+    checkboxes (13px), "+ Add condition" (18px), condition fields and example chips; Records "Career minimum"
+    select (21px); Recap round pills (22×28); GCI History team pills (23px); Playoffs "→" series link (20×23);
+    tab buttons on Lineups, Pace, Replay, Records (24–28px); Compare "View career" links; Hub "Full recap →".
+21. **Replay chart on phones:** the chart title ("Anadolu Efes Istanbul 78 - 79 Valencia Basket") runs
+    underneath the Win Probability / Score Margin buttons, and the "IST" team label collides with "Q1".
+    Drop the in-chart title on phones (the game picker already shows it) and move the team labels clear.
+22. **MVP Race timeline on phones:** the "Round" axis title overlaps the legend, and 20 lines plus a
+    20-name legend are unreadable. Show the top 5 by default with a "show all" toggle, legend below.
+23. **Lineups on phones:** each 5-man row wraps five full names over five lines, so a 7-row table is
+    four screens long. Use surnames on phones.
+24. **Game Finder on phones:** the search form is about two screens tall before any result. Collapse it
+    into a one-line summary ("PTS ≥ 30 · 2026-27 · Edit") after a search.
+25. **Playmaking chord diagram on phones:** player names around the circle are tiny rotated text. Show the
+    top-combo list first on phones, or label arcs with surnames at a readable size.
+
+### Readability
+
+26. **Text under 11px** on about half the pages: Game Finder and Records table headers (9px); Game
+    Control labels and superlatives (9.6–10.4px); Pace, GCI History, Title Race, Compare, Lineups headers
+    (10px); playoff series-length labels (9.9px); standings cutoff labels (10.4px). Set an 11px floor.
+27. **Two low-contrast leftovers:** the Playoff Simulator note link "Top 4 / 6 / 10 odds on the Season
+    Hub" is unstyled browser blue (1.7:1); the Records legend ("Career totals = Σ(stat × GP) …") is
+    hard-coded `#334155` (1.8:1).
+28. **Playoff bracket truncates team names** even on desktop ("Paris …", "Valenc…", "Crven…"). Use short
+    names or logos plus codes in the narrow slots.
+29. **Shot Lab "VS AVG" column** shows 0.0% and "-0.0%" when the league average is selected (comparing the
+    league to itself). Hide the column or show "—" in that view.
+
+### Consistency
+
+30. **Three "last updated" formats** ("Data as of Round 15 · Updated 10 Dec 2026", "Updated 9 Dec 2026
+    22:05 UTC", "Last updated: Dec 10, 2026, 12:05 AM"), some pages a day behind others, and many pages
+    show none. One format from one source, on every data page.
+31. **About is about 20,000px tall on phones** with no contents list. Add jump links to its sections.
+32. **Game Control's GCI leaderboard** uses team-color dots where the rest of the site now uses logos.
+
+### Performance (check, then decide)
+
+33. **Season Hub loads slowest:** 63 requests and about 4s locally, other pages under 1s. Find what
+    dominates (Plotly, charts, logos) before changing anything.
+34. **`player_career_stats.json`** is 516KB compressed (3MB raw) and is loaded whole by Careers, Compare
+    and Records. Per-player files (like the game logs) would cut Careers to a few KB.
 
 ## Data gaps seen on the site (not UI, but visible)
 
