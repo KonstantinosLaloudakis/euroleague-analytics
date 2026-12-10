@@ -578,24 +578,17 @@ function buildPaintCourt(p, league, teamColor) {
     // Half-court paint area, simplified top-down view
     // Basket at bottom-center, paint rectangle, 3 zones: left, center, right
 
-    function fgColor(fgp) {
-        if (fgp == null) return '#374151';
-        if (fgp >= 70) return '#22c55e';
-        if (fgp >= 60) return '#86efac';
-        if (fgp >= 50) return '#fbbf24';
-        if (fgp >= 40) return '#fb923c';
-        return '#ef4444';
-    }
-
     function zoneCircle(cx, cy, att, fgp, label, total) {
         const maxR = 42;
         const minR = 16;
         const r = Math.min(maxR, Math.max(minR, Math.sqrt(att / total) * maxR * 2.5));
-        const fill = fgColor(fgp);
+        const t = HeatShade.scale(fgp, 35, 75);
+        const fill = fgp == null ? '#374151' : '#a855f7';
+        const fillOp = fgp == null ? 0.25 : (0.1 + 0.5 * t).toFixed(2);
         const fgText = fgp != null ? `${fgp}%` : '–';
         return `
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="0.25" stroke="${fill}" stroke-width="2"/>
-            <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="${fill}" font-size="14" font-weight="800">${fgText}</text>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${fillOp}" stroke="${fill}" stroke-width="2"/>
+            <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#f0f0f5" font-size="14" font-weight="800">${fgText}</text>
             <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#9ca3af" font-size="10">${att} att</text>
             <text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="#8b93a1" font-size="9">${label}</text>
         `;

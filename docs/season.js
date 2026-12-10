@@ -130,7 +130,7 @@ function renderStandings(teams) {
             let divider = '';
             if (PLAYOFF_CUTOFFS[rank - 1]) {
                 const label = rank - 1 === 4 ? 'Top 4 cutoff' : rank - 1 === 6 ? 'Playoff cutoff (Top 6)' : 'Play-in cutoff (Top 10)';
-                                divider = `<tr class="cutoff-row ${PLAYOFF_CUTOFFS[rank - 1]}">
+                divider = `<tr class="cutoff-row ${PLAYOFF_CUTOFFS[rank - 1]}">
                     <td colspan="${cols.length}" style="border-top:2px solid var(--border-hover);padding:0">
                         <span class="cutoff-label" style="color:var(--text-secondary)">${label}</span>
                     </td>

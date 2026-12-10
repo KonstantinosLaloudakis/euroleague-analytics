@@ -67,3 +67,36 @@ def test_mvp_lines_straight():
     js = read("mvp.js")
     assert "'spline'" not in js
     assert "shape: 'linear'" in js
+
+
+def _between(js, start, end):
+    i = js.index(start)
+    return js[i:js.index(end, i)]
+
+
+def test_paint_court_one_hue():
+    body = _between(read("shots.js"), "function buildPaintCourt", "\n}\n")
+    assert "HeatShade" in body and "fgColor" not in body
+    for c in ("#22c55e", "#86efac", "#fbbf24", "#fb923c", "#ef4444"):
+        assert c not in body
+
+
+def test_team_playoff_odds_one_hue():
+    body = _between(read("team.js"), "function renderPlayoffOdds", "// Projected wins")
+    for c in ("accent-green", "accent-gold", "accent-red"):
+        assert c not in body
+
+
+def test_seed_prob_text_neutral():
+    js = read("playoffs.js")
+    assert "probColor" not in js
+
+
+def test_pir_single_emphasis():
+    line = [l for l in read("recap.js").splitlines() if "const pirColor" in l][0]
+    assert "accent-green" not in line and "accent-blue" not in line
+
+
+def test_eliminated_rows_dimmed():
+    m = re.search(r"tr\.eliminated td\s*\{([^}]*)\}", read("title-race.html"))
+    assert m and "opacity" in m.group(1)

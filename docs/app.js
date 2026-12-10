@@ -698,7 +698,7 @@ function renderChart(data, taName, tbName) {
                 { type: 'scatterpolar', r: getFactors(tb), theta: rCats, fill: 'toself', name: tbName, line: { color: '#3b82f6' }, fillcolor: 'rgba(59,130,246,0.2)' },
             ], {
                 polar: {
-                    radialaxis: { visible: true, range: [0, 80], color: '#4b5563', gridcolor: '#334155' },
+                    radialaxis: { visible: true, range: [0, 80], color: '#8b93a1', gridcolor: '#334155' },
                     angularaxis: { color: '#9ca3af', gridcolor: '#334155' },
                     bgcolor: 'transparent',
                 },

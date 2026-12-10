@@ -241,7 +241,7 @@ async function renderBoxScore(idx, roster, totals, color) {
     function playerRow(p) {
         const pm = p.pm > 0 ? `+${p.pm}` : p.pm;
         const pmColor = p.pm > 0 ? 'var(--accent-green)' : p.pm < 0 ? 'var(--accent-red)' : '';
-        const pirColor = p.pir >= 20 ? 'var(--accent-green)' : p.pir >= 10 ? 'var(--accent-blue)' : '';
+        const pirColor = p.pir >= 20 ? 'var(--text-primary)' : '';
         const nameHtml = PlayerLinks.link(p.name);
         return `<tr>
             <td>

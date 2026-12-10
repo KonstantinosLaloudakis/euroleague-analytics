@@ -426,7 +426,7 @@ function renderSide(team, prob, winner, round, idx, side) {
     const check = isWinner ? '<div class="seed-check">✓</div>' : '<div class="seed-check"></div>';
 
     const probText = prob !== null
-        ? `<div class="seed-prob" style="color:${probColor(prob)}">${(prob * 100).toFixed(0)}%</div>`
+        ? `<div class="seed-prob" style="color:var(--text-primary)">${(prob * 100).toFixed(0)}%</div>`
         : '';
 
     // Winner can be clicked to undo (unless locked by real results); non-winner side locked when winner is set
@@ -451,13 +451,6 @@ function renderSide(team, prob, winner, round, idx, side) {
         ${probText}
         ${check}
     </div>`;
-}
-
-function probColor(p) {
-    if (p >= 0.65) return '#22c55e';
-    if (p >= 0.50) return '#a3e635';
-    if (p >= 0.35) return '#fbbf24';
-    return '#f87171';
 }
 
 // Series length distribution: mini bar chart showing P(in 3), P(in 4), P(in 5)

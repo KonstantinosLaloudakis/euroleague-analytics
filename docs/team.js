@@ -410,9 +410,7 @@ function renderPlayoffOdds(team, color) {
         const pct = Math.round(item.pct || 0);
         const clinched = (team.clinched || {})[item.key];
         const eliminated = (team.eliminated || {})[item.key];
-        const barColor = pct >= 70 ? 'var(--accent-green)'
-                       : pct >= 40 ? 'var(--accent-gold)'
-                       : 'var(--accent-red)';
+        const barColor = 'var(--accent-purple)';
         return `<div class="odds-row">
             <span class="odds-label" title="${item.desc}">${item.label}</span>
             <div class="odds-bar-wrap">
