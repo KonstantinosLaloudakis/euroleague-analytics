@@ -462,8 +462,8 @@ function tendencyTag(p) {
 
 function fgpCell(val) {
     if (val == null) return '–';
-    const color = val >= 65 ? '#22c55e' : val >= 55 ? '#a3e635' : val >= 45 ? '#fbbf24' : '#f87171';
-    return `<span style="color:${color};font-weight:700">${val}%</span>`;
+    const shade = HeatShade.style(HeatShade.scale(val, 35, 75));
+    return `<span class="pct-cell" style="background:${shade.background};color:${shade.color};font-weight:700">${val}%</span>`;
 }
 
 function renderPaintPlayers() {

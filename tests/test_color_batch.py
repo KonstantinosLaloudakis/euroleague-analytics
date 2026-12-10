@@ -43,3 +43,27 @@ def test_no_muted_grey_text_in_js():
         assert not re.search(r"(tickfont|font)\s*:\s*\{[^}]*color:\s*'#6b7280'", src), p.name
         assert 'color:#6b7280"' not in src, p.name
         assert 'fill="#6b7280"' not in src, p.name
+
+
+def test_fgp_cell_uses_heat_shade():
+    js = read("shots.js")
+    body = js[js.index("function fgpCell"):]
+    body = body[:body.index("function renderPaintPlayers")]
+    assert "HeatShade" in body
+    for c in ("#22c55e", "#a3e635", "#fbbf24", "#f87171"):
+        assert c not in body
+
+
+def test_shots_loads_heat_shade_first():
+    html = read("shots.html")
+    assert html.index("heat-shade.js") < html.index('shots.js"')
+
+
+def test_accuracy_dots_single_color():
+    assert "accByRound.map(" not in read("season.js")
+
+
+def test_mvp_lines_straight():
+    js = read("mvp.js")
+    assert "'spline'" not in js
+    assert "shape: 'linear'" in js

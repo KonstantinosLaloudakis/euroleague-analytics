@@ -811,7 +811,7 @@ function renderAccuracyStats(accuracy) {
                 x: rounds,
                 y: accByRound,
                 line: { color: '#6366f1', width: 2 },
-                marker: { color: accByRound.map(v => v >= 70 ? '#22c55e' : v >= 50 ? '#f59e0b' : '#ef4444'), size: 7 },
+                marker: { color: '#6366f1', size: 7 },
                 hovertemplate: 'Round %{x}: %{y:.1f}%<extra></extra>',
             },
             {

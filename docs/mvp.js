@@ -321,7 +321,7 @@ function renderRaceChart() {
             y: data.scores,
             name: PlayerNames.short(name),
             mode: 'lines+markers',
-            line: { color, width: 2.5, shape: 'spline' },
+            line: { color, width: 2.5, shape: 'linear' },
             marker: { size: 6, color },
             customdata: data.rounds.map(() => name),
             hovertemplate: `<b>${PlayerNames.full(name)}</b><br>Round %{x}<br>Score: %{y:.1f}` +
