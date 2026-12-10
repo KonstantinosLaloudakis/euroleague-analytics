@@ -177,7 +177,7 @@ function renderScatter() {
         const t = s => (narrow ? s.replace(' · ', '<br>') : s);
         const cap = (cx, cy, xanchor, yanchor, yshift, text) => ({
             x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift, text,
-            showarrow: false, font: { size: 10, color: '#6b7280' },
+            showarrow: false, font: { size: 10, color: '#8b93a1' },
         });
         p.annotations = [
             cap(xHi, yHi, 'right', 'bottom', p.shift, t('High control · High drama')),

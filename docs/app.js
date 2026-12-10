@@ -353,7 +353,7 @@ function _buildWPChart(full, ta, tb, taName, tbName) {
             { x: 0.5, y: 3, text: `<b>${tb}</b>`, showarrow: false, font: { size: 14, color: '#3b82f6' }, xref: 'x', yref: 'y', xanchor: 'left' },
             ...[1, 2, 3, 4].map((q, i) => ({
                 x: 5 + i * 10, y: 96, text: `Q${q}`, showarrow: false,
-                font: { size: 10, color: '#6b7280' }, xref: 'x', yref: 'y',
+                font: { size: 10, color: '#8b93a1' }, xref: 'x', yref: 'y',
             })),
         ],
     };
@@ -433,7 +433,7 @@ function _buildMarginChart(full, ta, tb, taName, tbName) {
             { x: 0.5, y: 0.04, text: `▼ ${tbName} leading`, showarrow: false, font: { size: 11, color: '#3b82f6' }, xref: 'x', yref: 'paper', xanchor: 'left', opacity: 0.7 },
             ...[1, 2, 3, 4].map((q, i) => ({
                 x: 5 + i * 10, y: 0.99, text: `Q${q}`, showarrow: false,
-                font: { size: 10, color: '#6b7280' }, xref: 'x', yref: 'paper',
+                font: { size: 10, color: '#8b93a1' }, xref: 'x', yref: 'paper',
             })),
         ],
     };
@@ -492,7 +492,7 @@ function renderWPALeaderboard(wpaData, ta, tb, taName, tbName) {
 
     const labels = combined.map(p => {
         const short = PlayerNames.short(p.name);
-        return `${short} <span style="color:#6b7280">(${p.team})</span>`;
+        return `${short} <span style="color:#8b93a1">(${p.team})</span>`;
     });
     const values = combined.map(p => parseFloat(p.wpa.toFixed(3)));
     const colors = combined.map(p =>
@@ -698,7 +698,7 @@ function renderChart(data, taName, tbName) {
                 { type: 'scatterpolar', r: getFactors(tb), theta: rCats, fill: 'toself', name: tbName, line: { color: '#3b82f6' }, fillcolor: 'rgba(59,130,246,0.2)' },
             ], {
                 polar: {
-                    radialaxis: { visible: true, range: [0, 80], color: '#4b5563', gridcolor: '#334155' },
+                    radialaxis: { visible: true, range: [0, 80], color: '#8b93a1', gridcolor: '#334155' },
                     angularaxis: { color: '#9ca3af', gridcolor: '#334155' },
                     bgcolor: 'transparent',
                 },

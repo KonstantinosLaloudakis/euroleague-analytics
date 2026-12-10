@@ -363,7 +363,7 @@ function renderRadarChart(a, b) {
             radialaxis: {
                 visible: true,
                 range: [0, 100],
-                tickfont: { color: '#4b5563', size: 10 },
+                tickfont: { color: '#8b93a1', size: 10 },
                 gridcolor: '#2d2e3a',
                 linecolor: '#2d2e3a',
             },

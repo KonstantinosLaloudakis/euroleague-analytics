@@ -204,16 +204,16 @@ function renderFormChart(team) {
         margin: { t: 10, r: 55, b: 35, l: 35 },
         bargap: 0.15,
         xaxis: {
-            tickfont: { color: '#6b7280', size: 11 },
+            tickfont: { color: '#8b93a1', size: 11 },
             gridcolor: '#2d2e3a',
             tickmode: 'linear',
             tick0: 1,
             dtick: rounds.length > 20 ? 4 : 2,
-            title: { text: 'Round', font: { color: '#6b7280', size: 11 } },
+            title: { text: 'Round', font: { color: '#8b93a1', size: 11 } },
         },
         yaxis: {
             tickvals: [0, 1], ticktext: ['L', 'W'],
-            tickfont: { color: '#6b7280', size: 11 },
+            tickfont: { color: '#8b93a1', size: 11 },
             gridcolor: '#2d2e3a',
             range: [-0.2, 1.4],
         },
@@ -410,9 +410,7 @@ function renderPlayoffOdds(team, color) {
         const pct = Math.round(item.pct || 0);
         const clinched = (team.clinched || {})[item.key];
         const eliminated = (team.eliminated || {})[item.key];
-        const barColor = pct >= 70 ? 'var(--accent-green)'
-                       : pct >= 40 ? 'var(--accent-gold)'
-                       : 'var(--accent-red)';
+        const barColor = 'var(--accent-purple)';
         return `<div class="odds-row">
             <span class="odds-label" title="${item.desc}">${item.label}</span>
             <div class="odds-bar-wrap">
