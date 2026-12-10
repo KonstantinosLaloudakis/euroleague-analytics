@@ -227,6 +227,7 @@ def main():
         ('RAPM Charts', 'visualize_rapm.py'),
         ('Oracle Forecast', 'mvp_oracle.py'),
         ('Oracle Accuracy Tracker', 'oracle_accuracy_tracker.py'),
+        ('Build Round Hooks', 'build_round_hooks.py'),
         ('Dashboard Export', 'export_dashboard_data.py'),
     ]
     

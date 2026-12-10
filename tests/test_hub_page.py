@@ -16,6 +16,18 @@ def test_hub_latest_loaded_after_logos_and_links():
     assert order == sorted(order)
 
 
+def test_hub_hooks_section_and_script_order():
+    assert INDEX.index('id="hub-hooks"') > INDEX.index('id="hub-latest"')
+    order = [INDEX.index(f'src="{s}"') for s in ("player-links.js", "hub-latest.js", "hub-hooks.js")]
+    assert order == sorted(order)
+
+
+def test_hub_hooks_fetches_only_its_two_files():
+    txt = (DOCS / "hub-hooks.js").read_text(encoding="utf-8")
+    fetched = re.findall(r"'(data/[^']+)'", txt)
+    assert sorted(fetched) == ["data/current/on_this_day.json", "data/current/round_hooks.json"]
+
+
 def test_about_still_has_stats():
     about = (DOCS / "about.html").read_text(encoding="utf-8")
     assert "5,000+" in about and "2M+" in about

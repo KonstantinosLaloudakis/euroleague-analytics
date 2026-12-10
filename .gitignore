@@ -41,3 +41,6 @@ data_cache/official_schedule_*.xml
 # Root-level screenshots / verification PNGs
 /*.png
 /data/pbp_2025.csv
+
+# Roster birth-date cache (CI cache, like the other current-season fetch files)
+data_cache/roster_*.json
