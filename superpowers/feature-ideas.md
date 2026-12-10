@@ -68,7 +68,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   `build_player_pages.py`) by season range, phase, team, opponent, home/away, result, starter/bench, player, up to six
   stat conditions and double/triple-double; Games and Players views; every search is a shareable URL. Player games
   only; team-game search not built. Spec: `superpowers/specs/2026-12-09-game-finder-design.md`.
-- **3. Round-by-round extras** (2026-12-10, branch `feat/round-hooks`, not yet merged): three Season Hub cards,
+- **3. Round-by-round extras** (2026-12-10, merge `0e83350c`): three Season Hub cards,
   Milestones (career totals reached last round and coming up, counted since 2007-08), Hot streaks (this season; a missed
   game does not end a streak) and On this day (best performances on today's date in past seasons, plus birthdays).
   `build_round_hooks.py` writes `docs/data/current/round_hooks.json` and `on_this_day.json`; birth dates are cached in
