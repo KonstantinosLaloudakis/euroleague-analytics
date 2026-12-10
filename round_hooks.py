@@ -14,7 +14,7 @@ _STREAK_TEST = {
     'pts10': lambda r: r['pts'] >= 10,
     'three': lambda r: r['fg3m'] >= 1,
     'pir15': lambda r: r['pir'] >= 15,
-    'dd': lambda r: (r['pts'] >= 10) + (r['reb'] >= 10) + (r['ast'] >= 10) >= 2,
+    'dd': lambda r: int(r['pts'] >= 10) + int(r['reb'] >= 10) + int(r['ast'] >= 10) >= 2,
 }
 
 

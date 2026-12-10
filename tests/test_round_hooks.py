@@ -100,17 +100,19 @@ def test_traded_player_uses_current_team():
 
 
 def test_one_line_per_player_and_ordering():
-    past = dict(g(0, '2025-01-01', 1), season=2025, ast=495, fg3m=497, player_id='001', player_name='Both')
-    rows = [past, g(1, '2026-01-01', 1, ast=5, player_id='001', player_name='Both')]
-    rows += [dict(g(0, '2025-01-01', 1), season=2025, pts=3995 - 14, player_id=f'10{i}',
-                  player_name=f'Near{i}') for i in range(6)]
-    rows += [g(1, '2026-01-01', 1, pts=14, player_id=f'10{i}', player_name=f'Near{i}') for i in range(6)]
+    # "Both" reaches 500 assists and, with 4 threes a game, is 1 three from 500: only the reached line
+    rows = [dict(g(0, '2025-01-01', 1), season=2025, ast=495, fg3m=495, player_id='001', player_name='Both'),
+            g(1, '2026-01-01', 1, ast=5, fg3m=4, player_id='001', player_name='Both')]
+    # (gap to 4,000, season average): ratios 0.4, 0.8, 1.0 but raw gaps 12, 8, 5
+    for pid, name, gap, avg in (('100', 'Far', 12, 30), ('101', 'Mid', 8, 10), ('102', 'Close', 5, 5)):
+        rows += [dict(g(0, '2025-01-01', 1), season=2025, pts=4000 - gap - avg, player_id=pid,
+                      player_name=name),
+                 g(1, '2026-01-01', 1, pts=avg, player_id=pid, player_name=name)]
     out = milestones(make_games(rows), S, limit=5)
-    assert out[0]['kind'] == 'reached' and out[0]['player_id'] == '001'
-    assert out[0]['stat'] == 'ast' and out[0]['value'] == 500
     assert [m['player_id'] for m in out].count('001') == 1
-    assert all(m['kind'] == 'upcoming' for m in out[1:])
-    assert len(out) == 5
+    assert (out[0]['kind'], out[0]['player_id'], out[0]['stat'], out[0]['value']) == ('reached', '001', 'ast', 500)
+    assert [(m['kind'], m['name']) for m in out[1:]] == [('upcoming', n) for n in ('Far', 'Mid', 'Close')]
+    assert len(milestones(make_games(rows), S, limit=2)) == 2
 
 
 def _run(values, key='pir', start=1, **extra):
