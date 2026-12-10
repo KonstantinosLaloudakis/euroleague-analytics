@@ -40,3 +40,9 @@ def test_no_text_labels():
     for name in ("season.js", "game-control.js"):
         assert "markers+text" not in read(name), name
     assert "scatter-label-btn" not in read("index.html")
+
+
+def test_scatter_axes_are_fixed():
+    # Logos are sized in data units, so zooming would blow them up.
+    assert read("season.js").count("fixedrange: true") >= 2
+    assert read("game-control.js").count("fixedrange: true") >= 2

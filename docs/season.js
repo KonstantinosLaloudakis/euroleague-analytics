@@ -215,7 +215,7 @@ function renderPowerScatter(teams) {
         const p = ChartLogos.plan({ width: w, height: h, margin, xs: x, ys: y, capH: 28, reversedY: true });
         const cap = (cx, cy, xanchor, yanchor, yshift, title, sub) => ({
             x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift,
-            text: `${title}<br><span style="font-size:10px">${sub}</span>`,
+            text: `${title}<br><span style="font-size:10px;color:#6b7280">${sub}</span>`,
             showarrow: false,
             font: { color: 'rgba(156,163,175,0.35)', size: 13, family: 'Outfit' },
         });
@@ -237,6 +237,7 @@ function renderPowerScatter(teams) {
         margin,
         xaxis: {
             title: 'Adj. Offensive Rating',
+            fixedrange: true,
             range: init.xrange,
             gridcolor: '#2d2e3a',
             zerolinecolor: '#2d2e3a',
@@ -244,6 +245,7 @@ function renderPowerScatter(teams) {
         },
         yaxis: {
             title: 'Adj. Defensive Rating',
+            fixedrange: true,
             range: init.yrange,
             gridcolor: '#2d2e3a',
             zerolinecolor: '#2d2e3a',

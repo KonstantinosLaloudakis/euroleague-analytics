@@ -200,8 +200,8 @@ function renderScatter() {
     };
 
     const layout = Object.assign({}, PLOTLY_THEME, {
-        xaxis: Object.assign({}, PLOTLY_THEME.xaxis, { title: 'GCI Rating', range: init.xrange, autorange: false }),
-        yaxis: Object.assign({}, PLOTLY_THEME.yaxis, { title: 'Drama Index', range: init.yrange, autorange: false }),
+        xaxis: Object.assign({}, PLOTLY_THEME.xaxis, { title: 'GCI Rating', range: init.xrange, autorange: false, fixedrange: true }),
+        yaxis: Object.assign({}, PLOTLY_THEME.yaxis, { title: 'Drama Index', range: init.yrange, autorange: false, fixedrange: true }),
         margin,
         hoverlabel: { font: { color: '#111111' } },
         annotations: init.annotations,
