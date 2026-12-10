@@ -26,6 +26,19 @@ test('pickDay drops current-year games, keeps 3, computes ages', () => {
   assert.strictEqual(d.day, 10);
 });
 
+test('pickDay sorts kept candidates by PIR then points after dropping current year', () => {
+  const otd = { '12-10': { games: [
+    game(2026, 90), game(2009, 30, { pts: 10 }), game(2010, 50), game(2011, 30, { pts: 20 }), game(2012, 40), game(2013, 20),
+  ], birthdays: [] } };
+  const d = pickDay(otd, new Date(2026, 11, 10));
+  assert.deepStrictEqual(d.games.map(g => g.year), [2010, 2012, 2011]);
+});
+
+test('heading escapes the round', () => {
+  const html = renderHubHooks({ phase: 'RS', round: '<b>', milestones: [{ kind: 'reached', stat: 'pts', value: 1000, gap: 0, name: 'A, B', team: 'X', player_id: '1' }], streaks: [] }, null, deps);
+  assert.ok(html.includes('Round &lt;b&gt; '));
+});
+
 test('pickDay leap day and missing key', () => {
   const otd = { '02-29': { games: [game(2012, 30)], birthdays: [] } };
   assert.strictEqual(pickDay(otd, new Date(2028, 1, 29)).games.length, 1);

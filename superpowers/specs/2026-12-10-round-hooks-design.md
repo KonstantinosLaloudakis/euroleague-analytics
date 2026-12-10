@@ -122,7 +122,7 @@ updates Wednesday to Saturday.
   season matched, all with a birth date. Saved to a current-season cache file in `data_cache/` and kept in the CI cache
   like the other current-season fetch files. If the call fails, the last cached file is used; with no cache, the
   birthdays line is simply empty.
-- **New build step**, run by `refresh_all.py` right after `build_player_pages.py`, writing:
+- **New build step**, run by `refresh_all.py` in the visualize/export phase, just before the dashboard export (a non-core step: a failure does not block the data commit), writing:
   - `docs/data/current/round_hooks.json`: season, round label, milestones (reached, coming up) and streaks, already
     ranked and cut to what the cards show, with the player codes the page needs for links.
   - `docs/data/current/on_this_day.json`: keyed by `MM-DD` (366 keys), each with up to 3 games and the birthdays

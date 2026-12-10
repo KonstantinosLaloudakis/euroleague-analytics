@@ -55,8 +55,16 @@ def test_build_script_writes_once(tmp_path):
 
 def test_build_script_no_current_games(tmp_path):
     glob_ = _setup(tmp_path, current=False)
-    assert _run(tmp_path, glob_) == 0
-    assert not (tmp_path / 'out').exists()
+    def no_fetch(url, timeout):
+        raise AssertionError('roster must not be fetched without current games')
+
+    assert build_round_hooks.main(csv_glob=glob_, out_dir=str(tmp_path / 'out'),
+                                  roster_cache=str(tmp_path / 'roster.json'), get=no_fetch) == 0
+    hooks = json.loads((tmp_path / 'out' / 'round_hooks.json').read_text(encoding='utf-8'))
+    assert hooks == {'season': CURRENT_SEASON, 'phase': None, 'round': None,
+                     'milestones': [], 'streaks': []}
+    day = json.loads((tmp_path / 'out' / 'on_this_day.json').read_text(encoding='utf-8'))
+    assert all(v['birthdays'] == [] for v in day.values())
 
 
 def test_build_script_fetch_fails_no_cache(tmp_path):

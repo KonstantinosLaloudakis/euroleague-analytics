@@ -1,7 +1,7 @@
 import pandas as pd
 
 from round_hooks import (build_round_hooks, fetch_birthdays, latest_round, milestones, on_this_day,
-                         played_recently, streaks)
+                         played_recently, round_games, streaks)
 
 COLS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts',
         'opp_pts', 'player_id', 'player_name', 'starter', 'minutes', 'pts', 'fg2m', 'fg2a', 'fg3m',
@@ -30,6 +30,33 @@ def test_latest_round_uses_latest_date():
     assert latest_round(df) == ('RS', 15)
     df = make_games([g(1, '2026-01-07', 15), g(2, '2026-01-09', 16)])
     assert latest_round(df) == ('RS', 16)
+
+
+def test_latest_round_is_highest_round_even_with_later_makeup_game():
+    # a postponed round-12 game is the newest game by date; the heading stays on round 15
+    df = make_games([g(1, '2026-01-01', 14), g(2, '2026-01-08', 15), g(3, '2026-01-15', 12)])
+    assert latest_round(df) == ('RS', 15)
+
+
+def test_latest_round_games_are_everything_from_its_first_game():
+    # round 15 was pre-played before some round-14 games: every game dated on/after
+    # round 15's first game belongs to the latest round, including the round-14 and makeup ones
+    rows = [g(1, '2026-01-01', 14, pts=0, player_id='001'),
+            g(2, '2026-01-05', 15, pts=0, player_id='002', player_name='Pre'),
+            g(3, '2026-01-09', 14, pts=0, player_id='003', player_name='Late14'),
+            g(4, '2026-01-15', 12, pts=0, player_id='004', player_name='Makeup')]
+    df = make_games(rows)
+    assert latest_round(df) == ('RS', 15)
+    assert list(round_games(df)['player_id']) == ['002', '003', '004']
+
+
+def test_milestone_reached_in_makeup_game_counts():
+    old = [dict(g(0, '2025-01-01', 1), season=2025, pts=990, player_id='001', player_name='Crosser')]
+    new = [g(1, '2026-01-01', 14, pts=0, player_id='002'),
+           g(2, '2026-01-08', 15, pts=0, player_id='002'),
+           g(3, '2026-01-15', 12, pts=15, player_id='001', player_name='Crosser')]
+    out = [m for m in milestones(make_games(old + new), S) if m['kind'] == 'reached']
+    assert [(m['player_id'], m['value']) for m in out] == [('001', 1000)]
 
 
 def test_reached_only_in_latest_round():
@@ -192,7 +219,15 @@ def test_on_this_day_keys_and_ranking():
 
 def test_on_this_day_per_day_cap():
     games = make_games([g(str(i), '2019-12-10', 1, player_id=str(i), pir=i) for i in range(10)])
-    assert len(on_this_day(games, [])['12-10']['games']) == 6
+    assert len(on_this_day(games, [])['12-10']['games']) == 3
+
+
+def test_on_this_day_keeps_earlier_years_when_build_year_games_dominate():
+    rows = [g(str(i), '2026-12-10', 1, player_id=f'n{i}', pir=100 + i) for i in range(5)]
+    rows += [g(str(50 + i), f'201{i}-12-10', 1, player_id=f'o{i}', pir=10 + i) for i in range(3)]
+    day = on_this_day(make_games(rows), [])['12-10']['games']
+    assert sorted(x['year'] for x in day if x['year'] < 2026) == [2010, 2011, 2012]
+    assert len([x for x in day if x['year'] >= 2026]) == 3
 
 
 def test_on_this_day_birthdays():
@@ -233,6 +268,15 @@ def test_fetch_birthdays_parses_and_caches(tmp_path):
     assert out == [{'player_id': '006590', 'name': 'BEAUBOIS, RODRIGUE', 'birth_date': '1988-02-24'}]
     assert cache.exists()
     assert 'seasons/E2026/people?personType=J' in seen['url']
+
+
+def test_fetch_birthdays_empty_response_keeps_cache(tmp_path):
+    cache = tmp_path / 'roster.json'
+    good = '[{"player_id": "1", "name": "X", "birth_date": "1990-01-01"}]'
+    cache.write_text(good, encoding='utf-8')
+    out = fetch_birthdays(2026, str(cache), get=lambda u, timeout: FakeResp({'data': []}))
+    assert out[0]['player_id'] == '1'
+    assert cache.read_text(encoding='utf-8') == good
 
 
 def test_fetch_birthdays_falls_back(tmp_path):

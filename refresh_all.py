@@ -130,10 +130,6 @@ def main():
             'Building per-player game files and filling career-data gaps',
             'build_player_pages.py'
         )))
-        results.append(('Build Round Hooks', run_step(
-            'Building Hub milestones, streaks and On this day',
-            'build_round_hooks.py'
-        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping data fetch{RESET}")
     
@@ -231,6 +227,7 @@ def main():
         ('RAPM Charts', 'visualize_rapm.py'),
         ('Oracle Forecast', 'mvp_oracle.py'),
         ('Oracle Accuracy Tracker', 'oracle_accuracy_tracker.py'),
+        ('Build Round Hooks', 'build_round_hooks.py'),
         ('Dashboard Export', 'export_dashboard_data.py'),
     ]
     

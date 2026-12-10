@@ -25,11 +25,12 @@ def main(csv_glob=CSV_GLOB, out_dir=OUT_DIR, roster_cache=ROSTER_CACHE, get=requ
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
     cur = _in_season(games, CURRENT_SEASON)
     if cur.empty:
-        print(f'No {CURRENT_SEASON} games yet; skipping round hooks.')
-        return 0
-    roster = fetch_birthdays(CURRENT_SEASON, roster_cache, get=get)
-    active = set(cur['player_id'])
-    birthdays = [b for b in roster if b['player_id'] in active]
+        # new season, no games yet: write the empty shape so last season's cards disappear
+        birthdays = []
+    else:
+        roster = fetch_birthdays(CURRENT_SEASON, roster_cache, get=get)
+        active = set(cur['player_id'])
+        birthdays = [b for b in roster if b['player_id'] in active]
     hooks = build_round_hooks(games, CURRENT_SEASON)
     written = [_write_if_changed(os.path.join(out_dir, 'round_hooks.json'), _dump(hooks)),
                _write_if_changed(os.path.join(out_dir, 'on_this_day.json'),

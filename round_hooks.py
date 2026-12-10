@@ -38,15 +38,23 @@ def _sorted(df):
         ['date', '_gc']).drop(columns='_gc')
 
 
+def _round_num(cur):
+    return pd.to_numeric(cur['round'], errors='coerce')
+
+
 def latest_round(cur):
-    """(phase, round) of the latest game date in the current season."""
-    last = cur[cur['date'] == cur['date'].max()]
-    row = last.sort_values('round').iloc[-1]
-    return str(row['phase']), int(row['round'])
+    """(phase, round): the highest round number played this season (rounds rise across phases)."""
+    nums = _round_num(cur)
+    rnd = int(nums.max())
+    first = _sorted(cur[nums == rnd]).iloc[0]
+    return str(first['phase']), rnd
 
 
-def _in_round(cur, phase, rnd):
-    return (cur['phase'].astype(str) == phase) & (cur['round'].astype(int) == rnd)
+def round_games(cur):
+    """Every game dated on or after the first game of the latest round (makeups included)."""
+    nums = _round_num(cur)
+    start = cur.loc[nums == nums.max(), 'date'].min()
+    return cur[cur['date'] >= start]
 
 
 def played_recently(cur, player_id):
@@ -70,9 +78,8 @@ def milestones(games, season, limit=5):
     cur = _in_season(games, season)
     if cur.empty:
         return []
-    phase, rnd = latest_round(cur)
     info = _latest_info(cur)
-    in_round = cur[_in_round(cur, phase, rnd)]
+    in_round = round_games(cur)
     round_ids = set(in_round['player_id'])
 
     totals = games.groupby('player_id')[['pts', 'reb', 'ast', 'fg3m']].sum()
@@ -127,13 +134,12 @@ def milestones(games, season, limit=5):
 def streaks(cur, limit=5):
     if cur.empty:
         return []
-    phase, rnd = latest_round(cur)
+    round_ids = set(round_games(cur)['player_id'])
     info = _latest_info(cur)
     cur = _sorted(cur)
     out = []
     for pid, g in cur.groupby('player_id', sort=False):
-        last = g.iloc[-1]
-        if str(last['phase']) != phase or int(last['round']) != rnd:
+        if pid not in round_ids:
             continue
         best = None
         for key, minimum in STREAKS:
@@ -171,8 +177,12 @@ def build_round_hooks(games, season):
             'milestones': milestones(games, season), 'streaks': streaks(cur)}
 
 
-def on_this_day(games, birthdays, per_day=6):
-    """'MM-DD' -> top games (PIR, then points) from every date in ``games`` plus birthdays."""
+def on_this_day(games, birthdays, per_group=3):
+    """'MM-DD' -> games (PIR, then points) plus birthdays.
+
+    Per day: the top ``per_group`` games from years before the latest game's year, plus the top
+    ``per_group`` from that year on, so the page (which drops the current year) always has history.
+    """
     out = {}
     for m in range(1, 13):
         for d in range(1, calendar.monthrange(2024, m)[1] + 1):
@@ -181,15 +191,23 @@ def on_this_day(games, birthdays, per_day=6):
     df['_pir'] = pd.to_numeric(df['pir'], errors='coerce').fillna(0)
     df['_pts'] = pd.to_numeric(df['pts'], errors='coerce').fillna(0)
     df = df.sort_values(['_pir', '_pts'], ascending=False, kind='stable')
+    build_year = int(str(df['date'].max())[:4]) if len(df) else 0
+    counts = {}
     for r in df.itertuples():
         date = str(r.date)
         day = out.get(date[5:10])
-        if day is None or len(day['games']) >= per_day:
+        if day is None:
             continue
+        group = (date[5:10], int(date[:4]) >= build_year)
+        if counts.get(group, 0) >= per_group:
+            continue
+        counts[group] = counts.get(group, 0) + 1
         day['games'].append({
             'year': int(date[:4]), 'season': int(r.season), 'gamecode': int(r.gamecode),
             'player_id': r.player_id, 'name': r.player_name, 'team': r.team, 'opp': r.opp,
             'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast), 'pir': int(r.pir)})
+    for day in out.values():
+        day['games'].sort(key=lambda x: (-x['pir'], -x['pts']))
     for b in sorted(birthdays, key=lambda b: (b['birth_date'][:4], b['name'])):
         day = out.get(b['birth_date'][5:10])
         if day is not None:
@@ -211,6 +229,8 @@ def fetch_birthdays(season, cache_path, get=requests.get):
             if p.get('birthDate') and p.get('code'):
                 out.append({'player_id': normalize_player_id(p['code']), 'name': p['name'],
                             'birth_date': p['birthDate'][:10]})
+        if not out:
+            raise ValueError('empty roster')
     except Exception:
         try:
             with open(cache_path, encoding='utf-8') as f:

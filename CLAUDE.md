@@ -31,9 +31,9 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 ### Data Pipeline (refresh_all.py orchestrates all phases)
 
 ```
-Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, build_round_hooks.py, parse_mvp_data.py, generate_clutch_data.py
+Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, parse_mvp_data.py, generate_clutch_data.py
 Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, simulate_monte_carlo
-Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, export_dashboard_data.py
+Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, build_round_hooks.py, export_dashboard_data.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
 Phase 5: Git       → auto-commit round-suffixed files (optional)
 ```

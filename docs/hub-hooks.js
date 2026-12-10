@@ -51,13 +51,14 @@
     const month = date.getMonth() + 1, dayOfMonth = date.getDate(), year = date.getFullYear();
     const key = String(month).padStart(2, '0') + '-' + String(dayOfMonth).padStart(2, '0');
     const entry = (otd && otd[key]) || {};
-    const games = (entry.games || []).filter(g => g.year < year).slice(0, MAX_GAMES);
+    const games = (entry.games || []).filter(g => g.year < year)
+      .sort((a, b) => (b.pir - a.pir) || (b.pts - a.pts)).slice(0, MAX_GAMES);
     const birthdays = (entry.birthdays || []).map(b => Object.assign({}, b, { age: year - b.year }));
     return { month, day: dayOfMonth, games, birthdays };
   }
 
   function card(title, body, foot) {
-    return '<div class="hub-hook card"><h3>' + title + '</h3>' + body +
+    return '<div class="hub-hook"><h3>' + title + '</h3>' + body +
       '<div class="hub-hook-foot">' + foot + '</div></div>';
   }
 
@@ -107,7 +108,7 @@
   function headingText(hooks) {
     const phase = hooks && hooks.phase;
     const tail = 'Milestones, streaks and history';
-    if (phase === 'RS' && hooks.round != null) return 'Round ' + hooks.round + ' · ' + tail;
+    if (phase === 'RS' && hooks.round != null) return 'Round ' + escapeHtml(hooks.round) + ' · ' + tail;
     if (PHASES[phase]) return PHASES[phase] + ' · ' + tail;
     return tail;
   }
@@ -129,7 +130,6 @@
       Promise.all([getJson('data/current/round_hooks.json'), getJson('data/current/on_this_day.json'), ready])
         .then(([hooks, otd]) => {
           const deps = {
-            names: typeof TEAM_NAMES !== 'undefined' ? TEAM_NAMES : {},
             short: n => (typeof PlayerNames !== 'undefined' ? PlayerNames.short(n) : n),
             surname: n => (typeof PlayerNames !== 'undefined' ? PlayerNames.surname(n) : n),
             playerLink: (n, label, ids) => (typeof PlayerLinks !== 'undefined' ? PlayerLinks.link(n, label, ids) : escapeHtml(label)),
