@@ -4,7 +4,7 @@ const { pickDay, milestoneText, streakText, renderHubHooks } = require('../../do
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const deps = {
-  names: { OLY: 'Olympiacos' },
+  names: { OLY: 'Olympiacos', PAR: 'Partizan', IST: 'Anadolu Efes' },
   short: n => 'S. ' + n.split(', ')[0],
   surname: n => n.split(', ')[0].charAt(0) + n.split(', ')[0].slice(1).toLowerCase(),
   // like PlayerLinks.link: escapes the label itself
@@ -90,7 +90,7 @@ test('renderHubHooks full render', () => {
   assert.ok(html.includes('11 straight 15+ PIR games'));
   assert.ok(html.includes('On this day · 10 Dec'));
   assert.ok(html.includes('<span class="hub-hook-year">2009</span>') && html.includes('34 pts 16 reb 1 ast</strong> · '));
-  assert.ok(html.includes('>PAR vs IST</a>'));
+  assert.ok(html.includes('>Partizan vs Anadolu Efes</a>'));
   assert.ok(html.includes('replay.html?season=2009&amp;game=7'));
   assert.ok(html.includes('Euroleague Analytics · since 2007-08'));
 });
@@ -193,8 +193,14 @@ test('no progress bar for reached milestones or a missing step', () => {
 test('On this day score line with en dash, and fallback', () => {
   const withScore = renderHubHooks({ phase: null, milestones: [], streaks: [] },
     { month: 12, day: 10, games: [game(2009, 49, { team_pts: 98, opp_pts: 89 })], birthdays: [] }, deps);
-  assert.ok(withScore.includes('>PAR 98\u201389 IST</a>'));
+  assert.ok(withScore.includes('>Partizan 98\u201389 Anadolu Efes</a>'));
   const missing = renderHubHooks({ phase: null, milestones: [], streaks: [] },
     { month: 12, day: 10, games: [game(2009, 49, { team_pts: null, opp_pts: 89 })], birthdays: [] }, deps);
-  assert.ok(missing.includes('>PAR vs IST</a>'));
+  assert.ok(missing.includes('>Partizan vs Anadolu Efes</a>'));
+});
+
+test('On this day falls back to the code when a name is missing', () => {
+  const html = renderHubHooks({ phase: null, milestones: [], streaks: [] },
+    { month: 12, day: 10, games: [game(2009, 49, { team: 'ZZZ', team_pts: 1, opp_pts: 2 })], birthdays: [] }, deps);
+  assert.ok(html.includes('>ZZZ 1\u20132 Anadolu Efes</a>'));
 });

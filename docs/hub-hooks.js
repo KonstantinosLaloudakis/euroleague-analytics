@@ -105,6 +105,8 @@
 
   function dayCard(day, deps) {
     if (!day) return '';
+    const names = deps.names || {};
+    const nameOf = c => (Object.prototype.hasOwnProperty.call(names, c) && names[c]) || c;
     const hasScore = g => g.team_pts != null && g.opp_pts != null;
     const items = (day.games || []).slice(0, MAX_GAMES).map(g =>
       '<span class="hub-hook-year">' + escapeHtml(g.year) + '</span> ' +
@@ -112,9 +114,9 @@
       '<strong class="hub-hook-stat">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb) + ' reb ' +
       escapeHtml(g.ast) + ' ast</strong> · ' +
       '<a class="hub-hook-replay" href="replay.html?season=' + encodeURIComponent(g.season) + '&amp;game=' +
-      encodeURIComponent(g.gamecode) + '">' + escapeHtml(g.team) + ' ' +
+      encodeURIComponent(g.gamecode) + '">' + escapeHtml(nameOf(g.team)) + ' ' +
       (hasScore(g) ? escapeHtml(g.team_pts) + '\u2013' + escapeHtml(g.opp_pts) : 'vs') + ' ' +
-      escapeHtml(g.opp) + '</a>');
+      escapeHtml(nameOf(g.opp)) + '</a>');
     const bds = day.birthdays || [];
     if (bds.length) {
       const shown = bds.slice(0, MAX_BIRTHDAYS).map(b =>
@@ -153,6 +155,7 @@
           const deps = {
             short: n => (typeof PlayerNames !== 'undefined' ? PlayerNames.short(n) : n),
             surname: n => (typeof PlayerNames !== 'undefined' ? PlayerNames.surname(n) : n),
+            names: typeof TEAM_NAMES !== 'undefined' ? TEAM_NAMES : {},
             logo: (c, size) => (typeof TeamLogos !== 'undefined' ? TeamLogos.html(c, { size }) : escapeHtml(c)),
             playerLink: (n, label, ids) => (typeof PlayerLinks !== 'undefined' ? PlayerLinks.link(n, label, ids) : escapeHtml(label)),
           };
