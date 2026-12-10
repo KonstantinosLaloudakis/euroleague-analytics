@@ -16,6 +16,10 @@ from player_games import normalize_player_id
 STEPS = {'pts': 1000, 'reb': 500, 'ast': 500, 'fg3m': 100, 'gp': 100}
 STREAKS = [('pts20', 3), ('pts10', 8), ('three', 8), ('pir15', 5), ('dd', 3)]
 
+_PRIORITY = {'pts': 0, 'ast': 1, 'reb': 2, 'fg3m': 3, 'gp': 4}
+MAX_REACHED_WITH_UPCOMING = 3
+MAX_PER_STREAK_TYPE = 2
+
 _STREAK_TEST = {
     'pts20': lambda r: r['pts'] >= 20,
     'pts10': lambda r: r['pts'] >= 10,
@@ -88,8 +92,9 @@ def milestones(games, season, limit=5):
                 before = total - int(round_sums.at[pid, stat])
                 if total // step > before // step:
                     value = total // step * step
-                    if best is None or value / step > best[0]:
-                        best = (value / step, stat, value)
+                    key = (_PRIORITY[stat], -value / step)
+                    if best is None or key < best[0]:
+                        best = (key, stat, value)
         if best:
             reached.append({'kind': 'reached', 'player_id': pid, 'name': name, 'team': team,
                             'stat': best[1], 'value': best[2], 'gap': 0})
@@ -112,9 +117,11 @@ def milestones(games, season, limit=5):
                                              'team': team, 'stat': best[1], 'value': best[2],
                                              'gap': best[3]}))
 
-    reached.sort(key=lambda e: (-e['value'] / STEPS[e['stat']], e['name']))
+    reached.sort(key=lambda e: (_PRIORITY[e['stat']], -e['value'] / STEPS[e['stat']], e['name']))
     upcoming.sort(key=lambda t: (t[0], t[1]))
-    return (reached + [t[2] for t in upcoming])[:limit]
+    upcoming = [t[2] for t in upcoming]
+    n_reached = min(len(reached), max(MAX_REACHED_WITH_UPCOMING, limit - len(upcoming)), limit)
+    return reached[:n_reached] + upcoming[:limit - n_reached]
 
 
 def streaks(cur, limit=5):
@@ -147,7 +154,12 @@ def streaks(cur, limit=5):
     out.sort(key=lambda e: (-e['_r'], -e['length'], e['name']))
     for e in out:
         del e['_r']
-    return out[:limit]
+    picked, per_type = [], {}
+    for e in out:
+        if per_type.get(e['type'], 0) < MAX_PER_STREAK_TYPE:
+            per_type[e['type']] = per_type.get(e['type'], 0) + 1
+            picked.append(e)
+    return picked[:limit]
 
 
 def build_round_hooks(games, season):

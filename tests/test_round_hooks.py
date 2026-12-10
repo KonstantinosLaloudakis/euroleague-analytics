@@ -257,3 +257,52 @@ def test_fetch_birthdays_normalizes_code_and_bad_cache(tmp_path):
         raise RuntimeError('offline')
 
     assert fetch_birthdays(2026, str(cache), get=boom) == []
+
+
+def _reached_row(pid, name, stat, before, add):
+    """Past-season row at `before` of stat, then a latest-round game adding `add`."""
+    if stat == 'gp':
+        return ([dict(g(0, '2025-01-01', 1), season=2025, player_id=pid, player_name=name)] * before
+                + [g(1, '2026-01-01', 1, player_id=pid, player_name=name)] * add)
+    return [dict(g(0, '2025-01-01', 1), season=2025, player_id=pid, player_name=name, **{stat: before}),
+            g(1, '2026-01-01', 1, player_id=pid, player_name=name, **{stat: add})]
+
+
+def _near_row(pid, name, gap=5, avg=10):
+    return [dict(g(0, '2025-01-01', 1), season=2025, pts=4000 - gap - avg, player_id=pid, player_name=name),
+            g(1, '2026-01-01', 1, pts=avg, player_id=pid, player_name=name)]
+
+
+def test_reached_capped_at_three_when_upcoming_exist_and_stat_priority():
+    rows = (_reached_row('001', 'Gp', 'gp', 199, 1)
+            + _reached_row('002', 'Pts', 'pts', 990, 15)
+            + _reached_row('003', 'Ast', 'ast', 495, 6)
+            + _reached_row('004', 'Reb', 'reb', 495, 6))
+    for i in range(3):
+        rows += _near_row(f'10{i}', f'Near{i}', gap=5 + i)
+    out = milestones(make_games(rows), S, limit=5)
+    assert [(m['kind'], m['stat']) for m in out] == [
+        ('reached', 'pts'), ('reached', 'ast'), ('reached', 'reb'),
+        ('upcoming', 'pts'), ('upcoming', 'pts')]
+    assert 'gp' not in [m['stat'] for m in out]
+
+
+def test_reached_fills_all_lines_without_upcoming():
+    rows = []
+    for i in range(6):
+        rows += _reached_row(f'00{i}', f'Name{i}', 'pts', 990, 15)
+    out = milestones(make_games(rows), S, limit=5)
+    assert [m['kind'] for m in out] == ['reached'] * 5
+
+
+def test_streaks_at_most_two_lines_per_type():
+    rows = []
+    for i in range(4):
+        rows += [dict(r, player_id=f'10{i}', player_name=f'Three{i}')
+                 for r in _run([1] * 12, key='fg3m')]
+    rows += [dict(r, player_id='200', player_name='Pir') for r in _run([20] * 5, key='pir', start=8)]
+    rows += [dict(r, player_id='201', player_name='Ten') for r in _run([12] * 8, key='pts', start=5)]
+    out = streaks(make_games(rows))
+    types = [s['type'] for s in out]
+    assert types.count('three') == 2
+    assert 'pir15' in types and 'pts10' in types
