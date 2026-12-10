@@ -11,6 +11,8 @@ import os
 import pandas as pd
 import requests
 
+from player_games import normalize_player_id
+
 STEPS = {'pts': 1000, 'reb': 500, 'ast': 500, 'fg3m': 100, 'gp': 100}
 STREAKS = [('pts20', 3), ('pts10', 8), ('three', 8), ('pir15', 5), ('dd', 3)]
 
@@ -195,15 +197,19 @@ def fetch_birthdays(season, cache_path, get=requests.get):
         for item in resp.json()['data']:
             p = item['person']
             if p.get('birthDate') and p.get('code'):
-                out.append({'player_id': str(p['code']), 'name': p['name'],
+                out.append({'player_id': normalize_player_id(p['code']), 'name': p['name'],
                             'birth_date': p['birthDate'][:10]})
     except Exception:
         try:
             with open(cache_path, encoding='utf-8') as f:
-                return json.load(f)
+                cached = json.load(f)
+            return cached if isinstance(cached, list) else []
         except Exception:
             return []
-    os.makedirs(os.path.dirname(cache_path) or '.', exist_ok=True)
-    with open(cache_path, 'w', encoding='utf-8') as f:
-        json.dump(out, f, ensure_ascii=False)
+    try:
+        os.makedirs(os.path.dirname(cache_path) or '.', exist_ok=True)
+        with open(cache_path, 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False)
+    except OSError:
+        pass
     return out

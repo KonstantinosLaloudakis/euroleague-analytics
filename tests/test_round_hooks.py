@@ -245,3 +245,15 @@ def test_fetch_birthdays_falls_back(tmp_path):
     cache.write_text('[{"player_id": "1", "name": "X", "birth_date": "1990-01-01"}]', encoding='utf-8')
     assert fetch_birthdays(2026, str(cache), get=boom)[0]['player_id'] == '1'
     assert fetch_birthdays(2026, str(cache), get=lambda u, timeout: FakeResp({'oops': 1}))[0]['name'] == 'X'
+
+
+def test_fetch_birthdays_normalizes_code_and_bad_cache(tmp_path):
+    cache = tmp_path / 'roster.json'
+    payload = {'data': [{'person': {'code': 'P006590', 'name': 'X', 'birthDate': '1988-02-24T00:00:00'}}]}
+    assert fetch_birthdays(2026, str(cache), get=lambda u, timeout: FakeResp(payload))[0]['player_id'] == '006590'
+    cache.write_text('{"not": "a list"}', encoding='utf-8')
+
+    def boom(url, timeout):
+        raise RuntimeError('offline')
+
+    assert fetch_birthdays(2026, str(cache), get=boom) == []
