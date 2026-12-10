@@ -1,0 +1,121 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { pickDay, milestoneText, streakText, renderHubHooks } = require('../../docs/hub-hooks.js');
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const deps = {
+  names: { OLY: 'Olympiacos' },
+  short: n => 'S. ' + n.split(', ')[0],
+  surname: n => n.split(', ')[0].charAt(0) + n.split(', ')[0].slice(1).toLowerCase(),
+  // like PlayerLinks.link: escapes the label itself
+  playerLink: (n, label, ids) => '<a href="player.html?code=' + ids.code + '">' + esc(label) + '</a>',
+};
+
+const game = (year, pir, extra) => Object.assign({ year, season: year, gamecode: 7, player_id: '1', name: 'MARIC, ALEKSANDAR',
+  team: 'PAR', opp: 'IST', pts: 34, reb: 16, ast: 1, pir }, extra);
+
+test('pickDay drops current-year games, keeps 3, computes ages', () => {
+  const otd = { '12-10': {
+    games: [game(2026, 60), game(2009, 49), game(2010, 40), game(2011, 39), game(2012, 38)],
+    birthdays: [{ player_id: '2', name: 'NOVI, MICHELE', year: 1988 }],
+  } };
+  const d = pickDay(otd, new Date(2026, 11, 10));
+  assert.deepStrictEqual(d.games.map(g => g.year), [2009, 2010, 2011]);
+  assert.strictEqual(d.birthdays[0].age, 38);
+  assert.strictEqual(d.month, 12);
+  assert.strictEqual(d.day, 10);
+});
+
+test('pickDay leap day and missing key', () => {
+  const otd = { '02-29': { games: [game(2012, 30)], birthdays: [] } };
+  assert.strictEqual(pickDay(otd, new Date(2028, 1, 29)).games.length, 1);
+  const d = pickDay(otd, new Date(2027, 2, 1));
+  assert.deepStrictEqual([d.games, d.birthdays], [[], []]);
+  assert.deepStrictEqual(pickDay(null, new Date(2027, 2, 1)).games, []);
+});
+
+test('milestoneText copy', () => {
+  const m = (kind, stat, value, gap) => milestoneText({ kind, stat, value, gap });
+  assert.strictEqual(m('reached', 'ast', 500, 0), '500 assists');
+  assert.strictEqual(m('reached', 'pts', 1000, 0), '1,000 points');
+  assert.strictEqual(m('reached', 'reb', 2500, 0), '2,500 rebounds');
+  assert.strictEqual(m('upcoming', 'pts', 4000, 12), '12 from 4,000 points');
+  assert.strictEqual(m('upcoming', 'fg3m', 500, 1), '1 from 500 threes');
+  assert.strictEqual(m('upcoming', 'gp', 200, 1), '1 from 200 games');
+});
+
+test('streakText copy', () => {
+  const s = (type, length, all) => streakText({ type, length, all_season: !!all });
+  assert.strictEqual(s('pts20', 3), '3 straight 20-point games');
+  assert.strictEqual(s('pts10', 12), '12 straight double-digit games');
+  assert.strictEqual(s('three', 9), '9 straight games with a three');
+  assert.strictEqual(s('pir15', 11), '11 straight 15+ PIR games');
+  assert.strictEqual(s('dd', 4), '4 straight double-doubles');
+  assert.strictEqual(s('pts20', 3, true), '20+ points in all 3 games');
+  assert.strictEqual(s('pts10', 12, true), 'double figures in all 12 games');
+  assert.strictEqual(s('three', 15, true), 'a three in all 15 games');
+  assert.strictEqual(s('pir15', 11, true), '15+ PIR in all 11 games');
+  assert.strictEqual(s('dd', 3, true), 'a double-double in all 3 games');
+});
+
+const hooks = {
+  phase: 'RS', round: 15,
+  milestones: [
+    { kind: 'reached', player_id: '12', name: 'WRIGHT, MOSES', team: 'MIL', stat: 'pts', value: 1000, gap: 0 },
+    { kind: 'upcoming', player_id: '34', name: 'VEZENKOV, SASHA', team: 'OLY', stat: 'pts', value: 4000, gap: 12 },
+  ],
+  streaks: [{ player_id: '34', name: 'VEZENKOV, SASHA', team: 'OLY', type: 'pir15', length: 11, all_season: false }],
+};
+const day = { month: 12, day: 10, games: [game(2009, 49)], birthdays: [] };
+
+test('renderHubHooks full render', () => {
+  const html = renderHubHooks(hooks, day, deps);
+  assert.ok(html.includes('Round 15 · Milestones, streaks and history'));
+  assert.ok(html.includes('Reached') && html.includes('Coming up') && html.includes('Hot streaks'));
+  assert.ok(html.includes('1,000 points') && html.includes('12 from 4,000 points'));
+  assert.ok(html.includes('11 straight 15+ PIR games'));
+  assert.ok(html.includes('On this day · 10 Dec'));
+  assert.ok(html.includes('2009 ') && html.includes('34 pts 16 reb 1 ast · PAR vs IST'));
+  assert.ok(html.includes('replay.html?season=2009&amp;game=7'));
+  assert.ok(html.includes('Euroleague Analytics · since 2007-08'));
+});
+
+test('phase headings', () => {
+  const h = p => renderHubHooks(Object.assign({}, hooks, { phase: p }), day, deps);
+  assert.ok(h('PI').includes('Play-in · Milestones, streaks and history'));
+  assert.ok(h('PO').includes('Playoffs · Milestones'));
+  assert.ok(h('FF').includes('Final Four · Milestones'));
+  assert.ok(h('TS').includes('Top 16 · Milestones'));
+});
+
+test('only On this day card when hooks are empty; empty everything gives empty string', () => {
+  const empty = { phase: 'RS', round: 1, milestones: [], streaks: [] };
+  const html = renderHubHooks(empty, day, deps);
+  assert.ok(html.includes('On this day'));
+  assert.ok(!html.includes('Milestones</h3>') && !html.includes('Hot streaks'));
+  assert.strictEqual(renderHubHooks(empty, { month: 1, day: 1, games: [], birthdays: [] }, deps), '');
+  assert.strictEqual(renderHubHooks({ phase: null, round: null, milestones: [], streaks: [] }, null, deps), '');
+});
+
+test('untrusted text is escaped', () => {
+  const h = { phase: 'RS', round: 2,
+    milestones: [{ kind: 'reached', player_id: '1', name: "O'NEALE, ROYCE", team: '<b>', stat: 'pts', value: 1000, gap: 0 }],
+    streaks: [{ player_id: '1', name: "O'NEALE, ROYCE", team: '<b>', type: 'dd', length: 3, all_season: false }] };
+  const html = renderHubHooks(h, { month: 1, day: 1, games: [game(2009, 5, { team: '<b>', opp: '<i>' })], birthdays: [] }, deps);
+  assert.ok(!html.includes('<b>') && !html.includes('<i>'));
+  assert.ok(html.includes('&lt;b&gt;'));
+  assert.ok(html.includes('&#39;') || html.includes('O\'NEALE') === false);
+});
+
+test('birthdays: 7 names show 5 plus and 2 more', () => {
+  const bds = [];
+  for (let i = 0; i < 7; i++) bds.push({ player_id: String(i), name: 'NAME' + i + ', X', age: 38 - i, year: 1988 + i });
+  const html = renderHubHooks({ phase: null, milestones: [], streaks: [] },
+    { month: 3, day: 5, games: [], birthdays: bds }, deps);
+  assert.ok(html.includes('Birthdays: '));
+  assert.ok(html.includes('Name0</a> (38)'));
+  assert.ok(html.includes('Name4</a> (34)'));
+  assert.ok(!html.includes('Name5'));
+  assert.ok(html.includes('and 2 more'));
+  assert.ok(html.indexOf('Name0') < html.indexOf('Name4'));
+});
