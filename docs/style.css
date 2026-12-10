@@ -14,7 +14,7 @@
     --bg-input: #252630;
     --text-primary: #f0f0f5;
     --text-secondary: #9ca3af;
-    --text-muted: #6b7280;
+    --text-muted: #8b93a1;
     --accent-red: #ef4444;
     --accent-green: #22c55e;
     --accent-blue: #3b82f6;
@@ -1177,7 +1177,6 @@ footer {
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 2px 0.75rem;
-    opacity: 0.8;
 }
 
 .pct-cell {

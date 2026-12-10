@@ -398,8 +398,8 @@ function renderDistChart(zones, label) {
         margin: { t: traces.length > 1 ? 30 : 10, r: 20, b: 40, l: 90 },
         barmode: 'group',
         xaxis: {
-            title: { text: '% of Total Shots', font: { color: '#6b7280', size: 11 } },
-            tickfont: { color: '#6b7280', size: 11 },
+            title: { text: '% of Total Shots', font: { color: '#8b93a1', size: 11 } },
+            tickfont: { color: '#8b93a1', size: 11 },
             gridcolor: '#2d2e3a',
             ticksuffix: '%',
         },
@@ -597,7 +597,7 @@ function buildPaintCourt(p, league, teamColor) {
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="0.25" stroke="${fill}" stroke-width="2"/>
             <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="${fill}" font-size="14" font-weight="800">${fgText}</text>
             <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#9ca3af" font-size="10">${att} att</text>
-            <text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="#6b7280" font-size="9">${label}</text>
+            <text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="#8b93a1" font-size="9">${label}</text>
         `;
     }
 

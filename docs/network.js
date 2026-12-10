@@ -119,7 +119,7 @@ function renderChord(teamData, teamCode) {
 
     const totalInvolvement = players.reduce((s, p) => s + p.involvement, 0);
     if (totalInvolvement === 0) {
-        svg.innerHTML = '<text x="270" y="270" text-anchor="middle" fill="#6b7280" font-size="14">No assist data</text>';
+        svg.innerHTML = '<text x="270" y="270" text-anchor="middle" fill="#8b93a1" font-size="14">No assist data</text>';
         return;
     }
 

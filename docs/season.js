@@ -130,11 +130,9 @@ function renderStandings(teams) {
             let divider = '';
             if (PLAYOFF_CUTOFFS[rank - 1]) {
                 const label = rank - 1 === 4 ? 'Top 4 cutoff' : rank - 1 === 6 ? 'Playoff cutoff (Top 6)' : 'Play-in cutoff (Top 10)';
-                const colorMap = { 'cutoff-top4': '#a855f7', 'cutoff-top6': '#22c55e', 'cutoff-top10': '#3b82f6' };
-                const col = colorMap[PLAYOFF_CUTOFFS[rank - 1]];
-                divider = `<tr class="cutoff-row ${PLAYOFF_CUTOFFS[rank - 1]}">
-                    <td colspan="${cols.length}" style="border-top:2px solid ${col}40;padding:0">
-                        <span class="cutoff-label" style="color:${col}">${label}</span>
+                                divider = `<tr class="cutoff-row ${PLAYOFF_CUTOFFS[rank - 1]}">
+                    <td colspan="${cols.length}" style="border-top:2px solid var(--border-hover);padding:0">
+                        <span class="cutoff-label" style="color:var(--text-secondary)">${label}</span>
                     </td>
                 </tr>`;
             }
@@ -149,9 +147,9 @@ function renderStandings(teams) {
                 <td style="text-align:right">${t.adj_off.toFixed(1)}</td>
                 <td style="text-align:right">${t.adj_def.toFixed(1)}</td>
                 <td style="text-align:right">${t.avg_wins.toFixed(1)}</td>
-                <td style="text-align:right">${pctCell(t.top4_pct, '#a855f7', (t.clinched || {})['4'], (t.eliminated || {})['4'])}</td>
-                <td style="text-align:right">${pctCell(t.top6_pct, '#22c55e', (t.clinched || {})['6'], (t.eliminated || {})['6'])}</td>
-                <td style="text-align:right">${pctCell(t.top10_pct, '#3b82f6', (t.clinched || {})['10'], (t.eliminated || {})['10'])}</td>
+                <td style="text-align:right">${pctCell(t.top4_pct, (t.clinched || {})['4'], (t.eliminated || {})['4'])}</td>
+                <td style="text-align:right">${pctCell(t.top6_pct, (t.clinched || {})['6'], (t.eliminated || {})['6'])}</td>
+                <td style="text-align:right">${pctCell(t.top10_pct, (t.clinched || {})['10'], (t.eliminated || {})['10'])}</td>
             </tr>`;
         });
 
@@ -159,12 +157,10 @@ function renderStandings(teams) {
         return html;
     }
 
-    function pctCell(val, color, clinched, eliminated) {
-        const opacity = Math.min(val / 100, 1) * 0.6;
-        const bg = hexToRgba(color, opacity);
-        const textColor = opacity > 0.3 ? '#fff' : 'var(--text-primary)';
+    function pctCell(val, clinched, eliminated) {
+        const shade = HeatShade.style(val / 100);
         const title = clinched ? ' title="Clinched"' : eliminated ? ' title="Eliminated"' : '';
-        return `<span class="pct-cell"${title} style="background:${bg};color:${textColor}">${fmtOdds(val, clinched, eliminated, 1)}</span>`;
+        return `<span class="pct-cell"${title} style="background:${shade.background};color:${shade.color}">${fmtOdds(val, clinched, eliminated, 1)}</span>`;
     }
 
     function getSorted() {
@@ -215,7 +211,7 @@ function renderPowerScatter(teams) {
         const p = ChartLogos.plan({ width: w, height: h, margin, xs: x, ys: y, capH: 28, reversedY: true });
         const cap = (cx, cy, xanchor, yanchor, yshift, title, sub) => ({
             x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift,
-            text: `${title}<br><span style="font-size:10px;color:#6b7280">${sub}</span>`,
+            text: `${title}<br><span style="font-size:10px;color:#8b93a1">${sub}</span>`,
             showarrow: false,
             font: { color: 'rgba(156,163,175,0.35)', size: 13, family: 'Outfit' },
         });
@@ -944,7 +940,7 @@ function renderStandingsTimeline(teams) {
         margin: { t: 10, r: 20, b: 50, l: 50 },
         xaxis: {
             title: { text: 'Round', font: { color: '#9ca3af', size: 12 } },
-            tickfont: { color: '#6b7280', size: 11 },
+            tickfont: { color: '#8b93a1', size: 11 },
             gridcolor: '#2d2e3a',
             linecolor: '#2d2e3a',
             dtick: 1,
@@ -953,7 +949,7 @@ function renderStandingsTimeline(teams) {
         },
         yaxis: {
             title: { text: 'Standings Position', font: { color: '#9ca3af', size: 12 } },
-            tickfont: { color: '#6b7280', size: 11 },
+            tickfont: { color: '#8b93a1', size: 11 },
             gridcolor: '#2d2e3a',
             linecolor: '#2d2e3a',
             autorange: 'reversed', // 1st place at top
@@ -973,16 +969,6 @@ function renderStandingsTimeline(teams) {
 
     container.innerHTML = '';
     Plotly.newPlot(container, traces, layout, { displayModeBar: false, responsive: true });
-}
-
-// ── Utility: hex to rgba ──────────────────────────────────────────────────
-function hexToRgba(hex, alpha) {
-    const h = hex.replace('#', '');
-    const len = h.length === 3 ? 1 : 2;
-    const r = parseInt(h.substring(0, len).padEnd(2, h[0]), 16);
-    const g = parseInt(h.substring(len, len * 2).padEnd(2, h[len]), 16);
-    const b = parseInt(h.substring(len * 2, len * 3).padEnd(2, h[len * 2]), 16);
-    return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────

@@ -1,0 +1,45 @@
+"""Source checks for the color batch."""
+import re
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parent.parent / "docs"
+
+
+def read(name):
+    return (DOCS / name).read_text(encoding="utf-8")
+
+
+def test_text_muted_is_readable():
+    assert "--text-muted: #8b93a1" in read("style.css")
+
+
+def test_heat_shade_loads_before_season():
+    html = read("index.html")
+    assert "heat-shade.js" in html
+    assert html.index("heat-shade.js") < html.index('season.js"')
+
+
+def test_odds_use_shared_shade():
+    js = read("season.js")
+    m = re.search(r"colorMap\s*=\s*\{[^}]*\}", js)
+    assert m is None or ("#22c55e" not in m.group(0) and "#3b82f6" not in m.group(0))
+    body = js[js.index("function pctCell"):]
+    body = body[:body.index("function getSorted")]
+    assert "HeatShade" in body
+    assert "cutoff-top6': '#22c55e'" not in js
+    assert not re.search(r"pctCell\([^)]*'#", js)
+
+
+def test_team_pill_has_text_color():
+    m = re.search(r"\.team-pill\s*\{([^}]*)\}", read("gci-history.html"))
+    assert m
+    assert re.search(r"color\s*:\s*var\(--text-secondary\)", m.group(1))
+
+
+def test_no_muted_grey_text_in_js():
+    for p in DOCS.glob("*.js"):
+        src = p.read_text(encoding="utf-8")
+        assert not re.search(r"color:\s*'#6b7280'\s*,\s*size", src), p.name
+        assert not re.search(r"(tickfont|font)\s*:\s*\{[^}]*color:\s*'#6b7280'", src), p.name
+        assert 'color:#6b7280"' not in src, p.name
+        assert 'fill="#6b7280"' not in src, p.name
