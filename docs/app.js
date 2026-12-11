@@ -358,7 +358,21 @@ function _buildWPChart(full, ta, tb, taName, tbName) {
         ],
     };
 
-    return { traces, layout, keyPlays };
+    return { traces, layout: _phoneLayout(layout), keyPlays };
+}
+
+// ── Phone layout ─────────────────────────────────────────
+function _isPhone() {
+    return window.matchMedia('(max-width: 640px)').matches;
+}
+
+// On phones: drop the in-chart title and lift the top team label above the plot (clear of Q1).
+function _phoneLayout(layout) {
+    if (!_isPhone()) return layout;
+    delete layout.title;
+    layout.margin = { ...layout.margin, t: 62 };  // clears the mode toggle overlaid at the top right
+    layout.annotations[0] = { ...layout.annotations[0], yref: 'paper', y: 1, yanchor: 'bottom' };
+    return layout;
 }
 
 // ── Margin Chart Builder ─────────────────────────────────
@@ -438,7 +452,7 @@ function _buildMarginChart(full, ta, tb, taName, tbName) {
         ],
     };
 
-    return { traces, layout };
+    return { traces, layout: _phoneLayout(layout) };
 }
 
 // ── Refresh Main Chart ────────────────────────────────────

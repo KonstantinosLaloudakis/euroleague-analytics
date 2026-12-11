@@ -15,3 +15,9 @@ def test_lineups_uses_surname_on_phones():
 
 def test_players_filters_selects_not_full_width_on_phones():
     assert ".players-filters select { min-width: 100%; }" not in _read("players.html")
+
+
+def test_replay_charts_phone_layout():
+    js = _read("app.js")
+    assert "matchMedia('(max-width: 640px)')" in js
+    assert js.count("_phoneLayout(layout)") >= 2
