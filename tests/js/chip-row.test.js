@@ -36,3 +36,28 @@ test('centreChip sets scrollLeft without smooth, uses scrollTo with smooth', () 
   centreChip(b.chip, { smooth: true });
   assert.deepStrictEqual(got, { left: 700, behavior: 'smooth' });
 });
+
+test('centreChipOnPhone stops re-centring after the user touches the row', () => {
+  const listeners = {};
+  const imgL = [];
+  const img = { complete: false, addEventListener: (e, f) => imgL.push(f), removeEventListener: () => {} };
+  const { row, chip } = fake({ chipLeft: 930 });
+  chip.classList = { contains: () => true };
+  row.querySelectorAll = () => [img];
+  row.addEventListener = (e, f) => { listeners[e] = f; };
+  row.removeEventListener = (e) => { delete listeners[e]; };
+  row.scrollTo = o => { row.scrollLeft = o.left; };
+  global.window = { matchMedia: () => ({ matches: true }) };
+  try {
+    const { centreChipOnPhone } = require('../../docs/chip-row.js');
+    centreChipOnPhone(chip);
+    assert.strictEqual(row.scrollLeft, 700);
+    row.scrollLeft = 100;                // image loads while still auto: re-centres
+    imgL[0]();
+    assert.strictEqual(row.scrollLeft, 700);
+    row.scrollLeft = 100;                // user swipes; later image load must not fight
+    listeners.touchstart();
+    imgL[0]();
+    assert.strictEqual(row.scrollLeft, 100);
+  } finally { delete global.window; }
+});

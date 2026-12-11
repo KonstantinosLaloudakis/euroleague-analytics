@@ -19,19 +19,32 @@
   }
 
   // Only on phones, where the picker is a one-line scrolling row.
-  // Chip widths can still change while logos load, so re-centre (instantly) as each pending image arrives,
-  // as long as the chip is still the selected one.
+  // Chip widths can still shift while logos/fonts load, so re-centre (instantly) as each pending image
+  // arrives, but only until the user touches the row: a manual swipe always wins.
   function centreChipOnPhone(chip) {
     if (!chip || !window.matchMedia('(max-width: 640px)').matches) return;
     centreChip(chip, { smooth: true });
     const row = chip.parentElement;
     if (!row) return;
+    if (row._chipRowStop) row._chipRowStop();   // a newer selection supersedes the previous one
+    let active = true;
+    const events = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+    const imgs = [];
+    const onImg = () => { if (active && chip.classList.contains('selected')) centreChip(chip); };
+    function stop() {
+      active = false;
+      events.forEach(e => row.removeEventListener(e, stop));
+      imgs.forEach(i => i.removeEventListener('load', onImg));
+      row._chipRowStop = null;
+    }
+    row._chipRowStop = stop;
+    events.forEach(e => row.addEventListener(e, stop, { passive: true }));
     row.querySelectorAll('img').forEach(img => {
       if (img.complete) return;
-      img.addEventListener('load', () => {
-        if (chip.classList.contains('selected')) centreChip(chip);
-      }, { once: true });
+      imgs.push(img);
+      img.addEventListener('load', onImg, { once: true });
     });
+    if (!imgs.length) stop();
   }
 
   const api = { centreTarget, centreChip, centreChipOnPhone };
