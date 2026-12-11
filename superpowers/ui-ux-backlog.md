@@ -24,7 +24,6 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Small things
 
-14. **Filters on Player Stats and Records** stack as full-width bars. Put them on one row.
 15. **Series page** is a bare list of links ("Quarterfinal 1 — OLY vs MCO") with no header. Show each series
     as a card with logos and the series score.
 16. **Spelling:** the brand says "Euroleague"; the competition's own spelling is "EuroLeague". Pick one.
@@ -47,13 +46,8 @@ Ordered by impact.
     checkboxes (13px), "+ Add condition" (18px), condition fields and example chips; Records "Career minimum"
     select (21px); Recap round pills (22×28); GCI History team pills (23px); Playoffs "→" series link (20×23);
     tab buttons on Lineups, Pace, Replay, Records (24–28px); Compare "View career" links; Hub "Full recap →".
-21. **Replay chart on phones:** the chart title ("Anadolu Efes Istanbul 78 - 79 Valencia Basket") runs
-    underneath the Win Probability / Score Margin buttons, and the "IST" team label collides with "Q1".
-    Drop the in-chart title on phones (the game picker already shows it) and move the team labels clear.
 22. **MVP Race timeline on phones:** the "Round" axis title overlaps the legend, and 20 lines plus a
     20-name legend are unreadable. Show the top 5 by default with a "show all" toggle, legend below.
-23. **Lineups on phones:** each 5-man row wraps five full names over five lines, so a 7-row table is
-    four screens long. Use surnames on phones.
 24. **Game Finder on phones:** the search form is about two screens tall before any result. Collapse it
     into a one-line summary ("PTS ≥ 30 · 2026-27 · Edit") after a search.
 25. **Playmaking chord diagram on phones:** player names around the circle are tiny rotated text. Show the
@@ -64,13 +58,6 @@ Ordered by impact.
 26. **Text under 11px** on about half the pages: Game Finder and Records table headers (9px); Game
     Control labels and superlatives (9.6–10.4px); Pace, GCI History, Title Race, Compare, Lineups headers
     (10px); playoff series-length labels (9.9px); standings cutoff labels (10.4px). Set an 11px floor.
-27. **Two low-contrast leftovers:** the Playoff Simulator note link "Top 4 / 6 / 10 odds on the Season
-    Hub" is unstyled browser blue (1.7:1); the Records legend ("Career totals = Σ(stat × GP) …") is
-    hard-coded `#334155` (1.8:1).
-28. **Playoff bracket truncates team names** even on desktop ("Paris …", "Valenc…", "Crven…"). Use short
-    names or logos plus codes in the narrow slots.
-29. **Shot Lab "VS AVG" column** shows 0.0% and "-0.0%" when the league average is selected (comparing the
-    league to itself). Hide the column or show "—" in that view.
 
 ### Consistency
 
@@ -78,7 +65,6 @@ Ordered by impact.
     22:05 UTC", "Last updated: Dec 10, 2026, 12:05 AM"), some pages a day behind others, and many pages
     show none. One format from one source, on every data page.
 31. **About is about 20,000px tall on phones** with no contents list. Add jump links to its sections.
-32. **Game Control's GCI leaderboard** uses team-color dots where the rest of the site now uses logos.
 
 ### Performance (check, then decide)
 
@@ -171,3 +157,9 @@ Ordered by impact.
   muted chart text follows; Title Race eliminated rows are dimmed. Team schedule-difficulty colors stay (they
   have Hard/Easy/Average text). `tests/test_color_batch.py`, `tests/js/heat-shade.test.js`. Spec:
   `superpowers/specs/2026-12-10-color-batch-design.md`. Only checked at desktop width in Chromium.
+- **Quick UI fix batch** (2026-12-11, merge `8dee2819`): (14) Player Stats and Records filters share rows on phones;
+  (21) Replay chart drops its title on phones and the top team label moves clear of "Q1"; (23) Lineups shows surnames
+  on phones; (27) Playoff Simulator banner link and Records legend readable (6.1:1); (28) bracket shows team logos
+  and switches a name that does not fit to its code (full name on hover), tablet columns widened; (29) Shot Lab
+  "vs Avg" shows "–" for League Average; (32) Game Control leaderboard and team chips use logos. Also: playoff
+  recaps no longer print "-0.0". Spec: `superpowers/specs/2026-12-11-quick-ui-batch-design.md`.
