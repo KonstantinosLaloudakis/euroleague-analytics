@@ -1,0 +1,17 @@
+"""Static checks for the quick UI fix batch."""
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parent.parent / "docs"
+
+
+def _read(name):
+    return (DOCS / name).read_text(encoding="utf-8")
+
+
+def test_lineups_uses_surname_on_phones():
+    assert "PlayerNames.surname(" in _read("lineups.js")
+    assert "@media (max-width: 640px)" in _read("lineups.html")
+
+
+def test_players_filters_selects_not_full_width_on_phones():
+    assert ".players-filters select { min-width: 100%; }" not in _read("players.html")
