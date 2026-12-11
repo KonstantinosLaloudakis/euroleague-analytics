@@ -2262,7 +2262,7 @@
     "arenaname": "ADIDAS ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "16",
@@ -2277,7 +2277,7 @@
     "arenaname": "UNIPOL FORUM",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "16",
@@ -2304,7 +2304,7 @@
     "homecode": "VIR",
     "awayteam": "MACCABI RAPYD TEL AVIV",
     "awaycode": "TEL",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -2322,7 +2322,7 @@
     "arenaname": "ARENA 8888 SOFIA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "16",
@@ -2337,7 +2337,7 @@
     "arenaname": "ULKER SPORTS AND EVENT HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "16",
@@ -2382,7 +2382,7 @@
     "arenaname": "ROIG ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "16",
@@ -2397,7 +2397,7 @@
     "arenaname": "ZALGIRIO ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2454,7 +2454,7 @@
     "homecode": "VIR",
     "awayteam": "LDLC ASVEL VILLEURBANNE",
     "awaycode": "ASV",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -2784,7 +2784,7 @@
     "homecode": "VIR",
     "awayteam": "REAL MADRID",
     "awaycode": "MAD",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -2949,7 +2949,7 @@
     "homecode": "VIR",
     "awayteam": "ARMANI OLIMPIA MILAN",
     "awaycode": "MIL",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -3189,7 +3189,7 @@
     "homecode": "VIR",
     "awayteam": "ANADOLU EFES ISTANBUL",
     "awaycode": "IST",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -3384,7 +3384,7 @@
     "homecode": "VIR",
     "awayteam": "FC BARCELONA",
     "awaycode": "BAR",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -3609,7 +3609,7 @@
     "homecode": "VIR",
     "awayteam": "PARIS BASKETBALL",
     "awaycode": "PRS",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -4074,7 +4074,7 @@
     "homecode": "VIR",
     "awayteam": "FC BAYERN MUNICH",
     "awaycode": "MUN",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -4269,7 +4269,7 @@
     "homecode": "VIR",
     "awayteam": "HAPOEL IBI TEL AVIV",
     "awaycode": "HTA",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -4374,7 +4374,7 @@
     "homecode": "VIR",
     "awayteam": "FENERBAHCE TARFIN ISTANBUL",
     "awaycode": "ULK",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -5214,7 +5214,7 @@
     "homecode": "VIR",
     "awayteam": "CRVENA ZVEZDA MERIDIANBET BELGRADE",
     "awaycode": "RED",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
@@ -5379,7 +5379,7 @@
     "homecode": "VIR",
     "awayteam": "VALENCIA BASKET",
     "awaycode": "PAM",
-    "arenaname": "VIRTUS ARENA",
+    "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
