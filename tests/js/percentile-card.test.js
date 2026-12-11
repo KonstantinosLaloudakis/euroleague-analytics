@@ -210,3 +210,9 @@ test('drawImage footer carries the site address', async () => {
   await PC.drawImage(canvas, [PC.model(makeFile(true), 'A', {})], {});
   assert.ok(texts.includes('konstantinoslaloudakis.github.io/euroleague-analytics'));
 });
+
+test('image labels the percentile column', async () => {
+  const { canvas, texts } = mockCanvas();
+  await PC.drawImage(canvas, [PC.model(makeFile(true), 'A', {})], {});
+  assert.ok(texts.includes('PERCENTILE'), texts.join('|'));
+});
