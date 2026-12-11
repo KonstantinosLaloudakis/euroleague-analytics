@@ -33,7 +33,7 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 ```
 Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, parse_mvp_data.py, generate_clutch_data.py
 Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, simulate_monte_carlo
-Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, build_round_hooks.py, export_dashboard_data.py
+Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, build_round_hooks.py, export_dashboard_data.py, build_percentiles.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
 Phase 5: Git       → auto-commit round-suffixed files (optional)
 ```
@@ -89,6 +89,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `docs/data/finder/{S}.json` — Per-season player-games for the Game Finder (column-major), plus `players.json` and `index.json`; written by `build_player_pages.py`
 - `docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py`
 - `data_cache/roster_{S}.json` — Roster birth-date cache for On this day birthdays (from the people endpoint; gitignored, lives in the CI cache)
+- `docs/data/percentiles/{S}.json` — Per-season player percentile ranks (this season, all seasons since 2007-08, plus position and impact for the current season), written by `build_percentiles.py`; ranking logic in `percentiles.py`
 - `docs/data/current/pace.json` — League/team pace by season, written by `calculate_game_records.py`
 - `docs/data/current/highlights.json` — Topical picks for page defaults (headline matchup, game of the round, standings leader, MVP top 2, top performers), written by `export_dashboard_data.py`
 - `docs/data/current/dashboard.json` — Aggregated export consumed by the frontend

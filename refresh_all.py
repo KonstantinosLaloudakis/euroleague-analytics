@@ -229,6 +229,7 @@ def main():
         ('Oracle Accuracy Tracker', 'oracle_accuracy_tracker.py'),
         ('Build Round Hooks', 'build_round_hooks.py'),
         ('Dashboard Export', 'export_dashboard_data.py'),
+        ('Build Percentiles', 'build_percentiles.py'),
     ]
     
     for name, script in viz_scripts:
