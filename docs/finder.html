@@ -91,6 +91,27 @@
       .ff-wide { grid-column: auto; }
       .cond-row { max-width: none; }
     }
+    .ff-summary { display: none; }
+
+    @media (max-width: 640px) {
+      .finder-form select, .finder-form input[type="text"], .finder-form input[type="number"] { min-height: 44px; font-size: 16px; }
+      .ff-checks label { min-height: 44px; }
+      .ff-checks input[type="checkbox"] { width: 20px; height: 20px; }
+      .ff-clear { min-height: 44px; min-width: 44px; }
+      .cond-row { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 44px; }
+      .cond-row button, .c-del { min-height: 44px; }
+      .link-btn { min-height: 44px; padding: 0 4px; }
+      .btn-search { min-height: 44px; }
+      .example-chip { min-height: 44px; padding: 0 14px; }
+      .view-toggle button, .btn-more { min-height: 44px; }
+      .btn-edit { min-height: 44px; }
+      .finder-form.collapsed { padding: 8px 12px; }
+      .finder-form.collapsed .ff-grid, .finder-form.collapsed .ff-actions { display: none; }
+      .finder-form.collapsed .ff-summary { display: flex; align-items: center; gap: 10px; }
+      .ff-summary-text { flex: 1; min-width: 0; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
+      .btn-edit { background: transparent; border: 1px solid var(--border); color: var(--accent-blue); border-radius: 8px; padding: 0 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .finder-page.folded .examples { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -109,6 +130,10 @@
     </header>
 
     <form class="finder-card finder-form" id="finder-form" autocomplete="off">
+      <div class="ff-summary" id="f-summary">
+        <span class="ff-summary-text" id="f-summary-text"></span>
+        <button type="button" class="btn-edit" id="f-edit">Edit</button>
+      </div>
       <div class="ff-grid">
         <div class="ff-field ff-wide">
           <span class="ff-legend">Seasons</span>

@@ -28,3 +28,22 @@ def test_mvp_timeline_top5_toggle():
     js = _read("mvp.js")
     assert "max-width: 640px" in js and "matchMedia" in js
     assert "Show all" in js and "Show top 5" in js
+
+
+def test_finder_collapses_after_search():
+    js = _read("finder.js")
+    assert "matchMedia('(max-width: 640px)')" in js
+    assert "summarizeSearch(" in js
+    assert "'collapsed'" in js
+    assert 'id="f-edit"' in _read("finder.html")
+    assert "f-edit" in js
+
+
+def test_finder_tap_targets():
+    html = _read("finder.html")
+    m = re.search(r"@media \(max-width: 640px\)\s*\{(.*?)\n    \}", html, re.S)
+    assert m
+    block = m.group(1)
+    for sel in (".finder-form select", ".ff-checks label", ".link-btn", ".example-chip", ".btn-edit", ".c-del"):
+        assert sel in block, sel
+    assert block.count("min-height: 44px") >= 5

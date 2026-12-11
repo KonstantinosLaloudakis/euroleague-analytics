@@ -212,7 +212,7 @@
   }
 
   // Loads and filters; renders the result unless `quiet`. Returns the new state, or null if superseded.
-  async function execute(search, historyMode, quiet) {
+  async function execute(search, historyMode, quiet, fold) {
     const id = ++runId;
     if (!quiet) {
       $('results').innerHTML = '<p class="result-status" id="status"></p>';
@@ -227,24 +227,47 @@
     if (!quiet) {
       state = next;
       writeUrl(search, historyMode);
+      setCollapsed(fold ? search : null);
       await renderResults();
     }
     return next;
   }
 
-  async function runSearch(search, historyMode) {
-    return execute(search, historyMode, false);
+  // fold: on phones, replace the form with a one-line summary of this search.
+  async function runSearch(search, historyMode, fold) {
+    return execute(search, historyMode, false, fold !== false);
+  }
+
+  /* ---------- phone: collapsed form ---------- */
+
+  const phoneMq = window.matchMedia('(max-width: 640px)');
+  function setCollapsed(search) {
+    const fold = !!search && phoneMq.matches;
+    if (fold) {
+      $('f-summary-text').textContent = FC.summarizeSearch(search, {
+        season: seasonLabel,
+        team: teamText,
+        player: c => PlayerNames.full(playerName(c)),
+      });
+    }
+    $('finder-form').classList.toggle('collapsed', fold);
+    document.querySelector('.finder-page').classList.toggle('folded', fold);
+  }
+  function expandForm() {
+    setCollapsed(null);
+    $('f-from').focus();
   }
 
   async function runDefault() {
     const dflt = FC.defaultSearch(seasons, current);
+    setCollapsed(null);
     writeForm(dflt);
     const first = await execute(dflt, 'none', true);
     if (!first) return;
     const fb = first.rows.length < MIN_DEFAULT_GAMES ? FC.fallbackSearch(dflt, seasons) : null;
     const chosen = fb || dflt;
     if (fb) writeForm(fb);
-    await runSearch(chosen, 'replace');
+    await runSearch(chosen, 'replace', false);
   }
 
   async function onSubmit(ev) {
@@ -395,6 +418,7 @@
 
   function bindEvents() {
     $('finder-form').addEventListener('submit', onSubmit);
+    $('f-edit').addEventListener('click', expandForm);
     $('f-add').addEventListener('click', () => {
       if ($('f-conds').children.length < FC.MAX_CONDS) addCondRow({ stat: 'pts', op: 'ge', val: '' });
     });

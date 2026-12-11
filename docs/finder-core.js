@@ -242,10 +242,39 @@
           && (Object.prototype.hasOwnProperty.call(STATS, sort[0]) || RAW_SORT_KEYS.indexOf(sort[0]) >= 0));
   }
 
+  const HA_LABELS = { home: 'Home', away: 'Away' };
+  const RES_LABELS = { W: 'Wins', L: 'Losses' };
+  const ROLE_LABELS = { starter: 'Starters', bench: 'Bench' };
+
+  // One-line description of a search, for the collapsed form on phones.
+  // `names` supplies display text: { season(y), team(code), player(code) }.
+  function summarizeSearch(s, names) {
+    const n = names || {};
+    const season = n.season || String;
+    const team = n.team || String;
+    const player = n.player || String;
+    const parts = [];
+    if (s.player) parts.push(player(s.player));
+    s.conds.forEach(c => {
+      const def = STATS[c.stat];
+      parts.push((def ? def.label : c.stat) + ' ' + (c.op === 'le' ? '\u2264' : '\u2265') + ' ' + c.val);
+    });
+    if (s.dd) parts.push('Double-double');
+    if (s.td) parts.push('Triple-double');
+    if (s.team) parts.push(team(s.team));
+    if (s.opp) parts.push('vs ' + team(s.opp));
+    if (HA_LABELS[s.ha]) parts.push(HA_LABELS[s.ha]);
+    if (RES_LABELS[s.res]) parts.push(RES_LABELS[s.res]);
+    if (ROLE_LABELS[s.role]) parts.push(ROLE_LABELS[s.role]);
+    if (s.phases.length) parts.push(s.phases.map(p => PHASE_LABELS[p] || p).join(', '));
+    parts.push(s.from === s.to ? season(s.from) : season(s.from) + ' to ' + season(s.to));
+    return parts.join(' \u00B7 ');
+  }
+
   const api = {
     STATS, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, tens, matchRow, filterRows,
     defaultSort, sortRows, groupByPlayer, encodeSearch, decodeSearch, defaultSearch,
-    fallbackSearch, seasonsInRange, hasSearchParams, formatDate,
+    fallbackSearch, seasonsInRange, hasSearchParams, formatDate, summarizeSearch,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
