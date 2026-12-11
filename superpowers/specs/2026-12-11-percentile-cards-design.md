@@ -89,7 +89,10 @@ by a game or a decimal, as measured for the game logs.)*
 - **Matching:** `player_stats` carries `code`. `rapm` and `tpm` carry only `player` names, so they are matched by
   exact name first, then via `fetch_player_career_stats.normalize_name`. Unmatched names are skipped and listed in
   the step's output.
-- **Missing values:** a player without a value for an impact metric gets no rank for it.
+- **Missing values:** a player without a value for an impact metric gets no rank for it (for example `mvp_score` is
+  missing under 5 games, and TPM needs 10).
+- **Impact peers:** the games-qualified players of the current season who have a value for that metric. A player
+  who doesn't qualify on games gets no impact ranks. *(My call.)*
 
 **Who counts as a peer:**
 - **Games:** gp ≥ max(5, ceil(season_max_gp / 3)), where season_max_gp is the most games any player has played that
@@ -98,8 +101,9 @@ by a game or a decimal, as measured for the game logs.)*
   ≥ 2.0 shot attempts (2PA + 3PA) per game. A player under a limit gets no rank for that stat but still shows his
   value. *(My call on the exact limits.)*
 - **This season:** the peers are the qualifying players of the same season.
-- **All seasons:** the peers are the qualifying player-seasons of the **completed** seasons 2007-08 to last season.
-  A current-season player is ranked against that same pool. *(My call:* including the unfinished current season
+- **All seasons:** the peers are the qualifying player-seasons of the **completed** seasons 2007-08 to last season,
+  each season qualifying by **its own** games threshold and shooting limits (seasons differ in length).
+  A current-season player is ranked against that same pool, as if added to it (see Percentile). *(My call:* including the unfinished current season
   would change every past season's ranks each round and rewrite all 20 files weekly.)* The card says "vs 5,148
   seasons, 2007-08 to 2025-26".
 - **Position** (current season, This season only): from `player_stats[].position` (Guard, Forward, Center). The
@@ -108,7 +112,9 @@ by a game or a decimal, as measured for the game logs.)*
 **Percentile:** for a player with value x among n peers, including himself: pct = round(100 × (below + 0.5 ×
 (equal − 1)) / (n − 1)). Here *below* counts peers with a worse value and *equal* counts peers with the same value,
 himself included. For turnovers, "worse" means higher. The best is 100 and the worst 0. With n = 1 the pct is 100.
-A player who doesn't qualify on games gets values but no percentiles.
+A player who doesn't qualify on games gets values but no percentiles. A player ranked against a pool he isn't part
+of (a current-season player in All seasons mode) is added to it for his own calculation: n becomes the pool size
++ 1 and *equal* includes him, so the same formula and the 0–100 range hold. *(My call.)*
 
 **Files:** `docs/data/percentiles/{S}.json`, one per season (2007 … current). Written with
 `build_player_pages._write_if_changed` and sorted, so a second run with the same data changes nothing.
@@ -156,8 +162,9 @@ file changes.
   - The peer line, e.g. "vs 241 players with 5+ games · [All | Forwards]". The position switch shows only for the
     current season in This season mode, labelled by his position.
 - **Each row:** label, value, a bar whose width is the percentile, and the percentile number.
-  - The bar is filled with the site's one-hue purple scale, darker for higher (the shared helper from the colour
-    batch).
+  - The bar is filled with the site's one-hue purple scale, darker for higher: `HeatShade.scale` in
+    `docs/heat-shade.js` (the shared helper from the colour batch). The canvas uses the same ramp with literal
+    colours, since it can't read CSS variables.
   - Rows without a rank show the value and "–" with no bar. A small note explains: "Too few attempts to rank".
 - **Impact group:** below a divider labelled "Impact · this season only", for the current season in This season mode.
 - **Too few games:** "Too few games to rank: 3 of 5 needed". The values still show, and no bars.
