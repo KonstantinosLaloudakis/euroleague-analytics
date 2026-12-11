@@ -33,6 +33,10 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
+- **On/off for older seasons.** On/off (item 5) starts with 2024-25, 2025-26 and the current season, the three
+  with 5-man lineup data. Rebuilding lineups from play-by-play for 2007-08 to 2023-24 (`fetch_lineups.py` logic
+  run on the older PBP caches) would extend it, plus Lineups and RAPM, to every season. Do it if the page proves
+  popular.
 - **Rotation charts and coach minute heatmaps.** Small; stints exist for 2024–26. Good for Recap and Replay.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Historical twins / career paths.** Needs role groups (position data is weak).
