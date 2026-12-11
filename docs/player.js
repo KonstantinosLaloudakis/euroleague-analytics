@@ -438,7 +438,7 @@ function setupLogCard(file, seasons) {
           <div class="gc-scroll scroll-x">${rows.length
             ? `<table class="stat-table" data-sticky-cols="1"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
             : '<div class="gc-empty">No games.</div>'}</div></div>`;
-        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; focusSel = 'select'; draw(); });
+        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
         host.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { state.phase = b.dataset.phase; draw(); }));
         host.querySelectorAll('th[data-gc]').forEach(th => th.addEventListener('click', () => {
             const i = Number(th.dataset.gc);
