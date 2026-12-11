@@ -300,6 +300,20 @@ function selectTeam(code, { explicit = true } = {}) {
     document.querySelectorAll('.team-chip').forEach(el => {
         el.classList.toggle('selected', el.id === `chip-${code}`);
     });
+    // Phones: bring the chip into view along the row only (never scrolls the page vertically)
+    // (when the row is off-screen, centre it by scrollLeft instead: block 'nearest' would drag the page)
+    if (window.matchMedia('(max-width: 640px)').matches) {
+        const chipEl = document.getElementById('chip-' + code);
+        if (chipEl) {
+            const r = chipEl.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < window.innerHeight) {
+                chipEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            } else {
+                const row = chipEl.parentElement;
+                row.scrollLeft += (r.left + r.width / 2) - (row.getBoundingClientRect().left + row.clientWidth / 2);
+            }
+        }
+    }
 
     // Re-render leaderboard to update highlight
     renderLeaderboard();
