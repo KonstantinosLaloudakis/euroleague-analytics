@@ -112,6 +112,8 @@ test('compareHtml pairs bars in player colours', () => {
 test('formatValue', () => {
   assert.strictEqual(PC.formatValue('rapm', 2.1), '+2.1');
   assert.strictEqual(PC.formatValue('rapm', -0.4), '-0.4');
+  assert.strictEqual(PC.formatValue('rapm', -0.04), '0.0');
+  assert.strictEqual(PC.formatValue('rapm', 0.04), '0.0');
   assert.strictEqual(PC.formatValue('pts', 19.8), '19.8');
   assert.strictEqual(PC.formatValue('pts', null), '–');
 });
@@ -135,4 +137,43 @@ test('cardHtml bars use heat shade and pct width', () => {
   const html = PC.cardHtml(PC.model(makeFile(true), 'A', { mode: 'season' }), deps);
   assert.ok(html.includes('width:50%;background:rgba(168,85,247,0.300)'));
   assert.ok(html.includes('Impact · this season only'));
+});
+
+// ---- drawImage smoke tests with a mock canvas ----
+function mockCanvas() {
+  const texts = [];
+  const handler = {
+    get(t, k) {
+      if (k === 'fillText') return (s) => { texts.push(String(s)); };
+      if (k in t) return t[k];
+      return () => {};
+    },
+    set(t, k, v) { t[k] = v; return true; },
+  };
+  const ctx = new Proxy({}, handler);
+  return { canvas: { width: 0, height: 0, getContext: () => ctx }, texts };
+}
+
+test('drawImage: single player draws the name', async () => {
+  const { canvas, texts } = mockCanvas();
+  const m = PC.model(makeFile(true), 'A', { mode: 'season' });
+  await PC.drawImage(canvas, [m], {});
+  assert.strictEqual(canvas.width, 1200);
+  assert.strictEqual(canvas.height, 1350);
+  assert.ok(texts.some(t => t.includes('VEZENKOV') || t.includes('Vezenkov')), texts.join('|'));
+});
+
+test('drawImage: pair draws both names', async () => {
+  const { canvas, texts } = mockCanvas();
+  const f = makeFile(true);
+  await PC.drawImage(canvas, [PC.model(f, 'A', {}), PC.model(f, 'C', {})], { colors: ['#111', '#222'] });
+  assert.ok(texts.some(t => /vezenkov/i.test(t)));
+  assert.ok(texts.some(t => /mirotic/i.test(t)));
+});
+
+test('drawImage: a throwing logo function is safe', async () => {
+  const { canvas, texts } = mockCanvas();
+  const m = PC.model(makeFile(true), 'A', {});
+  await PC.drawImage(canvas, [m], { logo: () => { throw new Error('boom'); } });
+  assert.ok(texts.some(t => /vezenkov/i.test(t)));
 });

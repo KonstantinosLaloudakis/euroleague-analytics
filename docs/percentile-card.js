@@ -29,7 +29,7 @@
   function formatValue(key, v) {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return DASH;
     const s = Number(v).toFixed(1);
-    return key === 'rapm' && Number(v) > 0 ? '+' + s : s;
+    return key === 'rapm' && Number(s) > 0 ? '+' + s : (Number(s) === 0 ? '0.0' : s);
   }
 
   function makeRows(keys, values, ranks, ok) {
@@ -177,7 +177,7 @@
       try { await document.fonts.ready; } catch (e) { /* draw with fallbacks */ }
     }
     const logoFn = opts.logo || (() => Promise.resolve(null));
-    const logos = await Promise.all(models.map(m => Promise.resolve(logoFn(m.team)).catch(() => null)));
+    const logos = await Promise.all(models.map(m => Promise.resolve().then(() => logoFn(m.team)).catch(() => null)));
     const colors = opts.colors || ['#a855f7', '#f59e0b'];
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -202,7 +202,7 @@
       ctx.fillText(m.label, tx, pair ? 126 : 138, colW - (tx - x));
       if (pair) ctx.fillText(m.peerText, tx, 160, colW - (tx - x));
     });
-    ctx.fillStyle = TEXT; ctx.font = '600 28px ' + TITLE; ctx.textAlign = 'right';
+    ctx.textAlign = 'right';
     if (!pair) {
       ctx.fillStyle = MUTED; ctx.font = '500 24px ' + BODY;
       ctx.fillText(lead.peerText, W - 60, 138);
