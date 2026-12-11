@@ -22,3 +22,9 @@ def test_selected_chip_scrolls_into_view():
         src = _read(js)
         assert "scrollIntoView(" in src, js
         assert "matchMedia('(max-width: 640px)')" in src, js
+
+
+def test_mvp_timeline_top5_toggle():
+    js = _read("mvp.js")
+    assert "max-width: 640px" in js and "matchMedia" in js
+    assert "Show all" in js and "Show top 5" in js
