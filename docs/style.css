@@ -2311,5 +2311,5 @@ th.sticky-col { z-index: 2; }
 @media (max-width: 640px) {
   .chart-mode-toggle button { min-height: 44px; }
   .player-link--cta { display: inline-flex; align-items: center; min-height: 44px; }
-  .series-hub-link::after { content: ''; position: absolute; top: -11px; right: -10px; bottom: -11px; left: -14px; }
+  .series-hub-link::after { content: ''; position: absolute; top: -4px; right: -10px; bottom: -17px; left: -14px; }
 }

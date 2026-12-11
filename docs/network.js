@@ -84,20 +84,8 @@ function selectTeam(code, { explicit = true } = {}) {
     document.querySelectorAll('.team-chip').forEach(c => c.classList.remove('selected'));
     const chip = document.getElementById('chip-' + code);
     if (chip) chip.classList.add('selected');
-    // Phones: bring the chip into view along the row only (never scrolls the page vertically)
-    // (when the row is off-screen, centre it by scrollLeft instead: block 'nearest' would drag the page)
-    if (window.matchMedia('(max-width: 640px)').matches) {
-        const chipEl = document.getElementById('chip-' + code);
-        if (chipEl) {
-            const r = chipEl.getBoundingClientRect();
-            if (r.bottom > 0 && r.top < window.innerHeight) {
-                chipEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            } else {
-                const row = chipEl.parentElement;
-                row.scrollLeft += (r.left + r.width / 2) - (row.getBoundingClientRect().left + row.clientWidth / 2);
-            }
-        }
-    }
+    // Phones: centre the chip along its row (clamped; never scrolls the page vertically)
+    ChipRow.centreChipOnPhone(document.getElementById('chip-' + code));
 
     // Show chord card
     document.getElementById('chord-card').style.display = '';

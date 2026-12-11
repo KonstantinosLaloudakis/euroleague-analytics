@@ -20,8 +20,9 @@ def test_team_pickers_scroll_row_on_phones():
 def test_selected_chip_scrolls_into_view():
     for js in ("team.js", "network.js", "game-control.js"):
         src = _read(js)
-        assert "scrollIntoView(" in src, js
-        assert "matchMedia('(max-width: 640px)')" in src, js
+        assert "ChipRow.centreChipOnPhone(" in src, js
+        assert '<script src="chip-row.js">' in _read(js.replace(".js", ".html")), js
+    assert "matchMedia('(max-width: 640px)')" in _read("chip-row.js")
 
 
 def test_mvp_timeline_top5_toggle():
