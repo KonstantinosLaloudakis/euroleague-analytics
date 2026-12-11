@@ -39,17 +39,6 @@ Ordered by impact.
 
 ### Phones
 
-19. **Team pickers push the content off the screen** on Team Deep-Dive and Playmaking: the 20-card team grid
-    is about 1,400px tall on a phone, so the selected team's data starts two screens down. On phones use a
-    compact picker (a swipeable logo row or a dropdown) and keep the data on the first screen.
-20. **Tap targets too small** (guideline ~44px; these are 13–28px tall): Game Finder phase/milestone
-    checkboxes (13px), "+ Add condition" (18px), condition fields and example chips; Records "Career minimum"
-    select (21px); Recap round pills (22×28); GCI History team pills (23px); Playoffs "→" series link (20×23);
-    tab buttons on Lineups, Pace, Replay, Records (24–28px); Compare "View career" links; Hub "Full recap →".
-22. **MVP Race timeline on phones:** the "Round" axis title overlaps the legend, and 20 lines plus a
-    20-name legend are unreadable. Show the top 5 by default with a "show all" toggle, legend below.
-24. **Game Finder on phones:** the search form is about two screens tall before any result. Collapse it
-    into a one-line summary ("PTS ≥ 30 · 2026-27 · Edit") after a search.
 25. **Playmaking chord diagram on phones:** player names around the circle are tiny rotated text. Show the
     top-combo list first on phones, or label arcs with surnames at a readable size.
 
@@ -79,6 +68,12 @@ Ordered by impact.
     names show as codes (PAR next to PRS) because the name box is about 55px wide. This predates item 28.
     Keeping the record on one line needs the box laid out again (the % column, the empty check column and the
     Series Hub "→" link all compete for the width). Phones are fine.
+36. **MVP Race timeline line colours:** lines use team colours, so players from teams with grey ink look alike
+    (on phones two of the top 5, Hifi and C. Jones, are both grey). Distinct colours within the shown set.
+37. **Team picker row in narrow desktop windows** shows the browser's white scrollbar under the chips. Style it
+    thin and dark (phones overlay their own).
+38. **Game Finder on phones:** the form stays open while seasons load, then folds; fold first, or show the
+    summary as soon as the search starts.
 
 ## Data gaps seen on the site (not UI, but visible)
 
@@ -163,3 +158,9 @@ Ordered by impact.
   and switches a name that does not fit to its code (full name on hover), tablet columns widened; (29) Shot Lab
   "vs Avg" shows "–" for League Average; (32) Game Control leaderboard and team chips use logos. Also: playoff
   recaps no longer print "-0.0". Spec: `superpowers/specs/2026-12-11-quick-ui-batch-design.md`.
+- **Phone pass** (2026-12-11, merge `fcc4b6d0`): (19) team pickers on Team, Playmaking and Game Control become one
+  swipeable 66px row on phones, selected chip centred (`docs/chip-row.js`), a swipe wins over auto-centring;
+  (20) 44px tap targets on phones for the listed controls (Game Finder, Records, Recap, GCI History, Playoffs "→",
+  tabs on Lineups/Pace/Replay/Records, Compare "View career", Hub "Full recap →"); (22) MVP Race timeline shows the
+  top 5 on phones with a "Show all" toggle, legend below; (24) Game Finder form folds into a one-line summary with
+  Edit after a search on phones. Spec: `superpowers/specs/2026-12-11-phone-pass-design.md`.
