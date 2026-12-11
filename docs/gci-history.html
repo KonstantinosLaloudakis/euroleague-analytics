@@ -47,6 +47,7 @@
         .team-pill.hidden-pill { display:none; }
         .pill-showmore { padding:0.25rem 0.65rem;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:0.72rem;font-weight:600;cursor:pointer;color:var(--text-muted);transition:var(--transition); }
         .pill-showmore:hover { color:var(--text-primary);border-color:var(--border-hover); }
+        @media (max-width: 640px) { .team-pill, .pill-showmore { min-height:44px;display:inline-flex;align-items:center;justify-content:center; } }
 
         .comparison-controls { display:flex;gap:0.8rem;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap; }
         .metric-select { background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:0.35rem 0.7rem;border-radius:8px;font-size:0.78rem;font-family:inherit;cursor:pointer; }
