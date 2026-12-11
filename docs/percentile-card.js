@@ -275,6 +275,16 @@
     ctx.textAlign = 'left';
   }
 
+  // Loads logos/{CODE}.png for the canvas; resolves null when missing.
+  function loadLogo(code) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = 'logos/' + encodeURIComponent(code) + '.png';
+    });
+  }
+
   function download(canvas, name) {
     canvas.toBlob(blob => {
       if (!blob) return;
@@ -286,7 +296,7 @@
     }, 'image/png');
   }
 
-  const api = { model, formatValue, fileName, cardHtml, compareHtml, drawImage, download };
+  const api = { model, formatValue, fileName, cardHtml, compareHtml, drawImage, download, loadLogo };
   if (typeof window !== 'undefined') window.PercentileCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

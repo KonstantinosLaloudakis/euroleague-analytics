@@ -94,6 +94,7 @@ function syncInputs() {
 function renderAll() {
   renderHeroCards();
   renderToT();
+  renderPercentiles();
   renderSeasonTables();
 }
 
@@ -343,6 +344,76 @@ function renderSeasonTables() {
     const player = _slotA || _slotB;
     el.innerHTML = `<div>${buildSeasonTable(player)}</div>`;
   }
+}
+
+// ── Percentile cards ───────────────────────────────────────────────────────────
+const _pctFiles = new Map();   // season int → Promise<file>
+let _pctMode = 'season';
+let _pctToken = 0;             // guards against out-of-order async renders
+
+function pctSeasonFile(season) {
+  if (!_pctFiles.has(season)) {
+    _pctFiles.set(season, fetch(`data/percentiles/${season}.json`)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  }
+  return _pctFiles.get(season);
+}
+
+function pctSeasons(player) {
+  const seen = new Set();
+  return (player.seasons || []).filter(s => {
+    const ok = s.season_code && !seen.has(s.season_code);
+    if (ok) seen.add(s.season_code);
+    return ok;
+  });
+}
+
+function pctSeasonOf(player) {
+  return player._pctSeason || (pctSeasons(player)[0] || {}).season_code;
+}
+
+async function renderPercentiles() {
+  const el = document.getElementById('compare-pct');
+  const token = ++_pctToken;
+  if (!_slotA || !_slotB) { el.innerHTML = ''; return; }
+  const slots = [_slotA, _slotB];
+  const codes = slots.map(pctSeasonOf);
+  if (codes.some(c => !c)) { el.innerHTML = ''; return; }
+  let files;
+  try {
+    files = await Promise.all(codes.map(c => pctSeasonFile(parseInt(String(c).slice(1), 10))));
+  } catch (e) {
+    codes.forEach(c => _pctFiles.delete(parseInt(String(c).slice(1), 10)));
+    if (token === _pctToken) el.innerHTML = `<div class="pct-wrap">${ErrorState.loadFailed()}</div>`;
+    return;
+  }
+  if (token !== _pctToken) return;
+  const opts = { mode: _pctMode };
+  const models = slots.map((p, i) => PercentileCard.model(files[i], p._code, opts));
+  const colors = [lastTeamInk(_slotA), lastTeamInk(_slotB)];
+  const picker = (p, slot) => `<select class="pct-select" data-pct-slot="${slot}" aria-label="Season for ${PlayerNames.full(p.name).replace(/"/g, '')}">${
+    pctSeasons(p).map(s => `<option value="${s.season_code}"${s.season_code === pctSeasonOf(p) ? ' selected' : ''}>${s.season}</option>`).join('')}</select>`;
+  const seg = [['season', 'This season'], ['all', 'All seasons since 2007-08']].map(([k, l]) =>
+    `<button type="button" data-pct-mode="${k}" class="${_pctMode === k ? 'active' : ''}">${l}</button>`).join('');
+  el.innerHTML = `<div class="pct-wrap"><div class="pct-controls">
+      <div class="card-title">Percentiles</div>
+      ${picker(_slotA, 'a')}${picker(_slotB, 'b')}<div class="pct-seg">${seg}</div></div>
+    ${PercentileCard.compareHtml(models[0], models[1], colors)}</div>`;
+  el.querySelectorAll('[data-pct-slot]').forEach(s => s.addEventListener('change', e => {
+    (s.dataset.pctSlot === 'a' ? _slotA : _slotB)._pctSeason = e.target.value;
+    renderPercentiles();
+  }));
+  el.querySelectorAll('[data-pct-mode]').forEach(b => b.addEventListener('click', () => {
+    _pctMode = b.dataset.pctMode; renderPercentiles();
+  }));
+  const dl = el.querySelector('[data-pct-download]');
+  if (dl) dl.addEventListener('click', async () => {
+    if (!models[0] || !models[1]) return;
+    const canvas = document.createElement('canvas');
+    await PercentileCard.drawImage(canvas, models, { colors, logo: PercentileCard.loadLogo });
+    PercentileCard.download(canvas, PercentileCard.fileName(
+      [PlayerNames.surname(models[0].name), PlayerNames.surname(models[1].name)], models[0].label));
+  });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

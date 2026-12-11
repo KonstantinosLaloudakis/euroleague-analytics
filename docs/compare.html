@@ -244,6 +244,51 @@
       .tot-value { font-size: 0.75rem; }
       .tot-bar-half { font-size: 0.68rem; padding: 0 0.35rem; }
     }
+      /* Percentile card */
+    .pct-wrap { margin-top: 20px; }
+    .pct-controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+    .pct-controls .card-title { margin: 0 auto 0 0; }
+    .pct-select { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 8px; font-size: 12px; font-family: inherit; max-width: 100%; }
+    .pct-seg { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pct-seg button { padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 500; cursor: pointer;
+      color: var(--text-secondary); background: transparent; border: 1px solid transparent; font-family: inherit; }
+    .pct-seg button.active { background: var(--bg-primary); color: var(--text-primary); border-color: var(--border); }
+    .pct-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; max-width: 100%; box-sizing: border-box; }
+    .pct-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; min-width: 0; }
+    .pct-name { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .pct-sub, .pct-peers { font-size: 12px; color: var(--text-secondary); }
+    .pct-peers { margin-bottom: 10px; }
+    .pct-note { font-size: 12px; color: var(--text-secondary); margin: 6px 0 10px; }
+    .pct-row { display: grid; grid-template-columns: 96px 48px minmax(0, 1fr) 30px; gap: 8px; align-items: center;
+      padding: 4px 0; font-size: 12px; }
+    .pct-label { color: var(--text-primary); }
+    .pct-value { color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+    .pct-track { height: 10px; background: var(--bg-primary); border-radius: 4px; overflow: hidden; display: block; }
+    .pct-bar { display: block; height: 100%; border-radius: 4px; min-width: 3px; }
+    .pct-num { font-weight: 700; color: var(--text-primary); text-align: right; font-variant-numeric: tabular-nums; }
+    .pct-rownote { grid-column: 3 / -1; font-size: 11px; color: var(--text-secondary); margin-top: -2px; }
+    .pct-group { margin-top: 12px; }
+    .pct-group-title { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;
+      letter-spacing: .05em; margin-bottom: 4px; }
+    .pct-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      margin-top: 14px; font-size: 11px; color: var(--text-secondary); }
+    .pct-download { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .pct-download:hover { border-color: var(--accent-purple); }
+    .pct-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+    .pct-heads .pct-head { align-items: flex-start; }
+    .pct-pair { grid-template-columns: 78px minmax(0, 1fr); }
+    .pct-pair-bars { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pct-pair-line { display: grid; grid-template-columns: 40px minmax(0, 1fr) 28px; gap: 6px; align-items: center; }
+    .pct-pair-val { font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+    .pct-pair .pct-track { height: 7px; }
+    @media (max-width: 480px) {
+      .pct-row { grid-template-columns: 78px 42px minmax(0, 1fr) 26px; gap: 6px; }
+      .pct-heads { grid-template-columns: 1fr; }
+      .pct-card { padding: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -276,12 +321,16 @@
 
     <div id="compare-heroes"></div>
     <div id="compare-tot"></div>
+    <div id="compare-pct"></div>
     <div id="compare-tables"></div>
   </main>
 
   <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
   <script src="player-links.js"></script>
   <script src="error-state.js"></script>
+  <script src="heat-shade.js"></script>
+  <script src="percentile-card.js"></script>
   <script src="compare.js"></script>
   <!-- Cloudflare Web Analytics -->
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
