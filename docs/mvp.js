@@ -286,6 +286,12 @@ function buildRadar(pctls, pctlMap, color) {
 }
 
 // ── Race Timeline chart (Plotly) ─────────────────────────────────────────
+let _raceShowAll = false;
+function toggleRaceAll() {
+    _raceShowAll = !_raceShowAll;
+    renderRaceChart();
+}
+
 function renderRaceChart() {
     const container = document.getElementById('race-chart');
     if (!_raceData.length) {
@@ -314,7 +320,22 @@ function renderRaceChart() {
         return bLast - aLast;
     });
 
-    for (const [name, data] of players) {
+    const phone = window.matchMedia('(max-width: 640px)').matches;
+    const showAll = !phone || _raceShowAll;
+    const drawn = showAll ? players : players.slice(0, 5);
+    const toggle = document.getElementById('race-toggle');
+    if (toggle) {
+        toggle.hidden = !(phone && players.length > 5);
+        toggle.textContent = _raceShowAll ? 'Show top 5' : 'Show all ' + players.length;
+        toggle.setAttribute('aria-pressed', _raceShowAll ? 'true' : 'false');
+    }
+    // Phone: the plot stays ~340px tall; the bottom margin grows with the legend rows (2 per row at 390px).
+    const legendRows = Math.ceil(drawn.length / 2);
+    const phoneBottom = 100 + legendRows * 20;
+    const phoneHeight = 360 + phoneBottom;
+    container.style.height = phone ? phoneHeight + 'px' : '420px';
+
+    for (const [name, data] of drawn) {
         const color = teamInk(data.team);
         traces.push({
             x: data.rounds.map(r => `R${r}`),
@@ -331,12 +352,13 @@ function renderRaceChart() {
 
     const layout = {
         ...PLOTLY_THEME,
-        margin: { t: 20, r: 20, b: 50, l: 50 },
+        margin: phone ? { t: 20, r: 12, b: phoneBottom, l: 44 } : { t: 20, r: 20, b: 50, l: 50 },
         xaxis: { ...PLOTLY_THEME.xaxis, title: 'Round' },
         yaxis: { ...PLOTLY_THEME.yaxis, title: 'MVP Score' },
         legend: {
             orientation: 'h',
-            y: -0.18,
+            y: phone ? -78 / (phoneHeight - 20 - phoneBottom) : -0.18,
+            yanchor: phone ? 'top' : 'auto',
             x: 0.5,
             xanchor: 'center',
             font: { size: 11 },
@@ -345,6 +367,7 @@ function renderRaceChart() {
         hovermode: 'closest',
     };
 
+    Plotly.purge(container); // drops old plotly_click/hover listeners so re-renders never double-bind
     Plotly.newPlot(container, traces, layout, PLOTLY_CONFIG);
     PlayerLinks.bindChartClicks(container);
 }

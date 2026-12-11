@@ -89,6 +89,23 @@
         /* Section labels */
         .section-label { font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.3rem; }
         .section-title { font-family:'Outfit',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:0.8rem; }
+        /* Phones: one swipeable row; the last visible chip is cut off to hint at the swipe */
+        @media (max-width: 640px) {
+            .team-selector-grid {
+                grid-auto-flow: column;
+                grid-auto-columns: max-content;
+                grid-template-columns: none;
+                overflow-x: auto;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 0.4rem;
+            }
+            .team-selector-grid .team-chip {
+                display: flex; align-items: center; gap: 0.4rem; white-space: nowrap;
+                min-height: 44px; padding: 0.3rem 0.7rem; scroll-snap-align: center;
+            }
+            .team-selector-grid .team-chip span { margin: 0; }
+        }
     </style>
 </head>
 
@@ -187,6 +204,7 @@
 
     <script src="constants.js"></script>
     <script src="team-logos.js"></script>
+    <script src="chip-row.js"></script>
     <script src="error-state.js"></script>
     <script src="chart-logos.js"></script>
     <script src="game-control.js"></script>

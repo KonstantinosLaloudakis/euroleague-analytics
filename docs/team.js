@@ -70,6 +70,8 @@ function selectTeam(code, { explicit = true } = {}) {
     // Update chip highlight
     document.querySelectorAll('.team-chip').forEach(c => c.classList.remove('selected'));
     document.getElementById('chip-' + code)?.classList.add('selected');
+    // Phones: centre the chip along its row (clamped; never scrolls the page vertically)
+    ChipRow.centreChipOnPhone(document.getElementById('chip-' + code));
 
     _selected = code;
     if (explicit) history.replaceState(null, '', '?team=' + code);

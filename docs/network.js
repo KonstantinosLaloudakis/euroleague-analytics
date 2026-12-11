@@ -84,6 +84,8 @@ function selectTeam(code, { explicit = true } = {}) {
     document.querySelectorAll('.team-chip').forEach(c => c.classList.remove('selected'));
     const chip = document.getElementById('chip-' + code);
     if (chip) chip.classList.add('selected');
+    // Phones: centre the chip along its row (clamped; never scrolls the page vertically)
+    ChipRow.centreChipOnPhone(document.getElementById('chip-' + code));
 
     // Show chord card
     document.getElementById('chord-card').style.display = '';

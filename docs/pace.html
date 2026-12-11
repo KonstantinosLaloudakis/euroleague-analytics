@@ -39,6 +39,7 @@
         .pace-toggle button { background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-muted);padding:0.35rem 0.85rem;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;font-family:inherit;transition:all 0.2s ease; }
         .pace-toggle button.active { background:var(--accent-purple);border-color:var(--accent-purple);color:#fff; }
         .pace-toggle button:hover:not(.active) { border-color:var(--text-muted);color:var(--text-primary); }
+        @media (max-width: 640px) { .pace-toggle button { min-height:44px; } }
 
         .chart-box { width:100%; }
         #trend-chart { height:340px; }

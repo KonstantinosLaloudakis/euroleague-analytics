@@ -2306,3 +2306,10 @@ footer {
 .sticky-col { position: sticky; z-index: 1; background: var(--sticky-bg, var(--bg-card)); }
 th.sticky-col { z-index: 2; }
 .can-scroll-left .sticky-col-last, .can-scroll-right .sticky-col-last { box-shadow: inset -1px 0 0 var(--border); }
+
+/* Phone tap targets: 44px minimum (Replay toggle, "View career" links, playoff series arrow) */
+@media (max-width: 640px) {
+  .chart-mode-toggle button { min-height: 44px; }
+  .player-link--cta { display: inline-flex; align-items: center; min-height: 44px; }
+  .series-hub-link::after { content: ''; position: absolute; top: -4px; right: -10px; bottom: -17px; left: -14px; }
+}

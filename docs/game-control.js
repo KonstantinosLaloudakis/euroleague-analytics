@@ -300,6 +300,8 @@ function selectTeam(code, { explicit = true } = {}) {
     document.querySelectorAll('.team-chip').forEach(el => {
         el.classList.toggle('selected', el.id === `chip-${code}`);
     });
+    // Phones: centre the chip along its row (clamped; never scrolls the page vertically)
+    ChipRow.centreChipOnPhone(document.getElementById('chip-' + code));
 
     // Re-render leaderboard to update highlight
     renderLeaderboard();

@@ -269,3 +269,15 @@ test('hasSearchParams ignores recognized keys with invalid values', () => {
   assert.strictEqual(FC.hasSearchParams('ha=home'), true);
   assert.strictEqual(FC.hasSearchParams('ph=FF'), true);
 });
+
+test('summarizeSearch lists conditions, filters and seasons', () => {
+  const names = { season: y => y + '-' + String(y + 1).slice(2), team: c => 'T:' + c, player: c => 'P:' + c };
+  const s = search({ from: 2015, to: 2020, conds: [{ stat: 'pts', op: 'ge', val: 30 }, { stat: 'reb', op: 'le', val: 5 }],
+    td: true, opp: 'MAD', role: 'bench', phases: ['PO', 'FF'], player: 'X1' });
+  assert.strictEqual(FC.summarizeSearch(s, names),
+    'P:X1 \u00B7 PTS \u2265 30 \u00B7 REB \u2264 5 \u00B7 Triple-double \u00B7 vs T:MAD \u00B7 Bench \u00B7 Playoffs, Final Four \u00B7 2015-16 to 2020-21');
+});
+
+test('summarizeSearch with only a single season', () => {
+  assert.strictEqual(FC.summarizeSearch(search({ from: 2020, to: 2020 })), '2020');
+});
