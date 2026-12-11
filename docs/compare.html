@@ -279,13 +279,14 @@
     .pct-download:hover { border-color: var(--accent-purple); }
     .pct-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
     .pct-heads .pct-head { align-items: flex-start; }
-    .pct-pair { grid-template-columns: 78px minmax(0, 1fr); }
+    .pct-row.pct-pair { grid-template-columns: 78px minmax(0, 1fr); }
     .pct-pair-bars { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .pct-pair-line { display: grid; grid-template-columns: 40px minmax(0, 1fr) 28px; gap: 6px; align-items: center; }
     .pct-pair-val { font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
     .pct-pair .pct-track { height: 7px; }
     @media (max-width: 480px) {
       .pct-row { grid-template-columns: 78px 42px minmax(0, 1fr) 26px; gap: 6px; }
+      .pct-row.pct-pair { grid-template-columns: 70px minmax(0, 1fr); }
       .pct-heads { grid-template-columns: 1fr; }
       .pct-card { padding: 12px; }
     }

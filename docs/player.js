@@ -438,7 +438,7 @@ function setupLogCard(file, seasons) {
           <div class="gc-scroll scroll-x">${rows.length
             ? `<table class="stat-table" data-sticky-cols="1"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
             : '<div class="gc-empty">No games.</div>'}</div></div>`;
-        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
+        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; focusSel = 'select'; draw(); });
         host.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { state.phase = b.dataset.phase; draw(); }));
         host.querySelectorAll('th[data-gc]').forEach(th => th.addEventListener('click', () => {
             const i = Number(th.dataset.gc);
@@ -524,38 +524,52 @@ function loadPercentileCard(player) {
     });
     if (!seasons.length) return;
     const state = { season: seasons[0].season_code, mode: 'season', byPosition: false, model: null };
+    let token = 0, first = true, focusSel = null;
 
     async function draw() {
+        const my = ++token;
         const S = parseInt(String(state.season).slice(1), 10);
         let file;
         try { file = await pctSeasonFile(S); }
         catch (e) {
             _pctFiles.delete(S);
+            if (my !== token) return;
             host.innerHTML = `<div class="pct-wrap">${ErrorState.loadFailed()}</div>`;
             return;
         }
+        if (my !== token) return;
         const m = PercentileCard.model(file, code, { mode: state.mode, byPosition: state.byPosition });
         state.model = m;
-        if (!m) { host.innerHTML = ''; return; }
-        if (!m.canPosition) state.byPosition = false;
+        const wasFirst = first; first = false;
+        if (!m && wasFirst) { host.innerHTML = ''; return; }
+        if (m && !m.canPosition) state.byPosition = false;
         const opts = seasons.map(s =>
             `<option value="${s.season_code}"${s.season_code === state.season ? ' selected' : ''}>${s.season}</option>`).join('');
         const seg = (attr, cur, items) => `<div class="pct-seg">${items.map(([k, lbl]) =>
             `<button type="button" data-${attr}="${k}" class="${cur === k ? 'active' : ''}">${lbl}</button>`).join('')}</div>`;
         const modeSeg = seg('mode', state.mode, [['season', 'This season'], ['all', 'All seasons since 2007-08']]);
-        const posSeg = m.canPosition
+        const posSeg = m && m.canPosition
             ? seg('pos', state.byPosition ? 'pos' : 'all', [['all', 'All'], ['pos', m.position + 's']]) : '';
         host.innerHTML = `<div class="pct-wrap"><div class="pct-controls">
             <div class="card-title">Percentiles</div>
             <select class="pct-select" aria-label="Season">${opts}</select>${modeSeg}${posSeg}</div>
-            ${PercentileCard.cardHtml(m)}</div>`;
-        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
-        host.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; draw(); }));
-        host.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => { state.byPosition = b.dataset.pos === 'pos'; draw(); }));
-        host.querySelector('[data-pct-download]').addEventListener('click', async () => {
-            const canvas = document.createElement('canvas');
-            await PercentileCard.drawImage(canvas, [state.model], { logo: PercentileCard.loadLogo });
-            PercentileCard.download(canvas, PercentileCard.fileName([PlayerNames.surname(state.model.name)], state.model.label));
+            ${m ? PercentileCard.cardHtml(m) : '<div class="pct-card"><div class="pct-note">No percentiles for this season.</div></div>'}</div>`;
+        host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; focusSel = 'select'; draw(); });
+        host.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; focusSel = `[data-mode="${state.mode}"]`; draw(); }));
+        host.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => { state.byPosition = b.dataset.pos === 'pos'; focusSel = `[data-pos="${b.dataset.pos}"]`; draw(); }));
+        if (focusSel) { const f = host.querySelector(focusSel); if (f) f.focus(); focusSel = null; }
+        const dl = host.querySelector('[data-pct-download]');
+        if (dl) dl.addEventListener('click', async () => {
+            try {
+                const canvas = document.createElement('canvas');
+                await PercentileCard.drawImage(canvas, [state.model], { logo: PercentileCard.loadLogo });
+                PercentileCard.download(canvas, PercentileCard.fileName([PlayerNames.surname(state.model.name)], state.model.label));
+            } catch (e) {
+                console.error('percentile image', e);
+                const txt = dl.textContent;
+                dl.textContent = "Couldn't create image";
+                setTimeout(() => { dl.textContent = txt; }, 2000);
+            }
         });
     }
     draw();

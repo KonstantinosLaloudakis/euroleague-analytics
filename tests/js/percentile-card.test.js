@@ -177,3 +177,8 @@ test('drawImage: a throwing logo function is safe', async () => {
   await PC.drawImage(canvas, [m], { logo: () => { throw new Error('boom'); } });
   assert.ok(texts.some(t => /vezenkov/i.test(t)));
 });
+
+test('pairColors: same colour gives B a neutral', () => {
+  assert.deepStrictEqual(PC.pairColors('#AA0000', '#aa0000'), ['#AA0000', '#cbd5e1']);
+  assert.deepStrictEqual(PC.pairColors('#111111', '#222222'), ['#111111', '#222222']);
+});

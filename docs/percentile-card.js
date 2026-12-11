@@ -66,6 +66,11 @@
     };
   }
 
+  // Same-team players share an ink colour: give player B a neutral light one.
+  function pairColors(a, b) {
+    return String(a).toLowerCase() === String(b).toLowerCase() ? [a, '#cbd5e1'] : [a, b];
+  }
+
   function fileName(surnames, label) {
     const clean = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
       .replace(/[^a-z0-9-]+/g, '');
@@ -296,7 +301,7 @@
     }, 'image/png');
   }
 
-  const api = { model, formatValue, fileName, cardHtml, compareHtml, drawImage, download, loadLogo };
+  const api = { model, formatValue, pairColors, fileName, cardHtml, compareHtml, drawImage, download, loadLogo };
   if (typeof window !== 'undefined') window.PercentileCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
