@@ -28,7 +28,9 @@
       background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary);
       border-radius: 6px; padding: 3px 8px; font-size: 11px; font-family: inherit; cursor: pointer;
     }
-    .filter-legend { font-size: 11px; color: #334155; }
+    .filter-legend { font-size: 11px; color: var(--text-muted); }
+    /* style.css gives every select width:100%; on phones that put the label, select and legend on separate rows */
+    @media (max-width: 640px) { .filter-row select { width: auto; } }
 
     .records-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     @media (max-width: 900px) { .records-grid { grid-template-columns: 1fr 1fr; } }

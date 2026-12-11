@@ -87,6 +87,13 @@ Ordered by impact.
 34. **`player_career_stats.json`** is 516KB compressed (3MB raw) and is loaded whole by Careers, Compare
     and Records. Per-player files (like the game logs) would cut Careers to a few KB.
 
+### Follow-ups
+
+35. **Playoff bracket play-in boxes on desktop:** the record line ("9-6 · Elo 1493") wraps to two lines, and
+    names show as codes (PAR next to PRS) because the name box is about 55px wide. This predates item 28.
+    Keeping the record on one line needs the box laid out again (the % column, the empty check column and the
+    Series Hub "→" link all compete for the width). Phones are fine.
+
 ## Data gaps seen on the site (not UI, but visible)
 
 - MVP Race timeline has no rounds 10–11: no rankings were saved while the refresh workflow was failing

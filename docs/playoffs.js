@@ -308,7 +308,26 @@ function _doRenderBracket() {
         </div>
     `;
 
+    fitSeedNames();
     drawConnectors();
+}
+
+// Show each team's full name; fall back to the 3-letter code only where the name overflows its slot.
+function fitSeedNames() {
+    const els = [...document.querySelectorAll('.seed-name[data-code]')];
+    els.forEach(el => { el.textContent = el.dataset.full; });
+    // Switching a name to its code narrows the column, which can push another name into overflow:
+    // repeat until stable (names only ever move to codes, so this terminates).
+    for (let pass = 0; pass < 6; pass++) {
+        let changed = false;
+        els.forEach(el => {
+            if (el.textContent !== el.dataset.code && el.scrollWidth > el.clientWidth) {
+                el.textContent = el.dataset.code;
+                changed = true;
+            }
+        });
+        if (!changed) break;
+    }
 }
 
 function renderMatchup(round, idx, seriesLen, neutral, label) {
@@ -408,16 +427,19 @@ function renderMatchup(round, idx, seriesLen, neutral, label) {
     return `<div class="matchup" data-round="${round}" data-idx="${idx}">${sideA}${sideB}${badgeHTML}${hubLink}</div>`;
 }
 
+function escapeAttr(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
 function renderSide(team, prob, winner, round, idx, side) {
     if (!team) {
         return `<div class="matchup-seed waiting locked">
             <div class="seed-num">?</div>
-            <div class="seed-color" style="background:var(--border)"></div>
+            <div class="seed-logo-slot"></div>
             <div class="seed-info"><div class="seed-name">Waiting...</div></div>
         </div>`;
     }
 
-    const color = teamInk(team.team);
     const isWinner = winner && winner.team === team.team;
     const isLoser = winner && winner.team !== team.team;
     const isUpset = isWinner && prob < 0.5;
@@ -443,9 +465,9 @@ function renderSide(team, prob, winner, round, idx, side) {
 
     return `<div class="matchup-seed${cls}${locked}" ${onclick} ${hoverEvents}>
         <div class="seed-num">#${team.seed}</div>
-        <div class="seed-color" style="background:${color}"></div>
+        <div class="seed-logo-slot">${TeamLogos.html(team.team, {size: 18})}</div>
         <div class="seed-info">
-            <div class="seed-name">${team.name}</div>
+            <div class="seed-name" data-full="${escapeAttr(team.name)}" data-code="${escapeAttr(team.team)}" title="${escapeAttr(team.name)}">${team.name}</div>
             <div class="seed-record">${team.wins}-${team.losses} · Elo ${team.elo.toFixed(0)}</div>
         </div>
         ${probText}
@@ -1231,7 +1253,7 @@ function renderPlayoffRecaps(recaps) {
             const deltas = teams.map(t => {
                 const before = r.championship_odds_before[t] || 0;
                 const after = r.championship_odds_after[t] || 0;
-                const diff = after - before;
+                const diff = +(after - before).toFixed(1) || 0;
                 const cls = diff >= 0 ? 'positive' : 'negative';
                 const sign = diff >= 0 ? '+' : '';
                 return `<span class="recap-odds-delta">${teamName(t)}: ${after.toFixed(1)}% (<span class="${cls}">${sign}${diff.toFixed(1)}</span>)</span>`;
@@ -1730,12 +1752,13 @@ function renderChampionshipFinals(data) {
 
 // ── Boot ──────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', init);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitSeedNames());
 
 // Redraw connectors on resize
 let _resizeTimer;
 window.addEventListener('resize', () => {
     clearTimeout(_resizeTimer);
-    _resizeTimer = setTimeout(drawConnectors, 150);
+    _resizeTimer = setTimeout(() => { fitSeedNames(); drawConnectors(); }, 150);
 });
 
 // ── Player of the Playoffs ────────────────────────────────────────────────

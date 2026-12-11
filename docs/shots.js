@@ -118,7 +118,7 @@ function renderAll() {
     const { zones, label } = getActiveZoneData();
     document.getElementById('court-title').textContent = `${label} Shot Chart`;
     renderCourt(label);
-    renderZoneTable(zones);
+    renderZoneTable(zones, label);
     renderDistChart(zones, label);
 }
 
@@ -274,8 +274,9 @@ function renderCourt(label) {
 }
 
 // ── Zone table ────────────────────────────────────────────────────────────
-function renderZoneTable(zones) {
+function renderZoneTable(zones, label) {
     const league = _data.league;
+    const isLeague = label === 'League Average';
     let totalAtt = 0, totalMakes = 0;
 
     const groups = [
@@ -311,8 +312,8 @@ function renderZoneTable(zones) {
 
         let vsClass = 'vs-avg-neutral';
         let vsText  = '–';
-        if (att >= 5) {
-            vsText = diff;
+        if (!isLeague && att >= 5) {
+            vsText = Number(diff) === 0 ? '0.0' : diff;
             if (diff > 2)  { vsClass = 'vs-avg-hot';  vsText = '+' + diff; }
             if (diff < -2) { vsClass = 'vs-avg-cold'; }
         }
