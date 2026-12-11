@@ -223,6 +223,11 @@
     let y = pair ? 190 : 176;
     ctx.fillStyle = BORDER; ctx.fillRect(60, y, W - 120, 2);
     y += 22;
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right';
+    ctx.fillStyle = MUTED; ctx.font = '600 20px ' + TITLE;
+    ctx.fillText('PERCENTILE', W - 60, y + 14);
+    ctx.textAlign = 'left';
+    y += 28;
     models.forEach((m, i) => {
       if (m.ok) return;
       ctx.fillStyle = MUTED; ctx.font = '500 22px ' + BODY;
