@@ -32,7 +32,7 @@ function makeFile(current) {
 
 const deps = {
   heat: HeatShade,
-  names: { full: n => n.split(', ').reverse().join(' ') },
+  names: { full: n => n.split(', ').reverse().join(' '), surname: n => n.split(', ')[0].replace(/^./, c => c + '').toString().toLowerCase().replace(/^./, c => c.toUpperCase()) },
   logo: (c, size) => '<img class="logo" data-c="' + c + '" data-s="' + size + '">',
 };
 
@@ -181,4 +181,32 @@ test('drawImage: a throwing logo function is safe', async () => {
 test('pairColors: same colour gives B a neutral', () => {
   assert.deepStrictEqual(PC.pairColors('#AA0000', '#aa0000'), ['#AA0000', '#cbd5e1']);
   assert.deepStrictEqual(PC.pairColors('#111111', '#222222'), ['#111111', '#222222']);
+});
+
+test('compare note names the player', () => {
+  const f = makeFile(false);
+  const html = PC.compareHtml(PC.model(f, 'A', {}), PC.model(f, 'B', {}), ['#111', '#222'], deps);
+  assert.ok(html.includes(': too few games to rank: 3 of 5 needed'), html);
+});
+
+test('canPosition needs a count for the position', () => {
+  const f = makeFile(true);
+  f.peers.position = {};
+  f.players.A.pos = 'Forward';
+  assert.strictEqual(PC.model(f, 'A', { mode: 'season' }).canPosition, false);
+  f.peers.position = { Forward: 98 };
+  assert.strictEqual(PC.model(f, 'A', { mode: 'season' }).canPosition, true);
+  f.peers.position = { Wing: 10 }; f.players.A.pos = 'Wing';
+  assert.ok(PC.model(f, 'A', { mode: 'season', byPosition: true }).peerText.includes('wings'));
+});
+
+test('fileName never starts with a hyphen', () => {
+  assert.strictEqual(PC.fileName(['', 'Smith'], '2025-26'), 'player-vs-smith-percentiles.png');
+  assert.strictEqual(PC.fileName([''], '2025-26'), 'player-2025-26-percentiles.png');
+});
+
+test('drawImage footer carries the site address', async () => {
+  const { canvas, texts } = mockCanvas();
+  await PC.drawImage(canvas, [PC.model(makeFile(true), 'A', {})], {});
+  assert.ok(texts.includes('konstantinoslaloudakis.github.io/euroleague-analytics'));
 });

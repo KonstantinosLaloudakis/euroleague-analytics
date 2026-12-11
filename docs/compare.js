@@ -392,13 +392,13 @@ async function renderPercentiles() {
   const opts = { mode: _pctMode };
   const models = slots.map((p, i) => PercentileCard.model(files[i], p._code, opts));
   const colors = PercentileCard.pairColors(lastTeamInk(_slotA), lastTeamInk(_slotB));
-  const picker = (p, slot) => `<select class="pct-select" data-pct-slot="${slot}" aria-label="Season for ${PlayerNames.full(p.name).replace(/"/g, '')}">${
+  const picker = (p, slot, ink) => `<select class="pct-select" style="border-left:3px solid ${ink}" data-pct-slot="${slot}" aria-label="Season for ${PlayerNames.full(p.name).replace(/"/g, '')}">${
     pctSeasons(p).map(s => `<option value="${s.season_code}"${s.season_code === pctSeasonOf(p) ? ' selected' : ''}>${s.season}</option>`).join('')}</select>`;
   const seg = [['season', 'This season'], ['all', 'All seasons since 2007-08']].map(([k, l]) =>
     `<button type="button" data-pct-mode="${k}" class="${_pctMode === k ? 'active' : ''}">${l}</button>`).join('');
   el.innerHTML = `<div class="pct-wrap"><div class="pct-controls">
       <div class="card-title">Percentiles</div>
-      ${picker(_slotA, 'a')}${picker(_slotB, 'b')}<div class="pct-seg">${seg}</div></div>
+      ${picker(_slotA, 'a', colors[0])}${picker(_slotB, 'b', colors[1])}<div class="pct-seg">${seg}</div></div>
     ${PercentileCard.compareHtml(models[0], models[1], colors)}</div>`;
   el.querySelectorAll('[data-pct-slot]').forEach(s => s.addEventListener('change', e => {
     (s.dataset.pctSlot === 'a' ? _slotA : _slotB)._pctSeason = e.target.value;

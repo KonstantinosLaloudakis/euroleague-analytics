@@ -14,6 +14,7 @@
   const PLURAL = { Guard: 'guards', Forward: 'forwards', Center: 'centers' };
   const PLURAL_CAP = { Guard: 'Guards', Forward: 'Forwards', Center: 'Centers' };
   const SITE = 'Euroleague Analytics · since 2007-08';
+  const SITE_URL = 'konstantinoslaloudakis.github.io/euroleague-analytics';
   const DASH = '–';
   const NOTE_ATTEMPTS = 'Too few attempts to rank';
 
@@ -48,13 +49,13 @@
     if (!pl) return null;
     opts = opts || {};
     const all = opts.mode === 'all';
-    const canPosition = !all && !!(file.peers && file.peers.position && pl.pos);
+    const canPosition = !all && !!(file.peers && file.peers.position && file.peers.position[pl.pos]);
     const byPos = canPosition && !!opts.byPosition;
     const ranks = all ? pl.a : byPos ? pl.p : pl.s;
     const peers = file.peers || {};
     let peerText;
     if (all) peerText = 'vs ' + num(peers.all) + ' seasons, ' + peers.all_range;
-    else if (byPos) peerText = 'vs ' + num(peers.position[pl.pos]) + ' ' + PLURAL[pl.pos] + ' with ' + file.min_gp + '+ games';
+    else if (byPos) peerText = 'vs ' + num(peers.position[pl.pos]) + ' ' + (PLURAL[pl.pos] || String(pl.pos).toLowerCase() + 's') + ' with ' + file.min_gp + '+ games';
     else peerText = 'vs ' + num(peers.season) + ' players with ' + file.min_gp + '+ games';
     const showImpact = !all && !!file.impact && !!pl.iv;
     const impact = showImpact
@@ -74,7 +75,7 @@
   function fileName(surnames, label) {
     const clean = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
       .replace(/[^a-z0-9-]+/g, '');
-    const parts = surnames.map(clean);
+    const parts = surnames.map(x => clean(x) || 'player');
     return (parts.length > 1 ? parts.join('-vs-') : parts[0] + '-' + clean(label)) + '-percentiles.png';
   }
 
@@ -101,8 +102,9 @@
     return '<div class="pct-foot"><span>' + esc(SITE) + '</span>' + downloadButton() + '</div>';
   }
 
-  function notQualified(m) {
-    return '<div class="pct-note">Too few games to rank: ' + esc(m.gp) + ' of ' + esc(m.minGp) + ' needed</div>';
+  function notQualified(m, who) {
+    const text = who ? esc(who) + ': too few games to rank: ' : 'Too few games to rank: ';
+    return '<div class="pct-note">' + text + esc(m.gp) + ' of ' + esc(m.minGp) + ' needed</div>';
   }
 
   function rowHtml(r, d) {
@@ -148,7 +150,7 @@
     const head = (m, c) => '<div class="pct-head">' + d.logo(m.team, 32) + '<div><div class="pct-name" style="color:' +
       esc(c) + '">' + esc(d.names.full(m.name)) + '</div><div class="pct-sub">' + esc(m.label) +
       '</div><div class="pct-peers">' + esc(m.peerText) + '</div></div></div>';
-    const warn = [a, b].filter(m => !m.ok).map(notQualified).join('');
+    const warn = [a, b].filter(m => !m.ok).map(m => notQualified(m, d.names.surname(m.name))).join('');
     const pairs = (ra, rb) => ra.map((r, i) => pairRowHtml(r, rb[i], colors)).join('');
     const impact = a.impact && b.impact
       ? '<div class="pct-group"><div class="pct-group-title">Impact · this season only</div>' +
@@ -169,6 +171,11 @@
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+  }
+
+  function surnameOf(name) {
+    const g = typeof window !== 'undefined' ? window : {};
+    return g.PlayerNames ? g.PlayerNames.surname(name) : String(name).split(',')[0];
   }
 
   function fullName(name) {
@@ -219,7 +226,7 @@
     models.forEach((m, i) => {
       if (m.ok) return;
       ctx.fillStyle = MUTED; ctx.font = '500 22px ' + BODY;
-      ctx.fillText('Too few games to rank: ' + m.gp + ' of ' + m.minGp + ' needed', 60, y + 22);
+      ctx.fillText((pair ? surnameOf(m.name) + ': too few games to rank: ' : 'Too few games to rank: ') + m.gp + ' of ' + m.minGp + ' needed', 60, y + 22);
       y += 32;
     });
 
@@ -276,7 +283,7 @@
     ctx.fillStyle = MUTED; ctx.font = '500 22px ' + BODY;
     ctx.fillText(SITE, 60, H - 40);
     ctx.textAlign = 'right';
-    ctx.fillText('Percentiles', W - 60, H - 40);
+    ctx.fillText(SITE_URL, W - 60, H - 40);
     ctx.textAlign = 'left';
   }
 
