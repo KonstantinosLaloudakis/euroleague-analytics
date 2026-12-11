@@ -20,6 +20,84 @@
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
+        .about-toc {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 1.2rem;
+            scroll-margin-top: 5rem;
+        }
+
+        .about-toc h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .about-toc ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            columns: 2;
+            column-gap: 2rem;
+        }
+
+        .about-toc li {
+            break-inside: avoid;
+        }
+
+        .about-toc a {
+            display: flex;
+            align-items: center;
+            min-height: 36px;
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .about-toc a:hover {
+            text-decoration: underline;
+        }
+
+        .about-section {
+            scroll-margin-top: 5rem;
+        }
+
+        .about-section p.about-back {
+            margin: 0.6rem 0 0;
+            text-align: right;
+        }
+
+        .about-back a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-size: 0.82rem;
+        }
+
+        .about-back a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            .about-toc ul {
+                columns: 1;
+            }
+
+            .about-toc a,
+            .about-back a {
+                min-height: 44px;
+            }
+
+            .about-section,
+            .about-toc {
+                scroll-margin-top: 7rem;
+            }
+        }
+
         .about-section {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -214,9 +292,28 @@
         <p class="subtitle">Data Sources · Metrics · Models · Pipeline</p>
         </header>
 
+        <nav class="about-toc" id="about-contents" aria-label="Contents">
+            <h2>Contents</h2>
+            <ul>
+                <li><a href="#data-sources">Data Sources</a></li>
+                <li><a href="#dashboard-pages">Dashboard Pages</a></li>
+                <li><a href="#player-metrics">Player Metrics</a></li>
+                <li><a href="#team-metrics">Team Metrics</a></li>
+                <li><a href="#predictive-models">Predictive Models</a></li>
+                <li><a href="#game-control-metrics">Game Control Metrics</a></li>
+                <li><a href="#player-career-pages">Player Career Pages</a></li>
+                <li><a href="#all-time-records">All-Time Records</a></li>
+                <li><a href="#game-finder">Game Finder</a></li>
+                <li><a href="#pace-and-possessions">Pace &amp; Possessions</a></li>
+                <li><a href="#data-pipeline">Data Pipeline</a></li>
+                <li><a href="#tech-stack">Tech Stack</a></li>
+                <li><a href="#quick-glossary">Quick Glossary</a></li>
+                <li><a href="#lineup-net-ratings">Lineup Net Ratings</a></li>
+            </ul>
+        </nav>
 
         <!-- ── Data Sources ──────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="data-sources">
             <h3>Data Sources</h3>
             <p>
                 All data is sourced from the official <strong style="color:var(--text-primary)">Euroleague Basketball API</strong>
@@ -250,10 +347,11 @@
                 <li><span class="metric-name">Game Metadata</span> — Schedule, results, home/away designations, and round structure for each season.</li>
             </ul>
             <p>Season-aware since 2026-27: the pipeline tracks the live season, and last season's final playoffs remain browsable until the new playoffs begin.</p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Dashboard Pages ────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="dashboard-pages">
             <h3>Dashboard Pages</h3>
             <ul>
                 <li><span class="metric-name">Menus &amp; Search</span> — The top menu groups every page under Season, Teams, Players, and History. The search box finds any player since 2007-08 and any of the current season's teams. It ignores capitals and accents, and you can type words in any order or only part of a name ("sasha vez"). Team codes like "oly" work too. Players open their career page and teams open the Team Deep-Dive. Player names across the site open that player's career page. Press <kbd>/</kbd> on any page to jump to the search box; on phones, use the search button next to Menu. Pages that would otherwise open empty show this round's highlights instead: the Head-to-Head headline matchup, the standings leader on Team Deep-Dive and Playmaking, the game of the round on Replay, the MVP #1 vs #2 on Compare, and the top performers on Careers.</li>
@@ -275,10 +373,11 @@
                 <li><span class="metric-name">Game Control</span> — How teams win, not just that they win. The Game Control Index (GCI) uses Win Probability trajectory analysis to measure dominance, drama, comeback resilience, crunch-time performance, and killer instinct for every game and team.</li>
                 <li><span class="metric-name">GCI History</span> — 20 seasons of Euroleague evolution through the GCI lens. Hero trend cards with sparklines show how drama, comebacks, and GCI spread changed from 2007 to 2026. Interactive team comparison chart across all 33 historical teams, era breakdown (Expansion, Contraction, Modern), and all-time superlatives for most dramatic game, biggest comeback, most dominant game, and highest single-season GCI.</li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Player Metrics ────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="player-metrics">
             <h3>Player Metrics</h3>
 
             <ul>
@@ -336,10 +435,11 @@
                     Designed to approximate how the Euroleague MVP award is actually voted on.
                 </li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Team Metrics ──────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="team-metrics">
             <h3>Team Metrics</h3>
 
             <ul>
@@ -381,10 +481,11 @@
                     Computed per-team, not just league-wide.
                 </li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Predictive Models ─────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="predictive-models">
             <h3>Predictive Models</h3>
 
             <ul>
@@ -440,10 +541,11 @@
                     Sparse design matrix with ~335 player columns + HCA indicator, weighted by possession count per stint.
                 </li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- Game Control Metrics -->
-        <div class="about-section">
+        <div class="about-section" id="game-control-metrics">
             <h3>Game Control Metrics</h3>
             <p>
                 The Game Control Index (GCI) analyzes Win Probability trajectories — the second-by-second likelihood
@@ -522,10 +624,11 @@
                 Era breakdowns use three periods: Expansion Era (2007–2015, 24 teams), Contraction Era (2016–2019,
                 16 teams), and Modern Era (2020–2026, 18–20 teams).
             </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Player Career Pages ────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="player-career-pages">
             <h3>Player Career Pages</h3>
             <p>
                 Every player who has appeared in the Euroleague since the 2007-08 season has a dedicated career profile page.
@@ -567,10 +670,11 @@
                 Player data is refreshed as part of the weekly pipeline. Historical season data is cached and only
                 re-fetched with the <code style="color:var(--accent-blue)">--force</code> flag.
             </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── All-Time Records ──────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="all-time-records">
             <h3>All-Time Records</h3>
             <p>
                 The All-Time Records page ranks every player across all 20 Euroleague seasons (2007–08 to 2026–27) for career leaders and single-season bests. Data comes from <code style="color:var(--accent-blue)">player_career_stats.json</code>, which is refreshed weekly.
@@ -601,10 +705,11 @@
             <p>
                 Coverage: the Comebacks, Game Highs and Game-Winners boards only include games with a play-by-play log. A few 2012–13 and 2018–19 games are missing from the source, and a game whose log ends before the 4th quarter is skipped.
             </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Game Finder ───────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="game-finder">
             <h3>Game Finder</h3>
             <p>
                 The Game Finder answers "has anyone ever...?" It searches every player box score since 2007&ndash;08 (about 110,000 player-games), taken from the official Euroleague box scores (<code style="color:var(--accent-blue)">data_cache/player_games_{S}.csv</code> &rarr; <code style="color:var(--accent-blue)">docs/data/finder/</code>, rebuilt by <code style="color:var(--accent-blue)">build_player_pages.py</code> with each data refresh).
@@ -618,10 +723,11 @@
             <p>
                 Coverage: the Khimki&ndash;Efes game of 19 October 2018 is missing from the official data, so it is not searchable. Minutes and plus/minus are as the official box score reports them.
             </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Pace & Possessions ────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="pace-and-possessions">
             <h3>Pace &amp; Possessions</h3>
             <p>
                 Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--accent-blue)">pace.json</code>, written by <code style="color:var(--accent-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the All-Time Records boards (updated with each data refresh).
@@ -642,10 +748,11 @@
             <p>
                 Each completed team-season is plotted as its pace relative to that season's league pace against its net rating (points scored minus points allowed per 100 possessions). The champion is the winner of the season's Final Four final.
             </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Pipeline ──────────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="data-pipeline">
             <h3>Data Pipeline</h3>
             <p>
                 The entire analytics suite updates via a single command (<code style="color:var(--accent-blue)">python refresh_all.py</code>)
@@ -678,10 +785,11 @@
                     <div class="pipeline-step-label">Generate visualizations and export dashboard data</div>
                 </div>
             </div>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Tech Stack ────────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="tech-stack">
             <h3>Tech Stack</h3>
             <ul>
                 <li><span class="metric-name">Python</span> — pandas, NumPy, scikit-learn, SciPy, matplotlib, seaborn for all computation and visualization</li>
@@ -690,10 +798,11 @@
                 <li><span class="metric-name">Data</span> — CSV and JSON flat files with incremental caching. No database required.</li>
                 <li><span class="metric-name">euroleague-api</span> — Official Python package for Euroleague data access</li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Glossary ──────────────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="quick-glossary">
             <h3>Quick Glossary</h3>
             <ul>
                 <li><span class="metric-name">Per 100 Possessions</span> — Normalizing stats by possessions instead of games removes pace effects. A fast team that plays 75 possessions per game and a slow team that plays 65 become comparable.</li>
@@ -703,10 +812,11 @@
                 <li><span class="metric-name">True Shooting %</span> — Points / (2 * (FGA + 0.44 * FTA)). Accounts for three-pointers and free throws in a single efficiency number.</li>
                 <li><span class="metric-name">Four Factors</span> — Dean Oliver's framework: effective FG%, turnover rate, offensive rebound rate, and free throw rate. These four factors explain most of the variance in team success.</li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
         <!-- ── Lineup Net Ratings ────────────────────────────────── -->
-        <div class="about-section">
+        <div class="about-section" id="lineup-net-ratings">
           <h3>📋 Lineup Net Ratings</h3>
           <p>
             <span class="metric-name">Lineup Net Ratings</span> measures the combined impact of 5-man
@@ -721,6 +831,7 @@
             <li>Minimum threshold: 75 possessions for 5-man lineups, 150 for pairs. Units below this are hidden to reduce small-sample noise.</li>
             <li>Unlike RAPM, lineup ratings are <em>raw</em> — they do not adjust for the quality of opponents faced. A great lineup on a weak schedule will look better than it truly is.</li>
           </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
     </main>
