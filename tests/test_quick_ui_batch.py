@@ -36,3 +36,7 @@ def test_shots_vs_avg_league_dash():
     assert "renderZoneTable(zones, label)" in js
     assert "const isLeague = label === 'League Average'" in js
     assert "!isLeague && att >= 5" in js
+
+
+def test_recap_odds_delta_rounds_before_sign():
+    assert "const diff = +(after - before).toFixed(1) || 0;" in _read("playoffs.js")

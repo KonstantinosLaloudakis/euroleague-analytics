@@ -1231,7 +1231,7 @@ function renderPlayoffRecaps(recaps) {
             const deltas = teams.map(t => {
                 const before = r.championship_odds_before[t] || 0;
                 const after = r.championship_odds_after[t] || 0;
-                const diff = after - before;
+                const diff = +(after - before).toFixed(1) || 0;
                 const cls = diff >= 0 ? 'positive' : 'negative';
                 const sign = diff >= 0 ? '+' : '';
                 return `<span class="recap-odds-delta">${teamName(t)}: ${after.toFixed(1)}% (<span class="${cls}">${sign}${diff.toFixed(1)}</span>)</span>`;
