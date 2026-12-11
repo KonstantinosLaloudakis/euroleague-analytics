@@ -246,12 +246,11 @@ function renderLeaderboard() {
     table.querySelector('tbody').innerHTML = codes.map((code, i) => {
         const t = teams[code];
         const name = TEAM_NAMES[code] || code;
-        const color = teamInk(code);
         const sel = code === _selectedTeam ? ' selected' : '';
         const cells = COLS.map(c => `<td>${c.fmt(t[c.key] ?? 0)}</td>`).join('');
         return `<tr class="${sel}" onclick="selectTeam('${code}')">
             <td>${i + 1}</td>
-            <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle;"></span>${name}</td>
+            <td><span style="margin-right:6px">${TeamLogos.html(code, {size: 18})}</span>${name}</td>
             ${cells}
         </tr>`;
     }).join('');
@@ -277,10 +276,9 @@ function renderTeamGrid() {
     });
     grid.innerHTML = codes.map(code => {
         const name = TEAM_NAMES[code] || code;
-        const color = teamInk(code);
         const sel = code === _selectedTeam ? ' selected' : '';
         return `<div class="team-chip${sel}" id="chip-${code}" onclick="selectTeam('${code}')">
-            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:4px;vertical-align:middle;"></span>
+            <span style="margin-right:4px">${TeamLogos.html(code, {size: 18})}</span>
             <span class="team-chip-name">${name}</span>
         </div>`;
     }).join('');

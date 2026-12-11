@@ -40,3 +40,21 @@ def test_shots_vs_avg_league_dash():
 
 def test_recap_odds_delta_rounds_before_sign():
     assert "const diff = +(after - before).toFixed(1) || 0;" in _read("playoffs.js")
+
+
+def test_playoffs_and_gc_load_team_logos():
+    for html, page in (("playoffs.html", "playoffs.js"), ("game-control.html", "game-control.js")):
+        text = _read(html)
+        assert 'src="team-logos.js"' in text
+        assert text.index('src="team-logos.js"') < text.index(f'src="{page}"')
+
+
+def test_gc_no_colour_dots():
+    assert "border-radius:50%;background:${color}" not in _read("game-control.js")
+
+
+def test_bracket_seed_logo_and_fit():
+    js = _read("playoffs.js")
+    assert "TeamLogos.html(" in js
+    assert "function fitSeedNames" in js
+    assert "fitSeedNames();" in js
