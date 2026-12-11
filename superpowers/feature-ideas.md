@@ -72,7 +72,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   game does not end a streak) and On this day (best performances on today's date in past seasons, plus birthdays).
   `build_round_hooks.py` writes `docs/data/current/round_hooks.json` and `on_this_day.json`; birth dates are cached in
   `data_cache/roster_{S}.json`. Spec: `superpowers/specs/2026-12-10-round-hooks-design.md`.
-- **4. Percentile player cards** (2026-12-11, branch `feat/percentile-cards`, not yet merged): color-coded percentile
+- **4. Percentile player cards** (2026-12-11, merge `5d006f1a`): color-coded percentile
   bars on Careers and Compare, this season or all completed seasons since 2007-08, impact rows and position switch for
   this season, image download. `build_percentiles.py` writes `docs/data/percentiles/{S}.json`.
   Spec: `superpowers/specs/2026-12-11-percentile-cards-design.md`.
