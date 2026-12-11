@@ -314,10 +314,20 @@ function _doRenderBracket() {
 
 // Show each team's full name; fall back to the 3-letter code only where the name overflows its slot.
 function fitSeedNames() {
-    document.querySelectorAll('.seed-name[data-code]').forEach(el => {
-        el.textContent = el.dataset.full;
-        if (el.scrollWidth > el.clientWidth) el.textContent = el.dataset.code;
-    });
+    const els = [...document.querySelectorAll('.seed-name[data-code]')];
+    els.forEach(el => { el.textContent = el.dataset.full; });
+    // Switching a name to its code narrows the column, which can push another name into overflow:
+    // repeat until stable (names only ever move to codes, so this terminates).
+    for (let pass = 0; pass < 6; pass++) {
+        let changed = false;
+        els.forEach(el => {
+            if (el.textContent !== el.dataset.code && el.scrollWidth > el.clientWidth) {
+                el.textContent = el.dataset.code;
+                changed = true;
+            }
+        });
+        if (!changed) break;
+    }
 }
 
 function renderMatchup(round, idx, seriesLen, neutral, label) {

@@ -58,3 +58,15 @@ def test_bracket_seed_logo_and_fit():
     assert "TeamLogos.html(" in js
     assert "function fitSeedNames" in js
     assert "fitSeedNames();" in js
+
+
+def test_fit_seed_names_repeats_until_stable():
+    js = _read("playoffs.js")
+    body = js[js.index("function fitSeedNames"):js.index("function renderMatchup")]
+    assert "for (let pass" in body and "changed" in body
+
+
+def test_phone_select_min_width_and_tablet_bracket_column():
+    assert "min-width: 0; width: auto; }" not in _read("players.html")
+    assert "min-width: 7.5rem; width: auto;" in _read("players.html")
+    assert ".bracket-round { min-width: 170px; }" not in _read("playoffs.html")
