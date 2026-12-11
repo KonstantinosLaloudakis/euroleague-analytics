@@ -61,6 +61,7 @@ def test_min_gp():
     assert P.min_gp(pd.Series([9, 3])) == 5
     assert P.min_gp(pd.Series([39])) == 13
     assert P.min_gp(pd.Series([40])) == 14
+    assert P.min_gp(pd.Series([], dtype=int)) == 5
 
 
 def test_qualified_shooting_limits():
@@ -113,7 +114,7 @@ def test_payload_shape_current_vs_past():
     positions = {'a': 'Guard', 'b': 'Guard', 'z': 'Center'}
     cur = P.season_payload(2026, t, pool, info, False, impact, positions)
     assert cur['impact'] == P.IMPACT
-    assert cur['peers']['position'] == {'Guard': 2, 'Center': 0} or cur['peers']['position'] == {'Guard': 2}
+    assert cur['peers']['position'] == {'Guard': 2}
     a = cur['players']['a']
     assert a['pos'] == 'Guard' and a['iv'] == [1.3, 5.0, None, None]
     assert a['is'] == [100, 100, None, None] and a['ip'] == [100, 100, None, None]
@@ -144,3 +145,52 @@ def test_match_impact_names():
     assert imp['B2'] == {'rapm': 1.5, 'wpa': 1.0}
     assert 'C3' not in imp and 'D4' not in imp
     assert sorted(unmatched) == ['Nobody', 'TWIN, JOE']
+
+
+def test_match_impact_normalize_name_step():
+    dash = {'rapm': [{'player': 'Dončić, Luka', 'RAPM': 2.0}]}
+    imp, unmatched = P.match_impact(dash, {'L1': 'DONCIC, LUKA'})
+    assert imp == {'L1': {'rapm': 2.0}} and unmatched == []
+
+
+def test_match_impact_skips_empty_names():
+    dash = {'rapm': [{'player': None, 'RAPM': 1.0}, {'player': '', 'RAPM': 1.0}, {'RAPM': 1.0},
+                     {'player': 'A, B', 'RAPM': 3.0}]}
+    imp, unmatched = P.match_impact(dash, {'X': None, 'Y': '', 'Z': 'A, B'})
+    assert imp == {'Z': {'rapm': 3.0}} and unmatched == []
+
+
+def test_tov_is_lower_better():
+    t = _tot({'a': {'tov': 1.0}, 'b': {'tov': 3.0}, 'c': {'tov': 2.0}})
+    out = P.season_payload(2019, t, {s: [] for s in P.STATS}, {'all': 0, 'all_range': 'x'}, True, None, None)
+    i = P.STATS.index('tov')
+    assert [out['players'][c]['s'][i] for c in 'abc'] == [100, 0, 50]
+
+
+def test_percentile_matches_brute_force():
+    import random
+    rnd = random.Random(1)
+    peers = [float(rnd.randint(0, 20)) for _ in range(200)]
+    for x in (-1.0, 0.0, 7.0, 20.0, 25.0):
+        for lb in (False, True):
+            for inc in (False, True):
+                n = len(peers) + (0 if inc else 1)
+                below = sum(p > x if lb else p < x for p in peers)
+                equal = sum(p == x for p in peers) + (0 if inc else 1)
+                want = math.floor(100 * (below + 0.5 * (equal - 1)) / (n - 1) + 0.5)
+                assert P.percentile(x, peers, lb, inc) == want
+
+
+def test_payload_fast_at_scale():
+    import random
+    import time
+    rnd = random.Random(2)
+    n = 300
+    t = _tot({f'p{i}': {s: rnd.random() * 30 for s in P.STATS} for i in range(n)})
+    pool = {s: [rnd.random() * 30 for _ in range(5000)] for s in P.STATS}
+    pos = {f'p{i}': ('Guard', 'Forward', 'Center')[i % 3] for i in range(n)}
+    imp = {f'p{i}': {k: rnd.random() for k in P.IMPACT} for i in range(n)}
+    t0 = time.perf_counter()
+    out = P.season_payload(2026, t, pool, {'all': 5000, 'all_range': 'r'}, False, imp, pos)
+    assert time.perf_counter() - t0 < 2.0
+    assert len(out['players']) == n

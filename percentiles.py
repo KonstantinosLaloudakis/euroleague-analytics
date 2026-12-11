@@ -1,5 +1,6 @@
 """Percentile ranking logic for the player percentile cards (pure functions)."""
 import math
+from bisect import bisect_left, bisect_right
 
 import pandas as pd
 
@@ -47,22 +48,26 @@ def season_totals(games):
 
 
 def min_gp(gp):
+    if len(gp) == 0:
+        return 5
     return max(5, math.ceil(int(gp.max()) / 3))
+
+
+def _rank(sorted_peers, x, lower_better, includes_self):
+    """percentile() against an already ascending-sorted peer list (O(log n))."""
+    n = len(sorted_peers) + (0 if includes_self else 1)
+    if n <= 1:
+        return 100
+    lo, hi = bisect_left(sorted_peers, x), bisect_right(sorted_peers, x)
+    below = len(sorted_peers) - hi if lower_better else lo
+    equal = (hi - lo) + (0 if includes_self else 1)
+    # floor(100 * (below + 0.5 * (equal - 1)) / (n - 1) + 0.5), in exact integer arithmetic
+    return (100 * (2 * below + equal - 1) + (n - 1)) // (2 * (n - 1))
 
 
 def percentile(x, peers, lower_better=False, includes_self=True):
     """Mid-rank percentile 0-100 of x among peers (see spec)."""
-    n = len(peers) + (0 if includes_self else 1)
-    if n <= 1:
-        return 100
-    if lower_better:
-        below = sum(1 for p in peers if p > x)
-    else:
-        below = sum(1 for p in peers if p < x)
-    equal = sum(1 for p in peers if p == x) + (0 if includes_self else 1)
-    # floor(100 * (below + 0.5 * (equal - 1)) / (n - 1) + 0.5), in exact integer arithmetic
-    d = 2 * (n - 1)
-    return (100 * (2 * below + equal - 1) + (n - 1)) // d
+    return _rank(sorted(peers), x, lower_better, includes_self)
 
 
 def _flat(tot_season):
@@ -106,6 +111,8 @@ def match_impact(dashboard, names_by_code):
     for f in steps:
         d = {}
         for code, name in names_by_code.items():
+            if not name:
+                continue
             d.setdefault(f(name), set()).add(code)
         lookups.append(d)
 
@@ -124,7 +131,7 @@ def match_impact(dashboard, names_by_code):
                              (dashboard.get('tpm') or [], 'tpm_40', 'tpm40')):
         for r in rows:
             name = r.get('player')
-            if name is None:
+            if not name:
                 continue
             code = find(name)
             if code is None:
@@ -167,16 +174,29 @@ def season_payload(season, tot_season, pool, pool_info, in_pool, impact, positio
         peers['position'] = counts
     out['peers'] = peers
 
-    def peer_vals(stat, mask):
-        return [float(v) for v in t.loc[mask & q[stat], stat]]
-
     imp = impact or {}
     games_q = q['games']
+    games_idx = list(t.index[games_q])
+    pos_of = {c: (positions.get(c) if positions is not None else None) for c in t.index}
+    pos_masks = {}
+    if positions is not None:
+        for pv in {v for v in pos_of.values() if v}:
+            pos_masks[pv] = pd.Series([pos_of[c] == pv for c in t.index], index=t.index)
+
+    def sorted_vals(stat, mask):
+        return sorted(float(v) for v in t.loc[mask & q[stat], stat])
+
+    peers_by_stat = {s: sorted_vals(s, games_q) for s in STATS}
+    pos_peers = {(s, pv): sorted_vals(s, games_q & m) for pv, m in pos_masks.items() for s in STATS}
+    pool_sorted = {s: sorted(pool.get(s, [])) for s in STATS}
+    imp_all = {k: sorted(imp[c][k] for c in games_idx if k in imp.get(c, {})) for k in IMPACT}
+    imp_pos = {(k, pv): sorted(imp[c][k] for c in games_idx if k in imp.get(c, {}) and pos_of[c] == pv)
+               for k in IMPACT for pv in pos_masks}
     players = {}
     for code in sorted(t.index):
         r = t.loc[code]
         ok = bool(games_q[code])
-        pos = positions.get(code) if positions is not None else None
+        pos = pos_of[code]
         e = {'name': r['name'], 'team': r['team'], 'gp': int(r['gp'])}
         if positions is not None:
             e['pos'] = pos
@@ -189,11 +209,10 @@ def season_payload(season, tot_season, pool, pool_info, in_pool, impact, positio
                 continue
             lb = s in LOWER_BETTER
             x = float(r[s])
-            s_r.append(percentile(x, peer_vals(s, games_q), lb))
-            a_r.append(percentile(x, pool.get(s, []), lb, includes_self=in_pool))
+            s_r.append(_rank(peers_by_stat[s], x, lb, True))
+            a_r.append(_rank(pool_sorted[s], x, lb, in_pool))
             if positions is not None and pos:
-                same = pd.Series([positions.get(c) == pos for c in t.index], index=t.index)
-                p_r.append(percentile(x, peer_vals(s, same), lb))
+                p_r.append(_rank(pos_peers[(s, pos)], x, lb, True))
             else:
                 p_r.append(None)
         e['s'], e['a'] = s_r, a_r
@@ -208,12 +227,9 @@ def season_payload(season, tot_season, pool, pool_info, in_pool, impact, positio
                 if not ok or x is None:
                     is_r.append(None), ip_r.append(None)
                     continue
-                peers_all = [imp[c][k] for c in t.index[games_q] if k in imp.get(c, {})]
-                is_r.append(percentile(x, peers_all))
+                is_r.append(_rank(imp_all[k], x, False, True))
                 if pos:
-                    peers_pos = [imp[c][k] for c in t.index[games_q]
-                                 if k in imp.get(c, {}) and positions.get(c) == pos]
-                    ip_r.append(percentile(x, peers_pos))
+                    ip_r.append(_rank(imp_pos[(k, pos)], x, False, True))
                 else:
                     ip_r.append(None)
             e['is'], e['ip'] = is_r, ip_r
