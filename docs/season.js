@@ -32,16 +32,6 @@ async function init() {
         );
         renderAccuracyStats(data.accuracy);
 
-        // Last updated stamp
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            if (el) {
-                const d = new Date(data.updated);
-                el.textContent = `Data as of Round ${data.round} · Updated ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-                el.style.display = '';
-            }
-        }
-
         // Restore tab from URL hash
         const hash = location.hash.replace('#', '');
         if (hash === 'tab-oracle' || hash === 'tab-standings') {

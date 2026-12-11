@@ -32,7 +32,7 @@
         <header class="page-head">
         <div class="page-head-row">
             <h1>Euroleague Win Probability Replay</h1>
-            <p id="last-updated" class="last-updated" style="display:none"></p>
+            <p id="last-updated" class="last-updated" hidden></p>
         </div>
         <p class="subtitle">Relive every game from 2007-08 to 2026-27 — one play at a time</p>
         </header>
@@ -155,13 +155,7 @@
 
     <script src="error-state.js"></script>
     <script src="app.js"></script>
-    <script>
-        fetch('data/current/dashboard.json').then(r=>r.json()).then(d=>{
-            if(d.updated){const el=document.getElementById('last-updated');
-            el.textContent='Last updated: '+new Date(d.updated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
-            el.style.display='';}
-        }).catch(()=>{});
-    </script>
+<script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
 <!-- End Cloudflare Web Analytics -->

@@ -180,15 +180,6 @@ async function init() {
                 : (b.wins - a.wins || b.adj_net - a.adj_net)
         );
 
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            if (el) {
-                const d = new Date(data.updated);
-                el.textContent = `Data as of Round ${data.round || ''} · Updated ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-                el.style.display = '';
-            }
-        }
-
         _matchupProbs = data.playoff_matchup_probs || {};
         _realResults = data.playoff_results || null;
         _serverOdds = data.championship_odds || null;

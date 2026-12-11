@@ -28,15 +28,6 @@ async function init() {
         _raceData = data.mvp_race || [];
         _round = data.round || 0;
 
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            if (el) {
-                const d = new Date(data.updated);
-                el.textContent = `Data as of Round ${data.round || ''} · Updated ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-                el.style.display = '';
-            }
-        }
-
         renderLadder();
         renderLegend();
         renderRaceChart();

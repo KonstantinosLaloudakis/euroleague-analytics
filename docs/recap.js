@@ -22,13 +22,6 @@ Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready])
 
         buildRoundPills();
         renderRound();
-
-        // Show last-updated timestamp
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            el.textContent = `Last updated: ${new Date(data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
-            el.style.display = '';
-        }
     })
     .catch(err => {
         console.error('Failed to load game recaps:', err);
