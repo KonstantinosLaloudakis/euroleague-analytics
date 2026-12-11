@@ -251,7 +251,7 @@ function buildRadar(pctls, pctlMap, color) {
         const p = polar(i, 1.0);
         axesHtml += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#2a2a3a" stroke-width="0.8"/>`;
         const lp = polar(i, 1.22);
-        axesHtml += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" fill="#888" font-size="10" font-weight="600">${axes[i].label}</text>`;
+        axesHtml += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" fill="#888" font-size="11" font-weight="600">${axes[i].label}</text>`;
     }
 
     // Data polygon

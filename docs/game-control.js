@@ -486,7 +486,7 @@ function buildRadarSVG(data, color) {
         if (p.x < cx - 5) anchor = 'end';
         else if (p.x > cx + 5) anchor = 'start';
         labels += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle"
-            fill="#9ca3af" font-size="8" font-family="Inter, sans-serif">${d.label}</text>`;
+            fill="#9ca3af" font-size="11" font-family="Inter, sans-serif">${d.label}</text>`;
     });
 
     // viewBox is padded beyond the 0-200 drawing so side labels ("Comeback",

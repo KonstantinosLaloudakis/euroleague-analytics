@@ -373,8 +373,8 @@ function renderFixtures(team, allTeams) {
         const diffLabel = isHard ? 'Hard' : isEasy ? 'Easy' : 'Average';
         const barW     = Math.round((wp / max) * 100);
         const oppColor = getTeamColor(oppCode);
-        const locBadge = loc === 'home' ? '<span style="font-size:0.65rem;color:var(--accent-green);margin-left:0.35rem;font-weight:600" title="Home game">H</span>'
-                       : loc === 'away' ? '<span style="font-size:0.65rem;color:var(--accent-red);margin-left:0.35rem;font-weight:600" title="Away game">A</span>'
+        const locBadge = loc === 'home' ? '<span style="font-size:0.6875rem;color:var(--accent-green);margin-left:0.35rem;font-weight:600" title="Home game">H</span>'
+                       : loc === 'away' ? '<span style="font-size:0.6875rem;color:var(--accent-red);margin-left:0.35rem;font-weight:600" title="Away game">A</span>'
                        : '';
         return `<div class="fixture-row">
             <div>

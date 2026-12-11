@@ -98,7 +98,7 @@ function renderChart(seasons) {
         const fill  = isCurrent ? '#38bdf8' : isPeak ? '#818cf8' : '#2563eb';
         const lbl   = s.season.slice(2, 4) + '-' + s.season.slice(5, 7);
         return `<rect x="${x}" y="${y}" width="${W_BAR}" height="${h}" fill="${fill}" rx="2"/>
-                <text x="${x + W_BAR / 2}" y="${H + 14}" text-anchor="middle" fill="#475569" font-size="7">${lbl}</text>`;
+                <text x="${x + W_BAR / 2}" y="${H + 14}" text-anchor="middle" fill="#475569" font-size="11">${lbl}</text>`;
     }).join('');
 
     return `

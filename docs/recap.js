@@ -128,7 +128,7 @@ function renderRound() {
                     <div class="game-card-name">${g.awayName}</div>
                 </div>
             </div>
-            ${g.date ? `<div style="text-align:center;font-size:0.68rem;color:var(--text-muted);margin-top:0.3rem">${g.date}${g.time ? ' · ' + g.time : ''}</div>` : ''}
+            ${g.date ? `<div style="text-align:center;font-size:0.6875rem;color:var(--text-muted);margin-top:0.3rem">${g.date}${g.time ? ' · ' + g.time : ''}</div>` : ''}
             <div class="game-card-meta">
                 <div class="game-card-oracle">
                     <span class="${g.oracle.correct ? 'oracle-correct' : 'oracle-wrong'}">

@@ -201,7 +201,7 @@ function renderPowerScatter(teams) {
         const p = ChartLogos.plan({ width: w, height: h, margin, xs: x, ys: y, capH: 28, reversedY: true });
         const cap = (cx, cy, xanchor, yanchor, yshift, title, sub) => ({
             x: cx, y: cy, xref: 'x', yref: 'y', xanchor, yanchor, yshift,
-            text: `${title}<br><span style="font-size:10px;color:#8b93a1">${sub}</span>`,
+            text: `${title}<br><span style="font-size:11px;color:#8b93a1">${sub}</span>`,
             showarrow: false,
             font: { color: 'rgba(156,163,175,0.35)', size: 13, family: 'Outfit' },
         });
@@ -642,7 +642,7 @@ function _renderForecastTable() {
         return `<th class="fc-sortable${active ? ' fc-sort-active' : ''}" onclick="_forecastSortBy('${col}')" style="text-align:right;cursor:pointer">${label}${arrow}</th>`;
     };
 
-    let html = '<table class="forecast-tbl">';
+    let html = '<div class="scroll-x"><table class="forecast-tbl">';
     html += `<thead><tr>
         <th>#</th>
         <th style="text-align:left">Player</th>
@@ -685,7 +685,7 @@ function _renderForecastTable() {
     const filterLabel = _forecastTeamFilter ? ` · ${filteredCount} on ${_forecastTeamNames[_forecastTeamFilter] || _forecastTeamFilter}` : '';
     const total = `${rows.length} of ${filteredCount} players${filterLabel ? '' : ` (${filteredCount} total)`}`;
 
-    html += `</tbody></table><div class="forecast-count">${rows.length} of ${filteredCount} players${filterLabel}</div>`;
+    html += `</tbody></table></div><div class="forecast-count">${rows.length} of ${filteredCount} players${filterLabel}</div>`;
     document.getElementById('forecast-table-body').innerHTML = html;
 }
 
