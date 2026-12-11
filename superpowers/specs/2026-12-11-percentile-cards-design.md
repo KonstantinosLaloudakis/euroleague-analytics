@@ -87,7 +87,7 @@ by a game or a decimal, as measured for the game logs.)*
 | `mvp` | MVP score | `player_stats[].mvp_score` |
 
 - **Matching:** `player_stats` carries `code`. `rapm` and `tpm` carry only `player` names, so they are matched by
-  exact name first, then via `fetch_player_career_stats.normalize_name`. Unmatched names are skipped and listed in
+  exact name first, then via `fetch_player_career_stats.normalize_name`, then that with all whitespace removed (`ALSTON JR., DERRICK` vs `ALSTON JR. , DERRICK`). Unmatched names are skipped and listed in
   the step's output.
 - **Missing values:** a player without a value for an impact metric gets no rank for it (for example `mvp_score` is
   missing under 5 games, and TPM needs 10).
