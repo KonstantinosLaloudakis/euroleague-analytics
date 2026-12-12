@@ -54,3 +54,9 @@ def test_missing_onoff_file_exits_zero_and_writes_nothing(tmp_path, capsys):
                                out_dir=str(out)) == 0
     assert os.listdir(out) == []
     assert 'skipping' in capsys.readouterr().out
+
+
+def test_chart_filter_keeps_160_drops_140_official_minutes():
+    import visualize_rapm
+    df = pd.DataFrame({'player': ['A', 'B'], 'est_minutes': [160.0, 140.0]})
+    assert list(visualize_rapm.chart_players(df)['player']) == ['A']

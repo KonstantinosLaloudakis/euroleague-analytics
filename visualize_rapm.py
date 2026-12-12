@@ -12,6 +12,12 @@ import matplotlib.pyplot as plt
 from adjustText import adjust_text
 import os
 
+CHART_MIN_MINUTES = 150  # official minutes
+
+
+def chart_players(df):
+    return df[df['est_minutes'] >= CHART_MIN_MINUTES].copy()
+
 # Dark theme colors (matching repo style)
 BG_OUTER = '#0d1117'
 BG_INNER = '#161b22'
@@ -40,7 +46,7 @@ def create_orapm_drapm_chart():
         print("No rapm_ratings for this round yet - skipping O/D RAPM chart.")
         return
     df = pd.read_json(rapm_path)
-    df = df[df['est_minutes'] >= 300].copy()
+    df = chart_players(df)
 
     fig, ax = plt.subplots(figsize=(13, 10))
     fig.patch.set_facecolor(BG_OUTER)
@@ -98,7 +104,7 @@ def create_orapm_drapm_chart():
                 force_text=(2.0, 2.5), force_points=(1.5, 2.0), expand=(2.5, 2.5),
                 ensure_inside_axes=False, time_lim=5)
 
-    ax.set_title(f"Offensive RAPM vs Defensive RAPM\nEuroleague {season_label()} (min 300 est. minutes)",
+    ax.set_title(f"Offensive RAPM vs Defensive RAPM\nEuroleague {season_label()} (min 150 minutes)",
                  fontsize=16, color=TEXT_MAIN, fontweight='bold', pad=20)
     ax.set_xlabel('O-RAPM (Offensive Impact per 100 Possessions)', fontsize=12, color=TEXT_DIM, fontweight='bold')
     ax.set_ylabel('D-RAPM (Defensive Impact per 100 Possessions)', fontsize=12, color=TEXT_DIM, fontweight='bold')
@@ -135,7 +141,7 @@ def create_rapm_vs_tpm_chart():
     tpm_df['merge_key'] = tpm_df['player.name'].str.strip().str.upper()
 
     df = pd.merge(rapm_df, tpm_df, on='merge_key', suffixes=('_rapm', '_tpm'))
-    df = df[df['est_minutes'] >= 300].copy()
+    df = chart_players(df)
 
     if len(df) < 10:
         print(f"Warning: Only {len(df)} players merged. Check name matching.")
