@@ -101,3 +101,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   upstream lineup feed. Lineups (`docs/data/lineups/{S}.json`, one season loaded at a time) and On/Off now cover
   every season since 2007-08, with about 90–98% of a player's minutes covered. Also fixed: layup, dunk and
   blocked-shot codes were missing from possession counts. Spec: `superpowers/specs/2026-12-12-lineup-rebuild-design.md`.
+- **Big Moments** (2026-12-12, merge `3ee0c659`): `moments.html` under History. Biggest shots since 2007-08 by
+  win-probability swing, and Scoring WPA leaders (all plays and clutch time), filtered by season and phase; plus a
+  one-line summary on Careers pages. `build_big_moments.py` / `big_moments.py` write `docs/data/moments/`.
+  2007-08 to 2010-11 clocks are minute-only, so their final-minute times are interpolated and marked "≈".
+  Spec: `superpowers/specs/2026-12-12-big-moments-design.md`.
