@@ -40,7 +40,7 @@ TOP_N = 100
 
 def min_poss_current(gp_max):
     """Qualifying possessions for the current season: scaled by games played so far, never below 150."""
-    return max(150, round(MIN_POSS_SEASON * gp_max / 38))
+    return min(MIN_POSS_SEASON, max(150, round(MIN_POSS_SEASON * gp_max / 38)))
 
 
 def window_for(season, all_seasons=None):
@@ -193,7 +193,7 @@ def compute_constants(singles, metas, boxes, gp_max):
 
 
 def _gp_max(box):
-    g = box.drop_duplicates(['gamecode', 'team'])
+    g = box[box['phase'] == 'RS'].drop_duplicates(['gamecode', 'team'])
     return int(g.groupby('team').size().max()) if len(g) else 0
 
 

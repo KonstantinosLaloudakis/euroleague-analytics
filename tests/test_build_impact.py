@@ -168,3 +168,10 @@ def test_career_needs_three_qualifying_seasons(tmp_path):
     assert index['career'][0]['wins'] == 6.0 and index['career'][0]['seasons'] == 3
     assert players['AAA1']['rank'] == 1 and players['BBB1']['rank'] is None
     assert players['BBB1']['wins'] == 3.0
+
+
+def test_gp_max_counts_regular_season_only_and_threshold_is_capped():
+    rows = [{'gamecode': g, 'team': t, 'phase': 'RS' if g <= 38 else 'PO'} for g in range(1, 44) for t in ('AAA', 'BBB')]
+    assert bi._gp_max(pd.DataFrame(rows)) == 38
+    assert bi.min_poss_current(bi._gp_max(pd.DataFrame(rows))) == 500
+    assert bi.min_poss_current(45) == 500
