@@ -3,7 +3,8 @@ On/Off stint files: every stint of every game with its ten players, points,
 possessions, seconds and per-player box counts.
 
 Reads:  data_cache/pbp_lineups_{season}.csv, data_cache/games_{season}.csv
-Writes: docs/data/onoff/{season}.json and docs/data/onoff/index.json
+Writes: docs/data/onoff/{season}.json for seasons whose CSV exists, and
+        docs/data/onoff/index.json over every season file on disk
 """
 
 import glob
@@ -97,19 +98,23 @@ def main(cache_dir='data_cache', out_dir=os.path.join('docs', 'data', 'onoff'),
         return
     os.makedirs(out_dir, exist_ok=True)
     fallback = load_name_fallback(player_index)
-    payloads = []
     for path in files:
         m = re.search(r'pbp_lineups_(\d+)\.csv$', path)
         if not m:
             continue
         season = int(m.group(1))
         payload = build_season(season, cache_dir, fallback)
-        payloads.append(payload)
         changed = write_if_changed(os.path.join(out_dir, f'{season}.json'), payload)
         nulls = sum(1 for p in payload['players'] if not p['code'])
         print(f"  {season}: {payload['games']} games, {len(payload['box'])} stints, "
               f"{len(payload['players'])} players ({nulls} without code)"
               f"{'' if changed else ' [unchanged]'}")
+    # index from every season file on disk, including seasons not rebuilt this run
+    payloads = []
+    for name in sorted(os.listdir(out_dir)):
+        if re.fullmatch(r'\d{4}\.json', name):
+            with open(os.path.join(out_dir, name), encoding='utf-8') as f:
+                payloads.append(json.load(f))
     write_if_changed(os.path.join(out_dir, 'index.json'), build_index(payloads))
 
 

@@ -14,6 +14,7 @@ from datetime import date
 
 import pandas as pd
 
+from lineup_utils import FGA_TYPES
 from pbp_games import REPLAY_DIR, finish_rows
 from season_config import season_label
 
@@ -27,8 +28,7 @@ OUT_PATH = os.path.join('docs', 'data', 'current', 'pace.json')
 CONTENT_KEYS = ('league', 'teams', 'playoffs', 'extremes', 'current_season')
 REGULAR_PHASES = ('RS', 'TS')
 
-FGA_CODES = frozenset({'2FGM', '2FGA', '2FGAB', '3FGM', '3FGA', '3FGAB',
-                       'DUNK', 'LAYUPMD', 'LAYUPATT'})
+FGA_CODES = FGA_TYPES
 FTA_CODES = frozenset({'FTM', 'FTA'})
 
 

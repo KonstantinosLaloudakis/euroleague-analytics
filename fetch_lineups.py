@@ -1,14 +1,16 @@
-"""Fetch current-season PBP-with-lineups and game metadata into data_cache/.
+"""Fetch current-season game metadata into data_cache/.
 
-Outputs (consumed by calculate_rapm.py and calculate_lineups.py):
-  data_cache/pbp_lineups_{season}.csv  - PBP rows with Lineup_{TEAMCODE} columns
+Output (consumed by calculate_rapm.py, calculate_lineups.py and build_onoff.py):
   data_cache/games_{season}.csv        - game metadata (gamenumber, homecode, ...)
+
+Lineups no longer come from the upstream lineup endpoint: build_lineups.py
+rebuilds data_cache/pbp_lineups_{season}.csv from our own play-by-play
+substitutions and box scores. to_team_lineup_columns is kept for the old format.
 """
 import os
 import sys
 
 import pandas as pd
-from euroleague_api import play_by_play_data
 from euroleague_api.game_metadata import GameMetadata
 
 from incremental_fetch import fetch_missing_games, played_gamecodes
@@ -45,22 +47,6 @@ def to_team_lineup_columns(df):
         df = df.rename(columns=rename)
     if 'Gamecode' in df.columns and 'GameCode' not in df.columns:
         df['GameCode'] = df['Gamecode']
-    return df
-
-
-def fetch_lineups(season=CURRENT_SEASON):
-    pbp = play_by_play_data.PlayByPlay()
-    path = os.path.join(CACHE_DIR, f'pbp_lineups_{season}.csv')
-    gamecodes = played_gamecodes(f'schedule_{season}.json')
-    print(f"Lineups {season}: {len(gamecodes)} played games in schedule")
-
-    def fetch_one(gc):
-        g = pbp.get_game_pbp_data_lineups(season, gc)
-        return to_team_lineup_columns(g) if g is not None and not g.empty else g
-
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    df, _failed = fetch_missing_games(path, gamecodes, fetch_one)
-    print(f"{path}: {df['Gamecode'].nunique() if not df.empty else 0} games")
     return df
 
 
@@ -112,7 +98,6 @@ if __name__ == '__main__':
     if not n_played:
         print("No played games yet; nothing to fetch.")
         sys.exit(0)
-    lineups = fetch_lineups()
     games = fetch_games_metadata()
     # exit 1 only if games were played but nothing could be cached
-    sys.exit(1 if lineups.empty or games.empty else 0)
+    sys.exit(1 if games.empty else 0)
