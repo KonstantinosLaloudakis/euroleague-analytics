@@ -42,8 +42,8 @@ function poss(v) { return v === null || v === undefined ? '—' : Number(v).toLo
 function table(cols, rows, sort) {
   const head = cols.map(c => {
     const on = c.key === sort.key;
-    return '<th class="' + (c.left ? 'l' : '') + (c.extra ? ' gp-extra' : '') + '"' + (on ? ' aria-sort="' + (sort.dir === 'asc' ? 'ascending' : 'descending') + '"' : '') + '>'
-      + (c.key ? '<button type="button" data-sort="' + c.key + '">' + c.label + (on ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '') + '</button>' : '<button type="button" tabindex="-1" disabled></button>')
+    return '<th' + (c.aria ? ' aria-label="' + c.aria + '"' : '') + ' class="' + (c.left ? 'l' : '') + (c.extra ? ' gp-extra' : '') + '"' + (on ? ' aria-sort="' + (sort.dir === 'asc' ? 'ascending' : 'descending') + '"' : '') + '>'
+      + (c.key ? '<button type="button" data-sort="' + c.key + '">' + c.label + (on ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '') + '</button>' : '<span class="gp-plain">' + c.label + '</span>')
       + '</th>';
   }).join('');
   const body = rows.map((r, i) => '<tr>' + cols.map(c =>
@@ -52,7 +52,7 @@ function table(cols, rows, sort) {
   return '<div class="scroll-x"><table data-sticky-cols="2" class="gp-table' + (gp.more ? ' show-more' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 
-const RANK = { rk: true, label: '', cell: (r, i) => String(i + 1) };
+const RANK = { rk: true, label: '#', aria: 'Rank', cell: (r, i) => String(i + 1) };
 const PLAYER = { key: 'name', label: 'Player', left: true, cell: r => playerLink(r.code, r.name) };
 const WINS = { key: 'wins', label: 'Wins added', cell: r => GreatestCore.fmtSigned(r.wins, 1) };
 const IMPACT = { key: 'rapm', label: 'Impact', cell: r => GreatestCore.fmtSigned(r.rapm, 2) };
