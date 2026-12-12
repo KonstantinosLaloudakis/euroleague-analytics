@@ -310,7 +310,7 @@ function render(badSeason) {
     + '<div><h2>' + PlayerLinks.link(name, null, { code: oo.state.code }) + '</h2>'
     + '<div class="oo-meta">' + esc(TEAM_NAMES[team] || team) + ' · ' + esc(ooSeasonLabel(oo.state.season)) + ' · '
     + base.games + ' games · ' + Math.round(base.on.sec / 60).toLocaleString('en-US') + ' min on court</div></div></div>'
-    + coverageHtml(base) + '</section>';
+    + coverageHtml() + '</section>';
 
   html += '<section class="oo-card"><div class="oo-label" style="margin-bottom:8px">Filters</div><div class="oo-filters">'
     + oo.rows.map(filterRowHtml).join('')
@@ -322,22 +322,18 @@ function render(badSeason) {
   $('oo-content').innerHTML = html;
 }
 
-function coverageHtml(base) {
+function coverageHtml() {
   const log = oo.gameLog;
   if (!log || !log.cols || !log.seasons) return '';
   const rows = log.seasons[String(oo.state.season)];
-  const mi = log.cols.indexOf('min');
-  const ti = log.cols.indexOf('team');
-  if (!rows || !rows.length || mi < 0) return '';
-  let total = 0;
-  rows.forEach(r => { if (ti < 0 || r[ti] === oo.state.team) total += +r[mi] || 0; });
-  if (!(total > 0)) return '';
-  const x = base.on.sec / 60;
+  if (!rows || !rows.length || log.cols.indexOf('min') < 0 || log.cols.indexOf('gc') < 0) return '';
+  const c = OnOffCore.coverage(oo.data, OnOffCore.playerIndex(oo.data, oo.state.code), oo.state.team, rows, log.cols);
+  if (!(c.official > 0)) return '';
   const when = oo.state.season === Math.max.apply(null, oo.index.seasons)
     ? 'this season' : 'in ' + ooSeasonLabel(oo.state.season);
-  const pct = Math.min(100, Math.round(x / total * 100));
-  return '<p class="oo-coverage">Lineup data covers ' + Math.round(x).toLocaleString('en-US') + ' of his '
-    + Math.round(total).toLocaleString('en-US') + ' minutes ' + when + ' (' + pct + '%)</p>';
+  const pct = Math.min(100, Math.round(c.covered / c.official * 100));
+  return '<p class="oo-coverage">Lineup data covers ' + Math.round(c.covered).toLocaleString('en-US') + ' of his '
+    + Math.round(c.official).toLocaleString('en-US') + ' minutes ' + when + ' (' + pct + '%)</p>';
 }
 
 function filterRowHtml(r, i) {

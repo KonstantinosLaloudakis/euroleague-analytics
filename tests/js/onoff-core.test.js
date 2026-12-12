@@ -182,3 +182,13 @@ test('filter: player without a career code works as a filter', () => {
   const teamSide = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 11, mode: 'with', side: 'team' }] });
   assert.strictEqual(teamSide.on.stints, 0);
 });
+
+test('coverage caps each game at official minutes', () => {
+  // P on court: game 1 stints 0, 2 (400 s = 6.67 min), game 3 stint 4 (80 s)
+  const cols = ['gc', 'team', 'min'];
+  const rows = [[1, 'AAA', 5], [2, 'AAA', 10], [3, 'AAA', 3]]; // game 1: lineup 6.67 > official 5
+  const c = OC.coverage(mk(), 0, 'AAA', rows, cols);
+  assert.strictEqual(c.official, 18);
+  assert.ok(Math.abs(c.covered - (5 + 0 + 80 / 60)) < 1e-9);
+  assert.ok(c.covered <= c.official);
+});

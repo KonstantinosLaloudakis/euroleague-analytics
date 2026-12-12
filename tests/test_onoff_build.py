@@ -103,6 +103,17 @@ def test_spelling_variants_become_one_player():
     assert i in p['stints']['a'][1]
 
 
+def test_duplicate_indexes_deduped_per_side():
+    a, b = 'ALSTON JR., DERRICK', 'ALSTON JR. , DERRICK'
+    stint = {'team_a': 'AAA', 'team_b': 'BBB', 'pts_a': 0, 'pts_b': 0, 'poss': 1.0,
+             'sec': 10, 'events': [],
+             'lineup_a': [a, b, 'P3, X', 'P4, X', 'P5, X'],
+             'lineup_b': ['Q1, X', 'Q2, X', 'Q3, X', 'Q4, X', 'Q5, X']}
+    p = season_payload(2099, [(1, [stint], {})], {norm_name(a): '014005'})
+    assert len(p['stints']['a'][0]) == 4 == len(set(p['stints']['a'][0]))
+    assert len(p['stints']['b'][0]) == 5
+
+
 def _payload():
     df = make_game()
     stints = extract_stints_detailed(df, 'Lineup_AAA', 'Lineup_BBB')

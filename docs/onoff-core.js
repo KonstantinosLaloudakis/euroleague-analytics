@@ -184,8 +184,29 @@
     return parts.join('&');
   }
 
+  // Lineup coverage of a player's official minutes for one team: per official game,
+  // min(lineup on-court minutes, official minutes), so lineup minutes never exceed his official ones.
+  // `rows` are game-log rows, `cols` the log columns (gc, team, min).
+  function coverage(data, p, team, rows, cols) {
+    const gi = cols.indexOf('gc'), mi = cols.indexOf('min'), ti = cols.indexOf('team');
+    const S = data.stints;
+    const onSec = {};
+    for (let i = 0; i < S.g.length; i++) {
+      const side = sideOf(S, i, p);
+      if (side && (side === 'a' ? S.ta[i] : S.tb[i]) === team) onSec[S.g[i]] = (onSec[S.g[i]] || 0) + S.sec[i];
+    }
+    let covered = 0, official = 0;
+    (rows || []).forEach(r => {
+      if (ti >= 0 && r[ti] !== team) return;
+      const off = +r[mi] || 0;
+      official += off;
+      covered += Math.min((onSec[r[gi]] || 0) / 60, off);
+    });
+    return { covered, official };
+  }
+
   const api = {
-    MAX_FILTERS, SMALL_POSS, playerIndex, teamsFor, candidates, computeSplits, parseState, stateQuery,
+    coverage, MAX_FILTERS, SMALL_POSS, playerIndex, teamsFor, candidates, computeSplits, parseState, stateQuery,
   };
   if (typeof window !== 'undefined') window.OnOffCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
