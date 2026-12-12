@@ -32,18 +32,10 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
-- **On/off for older seasons.** On/off (item 5) starts with 2024-25, 2025-26 and the current season, the three
-  with 5-man lineup data. Rebuilding lineups from play-by-play for 2007-08 to 2023-24 (`fetch_lineups.py` logic
-  run on the older PBP caches) would extend it, plus Lineups and RAPM, to every season. Do it if the page proves
-  popular.
-- **Rebuild lineups from play-by-play IN/OUT rows (all seasons).** The upstream `get_game_pbp_data_lineups`
-  arrays are unreliable: `parse_lineup` rejects about 25–35% of past-season rows (duplicate names), 87 of 338
-  games in 2025-26 lose over half their rows, and name-spelling mismatches leave phantom players on court
-  (Alston Jr. 2025-26: starter `ALSTON JR., DERRICK` vs IN/OUT `ALSTON JR. , DERRICK`, so he "plays" 39 min in
-  game 68 against 14 official). Tracking IN/OUT ourselves with normalised names fixes Lineups, RAPM and on/off
-  coverage (now about 75% / 63% / 96% for 2024-25 / 2025-26 / 2026-27) and makes the older-seasons item above
-  cheap.
-- **Rotation charts and coach minute heatmaps.** Small; stints exist for 2024–26. Good for Recap and Replay.
+- **Free-throw-only stints.** `lineup_utils.extract_stints_detailed` drops stints with under 1 possession, so
+  free throws shot in a stint with no other possession event are lost from on-court FTA (Lineups, RAPM, On/Off,
+  all seasons). Small; fix by keeping such stints for box counts while excluding them from per-100 rates.
+- **Rotation charts and coach minute heatmaps.** Small; stints now exist for every season since 2007-08. Good for Recap and Replay.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Historical twins / career paths.** Needs role groups (position data is weak).
 - **Role archetypes and lineup chemistry.** Shares the role-group work with twins.
@@ -91,3 +83,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   `build_onoff.py` writes stints to `docs/data/onoff/{S}.json`; `docs/onoff-core.js` computes in the browser. A
   coverage line shows how much of a player's minutes the lineup data covers. No shot chart yet.
   Spec: `superpowers/specs/2026-12-12-onoff-design.md`.
+- **Lineups rebuilt from play-by-play, all seasons** (2026-12-12, merge `208dc002`): `build_lineups.py` /
+  `lineup_rebuild.py` rebuild 5-man lineups from IN/OUT substitutions and box-score starters, replacing the
+  upstream lineup feed. Lineups (`docs/data/lineups/{S}.json`, one season loaded at a time) and On/Off now cover
+  every season since 2007-08, with about 90–98% of a player's minutes covered. Also fixed: layup, dunk and
+  blocked-shot codes were missing from possession counts. Spec: `superpowers/specs/2026-12-12-lineup-rebuild-design.md`.
