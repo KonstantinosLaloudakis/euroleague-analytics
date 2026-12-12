@@ -12,7 +12,7 @@ def test_consumers_skip_without_csvs(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert not generate_clutch_data.main()
     assert calculate_wpa.calculate_action_wpa() is None
-    assert calculate_rapm.calculate_rapm() is None
+    assert calculate_rapm.main() == 0
     out = capsys.readouterr().out
     assert out.count('skipping') == 3
     assert os.listdir(tmp_path) == []          # nothing written

@@ -147,6 +147,13 @@ def test_match_impact_names():
     assert sorted(unmatched) == ['Nobody', 'TWIN, JOE']
 
 
+def test_percentiles_match_rapm_by_code_when_present():
+    dash = {'rapm': [{'code': 'X1', 'player': 'A name nobody has', 'RAPM': 2.5},
+                     {'code': 'Y2', 'player': 'SAME, NAME', 'RAPM': 1.0}]}
+    imp, unmatched = P.match_impact(dash, {'X1': 'REAL, NAME', 'Y2': 'SAME, NAME'})
+    assert imp == {'X1': {'rapm': 2.5}, 'Y2': {'rapm': 1.0}} and unmatched == []
+
+
 def test_match_impact_normalize_name_step():
     dash = {'rapm': [{'player': 'Dončić, Luka', 'RAPM': 2.0}]}
     imp, unmatched = P.match_impact(dash, {'L1': 'DONCIC, LUKA'})
