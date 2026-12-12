@@ -97,6 +97,8 @@ function renderH2H(a, b) {
 }
 
 // ── Rivalry Notes ─────────────────────────────────────────────────────────
+const _copyTimers = new WeakMap();   // copy button -> its "Copied" revert timer
+
 function rivalryDeps() {
     return {
         players:  (_rivalry && _rivalry.players) || {},
@@ -127,12 +129,16 @@ function renderRivalryNotes(codeA, codeB) {
         if (!btn) return;
         const text = RivalryText.fill(facts[+btn.dataset.i].text, 'copy', deps) +
             ' ' + RivalryText.shareUrl(location, codeA, codeB);
-        navigator.clipboard.writeText(text).then(() => {
+        const fallback = () => prompt('Copy this fact:', text);
+        // navigator.clipboard is undefined outside secure contexts (http://, some embeds)
+        if (!navigator.clipboard || !navigator.clipboard.writeText) { fallback(); return; }
+        let copying;
+        try { copying = navigator.clipboard.writeText(text); } catch (err) { fallback(); return; }
+        Promise.resolve(copying).then(() => {
             btn.textContent = 'Copied';
-            setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-        }).catch(() => {
-            prompt('Copy this fact:', text);
-        });
+            clearTimeout(_copyTimers.get(btn));   // one revert timer per button, restarted on each copy
+            _copyTimers.set(btn, setTimeout(() => { btn.textContent = 'Copy'; }, 2000));
+        }).catch(fallback);
     };
     card.style.display = '';
 }

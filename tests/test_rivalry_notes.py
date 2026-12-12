@@ -101,7 +101,7 @@ def test_streak_active_needs_three():
 def test_streak_active_covering_every_meeting_says_every_meeting_since():
     games = frame(*[game(i, f'2020-02-0{i}', 'AAA', 'BBB', 70, 80) for i in (1, 2, 3)])
     text = by_type(facts_for(games), 'streak_active')['text']
-    assert 'every Euroleague meeting since 2007-08' in text
+    assert 'have won all 3 Euroleague meetings with {t:AAA} since 2007-08' in text
     assert 'never' not in text
 
 
@@ -111,15 +111,24 @@ def test_streak_snapped_after_run_of_four():
     f = by_type(facts_for(games), 'streak_snapped')
     assert f['cites_last'] and f['date'] == '2026-12-11'
     assert '83-76' in f['text'] and 'Dec 11, 2026' in f['text'] and '4-game' in f['text']
-    assert 'every earlier meeting since 2007-08' in f['text']
+    # a first win in the data is not "the first win since 2007-08" (that reads as a win in 2007-08)
+    assert 'their first in 5 Euroleague meetings with {t:BBB} since 2007-08' in f['text']
 
 
-def test_streak_snapped_run_not_reaching_first_meeting_gives_start_date():
+def test_streak_snapped_run_not_reaching_first_meeting_gives_previous_win_date():
     games = frame(game(0, '2019-01-01', 'AAA', 'BBB', 80, 70),
                   *[game(i, f'2020-02-0{i}', 'AAA', 'BBB', 70, 80) for i in (1, 2, 3, 4)],
                   game(5, '2020-03-01', 'AAA', 'BBB', 83, 76))
     text = by_type(facts_for(games), 'streak_snapped')['text']
-    assert '(since Feb 1, 2020)' in text
+    assert 'their first Euroleague win over {t:BBB} since Jan 1, 2019' in text
+    assert 'snapping a 4-game losing streak' in text
+
+
+def test_streak_snapped_article():
+    games = frame(game(0, '2019-01-01', 'AAA', 'BBB', 80, 70),
+                  *[game(i, f'2020-{i:02d}-01', 'AAA', 'BBB', 70, 80) for i in range(1, 12)],
+                  game(20, '2021-03-01', 'AAA', 'BBB', 83, 76))
+    assert 'snapping an 11-game losing streak' in by_type(facts_for(games), 'streak_snapped')['text']
 
 
 def test_no_streak_snapped_after_run_of_three():
@@ -134,16 +143,36 @@ def test_home_streak_active_three_home_losses():
                   game(3, '2020-03-01', 'AAA', 'BBB', 70, 80), game(4, '2020-04-01', 'BBB', 'AAA', 70, 80))
     fs = of_type(facts_for(games), 'home_streak')
     assert len(fs) == 1
-    assert '{t:AAA}' in fs[0]['text'] and 'every Euroleague home game' in fs[0]['text'] and '3 games' in fs[0]['text']
+    assert fs[0]['text'] == '{t:AAA} have lost all 3 of their Euroleague home games against {t:BBB} since 2007-08.'
+
+
+def test_home_streak_left_out_when_the_overall_streak_covers_it():
+    # BBB won the last 4 meetings; AAA's 3 home losses all fall inside that run
+    games = frame(game(1, '2019-01-01', 'AAA', 'BBB', 80, 70), game(2, '2020-01-01', 'AAA', 'BBB', 70, 80),
+                  game(3, '2020-02-01', 'BBB', 'AAA', 80, 70), game(4, '2020-03-01', 'AAA', 'BBB', 70, 80),
+                  game(5, '2020-04-01', 'AAA', 'BBB', 70, 80))
+    fs = facts_for(games)
+    assert of_type(fs, 'streak_active') and of_type(fs, 'home_streak') == []
 
 
 def test_home_streak_snapped_names_previous_home_win_date():
+    # an away win on Jun 1, 2020 keeps the overall streak short, so only the home run is news
     games = frame(game(1, '2019-12-06', 'AAA', 'BBB', 90, 80),
                   *[game(i, f'2020-0{i}-01', 'AAA', 'BBB', 70, 80) for i in (2, 3, 4, 5)],
+                  game(6, '2020-06-01', 'BBB', 'AAA', 70, 80),
                   game(7, '2026-12-11', 'AAA', 'BBB', 83, 76, season=2026))
     f = by_type(facts_for(games), 'home_streak')
     assert 'first Euroleague home win' in f['text'] and 'Dec 6, 2019' in f['text'] and f['cites_last']
     assert '4 straight home losses' in f['text']
+
+
+def test_home_streak_snapped_left_out_when_it_repeats_the_overall_one():
+    # the previous home win was also the previous win overall: the streak_snapped fact says it all
+    games = frame(game(1, '2019-12-06', 'AAA', 'BBB', 90, 80),
+                  *[game(i, f'2020-0{i}-01', 'AAA', 'BBB', 70, 80) for i in (2, 3, 4, 5)],
+                  game(7, '2026-12-11', 'AAA', 'BBB', 83, 76, season=2026))
+    fs = facts_for(games)
+    assert 'since Dec 6, 2019' in by_type(fs, 'streak_snapped')['text'] and of_type(fs, 'home_streak') == []
 
 
 def test_home_streak_ignores_final_four_games():
@@ -158,7 +187,10 @@ def test_margin_record_tie_takes_most_recent():
                   game(3, '2021-03-17', 'BBB', 'AAA', 70, 98))
     f = by_type(facts_for(games), 'margin_record')
     assert 'Mar 17, 2021' in f['text'] and 'Jan 1, 2018' not in f['text'] and '28 points' in f['text']
-    assert 'since 2007-08' in f['text']
+    assert 'since 2007-08' in f['text'] and 'is tied for the widest margin' in f['text']
+    games2 = frame(game(1, '2018-01-01', 'AAA', 'BBB', 100, 70), game(2, '2020-01-01', 'AAA', 'BBB', 90, 80),
+                   game(3, '2021-03-17', 'BBB', 'AAA', 70, 98))
+    assert 'is the widest margin (30 points)' in by_type(facts_for(games2), 'margin_record')['text']
 
 
 def test_records_need_three_meetings():
@@ -190,12 +222,26 @@ def test_team_record_fresh_needs_to_beat_the_other_club_too():
     assert len(texts) == 1 and '45 three-point attempts' in texts[0]
 
 
+def test_team_record_fresh_stats_by_one_club_make_one_fact():
+    earlier = [game(i, f'2020-0{i}-01', 'AAA', 'BBB', 80, 78, fg3a={'AAA': 20, 'BBB': 20}, fg3m={'AAA': 8, 'BBB': 8})
+               for i in range(1, 7)]
+    last = game(9, '2021-01-01', 'AAA', 'BBB', 70, 60, fg3a={'AAA': 40, 'BBB': 20}, fg3m={'AAA': 15, 'BBB': 5})
+    fresh = [x for x in facts_for(frame(*earlier, last)) if x['key'] == 'team_record_fresh']
+    assert len(fresh) == 1
+    assert ("{t:AAA}'s 40 three-point attempts and 15 three-pointers made on Jan 1, 2021 were each the most"
+            in fresh[0]['text'])
+
+
 def test_team_record_all_time_points_when_nothing_fresh():
     games = frame(game(1, '2018-01-01', 'AAA', 'BBB', 110, 90), game(2, '2020-01-01', 'AAA', 'BBB', 80, 70),
                   game(3, '2021-01-01', 'AAA', 'BBB', 85, 75))
     f = by_type(facts_for(games), 'team_record')
     assert f['key'] == 'team_record' and '110 points' in f['text'] and 'Jan 1, 2018' in f['text']
-    assert not f['cites_last']
+    assert not f['cites_last'] and 'were the most' in f['text']
+    tie = frame(game(1, '2018-01-01', 'AAA', 'BBB', 110, 90), game(2, '2020-01-01', 'AAA', 'BBB', 80, 110),
+                game(3, '2021-01-01', 'AAA', 'BBB', 85, 75))
+    f = by_type(facts_for(tie), 'team_record')
+    assert 'Jan 1, 2020' in f['text'] and 'were tied for the most' in f['text']
 
 
 def ff_day(season, d1, d2, semis, final):
@@ -214,6 +260,7 @@ def test_big_games_final_four_names_rounds():
     games = frame(*ff08, *ff24)
     f = by_type(facts_for(games), 'big_games')
     assert '2009 semifinal' in f['text'] and '2025 third-place game' in f['text'] and 'Final Four' in f['text']
+    assert 'have met twice at the Euroleague Final Four' in f['text']
     assert 'since 2007-08' in f['text'] and '{t:AAA} 84-82' in f['text']
 
 
@@ -228,7 +275,8 @@ def test_big_games_playoff_series_result():
     po = [game(i, f'2012-04-0{i}', 'AAA', 'BBB', 80, 70, season=2011, phase='PO') for i in (1, 2, 3)] + \
          [game(i, f'2012-04-0{i}', 'AAA', 'BBB', 70, 80, season=2011, phase='PO') for i in (4, 5)]
     f = by_type(facts_for(frame(*po)), 'big_games')
-    assert '2011-12 playoffs' in f['text'] and '{t:AAA} won 3-2' in f['text'] and 'since 2007-08' in f['text']
+    assert f['text'] == ('{t:AAA} and {t:BBB} have met once in the Euroleague playoffs since 2007-08: '
+                         '2011-12 ({t:AAA} won the series 3-2).')
 
 
 def test_play_in_is_not_a_big_game():
@@ -295,13 +343,16 @@ def test_perfect_record_needs_five_games():
     f = by_type(pfacts(frame(*gs)), 'player_perfect')
     assert '5-0' in f['text'] and '(4-0 with {t:BBB}, 1-0 with {t:AAA})' in f['text']
     assert 'since 2007-08' in f['text'] and f['players'] == ['008811']
+    assert f['key'] == 'player_perfect_past'   # not active
+    assert by_type(pfacts(frame(*gs), active={'008811'}), 'player_perfect')['key'] == 'player_perfect'
     assert of_type(pfacts(frame(*gs[:4])), 'player_perfect') == []
 
 
 def test_winless_record_is_perfect_too():
     gs = [pgame(i, f'2020-0{i}-01', 'AAA', 'BBB', 80, 70, [('BBB', '008811', 'FALL, MOUSTAPHA', 5)])
           for i in range(1, 6)]
-    assert '0-5' in by_type(pfacts(frame(*gs)), 'player_perfect')['text']
+    assert by_type(pfacts(frame(*gs)), 'player_perfect')['text'] == \
+        '{p:008811} is 0-5 with {t:BBB} in Euroleague games against {t:AAA} since 2007-08.'
 
 
 def lost_then(n_losses, win_last=True):
@@ -315,8 +366,27 @@ def lost_then(n_losses, win_last=True):
 def test_first_win_after_four_losses_in_last_meeting():
     f = by_type(pfacts(frame(*lost_then(4))), 'player_first_win')
     assert f['cites_last'] and 'after 4 losses' in f['text'] and 'Dec 11, 2026' in f['text']
-    assert '{t:AAA}' in f['text'] and '{t:BBB}' in f['text'] and 'first Euroleague game' in f['text']
+    assert 'won his first Euroleague game for {t:BBB} against {t:AAA}' in f['text']
     assert f['value'] == 4
+
+
+def test_first_win_counts_only_games_for_the_same_club():
+    # four losses for AAA (games against BBB) do not make a win for BBB "his first against AAA"
+    gs = [pgame(i + 1, f'2020-0{i + 1}-01', 'AAA', 'BBB', 70, 80, [('AAA', 'N1', 'NUNN, KENDRICK', 5)])
+          for i in range(4)]
+    gs.append(pgame(50, '2026-12-11', 'AAA', 'BBB', 70, 80, [('BBB', 'N1', 'NUNN, KENDRICK', 5)]))
+    assert of_type(pfacts(frame(*gs)), 'player_first_win') == []
+
+
+def test_first_win_and_breakout_skip_players_whose_games_reach_the_first_season():
+    gs = lost_then(4)
+    gs[0] = pgame(1, '2008-01-01', 'AAA', 'BBB', 80, 70, [('BBB', 'N1', 'NUNN, KENDRICK', 5)], season=2007)
+    assert of_type(pfacts(frame(*gs)), 'player_first_win') == []
+    # same games with a 20-point last meeting: a breakout without the first-season row, none with it
+    gs[-1] = pgame(50, '2026-12-11', 'AAA', 'BBB', 70, 80, [('BBB', 'N1', 'NUNN, KENDRICK', 20)])
+    assert of_type(pfacts(frame(*gs)), 'player_breakout') == []
+    gs[0] = pgame(1, '2009-01-01', 'AAA', 'BBB', 80, 70, [('BBB', 'N1', 'NUNN, KENDRICK', 5)], season=2008)
+    assert of_type(pfacts(frame(*gs)), 'player_breakout') != []
 
 
 def test_no_first_win_after_three_losses():
@@ -340,23 +410,45 @@ def test_player_high_tie_takes_most_recent_and_needs_three_meetings():
     assert not f['cites_last']
 
 
-def leader_games():
-    # before the last meeting: X 139, Y 135; the last meeting adds Y +8 -> 143
-    gs = [pgame(1, '2020-01-01', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 139), ('BBB', 'Y', 'YY, Y', 135)]),
-          pgame(2, '2020-02-01', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 0)]),
-          pgame(3, '2020-03-01', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 0)]),
-          pgame(4, '2026-12-11', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 8)])]
+def leader_games(n=10):
+    # n meetings; before the last one: X 139, Y 135; the last meeting adds Y +8 -> 143
+    xy = [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 0)]
+    gs = [pgame(1, '2020-01-01', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 139), ('BBB', 'Y', 'YY, Y', 135)])]
+    gs += [pgame(i, f'2020-{i:02d}-01', 'AAA', 'BBB', 70, 80, xy) for i in range(2, n)]
+    gs.append(pgame(n, '2026-12-11', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 8)]))
     return gs
 
 
-def test_player_leader_and_pass_in_last_meeting():
-    fs = pfacts(frame(*leader_games()))
-    texts = [f['text'] for f in fs if f['type'] == 'player_leader']
-    assert any('{p:Y}' in t and 'passed {p:X}' in t and '2nd' not in t and '1st' in t and '(143)' in t
-               for t in texts)
-    assert any('{p:Y} leads all players in points' in t for t in texts)
-    passed = [f for f in fs if f['key'] == 'player_leader_pass'][0]
-    assert passed['cites_last'] and passed['players'] == ['Y', 'X']
+def test_player_leader_and_pass_into_first_in_last_meeting():
+    fs = [f for f in pfacts(frame(*leader_games())) if f['type'] == 'player_leader']
+    # the move into 1st replaces the plain leader fact (same player, same news)
+    assert [f['text'] for f in fs] == [
+        'On Dec 11, 2026, {p:Y} moved past {p:X} into 1st place in points in Euroleague games between '
+        '{t:AAA} and {t:BBB} since 2007-08 (143 to 139).']
+    assert fs[0]['key'] == 'player_leader_pass' and fs[0]['cites_last'] and fs[0]['players'] == ['Y', 'X']
+
+
+def test_pass_only_when_fresh_and_ten_meetings():
+    games = frame(*leader_games())
+    m = meetings(games, 'AAA', 'BBB')
+    stale = [f for f in player_facts(games, m, 'AAA', 'BBB', set(), fresh=False) if f['type'] == 'player_leader']
+    assert [f['key'] for f in stale] == ['player_leader']
+    assert stale[0]['text'] == ('{p:Y} has scored the most points in Euroleague games between {t:AAA} and {t:BBB} '
+                                'since 2007-08 (143).')
+    short = [f['key'] for f in pfacts(frame(*leader_games(9))) if f['type'] == 'player_leader']
+    assert short == ['player_leader']
+
+
+def test_leader_needs_five_meetings():
+    assert [f for f in pfacts(frame(*leader_games(5))) if f['type'] == 'player_leader']
+    assert [f for f in pfacts(frame(*leader_games(4))) if f['type'] == 'player_leader'] == []
+
+
+def test_leader_tie_wording():
+    gs = leader_games(6)
+    gs[-1] = pgame(6, '2026-12-11', 'AAA', 'BBB', 70, 80, [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 4)])
+    f = by_type(pfacts(frame(*gs)), 'player_leader')
+    assert 'is tied for the most points' in f['text'] and '(139)' in f['text']
 
 
 def test_pass_for_second_place():
@@ -365,8 +457,9 @@ def test_pass_for_second_place():
                   [('AAA', 'X', 'XX, X', 139), ('BBB', 'Y', 'YY, Y', 135), ('AAA', 'Z', 'ZZ, Z', 200)])
     gs[1] = pgame(2, '2020-02-01', 'AAA', 'BBB', 70, 80,
                   [('AAA', 'X', 'XX, X', 0), ('BBB', 'Y', 'YY, Y', 0), ('AAA', 'Z', 'ZZ, Z', 0)])
-    texts = [f['text'] for f in pfacts(frame(*gs)) if f['type'] == 'player_leader']
-    assert any('{p:Y}' in t and 'passed {p:X}' in t and '2nd' in t and '(143)' in t for t in texts)
+    fs = [f for f in pfacts(frame(*gs)) if f['type'] == 'player_leader']
+    assert any('{p:Y} moved past {p:X} into 2nd place' in f['text'] and '(143 to 139)' in f['text'] for f in fs)
+    assert any('{p:Z} has scored the most points' in f['text'] for f in fs)
 
 
 def test_pass_outside_top_five_is_ignored():
@@ -374,9 +467,8 @@ def test_pass_outside_top_five_is_ignored():
     pts = {f'T{i}': 100 - i for i in range(6)}          # six players ahead
     low = [('AAA', k, f'N, {k}', v) for k, v in pts.items()]
     gs.append(pgame(1, '2020-01-01', 'AAA', 'BBB', 70, 80, low + [('BBB', 'LO', 'LO, L', 10), ('BBB', 'LP', 'LP, L', 12)]))
-    gs.append(pgame(2, '2020-02-01', 'AAA', 'BBB', 70, 80, [('BBB', 'LO', 'LO, L', 0)]))
-    gs.append(pgame(3, '2020-03-01', 'AAA', 'BBB', 70, 80, [('BBB', 'LO', 'LO, L', 0)]))
-    gs.append(pgame(4, '2026-12-11', 'AAA', 'BBB', 70, 80, [('BBB', 'LO', 'LO, L', 5)]))   # 15 passes LP 12
+    gs += [pgame(i, f'2020-{i:02d}-01', 'AAA', 'BBB', 70, 80, [('BBB', 'LO', 'LO, L', 0)]) for i in range(2, 10)]
+    gs.append(pgame(10, '2026-12-11', 'AAA', 'BBB', 70, 80, [('BBB', 'LO', 'LO, L', 5)]))   # 15 passes LP 12
     assert [f for f in pfacts(frame(*gs)) if f['key'] == 'player_leader_pass'] == []
 
 
@@ -384,6 +476,10 @@ def test_player_games_needs_ten():
     assert of_type(pfacts(frame(*solo_games(9))), 'player_games') == []
     f = by_type(pfacts(frame(*solo_games(10))), 'player_games')
     assert '10 Euroleague games' in f['text'] and 'since 2007-08' in f['text'] and f['value'] == 10
+    assert 'the most of any player since 2007-08' in f['text']
+    tied = [pgame(i + 1, f'2020-{i + 1:02d}-01', 'AAA', 'BBB', 70, 80,
+                  [('BBB', '008811', 'FALL, MOUSTAPHA', 5), ('AAA', '0099', 'OTHER, A', 5)]) for i in range(10)]
+    assert 'tied for the most of any player' in by_type(pfacts(frame(*tied)), 'player_games')['text']
 
 
 def test_both_sides_prefers_active_and_lists_up_to_three():
@@ -395,6 +491,9 @@ def test_both_sides_prefers_active_and_lists_up_to_three():
     f = by_type(pfacts(frame(*gs), active={'A2', 'A3', 'A4'}), 'both_sides')
     assert f['players'] == ['A2', 'A3', 'A4'] and f['active'] and 'for both clubs' in f['text']
     assert '{p:A1}' not in f['text']
+    assert '{p:A2}, {p:A3} and {p:A4} are among the 4 players who have played for both clubs' in f['text']
+    two = by_type(pfacts(frame(*gs[:4])), 'both_sides')['text']
+    assert two.startswith('{p:A1} and {p:A2} have played for both clubs in Euroleague games')
     assert not by_type(pfacts(frame(*gs)), 'both_sides')['active']
 
 
@@ -405,12 +504,16 @@ def test_breakout_needs_three_earlier_games_and_15_points():
         gs.append(pgame(50, '2026-12-11', 'AAA', 'BBB', 70, 80, [('BBB', 'F1', 'FOURNIER, EVAN', last_pts)]))
         return of_type(pfacts(frame(*gs)), 'player_breakout')
     f = run([2, 5, 2, 5], 21)[0]
-    assert f['cites_last'] and 'more than his previous 4 meetings combined' in f['text']
-    assert '21 points on Dec 11, 2026' in f['text']
+    assert f['cites_last'] and f['text'] == ("{p:F1}'s 21 points on Dec 11, 2026 were more than he had scored in "
+                                             "his previous 4 Euroleague games between {t:AAA} and {t:BBB} "
+                                             "combined (14).")
     assert run([2, 5, 2], 21) != [] and run([2, 5], 21) == []
     assert run([2, 5, 2, 5], 14) == []
     assert run([2, 5, 22, 5], 21) == []
-    assert 'topping his previous best of 20' in run([20, 5, 2, 5], 21)[0]['text']
+    # a new high that only edges the old one is left out; doubling it is a fact
+    assert run([20, 5, 2, 5], 21) == []
+    assert 'doubled his previous high of 10 in Euroleague games' in run([10, 5, 6, 5], 20)[0]['text']
+    assert 'more than doubled his previous high of 9' in run([9, 5, 6, 5], 19)[0]['text']
 
 
 def test_player_names_uses_latest_row():
@@ -463,10 +566,20 @@ def test_rank_puts_fresh_first_then_priority():
 
 
 def test_rank_fresh_team_record_uses_key_priority():
-    facts = [rf('team_record', 'old', key='team_record'), rf('team_record', 'new', key='team_record_fresh'),
-             rf('big_games', 'bg'), rf('series', 's')]
-    assert [f['text'] for f in rank_facts(facts, fresh=False)] == ['new', 'bg', 's', 'old']
+    facts = [rf('team_record', 'old', key='team_record'),
+             rf('team_record', 'new', key='team_record_fresh', cites_last=True),
+             rf('big_games', 'bg'), rf('series', 's'), rf('streak_active', 'st', cites_last=True)]
+    assert [f['text'] for f in rank_facts(facts, fresh=True)][:2] == ['st', 'new']
     assert PRIORITY.index('team_record_fresh') < PRIORITY.index('big_games')
+    # once the round has passed, a record set in the last meeting is just an all-time record
+    assert [f['text'] for f in rank_facts(facts, fresh=False)] == ['st', 'bg', 's', 'new', 'old']
+
+
+def test_rank_pass_and_retired_perfect_keys():
+    facts = [rf('player_high', 'h'), rf('player_perfect', 'past', key='player_perfect_past'),
+             rf('margin_record', 'm'), rf('player_leader', 'pass', key='player_leader_pass'),
+             rf('player_perfect', 'now', active=True), rf('streak_active', 's')]
+    assert [f['text'] for f in rank_facts(facts, False)] == ['s', 'now', 'pass', 'h', 'past', 'm']
 
 
 def test_rank_within_type_active_then_value_then_date_then_text():
@@ -567,7 +680,7 @@ def test_pair_with_two_meetings_has_few_facts():
     games = frame(game(1, '2020-01-01', 'AAA', 'BBB', 80, 70), game(2, '2020-02-01', 'BBB', 'AAA', 80, 70))
     entry, _ = pair_notes(games, 'AAA', 'BBB', 2026, set())
     assert 1 <= len(entry['facts']) <= 3
-    assert {f['type'] for f in entry['facts']} <= {'series', 'player_leader', 'big_games'}
+    assert {f['type'] for f in entry['facts']} <= {'series', 'big_games'}
     assert not any(f['type'] in ('team_record', 'margin_record') for f in entry['facts'])
 
 

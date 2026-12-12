@@ -29,6 +29,10 @@ MIN_PERFECT_GAMES = 5
 MIN_FIRST_WIN_LOSSES = 4
 # Designer's call: a single-game "matchup high" is only a record with a few meetings behind it.
 MIN_HIGH_MEETINGS = 3
+# Set after reading all 190 pairs: a points leader over one or two meetings is trivia, and a top-5 "pass" in a
+# short series is noise, so both need a real history.
+MIN_LEADER_MEETINGS = 5
+MIN_PASS_MEETINGS = 10
 MIN_PLAYER_GAMES = 10
 MIN_BREAKOUT_EARLIER = 3
 MIN_BREAKOUT_POINTS = 15
@@ -46,6 +50,15 @@ def fmt_date(iso):
 
 def _t(code):
     return '{t:%s}' % code
+
+
+def _a(n):
+    """Indefinite article for a number written in digits: 'an 11-game', 'a 4-game'."""
+    return 'an' if n in (8, 11, 18) or str(n).startswith('8') else 'a'
+
+
+def _times(n):
+    return {1: 'once', 2: 'twice'}.get(n, f'{n} times')
 
 
 def meetings(games, a, b):
@@ -108,20 +121,23 @@ def _streak_facts(m, a, b):
     run = _run_length([x == w for x in winners])
     if run >= MIN_STREAK:
         if run == len(m):
-            text = (f"{_t(w)} have won every Euroleague meeting since {SINCE} against {_t(loser)} "
-                    f"({run} games).")
+            text = f"{_t(w)} have won all {run} Euroleague meetings with {_t(loser)} since {SINCE}."
         else:
             text = (f"{_t(w)} have won {run} straight Euroleague games against {_t(loser)} "
                     f"(since {fmt_date(m.iloc[len(m) - run]['date'])}).")
         out.append(_fact('streak_active', text, date=last['date'], value=run))
     prior = _run_length([x == loser for x in winners[:-1]])
     if prior >= MIN_SNAPPED_RUN:
+        head = f"{_t(w)}'s {_score(last)} win on {fmt_date(last['date'])}"
         if prior == len(m) - 1:
-            tail = f", who had won every earlier meeting since {SINCE}"
+            # "first win since 2007-08" would read as "since a win in 2007-08"
+            text = (f"{head} was their first in {len(m)} Euroleague meetings with {_t(loser)} since {SINCE}, "
+                    f"ending {_a(prior)} {prior}-game losing streak.")
         else:
-            tail = f" (since {fmt_date(m.iloc[len(m) - 1 - prior]['date'])})"
-        text = (f"{_t(w)}'s {_score(last)} win on {fmt_date(last['date'])} snapped a {prior}-game "
-                f"Euroleague losing streak against {_t(loser)}{tail}.")
+            # the game before the run was the winner's previous win in the matchup (no draws)
+            since = fmt_date(m.iloc[len(m) - 2 - prior]['date'])
+            text = (f"{head} was their first Euroleague win over {_t(loser)} since {since}, "
+                    f"snapping {_a(prior)} {prior}-game losing streak.")
         out.append(_fact('streak_snapped', text, date=last['date'], cites_last=True, value=prior))
     return out
 
@@ -129,6 +145,12 @@ def _streak_facts(m, a, b):
 def _home_streak_facts(m, a, b):
     out = []
     last = m.iloc[-1]
+    winners = list(m['winner'])
+    overall_run = _run_length([x == last['winner'] for x in winners])
+    overall_start = m.iloc[len(m) - overall_run]['date']
+    snapped = _run_length([x == last['loser'] for x in winners[:-1]])
+    snapped_since = (m.iloc[len(m) - 2 - snapped]['date'] if snapped < len(m) - 1 else None) \
+        if snapped >= MIN_SNAPPED_RUN else False
     for club, other in ((a, b), (b, a)):
         hg = m[(m['home'] == club) & (m['phase'] != 'FF')]   # Final Four home flags are nominal
         if hg.empty:
@@ -136,9 +158,12 @@ def _home_streak_facts(m, a, b):
         lost = [w != club for w in hg['winner']]
         run = _run_length(lost)
         if run >= MIN_STREAK:
+            if (last['winner'] == other and overall_run >= MIN_STREAK
+                    and str(hg.iloc[len(hg) - run]['date']) >= str(overall_start)):
+                continue   # implied by the other club's overall winning streak
             if run == len(hg):
-                text = (f"{_t(club)} have lost every Euroleague home game against {_t(other)} "
-                        f"since {SINCE} ({run} games).")
+                text = (f"{_t(club)} have lost all {run} of their Euroleague home games against {_t(other)} "
+                        f"since {SINCE}.")
             else:
                 text = (f"{_t(club)} have lost their last {run} Euroleague home games against "
                         f"{_t(other)} (since {fmt_date(hg.iloc[len(hg) - run]['date'])}).")
@@ -148,19 +173,26 @@ def _home_streak_facts(m, a, b):
             prior = _run_length(lost[:-1])
             if prior >= MIN_SNAPPED_RUN:
                 wins_before = hg.iloc[:len(hg) - 1 - prior]
-                since = fmt_date(wins_before.iloc[-1]['date']) if len(wins_before) else SINCE
-                text = (f"{_t(club)}'s {_score(last)} win on {fmt_date(last['date'])} was their first "
-                        f"Euroleague home win over {_t(other)} since {since}, after {prior} straight "
-                        f"home losses.")
+                since_date = wins_before.iloc[-1]['date'] if len(wins_before) else None
+                if snapped_since is not False and since_date == snapped_since:
+                    continue   # same "first win since" as the overall streak_snapped fact
+                head = f"{_t(club)}'s {_score(last)} win on {fmt_date(last['date'])}"
+                if since_date is None:
+                    text = (f"{head} was their first in {len(hg)} Euroleague home games against {_t(other)} "
+                            f"since {SINCE}.")
+                else:
+                    text = (f"{head} was their first Euroleague home win over {_t(other)} since "
+                            f"{fmt_date(since_date)}, after {prior} straight home losses.")
                 out.append(_fact('home_streak', text, date=last['date'], cites_last=True, value=prior))
     return out
 
 
 def _margin_fact(m, a, b):
-    best = m[m['margin'] == m['margin'].max()].iloc[-1]   # tie: most recent
+    tied = m[m['margin'] == m['margin'].max()]
+    best = tied.iloc[-1]   # tie: most recent
+    widest = 'is tied for the widest margin' if len(tied) > 1 else 'is the widest margin'
     text = (f"{_t(best['winner'])}'s {_score(best)} win over {_t(best['loser'])} on {fmt_date(best['date'])} "
-            f"is the widest margin ({best['margin']} points) in a Euroleague game between the clubs "
-            f"since {SINCE}.")
+            f"{widest} ({best['margin']} points) in a Euroleague game between the clubs since {SINCE}.")
     return _fact('margin_record', text, date=best['date'], cites_last=best['date'] == m.iloc[-1]['date'],
                  value=best['margin'])
 
@@ -190,31 +222,37 @@ def _team_record_facts(m, games, a, b):
     fresh_stats = set()
     out = []
     if len(m) - 1 >= MIN_FRESH_RECORD_HISTORY:
-        for stat, label in _TEAM_STATS:
-            for r in current.itertuples(index=False):
+        for r in current.itertuples(index=False):
+            stats = []
+            for stat, label in _TEAM_STATS:
                 val = getattr(r, stat)
                 rival = current[current['team'] != r.team][stat].max()
                 if val > earlier[stat].max() and val > rival:
-                    other = b if r.team == a else a
-                    out.append(_fact('team_record', _record_text(stat, label, r.team, other, val, last['date']),
-                                     date=last['date'], cites_last=True, value=val, key='team_record_fresh'))
+                    stats.append((stat, val))
                     fresh_stats.add(stat)
+            if stats:
+                other = b if r.team == a else a
+                out.append(_fact('team_record', _record_text(stats, r.team, other, last['date']),
+                                 date=last['date'], cites_last=True, value=stats[0][1], key='team_record_fresh'))
     if 'pts' not in fresh_stats:
-        top = tg[tg['pts'] == tg['pts'].max()].iloc[-1]   # tie: most recent
+        tied = tg[tg['pts'] == tg['pts'].max()]
+        top = tied.iloc[-1]   # tie: most recent
         other = b if top['team'] == a else a
-        out.append(_fact('team_record', _record_text('pts', 'points', top['team'], other, top['pts'], top['date']),
+        out.append(_fact('team_record', _record_text([('pts', top['pts'])], top['team'], other, top['date'],
+                                                     tied=len(tied) > 1),
                          date=top['date'], cites_last=top['date'] == last['date'], value=top['pts']))
     return out
 
 
-def _record_text(stat, label, team, other, val, date):
-    if stat == 'pts':
-        what = f"{int(val)} points"
-    elif stat == 'fg3a':
-        what = f"{int(val)} three-point attempts"
-    else:
-        what = f"{int(val)} three-pointers made"
-    return (f"{_t(team)}'s {what} on {fmt_date(date)} were the most by either club in a Euroleague "
+_STAT_WORDS = {'pts': 'points', 'fg3a': 'three-point attempts', 'fg3m': 'three-pointers made'}
+
+
+def _record_text(stats, team, other, date, tied=False):
+    """stats: [(stat, value)] set by ``team`` in one game, in _TEAM_STATS order."""
+    parts = [f"{int(v)} {_STAT_WORDS[s]}" for s, v in stats]
+    what = parts[0] if len(parts) == 1 else ', '.join(parts[:-1]) + ' and ' + parts[-1]
+    most = 'were tied for the most' if tied else 'were each the most' if len(parts) > 1 else 'were the most'
+    return (f"{_t(team)}'s {what} on {fmt_date(date)} {most} by either club in a Euroleague "
             f"meeting with {_t(other)} since {SINCE}.")
 
 
@@ -243,8 +281,7 @@ def _big_game_facts(m, games, a, b):
         parts = [f"{r.season + 1} {names[(r.season, r.gamecode)]} ({_t(r.winner)} {r.win_pts}-{r.lose_pts})"
                  for r in ff.itertuples(index=False)]
         n = len(ff)
-        games_word = 'game' if n == 1 else 'games'
-        text = (f"{_t(a)} and {_t(b)} have met in {n} Euroleague Final Four {games_word} since {SINCE}: "
+        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} at the Euroleague Final Four since {SINCE}: "
                 f"{'; '.join(parts)}.")
         out.append(_fact('big_games', text, date=ff.iloc[-1]['date'],
                          cites_last=ff.iloc[-1]['date'] == m.iloc[-1]['date'], value=n))
@@ -254,13 +291,13 @@ def _big_game_facts(m, games, a, b):
         for season, grp in po.groupby('season', sort=True):
             wa, wb = int((grp['winner'] == a).sum()), int((grp['winner'] == b).sum())
             if wa == wb:
-                result = f"{_t(a)} and {_t(b)} split {wa}-{wb}"
+                result = f"split {wa}-{wb}"
             else:
                 lead = a if wa > wb else b
-                result = f"{_t(lead)} won {max(wa, wb)}-{min(wa, wb)}"
-            parts.append(f"{season_label(season)} playoffs ({result})")
+                result = f"{_t(lead)} won the series {max(wa, wb)}-{min(wa, wb)}"
+            parts.append(f"{season_label(season)} ({result})")
         n = len(parts)
-        text = (f"{_t(a)} and {_t(b)} have met in {n} Euroleague playoff series since {SINCE}: "
+        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the Euroleague playoffs since {SINCE}: "
                 f"{'; '.join(parts)}.")
         out.append(_fact('big_games', text, date=po.iloc[-1]['date'],
                          cites_last=po.iloc[-1]['date'] == m.iloc[-1]['date'], value=n))
@@ -327,10 +364,19 @@ def _perfect_facts(rows, a, b, active_ids):
             continue
         splits = sorted(((t, len(x), int(x['won'].sum())) for t, x in g.groupby('team')),
                         key=lambda s: (-s[1], s[0]))
-        detail = ', '.join(f"{w}-{k - w} with {_t(t)}" for t, k, w in splits)
-        text = (f"{_p(pid)} is {wins}-{n - wins} in Euroleague games between {_t(a)} and {_t(b)} "
-                f"since {SINCE} ({detail}).")
-        out.append(_pfact('player_perfect', text, active_ids, date=g['date'].iloc[-1], value=n))
+        if len(splits) == 1:
+            team = splits[0][0]
+            other = b if team == a else a
+            text = (f"{_p(pid)} is {wins}-{n - wins} with {_t(team)} in Euroleague games against {_t(other)} "
+                    f"since {SINCE}.")
+        else:
+            detail = ', '.join(f"{w}-{k - w} with {_t(t)}" for t, k, w in splits)
+            text = (f"{_p(pid)} is {wins}-{n - wins} in Euroleague games between {_t(a)} and {_t(b)} "
+                    f"since {SINCE} ({detail}).")
+        f = _pfact('player_perfect', text, active_ids, date=g['date'].iloc[-1], value=n)
+        if not f['active']:
+            f['key'] = 'player_perfect_past'   # a retired player's record ranks below the team facts
+        out.append(f)
     return out
 
 
@@ -338,15 +384,22 @@ def _last_rows(rows, last):
     return rows[(rows['season'] == last['season']) & (rows['gamecode'] == last['gamecode'])]
 
 
+def _may_predate_data(prev):
+    """True when the player's earlier rows reach the first season, so he may have older games we can't see."""
+    return bool(len(prev)) and int(prev['season'].min()) <= FIRST_SEASON
+
+
 def _first_win_facts(rows, last, a, b, active_ids):
     cur = _last_rows(rows, last)
     earlier = rows.drop(cur.index)
     out = []
     for r in cur[cur['won']].itertuples(index=False):
-        prev = earlier[earlier['player_id'] == r.player_id]
+        # only his games for this club: games for the other club were not against this opponent
+        prev = earlier[(earlier['player_id'] == r.player_id) & (earlier['team'] == r.team)]
         losses = int((~prev['won']).sum())
-        if len(prev) and prev['won'].sum() == 0 and losses >= MIN_FIRST_WIN_LOSSES:
-            text = (f"{_p(r.player_id)} won his first Euroleague game against {_t(r.opp)} for {_t(r.team)} "
+        if (len(prev) and prev['won'].sum() == 0 and losses >= MIN_FIRST_WIN_LOSSES
+                and not _may_predate_data(prev)):
+            text = (f"{_p(r.player_id)} won his first Euroleague game for {_t(r.team)} against {_t(r.opp)} "
                     f"on {fmt_date(last['date'])}, after {losses} losses.")
             out.append(_pfact('player_first_win', text, active_ids, date=last['date'], cites_last=True,
                               value=losses))
@@ -356,21 +409,30 @@ def _first_win_facts(rows, last, a, b, active_ids):
 def _high_fact(rows, m, a, b, active_ids):
     if len(m) < MIN_HIGH_MEETINGS or rows['pts'].max() <= 0:
         return []
-    top = rows[rows['pts'] == rows['pts'].max()].iloc[-1]   # tie: most recent game
-    text = (f"{_p(top['player_id'])}'s {int(top['pts'])} points on {fmt_date(top['date'])} are the most in a "
-            f"Euroleague game between {_t(a)} and {_t(b)} since {SINCE}.")
+    tied = rows[rows['pts'] == rows['pts'].max()]
+    top = tied.iloc[-1]   # tie: most recent game
+    most = 'are tied for the most' if len(tied) > 1 else 'are the most'
+    text = (f"{_p(top['player_id'])}'s {int(top['pts'])} points on {fmt_date(top['date'])} {most} by a player "
+            f"in a Euroleague game between {_t(a)} and {_t(b)} since {SINCE}.")
     return [_pfact('player_high', text, active_ids, date=top['date'], value=top['pts'])]
 
 
-def _leader_facts(rows, last, a, b, active_ids):
+def _leader_facts(rows, m, a, b, active_ids, fresh=True):
+    """The career points leader (>= MIN_LEADER_MEETINGS meetings) and, when the last meeting is fresh and the
+    series is long enough, players who moved up the top 5 in it. A move into 1st replaces the leader fact."""
     after = rows.groupby('player_id')['pts'].sum()
-    if after.empty or after.max() <= 0:
+    if len(m) < MIN_LEADER_MEETINGS or after.empty or after.max() <= 0:
         return []
+    last = m.iloc[-1]
     latest = rows.groupby('player_id')['date'].max()
-    top = max(after[after == after.max()].index, key=lambda i: (latest[i], i))   # tie: most recent player
-    text = (f"{_p(top)} leads all players in points in Euroleague games between {_t(a)} and {_t(b)} "
+    leaders = after[after == after.max()].index
+    top = max(leaders, key=lambda i: (latest[i], i))   # tie: most recent player
+    verb = 'is tied for the most' if len(leaders) > 1 else 'has scored the most'
+    text = (f"{_p(top)} {verb} points in Euroleague games between {_t(a)} and {_t(b)} "
             f"since {SINCE} ({int(after[top])}).")
     out = [_pfact('player_leader', text, active_ids, date=latest[top], value=after[top])]
+    if not fresh or len(m) < MIN_PASS_MEETINGS:
+        return out
     cur = _last_rows(rows, last)
     before = rows.drop(cur.index).groupby('player_id')['pts'].sum().reindex(after.index, fill_value=0)
     for pid in sorted(cur['player_id'], key=lambda i: (-after[i], i)):
@@ -382,10 +444,13 @@ def _leader_facts(rows, last, a, b, active_ids):
         if not passed:
             continue
         q = max(passed, key=lambda i: (after[i], latest[i], i))
-        text = (f"{_p(pid)} passed {_p(q)} for {_ordinal(rank_after)} in points in Euroleague games "
-                f"between {_t(a)} and {_t(b)} since {SINCE} ({int(after[pid])}).")
+        text = (f"On {fmt_date(last['date'])}, {_p(pid)} moved past {_p(q)} into {_ordinal(rank_after)} place "
+                f"in points in Euroleague games between {_t(a)} and {_t(b)} since {SINCE} "
+                f"({int(after[pid])} to {int(after[q])}).")
         out.append(_pfact('player_leader', text, active_ids, date=last['date'], cites_last=True,
                           value=after[pid], key='player_leader_pass'))
+        if rank_after == 1 and pid == top:
+            out = [f for f in out if f['key'] == 'player_leader_pass']
     return out
 
 
@@ -394,9 +459,11 @@ def _games_fact(rows, a, b, active_ids):
     if counts.empty or counts.max() < MIN_PLAYER_GAMES:
         return []
     latest = rows.groupby('player_id')['date'].max()
-    top = max(counts[counts == counts.max()].index, key=lambda i: (latest[i], i))   # tie: most recent
+    tops = counts[counts == counts.max()].index
+    top = max(tops, key=lambda i: (latest[i], i))   # tie: most recent
+    most = 'tied for the most' if len(tops) > 1 else 'the most'
     text = (f"{_p(top)} has played {int(counts[top])} Euroleague games between {_t(a)} and {_t(b)}, "
-            f"the most since {SINCE}.")
+            f"{most} of any player since {SINCE}.")
     return [_pfact('player_games', text, active_ids, date=latest[top], value=counts[top])]
 
 
@@ -411,8 +478,11 @@ def _both_sides_fact(rows, a, b, active_ids):
     shown = both[:MAX_BOTH_SIDES]
     names = [_p(i) for i in shown]
     who = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
-    verb = 'has' if len(names) == 1 else 'have all' if len(names) > 2 else 'have both'
-    text = (f"{who} {verb} played in Euroleague games between {_t(a)} and {_t(b)} for both clubs "
+    if len(both) > len(shown):
+        verb = f"are among the {len(both)} players who have"
+    else:
+        verb = 'has' if len(names) == 1 else 'have'
+    text = (f"{who} {verb} played for both clubs in Euroleague games between {_t(a)} and {_t(b)} "
             f"since {SINCE}.")
     return [_pfact('both_sides', text, active_ids, date=max(latest[i] for i in shown), value=len(both))]
 
@@ -423,21 +493,28 @@ def _breakout_facts(rows, last, a, b, active_ids):
     out = []
     for r in cur.itertuples(index=False):
         prev = earlier[earlier['player_id'] == r.player_id]
-        if len(prev) < MIN_BREAKOUT_EARLIER or r.pts < MIN_BREAKOUT_POINTS or r.pts <= prev['pts'].max():
+        if (len(prev) < MIN_BREAKOUT_EARLIER or r.pts < MIN_BREAKOUT_POINTS or r.pts <= prev['pts'].max()
+                or _may_predate_data(prev)):
             continue
-        if r.pts > prev['pts'].sum():
-            tail = f"were more than his previous {len(prev)} meetings combined"
+        pts, best, total = int(r.pts), int(prev['pts'].max()), int(prev['pts'].sum())
+        head = f"{_p(r.player_id)}'s {pts} points on {fmt_date(last['date'])}"
+        scope = f"Euroleague games between {_t(a)} and {_t(b)}"
+        if pts > total:
+            text = f"{head} were more than he had scored in his previous {len(prev)} {scope} combined ({total})."
+        elif pts >= 2 * best:
+            # a new high that only edges the old one is not worth sharing; doubling it is
+            doubled = 'doubled' if pts == 2 * best else 'more than doubled'
+            text = f"{head} {doubled} his previous high of {best} in {scope}."
         else:
-            tail = f"were his most in the matchup, topping his previous best of {int(prev['pts'].max())}"
-        text = (f"{_p(r.player_id)}'s {int(r.pts)} points on {fmt_date(last['date'])} {tail} in Euroleague "
-                f"games between {_t(a)} and {_t(b)}.")
+            continue
         out.append(_pfact('player_breakout', text, active_ids, date=last['date'], cites_last=True,
                           value=r.pts))
     return out
 
 
-def player_facts(games, m, a, b, active_ids):
-    """Player-level facts for the pair (``m`` from ``meetings``); [] when they never met."""
+def player_facts(games, m, a, b, active_ids, fresh=True):
+    """Player-level facts for the pair (``m`` from ``meetings``); [] when they never met. ``fresh``: the last
+    meeting is in the current season's latest round (top-5 "pass" facts are only written then)."""
     if m.empty:
         return []
     active_ids = {normalize_player_id(i) for i in active_ids}
@@ -446,7 +523,7 @@ def player_facts(games, m, a, b, active_ids):
     facts = _perfect_facts(rows, a, b, active_ids)
     facts += _first_win_facts(rows, last, a, b, active_ids)
     facts += _high_fact(rows, m, a, b, active_ids)
-    facts += _leader_facts(rows, last, a, b, active_ids)
+    facts += _leader_facts(rows, m, a, b, active_ids, fresh)
     facts += _games_fact(rows, a, b, active_ids)
     facts += _both_sides_fact(rows, a, b, active_ids)
     facts += _breakout_facts(rows, last, a, b, active_ids)
@@ -455,9 +532,11 @@ def player_facts(games, m, a, b, active_ids):
 
 # ---------------------------------------------------------------- ranking and pair notes
 
-PRIORITY = ['streak_snapped', 'player_perfect', 'streak_active', 'home_streak', 'team_record_fresh', 'big_games',
-            'player_first_win', 'player_leader', 'player_high', 'margin_record', 'player_games', 'both_sides',
-            'player_breakout', 'series', 'team_record']
+# Builder's order after reading all 190 pairs: team streaks lead, an active player's perfect record next,
+# a retired player's after the all-time records.
+PRIORITY = ['streak_snapped', 'streak_active', 'player_perfect', 'home_streak', 'team_record_fresh', 'big_games',
+            'player_first_win', 'player_leader_pass', 'player_leader', 'player_high', 'player_perfect_past',
+            'margin_record', 'player_games', 'both_sides', 'player_breakout', 'series', 'team_record']
 PLAYER_TYPES = {'player_perfect', 'player_first_win', 'player_high', 'player_leader', 'player_games',
                 'both_sides', 'player_breakout'}
 MAX_FACTS = 8
@@ -472,7 +551,10 @@ def rank_facts(facts, fresh, cap=MAX_FACTS):
 
     order = sorted(facts, key=lambda f: f['text'])
     order.sort(key=lambda f: str(f['date']) if f['date'] is not None else '', reverse=True)   # stable
-    order.sort(key=lambda f: (not is_fresh(f), PRIORITY.index(f['key']), not f['active'], -f['value']))
+    def key(f):
+        return 'team_record' if f['key'] == 'team_record_fresh' and not is_fresh(f) else f['key']
+
+    order.sort(key=lambda f: (not is_fresh(f), PRIORITY.index(key(f)), not f['active'], -f['value']))
     out, per_type, per_player = [], {}, {}
     for f in order:
         if len(out) >= cap:
@@ -500,7 +582,7 @@ def pair_notes(games, a, b, season, active_ids):
     last = m.iloc[-1]
     cur = round_hooks._in_season(games, season)
     fresh = (not cur.empty) and str(last['date']) >= str(round_hooks.round_games(cur)['date'].min())
-    facts = team_facts(m, games, a, b) + player_facts(games, m, a, b, active_ids)
+    facts = team_facts(m, games, a, b) + player_facts(games, m, a, b, active_ids, fresh)
     ranked_src = rank_facts(facts, fresh)
     ids = set()
     for f in ranked_src:
