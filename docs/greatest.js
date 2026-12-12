@@ -63,7 +63,7 @@ const POSS = { key: 'poss', label: 'Poss', extra: true, cell: r => poss(r.poss) 
 function careerTable(sort) {
   const rows = GreatestCore.sortRows(gp.index.career || [], sort.key, sort.dir);
   const cols = [RANK, PLAYER,
-    { key: 'first', label: 'Seasons', cell: r => esc(seasonLabel(r.first) + ' – ' + String(r.last + 1).slice(-2)) + '<small>' + r.seasons + ' seasons</small>' },
+    { key: 'first', label: 'Seasons', cell: r => esc(windowLabel(r.first, r.last)) + '<small>' + r.seasons + ' seasons</small>' },
     WINS,
     { key: 'rapm', label: 'Impact', cell: r => GreatestCore.fmtSigned(r.rapm, 2) },
     { key: 'peak3', label: 'Peak 3-season', cell: r => GreatestCore.fmtSigned(r.peak3, 2) + '<small>to ' + esc(seasonLabel(r.peak3_season)) + '</small>' },
