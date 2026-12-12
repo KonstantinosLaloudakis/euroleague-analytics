@@ -32,6 +32,11 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
+- **Rebuild Replay files with the ML model.** The `docs/data/{S}/*.json` files for 2007–2024 were built with the
+  analytic fallback formula (no joblib at the time); only 2025 on use the ML model that Big Moments uses. Rebuild with
+  `preprocess_wp_data.py --seasons 2007 … 2024`. Ripple: GCI history and every other replay-derived number (comebacks,
+  game-winner and game-record lists built from replay WP) will shift, so check them before and after.
+
 - **Free-throw-only stints.** `lineup_utils.extract_stints_detailed` drops stints with under 1 possession, so
   free throws shot in a stint with no other possession event are lost from on-court FTA (Lineups, RAPM, On/Off,
   all seasons). Small; fix by keeping such stints for box counts while excluding them from per-100 rates.

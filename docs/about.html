@@ -310,6 +310,7 @@
                 <li><a href="#quick-glossary">Quick Glossary</a></li>
                 <li><a href="#lineup-net-ratings">Lineup Net Ratings</a></li>
                 <li><a href="#on-off">On/Off</a></li>
+                <li><a href="#big-moments">Big Moments</a></li>
             </ul>
         </nav>
 
@@ -853,6 +854,27 @@
                 <li><span class="metric-name">Small sample</span> — A split under 100 team possessions is marked "small sample"; read it as a hint, not a verdict. A split with no possessions shows a dash.</li>
                 <li><span class="metric-name">Coverage</span> — The rebuilt lineups account for about 90&ndash;98% of a player's minutes, depending on the season; the rest sit in stretches where the substitutions could not be resolved. Coverage is lowest from 2008-09 to 2010-11, and the current season is still filling in (about 89% of its games are fully resolved so far). Each player's page shows his share.</li>
                 <li>Like lineup ratings, these numbers are <em>raw</em>: they do not adjust for teammates or opponents (see RAPM for that), and a player who always shares the court with the same teammates is hard to separate from them.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── Big Moments ───────────────────────────────────────── -->
+        <div class="about-section" id="big-moments">
+            <h3>Big Moments</h3>
+            <p>
+                <span class="metric-name">Big Moments</span> ranks the single baskets and free-throw trips that moved a game the most,
+                and the players who added the most win probability by scoring. It covers every season since 2007-08, with the
+                regular season, play-in, playoffs and Final Four, and a filter for each.
+            </p>
+            <ul>
+                <li><span class="metric-name">Moment and swing</span> — A moment is one scoring play: a field goal, or a free-throw trip (shown as "Free throws &times;N"). Its swing is the scoring team's win probability just after the play minus just before it, at the same clock, in percentage points. A tie-breaking three with seconds left can swing a game by 40 points or more.</li>
+                <li><span class="metric-name">Scoring WPA</span> — The sum of a player's swings, shown as 1.0 = 100 percentage points of win probability added by his scoring; opponents' baskets are not subtracted, so totals are not wins. Only the scorer is credited; assists are not.</li>
+                <li><span class="metric-name">What it is not</span> — The win-probability model sees the score margin, the time left and the pre-game Elo gap, but not who has the ball. So only scoring plays move it: a stop, a miss or a turnover changes nothing, and defense is never credited. Scoring WPA is an offensive, scoring-only measure.</li>
+                <li><span class="metric-name">Versus the MVP page's WPA</span> — The WPA on the MVP page is a current-season metric that credits every event with its change in win probability. Scoring WPA is separate, goes back to 2007-08, and counts only baskets and free throws, which is why it carries the "Scoring" name.</li>
+                <li><span class="metric-name">Clutch time</span> — The last 5 minutes of the 4th quarter, or any overtime period, with the score within 5 points before the play. A free-throw trip is judged at its first shot. The clutch figure is Scoring WPA on those plays only.</li>
+                <li><span class="metric-name">Minimum games</span> — The leaders table lists a player only with enough games: 50 for a career and 10 for a single season with all phases selected, or 10 and 3 when one phase (such as the playoffs) is chosen, because those samples are small. Games are those he played in.</li>
+                <li><span class="metric-name">Careers pages</span> — A player's page shows one line with his career Scoring WPA, his clutch figure and his biggest moment, linking to that season's biggest shots. It is hidden for players with no scoring plays on record.</li>
+                <li>Big Moments uses the site's current win-probability model. The Replay charts for older seasons were drawn with an earlier formula, so their jumps can differ from a moment's swing. Clocks are valued with at least one second left, so a basket at 0:00 and one at 0:01 compare fairly. The 2007-08 to 2010-11 feed recorded only whole minutes: those plays have estimated seconds (shown with a &asymp;) and approximate swings. Rare feed corrections that cannot be resolved to a 1, 2 or 3-point basket are skipped rather than credited.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

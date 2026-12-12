@@ -34,6 +34,7 @@
     ] },
     { label: 'History', links: [
       { href: 'records.html', text: 'All-Time Records' },
+      { href: 'moments.html', text: 'Big Moments' },
       { href: 'finder.html', text: 'Game Finder' },
       { href: 'gci-history.html', text: 'GCI History' },
       { href: 'replay.html', text: 'Game Replay' },

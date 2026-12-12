@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupSort(player);
     loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
+    loadMomentsLine(code);   // not awaited
     loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
 });
 
@@ -68,6 +69,7 @@ function renderHero(player) {
           <span class="tag tag-span">${player.seasons.length} season${player.seasons.length !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
         </div>
         <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
+        <a class="hero-moments" id="hero-moments" hidden></a>
       </div>
       <div class="hero-card-stats">
         <div class="season-label">${seasonLbl}</div>
@@ -377,6 +379,23 @@ async function loadOnOffLink(code) {
         a.href = `onoff.html?code=${encodeURIComponent(code)}&season=${Math.max(...seasons)}`;
         a.hidden = false;
     } catch { /* no link */ }
+}
+
+// "Scoring WPA ... Biggest moment" line in the hero; hidden unless he has moments, silent on any failure.
+async function loadMomentsLine(code) {
+    try {
+        const r = await fetch('data/moments/players.json');
+        if (!r.ok) return;
+        const m = (await r.json())[code];
+        const a = document.getElementById('hero-moments');
+        if (!m || !m.games || !m.best || !a) return;
+        const b = m.best;
+        const opp = (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[b.opp]) || b.opp;
+        a.textContent = `Scoring WPA ${MomentsCore.wpaLabel(m.wpa)} \u00B7 clutch ${MomentsCore.wpaLabel(m.clutch)} \u00B7 `
+            + `Biggest moment: ${MomentsCore.swingLabel(b.swing)} ${MomentsCore.shotLabel(b)} vs ${opp}, ${seasonLabel(b.season)}`;
+        a.href = `moments.html?tab=shots&season=${encodeURIComponent(b.season)}`;
+        a.hidden = false;
+    } catch { /* no line */ }
 }
 
 async function loadGameCards(code, el) {
