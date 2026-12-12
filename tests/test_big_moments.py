@@ -239,7 +239,7 @@ def test_leaders_sums_and_fields():
     df = moments_frame([dict(player='a', swing=25.0, clutch=True, secs_left=3), dict(player='a', swing=5.5),
                         dict(player='a', swing=1.0, team='CCC', season=2014, gamecode=3)])
     out = bm.leaders(df, games_frame('a', 60), 'ALL', 'career')[0]
-    assert out['wpa'] == 31.5 and out['clutch'] == 25.0 and out['big'] == 1 and out['games'] == 60
+    assert out['wpa'] == 0.32 and out['clutch'] == 0.25 and out['big'] == 1 and out['games'] == 60
     assert out['teams'] == ['AAA', 'CCC'] and out['name'] == 'NAME'
     assert out['best']['swing'] == 25.0
     assert bm.leaders(df, games_frame('a', 60), 'ALL', 'career', by='clutch')[0]['player'] == 'a'
@@ -258,6 +258,15 @@ def test_top_moments_tiebreak():
     rows = [dict(swing=9.0, secs_left=5, season=2010, gamecode=1), dict(swing=9.0, secs_left=2, season=2010, gamecode=2),
             dict(swing=9.0, secs_left=2, season=2012, gamecode=3)]
     assert [r['gamecode'] for r in bm.top_moments(moments_frame(rows), 'ALL')] == [3, 2, 1]
+
+
+def test_top_moments_hundred_tie_by_phase_then_deficit():
+    rows = [dict(swing=100.0, gamecode=1, phase='RS', before='73-74', secs_left=0),
+            dict(swing=100.0, gamecode=2, phase='FF', before='80-81', secs_left=0),
+            dict(swing=100.0, gamecode=3, phase='PO', before='70-71', secs_left=0),
+            dict(swing=100.0, gamecode=4, phase='PO', before='70-73', secs_left=0),   # bigger deficit first
+            dict(swing=100.0, gamecode=5, phase='PI', before='60-61', secs_left=0)]
+    assert [r['gamecode'] for r in bm.top_moments(moments_frame(rows), 'ALL')] == [2, 4, 3, 5, 1]
 
 
 def test_real_season_sanity():

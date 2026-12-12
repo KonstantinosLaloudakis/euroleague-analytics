@@ -234,10 +234,20 @@ def _records(df):
     return [{c: _clean(v) for c, v in zip(cols, row)} for row in df.itertuples(index=False, name=None)]
 
 
+PHASE_RANK = {'FF': 0, 'PO': 1, 'PI': 2, 'RS': 3}
+
+
 def _order(df):
-    """Best first: swing, then less time left, then the later season (gamecode makes it deterministic)."""
-    return df.sort_values(['swing', 'secs_left', 'season', 'gamecode'], ascending=[False, True, False, True],
-                          kind='mergesort')
+    """Best first: swing, then phase importance (FF > PO > PI > RS), then the larger pre-shot deficit
+    for the scorer, then less time left in the game, then the later season (gamecode: deterministic)."""
+    margin = df['before'].str.split('-', n=1, expand=True).astype(int)
+    k = df.assign(
+        _rank=df['phase'].map(PHASE_RANK).fillna(3),
+        _margin=margin[0] - margin[1],
+        _left=df['secs_left'] + np.where(df['period'] <= 4, (4 - df['period']) * 600, 0))
+    k = k.sort_values(['swing', '_rank', '_margin', '_left', 'season', 'gamecode'],
+                      ascending=[False, True, True, True, False, True], kind='mergesort')
+    return k.drop(columns=['_rank', '_margin', '_left'])
 
 
 def _in_phase(df, phase):
@@ -264,8 +274,8 @@ def leaders(df, games, phase, scope, n=25, by='wpa'):
     agg['games'] = played.reindex(agg.index).fillna(0).astype(int)
     minimum = MIN_GAMES[('ALL' if phase == 'ALL' else 'PHASE', scope)]
     agg = agg[agg['games'] >= minimum]
-    agg['wpa'] = agg['wpa'].round(1)
-    agg['clutch'] = agg['clutch'].round(1)
+    agg['wpa'] = (agg['wpa'] / 100).round(2)      # wins: sum of swings (pp) / 100
+    agg['clutch'] = (agg['clutch'] / 100).round(2)
     if by == 'clutch':
         agg = agg[agg['clutch'] > 0]
     agg = agg.reset_index().sort_values([by, 'wpa', 'player'], ascending=[False, False, True], kind='mergesort').head(n)

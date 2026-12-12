@@ -72,7 +72,7 @@ def _players(moments, games):
     out = {}
     for code, row in agg.iterrows():
         rec = bm._records(best.loc[[code]].reset_index())[0]
-        out[code] = {'wpa': round(float(row['wpa']), 1), 'clutch': round(float(row['clutch']), 1),
+        out[code] = {'wpa': round(float(row['wpa']) / 100, 2), 'clutch': round(float(row['clutch']) / 100, 2),
                      'games': int(played.get(code, 0)), 'best': {k: rec[k] for k in BEST_KEYS if rec[k] is not None}}
     return out
 
