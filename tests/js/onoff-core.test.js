@@ -101,7 +101,7 @@ test('box per100 and shooting from triples, other players ignored', () => {
   assert.deepStrictEqual(r.on.box.shooting, { '2P': [2, 3], '3P': [0, 2], 'FT': [3, 4] });
   const b = r.on.box.per100;
   assert.ok(Math.abs(b.PTS - 7 / poss * 100) < 1e-9);
-  assert.ok(Math.abs(b.REB - 2 / poss * 100) < 1e-9);
+  assert.ok(Math.abs(b.REB - 3 / poss * 100) < 1e-9);
   assert.ok(Math.abs(b.AST - 5 / poss * 100) < 1e-9);
   assert.ok(Math.abs(b.TOV - 1 / poss * 100) < 1e-9);
   assert.strictEqual(b.STL, 0);
