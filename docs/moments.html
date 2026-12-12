@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Big Moments — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="The Euroleague shots that swung win probability the most, and the players who added the most wins by scoring, since 2007-08.">
+  <meta property="og:title" content="Big Moments — Euroleague Analytics">
+  <meta property="og:description" content="Biggest shots by win-probability swing and career Scoring WPA leaders since 2007-08.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .mm-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+    .mm-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mm-tab {
+      min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .mm-tab[aria-selected=true] { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .mm-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+    .mm-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .mm-field[hidden] { display: none; }
+    .mm-field > span {
+      font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em;
+    }
+    .mm-field select {
+      min-height: 44px; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .mm-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .mm-toggle[hidden] { display: none; }
+    .mm-toggle button {
+      min-height: 44px; padding: 0 14px; background: var(--bg-primary); border: 0;
+      color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .mm-toggle button[aria-pressed=true] { background: var(--accent-blue); color: #fff; }
+
+    .mm-list { list-style: none; margin: 0; padding: 0; }
+    .mm-row {
+      position: relative; display: grid; align-items: center; column-gap: 12px; row-gap: 2px;
+      grid-template-columns: 32px 64px minmax(0, 1.6fr) auto minmax(0, 1.2fr);
+      padding: 10px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 8px;
+    }
+    .mm-row:hover { border-color: var(--border-hover); }
+    .mm-rank { font-size: 13px; color: var(--text-muted); text-align: right; }
+    .mm-swing { font-size: 18px; font-weight: 800; color: var(--accent-green); font-family: 'Outfit', sans-serif; }
+    .mm-who { min-width: 0; font-size: 14px; font-weight: 600; }
+    .mm-who a { color: var(--text-primary); text-decoration: none; position: relative; z-index: 1; }
+    .mm-who a:hover { color: var(--accent-blue); }
+    .mm-shot { display: block; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+    .mm-teams { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .mm-when { font-size: 12px; color: var(--text-secondary); min-width: 0; }
+    .mm-when a { color: inherit; text-decoration: none; }
+    .mm-when a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+    .mm-when a:focus-visible::after { outline: 2px solid var(--accent-blue); }
+    .mm-when b { color: var(--text-primary); font-weight: 600; }
+    .mm-when span { display: block; }
+
+    .mm-scroll { overflow-x: auto; }
+    .mm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .mm-table th {
+      padding: 8px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: .05em; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .mm-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+    .mm-table th.l, .mm-table td.l { text-align: left; }
+    .mm-table td.rk { color: var(--text-muted); width: 28px; padding-right: 0; }
+    .mm-table td.l a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
+    .mm-table td.l a:hover { color: var(--accent-blue); }
+    .mm-table .sorted { color: var(--accent-green); font-weight: 700; }
+    .mm-table td.best a { color: var(--accent-blue); text-decoration: none; display: inline-block; padding: 12px 0; }
+    .mm-table td.best small { display: block; color: var(--text-muted); font-size: 11px; }
+    .mm-logos { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .mm-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+    .mm-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+
+    @media (max-width: 640px) {
+      .mm-page { padding: 14px 12px; }
+      .mm-tab { flex: 1; }
+      .mm-field { flex: 1 1 140px; }
+      .mm-field select { width: 100%; }
+      .mm-row { grid-template-columns: 52px minmax(0, 1fr) auto; padding: 10px; }
+      .mm-rank { grid-column: 1; grid-row: 1; text-align: left; }
+      .mm-swing { grid-column: 1; grid-row: 2; }
+      .mm-who { grid-column: 2; grid-row: 1; }
+      .mm-teams { grid-column: 3; grid-row: 1; }
+      .mm-when { grid-column: 2 / 4; grid-row: 2; }
+      .mm-when { display: flex; flex-wrap: wrap; column-gap: 10px; align-items: center; }
+      .mm-when a { display: inline-block; padding: 10px 0 2px; }
+      .mm-when a span { display: inline; margin-left: 6px; }
+      .mm-when > span { padding-bottom: 8px; }
+      .mm-hide-sm { display: none; }
+      .mm-table th, .mm-table td { padding: 8px 5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="mm-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Big Moments</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">The shots that swung win probability the most, and the players who added the most wins by scoring</p>
+    </header>
+
+    <div class="mm-tabs" role="tablist" aria-label="View">
+      <button class="mm-tab" role="tab" id="mm-tab-shots" data-tab="shots" aria-controls="mm-content">Biggest shots</button>
+      <button class="mm-tab" role="tab" id="mm-tab-leaders" data-tab="leaders" aria-controls="mm-content">Clutch leaders</button>
+    </div>
+
+    <div class="mm-controls">
+      <label class="mm-field"><span>Season</span><select id="mm-season"></select></label>
+      <label class="mm-field"><span>Phase</span><select id="mm-phase"></select></label>
+      <div class="mm-field" id="mm-sort-field" hidden>
+        <span>Sort by</span>
+        <div class="mm-toggle" id="mm-sort" role="group" aria-label="Sort leaders by">
+          <button type="button" data-sort="all" aria-pressed="false">All plays</button>
+          <button type="button" data-sort="clutch" aria-pressed="true">Clutch time</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mm-content" role="tabpanel" aria-live="polite"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="error-state.js"></script>
+  <script src="moments-core.js"></script>
+  <script src="moments.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
