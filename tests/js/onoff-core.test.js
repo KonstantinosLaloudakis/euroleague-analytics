@@ -1,0 +1,153 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const OC = require('../../docs/onoff-core.js');
+
+// players: 0 P (target), 1 M (teammate), 2 O (opponent), 3 X (sits game 2), 4..9 fillers, 10 traded-only
+const STATS = ['2PM', '2PA', '3PM', '3PA', 'FTM', 'FTA', 'OREB', 'DREB', 'AST', 'STL', 'BLK', 'TOV'];
+const players = [];
+for (let i = 0; i < 12; i++) players.push({ code: i === 11 ? null : String(100000 + i), name: 'P' + i });
+const T = [0, 1, 4, 5, 6]; // P, M + fillers (team AAA)
+const T2 = [3, 1, 4, 5, 6]; // X instead of P
+const U = [2, 7, 8, 9, 10]; // opponents (BBB)
+const U2 = [11, 7, 8, 9, 10];
+function mk() {
+  // game 1: AAA(a) vs BBB; game 2: BBB(a) vs AAA(b) with P absent
+  // game 3: CCC(a) vs AAA(b) with P on b (side swap)
+  return {
+    season: 2025, games: 3, stats: STATS, players,
+    stints: {
+      g:   [1, 1, 1, 2, 3, 3],
+      ta:  ['AAA', 'AAA', 'AAA', 'BBB', 'CCC', 'CCC'],
+      tb:  ['BBB', 'BBB', 'BBB', 'AAA', 'AAA', 'AAA'],
+      a:   [T, T2, T, U, U, U],
+      b:   [U, U, U2, T2, T, T2],
+      pa:  [10, 4, 6, 20, 3, 5],
+      pb:  [8, 2, 3, 22, 7, 9],
+      poss:[20, 10, 10, 30, 8, 12],
+      sec: [300, 100, 100, 400, 80, 120],
+    },
+    box: [
+      [0, 0, 2, 0, 1, 3, 0, 3, 2, 0, 7, 1, 0, 8, 5, 0, 11, 1, 1, 0, 9],
+      [3, 0, 5],
+      [0, 4, 3, 0, 5, 4, 0, 6, 1, 0, 7, 1],
+      [],
+      [1, 4, 9],
+      [],
+    ],
+  };
+}
+
+test('playerIndex', () => {
+  const d = mk();
+  assert.strictEqual(OC.playerIndex(d, '100000'), 0);
+  assert.strictEqual(OC.playerIndex(d, 'nope'), -1);
+});
+
+test('on/off sums, side swap, off excludes missed game', () => {
+  const r = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [] });
+  // on: stints 0, 2 (a side) and 4 (b side)
+  assert.strictEqual(r.on.stints, 3);
+  assert.strictEqual(r.on.poss, (20 + 10 + 12 * 0 + 8) / 2);
+  assert.strictEqual(r.on.ptsFor, 10 + 6 + 7);
+  assert.strictEqual(r.on.ptsAgainst, 8 + 3 + 3);
+  assert.strictEqual(r.on.sec, 300 + 100 + 80);
+  assert.ok(Math.abs(r.on.ortg - 23 / 19 * 100) < 1e-9);
+  assert.ok(Math.abs(r.on.net - (r.on.ortg - r.on.drtg)) < 1e-9);
+  // off: stints 1 and 5 (game 2 excluded)
+  assert.strictEqual(r.off.stints, 2);
+  assert.strictEqual(r.off.poss, (10 + 12) / 2);
+  assert.strictEqual(r.off.ptsFor, 4 + 9);
+  assert.strictEqual(r.off.ptsAgainst, 2 + 5);
+  assert.strictEqual(r.games, 2);
+  assert.strictEqual(r.off.box, null);
+  assert.ok(r.on.small && r.off.small);
+});
+
+test('filters: with teammate, without opponent, applied to off too', () => {
+  const d = mk();
+  const withX = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 3, mode: 'with', side: 'team' }] });
+  assert.strictEqual(withX.on.stints, 0);
+  assert.strictEqual(withX.off.stints, 2);
+  const withM = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 1, mode: 'with', side: 'team' }] });
+  assert.strictEqual(withM.on.stints, 3);
+  const woOpp = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 11, mode: 'without', side: 'opp' }] });
+  assert.strictEqual(woOpp.on.stints, 2);
+  assert.strictEqual(woOpp.off.stints, 2);
+  const woMate = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 3, mode: 'without', side: 'team' }] });
+  assert.strictEqual(woMate.on.stints, 3);
+  assert.strictEqual(woMate.off.stints, 0);
+});
+
+test('empty split gives zeros, null ratings, small', () => {
+  const r = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [{ q: 3, mode: 'with', side: 'team' }] });
+  assert.strictEqual(r.on.poss, 0);
+  assert.strictEqual(r.on.ortg, null);
+  assert.strictEqual(r.on.drtg, null);
+  assert.strictEqual(r.on.net, null);
+  assert.strictEqual(r.on.small, true);
+  assert.strictEqual(r.on.box.per100.PTS, 0);
+});
+
+test('100+ poss is not small', () => {
+  const d = mk();
+  d.stints.poss[0] = 400;
+  const r = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [] });
+  assert.strictEqual(r.on.small, false);
+});
+
+test('box per100 and shooting from triples, other players ignored', () => {
+  const r = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [] });
+  const poss = r.on.poss; // 19
+  assert.deepStrictEqual(r.on.box.shooting, { '2P': [2, 3], '3P': [0, 2], 'FT': [3, 4] });
+  const b = r.on.box.per100;
+  assert.ok(Math.abs(b.PTS - 7 / poss * 100) < 1e-9);
+  assert.ok(Math.abs(b.REB - 2 / poss * 100) < 1e-9);
+  assert.ok(Math.abs(b.AST - 5 / poss * 100) < 1e-9);
+  assert.ok(Math.abs(b.TOV - 1 / poss * 100) < 1e-9);
+  assert.strictEqual(b.STL, 0);
+});
+
+test('duplicate player index in a stint is not double counted', () => {
+  const d = mk();
+  d.stints.a[0] = [0, 0, 1, 4, 5];
+  const r = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [] });
+  assert.strictEqual(r.on.stints, 3);
+  assert.strictEqual(r.on.ptsFor, 23);
+});
+
+test('teamsFor traded player, larger first', () => {
+  const d = mk();
+  d.stints.a[3] = [0, 7, 8, 9, 10]; // P also on BBB in game 2 (a side)
+  d.stints.b[3] = [4, 5, 6, 1, 3];
+  const t = OC.teamsFor(d, 0);
+  assert.deepStrictEqual(t.map(x => x.team), ['AAA', 'BBB']);
+  assert.strictEqual(t[0].poss, 19);
+  assert.strictEqual(t[1].poss, 15);
+  const r = OC.computeSplits(d, { p: 0, team: 'BBB', filters: [] });
+  assert.strictEqual(r.on.stints, 1);
+  assert.strictEqual(r.games, 1);
+  assert.strictEqual(r.off.stints, 0);
+});
+
+test('candidates', () => {
+  const c = OC.candidates(mk(), 0, 'AAA');
+  assert.deepStrictEqual(c.teammates, [1, 4, 5, 6]);
+  assert.deepStrictEqual(c.opponents, [2, 7, 8, 9, 10, 11]);
+});
+
+test('parseState and stateQuery', () => {
+  const s = OC.parseState('?code=003469&season=2026&f=011987:with,bad,011987:without,003469:with,1:with,2:without,3:with');
+  assert.strictEqual(s.code, '003469');
+  assert.strictEqual(s.season, 2026);
+  assert.strictEqual(s.team, null);
+  assert.deepStrictEqual(s.filters, [
+    { code: '011987', mode: 'with' }, { code: '1', mode: 'with' }, { code: '2', mode: 'without' },
+  ]);
+  const q = OC.stateQuery(s);
+  assert.strictEqual(q, 'code=003469&season=2026&f=011987:with,1:with,2:without');
+  assert.deepStrictEqual(OC.parseState(q), s);
+  const t = OC.parseState('code=1&team=PAN');
+  assert.strictEqual(t.team, 'PAN');
+  assert.deepStrictEqual(OC.parseState(OC.stateQuery(t)), t);
+  assert.deepStrictEqual(OC.parseState(''), { code: null, season: null, team: null, filters: [] });
+});
