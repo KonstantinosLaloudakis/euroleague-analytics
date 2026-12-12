@@ -30,7 +30,9 @@ BOX_FEATURES = [
     'stl_per_min', 'blk_per_min', 'tov_per_min',
     'fga_per_min', 'ts_pct',
 ]
-ALPHAS = [0.01, 0.1, 1, 10, 50, 100, 500, 1000, 5000]
+# Denser between 1000 and 10000 (tuning step 2, 2026-12-12): with only 1000 and 5000 the modal pick was 5000,
+# which dropped Diamantidis out of the career top 30; the seasons' CV picks spread over 1500-7500 here.
+ALPHAS = [0.01, 0.1, 1, 10, 50, 100, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000]
 ALPHA_PASS1 = 100
 ALPHA_PRIOR = 10
 PRIOR_MIN_PLAYERS = 30
