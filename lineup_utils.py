@@ -4,7 +4,10 @@ from collections import Counter
 import pandas as pd
 import numpy as np
 
-FGA_TYPES = {'2FGM', '2FGA', '3FGM', '3FGA'}
+# 2008-2014 feeds record 2-pt shots as LAYUPMD/LAYUPATT/DUNK; blocked attempts
+# (2FGAB/3FGAB) appear in every season.
+FGA_TYPES = frozenset({'2FGM', '2FGA', '2FGAB', '3FGM', '3FGA', '3FGAB',
+                       'DUNK', 'LAYUPMD', 'LAYUPATT'})
 TO_TYPES = {'TO'}
 FTA_TYPES = {'FTM', 'FTA'}
 OREB_TYPES = {'O'}

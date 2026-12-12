@@ -34,7 +34,7 @@ def test_about_has_onoff_section_in_contents():
     assert 'id="on-off"' in html
     toc = re.search(r'<nav class="about-toc".*?</nav>', html, re.S).group(0)
     assert 'href="#on-off"' in toc
-    assert "incomplete for past seasons" in html
+    assert "Every season since 2007-08" in html
 
 
 def test_onoff_js_has_no_literal_season_years():

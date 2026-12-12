@@ -6,7 +6,6 @@ from euroleague_api.play_by_play_data import PlayByPlay
 import os
 import time
 
-import fetch_lineups
 from season_config import CURRENT_SEASON
 
 # --- Configuration ---
@@ -20,8 +19,9 @@ CACHE_DIR = "data_cache"
 os.makedirs(CACHE_DIR, exist_ok=True)
 
 def fetch_pbp_with_lineups(season):
-    """Fetches PBP data with lineups for a season (delegates to fetch_lineups)."""
-    return fetch_lineups.fetch_lineups(season)
+    """Reads the lineup CSV that build_lineups.py rebuilt for a season."""
+    path = os.path.join(CACHE_DIR, f"pbp_lineups_{season}.csv")
+    return pd.read_csv(path, low_memory=False) if os.path.exists(path) else pd.DataFrame()
 
 def process_time_str(t_str):
     """Converts MM:SS string to seconds."""

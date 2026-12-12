@@ -4,7 +4,9 @@ Computes offensive, defensive, and net rating per 100 possessions
 for every 5-man lineup and 2-man pair that meets a minimum possession threshold.
 
 Reads:  data_cache/pbp_lineups_{season}.csv  (all available seasons)
-Writes: docs/data/current/lineups.json
+Writes: docs/data/lineups/{season}.json and docs/data/lineups/index.json
+        (a season's file is rewritten only when its CSV exists, so seasons
+        absent from the cache, as in CI, keep their published file)
 """
 
 import os
@@ -16,17 +18,19 @@ from itertools import combinations
 
 import pandas as pd
 
+from build_onoff import write_if_changed
 from lineup_utils import extract_stints, order_lineup_cols
 
 CACHE_DIR    = "data_cache"
-OUT_FILE     = os.path.join("docs", "data", "current", "lineups.json")
+OUT_DIR      = os.path.join("docs", "data", "lineups")
+OLD_FILE     = os.path.join("docs", "data", "current", "lineups.json")
 MIN_POSS_5   = 75
 MIN_POSS_2   = 150
 
 
-def load_home_map(season):
+def load_home_map(season, cache_dir=None):
     """gamecode -> home team code from data_cache/games_{season}.csv ({} if absent)."""
-    path = os.path.join(CACHE_DIR, f"games_{season}.csv")
+    path = os.path.join(cache_dir or CACHE_DIR, f"games_{season}.csv")
     if not os.path.exists(path):
         return {}
     gdf = pd.read_csv(path)
@@ -35,11 +39,12 @@ def load_home_map(season):
     return dict(zip(gdf['gamenumber'], gdf['homecode']))
 
 
-def process_season(season):
-    path = os.path.join(CACHE_DIR, f"pbp_lineups_{season}.csv")
+def process_season(season, cache_dir=None):
+    cache_dir = cache_dir or CACHE_DIR
+    path = os.path.join(cache_dir, f"pbp_lineups_{season}.csv")
     df = pd.read_csv(path, low_memory=False)
     print(f"  Season {season}: {len(df):,} rows, {df['Gamecode'].nunique()} games")
-    home_map = load_home_map(season)
+    home_map = load_home_map(season, cache_dir)
 
     fiveman = defaultdict(lambda: {'poss': 0.0, 'pts_for': 0.0, 'pts_against': 0.0, 'games': set()})
     pairs   = defaultdict(lambda: {'poss': 0.0, 'pts_for': 0.0, 'pts_against': 0.0, 'games': set()})
@@ -111,39 +116,40 @@ def process_season(season):
     return to_records(fiveman, MIN_POSS_5), to_records(pairs, MIN_POSS_2)
 
 
-def main():
-    pattern = os.path.join(CACHE_DIR, "pbp_lineups_*.csv")
-    files   = sorted(glob.glob(pattern))
+def main(cache_dir=None, out_dir=None):
+    cache_dir = cache_dir or CACHE_DIR
+    out_dir = out_dir or OUT_DIR
+    files = sorted(glob.glob(os.path.join(cache_dir, "pbp_lineups_*.csv")))
 
     if not files:
-        print(f"No pbp_lineups_*.csv files found in {CACHE_DIR}/")
+        print(f"No pbp_lineups_*.csv files found in {cache_dir}/")
         return
 
-    all_fiveman, all_pairs, seasons = [], [], []
-
+    os.makedirs(out_dir, exist_ok=True)
+    n_five = n_pairs = 0
     for f in files:
         m = re.search(r'pbp_lineups_(\d{4})\.csv$', f)
         if not m:
             continue
         season = int(m.group(1))
-        fiveman, pairs = process_season(season)
-        all_fiveman.extend(fiveman)
-        all_pairs.extend(pairs)
-        seasons.append(season)
-        print(f"    -> {len(fiveman)} lineups, {len(pairs)} pairs qualifying")
+        fiveman, pairs = process_season(season, cache_dir)
+        changed = write_if_changed(os.path.join(out_dir, f"{season}.json"),
+                                   {'season': season, 'fiveman': fiveman, 'pairs': pairs})
+        n_five += len(fiveman)
+        n_pairs += len(pairs)
+        print(f"    -> {len(fiveman)} lineups, {len(pairs)} pairs qualifying"
+              f"{'' if changed else ' [unchanged]'}")
 
-    out = {
-        'seasons':  sorted(seasons),
-        'fiveman':  all_fiveman,
-        'pairs':    all_pairs,
-    }
+    # index from every season file on disk, including seasons not rebuilt this run
+    seasons = sorted(int(m.group(1)) for n in os.listdir(out_dir)
+                     if (m := re.fullmatch(r'(\d{4})\.json', n)))
+    write_if_changed(os.path.join(out_dir, 'index.json'), {'seasons': seasons})
 
-    os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
-    with open(OUT_FILE, 'w') as f:
-        json.dump(out, f)
+    if os.path.exists(OLD_FILE) and out_dir == OUT_DIR:
+        os.remove(OLD_FILE)
 
-    print(f"\nDone: {len(all_fiveman)} lineups + {len(all_pairs)} pairs "
-          f"across {len(seasons)} seasons -> {OUT_FILE}")
+    print(f"\nDone: {n_five} lineups + {n_pairs} pairs; "
+          f"{len(seasons)} seasons published in {out_dir}")
 
 
 if __name__ == '__main__':

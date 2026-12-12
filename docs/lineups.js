@@ -1,57 +1,82 @@
 'use strict';
 
-const LINEUPS_URL   = 'data/current/lineups.json';
 const MIN_POSS_5    = 75;
 const MIN_POSS_2    = 150;
 
-let lineupData  = null;
+let lineupData  = { fiveman: [], pairs: [] };
+const seasonCache = new Map();
+let seasonList  = [];
 let activeTab   = 'fiveman';
 let activeSeason = null;
 let activeTeam  = 'ALL';
 let sortCol     = 'netrtg';
 let sortAsc     = false;
 
+function showLoadFailed(e) {
+  console.error('lineup data load failed', e);
+  document.getElementById('lineups-table-container').innerHTML = ErrorState.loadFailed();
+  document.getElementById('lineups-count').textContent = '';
+}
+
+// Load one season (cached) and render it, unless the user has since picked another.
+async function loadSeason(s) {
+  let data = seasonCache.get(s);
+  if (!data) {
+    try {
+      data = await fetchJSON(`data/lineups/${s}.json`);
+    } catch (e) {
+      if (s === activeSeason) showLoadFailed(e);
+      return;
+    }
+    seasonCache.set(s, data);
+  }
+  if (s !== activeSeason) return;
+  lineupData = data;
+  buildTeamFilter();
+  renderTable();
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  let index;
   try {
-    [lineupData] = await Promise.all([fetchJSON(LINEUPS_URL), PlayerLinks.ready]);
+    [index] = await Promise.all([fetchJSON('data/lineups/index.json'), PlayerLinks.ready]);
   } catch (e) {
-    console.error('lineup data load failed', e);
-    document.getElementById('lineups-table-container').innerHTML = ErrorState.loadFailed();
+    showLoadFailed(e);
     return;
   }
 
-  activeSeason = Math.max(...lineupData.seasons);
+  seasonList = index.seasons;
+  activeSeason = Math.max(...seasonList);
   buildSeasonSelector();
-  buildTeamFilter();
   document.getElementById('team-select').addEventListener('change', () => {
     activeTeam = document.getElementById('team-select').value;
     renderTable();
   });
   bindTabButtons();
-  renderTable();
+  await loadSeason(activeSeason);
 });
 
 function buildSeasonSelector() {
   const sel = document.getElementById('season-select');
-  lineupData.seasons.slice().reverse().forEach(s => {
+  sel.innerHTML = '';
+  seasonList.slice().reverse().forEach(s => {
     const opt = document.createElement('option');
     opt.value = s;
-    opt.textContent = `${s}-${String(s + 1).slice(-2)}`;
+    opt.textContent = seasonLabel(s);
     if (s === activeSeason) opt.selected = true;
     sel.appendChild(opt);
   });
   sel.addEventListener('change', () => {
     activeSeason = parseInt(sel.value, 10);
     activeTeam = 'ALL';
-    buildTeamFilter();
-    renderTable();
+    loadSeason(activeSeason);
   });
 }
 
 function buildTeamFilter() {
   const sel = document.getElementById('team-select');
   sel.innerHTML = '<option value="ALL">All Teams</option>';
-  const rows = lineupData[activeTab].filter(r => r.season === activeSeason);
+  const rows = lineupData[activeTab];
   const teams = [...new Set(rows.map(r => r.team))].sort();
   teams.forEach(t => {
     const opt = document.createElement('option');
@@ -78,7 +103,6 @@ function bindTabButtons() {
 
 function renderTable() {
   let rows = lineupData[activeTab]
-    .filter(r => r.season === activeSeason)
     .filter(r => activeTeam === 'ALL' || r.team === activeTeam);
 
   rows.sort((a, b) => {
