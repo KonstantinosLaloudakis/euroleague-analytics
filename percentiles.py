@@ -131,9 +131,11 @@ def match_impact(dashboard, names_by_code):
                              (dashboard.get('tpm') or [], 'tpm_40', 'tpm40')):
         for r in rows:
             name = r.get('player')
-            if not name:
-                continue
-            code = find(name)
+            code = r.get('code')
+            if not code:
+                if not name:
+                    continue
+                code = find(name)
             if code is None:
                 if name not in unmatched:
                     unmatched.append(name)

@@ -311,6 +311,7 @@
                 <li><a href="#lineup-net-ratings">Lineup Net Ratings</a></li>
                 <li><a href="#on-off">On/Off</a></li>
                 <li><a href="#big-moments">Big Moments</a></li>
+                <li><a href="#impact">Impact Ratings</a></li>
             </ul>
         </nav>
 
@@ -875,6 +876,23 @@
                 <li><span class="metric-name">Minimum games</span> — The leaders table lists a player only with enough games: 50 for a career and 10 for a single season with all phases selected, or 10 and 3 when one phase (such as the playoffs) is chosen, because those samples are small. Games are those he played in.</li>
                 <li><span class="metric-name">Careers pages</span> — A player's page shows one line with his career Scoring WPA, his clutch figure and his biggest moment, linking to that season's biggest shots. It is hidden for players with no scoring plays on record.</li>
                 <li>Big Moments uses the site's current win-probability model. The Replay charts for older seasons were drawn with an earlier formula, so their jumps can differ from a moment's swing. Clocks are valued with at least one second left, so a basket at 0:00 and one at 0:01 compare fairly. The 2007-08 to 2010-11 feed recorded only whole minutes: those plays have estimated seconds (shown with a &asymp;) and approximate swings. Rare feed corrections that cannot be resolved to a 1, 2 or 3-point basket are skipped rather than credited.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── Impact Ratings ────────────────────────────────────── -->
+        <div class="about-section" id="impact">
+            <h3>Impact Ratings</h3>
+            <p>
+                <span class="metric-name">Impact ratings</span> estimate how many points a player adds to his team's margin per 100 of the team's possessions, compared with an average player, after adjusting for his teammates, his opponents and home court. They exist for every season since 2007-08 and drive the <a href="greatest.html">Greatest Players</a> page and the Impact card on each Careers page.
+            </p>
+            <ul>
+                <li><span class="metric-name">Method</span> &mdash; It is RAPM (see above) fitted with a box-score prior: each player starts from what his box-score numbers suggest, and the on-court data moves him from there. Offence plus defence is the total.</li>
+                <li><span class="metric-name">One strength for every season</span> &mdash; The same shrinkage (ridge alpha 3000) is used for every season and every 3-season window, so seasons are comparable. A 3-season rating pools a season with up to two before it (2007-08 and 2008-09 have shorter windows). It is steadier and somewhat larger than a single-season number.</li>
+                <li><span class="metric-name">Wins added</span> &mdash; (rating &minus; replacement) &times; possessions &divide; 100 &divide; points per win. Points per win is 32.8, fitted on every regular season's team results (R&sup2; 0.87). Replacement level is an <em>assumption</em> of −2.0 per 100 possessions, the usual convention for this kind of stat. The measured level of end-of-bench players came out near 0, because shrinkage pulls low-minute players toward average. Wins added is an estimate, not an exact count.</li>
+                <li><span class="metric-name">Who qualifies</span> &mdash; 500 team possessions in a season (the current season is scaled to games played, with a minimum of 150), 1,500 for a 3-season window, and 3 qualifying seasons for the career list.</li>
+                <li><span class="metric-name">Limits</span> &mdash; Data starts in 2007-08, so careers that began earlier are cut (Navarro's prime is missing). Recent seasons are longer, so recent players gather more wins added; the ratings themselves are era-neutral. There is no garbage-time filter. Lineups cover about 90&ndash;98% of game time per season. Playoff possessions are valued at the regular-season points-per-win rate. The box-score prior is weak (it explains little of the impact), so the ratings lean mostly on on/off data.</li>
+                <li><span class="metric-name">Players page</span> &mdash; On 2026-12-12 the current-season RAPM on the Players page switched to this method: ratings are per 100 team possessions, and the minutes shown are official minutes. Earlier numbers are not comparable.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

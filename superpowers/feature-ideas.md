@@ -32,6 +32,8 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
+- **Stronger box prior for impact ratings.** The prior (Ridge alpha 10 on unscaled per-minute stats) explains 1–6% of RAPM. A standardized-feature prior raised that to 9–30% and widened rating spread, but moved current-season RAPM to r 0.81 vs the old one and dropped Spanoulis from #10 to #24 (on the old, pre-fix units; see superpowers/reports/2026-12-12-impact-validation.md). Revisit with a validation pass.
+
 - **Rebuild Replay files with the ML model.** The `docs/data/{S}/*.json` files for 2007–2024 were built with the
   analytic fallback formula (no joblib at the time); only 2025 on use the ML model that Big Moments uses. Rebuild with
   `preprocess_wp_data.py --seasons 2007 … 2024`. Ripple: GCI history and every other replay-derived number (comebacks,

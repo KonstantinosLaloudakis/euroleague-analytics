@@ -34,12 +34,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${PlayerNames.full(player.name)} — EL Analytics`;
 
     const el = document.getElementById('player-content');
-    el.innerHTML = renderHero(player) + '<div id="pct-card"></div>' + renderChart(player.seasons) + renderTableSection(player);
+    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="impact-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
     setupTabs(player);
     setupSort(player);
     loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
+    loadImpactCard(code);   // not awaited
     loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
 });
 
@@ -396,6 +397,62 @@ async function loadMomentsLine(code) {
         a.href = `moments.html?tab=shots&season=${encodeURIComponent(b.season)}`;
         a.hidden = false;
     } catch { /* no line */ }
+}
+
+// ── Impact card (RAPM bars + wins added), hidden unless he has impact rows ─────
+function impactBarsSvg(model) {
+    const W = 360, H = 130, top = 14, bottom = 22, mid = top + (H - top - bottom) / 2;
+    const { bars, min, max } = model;
+    const span = Math.max(Math.abs(min), Math.abs(max), 0.5);
+    const half = (H - top - bottom) / 2, slot = W / bars.length, bw = Math.min(slot * 0.7, 28);
+    const step = bars.length > 10 ? 2 : 1;
+    let out = '';
+    bars.forEach((b, i) => {
+        const h = Math.max(Math.abs(b.v) / span * half, 1), x = i * slot + (slot - bw) / 2;
+        const y = b.v >= 0 ? mid - h : mid;
+        const col = b.v >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" `
+            + `style="fill:${col}" opacity="${b.low ? 0.35 : 1}"><title>${seasonLabel(b.s)}: ${GreatestCore.fmtSigned(b.v, 2)}</title></rect>`;
+        if (i % step === 0) {
+            out += `<text x="${(i * slot + slot / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" `
+                + `style="fill:var(--text-secondary)">${String(b.s).slice(-2)}-${String(b.s + 1).slice(-2)}</text>`;
+        }
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="RAPM by season">`
+        + `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" style="stroke:var(--border-hover)" stroke-width="1"/>${out}</svg>`;
+}
+
+async function loadImpactCard(code) {
+    try {
+        const host = document.getElementById('impact-card');
+        if (!host) return;
+        const r = await fetch('data/impact/players.json');
+        if (!r.ok) return;
+        const p = (await r.json())[code];
+        if (!p || !p.series || !GreatestCore.impactBars(p.series, 'single')) return;
+        const parts = [];
+        if (p.wins !== null && p.wins !== undefined) {
+            parts.push(`Wins added ${GreatestCore.fmtSigned(p.wins, 1)}` + (p.rank != null ? ` <a href="greatest.html">(#${p.rank} all-time)</a>` : ''));
+        }
+        if (p.peak3) {
+            parts.push(`peak 3-season ${GreatestCore.fmtSigned(p.peak3.rapm3, 2)} (${seasonLabel(p.peak3.start)} \u2013 ${seasonLabel(p.peak3.s)})`);
+        }
+        let view = 'single';
+        const draw = () => {
+            const model = GreatestCore.impactBars(p.series, view);
+            const faded = model && model.bars.some(b => b.low);
+            host.innerHTML = `<div class="imp-head"><div class="imp-title"><a href="greatest.html">Impact</a></div>`
+                + `<div class="pct-seg">`
+                + `<button type="button" data-v="single" class="${view === 'single' ? 'active' : ''}">Single</button>`
+                + `<button type="button" data-v="3" class="${view === '3' ? 'active' : ''}">3-season</button></div></div>`
+                + (parts.length ? `<div class="imp-line">${parts.join(' \u00B7 ')}</div>` : '')
+                + (model ? impactBarsSvg(model) : '<div class="pct-note">No qualifying 3-season windows.</div>')
+                + `<div class="imp-note">RAPM per 100 team possessions${faded ? ' \u00B7 Faded: under the season\'s possession minimum' : ''}</div>`;
+            host.querySelectorAll('button[data-v]').forEach(btn => btn.addEventListener('click', () => { view = btn.dataset.v; draw(); }));
+        };
+        draw();
+        host.hidden = false;
+    } catch { /* no card */ }
 }
 
 async function loadGameCards(code, el) {
