@@ -142,7 +142,7 @@ The season-best list is not dominated by small samples: the top 20 all have more
 ## Tuning log
 
 Each step was tested on its own with a full `--all` into a scratch directory, starting from the shipped baseline.
-Neither was adopted, and `impact.py` / `build_impact.py` are unchanged.
+None was adopted, and `impact.py` / `build_impact.py` are unchanged (the follow-up below included).
 
 | Step | Change tried | Reason | Effect | Kept |
 |---|---|---|---|---|
@@ -151,6 +151,29 @@ Neither was adopted, and `impact.py` / `build_impact.py` are unchanged.
 | 3. Prior model | Prior ridge alpha 10 → 0.1 | Prior R² 0.01–0.06 (coefficients over-shrunk) | Prior R² 0.07–0.26; replacement measured −0.377 (still the fallback); ratings spread out (Sloukas 52.6, James 51.4 wins); Navarro **falls to #56** (18.6); Heurtel, Baldwin, Satoransky enter the top 30; old-vs-new r drops to 0.860 | no (check gets worse, and the current-season RAPM breaks from the old one) |
 
 Per the spec, tuning stops after the prior-model step and the baseline ships with this diagnosis.
+
+### Follow-up: standardized prior features (prior-model step, requested after the first report)
+
+Change tried: inside the prior, z-score each box feature over the training players and apply the same scaling at
+prediction. Ridge alpha stays 10 and the feature list is unchanged. Full `--all` into a scratch directory. Adoption
+rule (set by the coordinator): prior R² rises clearly, AND the anti-goal check has at most one miss (Navarro), AND
+current-season old-vs-new r stays ≥ 0.85.
+
+| Metric | Shipped | Standardized prior |
+|---|---|---|
+| Prior R² per season (range, median) | 0.013–0.062 (0.030) | 0.086–0.296 (0.148) |
+| Pass-2 alpha | 5000 × 18, 1000 × 2 | 5000 × 20 |
+| Std of single-season rapm, qualifiers (n 4,428) | 1.021 (−4.69 to +5.93) | 1.697 (−5.79 to +6.72) |
+| Replacement measured (used) | +0.002 (−2.0 fallback) | −0.453 (−2.0 fallback) |
+| Anti-goal: greats in top 30 | 7/8 (Navarro #43) | 7/8 (Navarro #67; Spanoulis drops 10 → 24) |
+| Min top-30 career poss | 19,332 | 18,213 |
+| Team check r pooled / within season | 0.554 / 0.796 | 0.570 / 0.799 |
+| Current-season old-vs-new r (O / D) | 0.997 (0.995 / 0.999) | **0.813** (0.896 / 0.679) |
+| Career top 10 | James 36.0, Sloukas 35.5, Llull 34.5, Tavares 33.3, Vesely 33.2, Mirotic 32.8, De Colo 30.8, Calathes 30.6, Teodosic 29.6, Spanoulis 28.1 | James 54.0, Sloukas 52.0, Calathes 51.3, De Colo 45.2, S. Rodriguez 44.3, Llull 41.8, Teodosic 41.5, Campazzo 40.4, Vesely 39.8, Larkin 39.3 |
+
+**Decision: not adopted.** Prior R² rises clearly and the check stays at one miss, but old-vs-new r falls to 0.813,
+below the 0.85 floor. The DRAPM correlation drops most, to 0.679. `impact.py` was reverted and the shipped build is
+kept.
 
 ## Team check (regular season)
 
