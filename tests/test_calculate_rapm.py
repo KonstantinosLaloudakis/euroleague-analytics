@@ -23,12 +23,13 @@ def test_rapm_rows_fields_and_filter():
     box = _box([
         (1, '2026-01-01', dict(player_id='A', player_name='ALPHA, A', team='OLY', minutes=300.4)),
         (1, '2026-01-01', dict(player_id='B', player_name='BETA, B', team='PAN', minutes=400.0)),
-        (1, '2026-01-01', dict(player_id='C', player_name='GAMMA, C', team='BAR', minutes=150.0)),
+        (1, '2026-01-01', dict(player_id='C', player_name='GAMMA, C', team='BAR', minutes=90.0)),
+        (1, '2026-01-01', dict(player_id='D', player_name='DELTA, D', team='BAR', minutes=110.0)),
     ])
-    rows = calculate_rapm.rapm_rows(_fit_frame(['A', 'B', 'C'], [1.0, 3.0, 9.0]), box)
-    assert [r['code'] for r in rows] == ['B', 'A']
+    rows = calculate_rapm.rapm_rows(_fit_frame(['A', 'B', 'C', 'D'], [1.0, 3.0, 9.0, 0.5]), box)
+    assert [r['code'] for r in rows] == ['B', 'A', 'D']
     assert all(set(r) == KEYS for r in rows)
-    assert [r['RAPM_Rank'] for r in rows] == [1, 2]
+    assert [r['RAPM_Rank'] for r in rows] == [1, 2, 3]
     assert rows[1]['est_minutes'] == 300.0 and rows[1]['possessions'] == 800.0
     assert rows[0]['RAPM_basic'] == 0.2
 

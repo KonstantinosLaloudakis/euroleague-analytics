@@ -11,7 +11,7 @@ import impact
 from build_impact import CACHE_DIR, ONOFF_DIR, load_season, player_meta
 from season_config import CURRENT_SEASON
 
-MIN_MINUTES = 200
+MIN_MINUTES = 100
 
 
 def rapm_rows(df, box, min_minutes=MIN_MINUTES):
