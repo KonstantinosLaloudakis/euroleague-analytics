@@ -224,6 +224,11 @@ def build_index(out_dir, constants):
             series.setdefault(r['code'], []).append((s, files[s]['window'][0], r))
             names[r['code']] = r['name']
 
+    # a window's start is the player's first season inside it, not the pool's first season
+    for code, items in series.items():
+        seen = [s for s, _, _ in items]
+        series[code] = [(s, min(y for y in seen if y >= st), r) for s, st, r in items]
+
     careers, windows = [], []
     for code, items in series.items():
         poss = sum(r['poss'] for _, _, r in items)
@@ -338,6 +343,9 @@ def build_all(onoff_dir, cache_dir, out_dir):
 def build_current(onoff_dir, cache_dir, out_dir, constants):
     s = CURRENT_SEASON
     cur = load_season(s, onoff_dir, cache_dir)
+    if not cur[0]:
+        print(f'{s}: no stints, nothing to build')
+        return 0
     loaded = {s: cur}
     constants = {**constants, 'current_season': s, 'min_poss_current': min_poss_current(_gp_max(cur[1]))}
     wseasons = [s]

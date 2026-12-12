@@ -231,3 +231,29 @@ def test_calculate_rapm_uses_stored_alpha_and_falls_back_to_none(tmp_path, monke
     calls.clear()
     assert calculate_rapm.main(impact_dir=str(tmp_path / 'nope'), **kw) == 0
     assert calls == [None]
+
+
+def test_window_start_is_the_players_first_season_in_the_window(tmp_path):
+    out = str(tmp_path)
+    for s in (S1, S2):
+        rows = [_row('LONG', 1.0)] + ([_row('NEW', 1.0)] if s == S2 else [])
+        with open(os.path.join(out, f'{s}.json'), 'w') as f:
+            json.dump({'season': s, 'window': [S1 - 1, s], 'rows': rows}, f)
+    index, players = bi.build_index(out, {})
+    start = {(w['code'], w['season']): w['start'] for w in index['windows_all']}
+    assert start[('LONG', S1)] == S1 and start[('LONG', S2)] == S1
+    assert start[('NEW', S2)] == S2
+    assert players['NEW']['peak3']['start'] == S2
+
+
+def test_current_season_without_stints_writes_nothing(tmp_path):
+    d = _run_all(tmp_path)
+    path = os.path.join(d['onoff_dir'], f'{S2}.json')
+    with open(path, encoding='utf-8') as f:
+        onoff = json.load(f)
+    onoff['stints'] = {k: [] for k in onoff['stints']}
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(onoff, f)
+    before = {n: _load(d, n) for n in os.listdir(d['out_dir'])}
+    assert bi.main([], **d) == 0
+    assert {n: _load(d, n) for n in os.listdir(d['out_dir'])} == before

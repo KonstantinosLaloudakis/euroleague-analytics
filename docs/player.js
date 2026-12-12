@@ -447,7 +447,7 @@ async function loadImpactCard(code) {
                 + `<button type="button" data-v="3" class="${view === '3' ? 'active' : ''}">3-season</button></div></div>`
                 + (parts.length ? `<div class="imp-line">${parts.join(' \u00B7 ')}</div>` : '')
                 + (model ? impactBarsSvg(model) : '<div class="pct-note">No qualifying 3-season windows.</div>')
-                + `<div class="imp-note">RAPM per 100 team possessions${faded ? ' \u00B7 Faded: under 500 possessions' : ''}</div>`;
+                + `<div class="imp-note">RAPM per 100 team possessions${faded ? ' \u00B7 Faded: under the season\'s possession minimum' : ''}</div>`;
             host.querySelectorAll('button[data-v]').forEach(btn => btn.addEventListener('click', () => { view = btn.dataset.v; draw(); }));
         };
         draw();
