@@ -26,8 +26,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
 2. **Game Finder ("has anyone ever...?").** Done, see below.
 3. **Round-by-round hooks.** Done, see below.
 4. **Percentile player cards.** Done, see below.
-5. **WOWY / on-off.** Player with/without up to three teammates or opponents: team ratings, per-100 line, shot chart.
-   2024–26 only unless lineups are rebuilt for older seasons.
+5. **WOWY / on-off.** Done, see below.
 6. **Garbage-time filter.** Defined by the existing WP model, adapted to 40 minutes. Touches RAPM, lineups and
    ratings.
 
@@ -87,3 +86,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   bars on Careers and Compare, this season or all completed seasons since 2007-08, impact rows and position switch for
   this season, image download. `build_percentiles.py` writes `docs/data/percentiles/{S}.json`.
   Spec: `superpowers/specs/2026-12-11-percentile-cards-design.md`.
+- **5. WOWY / on-off** (2026-12-12, merge `db68e3c8`): `onoff.html` under Players, linked from Careers. On/off
+  ratings, with/without up to three teammates or opponents, per-100 box line, for 2024-25, 2025-26 and 2026-27.
+  `build_onoff.py` writes stints to `docs/data/onoff/{S}.json`; `docs/onoff-core.js` computes in the browser. A
+  coverage line shows how much of a player's minutes the lineup data covers. No shot chart yet.
+  Spec: `superpowers/specs/2026-12-12-onoff-design.md`.
