@@ -1,6 +1,8 @@
 """Pure helpers for the On/Off stint files (see build_onoff.py)."""
 
+import re
 from collections import defaultdict
+from functools import lru_cache
 
 STATS = ["2PM", "2PA", "3PM", "3PA", "FTM", "FTA",
          "OREB", "DREB", "AST", "STL", "BLK", "TOV"]
@@ -58,6 +60,14 @@ def box_triples(events, player_index):
     return out
 
 
+@lru_cache(maxsize=None)
+def norm_name(name):
+    """Comparison key for player names: uppercase, whitespace collapsed,
+    no spaces around commas ('ALSTON JR. , DERRICK' == 'ALSTON JR., DERRICK')."""
+    s = re.sub(r"\s+", " ", str(name or "")).strip().upper()
+    return re.sub(r"\s*,\s*", ",", s)
+
+
 def resolve_codes(names, id_to_name, name_to_code):
     """Career code (or None) for each lineup name in one game.
 
@@ -68,14 +78,16 @@ def resolve_codes(names, id_to_name, name_to_code):
     for pid, name in id_to_name.items():
         code = player_code(pid)
         if code:
-            by_name[name].add(code)
+            by_name[norm_name(name)].add(code)
+    fallback = {norm_name(k): v for k, v in name_to_code.items()}
     out = {}
     for name in names:
-        ids = by_name.get(name, set())
+        key = norm_name(name)
+        ids = by_name.get(key, set())
         if len(ids) == 1:
             out[name] = next(iter(ids))
         else:
-            out[name] = name_to_code.get(name)
+            out[name] = fallback.get(key)
     return out
 
 
@@ -86,14 +98,15 @@ def season_payload(season, game_stints, name_to_code):
     come from `extract_stints_detailed` and `id_to_name` maps PLAYER_ID to the
     lineup-style name for that game's event rows.
     """
-    players, keys = [], {}      # keys: code or ('n', name) -> index
+    players, keys = [], {}      # keys: code or ('n', normalised name) -> index
+    name_to_code = {norm_name(k): v for k, v in name_to_code.items()}
     code_to_idx = {}
     cols = {k: [] for k in ("g", "ta", "tb", "a", "b", "pa", "pb", "poss", "sec")}
     box = []
     games = set()
 
     def index_of(name, code):
-        key = code if code else ("n", name)
+        key = code if code else ("n", norm_name(name))
         if key not in keys:
             keys[key] = len(players)
             players.append({"code": code, "name": name})

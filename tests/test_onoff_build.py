@@ -1,7 +1,7 @@
 import pandas as pd
 
 from lineup_utils import extract_stints, extract_stints_detailed
-from onoff import (STATS, box_triples, build_index, player_code, resolve_codes,
+from onoff import (STATS, box_triples, build_index, player_code, norm_name, resolve_codes,
                    season_payload, stint_seconds)
 
 A1 = ['A1, X', 'A2, X', 'A3, X', 'A4, X', 'A5, X']
@@ -83,6 +83,24 @@ def test_player_codes():
     assert player_code(None) is None
     out = resolve_codes(['A, X', 'B, X', 'C, X'], {'P000001': 'A, X'}, {'B, X': '000777'})
     assert out == {'A, X': '000001', 'B, X': '000777', 'C, X': None}
+
+
+def test_spelling_variants_become_one_player():
+    a, b = 'ALSTON JR., DERRICK', 'ALSTON JR. , DERRICK'
+    assert resolve_codes([a], {'P014005': b}, {}) == {a: '014005'}
+    assert resolve_codes([a], {}, {norm_name(b): '014005'}) == {a: '014005'}
+    stint = {'team_a': 'AAA', 'team_b': 'BBB', 'pts_a': 0, 'pts_b': 0, 'poss': 1.0,
+             'sec': 10, 'events': [],
+             'lineup_a': [a, 'P2, X', 'P3, X', 'P4, X', 'P5, X'],
+             'lineup_b': ['Q1, X', 'Q2, X', 'Q3, X', 'Q4, X', 'Q5, X']}
+    other = dict(stint, lineup_a=[b] + stint['lineup_a'][1:])
+    p = season_payload(2099, [(1, [stint], {}), (2, [other], {})], {norm_name(b): '014005'})
+    alston = [pl for pl in p['players'] if pl['code'] == '014005']
+    assert len(alston) == 1
+    assert not [pl for pl in p['players'] if 'ALSTON' in pl['name'] and not pl['code']]
+    i = p['players'].index(alston[0])
+    assert p['stints']['a'][0][p['stints']['a'][0].index(i)] == i
+    assert i in p['stints']['a'][1]
 
 
 def _payload():

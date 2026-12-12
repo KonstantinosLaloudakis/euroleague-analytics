@@ -300,11 +300,11 @@ function render(badSeason) {
 
   let html = '';
   if (badSeason != null) {
+    const others = (oo.index.players[oo.state.code] || []).filter(s => s !== oo.state.season).sort((a, b) => b - a)
+      .map(s => '<a href="onoff.html?code=' + encodeURIComponent(oo.state.code) + '&season=' + s + '">' + ooSeasonLabel(s) + '</a>');
     html += '<div class="oo-card oo-empty"><p>No lineup data for this player in ' + esc(ooSeasonLabel(badSeason))
-      + '. Showing ' + esc(ooSeasonLabel(oo.state.season)) + '; other seasons: '
-      + oo.index.players[oo.state.code].filter(s => s !== oo.state.season).sort((a, b) => b - a)
-        .map(s => '<a href="onoff.html?code=' + encodeURIComponent(oo.state.code) + '&season=' + s + '">' + ooSeasonLabel(s) + '</a>').join(', ')
-      + '.</p></div>';
+      + '. Showing ' + esc(ooSeasonLabel(oo.state.season))
+      + (others.length ? '; other seasons: ' + others.join(', ') : '') + '.</p></div>';
   }
   html += '<section class="oo-card"><div class="oo-head">' + TeamLogos.html(team, { size: 44 })
     + '<div><h2>' + PlayerLinks.link(name, null, { code: oo.state.code }) + '</h2>'

@@ -15,7 +15,7 @@ from collections import defaultdict
 import pandas as pd
 
 from lineup_utils import extract_stints_detailed, order_lineup_cols
-from onoff import build_index, player_code, season_payload
+from onoff import build_index, norm_name, player_code, season_payload
 
 
 def load_name_fallback(path):
@@ -25,7 +25,7 @@ def load_name_fallback(path):
             data = json.load(f) or {}
     except (OSError, ValueError):
         return {}
-    return {k: v for k, v in data.items() if isinstance(v, str) and v}
+    return {norm_name(k): v for k, v in data.items() if isinstance(v, str) and v}
 
 
 def _season_name_codes(df):
@@ -35,7 +35,7 @@ def _season_name_codes(df):
     for name, pid in ev[['PLAYER', 'PLAYER_ID']].drop_duplicates().itertuples(index=False):
         code = player_code(pid)
         if code:
-            out[name].add(code)
+            out[norm_name(name)].add(code)
     return out
 
 

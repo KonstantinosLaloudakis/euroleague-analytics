@@ -151,3 +151,34 @@ test('parseState and stateQuery', () => {
   assert.deepStrictEqual(OC.parseState(OC.stateQuery(t)), t);
   assert.deepStrictEqual(OC.parseState(''), { code: null, season: null, team: null, filters: [] });
 });
+
+test('filter: opponent present (side opp, mode with)', () => {
+  const r = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [{ q: 2, mode: 'with', side: 'opp' }] });
+  // O is on U (stints 0, 1, 4, 5); P on in 0 and 4, off in 1 and 5
+  assert.strictEqual(r.on.stints, 2);
+  assert.strictEqual(r.off.stints, 2);
+  assert.strictEqual(r.on.ptsFor, 10 + 7);
+});
+
+test('filter: same player as teammate and as opponent in one season', () => {
+  const d = mk();
+  d.stints.b[4] = [0, 2, 4, 5, 6]; // game 3: O plays WITH P
+  d.stints.a[4] = [7, 8, 9, 10, 4];
+  const f = (side, mode) => OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 2, mode, side }] });
+  assert.strictEqual(f('team', 'with').on.stints, 1); // stint 4 only
+  assert.strictEqual(f('opp', 'with').on.stints, 1); // stint 0 only
+  assert.strictEqual(f('team', 'with').off.stints, 0);
+  assert.strictEqual(f('opp', 'with').off.stints, 2);
+  assert.strictEqual(f('team', 'without').on.stints, 2); // stints 0 and 2 (stint 4 has O as a teammate)
+  assert.strictEqual(f('opp', 'without').on.stints, 2);
+});
+
+test('filter: player without a career code works as a filter', () => {
+  const d = mk();
+  assert.strictEqual(players[11].code, null);
+  const withIt = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 11, mode: 'with', side: 'opp' }] });
+  assert.strictEqual(withIt.on.stints, 1); // stint 2
+  assert.strictEqual(withIt.off.stints, 0);
+  const teamSide = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [{ q: 11, mode: 'with', side: 'team' }] });
+  assert.strictEqual(teamSide.on.stints, 0);
+});
