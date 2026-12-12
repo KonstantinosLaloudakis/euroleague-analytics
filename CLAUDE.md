@@ -32,7 +32,7 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 
 ```
 Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, parse_mvp_data.py, generate_clutch_data.py
-Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, simulate_monte_carlo
+Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, calculate_lineups, build_onoff, simulate_monte_carlo
 Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, build_round_hooks.py, export_dashboard_data.py, build_percentiles.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
 Phase 5: Git       → auto-commit round-suffixed files (optional)
@@ -75,7 +75,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - Team logos go through `docs/team-logos.js` (`TeamLogos.html(code, {size})`), 64px thumbnails in `docs/logos/64/`
 - JS unit tests: `node --test tests/js/*.test.js`
 
-**Pages:** index.html (Season Hub), team.html, players.html, h2h.html, recap.html, shots.html, network.html (Playmaking), replay.html, playoffs.html, mvp.html, pace.html (Pace), finder.html (Game Finder), about.html
+**Pages:** index.html (Season Hub), team.html, players.html, h2h.html, recap.html, shots.html, network.html (Playmaking), replay.html, playoffs.html, mvp.html, pace.html (Pace), finder.html (Game Finder), onoff.html (On/Off), about.html
 
 ### Key Data Files
 
@@ -87,6 +87,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `data_cache/pbp_lineups_{season}.csv` — Play-by-play with 5-man lineup arrays
 - `docs/data/current/search_index.json` — Nav search index (players since 2007-08 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
 - `docs/data/finder/{S}.json` — Per-season player-games for the Game Finder (column-major), plus `players.json` and `index.json`; written by `build_player_pages.py`
+- `docs/data/onoff/{S}.json` — Per-season stints (players, teams, 10-man lineups, points, possessions, seconds, box events) for the On/Off page, plus `index.json` (seasons and each player's seasons); written by `build_onoff.py`; computed in the browser by `docs/onoff-core.js`
 - `docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py`
 - `data_cache/roster_{S}.json` — Roster birth-date cache for On this day birthdays (from the people endpoint; gitignored, lives in the CI cache)
 - `docs/data/percentiles/{S}.json` — Per-season player percentile ranks (this season, all seasons since 2007-08, plus position and impact for the current season), written by `build_percentiles.py`; ranking logic in `percentiles.py`

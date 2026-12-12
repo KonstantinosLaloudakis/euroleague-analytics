@@ -28,6 +28,7 @@
     { label: 'Players', links: [
       { href: 'players.html', text: 'Player Stats' },
       { href: 'player.html', text: 'Careers' },
+      { href: 'onoff.html', text: 'On/Off' },
       { href: 'compare.html', text: 'Compare' },
       { href: 'shots.html', text: 'Shot Lab' },
     ] },

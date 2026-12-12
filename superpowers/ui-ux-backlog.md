@@ -44,12 +44,6 @@ Ordered by impact.
     Measured 2026-12-12: the labels are 11px in viewBox units but render at about 6.6px on a 390px phone (the
     540-unit viewBox is scaled down); raising the font clips labels, so it needs a phone layout for the chart.
 
-### Readability
-
-
-### Consistency
-
-
 ### Performance (check, then decide)
 
 33. **Season Hub loads slowest:** 63 requests and about 4s locally, other pages under 1s. Find what

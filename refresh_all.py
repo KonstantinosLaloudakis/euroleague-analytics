@@ -195,6 +195,10 @@ def main():
             'Computing Lineup Net Ratings (5-man + pairs)',
             'calculate_lineups.py'
         )))
+        results.append(('On/Off Stints', run_step(
+            'Building On/Off stint files',
+            'build_onoff.py'
+        )))
         results.append(('GCI Ratings', run_step(
             'Computing Game Control Index (GCI)',
             'calculate_gci.py'
@@ -256,7 +260,7 @@ def main():
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season percentile files, per-player pages and Game Finder data (git add takes directories)
-        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder') if os.path.isdir(d)]
+        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff') if os.path.isdir(d)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")

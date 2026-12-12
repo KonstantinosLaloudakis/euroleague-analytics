@@ -309,6 +309,7 @@
                 <li><a href="#tech-stack">Tech Stack</a></li>
                 <li><a href="#quick-glossary">Quick Glossary</a></li>
                 <li><a href="#lineup-net-ratings">Lineup Net Ratings</a></li>
+                <li><a href="#on-off">On/Off</a></li>
             </ul>
         </nav>
 
@@ -831,6 +832,27 @@
             <li>Minimum threshold: 75 possessions for 5-man lineups, 150 for pairs. Units below this are hidden to reduce small-sample noise.</li>
             <li>Unlike RAPM, lineup ratings are <em>raw</em> — they do not adjust for the quality of opponents faced. A great lineup on a weak schedule will look better than it truly is.</li>
           </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── On/Off ────────────────────────────────────────────── -->
+        <div class="about-section" id="on-off">
+            <h3>On/Off</h3>
+            <p>
+                <span class="metric-name">On/Off</span> compares how a team scores and defends while a player is on the court
+                with how it does while he sits. <span class="metric-name">With/without</span> filters go one step further: pick a
+                teammate and see the numbers only for stretches when he is on the court with the player, or only when he is not. Opponents
+                work the same way, so you can ask how a team does against a rival's star.
+            </p>
+            <ul>
+                <li><span class="metric-name">Seasons covered</span> — 2024-25 onward, the seasons with play-by-play lineup data.</li>
+                <li><span class="metric-name">Method</span> — The game is cut into stretches with the same ten players on the court. Each stretch has its points and possessions from the play-by-play; ORtg and DRtg are points scored and allowed per 100 team possessions, and Net is the difference. Each filter keeps only the stretches that match it.</li>
+                <li><span class="metric-name">Off</span> — Only games the player appeared in for the chosen team, so a game he missed never counts as time he sat. A player traded mid-season gets a team picker.</li>
+                <li><span class="metric-name">On &minus; Off</span> — The gap between the two. Positive means the team did better with him on the court.</li>
+                <li><span class="metric-name">Small sample</span> — A split under 100 team possessions is marked "small sample"; read it as a hint, not a verdict. A split with no possessions shows a dash.</li>
+                <li><span class="metric-name">Coverage</span> — Lineup data from the play-by-play feed is incomplete for past seasons: in 2024-25 and 2025-26 it covers roughly two-thirds to three-quarters of each player's minutes (less for some), and nearly all of this season's. Each player's page shows his share.</li>
+                <li>Like lineup ratings, these numbers are <em>raw</em>: they do not adjust for teammates or opponents (see RAPM for that), and a player who always shares the court with the same teammates is hard to separate from them.</li>
+            </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 

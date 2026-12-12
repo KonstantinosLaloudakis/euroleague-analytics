@@ -71,11 +71,46 @@ def order_lineup_cols(game_df, lineup_cols, home_code=None):
     return by_team[team_a], by_team[team_b]
 
 
+PERIOD_SECONDS = 600
+OVERTIME_SECONDS = 300
+
+
+def _period_length(period):
+    return PERIOD_SECONDS if period <= 4 else OVERTIME_SECONDS
+
+
+def _elapsed(period, remaining):
+    """Game seconds elapsed at `remaining` seconds left in `period`."""
+    before = sum(_period_length(p) for p in range(1, period))
+    return before + _period_length(period) - remaining
+
+
+def _parse_clock(val):
+    """'mm:ss' remaining -> seconds, or None when blank/unparseable."""
+    if not isinstance(val, str) or ':' not in val:
+        return None
+    try:
+        m, s = val.strip().split(':')[:2]
+        return int(m) * 60 + int(float(s))
+    except ValueError:
+        return None
+
+
 def extract_stints(game_df, lineup_col_a, lineup_col_b):
     """
     Extract stints from a single game's play-by-play data.
     A stint = contiguous stretch where the same 10 players are on court.
     Returns list of stint dicts with lineup, points, and possession info.
+    """
+    return [{k: v for k, v in s.items() if k not in ('sec', 'events')}
+            for s in extract_stints_detailed(game_df, lineup_col_a, lineup_col_b)]
+
+
+def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
+    """
+    Same walk as `extract_stints`, plus per stint `sec` (seconds of game clock,
+    from PERIOD + MARKERTIME) and `events` ((PLAYER_ID, PLAYTYPE) of every row
+    inside the stint; PLAYER_ID is '' when the row has none).
     """
     team_a = lineup_col_a.replace('Lineup_', '')
     team_b = lineup_col_b.replace('Lineup_', '')
@@ -100,6 +135,26 @@ def extract_stints(game_df, lineup_col_a, lineup_col_b):
     stint_fta = 0
     stint_to = 0
     stint_oreb = 0
+    stint_start = 0
+    stint_events = []
+    clock = 0          # elapsed game seconds at the latest row
+    cur_period = None
+    remaining = None
+
+    def flush(end_clock):
+        poss = stint_fga + 0.44 * stint_fta + stint_to - stint_oreb
+        if poss >= 1:
+            stints.append({
+                'lineup_a': cur_a,
+                'lineup_b': cur_b,
+                'team_a': team_a,
+                'team_b': team_b,
+                'pts_a': last_a - start_score_a,
+                'pts_b': last_b - start_score_b,
+                'poss': max(poss, 1),
+                'sec': max(int(end_clock - stint_start), 0),
+                'events': stint_events,
+            })
 
     for _, row in game_df.iterrows():
         la = parse_lineup(row.get(lineup_col_a))
@@ -109,6 +164,19 @@ def extract_stints(game_df, lineup_col_a, lineup_col_b):
             continue
 
         key = (la, lb)
+
+        # Track the game clock (blank MARKERTIME carries the last known value)
+        period = row.get('PERIOD')
+        if pd.notna(period) and (cur_period is None or int(period) >= cur_period):
+            # rows whose PERIOD moves backwards are stray data: ignore their clock
+            period = int(period)
+            rem = _parse_clock(row.get('MARKERTIME'))
+            if period != cur_period:
+                cur_period = period
+                remaining = _period_length(period) if rem is None else rem
+            elif rem is not None:
+                remaining = rem
+            clock = max(clock, _elapsed(cur_period, remaining))
 
         # Track running score
         sa = row.get('POINTS_A', np.nan)
@@ -121,17 +189,7 @@ def extract_stints(game_df, lineup_col_a, lineup_col_b):
         if key != prev_key:
             # Flush previous stint
             if prev_key is not None:
-                poss = stint_fga + 0.44 * stint_fta + stint_to - stint_oreb
-                if poss >= 1:
-                    stints.append({
-                        'lineup_a': cur_a,
-                        'lineup_b': cur_b,
-                        'team_a': team_a,
-                        'team_b': team_b,
-                        'pts_a': last_a - start_score_a,
-                        'pts_b': last_b - start_score_b,
-                        'poss': max(poss, 1),
-                    })
+                flush(clock)
 
             # Start new stint
             prev_key = key
@@ -142,6 +200,8 @@ def extract_stints(game_df, lineup_col_a, lineup_col_b):
             stint_fta = 0
             stint_to = 0
             stint_oreb = 0
+            stint_start = clock
+            stint_events = []
 
         # Count possession components
         pt = row.get('PLAYTYPE', '')
@@ -154,18 +214,12 @@ def extract_stints(game_df, lineup_col_a, lineup_col_b):
         elif pt in OREB_TYPES:
             stint_oreb += 1
 
+        pid = row.get('PLAYER_ID', '')
+        stint_events.append((pid if isinstance(pid, str) else '',
+                             pt if isinstance(pt, str) else ''))
+
     # Final stint
     if prev_key is not None:
-        poss = stint_fga + 0.44 * stint_fta + stint_to - stint_oreb
-        if poss >= 1:
-            stints.append({
-                'lineup_a': cur_a,
-                'lineup_b': cur_b,
-                'team_a': team_a,
-                'team_b': team_b,
-                'pts_a': last_a - start_score_a,
-                'pts_b': last_b - start_score_b,
-                'poss': max(poss, 1),
-            })
+        flush(clock)
 
     return stints
