@@ -19,6 +19,7 @@ from lineup_utils import _elapsed, _parse_clock, _period_length
 
 GUARD_SECONDS = 120
 MIN_COVERAGE_MINUTES = 100
+MAX_LATE_SHARE = 0.02      # a game that loses more of its rows to the late-row rule is not 'valid all game'
 OUT_COLUMNS = ['Season', 'Gamecode', 'GameCode', 'NUMBEROFPLAY', 'PERIOD', 'MARKERTIME', 'CODETEAM',
                'PLAYER_ID', 'PLAYER', 'PLAYTYPE', 'POINTS_A', 'POINTS_B']
 
@@ -69,7 +70,8 @@ def _clock_series(periods, markers):
     out = []
     clock, cur_period, remaining = 0, None, None
     for period, marker in zip(periods, markers):
-        if pd.notna(period) and (cur_period is None or int(period) >= cur_period):
+        if (pd.notna(period) and (cur_period is None or int(period) >= cur_period)
+                and _plausible(int(period), cur_period)):
             period = int(period)
             rem = _parse_clock(marker)
             if period != cur_period:
@@ -80,6 +82,11 @@ def _clock_series(periods, markers):
             clock = max(clock, _elapsed(cur_period, remaining))
         out.append(clock)
     return out
+
+
+def _plausible(period, top):
+    """Periods 1-4, then overtimes one after another; anything further out is a stray value."""
+    return top is None or period <= max(4, top + 1)
 
 
 def _chronological_order(periods, markers):
@@ -99,7 +106,7 @@ def _chronological_order(periods, markers):
             keys.append((_elapsed(int(period), rem), i))
             late.append(True)
             continue
-        if pd.notna(period):
+        if pd.notna(period) and _plausible(int(period), top):
             period = int(period)
             top = period if top is None else max(top, period)
             if rem is not None:
@@ -213,9 +220,15 @@ def rebuild_game(game_pbp, game_box, names):
     stats['valid_all_game'] = broken is None
     stats['broken_at'] = None if broken is None else int(chrono['NUMBEROFPLAY'].iloc[broken])
     by_row = [None] * len(rows)                        # back to file order; moved rows stay blank
+    lost = 0
     for pos, i in enumerate(order):
-        by_row[i] = None if late[i] else cells[pos]
+        if late[i]:
+            lost += rows[pos][1] not in ('IN', 'OUT')  # a moved event leaves the CSV; moved subs are transient anyway
+        else:
+            by_row[i] = cells[pos]
     cells = by_row
+    stats['late_events_blanked'] = lost
+    stats['valid_all_game'] = stats['valid_all_game'] and lost <= MAX_LATE_SHARE * len(rows)
 
     out = pd.DataFrame({c: g[c] if c in g else np.nan for c in OUT_COLUMNS})
     out['GameCode'] = np.nan
@@ -230,13 +243,13 @@ def rebuild_season(pbp, box):
     names = canonical_names(pbp, box)
     box_games = {gc: b for gc, b in box.groupby('gamecode')}
     frames = []
-    games = skipped = valid = broken = guard_hits = guard_left = 0
+    games = len(box_games)                              # every game with a box score; none without PBP is valid
+    skipped = valid = broken = guard_hits = guard_left = 0
     covered = Counter()
     for gc, game_pbp in pbp.groupby('Gamecode'):
         game_box = box_games.get(gc)
         if game_box is None:
             continue
-        games += 1
         out, st = rebuild_game(game_pbp, game_box, names)
         if st['skipped']:
             skipped += 1
@@ -258,7 +271,7 @@ def rebuild_season(pbp, box):
             off[(key, team)] += float(m) * 60
     ratios = [covered[k] / s for k, s in off.items() if s >= MIN_COVERAGE_MINUTES * 60]
     summary = {
-        'games': games, 'skipped': skipped, 'valid_all_game': int(valid), 'broken': int(broken),
+        'games': games, 'no_pbp': len(set(box_games) - set(pbp['Gamecode'])), 'skipped': skipped, 'valid_all_game': int(valid), 'broken': int(broken),
         'guard_hits': guard_hits, 'guard_remaining': guard_left,
         'median_coverage': float(np.median(ratios)) if ratios else 0.0,
     }

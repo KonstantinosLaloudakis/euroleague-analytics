@@ -177,6 +177,32 @@ def test_late_inserted_sub_pair_is_applied_at_its_own_time():
     assert out['Lineup_T1'].iloc[4:].isna().all()                      # moved rows themselves stay blank
 
 
+def test_bogus_high_period_does_not_make_the_rest_late():
+    rows = [('T1', '2FGM', 'A', 1, '09:00'), ('T1', '2FGM', 'A', 9, '09:00'),   # stray period 9
+            ('T2', '2FGM', 'V', 1, '08:00'), ('T2', '2FGM', 'V', 1, '07:00'),
+            ('T1', '2FGM', 'A', 2, '09:00')]
+    out, st = rebuild_game(*make_game(rows))
+    assert st['valid_all_game'] and st['late_events_blanked'] == 0
+    assert out['Lineup_T1'].notna().all()
+
+
+def test_blanked_late_event_means_not_valid_all_game():
+    rows = [('T1', '2FGM', 'A', 1, '09:00'), ('T1', '2FGM', 'A', 2, '09:00'),
+            ('T2', '2FGM', 'V', 1, '05:00')]                                      # appended late
+    out, st = rebuild_game(*make_game(rows))
+    assert st['late_events_blanked'] == 1 and not st['valid_all_game']   # 1 of 3 rows, over the 2% share
+    assert pd.isna(out['Lineup_T1'].iloc[2])
+
+
+def test_games_without_pbp_count_as_not_valid():
+    from lineup_rebuild import rebuild_season
+    pbp, box, _ = make_game([('T1', '2FGM', 'A', 1, '09:00')])
+    extra = box.copy()
+    extra['gamecode'] = 2
+    _, summary = rebuild_season(pbp, pd.concat([box, extra]))
+    assert summary['games'] == 2 and summary['no_pbp'] == 1 and summary['valid_all_game'] == 1
+
+
 def test_blank_cells_are_dropped_by_consumers():
     from lineup_utils import parse_lineup
     assert parse_lineup(float('nan')) is None
