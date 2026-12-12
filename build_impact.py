@@ -156,8 +156,16 @@ def season_rows(season, single_df, window_df, window_seasons, box, constants, na
     return rows
 
 
-def _fit(stints, box):
-    return impact.fit_rapm(stints, impact.box_features(box))
+def _fit(stints, box, alpha=None):
+    return impact.fit_rapm(stints, impact.box_features(box), alpha=alpha)
+
+
+def modal_alpha(alphas):
+    """The most common cross-validated alpha; ties go to the larger (more regularised)."""
+    counts = {}
+    for a in alphas:
+        counts[a] = counts.get(a, 0) + 1
+    return max(counts, key=lambda a: (counts[a], a))
 
 
 def _replacement(frames):
@@ -172,7 +180,7 @@ def _replacement(frames):
         return float('nan')
 
 
-def compute_constants(singles, metas, boxes, gp_max):
+def compute_constants(singles, metas, boxes, gp_max, alpha):
     frames = []
     for s, df in singles.items():
         meta = metas[s]
@@ -184,7 +192,7 @@ def compute_constants(singles, metas, boxes, gp_max):
     ppw = impact.points_per_win(team_seasons(boxes))
     return {
         'replacement': round(repl, 3), 'replacement_measured': None if math.isnan(measured) else round(measured, 3),
-        'replacement_source': source,
+        'replacement_source': source, 'alpha': alpha,
         'points_per_win': round(ppw['points_per_win'], 3), 'wins_per_point': round(ppw['wins_per_point'], 6),
         'ppw_r2': round(ppw['r2'], 4), 'ppw_n': ppw['n'],
         'min_poss_season': MIN_POSS_SEASON, 'min_poss_current': min_poss_current(gp_max),
@@ -286,15 +294,23 @@ def build_all(onoff_dir, cache_dir, out_dir):
         print('no seasons built')
         return 1
     seasons = sorted(loaded)
-    singles, metas = {}, {}
+    # Phase 1: cross-validate every season; the modal alpha becomes the one alpha for all fits.
+    chosen = []
     for s in seasons:
         t = time.time()
-        singles[s], info = _fit(*loaded[s])
-        metas[s] = player_meta(loaded[s][1], loaded[s][1].attrs.get('onoff_names'))
-        print(f"{s}: {info['n_stints']} stints, {info['n_players']} players, alpha {info['alpha']}, "
+        _, info = _fit(*loaded[s])
+        chosen.append(info['alpha'])
+        print(f"{s}: {info['n_stints']} stints, {info['n_players']} players, cv alpha {info['alpha']}, "
               f"prior R2 {info['prior_r2']} [{time.time() - t:.0f}s]")
+    alpha = modal_alpha(chosen)
+    print(f'alpha {alpha} (cross-validated: {sorted(chosen)})')
+    # Phase 2: refit every season at that alpha.
+    singles, metas = {}, {}
+    for s in seasons:
+        singles[s], _ = _fit(*loaded[s], alpha=alpha)
+        metas[s] = player_meta(loaded[s][1], loaded[s][1].attrs.get('onoff_names'))
     gp_max = _gp_max(loaded[CURRENT_SEASON][1]) if CURRENT_SEASON in loaded else 38
-    constants = compute_constants(singles, metas, [loaded[s][1] for s in seasons], gp_max)
+    constants = compute_constants(singles, metas, [loaded[s][1] for s in seasons], gp_max, alpha)
     if not np.isfinite(constants['points_per_win']):
         print('points per win could not be fitted')
         return 1
@@ -309,7 +325,7 @@ def build_all(onoff_dir, cache_dir, out_dir):
         if wseasons == [s]:
             window_df = singles[s]
         else:
-            window_df, _ = _fit(*_pool(loaded, wseasons))
+            window_df, _ = _fit(*_pool(loaded, wseasons), alpha=alpha)
         rows = season_rows(s, singles[s], window_df, {y: wins_by_season[y] for y in wseasons if y != s},
                            loaded[s][1], constants, loaded[s][1].attrs.get('onoff_names'))
         wins_by_season[s] = {r['code']: r['wins'] for r in rows}
@@ -336,8 +352,9 @@ def build_current(onoff_dir, cache_dir, out_dir, constants):
         loaded[y] = data
         wseasons.append(y)
     wseasons.sort()
-    single_df, _ = _fit(*cur)
-    window_df = single_df if wseasons == [s] else _fit(*_pool(loaded, wseasons))[0]
+    alpha = constants['alpha']
+    single_df, _ = _fit(*cur, alpha=alpha)
+    window_df = single_df if wseasons == [s] else _fit(*_pool(loaded, wseasons), alpha=alpha)[0]
     rows = season_rows(s, single_df, window_df, past_wins, cur[1], constants, cur[1].attrs.get('onoff_names'))
     write_if_changed(os.path.join(out_dir, f'{s}.json'), _payload(s, [wseasons[0], s], rows))
     print(f'{s}: {len(rows)} rows, window {wseasons[0]}-{s}')
@@ -345,23 +362,33 @@ def build_current(onoff_dir, cache_dir, out_dir, constants):
     return 0
 
 
+def stored_constants(out_dir=OUT_DIR):
+    """constants from index.json, or None when the file or its alpha is missing."""
+    try:
+        with open(os.path.join(out_dir, 'index.json'), encoding='utf-8') as f:
+            constants = json.load(f)['constants']
+    except (OSError, ValueError, KeyError):
+        return None
+    return constants if constants.get('alpha') is not None else None
+
+
 def main(argv=None, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--all', action='store_true', help='rebuild every season and recompute constants')
     args = parser.parse_args(argv)
     started = time.time()
-    index_path = os.path.join(out_dir, 'index.json')
     if args.all:
         code = build_all(onoff_dir, cache_dir, out_dir)
     elif load_season(CURRENT_SEASON, onoff_dir, cache_dir) is None:
         print(f'{CURRENT_SEASON}: on/off or player_games missing, nothing to build')
         return 0
-    elif not os.path.exists(index_path):
-        print('no index.json, computing constants for every season')
-        code = build_all(onoff_dir, cache_dir, out_dir)
     else:
-        with open(index_path, encoding='utf-8') as f:
-            code = build_current(onoff_dir, cache_dir, out_dir, json.load(f)['constants'])
+        constants = stored_constants(out_dir)
+        if constants is None:
+            print('no index.json with an alpha, computing constants for every season')
+            code = build_all(onoff_dir, cache_dir, out_dir)
+        else:
+            code = build_current(onoff_dir, cache_dir, out_dir, constants)
     print(f'total runtime {time.time() - started:.0f}s')
     return code
 

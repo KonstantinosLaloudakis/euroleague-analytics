@@ -74,15 +74,26 @@ def _build_prior(codes, target, feats):
     return prior, r2
 
 
-def _informed_ridge(X, y, w, prior_players, n_players):
+def _informed_ridge(X, y, w, prior_players, n_players, alpha=None):
+    """Ridge centred on the prior. alpha None: RidgeCV picks it; a number: plain Ridge at that alpha."""
     prior_vec = np.concatenate([prior_players, np.zeros(X.shape[1] - n_players)])
-    ridge = RidgeCV(alphas=ALPHAS, cv=5, fit_intercept=True)
+    if alpha is None:
+        ridge = RidgeCV(alphas=ALPHAS, cv=5, fit_intercept=True)
+    else:
+        ridge = Ridge(alpha=alpha, fit_intercept=True)
     ridge.fit(X, y - X.dot(prior_vec), sample_weight=w)
-    return prior_vec + ridge.coef_, float(ridge.alpha_)
+    used = float(ridge.alpha_) if alpha is None else float(alpha)
+    return prior_vec + ridge.coef_, used
 
 
-def fit_rapm(stints, feats):
-    """Two-pass box-informed RAPM. Returns (per-player DataFrame, info dict)."""
+def fit_rapm(stints, feats, alpha=None):
+    """Two-pass box-informed RAPM. Returns (per-player DataFrame, info dict).
+
+    The pass-2 fit is the O/D one: orapm and drapm come from it and rapm = orapm + drapm exactly. alpha None
+    cross-validates it (RidgeCV over ALPHAS); a number fixes it so seasons are comparable. info['alpha'] is the
+    alpha used (info['alpha_od'] is kept equal to it). The `prior` column is the overall box prior (pass-1
+    overall rating predicted from box features); the O/D fit is centred on the O and D priors.
+    """
     codes = sorted({p for s in stints for p in s['a'] + s['b']})
     p2i = {c: i for i, c in enumerate(codes)}
     n, ns = len(codes), len(stints)
@@ -134,19 +145,18 @@ def fit_rapm(stints, feats):
     prior_d, _ = _build_prior(codes, p1_d, feats)
 
     # Pass 2: regularise toward the prior (D prior negated to points-allowed scale).
-    coef, alpha = _informed_ridge(X, y, w, prior, n)
-    coef_od, alpha_od = _informed_ridge(X_od, y_od, w_od, np.concatenate([prior_o, -prior_d]), 2 * n)
+    coef_od, alpha_used = _informed_ridge(X_od, y_od, w_od, np.concatenate([prior_o, -prior_d]), 2 * n, alpha)
 
     df = pd.DataFrame({
         'code': codes,
-        'rapm': coef[:n],
+        'rapm': coef_od[:n] - coef_od[n:2 * n],
         'orapm': coef_od[:n],
         'drapm': -coef_od[n:2 * n],
         'rapm_basic': basic,
         'prior': prior,
         'poss': poss_on,
     })
-    info = {'hca': float(coef[n]), 'alpha': alpha, 'alpha_od': alpha_od,
+    info = {'hca': float(coef_od[2 * n]), 'alpha': alpha_used, 'alpha_od': alpha_used,
             'prior_r2': r2, 'n_stints': ns, 'n_players': n}
     return df, info
 

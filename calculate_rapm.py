@@ -8,7 +8,7 @@ import os
 import sys
 
 import impact
-from build_impact import CACHE_DIR, ONOFF_DIR, load_season, player_meta
+from build_impact import CACHE_DIR, ONOFF_DIR, OUT_DIR, load_season, player_meta, stored_constants
 from season_config import CURRENT_SEASON
 
 MIN_MINUTES = 100
@@ -40,7 +40,7 @@ def rapm_rows(df, box, min_minutes=MIN_MINUTES):
     return rows
 
 
-def main(onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir='.'):
+def main(onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir='.', impact_dir=OUT_DIR):
     data = load_season(CURRENT_SEASON, onoff_dir, cache_dir)
     if data is None:
         print(f'{CURRENT_SEASON}: on/off or player_games missing, skipping RAPM')
@@ -49,7 +49,9 @@ def main(onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir='.'):
     if not stints:
         print(f'{CURRENT_SEASON}: no stints yet, skipping RAPM')
         return 0
-    df, info = impact.fit_rapm(stints, impact.box_features(box))
+    constants = stored_constants(impact_dir)
+    alpha = constants['alpha'] if constants else None   # the one alpha every season uses
+    df, info = impact.fit_rapm(stints, impact.box_features(box), alpha=alpha)
     rows = rapm_rows(df, box)
     suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
     outfile = os.path.join(out_dir, f'rapm_ratings{suffix}.json')

@@ -47,6 +47,17 @@ def test_fit_rapm_recovers_synthetic_ratings():
     assert info['n_stints'] == 6000 and info['n_players'] == 40
 
 
+def test_rapm_is_orapm_plus_drapm_and_fixed_alpha_is_honoured():
+    codes, true, stints = _synthetic()
+    df, info = impact.fit_rapm(stints, feats={}, alpha=500)
+    assert info['alpha'] == 500 and info['alpha_od'] == 500
+    assert np.abs(df['rapm'] - df['orapm'] - df['drapm']).max() < 1e-9
+    assert np.corrcoef(df.set_index('code').loc[codes, 'rapm'], true)[0, 1] > 0.9
+    df2, info2 = impact.fit_rapm(stints, feats={})
+    assert info2['alpha'] in impact.ALPHAS
+    assert np.abs(df2['rapm'] - df2['orapm'] - df2['drapm']).max() < 1e-9
+
+
 def test_fit_rapm_player_without_box_row_gets_zero_prior():
     codes, true, stints = _synthetic()
     missing = codes[:5]

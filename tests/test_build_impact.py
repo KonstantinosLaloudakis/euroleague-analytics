@@ -175,3 +175,59 @@ def test_gp_max_counts_regular_season_only_and_threshold_is_capped():
     assert bi._gp_max(pd.DataFrame(rows)) == 38
     assert bi.min_poss_current(bi._gp_max(pd.DataFrame(rows))) == 500
     assert bi.min_poss_current(45) == 500
+
+
+def _spy_fit(monkeypatch):
+    import impact
+    calls = []
+    real = impact.fit_rapm
+
+    def spy(stints, feats, alpha=None):
+        calls.append(alpha)
+        return real(stints, feats, alpha=alpha)
+    monkeypatch.setattr(impact, 'fit_rapm', spy)
+    return calls
+
+
+def test_modal_alpha_ties_go_to_the_larger():
+    assert bi.modal_alpha([1000, 5000, 5000, 1000, 100]) == 5000
+    assert bi.modal_alpha([1000, 1000, 5000]) == 1000
+
+
+def test_all_stores_one_alpha_and_default_run_uses_it(tmp_path, monkeypatch):
+    calls = _spy_fit(monkeypatch)
+    d = _run_all(tmp_path)
+    alpha = _load(d, 'index.json')['constants']['alpha']
+    n = 2
+    assert calls[:n] == [None] * n and all(a == alpha for a in calls[n:]) and len(calls) > n
+    for r in _load(d, f'{S2}.json')['rows']:
+        assert abs(r['rapm'] - r['orapm'] - r['drapm']) < 0.02
+    calls.clear()
+    assert bi.main([], **d) == 0
+    assert calls and all(a == alpha for a in calls)
+
+
+def test_default_run_without_stored_alpha_runs_all(tmp_path, monkeypatch):
+    d = _run_all(tmp_path)
+    idx = _load(d, 'index.json')
+    del idx['constants']['alpha']
+    with open(os.path.join(d['out_dir'], 'index.json'), 'w') as f:
+        json.dump(idx, f)
+    calls = _spy_fit(monkeypatch)
+    assert bi.main([], **d) == 0
+    assert None in calls and _load(d, 'index.json')['constants']['alpha'] is not None
+
+
+def test_calculate_rapm_uses_stored_alpha_and_falls_back_to_none(tmp_path, monkeypatch):
+    import calculate_rapm
+    d = _run_all(tmp_path)
+    alpha = _load(d, 'index.json')['constants']['alpha']
+    out = tmp_path / 'out'
+    out.mkdir()
+    calls = _spy_fit(monkeypatch)
+    kw = dict(onoff_dir=d['onoff_dir'], cache_dir=d['cache_dir'], out_dir=str(out))
+    assert calculate_rapm.main(impact_dir=d['out_dir'], **kw) == 0
+    assert calls == [alpha]
+    calls.clear()
+    assert calculate_rapm.main(impact_dir=str(tmp_path / 'nope'), **kw) == 0
+    assert calls == [None]
