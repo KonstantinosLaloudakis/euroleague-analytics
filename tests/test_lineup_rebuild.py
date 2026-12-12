@@ -182,8 +182,8 @@ def test_bogus_high_period_does_not_make_the_rest_late():
             ('T2', '2FGM', 'V', 1, '08:00'), ('T2', '2FGM', 'V', 1, '07:00'),
             ('T1', '2FGM', 'A', 2, '09:00')]
     out, st = rebuild_game(*make_game(rows))
-    assert st['valid_all_game'] and st['late_events_blanked'] == 0
-    assert out['Lineup_T1'].notna().all()
+    assert st['late_events_blanked'] == 1 and not st['valid_all_game']     # the stray row itself is blanked
+    assert out['Lineup_T1'].drop(index=1).notna().all()                    # everything after it is intact
 
 
 def test_blanked_late_event_means_not_valid_all_game():
@@ -241,3 +241,38 @@ def test_real_games_match_official(season):
         assert inferred in (None, home)
         return
     pytest.fail('no valid game found')
+
+
+def _consumer_seconds(out, st):
+    """Seconds each player is on court as extract_stints_detailed sees the written rows."""
+    from collections import Counter
+    from lineup_utils import extract_stints_detailed, order_lineup_cols
+    cols = [c for c in out.columns if c.startswith('Lineup_')]
+    ca, cb = order_lineup_cols(out, cols)
+    total = Counter()
+    for s in extract_stints_detailed(out, ca, cb):
+        for p in s['lineup_a'] + s['lineup_b']:
+            total[p] += s['sec']
+    return total
+
+
+def test_consumer_seconds_match_summary_normal_game():
+    rows = [('T1', '2FGM', 'A', 1, '10:00'), ('T2', '2FGM', 'V', 1, '08:00'),
+            ('T1', 'OUT', 'A', 1, '07:00'), ('T1', 'IN', 'Z1', 1, '07:00'),
+            ('T1', '2FGM', 'B', 1, '05:00'), ('T2', '2FGM', 'V', 2, '05:00'),
+            ('T1', '2FGM', 'B', 2, '01:00')]
+    out, st = rebuild_game(*make_game(rows))
+    got = _consumer_seconds(out, st)
+    for key, secs in st['seconds'].items():
+        assert got[nm(key)] == secs, key
+
+
+def test_consumer_seconds_match_summary_bogus_period():
+    rows = [('T1', '2FGM', 'A', 1, '10:00'), ('T1', '2FGM', 'A', 9, '09:00'),
+            ('T2', '2FGM', 'V', 1, '08:00'), ('T2', '2FGM', 'V', 1, '07:00'),
+            ('T1', '2FGM', 'A', 2, '09:00'), ('T1', '2FGM', 'A', 2, '05:00')]
+    out, st = rebuild_game(*make_game(rows))
+    assert out['Lineup_T1'].iloc[1] is None or pd.isna(out['Lineup_T1'].iloc[1])
+    got = _consumer_seconds(out, st)
+    for key, secs in st['seconds'].items():
+        assert got[nm(key)] == secs, key

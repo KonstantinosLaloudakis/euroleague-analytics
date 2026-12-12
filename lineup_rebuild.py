@@ -106,13 +106,14 @@ def _chronological_order(periods, markers):
             keys.append((_elapsed(int(period), rem), i))
             late.append(True)
             continue
-        if pd.notna(period) and _plausible(int(period), top):
+        stray = pd.notna(period) and not _plausible(int(period), top)
+        if pd.notna(period) and not stray:
             period = int(period)
             top = period if top is None else max(top, period)
             if rem is not None:
                 clock = max(clock, _elapsed(period, rem))
         keys.append((clock, i))
-        late.append(False)
+        late.append(stray)                  # stray rows stay in place but are blanked, so consumers never see them
     return sorted(range(len(keys)), key=keys.__getitem__), late
 
 
