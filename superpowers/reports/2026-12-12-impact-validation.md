@@ -1,145 +1,258 @@
 # Impact ratings: validation (2026-12-12)
 
 Build of `docs/data/impact/` for all 20 seasons (2007-08 to 2026-27) with `build_impact.py --all`, branch
-`feat/impact-ratings`. Season labels below follow `season_label()` (2026 = 2026-27, the current season; the leading team has played
-15 regular-season games). Ratings are points per 100 possessions; wins added uses the constants below.
+`feat/impact-ratings`. This version uses per-team possessions (commit 676180be: a stint's `poss` counted both teams'
+possessions, so the fit now uses `poss / 2`). Ratings are points per 100 **team** possessions (about 2× the first
+build), and `poss` is team possessions (half the first build). Thresholds 500 / 1,500 / 150 are unchanged as numbers,
+so fewer player-seasons qualify (3,180 instead of 4,428). Season labels follow `season_label()` (2026 = 2026-27, the
+current season; the leading team has played 15 regular-season games).
 
-**Outcome:** shipped with no tuning. The anti-goal check fails on one name: Juan Carlos Navarro is #43 in career wins
-added (17.6), 2.9 wins short of #30. Neither allowed tuning step fixes it (see Tuning log); the diagnosis is data
-coverage, not the model. Every other check passes: 7 of the 8 greats are in the top 30, no top-30 career has fewer
-than 19,000 possessions, and the default CI run takes 13 s.
+**Outcome:** shipped with no tuning. The anti-goal check still misses one name, Juan Carlos Navarro, who is now #35 in
+career wins added (12.6), 1.3 wins short of #30. Same diagnosis as before: data coverage. 7 of the 8 greats are in the
+top 30, and no top-30 career has fewer than 8,700 team possessions. The default CI run takes 12 s. A new concern: the
+cross-validated alpha controls each season's rating spread (see "Rating spread follows the CV alpha").
 
 ## Constants (`index.json` → `constants`)
 
 | Constant | Value |
 |---|---|
-| Replacement level used | **−2.0** per 100 (`replacement_source: "fallback"`) |
-| Replacement level measured | +0.002 (outside [−5, −0.5], so the fallback applies) |
+| Replacement level used | **−2.0** per 100 team possessions (`replacement_source: "fallback"`) |
+| Replacement level measured | −0.165 (outside [−5, −0.5], so the fallback applies) |
 | Points per win | **32.798** (wins per point 0.03049) |
 | Points-per-win fit | R² 0.8697, n = 412 team-seasons (regular season, no intercept) |
-| Qualifying | season ≥ 500 poss (current season 197: 15 RS games of 38); 3-season ≥ 1,500; career ≥ 3 qualifying seasons |
+| Qualifying (team possessions) | season ≥ 500 (current season 197: 15 RS games of 38); 3-season ≥ 1,500; career ≥ 3 qualifying seasons |
 
-Why the measured replacement is ≈ 0: every stint row is +1 × five and −1 × five, so adding a constant to every
-player's rating does not change any prediction. The overall level of the ratings is therefore set only by the ridge
-shrinkage toward the box prior, and the prior is nearly flat (prior-model R² 0.01–0.06 per season: `Ridge(alpha=10)`
-on unscaled per-minute features shrinks its coefficients almost to zero, as in the old `calculate_rapm.py`). Bench
-players and regulars both land near 0 on average, so the bench mean cannot measure replacement level. The spec's
-fallback (−2.0) is what the site uses; About should say the replacement level is a fixed assumption.
-
-Pass-2 RidgeCV picked alpha 5000 (the top of the grid) in 18 of 20 seasons and 1000 in 2008-09 and 2011-12.
+Why the measured replacement is still above −0.5: every stint row is +1 × five and −1 × five, so adding a constant to
+every player's rating does not change any prediction. The overall level of the ratings is set only by the ridge
+shrinkage toward the box prior, and the prior is nearly flat (prior-model R² 0.013–0.064 per season, median 0.036:
+`Ridge(alpha=10)` on unscaled per-minute features, as in the old `calculate_rapm.py`). Bench players land close to
+league average, so the bench mean cannot measure replacement level. The site uses the spec's −2.0, which now
+has the intended VORP-style meaning on the per-team-possession scale. About should say it is a fixed assumption.
 
 ## Career top 30 (wins added)
 
 | # | Player | Code | Wins | RAPM | Qual. seasons | Seasons | Poss |
 |---|---|---|---|---|---|---|---|
-| 1 | JAMES, MIKE | 005985 | 36.0 | +1.26 | 13 | 2014-15–2026-27 | 36,162 |
-| 2 | SLOUKAS, KOSTAS | 001926 | 35.5 | +1.24 | 16 | 2009-10–2026-27 | 35,882 |
-| 3 | LLULL, SERGIO | TGB | 34.5 | +1.20 | 18 | 2007-08–2026-27 | 35,388 |
-| 4 | TAVARES, WALTER | 005791 | 33.3 | +2.21 | 10 | 2017-18–2026-27 | 25,949 |
-| 5 | VESELY, JAN | 000925 | 33.2 | +1.32 | 15 | 2008-09–2025-26 | 32,745 |
-| 6 | MIROTIC, NIKOLA | 000796 | 32.8 | +2.16 | 12 | 2008-09–2026-27 | 25,905 |
-| 7 | DE COLO, NANDO | 002100 | 30.8 | +1.39 | 13 | 2010-11–2025-26 | 29,809 |
-| 8 | CALATHES, NICK | 001932 | 30.6 | +0.88 | 14 | 2009-10–2025-26 | 34,731 |
-| 9 | TEODOSIC, MILOS | JDR | 29.6 | +1.74 | 13 | 2007-08–2024-25 | 25,878 |
-| 10 | SPANOULIS, VASSILIS | JUO | 28.1 | +1.14 | 14 | 2007-08–2020-21 | 29,384 |
-| 11 | HINES, KYLE | 002812 | 28.1 | +1.08 | 14 | 2010-11–2023-24 | 29,922 |
-| 12 | VEZENKOV, SASHA | 003469 | 27.7 | +1.66 | 11 | 2015-16–2026-27 | 24,882 |
-| 13 | RODRIGUEZ, SERGIO | CVM | 27.5 | +1.26 | 13 | 2010-11–2023-24 | 27,670 |
-| 14 | LARKIN, SHANE | 007200 | 26.7 | +1.38 | 10 | 2016-17–2026-27 | 25,933 |
-| 15 | PAPANIKOLAOU, KOSTAS | 001255 | 26.6 | +0.68 | 15 | 2009-10–2026-27 | 32,590 |
-| 16 | FERNANDEZ, RUDY | BMT | 26.2 | +1.52 | 13 | 2011-12–2023-24 | 24,374 |
-| 17 | KALINIC, NIKOLA | 004866 | 25.9 | +0.67 | 12 | 2014-15–2025-26 | 31,683 |
-| 18 | CAMPAZZO, FACUNDO | 005928 | 25.5 | +1.98 | 9 | 2014-15–2026-27 | 21,052 |
-| 19 | MELLI, NICOLO | 002849 | 25.0 | +0.77 | 13 | 2010-11–2026-27 | 29,608 |
-| 20 | GUDURIC, MARKO | 004004 | 24.2 | +1.35 | 11 | 2015-16–2026-27 | 23,748 |
-| 21 | MICIC, VASILIJE | 002580 | 24.2 | +1.08 | 9 | 2014-15–2026-27 | 25,762 |
-| 22 | SHENGELIA, TORNIKE | 001133 | 23.8 | +0.76 | 14 | 2011-12–2026-27 | 28,213 |
-| 23 | CLYBURN, WILL | 004888 | 23.6 | +0.79 | 10 | 2016-17–2026-27 | 27,682 |
-| 24 | WALKUP, THOMAS | 008855 | 23.1 | +1.39 | 9 | 2018-19–2026-27 | 22,313 |
-| 25 | WILBEKIN, SCOTTIE | 006661 | 22.9 | +1.31 | 9 | 2015-16–2026-27 | 22,640 |
-| 26 | DIAMANTIDIS, DIMITRIS | JKO | 22.7 | +1.85 | 9 | 2007-08–2015-16 | 19,332 |
-| 27 | DUNSTON, BRYANT | 003048 | 22.4 | +0.70 | 13 | 2013-14–2026-27 | 27,235 |
-| 28 | PRINTEZIS, GEORGIOS | AMM | 21.5 | +0.71 | 15 | 2007-08–2021-22 | 26,052 |
-| 29 | HACKETT, DANIEL | 001844 | 20.8 | +0.46 | 15 | 2012-13–2026-27 | 27,720 |
-| 30 | JANKUNAS, PAULIUS | BWI | 20.5 | +0.88 | 15 | 2007-08–2021-22 | 23,356 |
+| 1 | LLULL, SERGIO | TGB | 25.1 | +2.66 | 17 | 2007-08–2026-27 | 17,693 |
+| 2 | TEODOSIC, MILOS | JDR | 23.4 | +3.93 | 11 | 2007-08–2024-25 | 12,939 |
+| 3 | SLOUKAS, KOSTAS | 001926 | 22.4 | +2.08 | 14 | 2009-10–2026-27 | 17,941 |
+| 4 | VESELY, JAN | 000925 | 22.1 | +2.43 | 15 | 2008-09–2025-26 | 16,373 |
+| 5 | JAMES, MIKE | 005985 | 21.8 | +1.96 | 12 | 2014-15–2026-27 | 18,082 |
+| 6 | MIROTIC, NIKOLA | 000796 | 21.4 | +3.41 | 11 | 2008-09–2026-27 | 12,953 |
+| 7 | FERNANDEZ, RUDY | BMT | 21.3 | +3.72 | 12 | 2011-12–2023-24 | 12,187 |
+| 8 | TAVARES, WALTER | 005791 | 21.0 | +3.32 | 10 | 2017-18–2026-27 | 12,976 |
+| 9 | HINES, KYLE | 002812 | 19.5 | +2.27 | 13 | 2010-11–2023-24 | 14,960 |
+| 10 | DE COLO, NANDO | 002100 | 18.9 | +2.16 | 13 | 2010-11–2025-26 | 14,908 |
+| 11 | SPANOULIS, VASSILIS | JUO | 18.8 | +2.19 | 14 | 2007-08–2020-21 | 14,693 |
+| 12 | CALATHES, NICK | 001932 | 18.7 | +1.54 | 12 | 2009-10–2025-26 | 17,365 |
+| 13 | DIAMANTIDIS, DIMITRIS | JKO | 18.5 | +4.29 | 8 | 2007-08–2015-16 | 9,665 |
+| 14 | PAPANIKOLAOU, KOSTAS | 001255 | 17.8 | +1.57 | 14 | 2009-10–2026-27 | 16,296 |
+| 15 | RODRIGUEZ, SERGIO | CVM | 17.4 | +2.14 | 13 | 2010-11–2023-24 | 13,837 |
+| 16 | CAMPAZZO, FACUNDO | 005928 | 17.2 | +3.36 | 7 | 2014-15–2026-27 | 10,526 |
+| 17 | DUNSTON, BRYANT | 003048 | 16.8 | +2.04 | 11 | 2013-14–2026-27 | 13,618 |
+| 18 | VEZENKOV, SASHA | 003469 | 16.4 | +2.33 | 9 | 2015-16–2026-27 | 12,439 |
+| 19 | MELLI, NICOLO | 002849 | 16.1 | +1.56 | 12 | 2010-11–2026-27 | 14,805 |
+| 20 | LARKIN, SHANE | 007200 | 15.8 | +2.00 | 10 | 2016-17–2026-27 | 12,968 |
+| 21 | CLYBURN, WILL | 004888 | 15.4 | +1.66 | 10 | 2016-17–2026-27 | 13,840 |
+| 22 | TOMIC, ANTE | 002507 | 15.3 | +3.18 | 9 | 2009-10–2019-20 | 9,701 |
+| 23 | MICIC, VASILIJE | 002580 | 14.8 | +1.76 | 9 | 2014-15–2026-27 | 12,882 |
+| 24 | KALINIC, NIKOLA | 004866 | 14.7 | +1.04 | 12 | 2014-15–2025-26 | 15,841 |
+| 25 | GUDURIC, MARKO | 004004 | 14.5 | +2.00 | 11 | 2015-16–2026-27 | 11,873 |
+| 26 | SINGLETON, CHRIS | 006614 | 14.3 | +2.66 | 7 | 2015-16–2022-23 | 10,031 |
+| 27 | HACKETT, DANIEL | 001844 | 13.9 | +1.30 | 14 | 2012-13–2026-27 | 13,858 |
+| 28 | SIMON, KRUNOSLAV | CPR | 13.9 | +2.42 | 9 | 2011-12–2021-22 | 10,354 |
+| 29 | SHENGELIA, TORNIKE | 001133 | 13.9 | +1.23 | 12 | 2011-12–2026-27 | 14,107 |
+| 30 | REYES, FELIPE | AAX | 13.8 | +3.18 | 10 | 2007-08–2020-21 | 8,771 |
 
 ## Best single seasons top 20 (wins added)
 
 | # | Player | Season | Team | RAPM | O | D | Poss | Wins |
 |---|---|---|---|---|---|---|---|---|
-| 1 | FRANCISCO, SYLVAIN | 2025-26 | ZAL | +3.54 | +2.60 | +0.94 | 4,167 | 7.0 |
-| 2 | DELANEY, MALCOLM | 2015-16 | TIV | +3.59 | +2.13 | +1.46 | 3,507 | 6.0 |
-| 3 | VEZENKOV, SASHA | 2024-25 | OLY | +2.75 | +2.78 | −0.04 | 4,093 | 5.9 |
-| 4 | NUNN, KENDRICK | 2024-25 | PAN | +2.35 | +2.22 | +0.13 | 4,182 | 5.5 |
-| 5 | LARKIN, SHANE | 2021-22 | IST | +2.29 | +1.50 | +0.78 | 4,139 | 5.4 |
-| 6 | TAVARES, WALTER | 2020-21 | MAD | +3.42 | +1.30 | +2.12 | 3,168 | 5.2 |
-| 7 | BRYANT, ELIJAH | 2025-26 | HTA | +2.43 | +1.70 | +0.73 | 3,873 | 5.2 |
-| 8 | VEZENKOV, SASHA | 2022-23 | OLY | +2.25 | +1.90 | +0.36 | 4,000 | 5.2 |
-| 9 | CAMPAZZO, FACUNDO | 2023-24 | MAD | +2.96 | +1.90 | +1.07 | 3,368 | 5.1 |
-| 10 | DIALLO, ALPHA | 2025-26 | MCO | +1.98 | +1.23 | +0.74 | 4,072 | 4.9 |
-| 11 | HORTON TUCKER, TALEN | 2025-26 | ULK | +2.62 | +0.47 | +2.15 | 3,478 | 4.9 |
-| 12 | TAVARES, WALTER | 2022-23 | MAD | +2.56 | +1.86 | +0.69 | 3,505 | 4.9 |
-| 13 | CAMPAZZO, FACUNDO | 2025-26 | MAD | +2.33 | +1.11 | +1.22 | 3,683 | 4.9 |
-| 14 | MICIC, VASILIJE | 2021-22 | IST | +2.67 | +2.01 | +0.65 | 3,379 | 4.8 |
-| 15 | CALATHES, NICK | 2020-21 | BAR | +2.41 | +1.58 | +0.83 | 3,541 | 4.8 |
-| 16 | JAMES, MIKE | 2023-24 | MCO | +1.92 | +1.05 | +0.86 | 3,984 | 4.8 |
-| 17 | JAMES, MIKE | 2021-22 | MCO | +1.77 | +1.88 | −0.12 | 4,120 | 4.7 |
-| 18 | JANTUNEN, MIKAEL | 2024-25 | PRS | +2.48 | +0.38 | +2.09 | 3,442 | 4.7 |
-| 19 | TAVARES, WALTER | 2024-25 | MAD | +2.84 | +1.32 | +1.51 | 3,161 | 4.7 |
-| 20 | SIMON, KRUNOSLAV | 2018-19 | IST | +2.94 | +1.78 | +1.16 | 3,069 | 4.6 |
+| 1 | DELANEY, MALCOLM | 2015-16 | TIV | +10.92 | +2.73 | +1.90 | 1,754 | 6.9 |
+| 2 | SIMON, KRUNOSLAV | 2018-19 | IST | +9.41 | +5.57 | +3.84 | 1,535 | 5.3 |
+| 3 | FERNANDEZ, RUDY | 2013-14 | MAD | +10.30 | +2.97 | +1.69 | 1,381 | 5.2 |
+| 4 | PAPANIKOLAOU, KOSTAS | 2016-17 | OLY | +8.29 | +1.18 | +1.85 | 1,503 | 4.7 |
+| 5 | TEODOSIC, MILOS | 2015-16 | CSK | +8.31 | +3.87 | +0.53 | 1,404 | 4.4 |
+| 6 | CAMPAZZO, FACUNDO | 2018-19 | MAD | +7.94 | +2.50 | +5.44 | 1,438 | 4.4 |
+| 7 | FRANCISCO, SYLVAIN | 2025-26 | ZAL | +4.79 | +3.63 | +1.16 | 2,084 | 4.3 |
+| 8 | DIAMANTIDIS, DIMITRIS | 2014-15 | PAN | +9.05 | +1.78 | +0.99 | 1,281 | 4.3 |
+| 9 | MCINTYRE, TERRELL | 2007-08 | SIE | +8.35 | +2.17 | +1.50 | 1,281 | 4.0 |
+| 10 | TEODOSIC, MILOS | 2012-13 | CSK | +6.79 | +3.50 | +3.29 | 1,503 | 4.0 |
+| 11 | LLULL, SERGIO | 2014-15 | MAD | +6.78 | +2.65 | +0.90 | 1,474 | 4.0 |
+| 12 | DUNSTON, BRYANT | 2013-14 | OLY | +9.21 | +2.11 | +1.45 | 1,138 | 3.9 |
+| 13 | VESELY, JAN | 2018-19 | ULK | +7.73 | +5.49 | +2.25 | 1,305 | 3.9 |
+| 14 | LLULL, SERGIO | 2016-17 | MAD | +5.85 | +2.32 | +0.79 | 1,616 | 3.9 |
+| 15 | LLULL, SERGIO | 2013-14 | MAD | +6.37 | +2.01 | +1.38 | 1,473 | 3.8 |
+| 16 | JENKINS, CHARLES | 2016-17 | RED | +6.77 | −0.12 | +2.50 | 1,379 | 3.7 |
+| 17 | VORONTSEVICH, ANDREY | 2014-15 | CSK | +7.25 | +1.99 | +1.10 | 1,306 | 3.7 |
+| 18 | VEZENKOV, SASHA | 2024-25 | OLY | +3.73 | +3.87 | −0.13 | 2,046 | 3.6 |
+| 19 | FERNANDEZ, RUDY | 2018-19 | MAD | +8.10 | +3.14 | +4.95 | 1,146 | 3.5 |
+| 20 | SPANOULIS, VASSILIS | 2012-13 | OLY | +5.54 | +6.98 | −1.44 | 1,537 | 3.5 |
 
 ## Best 3-season peaks top 10 (3-season RAPM, one per player)
 
 | # | Player | Window | RAPM3 | O | D | Poss | Wins (window) |
 |---|---|---|---|---|---|---|---|
-| 1 | TAVARES, WALTER | 2020-21–2022-23 | +4.86 | +2.17 | +2.69 | 9,473 | 13.3 |
-| 2 | SISKAUSKAS, RAMUNAS | 2007-08–2009-10 | +4.33 | +2.89 | +1.43 | 5,506 | 8.4 |
-| 3 | FRIDZON, VITALY | 2012-13–2014-15 | +4.31 | +2.92 | +1.39 | 5,310 | 7.1 |
-| 4 | FRANCISCO, SYLVAIN | 2024-25–2026-27 | +4.26 | +2.69 | +1.58 | 8,237 | 11.6 |
-| 5 | CAMPAZZO, FACUNDO | 2021-22–2023-24 | +4.14 | +2.61 | +1.53 | 4,281 | 6.2 |
-| 6 | FERNANDEZ, RUDY | 2012-13–2014-15 | +4.08 | +2.26 | +1.83 | 7,708 | 11.0 |
-| 7 | TEODOSIC, MILOS | 2014-15–2016-17 | +4.01 | +3.61 | +0.40 | 8,161 | 11.3 |
-| 8 | SIMON, KRUNOSLAV | 2018-19–2020-21 | +3.97 | +2.62 | +1.35 | 8,330 | 10.9 |
-| 9 | TOMIC, ANTE | 2012-13–2014-15 | +3.85 | +2.18 | +1.67 | 6,722 | 8.7 |
-| 10 | ANDERSEN, DAVID | 2007-08–2008-09 | +3.77 | +2.58 | +1.19 | 3,468 | 5.2 |
+| 1 | FRIDZON, VITALY | 2012-13–2014-15 | +11.77 | +4.18 | +1.88 | 2,655 | 7.5 |
+| 2 | SISKAUSKAS, RAMUNAS | 2007-08–2009-10 | +10.85 | +4.30 | +2.08 | 2,753 | 6.9 |
+| 3 | DELANEY, MALCOLM | 2013-14–2015-16 | +10.35 | +4.07 | +0.94 | 2,936 | 8.7 |
+| 4 | FERNANDEZ, RUDY | 2012-13–2014-15 | +10.09 | +3.70 | +2.51 | 3,854 | 11.0 |
+| 5 | TOMIC, ANTE | 2012-13–2014-15 | +10.08 | +3.24 | +2.49 | 3,361 | 8.5 |
+| 6 | DIAMANTIDIS, DIMITRIS | 2012-13–2014-15 | +9.90 | +1.84 | +2.34 | 4,026 | 8.3 |
+| 7 | TEODOSIC, MILOS | 2014-15–2016-17 | +9.35 | +5.61 | +0.57 | 4,080 | 10.5 |
+| 8 | LLULL, SERGIO | 2014-15–2016-17 | +9.12 | +3.80 | +1.51 | 4,283 | 10.0 |
+| 9 | REYES, FELIPE | 2012-13–2014-15 | +9.01 | +3.36 | +1.80 | 2,698 | 6.8 |
+| 10 | SMITH, DEVIN | 2012-13–2014-15 | +8.93 | +2.96 | +1.41 | 3,950 | 8.0 |
 
 ## Anti-goal check
 
-The two NAVARRO name matches are Juan Carlos Navarro (ADI) and David Navarro (003298, one season, 106 poss); ADI is the one ranked.
+The two NAVARRO name matches are Juan Carlos Navarro (ADI) and David Navarro (003298, one season, 106 stint poss); ADI is the one ranked.
 
 | Player | Code matched | Career rank | Wins | Poss | In top 30 |
 |---|---|---|---|---|---|
-| SPANOULIS, VASSILIS | JUO | 10 | 28.1 | 29,384 | yes |
-| DIAMANTIDIS, DIMITRIS | JKO | 26 | 22.7 | 19,332 | yes |
-| NAVARRO, JUAN CARLOS | ADI (2 name matches; highest wins kept) | 43 | 17.6 | 15,611 | NO |
-| LLULL, SERGIO | TGB | 3 | 34.5 | 35,388 | yes |
-| JAMES, MIKE | 005985 | 1 | 36.0 | 36,162 | yes |
-| DE COLO, NANDO | 002100 | 7 | 30.8 | 29,809 | yes |
-| SLOUKAS, KOSTAS | 001926 | 2 | 35.5 | 35,882 | yes |
-| VESELY, JAN | 000925 | 5 | 33.2 | 32,745 | yes |
+| SPANOULIS, VASSILIS | JUO | 11 | 18.8 | 14,693 | yes |
+| DIAMANTIDIS, DIMITRIS | JKO | 13 | 18.5 | 9,665 | yes |
+| NAVARRO, JUAN CARLOS | ADI (2 name matches; highest wins kept) | 35 | 12.6 | 7,807 | NO |
+| LLULL, SERGIO | TGB | 1 | 25.1 | 17,693 | yes |
+| JAMES, MIKE | 005985 | 5 | 21.8 | 18,082 | yes |
+| DE COLO, NANDO | 002100 | 10 | 18.9 | 14,908 | yes |
+| SLOUKAS, KOSTAS | 001926 | 3 | 22.4 | 17,941 | yes |
+| VESELY, JAN | 000925 | 4 | 22.1 | 16,373 | yes |
 
-Career top 30 under 3,000 possessions: 0 (min career poss in top 30: 19,332).
+Career top 30 under 3,000 possessions: 0 (min career poss in top 30: 8,771).
 
 Greats missing from top 30: NAVARRO, JUAN CARLOS.
 
 
-Season-best top 20 possessions: min 3,069, median 3,612.
+Season-best top 20 possessions: min 1,138, median 1,455.
 
-The season-best list is not dominated by small samples: the top 20 all have more than 3,000 possessions (median 3,612).
+The season-best list is not dominated by small samples: the top 20 all have more than 1,100 team possessions (median
+1,455; the season floor is 500). It is dominated by seasons in which CV picked alpha 1000, though (next section).
 
 ### Navarro: diagnosis
 
 - **Coverage.** Our data starts in 2007-08, the season Navarro spent in the NBA. His Euroleague seasons from 1997-98
-  to 2006-07, including his peak, are not in the data. We have 10 seasons, ages 28–37.
-- **Playing time.** In those seasons he averaged 1,561 on-court possessions (Barcelona's deep rotation, injuries late
-  in his career). The top 30's median is 2,171 per qualifying season. The one top-30 player with as few per season
-  (Llull, 1,557) has 18 qualifying seasons. Wins added is (rating + 2.0) × poss / 100 / 32.8, so even with a positive
-  rating (+3.76 in 2008-09, career +1.71 possession-weighted) his total stops at 17.6.
-- **Not a model artefact.** His single-season rating is positive in 9 of 10 seasons and above +0.9 in 7, and his peak
-  3-season rating is +3.46 (2007-08 to 2009-10, which actually covers only 2008-09 and 2009-10). The miss comes from
-  counting playing time in a window that leaves out his prime.
+  to 2006-07, including his peak, are not in the data. We have 10 seasons, ages 28–37 (9 of them qualify).
+- **Playing time.** He averaged 781 team possessions a season. The top 30's median is 1,142 per qualifying season,
+  and the lowest in the top 30 is 787. His rating is high (career +3.28 possession-weighted; +6.43 in 2008-09, +6.88
+  in 2013-14), but wins added grows with possessions, so his total is 12.6 against 13.85 for #30.
+- **Thresholds can't fix it.** Every player above him has ≥ 7 qualifying seasons, and thresholds never change a
+  player's wins.
 
-## Tuning log
+## Rating spread follows the CV alpha (new concern, not tuned)
+
+Pass-2 RidgeCV now picks alpha 1000 in 10 seasons and 5000 in 10 (the first build picked 5000 in 18). The grid has
+no point between them, so the choice changes each season's spread by about 2.7×. The overall fit and the O/D fit
+also choose their alphas independently, so when they differ, a player's overall rating no longer equals O + D.
+
+| Season | Pass-2 alpha (overall) | alpha (O/D) | Std rapm, qualifiers | Median abs(rapm − (O+D)) |
+|---|---|---|---|---|
+| 2007-08 | 1000 | 5000 | 2.68 | 1.12 |
+| 2008-09 | 1000 | 1000 | 2.61 | 0.01 |
+| 2009-10 | 1000 | 5000 | 2.63 | 1.31 |
+| 2010-11 | 5000 | 5000 | 0.96 | 0.01 |
+| 2011-12 | 1000 | 5000 | 2.69 | 1.26 |
+| 2012-13 | 1000 | 1000 | 3.00 | 0.00 |
+| 2013-14 | 1000 | 5000 | 3.03 | 1.46 |
+| 2014-15 | 1000 | 5000 | 2.90 | 1.16 |
+| 2015-16 | 1000 | 5000 | 2.87 | 1.26 |
+| 2016-17 | 1000 | 5000 | 2.82 | 1.41 |
+| 2017-18 | 5000 | 5000 | 1.09 | 0.01 |
+| 2018-19 | 1000 | 1000 | 2.93 | 0.00 |
+| 2019-20 | 5000 | 5000 | 0.98 | 0.01 |
+| 2020-21 | 5000 | 5000 | 1.29 | 0.01 |
+| 2021-22 | 5000 | 5000 | 1.14 | 0.01 |
+| 2022-23 | 5000 | 5000 | 1.33 | 0.01 |
+| 2023-24 | 5000 | 5000 | 1.24 | 0.01 |
+| 2024-25 | 5000 | 5000 | 1.12 | 0.00 |
+| 2025-26 | 5000 | 5000 | 1.36 | 0.00 |
+| 2026-27 | 5000 | 5000 | 1.08 | 0.02 |
+
+Effects on the site:
+- 18 of the best-single-seasons top 20 come from alpha-1000 seasons (all from 2007-08 to 2018-19; only Francisco
+  2025-26 and Vezenkov 2024-25 come from alpha-5000 seasons).
+- In the 7 seasons where the two alphas differ, the O and D numbers shown next to a rating don't add up to it. For
+  example, Delaney 2015-16 shows +10.92 overall with O +2.73 and D +1.90.
+
+Informational experiment (not adopted, since the anti-goal check didn't get worse): a denser grid
+`[0.01, 0.1, 1, 10, 50, 100, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000]`, full `--all` into a scratch directory.
+- Picks spread out: 1000 × 3, 1500 × 6, 2000 × 5, 3000 × 3, 5000 × 3.
+- Per-season std ranges 1.14–2.82 (shipped 0.96–3.03).
+- The best-seasons top 20 becomes balanced, with 10 seasons from 2022-23 onward.
+- Within-season team r rises from 0.795 to 0.824.
+- Anti-goal unchanged (Navarro #36, smallest top-30 career 9,665); old-vs-new r 0.984.
+- Career top 10: Llull 23.9, Tavares 23.2, Mirotic 23.0, Sloukas 22.7, Teodosic 22.2, James 22.0, Vesely 21.6,
+  De Colo 20.1, Fernandez 19.4, Hines 19.1.
+- But overall ≠ O + D in 14 seasons instead of 7: with a denser grid the two fits disagree more often.
+
+Fixing both problems needs the O/D fit to use the overall fit's alpha (or one alpha for every season). That is a
+method change, so it's left for the coordinator to decide.
+
+## Team check (regular season)
+
+Team-seasons: 412. Correlation of Σ wins added (players split by minutes share, all phases) vs RS (wins − games/2): **0.656**.
+
+Per season: 2007-08 0.88, 2008-09 0.87, 2009-10 0.92, 2010-11 0.84, 2011-12 0.92, 2012-13 0.90, 2013-14 0.91, 2014-15 0.93, 2015-16 0.84, 2016-17 0.96, 2017-18 0.91, 2018-19 0.96, 2019-20 0.94, 2020-21 0.91, 2021-22 0.76, 2022-23 0.89, 2023-24 0.92, 2024-25 0.94, 2025-26 0.91, 2026-27 0.81.
+
+Within-season correlation (both sides minus their season mean): **0.795**.
+
+The pooled value is lower than every single season (0.76–0.96) because Σ wins added includes the replacement credit,
+5 × 2.0 × team possessions / 100 / 32.8. That credit varies between seasons with the number of games (16-team round
+robins, Top 16 seasons, 18–20-team leagues, playoffs, the current partial season) while RS wins − games/2 does not.
+Players who moved teams are split by their share of minutes.
+
+## Current season: new vs old RAPM
+
+Old: `rapm_ratings_R16.json` (239 players); matched by name: 239.
+Correlation RAPM old vs new: **0.987** (ORAPM 0.981, DRAPM 0.993).
+
+Biggest risers:
+
+| Player | Team | Old | New | Δ | Poss (new) |
+|---|---|---|---|---|---|
+| NUNN, KENDRICK | PAN | +1.71 | +2.60 | +0.89 | 392 |
+| VEZENKOV, SASHA | OLY | +2.34 | +3.20 | +0.86 | 643 |
+| HIFI, NADIR | PRS | +2.42 | +3.22 | +0.80 | 594 |
+| SHORTS, TJ | PAM | +2.10 | +2.89 | +0.79 | 564 |
+| MALEDON, THEO | MAD | +2.33 | +3.10 | +0.77 | 540 |
+
+Biggest fallers:
+
+| Player | Team | Old | New | Δ | Poss (new) |
+|---|---|---|---|---|---|
+| MASSA, BODIAN | ASV | −1.84 | −2.39 | −0.55 | 452 |
+| MORGAN, JEREMY | PRS | −1.35 | −1.84 | −0.49 | 308 |
+| WEILER-BABB, NICK | RED | −0.61 | −1.09 | −0.48 | 499 |
+| EDWARDS, KESSLER | VIR | −1.22 | −1.65 | −0.43 | 647 |
+| UGURLU, BERK | BES | −0.92 | −1.34 | −0.42 | 184 |
+
+The scales differ (the old file comes from the previous `calculate_rapm.py`, on its own possession scale), so the
+correlation is what matters. The largest moves (|Δ| up to 0.9) are mostly the scale change at the extremes.
+
+## File sizes and wall times
+
+Sizes in KiB, gzip -9.
+
+| File | Raw (KiB) | gzip -9 (KiB) |
+|---|---|---|
+| `docs/data/impact/index.json` | 54.2 | 9.4 |
+| `docs/data/impact/players.json` | 862.7 | 149.8 |
+| Largest season file `docs/data/impact/2014.json` | 92.0 | 18.8 |
+
+No season file comes close to 150 KiB gzip, so rows stay row-major (Step 4 not needed). `players.json` is loaded
+lazily on the Careers page only.
+
+| Run | Wall time |
+|---|---|
+| `build_impact.py --all` (20 single-season fits + 19 window fits) | 3 min 42 s |
+| `build_impact.py` (default: current season + its window + index) | 12 s (target < 2 min) |
+
+The default run rewrote nothing after `--all`: the fits are deterministic and the two paths agree.
+
+## Earlier tuning log (run on the old units, before 676180be)
+
+These experiments ran on the first build, which counted both teams' possessions. Their numbers are on that scale and
+are kept for the record. None was adopted.
 
 Each step was tested on its own with a full `--all` into a scratch directory, starting from the shipped baseline.
 None was adopted, and `impact.py` / `build_impact.py` are unchanged (the follow-up below included).
@@ -152,7 +265,7 @@ None was adopted, and `impact.py` / `build_impact.py` are unchanged (the follow-
 
 Per the spec, tuning stops after the prior-model step and the baseline ships with this diagnosis.
 
-### Follow-up: standardized prior features (prior-model step, requested after the first report)
+### Follow-up (old units): standardized prior features (prior-model step, requested after the first report)
 
 Change tried: inside the prior, z-score each box feature over the training players and apply the same scaling at
 prediction. Ridge alpha stays 10 and the feature list is unchanged. Full `--all` into a scratch directory. Adoption
@@ -175,61 +288,3 @@ current-season old-vs-new r stays ≥ 0.85.
 below the 0.85 floor. The DRAPM correlation drops most, to 0.679. `impact.py` was reverted and the shipped build is
 kept.
 
-## Team check (regular season)
-
-Team-seasons: 412. Correlation of Σ wins added (players split by minutes share, all phases) vs RS (wins − games/2): **0.554**.
-
-Per season: 2007-08 0.87, 2008-09 0.87, 2009-10 0.89, 2010-11 0.84, 2011-12 0.91, 2012-13 0.91, 2013-14 0.90, 2014-15 0.92, 2015-16 0.83, 2016-17 0.95, 2017-18 0.92, 2018-19 0.96, 2019-20 0.93, 2020-21 0.91, 2021-22 0.71, 2022-23 0.91, 2023-24 0.92, 2024-25 0.93, 2025-26 0.91, 2026-27 0.76.
-
-Within-season correlation (both sides minus their season mean): **0.796**.
-
-The pooled 0.554 is lower than every single season (0.71–0.96) because Σ wins added includes the replacement credit,
-5 × 2.0 × team possessions / 100 / 32.8. That credit varies between seasons with the number of games (a 16-team
-round robin, Top 16 seasons, 18–20-team leagues, playoffs, the current partial season) while RS wins − games/2 does
-not. Within a season the check is strong. Players who moved teams are split by their share of minutes.
-
-## Current season: new vs old RAPM
-
-Old: `rapm_ratings_R16.json` (239 players); matched by name: 239.
-Correlation RAPM old vs new: **0.997** (ORAPM 0.995, DRAPM 0.999).
-
-Biggest risers:
-
-| Player | Team | Old | New | Δ | Poss (new) |
-|---|---|---|---|---|---|
-| ALSTON JR., DERRICK | VIR | +0.15 | +0.62 | +0.47 | 1,227 |
-| POWELL, DWIGHT | ULK | +0.06 | +0.23 | +0.17 | 467 |
-| GERMAN, EUGENE | HTA | −0.30 | −0.14 | +0.16 | 412 |
-| SEDEKERSKIS, TADAS | BAS | +0.14 | +0.29 | +0.15 | 586 |
-| GIBSON, UMOJA | BAR | +0.75 | +0.86 | +0.11 | 499 |
-
-Biggest fallers:
-
-| Player | Team | Old | New | Δ | Poss (new) |
-|---|---|---|---|---|---|
-| JEFFRIES, DAQUAN | BES | −0.11 | −0.32 | −0.21 | 401 |
-| DIOP, OUSMANE | MIL | +0.90 | +0.72 | −0.18 | 423 |
-| PROCIDA, GABRIELE | MAD | +1.10 | +0.93 | −0.17 | 636 |
-| MUSA, DZANAN | DUB | +0.15 | +0.00 | −0.15 | 610 |
-| MOORE, WENDELL | VIR | +0.29 | +0.15 | −0.14 | 1,290 |
-
-The two methods agree almost exactly (most |Δ| < 0.2). The small differences come from the new source of stints
-(on/off) and box features (official `player_games`).
-
-## File sizes and wall times
-
-| File | Raw | Gzip |
-|---|---|---|
-| `docs/data/impact/index.json` | 55 KB | 9 KB |
-| `docs/data/impact/players.json` | 873 KB | 149 KB |
-| Largest season file `docs/data/impact/2014.json` | 92 KB | 18 KB |
-
-No season file comes close to 150 KB gzip, so rows stay row-major (Step 4 not needed). `players.json` is loaded
-lazily on the Careers page only.
-
-| Run | Wall time |
-|---|---|
-| `build_impact.py --all` (20 single-season fits + 19 window fits) | 3 min 57 s |
-| `build_impact.py` (default: current season + its window + index) | 13 s (target < 2 min) |
-
-The default run rewrote nothing after `--all`: the fits are deterministic and the two paths agree.
