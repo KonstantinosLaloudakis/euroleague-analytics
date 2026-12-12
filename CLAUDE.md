@@ -31,8 +31,8 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 ### Data Pipeline (refresh_all.py orchestrates all phases)
 
 ```
-Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, build_lineups.py, parse_mvp_data.py, generate_clutch_data.py
-Phase 2: Compute   → train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, calculate_lineups, build_onoff, simulate_monte_carlo
+Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, parse_mvp_data.py, generate_clutch_data.py
+Phase 2: Compute   → build_lineups, train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, calculate_lineups, build_onoff, simulate_monte_carlo
 Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, build_round_hooks.py, export_dashboard_data.py, build_percentiles.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
 Phase 5: Git       → auto-commit round-suffixed files (optional)
@@ -55,6 +55,7 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 4. Check new teams in `team_aliases.py`, `docs/constants.js`, and the Python color dicts. After adding a logo to `docs/logos/`, run `make_logo_thumbs.py`.
 5. Switch the `refresh_data.yml` cron back to Wed–Sat (`'0 1 * * 3,4,5,6'`).
 6. Commit last season's final fetch caches, which are gitignored and live only in the CI cache during the season: `git add -f data_cache/games_{prev}.csv data_cache/player_games_{prev}.csv` (download them from the last CI cache or rebuild with `fetch_lineups.py` and `fetch_player_games.py --season {prev}`).
+7. Rebuild last season's lineups locally after its final game (CI no longer touches it once `CURRENT_SEASON` is bumped): `build_lineups.py --season {prev}`, then `calculate_lineups.py`, then `build_onoff.py`; commit the changed `docs/data/lineups/` and `docs/data/onoff/` files.
 
 ### Round Suffixing
 

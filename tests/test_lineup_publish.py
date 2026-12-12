@@ -127,3 +127,39 @@ def test_league_ortg_sane(season):
     s = json.load(open(path, encoding='utf-8'))['stints']
     ortg = (sum(s['pa']) + sum(s['pb'])) / sum(s['poss']) * 100
     assert 95 <= ortg <= 125, ortg
+
+
+# ── PBP source for the current season ─────────────────────────────────────
+
+def _pbp(path, games):
+    pd.DataFrame({'Gamecode': games, 'NUMBEROFPLAY': range(len(games))}).to_csv(path, index=False)
+
+
+def test_current_season_reads_the_pbp_with_more_games(tmp_path, monkeypatch):
+    import build_lineups
+    cache, root = tmp_path / 'cache', tmp_path / 'root'
+    cache.mkdir()
+    root.mkdir()
+    monkeypatch.setattr(build_lineups, 'CACHE_DIR', str(cache))
+    monkeypatch.setattr(build_lineups, 'ROOT_DIR', str(root))
+    s = build_lineups.CURRENT_SEASON
+    _pbp(cache / f'pbp_{s}.csv', [1, 1, 2])
+    _pbp(root / f'pbp_{s}.csv', [1, 2, 3])
+    assert build_lineups.pbp_source(s) == str(root / f'pbp_{s}.csv')
+    _pbp(root / f'pbp_{s}.csv', [1, 1])                      # root has fewer games
+    assert build_lineups.pbp_source(s) == str(cache / f'pbp_{s}.csv')
+    os.remove(cache / f'pbp_{s}.csv')                        # only root present
+    assert build_lineups.pbp_source(s) == str(root / f'pbp_{s}.csv')
+
+
+def test_past_season_ignores_root_pbp(tmp_path, monkeypatch):
+    import build_lineups
+    cache, root = tmp_path / 'cache', tmp_path / 'root'
+    cache.mkdir()
+    root.mkdir()
+    monkeypatch.setattr(build_lineups, 'CACHE_DIR', str(cache))
+    monkeypatch.setattr(build_lineups, 'ROOT_DIR', str(root))
+    past = build_lineups.CURRENT_SEASON - 1
+    _pbp(cache / f'pbp_{past}.csv', [1])
+    _pbp(root / f'pbp_{past}.csv', [1, 2, 3])
+    assert build_lineups.pbp_source(past) == str(cache / f'pbp_{past}.csv')

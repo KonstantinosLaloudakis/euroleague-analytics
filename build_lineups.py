@@ -1,6 +1,7 @@
 """Build data_cache/pbp_lineups_{S}.csv from our own play-by-play and box scores.
 
-Reads:  data_cache/pbp_{S}.csv, data_cache/player_games_{S}.csv
+Reads:  data_cache/pbp_{S}.csv (current season: or the root pbp_{S}.csv from this run's
+        fetch_pbp.py, whichever has more games), data_cache/player_games_{S}.csv
 Writes: data_cache/pbp_lineups_{S}.csv (event rows plus Lineup_{TEAM} columns)
 
   python build_lineups.py            # current season
@@ -21,10 +22,32 @@ from player_games import DTYPES
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
+ROOT_DIR = '.'   # fetch_pbp.py writes pbp_{S}.csv here
+
+
+def _n_games(path):
+    return pd.read_csv(path, usecols=['Gamecode'])['Gamecode'].nunique()
+
+
+def pbp_source(season):
+    """PBP file to rebuild from: data_cache/pbp_{S}.csv, or for the current season
+    the root pbp_{S}.csv when it holds more games (the same run's fresh fetch;
+    the cache copy is only refreshed by the daily WP job). None if neither exists."""
+    cache = os.path.join(CACHE_DIR, f'pbp_{season}.csv')
+    cands = [p for p in ([cache] + ([os.path.join(ROOT_DIR, f'pbp_{season}.csv')]
+                                    if season == CURRENT_SEASON else []))
+             if os.path.exists(p)]
+    if not cands:
+        return cache
+    best = max(cands, key=_n_games)   # ties keep the cache copy (listed first)
+    if len(cands) > 1:
+        print(f'{season}: play-by-play from {best} '
+              f'({", ".join(f"{p}: {_n_games(p)} games" for p in cands)})')
+    return best
 
 
 def _paths(season):
-    return (os.path.join(CACHE_DIR, f'pbp_{season}.csv'),
+    return (pbp_source(season),
             os.path.join(CACHE_DIR, f'player_games_{season}.csv'),
             os.path.join(CACHE_DIR, f'pbp_lineups_{season}.csv'))
 
