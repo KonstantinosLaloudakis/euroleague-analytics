@@ -29,7 +29,7 @@ function replayUrl(m) { return 'replay.html?season=' + m.season + '&game=' + m.g
 function playerLink(code, name) { return PlayerLinks.link(name, null, { code }); }
 
 function momentRow(m, i) {
-  const when = MomentsCore.clockLabel(m.period, m.clock);
+  const when = MomentsCore.clockLabel(m.period, m.clock, m.approx);
   const label = seasonLabel(m.season) + ' · ' + MomentsCore.phaseLabel(m.phase) + (m.round ? ' R' + m.round : '');
   const score = esc(m.before) + ' → ' + esc(m.after);
   return '<li class="mm-row">'
@@ -55,7 +55,7 @@ function leaderRow(l, i, st) {
   const b = l.best;
   const best = b
     ? '<a href="' + replayUrl(b) + '">' + MomentsCore.swingLabel(b.swing) + ' ' + esc(MomentsCore.shotLabel(b))
-      + '</a><small>vs ' + esc(b.opp) + ', ' + esc(seasonLabel(b.season)) + '</small>'
+      + '</a><small>vs ' + esc((typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[b.opp]) || b.opp) + ', ' + esc(seasonLabel(b.season)) + '</small>'
     : '';
   return '<tr>'
     + '<td class="rk">' + (i + 1) + '</td>'
@@ -77,8 +77,8 @@ function renderLeaders(file, st) {
     + '<th class="rk"></th><th class="l">Player</th><th class="l mm-hide-sm">Team(s)</th><th class="mm-hide-sm">Games</th>'
     + '<th>Scoring WPA</th><th>Clutch WPA</th><th class="mm-hide-sm">Swings ≥ ' + MM_BIG + '</th><th>Best moment</th>'
     + '</tr></thead><tbody>' + list.map((l, i) => leaderRow(l, i, st)).join('') + '</tbody></table></div>'
-    + '<p class="mm-note">Wins added by scoring; 1.0 = one full win. Clutch WPA counts only plays in the last five minutes '
-    + 'of the 4th quarter or overtime with the score within five points. Swings ≥ ' + MM_BIG + ' counts plays that moved win probability by 20 points or more.</p>';
+    + '<p class="mm-note">1.0 = 100 percentage points of win probability added by his scoring; opponents\' baskets are not subtracted, so totals are not wins. Clutch WPA counts only plays in the last five minutes '
+    + 'of the 4th quarter or overtime with the score within five points. Swings ≥ ' + MM_BIG + ' counts plays that moved win probability by 20 points or more. A ≈ before a clock means the feed only recorded whole minutes (2007-08 to 2010-11), so the seconds are estimated.</p>';
 }
 
 function syncControls() {
@@ -131,17 +131,9 @@ function bind() {
   });
 }
 
-// Season list comes from the small updated.json (latest season), so a single-season view
-// fetches only its own file. Falls back to the index when that file is unavailable.
+// Season list comes from index.json (the seasons that have data), so a season with no games yet
+// is never offered and a shared ?season= URL for it falls back to All.
 async function seasonList() {
-  try {
-    const u = await fetchJSON('data/current/updated.json');
-    if (u && Number.isInteger(u.season) && u.season >= MM_FIRST_SEASON) {
-      const out = [];
-      for (let s = u.season; s >= MM_FIRST_SEASON; s--) out.push(s);
-      return out;
-    }
-  } catch (e) { /* fall through */ }
   return ((await load('all')).seasons || []).slice().sort((a, b) => b - a);
 }
 

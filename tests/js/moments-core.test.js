@@ -34,6 +34,8 @@ test('clockLabel', () => {
   assert.equal(C.clockLabel(5, '00:02'), 'OT1 0:02');
   assert.equal(C.clockLabel(6, '03:10'), 'OT2 3:10');
   assert.equal(C.clockLabel(1, '10:00'), 'Q1 10:00');
+  assert.equal(C.clockLabel(4, '00:20', true), '\u2248Q4 0:20');
+  assert.equal(C.clockLabel(4, '00:20', false), 'Q4 0:20');
 });
 
 test('swingLabel', () => {

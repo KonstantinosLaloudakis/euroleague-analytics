@@ -276,6 +276,69 @@ def test_real_season_sanity():
     pbp = pd.read_csv(path, low_memory=False)
     df, counts = bm.season_moments(pbp, 2015)
     assert df['swing'].between(0, 100).all()
+    assert counts['baseline_rows'] / counts['games'] < 0.02
     skipped = counts['skipped_late'] + counts['skipped_bad_delta'] + counts['skipped_no_player']
     assert skipped / counts['scoring_rows'] <= 0.005
     assert df['swing'].max() >= 40
+
+
+def minute_only_game(plays):
+    """A game whose clocks only ever read MM:00 (the 2007-2010 feed)."""
+    return make_game(plays)
+
+
+def test_minute_only_game_interpolates_seconds():
+    plays = [(4, '10:00', 'AAA', 'P000001', '2FGM', 2, 0)]
+    # three events share the final minute; the basket is the middle one
+    plays += [(4, '01:00', 'BBB', 'P000002', '2FGA', np.nan, np.nan),
+              (4, '01:00', 'AAA', 'P000001', '2FGM', 4, 0),
+              (4, '01:00', 'BBB', 'P000002', 'TO', np.nan, np.nan)]
+    g = make_game(plays)
+    moments, _ = bm.game_moments(g, 2999, 0.0)
+    m = moments[-1]
+    assert m['approx'] is True
+    assert m['secs_left'] == 30 and m['clock'] == '00:30'      # 2nd of 3 rows: 60 - 2 * 60 / 4
+    expect = round((win_probability(4, 30, 0.0) - win_probability(2, 30, 0.0)) * 100, 1)
+    assert m['swing'] == expect
+    assert moments[0]['approx'] is True
+
+
+def test_second_resolution_game_is_not_approx():
+    g = make_game(seed(60, 60) + [(4, '00:05', 'AAA', 'P000001', '2FGM', 62, 60)])
+    assert all(m['approx'] is False for m in bm.game_moments(g, 2015, E)[0])
+
+
+def test_two_ft_trips_in_one_minute_stay_two_moments():
+    plays = [(4, '02:00', 'AAA', 'P000001', '2FGM', 2, 0),
+             (4, '01:00', 'AAA', 'P000001', 'FTM', 3, 0),
+             (4, '01:00', 'AAA', 'P000001', 'FTM', 4, 0),
+             (4, '01:00', 'BBB', 'P000002', '2FGM', 4, 2),
+             (4, '01:00', 'AAA', 'P000001', 'FTM', 5, 2),
+             (4, '01:00', 'AAA', 'P000001', 'FTA', np.nan, np.nan),
+             (4, '01:00', 'AAA', 'P000001', 'FTM', 6, 2)]
+    moments, _ = bm.game_moments(make_game(plays), 2999, 0.0)
+    fts = [m for m in moments if m['shot'] == 'FT']
+    assert [m['ft'] for m in fts] == [2, 2]
+
+
+def test_ft_trip_needs_consecutive_rows_even_at_same_clock():
+    g = make_game(seed(60, 60) + [(4, '02:10', 'AAA', 'P000001', 'FTM', 61, 60),
+                                  (4, '02:10', 'BBB', 'P000002', 'RV', np.nan, np.nan),
+                                  (4, '02:10', 'AAA', 'P000001', 'FTM', 62, 60)])
+    fts = [m for m in bm.game_moments(g, 2999, 0.0)[0] if m['shot'] == 'FT' and m['clock'] == '02:10']
+    assert [m['ft'] for m in fts] == [1, 1]
+
+
+def test_opening_baskets_count():
+    g = make_game([(1, '09:30', 'AAA', 'P000001', '2FGM', 2, np.nan), (1, '09:00', 'AAA', 'P000001', '3FGM', 5, np.nan),
+                   (1, '08:30', 'BBB', 'P000002', '2FGM', 5, 2)])
+    moments, counts = bm.game_moments(g, 2999, 0.0)
+    assert len(moments) == 3 and counts['baseline_rows'] == 0 and moments[0]['before'] == '0-0'
+    assert moments[2]['team'] == 'BBB'
+
+
+def test_zero_and_one_second_valued_alike():
+    a = make_game(seed(80, 80) + [(4, '00:00', 'AAA', 'P000001', '2FGM', 82, 80)])
+    b = make_game(seed(80, 80) + [(4, '00:01', 'AAA', 'P000001', '2FGM', 82, 80)])
+    ma, mb = bm.game_moments(a, 2999, 0.0)[0][-1], bm.game_moments(b, 2999, 0.0)[0][-1]
+    assert ma['swing'] == mb['swing'] < 100 and ma['clock'] == '00:00'

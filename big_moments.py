@@ -21,7 +21,7 @@ CLUTCH_MARGIN = 5
 MIN_GAMES = {('ALL', 'career'): 50, ('ALL', 'season'): 10, ('PHASE', 'career'): 10, ('PHASE', 'season'): 3}
 
 COLUMNS = ['season', 'gamecode', 'phase', 'round', 'period', 'clock', 'secs_left', 'player', 'team', 'opp',
-           'shot', 'ft', 'swing', 'before', 'after', 'clutch']
+           'shot', 'ft', 'swing', 'before', 'after', 'clutch', 'approx']
 _COUNT_KEYS = ('scoring_rows', 'skipped_late', 'skipped_bad_delta', 'skipped_no_player', 'baseline_rows',
                'clipped_negative')
 
@@ -60,6 +60,45 @@ def _period_secs(marker):
         return None
 
 
+MINUTE_ONLY_SHARE = 0.95   # a game is minute-only when this share of its clocks read MM:00
+MIN_EVAL_SECS = 1          # WP is evaluated with at least this many seconds left (0:00 and 0:01 compare fairly)
+_NON_EVENTS = ('BP', 'EP')
+
+
+def _is_minute_only(markers):
+    vals = [str(m) for m in markers if not (isinstance(m, float) and np.isnan(m)) and m is not None]
+    return bool(vals) and sum(v.endswith(':00') for v in vals) / len(vals) >= MINUTE_ONLY_SHARE
+
+
+def _interpolated_secs(periods, markers, types):
+    """Minute-only feeds stamp a play with the minute still running (the first basket reads 10:00). Spread
+    the rows that share a period and minute evenly through that minute in event order.
+    Returns seconds left in the period per row (None where unknown)."""
+    groups = {}
+    for i, (per, mk, ty) in enumerate(zip(periods, markers, types)):
+        if str(ty).strip() in _NON_EVENTS or _period_secs(mk) is None:
+            continue
+        groups.setdefault((per, _period_secs(mk)), []).append(i)
+    out = [None] * len(markers)
+    for (per, total), idxs in groups.items():
+        for k, i in enumerate(idxs):
+            if total <= 0:
+                out[i] = 0
+            else:
+                secs = round(total - (k + 1) * 60 / (len(idxs) + 1))
+                out[i] = int(min(max(secs, total - 59), total - 1))
+    return out
+
+
+def _fill_opening_blanks(g):
+    """The feed leaves the side that has not scored yet blank (3, NaN, then 6, NaN, then 6, 3): read it as 0."""
+    g = g.copy()
+    for col, other in (('POINTS_A', 'POINTS_B'), ('POINTS_B', 'POINTS_A')):
+        seen = g[col].notna().cummax()
+        g.loc[g[other].notna() & g[col].isna() & ~seen, col] = 0
+    return g
+
+
 def _clock(secs):
     return f'{secs // 60:02d}:{secs % 60:02d}'
 
@@ -75,7 +114,7 @@ def _raw_game(game_df, season):
     and which side scored."""
     counts = dict.fromkeys(_COUNT_KEYS, 0)
     gamecode = int(game_df['Gamecode'].iloc[0]) if 'Gamecode' in game_df.columns and len(game_df) else 0
-    g = game_df.sort_values('NUMBEROFPLAY', kind='mergesort')
+    g = _fill_opening_blanks(game_df.sort_values('NUMBEROFPLAY', kind='mergesort'))
     seen = g.loc[g['PLAYER_ID'].notna() & g['CODETEAM'].notna(), 'CODETEAM'].value_counts()
     if len(seen) < 2:
         return [], counts, gamecode
@@ -91,12 +130,24 @@ def _raw_game(game_df, season):
         except (ValueError, TypeError):
             rnd = None
 
+    periods = [int(v) if pd.notna(v) else 0 for v in g['PERIOD'].to_numpy()]
+    markers = g['MARKERTIME'].to_numpy()
+    types = [str(t).strip() for t in g['PLAYTYPE'].to_numpy()]
+    approx = _is_minute_only(markers)
+    interp = _interpolated_secs(periods, markers, types) if approx else None
+
     ra = rb = 0
     max_period = 0
     out = []
-    cols = [g[c].to_numpy() for c in ('PERIOD', 'POINTS_A', 'POINTS_B', 'MARKERTIME', 'PLAYER_ID', 'PLAYTYPE')]
-    for period_v, pa_v, pb_v, marker, pid, ptype in zip(*cols):
-        period = int(period_v) if pd.notna(period_v) else 0
+    ft_chain = None     # the FT moment that consecutive FT rows by one player keep extending
+    chain_player = None
+    for i, (pa_v, pb_v, pid) in enumerate(zip(g['POINTS_A'].to_numpy(), g['POINTS_B'].to_numpy(),
+                                              g['PLAYER_ID'].to_numpy())):
+        period, marker, ptype = periods[i], markers[i], types[i]
+        is_ft_row = ptype in ('FTM', 'FTA')
+        if not (is_ft_row and player_key(pid) is not None and player_key(pid) == chain_player):
+            ft_chain = None     # any other event row ends the trip
+        chain_player = player_key(pid) if is_ft_row else None
         if pd.isna(pa_v) or pd.isna(pb_v):
             max_period = max(max_period, period)
             continue
@@ -105,8 +156,7 @@ def _raw_game(game_df, season):
             max_period = max(max_period, period)
             continue
         if ra == 0 and rb == 0 and not ((pa in (1, 2, 3) and pb == 0) or (pb in (1, 2, 3) and pa == 0)):
-            # The feed leaves the score blank on a game's first scoring rows, so its first score is a
-            # baseline (e.g. 6-3), not a play to credit. It is neither a scoring row nor a skip.
+            # A first feed score that is not a valid step (rare): a baseline, not a play to credit.
             counts['baseline_rows'] += 1
             ra, rb = pa, pb
             max_period = max(max_period, period)
@@ -129,38 +179,30 @@ def _raw_game(game_df, season):
         if player is None:
             counts['skipped_no_player'] += 1
             continue
-        period_secs = _period_secs(marker)
-        game_secs = parse_marker_time(marker, period) if period else None
-        if period_secs is None or game_secs is None:
+        period_secs = interp[i] if approx and interp[i] is not None else _period_secs(marker)
+        if period_secs is None or not period:
             counts['skipped_bad_delta'] += 1   # unusable clock: cannot be valued
             continue
+        game_secs = period_secs + (4 - period) * 600 if period <= 4 else period_secs
         a_scored = da > 0
         delta = da if a_scored else db
         sb, ob = (prev_a, prev_b) if a_scored else (prev_b, prev_a)
-        label = SHOT_LABELS.get(str(ptype).strip(), DELTA_LABELS[delta])
-        out.append({
+        label = SHOT_LABELS.get(ptype, DELTA_LABELS[delta])
+        if label == 'FT' and ft_chain is not None and ft_chain['player'] == player:
+            ft_chain['ft'] += 1
+            ft_chain['sa'] = sb + delta
+            continue
+        m = {
             'season': season, 'gamecode': gamecode, 'phase': phase, 'round': rnd, 'period': period,
             'clock': _clock(period_secs), 'secs_left': period_secs, 'player': player,
             'team': team_a if a_scored else team_b, 'opp': team_b if a_scored else team_a,
             'shot': label, 'ft': 1 if label == 'FT' else 0, 'a_scored': a_scored, 'game_secs': game_secs,
             'sb': sb, 'ob': ob, 'sa': sb + delta, 'oa': ob,
-            'clutch': _is_clutch(period, period_secs, sb - ob),
-        })
-    return _merge_trips(out), counts, gamecode
-
-
-def _merge_trips(moments):
-    """Free throws by one player at the same period + clock become one trip (and-ones stay separate)."""
-    merged = []
-    for m in moments:
-        prev = merged[-1] if merged else None
-        if (prev is not None and m['shot'] == 'FT' and prev['shot'] == 'FT' and prev['player'] == m['player']
-                and prev['period'] == m['period'] and prev['secs_left'] == m['secs_left']):
-            prev['ft'] += m['ft']
-            prev['sa'] = m['sa']
-            continue
-        merged.append(dict(m))
-    return merged
+            'clutch': _is_clutch(period, period_secs, sb - ob), 'approx': approx,
+        }
+        out.append(m)
+        ft_chain = m if label == 'FT' else None
+    return out, counts, gamecode
 
 
 def _finish(moments, elo):
@@ -172,7 +214,7 @@ def _finish(moments, elo):
     sign = np.where(a_scored, 1, -1)
     before = sign * np.array([m['sb'] - m['ob'] for m in moments])      # team-A margin
     after = sign * np.array([m['sa'] - m['oa'] for m in moments])
-    secs = np.array([m['game_secs'] for m in moments], dtype=float)
+    secs = np.maximum(np.array([m['game_secs'] for m in moments], dtype=float), MIN_EVAL_SECS)
     elos = np.broadcast_to(np.asarray(elo, dtype=float), (n,))
     wp = wp_batch(np.concatenate([before, after]), np.concatenate([secs, secs]), np.concatenate([elos, elos]))
     wp_before, wp_after = wp[:n], wp[n:]

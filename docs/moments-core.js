@@ -28,10 +28,10 @@
     return 'tab=' + st.tab + '&season=' + st.season + '&phase=' + st.phase + '&sort=' + st.sort;
   }
 
-  function clockLabel(period, clock) {
+  function clockLabel(period, clock, approx) {
     const m = /^(\d+):(\d{2})$/.exec(String(clock));
     const c = m ? parseInt(m[1], 10) + ':' + m[2] : String(clock);
-    return (period > 4 ? 'OT' + (period - 4) : 'Q' + period) + ' ' + c;
+    return (approx ? '\u2248' : '') + (period > 4 ? 'OT' + (period - 4) : 'Q' + period) + ' ' + c;
   }
 
   function swingLabel(x) {

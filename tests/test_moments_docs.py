@@ -28,7 +28,8 @@ def test_about_has_big_moments_section():
     sec = sec[:sec.index('about-back')]
     assert "Scoring WPA" in sec
     assert "last 5 minutes" in sec
-    assert "one full win" in sec
+    assert "totals are not wins" in sec
+    assert "earlier formula" in sec
 
 
 def test_claude_md_documents_big_moments():
