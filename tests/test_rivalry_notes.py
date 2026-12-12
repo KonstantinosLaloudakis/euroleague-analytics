@@ -247,3 +247,11 @@ def test_every_team_fact_has_scope():
         assert 'Euroleague' in f['text'] and '{t:AAA}' in f['text'] and '{t:BBB}' in f['text'], f
         assert 'since 2007-08' in f['text'] or f['type'] in ('streak_active', 'streak_snapped', 'home_streak')
         assert set(f) == {'type', 'key', 'text', 'players', 'date', 'cites_last', 'active', 'value'}
+
+
+def test_big_games_final_when_away_team_won_semifinal():
+    # BBB (away) wins its semifinal; its row comes second in the game. Pair then meets in the final.
+    ff = ff_day(2012, '2013-05-01', '2013-05-03', [('AAA', 'CCC', 80, 70), ('DDD', 'BBB', 70, 80)],
+                ('AAA', 'BBB', 70, 60))
+    text = by_type(facts_for(frame(*ff)), 'big_games')['text']
+    assert '2013 final' in text and 'third-place' not in text

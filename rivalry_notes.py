@@ -206,15 +206,15 @@ def _record_text(stat, label, team, other, val, date):
 def _ff_round_names(m, games):
     """{(season, gamecode): 'semifinal' | 'final' | 'third-place game'} for the pair's Final Four games."""
     names = {}
-    ff = games[games['phase'] == 'FF'].drop_duplicates(['season', 'gamecode'])
+    ff = games[games['phase'] == 'FF']   # both team rows: either club can be the day-one winner
     for _, g in m[m['phase'] == 'FF'].iterrows():
         season_ff = ff[ff['season'] == g['season']]
         first_day = season_ff['date'].min()
         if g['date'] == first_day:
             names[(g['season'], g['gamecode'])] = 'semifinal'
             continue
-        day_one = season_ff[season_ff['date'] == first_day]
-        day_one_winners = set(day_one.loc[day_one['won'].astype(bool), 'team'])
+        day_one = season_ff[(season_ff['date'] == first_day) & season_ff['won'].astype(bool)]
+        day_one_winners = set(day_one['team'])
         both_won = {g['home'], g['away']} <= day_one_winners
         names[(g['season'], g['gamecode'])] = 'final' if both_won else 'third-place game'
     return names
