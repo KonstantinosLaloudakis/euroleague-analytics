@@ -37,6 +37,13 @@ game since 2007, but exports only the top lines. A full player-game table is the
   with 5-man lineup data. Rebuilding lineups from play-by-play for 2007-08 to 2023-24 (`fetch_lineups.py` logic
   run on the older PBP caches) would extend it, plus Lineups and RAPM, to every season. Do it if the page proves
   popular.
+- **Rebuild lineups from play-by-play IN/OUT rows (all seasons).** The upstream `get_game_pbp_data_lineups`
+  arrays are unreliable: `parse_lineup` rejects about 25–35% of past-season rows (duplicate names), 87 of 338
+  games in 2025-26 lose over half their rows, and name-spelling mismatches leave phantom players on court
+  (Alston Jr. 2025-26: starter `ALSTON JR., DERRICK` vs IN/OUT `ALSTON JR. , DERRICK`, so he "plays" 39 min in
+  game 68 against 14 official). Tracking IN/OUT ourselves with normalised names fixes Lineups, RAPM and on/off
+  coverage (now about 75% / 63% / 96% for 2024-25 / 2025-26 / 2026-27) and makes the older-seasons item above
+  cheap.
 - **Rotation charts and coach minute heatmaps.** Small; stints exist for 2024–26. Good for Recap and Replay.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Historical twins / career paths.** Needs role groups (position data is weak).
