@@ -37,14 +37,6 @@ fetchJSON('data/current/dashboard.json')
             minSel.value = String(minGP0);
         }
 
-        // Last-updated stamp
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            const d  = new Date(data.updated);
-            el.textContent = `Updated ${d.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} UTC`;
-            el.style.display = '';
-        }
-
         // Populate team dropdowns (show full name, store code as value)
         const teams = [...new Set(_players.map(p => p.team))].sort((a, b) =>
             (TEAM_NAMES[a] || a).localeCompare(TEAM_NAMES[b] || b));

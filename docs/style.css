@@ -1141,7 +1141,7 @@ footer {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0;
 }
@@ -1172,7 +1172,7 @@ footer {
     position: sticky;
     left: 0;
     text-align: left;
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -1197,7 +1197,7 @@ footer {
     width: 36px;
     height: 22px;
     border-radius: 4px;
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     color: #fff;
     letter-spacing: 0.02em;
@@ -1208,7 +1208,7 @@ footer {
 .team-badge.sm {
     width: 28px;
     height: 18px;
-    font-size: 0.58rem;
+    font-size: 0.6875rem;
 }
 
 /* ── Playoff probability grid ────────────────────────────── */
@@ -1400,7 +1400,7 @@ footer {
     padding: 0 0.35rem;
     height: 18px;
     border-radius: 3px;
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     flex-shrink: 0;
@@ -1647,7 +1647,7 @@ footer {
     color: var(--text-muted);
     font-weight: 600;
     text-transform: uppercase;
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     letter-spacing: 0.5px;
     padding: 0.5rem 0.6rem;
     border-bottom: 2px solid var(--border);
@@ -1728,12 +1728,16 @@ footer {
     }
 
     .oracle-cards-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .oracle-team-name {
         max-width: 80px;
     }
+}
+
+@media (max-width: 640px) {
+    .oracle-team, .oracle-team-name { min-width: 0; }
 }
 
 @media (max-width: 480px) {
@@ -1784,7 +1788,7 @@ footer {
 
     .playoff-tile {
         width: 60px;
-        font-size: 0.68rem;
+        font-size: 0.6875rem;
     }
 
     .hero-intro {
@@ -2176,7 +2180,7 @@ footer {
   color: #0e1a2a;
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: 11px;
   margin-left: 6px;
 }
 

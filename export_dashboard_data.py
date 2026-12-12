@@ -46,6 +46,12 @@ TEAM_NAMES = {
 }
 
 
+def write_updated_json(path, updated, round_num, season):
+    """Tiny file the shared 'last updated' stamp reads on every page."""
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'updated': updated, 'round': round_num, 'season': season}, f)
+
+
 def load_json(path):
     """Load JSON file, return None on failure."""
     try:
@@ -3818,6 +3824,8 @@ def main():
 
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
+    write_updated_json(os.path.join(out_dir, 'updated.json'),
+                       output['updated'], output['round'], output['season'])
 
     print(f"\n=== Export Summary ===")
     print(f"  Output: {out_path}")

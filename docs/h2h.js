@@ -15,13 +15,6 @@ Promise.all([
     _playerStats = data.player_stats || [];
     _backtest    = backtest || [];
 
-    if (data.updated) {
-        const el = document.getElementById('last-updated');
-        const d  = new Date(data.updated);
-        el.textContent = `Updated ${d.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} UTC`;
-        el.style.display = '';
-    }
-
     populateDropdowns(data.teams || []);
 
     // Restore from URL params

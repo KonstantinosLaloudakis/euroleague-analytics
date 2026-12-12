@@ -92,6 +92,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `docs/data/percentiles/{S}.json` — Per-season player percentile ranks (this season, all seasons since 2007-08, plus position and impact for the current season), written by `build_percentiles.py`; ranking logic in `percentiles.py`
 - `docs/data/current/pace.json` — League/team pace by season, written by `calculate_game_records.py`
 - `docs/data/current/highlights.json` — Topical picks for page defaults (headline matchup, game of the round, standings leader, MVP top 2, top performers), written by `export_dashboard_data.py`
+- `docs/data/current/updated.json` — `{updated, round, season}` for the shared "last updated" line (`docs/updated-stamp.js`, every page but About); written by `export_dashboard_data.py` with the same `updated` as `dashboard.json`
 - `docs/data/current/dashboard.json` — Aggregated export consumed by the frontend
 
 ### Team Code Conventions

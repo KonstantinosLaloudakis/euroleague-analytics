@@ -22,13 +22,6 @@ Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready])
 
         buildRoundPills();
         renderRound();
-
-        // Show last-updated timestamp
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            el.textContent = `Last updated: ${new Date(data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
-            el.style.display = '';
-        }
     })
     .catch(err => {
         console.error('Failed to load game recaps:', err);
@@ -135,7 +128,7 @@ function renderRound() {
                     <div class="game-card-name">${g.awayName}</div>
                 </div>
             </div>
-            ${g.date ? `<div style="text-align:center;font-size:0.68rem;color:var(--text-muted);margin-top:0.3rem">${g.date}${g.time ? ' · ' + g.time : ''}</div>` : ''}
+            ${g.date ? `<div style="text-align:center;font-size:0.6875rem;color:var(--text-muted);margin-top:0.3rem">${g.date}${g.time ? ' · ' + g.time : ''}</div>` : ''}
             <div class="game-card-meta">
                 <div class="game-card-oracle">
                     <span class="${g.oracle.correct ? 'oracle-correct' : 'oracle-wrong'}">

@@ -137,7 +137,7 @@
         @media (max-width: 600px) {
             .tot-row { grid-template-columns: 56px 1fr 56px; gap: 0.35rem; }
             .tot-value { font-size: 0.75rem; }
-            .tot-bar-half { font-size: 0.68rem; padding: 0 0.35rem; }
+            .tot-bar-half { font-size: 0.6875rem; padding: 0 0.35rem; }
         }
 
         /* ── Simulate From Here ─────────────────────────────────── */
@@ -245,6 +245,7 @@
         <header class="page-head">
       <div class="page-head-row">
         <h1>Playoff Series</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
       </div>
       <p class="subtitle">Game-by-game results and win probability for every playoff series</p>
     </header>
@@ -255,6 +256,7 @@
     <script src="constants.js"></script>
     <script src="error-state.js"></script>
     <script src="series.js"></script>
+<script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
 <!-- End Cloudflare Web Analytics -->

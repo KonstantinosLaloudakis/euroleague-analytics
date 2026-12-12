@@ -590,8 +590,8 @@ function buildPaintCourt(p, league, teamColor) {
         return `
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${fillOp}" stroke="${fill}" stroke-width="2"/>
             <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#f0f0f5" font-size="14" font-weight="800">${fgText}</text>
-            <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#9ca3af" font-size="10">${att} att</text>
-            <text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="#8b93a1" font-size="9">${label}</text>
+            <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#9ca3af" font-size="11">${att} att</text>
+            <text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="#8b93a1" font-size="11">${label}</text>
         `;
     }
 

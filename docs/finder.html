@@ -16,7 +16,7 @@
     .finder-form { padding: 16px; margin-bottom: 12px; }
     .ff-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; }
     .ff-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .ff-field > label, .ff-legend { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+    .ff-field > label, .ff-legend { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
     .ff-wide { grid-column: span 2; }
     .ff-full { grid-column: 1 / -1; }
     .finder-form select, .finder-form input[type="text"], .finder-form input[type="number"] {
@@ -59,7 +59,7 @@
     .table-scroll { max-width: 100%; }
     .finder-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .finder-table thead th {
-      padding: 8px 10px; font-size: 9px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+      padding: 8px 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
       letter-spacing: .06em; background: var(--bg-primary); text-align: right; white-space: nowrap; user-select: none;
     }
     .finder-table thead th.sortable { cursor: pointer; }
@@ -125,6 +125,7 @@
     <header class="page-head">
       <div class="page-head-row">
         <h1>Game Finder</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
       </div>
       <p class="subtitle">Every player box score since 2007-08</p>
     </header>
@@ -192,5 +193,6 @@
   <script src="finder-core.js"></script>
   <script src="error-state.js"></script>
   <script src="finder.js"></script>
+<script src="updated-stamp.js"></script>
 </body>
 </html>

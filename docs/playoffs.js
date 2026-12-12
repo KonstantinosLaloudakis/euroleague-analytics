@@ -180,15 +180,6 @@ async function init() {
                 : (b.wins - a.wins || b.adj_net - a.adj_net)
         );
 
-        if (data.updated) {
-            const el = document.getElementById('last-updated');
-            if (el) {
-                const d = new Date(data.updated);
-                el.textContent = `Data as of Round ${data.round || ''} · Updated ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-                el.style.display = '';
-            }
-        }
-
         _matchupProbs = data.playoff_matchup_probs || {};
         _realResults = data.playoff_results || null;
         _serverOdds = data.championship_odds || null;
@@ -1541,7 +1532,7 @@ function renderPathDetailTree(entry, container) {
         });
         // Round header above column — two-line so it fits in narrower columns
         svg += `<text x="${cx}" y="14" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="800" font-family="Outfit,sans-serif">${roundLabel(rk)}</text>`;
-        svg += `<text x="${cx}" y="28" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter,sans-serif">${reachPct}% reach · ${winPct}% win</text>`;
+        svg += `<text x="${cx}" y="28" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600" font-family="Inter,sans-serif">${reachPct}% reach · ${winPct}% win</text>`;
     });
 
     // Fork overlay: drawn after columns so labels sit on top.
@@ -1575,16 +1566,16 @@ function renderPathDetailTree(entry, container) {
             // Win label — near start, above
             const winLblX = pi1RightX + 20;
             const winLblY = centerY - 10;
-            svg += `<text x="${winLblX}" y="${winLblY}" text-anchor="start" fill="${winColor}" font-size="10" font-weight="700" font-family="Inter,sans-serif">win ${winPct}%</text>`;
+            svg += `<text x="${winLblX}" y="${winLblY}" text-anchor="start" fill="${winColor}" font-size="11" font-weight="700" font-family="Inter,sans-serif">win ${winPct}%</text>`;
             // Lose label — near start, below (paired with the red dashed pi2 edges)
             const loseLblX = pi1RightX + 20;
             const loseLblY = centerY + 18;
-            svg += `<text x="${loseLblX}" y="${loseLblY}" text-anchor="start" fill="${loseColor}" font-size="10" font-weight="700" font-family="Inter,sans-serif">lose ${losePct}%</text>`;
+            svg += `<text x="${loseLblX}" y="${loseLblY}" text-anchor="start" fill="${loseColor}" font-size="11" font-weight="700" font-family="Inter,sans-serif">lose ${losePct}%</text>`;
         } else if (isSeed910 && pi2Cx !== null) {
             // Win edge label — already drawn as green dashed pi2 edges above.
             const winLblX = pi1RightX + 20;
             const winLblY = centerY - 10;
-            svg += `<text x="${winLblX}" y="${winLblY}" text-anchor="start" fill="${winColor}" font-size="10" font-weight="700" font-family="Inter,sans-serif">win ${winPct}%</text>`;
+            svg += `<text x="${winLblX}" y="${winLblY}" text-anchor="start" fill="${winColor}" font-size="11" font-weight="700" font-family="Inter,sans-serif">win ${winPct}%</text>`;
             // Lose edge: terminates at ✗ Eliminated marker near pi2 column (below).
             const elimX = pi2Cx;
             const elimY = Math.min(height - 30, centerY + Math.max(80, (maxBranches * rowH) / 2 + 30));
@@ -1592,11 +1583,11 @@ function renderPathDetailTree(entry, container) {
             // Elim marker
             svg += `<circle cx="${elimX}" cy="${elimY}" r="16" fill="#334155" opacity="0.35" stroke="#64748b" stroke-width="1.5"/>`;
             svg += `<text x="${elimX}" y="${elimY + 6}" text-anchor="middle" fill="#94a3b8" font-size="18" font-weight="800" font-family="Inter,sans-serif">\u2715</text>`;
-            svg += `<text x="${elimX}" y="${elimY + 30}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700" font-family="Inter,sans-serif">Eliminated</text>`;
+            svg += `<text x="${elimX}" y="${elimY + 30}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" font-family="Inter,sans-serif">Eliminated</text>`;
             // Lose label — near start, below
             const loseLblX = pi1RightX + 20;
             const loseLblY = centerY + 18;
-            svg += `<text x="${loseLblX}" y="${loseLblY}" text-anchor="start" fill="${loseColor}" font-size="10" font-weight="700" font-family="Inter,sans-serif">lose ${losePct}%</text>`;
+            svg += `<text x="${loseLblX}" y="${loseLblY}" text-anchor="start" fill="${loseColor}" font-size="11" font-weight="700" font-family="Inter,sans-serif">lose ${losePct}%</text>`;
         }
     }
 
@@ -1614,12 +1605,12 @@ function nodeLabel(cx, cy, code, color, topLabel, bottomLabel) {
     const r = 22;
     let s = '';
     if (topLabel) {
-        s += `<text x="${cx}" y="${cy - 30}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter,sans-serif">${topLabel}</text>`;
+        s += `<text x="${cx}" y="${cy - 30}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600" font-family="Inter,sans-serif">${topLabel}</text>`;
     }
     s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="0.18" stroke="${color}" stroke-width="1.5"/>`;
     s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${color}" font-size="11" font-weight="800" font-family="Outfit,sans-serif">${code}</text>`;
     if (bottomLabel) {
-        s += `<text x="${cx}" y="${cy + 40}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="Inter,sans-serif">${bottomLabel}</text>`;
+        s += `<text x="${cx}" y="${cy + 40}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Inter,sans-serif">${bottomLabel}</text>`;
     }
     return s;
 }
@@ -1629,8 +1620,8 @@ function branchNode(cx, cy, code, color, oppLine, winLine) {
     let s = '';
     s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="0.18" stroke="${color}" stroke-width="1.5"/>`;
     s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${color}" font-size="11" font-weight="800" font-family="Outfit,sans-serif">${code}</text>`;
-    s += `<text x="${cx}" y="${cy + 38}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600" font-family="Inter,sans-serif">${oppLine}</text>`;
-    s += `<text x="${cx}" y="${cy + 51}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="Inter,sans-serif">${winLine}</text>`;
+    s += `<text x="${cx}" y="${cy + 38}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600" font-family="Inter,sans-serif">${oppLine}</text>`;
+    s += `<text x="${cx}" y="${cy + 51}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Inter,sans-serif">${winLine}</text>`;
     return s;
 }
 
