@@ -32,7 +32,7 @@ Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. 
 
 ```
 Phase 1: Fetch     → fetch_schedule.py, fetch_mvp_data_v2.py, fetch_pbp.py, fetch_shot_data.py, fetch_lineups.py, fetch_player_games.py, build_player_pages.py, parse_mvp_data.py, generate_clutch_data.py
-Phase 2: Compute   → build_lineups, train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo,rapm}, calculate_lineups, build_onoff, simulate_monte_carlo, build_big_moments
+Phase 2: Compute   → build_lineups, train_wp_model, calculate_{adjusted_ratings,mvp_scores,tpm,wir,wpa,elo}, calculate_lineups, build_onoff, calculate_rapm, build_impact, simulate_monte_carlo, build_big_moments
 Phase 3: Visualize → visualize_*.py, mvp_oracle.py, oracle_accuracy_tracker.py, build_round_hooks.py, build_rivalry_notes.py, export_dashboard_data.py, build_percentiles.py
 Phase 4: Animate   → visualize_standings_race.py (optional)
 Phase 5: Git       → auto-commit round-suffixed files (optional)
@@ -55,7 +55,7 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 4. Check new teams in `team_aliases.py`, `docs/constants.js`, and the Python color dicts. After adding a logo to `docs/logos/`, run `make_logo_thumbs.py`.
 5. Switch the `refresh_data.yml` cron back to Wed–Sat (`'0 1 * * 3,4,5,6'`).
 6. Commit last season's final fetch caches, which are gitignored and live only in the CI cache during the season: `git add -f data_cache/games_{prev}.csv data_cache/player_games_{prev}.csv` (download them from the last CI cache or rebuild with `fetch_lineups.py` and `fetch_player_games.py --season {prev}`).
-7. Rebuild last season's lineups locally after its final game (CI no longer touches it once `CURRENT_SEASON` is bumped): `build_lineups.py --season {prev}`, then `calculate_lineups.py`, then `build_onoff.py`; commit the changed `docs/data/lineups/` and `docs/data/onoff/` files.
+7. Rebuild last season's lineups locally after its final game (CI no longer touches it once `CURRENT_SEASON` is bumped): `build_lineups.py --season {prev}`, then `calculate_lineups.py`, then `build_onoff.py`, then `build_impact.py --all`; commit the changed `docs/data/lineups/`, `docs/data/onoff/` and `docs/data/impact/` files.
 
 ### Round Suffixing
 
@@ -76,7 +76,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - Team logos go through `docs/team-logos.js` (`TeamLogos.html(code, {size})`), 64px thumbnails in `docs/logos/64/`
 - JS unit tests: `node --test tests/js/*.test.js`
 
-**Pages:** index.html (Season Hub), team.html, players.html, h2h.html, recap.html, shots.html, network.html (Playmaking), replay.html, playoffs.html, mvp.html, pace.html (Pace), finder.html (Game Finder), onoff.html (On/Off), moments.html (Big Moments), about.html
+**Pages:** index.html (Season Hub), team.html, players.html, h2h.html, recap.html, shots.html, network.html (Playmaking), replay.html, playoffs.html, mvp.html, pace.html (Pace), finder.html (Game Finder), onoff.html (On/Off), moments.html (Big Moments), greatest.html (Greatest Players), about.html
 
 ### Key Data Files
 
@@ -90,6 +90,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - `docs/data/current/search_index.json` — Nav search index (players since 2007-08 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
 - `docs/data/finder/{S}.json` — Per-season player-games for the Game Finder (column-major), plus `players.json` and `index.json`; written by `build_player_pages.py`
 - `docs/data/onoff/{S}.json` — Per-season stints (players, teams, 10-man lineups, points, possessions, seconds, box events) for the On/Off page, plus `index.json` (seasons and each player's seasons; every season since 2007-08); written by `build_onoff.py`; computed in the browser by `docs/onoff-core.js`
+- `docs/data/impact/` — All-time impact ratings (box-score-informed RAPM per 100 team possessions, plus wins added): `{S}.json` (per season, single-season and 3-season ratings), `players.json` (career lists), `index.json` (seasons and `constants`: alpha, replacement, points per win); written by `build_impact.py` (Phase 2, after `calculate_rapm`); rendered by `greatest.html` and the Impact card on Careers pages. CI's default run reads the constants from `index.json`; `--all` is local-only (like lineups) and is the only run that recomputes them (alpha, replacement level, points per win)
 - `docs/data/moments/` — Big Moments: `{S}.json` (per season: top 25 scoring plays by swing and top 25 Scoring WPA leaders, per phase), `index.json` (seasons plus all-seasons lists), `players.json` (per career code: Scoring WPA and clutch as Σ swing / 100, games, best moment, for the Careers line); written by `build_big_moments.py` (pure helpers in `big_moments.py`; Phase 2, after `build_onoff.py`); rendered by `moments.html`/`moments.js`/`moments-core.js`. Big Moments uses the current ML win-probability model, but Replay files for 2007–2024 were built with the analytic fallback: retraining the WP model (`train_wp_model.py`) needs a Replay rebuild (`preprocess_wp_data.py --seasons ...`) to keep Replay and Big Moments consistent. Seasons 2007–2010 have minute-only PBP clocks, so their seconds are interpolated (`approx: true`)
 - `docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py`
 - `docs/data/current/rivalry_notes.json` — Rivalry Notes for every pair of current teams, written by `build_rivalry_notes.py`; rules in `rivalry_notes.py`

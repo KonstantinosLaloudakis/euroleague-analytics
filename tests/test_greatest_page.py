@@ -43,3 +43,13 @@ def test_players_rapm_tab_links_to_greatest():
     html = _read("players.html")
     assert "Other seasons and all-time leaders: Greatest Players" in html
     assert 'href="greatest.html"' in html
+
+
+def test_about_has_impact_section_with_constants():
+    import json
+    html = _read("about.html")
+    c = json.loads((DOCS / "data" / "impact" / "index.json").read_text(encoding="utf-8"))["constants"]
+    assert 'id="impact"' in html and 'href="#impact"' in html
+    assert f"{c['replacement']:.1f}".replace("-", "\u2212") in html
+    assert f"{c['points_per_win']:.1f}" in html
+    assert 'href="greatest.html"' in html
