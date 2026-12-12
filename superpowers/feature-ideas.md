@@ -35,6 +35,14 @@ game since 2007, but exports only the top lines. A full player-game table is the
 - **Free-throw-only stints.** `lineup_utils.extract_stints_detailed` drops stints with under 1 possession, so
   free throws shot in a stint with no other possession event are lost from on-court FTA (Lineups, RAPM, On/Off,
   all seasons). Small; fix by keeping such stints for box counts while excluding them from per-100 rates.
+- **Repair missing substitution rows in the lineup rebuild.** The feed sometimes drops OUT (or IN) rows, so a
+  side suddenly holds 4 or 7 players and `lineup_rebuild` blanks the rest of the game. Example: 2026-27 game 37,
+  Crvena zvezda bring on Jones and Butler at Q3 6:16 with no OUT rows (play numbers 321–322 missing from the
+  feed). That's 8 of the 16 not-fully-valid 2026-27 games (the season is at 89.3% valid all game; past seasons
+  92–98%). Rule idea: when a side has too many players, mark as gone whoever has no event until their next
+  substitution, then confirm with the minutes guard, which must stay unrelaxed. Games whose substitutions
+  contradict official minutes (7 of the 16, e.g. game 75) stay excluded. Re-downloading the 16 games on
+  2026-12-12 changed nothing, so the feed won't fix it.
 - **Rotation charts and coach minute heatmaps.** Small; stints now exist for every season since 2007-08. Good for Recap and Replay.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Historical twins / career paths.** Needs role groups (position data is weak).
