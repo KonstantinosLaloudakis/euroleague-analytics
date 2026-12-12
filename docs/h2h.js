@@ -3,14 +3,17 @@
 let _data        = null;
 let _playerStats = [];
 let _backtest    = [];
+let _rivalry     = null;
 
 // ── Boot ──────────────────────────────────────────────────────────────────
 Promise.all([
     fetchJSON('data/current/dashboard.json'),
     fetchJSON('data/current/oracle_backtest_predictions.json'),
     fetchJSON('data/current/highlights.json').catch(() => null),
+    fetchJSON('data/current/rivalry_notes.json').catch(() => null),
     PlayerLinks.ready,
-]).then(([data, backtest, highlights]) => {
+]).then(([data, backtest, highlights, rivalry]) => {
+    _rivalry     = rivalry;
     _data        = data;
     _playerStats = data.player_stats || [];
     _backtest    = backtest || [];
@@ -85,11 +88,53 @@ function onSelectionChange({ explicit = true } = {}) {
 // ── Render all ────────────────────────────────────────────────────────────
 function renderH2H(a, b) {
     renderHeader(a, b);
+    renderRivalryNotes(a.team, b.team);
     renderStatBars(a, b);
     renderMatchupHistory(a.team, b.team);
     renderPlayerComparison(a.team, b.team);
     renderOraclePrediction(a.team, b.team);
     renderRadarChart(a, b);
+}
+
+// ── Rivalry Notes ─────────────────────────────────────────────────────────
+function rivalryDeps() {
+    return {
+        players:  (_rivalry && _rivalry.players) || {},
+        teamName: code => TEAM_NAMES[code] || code,
+        fullName: PlayerNames.full,
+        escape:   PlayerNames.escape,
+        link:     (raw, label, id) => PlayerLinks.link(raw, label, { code: id }),
+    };
+}
+
+function renderRivalryNotes(codeA, codeB) {
+    const card = document.getElementById('rivalry-card');
+    if (!_rivalry) { card.style.display = 'none'; return; }
+    const deps = rivalryDeps();
+    const pair = (_rivalry.pairs || {})[RivalryText.pairKey(codeA, codeB)];
+    document.getElementById('rivalry-summary').textContent =
+        RivalryText.summary(pair, codeA, codeB, _rivalry.since, deps.teamName);
+
+    const facts = (pair && pair.facts) || [];
+    const list = document.getElementById('rivalry-list');
+    list.innerHTML = facts.map((f, i) => `
+        <li>
+            <span class="rivalry-text">${RivalryText.fill(f.text, 'html', deps)}</span>
+            <button type="button" class="rivalry-copy" data-i="${i}">Copy</button>
+        </li>`).join('');
+    list.onclick = e => {
+        const btn = e.target.closest('.rivalry-copy');
+        if (!btn) return;
+        const text = RivalryText.fill(facts[+btn.dataset.i].text, 'copy', deps) +
+            ' ' + RivalryText.shareUrl(location, codeA, codeB);
+        navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        }).catch(() => {
+            prompt('Copy this fact:', text);
+        });
+    };
+    card.style.display = '';
 }
 
 // ── VS header ─────────────────────────────────────────────────────────────
