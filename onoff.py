@@ -12,6 +12,8 @@ STAT_INDEX = {s: i for i, s in enumerate(STATS)}
 PLAYTYPE_STATS = {
     "2FGM": ("2PM", "2PA"), "2FGA": ("2PA",),
     "3FGM": ("3PM", "3PA"), "3FGA": ("3PA",),
+    "LAYUPMD": ("2PM", "2PA"), "DUNK": ("2PM", "2PA"), "LAYUPATT": ("2PA",),
+    "2FGAB": ("2PA",), "3FGAB": ("3PA",),
     "FTM": ("FTM", "FTA"), "FTA": ("FTA",),
     "O": ("OREB",), "D": ("DREB",),
     "AS": ("AST",), "ST": ("STL",), "FV": ("BLK",), "TO": ("TOV",),

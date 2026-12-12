@@ -82,3 +82,48 @@ def test_pre2024_orientation():
         if checked >= 5:
             break
     assert checked
+
+
+# ── shot codes ────────────────────────────────────────────────────────────
+
+def _poss_with(codes):
+    g = orient._game()
+    rows = pd.DataFrame({
+        'Gamecode': 5, 'NUMBEROFPLAY': range(100, 100 + len(codes)),
+        'CODETEAM': 'HOM', 'PLAYER': None, 'PLAYTYPE': codes,
+        'POINTS_A': None, 'POINTS_B': None,
+        'Lineup_AWY': [str(orient.AWAY)] * len(codes),
+        'Lineup_HOM': [str(orient.HOME)] * len(codes),
+    })
+    g = pd.concat([g, rows], ignore_index=True)
+    ca, cb = order_lineup_cols(g, ['Lineup_AWY', 'Lineup_HOM'], 'HOM')
+    from lineup_utils import extract_stints
+    return sum(s['poss'] for s in extract_stints(g, ca, cb))
+
+
+def test_all_shot_codes_count_as_possessions():
+    base = _poss_with([])
+    for code in ('2FGM', 'LAYUPMD', 'LAYUPATT', 'DUNK', '2FGAB', '3FGAB'):
+        assert _poss_with([code]) - base == pytest.approx(1.0), code
+
+
+def test_box_triples_new_shot_codes():
+    from onoff import box_triples, STAT_INDEX
+    idx = {'000001': 0}
+    ev = [('P000001', c) for c in ('LAYUPMD', 'DUNK', 'LAYUPATT', '2FGAB', '3FGAB')]
+    out = box_triples(ev, idx)
+    got = {out[i + 1]: out[i + 2] for i in range(0, len(out), 3)}
+    assert got[STAT_INDEX['2PM']] == 2
+    assert got[STAT_INDEX['2PA']] == 4
+    assert got[STAT_INDEX['3PA']] == 1
+    assert STAT_INDEX['3PM'] not in got
+
+
+@pytest.mark.parametrize('season', [2010, 2025])
+def test_league_ortg_sane(season):
+    path = os.path.join('docs', 'data', 'onoff', f'{season}.json')
+    if not os.path.exists(path):
+        pytest.skip('published on/off file missing')
+    s = json.load(open(path, encoding='utf-8'))['stints']
+    ortg = (sum(s['pa']) + sum(s['pb'])) / sum(s['poss']) * 100
+    assert 95 <= ortg <= 125, ortg
