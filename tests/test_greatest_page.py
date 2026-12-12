@@ -29,3 +29,17 @@ def test_greatest_page_loads_season_file_lazily():
     js = _read("greatest.js")
     assert "data/impact/index.json" in js
     assert "data/impact/' + " in js
+
+
+def test_player_page_has_impact_card():
+    html = _read("player.html")
+    assert html.index('src="greatest-core.js"') < html.index('src="player.js"')
+    js = _read("player.js")
+    assert "impact-card" in js and "loadImpactCard" in js
+    assert "data/impact/players.json" in js
+
+
+def test_players_rapm_tab_links_to_greatest():
+    html = _read("players.html")
+    assert "Other seasons and all-time leaders: Greatest Players" in html
+    assert 'href="greatest.html"' in html

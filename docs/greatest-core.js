@@ -53,11 +53,11 @@
     };
   }
 
-  // One player's season series -> bars for a small chart; null when nothing to draw.
+  // One player's season series (impact/players.json shape: s, rapm, rapm3, q) -> bars for a small chart; null when nothing to draw.
   function impactBars(series, view) {
     const three = view === '3';
     const bars = (series || [])
-      .map(r => ({ s: r.season, v: three ? r.rapm3 : r.rapm, low: three ? !r.q3 : !r.q }))
+      .map(r => ({ s: r.s, v: three ? r.rapm3 : r.rapm, low: three ? false : !r.q }))
       .filter(b => !isNull(b.v));
     if (!bars.length) return null;
     const vs = bars.map(b => b.v);

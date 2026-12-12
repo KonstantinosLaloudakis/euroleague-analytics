@@ -155,6 +155,16 @@
       .pct-heads { grid-template-columns: 1fr; }
       .pct-card { padding: 12px; }
     }
+    #impact-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-top: 16px; max-width: 100%; box-sizing: border-box; }
+    #impact-card[hidden] { display: none; }
+    .imp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+    .imp-title { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; }
+    .imp-title a { color: var(--text-primary); text-decoration: none; }
+    .imp-line { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+    .imp-line a { color: var(--accent-blue); text-decoration: none; }
+    .imp-note { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+    @media (max-width: 480px) { #impact-card { padding: 12px; } }
     .gc-stack { margin-top: 20px; }
     .gc-stack:empty { display: none; }
     .gc-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -226,6 +236,7 @@
   <script src="error-state.js"></script>
   <script src="heat-shade.js"></script>
   <script src="percentile-card.js"></script>
+  <script src="greatest-core.js"></script>
   <script src="player.js"></script>
 <script src="updated-stamp.js"></script>
 </body>

@@ -55,11 +55,14 @@ test('parseParams defaults, valid and invalid', () => {
 test('impactBars', () => {
   assert.equal(C.impactBars([], 'single'), null);
   assert.equal(C.impactBars(null, 'single'), null);
-  assert.equal(C.impactBars([{ season: 2020, rapm: null, q: true }], 'single'), null);
-  const r = C.impactBars([{ season: 2020, rapm: 2, q: true }, { season: 2021, rapm: -1, q: false }, { season: 2022, rapm: null }], 'single');
+  assert.equal(C.impactBars([{ s: 2020, rapm: null, q: true }], 'single'), null);
+  const r = C.impactBars([{ s: 2020, rapm: 2, q: true }, { s: 2021, rapm: -1, q: false }, { s: 2022, rapm: null }], 'single');
   assert.deepEqual(r.bars, [{ s: 2020, v: 2, low: false }, { s: 2021, v: -1, low: true }]);
   assert.equal(r.min, -1);
   assert.equal(r.max, 2);
-  const t = C.impactBars([{ season: 2022, rapm3: 4, q3: false }], '3');
-  assert.deepEqual(t.bars, [{ s: 2022, v: 4, low: true }]);
+  // a one-season series with q: false is faded
+  assert.deepEqual(C.impactBars([{ s: 2019, rapm: 1.5, q: false }], 'single').bars, [{ s: 2019, v: 1.5, low: true }]);
+  // 3-season view reads rapm3 and never fades
+  const t = C.impactBars([{ s: 2022, rapm: 1, rapm3: 4, q: false }, { s: 2023, rapm: 2, rapm3: null, q: true }], '3');
+  assert.deepEqual(t.bars, [{ s: 2022, v: 4, low: false }]);
 });
