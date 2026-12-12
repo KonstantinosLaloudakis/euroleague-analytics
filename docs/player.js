@@ -86,7 +86,7 @@ function renderChart(seasons) {
     const maxPIR = Math.max(...pirs, 1);
     const peak   = Math.max(...pirs);
     const peakSzn = seasons.find(s => s.pir === peak);
-    const H = 64, W_BAR = 18, GAP = 4;
+    const H = 64, W_BAR = 26, GAP = 10;
     const totalW = seasons.length * (W_BAR + GAP);
 
     const bars = [...seasons].reverse().map((s, i) => {
@@ -111,7 +111,7 @@ function renderChart(seasons) {
         ${peakSzn ? `<div class="chart-peak">Peak: ${peak.toFixed(1)} (${peakSzn.season})</div>` : ''}
       </div>
       <div class="pir-chart scroll-x">
-        <svg viewBox="0 0 ${totalW} ${H + 20}" style="width:100%;min-width:${Math.min(totalW, 300)}px;height:90px">
+        <svg viewBox="0 0 ${totalW} ${H + 20}" style="width:100%;min-width:${totalW}px;height:90px">
           ${bars}
         </svg>
       </div>

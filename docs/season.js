@@ -53,8 +53,8 @@ const SEASON_TAB_OPTS = {
     onSwitch(tabId) {
         if (tabId === 'tab-oracle') {
             setTimeout(() => {
-                const calibEl = document.getElementById('calibration-chart');
-                if (calibEl && calibEl._plotly) Plotly.Plots.resize(calibEl);
+                document.querySelectorAll('#tab-oracle .js-plotly-plot')
+                    .forEach(el => Plotly.Plots.resize(el));
             }, 50);
         }
     }

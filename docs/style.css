@@ -1736,6 +1736,10 @@ footer {
     }
 }
 
+@media (max-width: 640px) {
+    .oracle-team, .oracle-team-name { min-width: 0; }
+}
+
 @media (max-width: 480px) {
     .nav-toggle { min-height: 40px; }
     .site-nav {
