@@ -39,3 +39,8 @@ def test_about_has_onoff_section_in_contents():
 
 def test_onoff_js_has_no_literal_season_years():
     assert not re.findall(r"\b20[0-2]\d\b", _read("onoff.js"))
+
+
+def test_hero_onoff_link_hidden_rule_beats_inline_flex():
+    html = _read("player.html")
+    assert re.search(r"\.hero-onoff\[hidden\]\s*\{\s*display:\s*none", html)
