@@ -160,8 +160,7 @@ def main():
             )))
         results.append(('Build Lineups', run_step(
             'Rebuilding 5-man lineups from play-by-play substitutions',
-            'build_lineups.py',
-            ['--all']
+            'build_lineups.py'
         )))
         results.append(('Adjusted Ratings', run_step(
             'Computing KenPom Adjusted Ratings + SOS',
