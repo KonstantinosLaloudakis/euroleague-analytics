@@ -11,6 +11,11 @@ Method (two-pass, ported from the original calculate_rapm.py):
      for everyone when fewer than 30 players match).
   3. Pass 2: RidgeCV regularises toward that prior (fit on y - X @ prior).
 
+Stint shape: dict(a, b, pa, pb, poss, home) where `poss` is COMBINED possessions
+(both teams, as written by lineup_utils.extract_stints). fit_rapm halves it to
+team possessions, so ratings are net points per 100 team possessions and the
+reported `poss` is team possessions on court.
+
 Wins added (units: rapm in points per 100 possessions, poss in possessions):
     wins_added = (rapm - replacement) * poss / 100 / points_per_win
 """
@@ -90,7 +95,7 @@ def fit_rapm(stints, feats):
     ro, co, vo = [], [], []
     y_od, w_od = np.zeros(2 * ns), np.zeros(2 * ns)
     for i, s in enumerate(stints):
-        poss = s['poss']
+        poss = s['poss'] / 2  # combined -> team possessions
         y[i] = (s['pa'] - s['pb']) / poss * 100
         w[i] = poss
         ia = [p2i[p] for p in s['a']]

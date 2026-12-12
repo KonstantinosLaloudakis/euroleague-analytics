@@ -17,13 +17,13 @@ def _synthetic(seed=0, n_players=40, n_teams=4, n_stints=6000):
         ia = rng.choice(teams[ta], 5, replace=False)
         ib = rng.choice(teams[tb], 5, replace=False)
         home = int(rng.choice([1, -1]))
-        poss = float(rng.uniform(3, 15))
+        poss = float(rng.uniform(3, 15))  # team possessions
         margin = true[ia].sum() - true[ib].sum() + 2.5 * home + rng.normal(0, 8)
         pts_margin = margin * poss / 100
         pa = poss + pts_margin / 2
         pb = poss - pts_margin / 2
         stints.append(dict(a=[codes[i] for i in ia], b=[codes[i] for i in ib],
-                           pa=float(pa), pb=float(pb), poss=poss, home=home))
+                           pa=float(pa), pb=float(pb), poss=2 * poss, home=home))
     return codes, true, stints
 
 
@@ -97,3 +97,23 @@ def test_resolve_replacement_bounds():
 def test_wins_added_formula():
     assert abs(impact.wins_added(2.0, 1000, -2.0, 30.0) - 40 / 30) < 1e-12
     assert impact.wins_added(-3.0, 500, -2.0, 30.0) < 0
+
+
+def test_fit_rapm_reports_team_possessions():
+    codes, true, stints = _synthetic()
+    df, _ = impact.fit_rapm(stints, feats={})
+    d = df.set_index('code')
+    # stint poss is combined; reported poss is team possessions on court
+    expected = {c: 0.0 for c in codes}
+    for s in stints:
+        for p in s['a'] + s['b']:
+            expected[p] += s['poss'] / 2
+    assert all(abs(d.loc[c, 'poss'] - expected[c]) < 1e-6 for c in codes)
+    # one player in every stint, total combined poss 400 -> poss 200
+    fixed = [dict(a=['Z', 'A1', 'A2', 'A3', 'A4'], b=['B0', 'B1', 'B2', 'B3', 'B4'],
+                  pa=10.0, pb=9.0, poss=40.0, home=1) for _ in range(10)]
+    assert impact.fit_rapm(fixed, {})[0].set_index('code').loc['Z', 'poss'] == 200
+    # scale: fitted ratings track truth at slope ~1 (per 100 team possessions)
+    fit = d.loc[codes, 'rapm'].to_numpy()
+    slope = np.polyfit(true, fit, 1)[0]
+    assert 0.7 < slope < 1.3
