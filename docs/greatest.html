@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Greatest Players — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="The Euroleague players with the highest impact since 2007-08: career wins added, best single seasons and best three-season peaks, adjusted for teammates and opponents.">
+  <meta property="og:title" content="Greatest Players — Euroleague Analytics">
+  <meta property="og:description" content="Career wins added, best seasons and peaks by adjusted impact, 2007-08 to today.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gp-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+    .gp-explain { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 16px; }
+    .gp-explain a { color: var(--accent-blue); }
+    .gp-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .gp-tab {
+      min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .gp-tab[aria-selected=true] { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .gp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+    .gp-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .gp-field[hidden] { display: none; }
+    .gp-field > span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .gp-field select {
+      min-height: 44px; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .gp-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .gp-toggle button {
+      min-height: 44px; padding: 0 14px; background: var(--bg-primary); border: 0;
+      color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .gp-toggle button[aria-pressed=true] { background: var(--accent-blue); color: #fff; }
+    .gp-more { display: none; }
+
+    .gp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .gp-table th {
+      padding: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: .05em; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .gp-table th button {
+      width: 100%; min-height: 44px; padding: 8px; background: none; border: 0; color: inherit; font: inherit;
+      text-transform: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer;
+    }
+    .gp-table th.l button { text-align: left; }
+    .gp-table th[aria-sort] { color: var(--accent-green); }
+    .gp-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; white-space: nowrap; }
+    .gp-table th.l, .gp-table td.l { text-align: left; }
+    .gp-table td.rk { color: var(--text-muted); width: 28px; padding-right: 0; }
+    .gp-table td.l a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
+    .gp-table td.l a:hover { color: var(--accent-blue); }
+    .gp-table td.sorted { color: var(--accent-green); font-weight: 700; }
+    .gp-table small { display: block; color: var(--text-muted); font-size: 11px; }
+    .gp-logos { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .gp-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+    .gp-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+
+    @media (max-width: 640px) {
+      .gp-page { padding: 14px 12px; }
+      .gp-tab { flex: 1; padding: 0 6px; }
+      .gp-field { flex: 1 1 140px; }
+      .gp-field select { width: 100%; }
+      .gp-more { display: flex; }
+      .gp-table .gp-extra { display: none; }
+      .gp-table.show-more .gp-extra { display: table-cell; }
+      .gp-table th button, .gp-table td { padding-left: 5px; padding-right: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+  <script src="scroll-hint.js"></script>
+
+  <main class="gp-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Greatest Players</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">Who made their team better, 2007-08 to today</p>
+    </header>
+
+    <p class="gp-explain">
+      Impact is net points per 100 possessions compared with an average player, adjusted for teammates and opponents.
+      Wins added counts the wins a player was worth over a replacement-level player. These are estimates built from
+      play-by-play data, so small gaps between players mean little. <a href="about.html#impact">How it works</a>.
+    </p>
+
+    <div class="gp-tabs" role="tablist" aria-label="View">
+      <button class="gp-tab" role="tab" id="gp-tab-career" data-tab="career" aria-controls="gp-content">Career</button>
+      <button class="gp-tab" role="tab" id="gp-tab-best" data-tab="best" aria-controls="gp-content">Best seasons</button>
+      <button class="gp-tab" role="tab" id="gp-tab-season" data-tab="season" aria-controls="gp-content">By season</button>
+    </div>
+
+    <div class="gp-controls">
+      <label class="gp-field" id="gp-season-field" hidden><span>Season</span><select id="gp-season"></select></label>
+      <div class="gp-field" id="gp-view-field" hidden>
+        <span>Window</span>
+        <div class="gp-toggle" role="group" aria-label="Window">
+          <button type="button" data-view="single" aria-pressed="true">Single season</button>
+          <button type="button" data-view="3" aria-pressed="false">3 seasons</button>
+        </div>
+      </div>
+      <div class="gp-field gp-more" id="gp-more-field">
+        <span>Columns</span>
+        <div class="gp-toggle"><button type="button" id="gp-more" aria-pressed="false">More columns</button></div>
+      </div>
+    </div>
+
+    <div id="gp-content" role="tabpanel" aria-live="polite"><div class="gp-empty">Loading…</div></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="error-state.js"></script>
+  <script src="greatest-core.js"></script>
+  <script src="greatest.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
