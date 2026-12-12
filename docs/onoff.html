@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>On/Off — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="How a Euroleague team performs with a player on and off the court, and with or without a teammate or opponent alongside him.">
+  <meta property="og:title" content="On/Off — Euroleague Analytics">
+  <meta property="og:description" content="With-or-without-you splits per 100 possessions for every player since 2024-25.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .onoff-page { max-width: 860px; margin: 0 auto; padding: 20px 16px; }
+    .oo-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+    .oo-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .oo-field[hidden] { display: none; }
+    .oo-field > span, .oo-label {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .oo-search { position: relative; flex: 1 1 260px; }
+    .onoff-page input[type=search], .onoff-page select {
+      width: 100%; min-height: 40px; padding: 8px 12px;
+      background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-primary); font-family: inherit; font-size: 14px; outline: none;
+    }
+    .onoff-page input[type=search]:focus, .onoff-page select:focus { border-color: var(--accent-blue); }
+    .oo-results {
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin-top: 2px;
+      background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      max-height: 320px; overflow-y: auto; display: none;
+    }
+    .oo-results.open { display: block; }
+    .oo-result {
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
+      width: 100%; min-height: 40px; padding: 8px 12px; background: none; border: 0;
+      color: var(--text-primary); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+    }
+    .oo-result:hover, .oo-result.active { background: #1a2744; }
+    .oo-result small { color: var(--text-muted); font-size: 11px; }
+
+    .oo-card {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .oo-head { display: flex; align-items: center; gap: 14px; }
+    .oo-head h2 { font-size: 20px; line-height: 1.2; margin: 0; }
+    .oo-head h2 a { color: inherit; text-decoration: none; }
+    .oo-head h2 a:hover { color: var(--accent-blue); }
+    .oo-meta { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .oo-coverage { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+    .oo-filters { display: flex; flex-direction: column; gap: 8px; }
+    .oo-filter { display: flex; gap: 8px; align-items: center; }
+    .oo-filter select { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+    .oo-toggle { display: flex; flex: none; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .oo-toggle button {
+      min-height: 44px; min-width: 64px; padding: 0 10px; background: var(--bg-primary);
+      border: 0; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .oo-toggle button[aria-pressed=true] { background: var(--accent-blue); color: #fff; }
+    .oo-btn {
+      min-height: 44px; padding: 0 14px; background: var(--bg-primary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .oo-btn:hover { border-color: var(--border-hover); }
+    .oo-remove { min-width: 44px; padding: 0; font-size: 18px; line-height: 1; }
+    .oo-add { align-self: flex-start; margin-top: 4px; }
+
+    .oo-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .oo-table th {
+      padding: 6px 8px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .05em; text-align: right;
+    }
+    .oo-table th:first-child, .oo-table td:first-child { text-align: left; }
+    .oo-table td { padding: 10px 8px; text-align: right; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    .oo-table td:first-child { font-weight: 600; color: var(--text-primary); }
+    .oo-table tr.oo-diff td { font-weight: 700; }
+    .oo-note { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+    .pos { color: var(--accent-green); }
+    .neg { color: var(--accent-red); }
+
+    .oo-box { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+    .oo-stat { background: var(--bg-primary); border-radius: 8px; padding: 8px 6px; text-align: center; }
+    .oo-stat b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .oo-stat span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .oo-box.shoot { grid-template-columns: repeat(3, 1fr); }
+    .oo-box.shoot .oo-stat b { font-size: 14px; }
+    .oo-explain { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+    .oo-empty a { color: var(--accent-blue); }
+
+    @media (max-width: 640px) {
+      .oo-controls { flex-direction: column; align-items: stretch; }
+      .oo-search { flex: none; }
+      .onoff-page select, .onoff-page input[type=search] { min-height: 44px; }
+      .oo-result { min-height: 44px; }
+      .oo-filter { flex-wrap: wrap; }
+      .oo-filter select { flex: 1 1 100%; }
+      .oo-filter .oo-toggle { flex: 1 1 auto; }
+      .oo-filter .oo-toggle button { flex: 1; }
+      .oo-table { font-size: 13px; }
+      .oo-table th, .oo-table td { padding: 8px 4px; }
+      .oo-box { grid-template-columns: repeat(3, 1fr); }
+      .oo-head h2 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="onoff-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>On/Off</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">How a team plays with a player on and off the court, with or without a teammate or opponent</p>
+    </header>
+
+    <div class="oo-controls">
+      <div class="oo-field oo-search">
+        <label class="oo-label" for="oo-search">Player</label>
+        <input type="search" id="oo-search" placeholder="Search a player" autocomplete="off" aria-controls="oo-results">
+        <div class="oo-results" id="oo-results" role="listbox"></div>
+      </div>
+      <label class="oo-field"><span>Season</span><select id="oo-season"></select></label>
+      <label class="oo-field" id="oo-team-field" hidden><span>Team</span><select id="oo-team"></select></label>
+    </div>
+
+    <div id="oo-content" aria-live="polite"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="error-state.js"></script>
+  <script src="onoff-core.js"></script>
+  <script src="onoff.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupTabs(player);
     setupSort(player);
     loadPercentileCard(player);   // not awaited
+    loadOnOffLink(code);   // not awaited
     loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
 });
 
@@ -66,6 +67,7 @@ function renderHero(player) {
           ${current ? `<span class="tag tag-team">${current.team_name || current.team_code}</span>` : ''}
           <span class="tag tag-span">${player.seasons.length} season${player.seasons.length !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
         </div>
+        <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
       </div>
       <div class="hero-card-stats">
         <div class="season-label">${seasonLbl}</div>
@@ -363,6 +365,19 @@ const GC_COLS = [
     ['+/-',  g => g.pm == null ? '\u2014' : (g.pm > 0 ? '+' + g.pm : g.pm), g => g.pm],
 ];
 const GC_PHASES = [['rs', 'Regular season'], ['po', 'Playoffs'], ['ff', 'Final Four']];
+
+// "On/off" link in the hero when the on/off page covers him; silent if the index fails to load.
+async function loadOnOffLink(code) {
+    try {
+        const r = await fetch('data/onoff/index.json');
+        if (!r.ok) return;
+        const seasons = (await r.json()).players[code];
+        const a = document.getElementById('hero-onoff');
+        if (!seasons || !seasons.length || !a) return;
+        a.href = `onoff.html?code=${encodeURIComponent(code)}&season=${Math.max(...seasons)}`;
+        a.hidden = false;
+    } catch { /* no link */ }
+}
 
 async function loadGameCards(code, el) {
     let file;
