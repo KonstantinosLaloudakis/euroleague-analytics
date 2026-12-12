@@ -158,3 +158,8 @@ Ordered by impact.
   `docs/updated-stamp.js`; (26) no page text under 11px (`tests/test_text_floor.py`), Career PIR chart re-spaced;
   (31) About has a contents list with jump links and back links. Also: the Season Hub no longer scrolls sideways on
   phones after opening the Oracle Forecast tab. Spec: `superpowers/specs/2026-12-11-readability-batch-design.md`.
+- **Rivalry Notes on Head-to-Head** (2026-12-12, merge `aabdb40c`): a card under the VS header with the all-time
+  Euroleague series since 2007-08 and up to 8 ranked facts for the two teams (streaks, records, Final Four meetings,
+  player records against the opponent), each with a Copy button that copies the sentence plus a link back to the
+  matchup. Written for all 190 pairs of current teams by `build_rivalry_notes.py` (rules in `rivalry_notes.py`) into
+  `docs/data/current/rivalry_notes.json`. Spec: `superpowers/specs/2026-12-12-rivalry-notes-design.md`.
