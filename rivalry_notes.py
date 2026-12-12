@@ -4,10 +4,13 @@ All functions take a DataFrame with the ``player_games`` columns (one row per pl
 Team facts cover every season in the frame ("since 2007-08"); text uses ``{t:CODE}`` tokens for clubs
 (the page fills in names) and writes dates, scores and numbers out in full.
 """
+import json
 import re
+from itertools import combinations
 
 import pandas as pd
 
+import round_hooks
 from player_games import normalize_player_id
 from season_config import FIRST_SEASON, season_label
 
@@ -448,3 +451,87 @@ def player_facts(games, m, a, b, active_ids):
     facts += _both_sides_fact(rows, a, b, active_ids)
     facts += _breakout_facts(rows, last, a, b, active_ids)
     return facts
+
+
+# ---------------------------------------------------------------- ranking and pair notes
+
+PRIORITY = ['streak_snapped', 'player_perfect', 'streak_active', 'home_streak', 'team_record_fresh', 'big_games',
+            'player_first_win', 'player_leader', 'player_high', 'margin_record', 'player_games', 'both_sides',
+            'player_breakout', 'series', 'team_record']
+PLAYER_TYPES = {'player_perfect', 'player_first_win', 'player_high', 'player_leader', 'player_games',
+                'both_sides', 'player_breakout'}
+MAX_FACTS = 8
+MAX_PER_PLAYER_TYPE = 2
+MAX_PER_PLAYER = 2
+
+
+def rank_facts(facts, fresh, cap=MAX_FACTS):
+    """Order facts (fresh first, then PRIORITY, active, value, recency, text) and apply the caps."""
+    def is_fresh(f):
+        return bool(fresh and f['cites_last'])
+
+    order = sorted(facts, key=lambda f: f['text'])
+    order.sort(key=lambda f: str(f['date']) if f['date'] is not None else '', reverse=True)   # stable
+    order.sort(key=lambda f: (not is_fresh(f), PRIORITY.index(f['key']), not f['active'], -f['value']))
+    out, per_type, per_player = [], {}, {}
+    for f in order:
+        if len(out) >= cap:
+            break
+        if f['type'] in PLAYER_TYPES and per_type.get(f['type'], 0) >= MAX_PER_PLAYER_TYPE:
+            continue
+        if any(per_player.get(p, 0) >= MAX_PER_PLAYER for p in set(f['players'])):
+            continue
+        out.append(f)
+        per_type[f['type']] = per_type.get(f['type'], 0) + 1
+        for p in set(f['players']):
+            per_player[p] = per_player.get(p, 0) + 1
+    return [{'type': f['type'], 'text': f['text'], 'fresh': is_fresh(f)} for f in out]
+
+
+def _native(v):
+    return None if pd.isna(v) else int(v)
+
+
+def pair_notes(games, a, b, season, active_ids):
+    """(entry for the pair, ids of players its facts reference)."""
+    m = meetings(games, a, b)
+    if m.empty:
+        return {'meetings': 0, 'wins': {a: 0, b: 0}, 'last': None, 'facts': []}, set()
+    last = m.iloc[-1]
+    cur = round_hooks._in_season(games, season)
+    fresh = (not cur.empty) and str(last['date']) >= str(round_hooks.round_games(cur)['date'].min())
+    facts = team_facts(m, games, a, b) + player_facts(games, m, a, b, active_ids)
+    ranked_src = rank_facts(facts, fresh)
+    ids = set()
+    for f in ranked_src:
+        ids.update(re.findall(r'\{p:([^}]+)\}', f['text']))
+    entry = {
+        'meetings': len(m),
+        'wins': {a: int((m['winner'] == a).sum()), b: int((m['winner'] == b).sum())},
+        'last': {'date': str(last['date']), 'season': int(last['season']), 'round': _native(last['round']),
+                 'phase': str(last['phase']), 'home': last['home'], 'away': last['away'],
+                 'home_pts': int(last['home_pts']), 'away_pts': int(last['away_pts'])},
+        'facts': ranked_src}
+    return entry, ids
+
+
+def current_teams(games, season, schedule_path):
+    """Sorted codes of the clubs in the current season's rows; the schedule's clubs before round one."""
+    cur = round_hooks._in_season(games, season)
+    if not cur.empty:
+        return sorted(set(cur['team']))
+    with open(schedule_path, encoding='utf-8') as fh:
+        sched = json.load(fh)
+    return sorted({g[k] for g in sched for k in ('homecode', 'awaycode') if g.get(k)})
+
+
+def build_rivalry_notes(games, season, teams):
+    """The whole rivalry_notes.json payload: every pair of ``teams``."""
+    cur = round_hooks._in_season(games, season)
+    active_ids = {normalize_player_id(i) for i in cur['player_id']}
+    pairs, ids = {}, set()
+    for a, b in combinations(sorted(teams), 2):
+        entry, used = pair_notes(games, a, b, season, active_ids)
+        pairs[f'{a}-{b}'] = entry
+        ids |= used
+    return {'season': int(season), 'since': SINCE, 'players': player_names(games, ids), 'pairs': pairs}

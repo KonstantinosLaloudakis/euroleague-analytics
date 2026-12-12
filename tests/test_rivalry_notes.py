@@ -1,6 +1,10 @@
+import json
+import re
+
 import pandas as pd
 
-from rivalry_notes import fmt_date, meetings, player_facts, player_names, team_facts
+from rivalry_notes import (PRIORITY, build_rivalry_notes, current_teams, fmt_date, meetings, pair_notes,
+                           player_facts, player_names, rank_facts, team_facts)
 
 COLS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts',
         'opp_pts', 'player_id', 'player_name', 'starter', 'minutes', 'pts', 'fg2m', 'fg2a', 'fg3m',
@@ -438,3 +442,158 @@ def test_every_player_fact_has_scope():
         if f['type'] in ('player_high', 'player_leader', 'player_games', 'player_perfect', 'both_sides'):
             assert 'since 2007-08' in f['text'], f
         assert set(f) == {'type', 'key', 'text', 'players', 'date', 'cites_last', 'active', 'value'}
+
+
+# ---------------------------------------------------------------- ranking and pair notes
+
+def rf(ftype, text='t', key=None, players=(), cites_last=False, active=False, value=0, date='2020-01-01'):
+    return {'type': ftype, 'key': key or ftype, 'text': text, 'players': list(players), 'date': date,
+            'cites_last': cites_last, 'active': active, 'value': float(value)}
+
+
+def test_rank_puts_fresh_first_then_priority():
+    facts = [rf('series', 'a'), rf('streak_snapped', 'b'), rf('margin_record', 'c', cites_last=True),
+             rf('big_games', 'd')]
+    out = rank_facts(facts, fresh=True)
+    assert [f['text'] for f in out] == ['c', 'b', 'd', 'a']
+    assert [f['fresh'] for f in out] == [True, False, False, False]
+    assert set(out[0]) == {'type', 'text', 'fresh'}
+    assert not any(f['fresh'] for f in rank_facts(facts, fresh=False))
+    assert [f['text'] for f in rank_facts(facts, fresh=False)] == ['b', 'd', 'c', 'a']
+
+
+def test_rank_fresh_team_record_uses_key_priority():
+    facts = [rf('team_record', 'old', key='team_record'), rf('team_record', 'new', key='team_record_fresh'),
+             rf('big_games', 'bg'), rf('series', 's')]
+    assert [f['text'] for f in rank_facts(facts, fresh=False)] == ['new', 'bg', 's', 'old']
+    assert PRIORITY.index('team_record_fresh') < PRIORITY.index('big_games')
+
+
+def test_rank_within_type_active_then_value_then_date_then_text():
+    facts = [rf('player_high', 'z', players=['1'], value=5), rf('player_high', 'a', players=['2'], active=True,
+                                                                  value=1)]
+    assert [f['text'] for f in rank_facts(facts, False)] == ['a', 'z']
+    facts = [rf('big_games', 'x', value=1, date=None), rf('big_games', 'y', value=1, date='2019-01-01'),
+             rf('big_games', 'w', value=1, date='2020-01-01'), rf('big_games', 'v', value=2, date='2000-01-01')]
+    assert [f['text'] for f in rank_facts(facts, False)] == ['v', 'w', 'y', 'x']
+
+
+def test_rank_caps_at_eight():
+    facts = [rf('big_games', f't{i}', value=i) for i in range(12)]
+    assert len(rank_facts(facts, False)) == 8
+    assert len(rank_facts(facts, False, cap=3)) == 3
+
+
+def test_rank_caps_two_per_player_type():
+    facts = [rf('player_high', f'h{i}', players=[str(i)], value=10 - i) for i in range(4)]
+    facts.append(rf('big_games', 'bg'))
+    facts.append(rf('big_games', 'bg2', value=-1))
+    out = rank_facts(facts, False)
+    assert [f['text'] for f in out].count('bg') == 1 and 'bg2' in [f['text'] for f in out]
+    assert len([f for f in out if f['type'] == 'player_high']) == 2
+
+
+def test_rank_caps_two_facts_per_player():
+    facts = [rf('player_perfect', 'p', players=['9']), rf('both_sides', 'b', players=['9', '8']),
+             rf('player_games', 'g', players=['9'])]
+    out = rank_facts(facts, False)
+    assert [f['text'] for f in out] == ['p', 'g']
+    # the skipped fact (both_sides) does not consume player 8's quota
+    facts.append(rf('player_breakout', 'o', players=['8']))
+    assert [f['text'] for f in rank_facts(facts, False)] == ['p', 'g', 'o']
+
+
+def test_rank_is_deterministic_on_ties():
+    facts = [rf('big_games', t) for t in ('c', 'a', 'b')]
+    first = rank_facts(facts, False)
+    assert [f['text'] for f in first] == ['a', 'b', 'c']
+    assert rank_facts(list(reversed(facts)), False) == first
+
+
+def rounds(games, mapping):
+    """Set round per gamecode on a frame."""
+    games = games.copy()
+    games['round'] = games['gamecode'].map(mapping)
+    return games
+
+
+def test_pair_notes_fresh_only_when_last_meeting_in_latest_round():
+    games = frame(game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
+                  game(2, '2026-11-01', 'AAA', 'BBB', 80, 70, season=2026),
+                  game(3, '2026-12-01', 'AAA', 'BBB', 80, 70, season=2026),
+                  game(4, '2026-12-11', 'CCC', 'DDD', 80, 70, season=2026))
+    games = rounds(games, {1: 5, 2: 10, 3: 15, 4: 16})
+    entry, _ = pair_notes(games, 'AAA', 'BBB', 2026, set())
+    assert entry['meetings'] == 3 and entry['wins'] == {'AAA': 3, 'BBB': 0}
+    assert entry['facts'] and not any(f['fresh'] for f in entry['facts'])
+    # same pair meeting in the latest round: its last-meeting facts are fresh
+    games2 = frame(game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
+                   game(2, '2026-11-01', 'AAA', 'BBB', 80, 70, season=2026),
+                   game(3, '2026-12-11', 'AAA', 'BBB', 80, 70, season=2026))
+    games2 = rounds(games2, {1: 5, 2: 10, 3: 16})
+    entry2, _ = pair_notes(games2, 'AAA', 'BBB', 2026, set())
+    assert any(f['fresh'] for f in entry2['facts'])
+
+
+def test_pair_notes_not_fresh_before_round_one():
+    games = frame(game(1, '2020-01-01', 'AAA', 'BBB', 80, 70, season=2025),
+                  game(2, '2020-02-01', 'AAA', 'BBB', 80, 70, season=2025),
+                  game(3, '2020-03-01', 'AAA', 'BBB', 80, 70, season=2025, phase='FF'))
+    entry, _ = pair_notes(games, 'AAA', 'BBB', 2026, set())
+    assert entry['facts'] and not any(f['fresh'] for f in entry['facts'])
+
+
+def test_pair_notes_last_is_json_native():
+    games = frame(game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
+                  game(2, '2026-12-11', 'BBB', 'AAA', 80, 70, season=2026))
+    games['round'] = games['round'].astype('Int64')
+    entry, ids = pair_notes(games, 'AAA', 'BBB', 2026, set())
+    assert entry['last'] == {'date': '2026-12-11', 'season': 2026, 'round': 1, 'phase': 'RS', 'home': 'BBB',
+                             'away': 'AAA', 'home_pts': 80, 'away_pts': 70}
+    json.dumps(entry)
+    assert isinstance(ids, set)
+    for f in entry['facts']:
+        assert set(f) == {'type', 'text', 'fresh'}
+
+
+def test_pair_with_no_meetings():
+    games = frame(game(1, '2026-10-01', 'AAA', 'CCC', 80, 70, season=2026))
+    entry, ids = pair_notes(games, 'AAA', 'BBB', 2026, set())
+    assert entry == {'meetings': 0, 'wins': {'AAA': 0, 'BBB': 0}, 'last': None, 'facts': []}
+    assert ids == set()
+
+
+def test_pair_with_two_meetings_has_few_facts():
+    games = frame(game(1, '2020-01-01', 'AAA', 'BBB', 80, 70), game(2, '2020-02-01', 'BBB', 'AAA', 80, 70))
+    entry, _ = pair_notes(games, 'AAA', 'BBB', 2026, set())
+    assert 1 <= len(entry['facts']) <= 3
+    assert {f['type'] for f in entry['facts']} <= {'series', 'player_leader', 'big_games'}
+    assert not any(f['type'] in ('team_record', 'margin_record') for f in entry['facts'])
+
+
+def test_current_teams_falls_back_to_schedule(tmp_path):
+    sched = tmp_path / 's.json'
+    sched.write_text(json.dumps([{'homecode': 'ZZZ', 'awaycode': 'AAA'}, {'homecode': 'BBB', 'awaycode': 'ZZZ'}]))
+    games = frame(game(1, '2025-10-01', 'AAA', 'CCC', 80, 70, season=2025))
+    assert current_teams(games, 2026, str(sched)) == ['AAA', 'BBB', 'ZZZ']
+    games2 = frame(game(1, '2026-10-01', 'QQQ', 'CCC', 80, 70, season=2026))
+    assert current_teams(games2, 2026, str(sched)) == ['CCC', 'QQQ']
+
+
+def test_build_has_every_pair_and_referenced_players():
+    g = []
+    gc = 1
+    for i, (h, a) in enumerate([('AAA', 'BBB'), ('BBB', 'AAA'), ('AAA', 'CCC'), ('AAA', 'BBB'), ('BBB', 'AAA'),
+                                ('AAA', 'BBB'), ('BBB', 'AAA')]):
+        g.append(game(gc, f'2026-10-{gc:02d}', h, a, 80, 70, season=2026))
+        gc += 1
+    games = frame(*g)
+    games['pts'] = 7
+    out = build_rivalry_notes(games, 2026, ['AAA', 'BBB', 'CCC'])
+    assert set(out['pairs']) == {'AAA-BBB', 'AAA-CCC', 'BBB-CCC'}
+    assert out['season'] == 2026 and out['since'] == '2007-08'
+    assert out['pairs']['BBB-CCC']['meetings'] == 0
+    cited = {p for pair in out['pairs'].values() for f in pair['facts'] for p in re.findall(r'\{p:([^}]+)\}', f['text'])}
+    assert cited and cited <= set(out['players'])
+    assert set(out['players']) == cited
+    json.dumps(out)
