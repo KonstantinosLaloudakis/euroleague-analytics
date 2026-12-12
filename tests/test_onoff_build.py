@@ -119,3 +119,13 @@ def test_index():
     assert idx['players']['000001'] == [2099]
     assert all(k for k in idx['players'])  # no null codes
     assert not any(None in v for v in idx['players'].values())
+
+
+def test_stray_period_row_keeps_clock_monotonic():
+    df = make_game()
+    stray = _row(18, 'AAA', 'P000001', '2FGA', 'A1, X', '09:30', 1, 3, 3, A1, B1)
+    df = pd.concat([df.iloc[:17], pd.DataFrame([stray]), df.iloc[17:]], ignore_index=True)
+    df['NUMBEROFPLAY'] = range(1, len(df) + 1)
+    st = extract_stints_detailed(df, 'Lineup_AAA', 'Lineup_BBB')
+    assert sum(s['sec'] for s in st) <= 600 + 60
+    assert [strip(s) for s in st] == extract_stints(df, 'Lineup_AAA', 'Lineup_BBB')

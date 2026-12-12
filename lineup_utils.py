@@ -167,7 +167,8 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
 
         # Track the game clock (blank MARKERTIME carries the last known value)
         period = row.get('PERIOD')
-        if pd.notna(period):
+        if pd.notna(period) and (cur_period is None or int(period) >= cur_period):
+            # rows whose PERIOD moves backwards are stray data: ignore their clock
             period = int(period)
             rem = _parse_clock(row.get('MARKERTIME'))
             if period != cur_period:
@@ -175,7 +176,7 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
                 remaining = _period_length(period) if rem is None else rem
             elif rem is not None:
                 remaining = rem
-            clock = _elapsed(cur_period, remaining)
+            clock = max(clock, _elapsed(cur_period, remaining))
 
         # Track running score
         sa = row.get('POINTS_A', np.nan)
