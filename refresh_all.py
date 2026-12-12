@@ -106,7 +106,7 @@ def main():
             ['--force']
         )))
         results.append(('Fetch Lineups', run_step(
-            'Fetching lineups and game metadata',
+            'Fetching game metadata',
             'fetch_lineups.py'
         )))
         results.append(('Fetch Player Career Stats', run_step(
@@ -158,6 +158,11 @@ def main():
                 'Training ML Win Probability Model',
                 'train_wp_model.py'
             )))
+        results.append(('Build Lineups', run_step(
+            'Rebuilding 5-man lineups from play-by-play substitutions',
+            'build_lineups.py',
+            ['--all']
+        )))
         results.append(('Adjusted Ratings', run_step(
             'Computing KenPom Adjusted Ratings + SOS',
             'calculate_adjusted_ratings.py'
@@ -260,7 +265,7 @@ def main():
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season percentile files, per-player pages and Game Finder data (git add takes directories)
-        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff') if os.path.isdir(d)]
+        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/lineups') if os.path.isdir(d)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")
