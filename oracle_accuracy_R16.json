@@ -1,37 +1,37 @@
 {
-  "n_games": 281,
-  "accuracy": 63.3,
-  "brier_score": 0.2194,
-  "log_loss": 0.6234,
+  "n_games": 289,
+  "accuracy": 64.4,
+  "brier_score": 0.2169,
+  "log_loss": 0.6187,
   "calibration": [
     {
       "Bucket": "50-60%",
-      "Count": 94,
-      "Accuracy": 56.4,
-      "AvgConfidence": 56.0
+      "Count": 97,
+      "Accuracy": 57.7,
+      "AvgConfidence": 56.1
     },
     {
       "Bucket": "60-70%",
-      "Count": 78,
-      "Accuracy": 52.6,
+      "Count": 73,
+      "Accuracy": 50.7,
       "AvgConfidence": 65.4
     },
     {
       "Bucket": "70-80%",
-      "Count": 58,
-      "Accuracy": 65.5,
-      "AvgConfidence": 75.8
+      "Count": 73,
+      "Accuracy": 69.9,
+      "AvgConfidence": 76.0
     },
     {
       "Bucket": "80-90%",
-      "Count": 24,
-      "Accuracy": 83.3,
-      "AvgConfidence": 83.8
+      "Count": 21,
+      "Accuracy": 85.7,
+      "AvgConfidence": 84.3
     },
     {
       "Bucket": "90%+",
-      "Count": 27,
-      "Accuracy": 96.3,
+      "Count": 25,
+      "Accuracy": 96.0,
       "AvgConfidence": 92.6
     }
   ],
@@ -64,7 +64,7 @@
     {
       "Round": 6,
       "Games": 30,
-      "Accuracy": 56.7
+      "Accuracy": 60.0
     },
     {
       "Round": 7,
@@ -79,7 +79,7 @@
     {
       "Round": 9,
       "Games": 30,
-      "Accuracy": 63.3
+      "Accuracy": 66.7
     },
     {
       "Round": 10,
@@ -89,12 +89,12 @@
     {
       "Round": 11,
       "Games": 10,
-      "Accuracy": 70.0
+      "Accuracy": 60.0
     },
     {
       "Round": 12,
       "Games": 10,
-      "Accuracy": 70.0
+      "Accuracy": 60.0
     },
     {
       "Round": 13,
@@ -113,8 +113,8 @@
     },
     {
       "Round": 16,
-      "Games": 12,
-      "Accuracy": 58.3
+      "Games": 20,
+      "Accuracy": 75.0
     }
   ]
 }
