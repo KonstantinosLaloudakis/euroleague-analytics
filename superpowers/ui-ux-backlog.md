@@ -41,19 +41,14 @@ Ordered by impact.
 
 25. **Playmaking chord diagram on phones:** player names around the circle are tiny rotated text. Show the
     top-combo list first on phones, or label arcs with surnames at a readable size.
+    Measured 2026-12-12: the labels are 11px in viewBox units but render at about 6.6px on a 390px phone (the
+    540-unit viewBox is scaled down); raising the font clips labels, so it needs a phone layout for the chart.
 
 ### Readability
 
-26. **Text under 11px** on about half the pages: Game Finder and Records table headers (9px); Game
-    Control labels and superlatives (9.6–10.4px); Pace, GCI History, Title Race, Compare, Lineups headers
-    (10px); playoff series-length labels (9.9px); standings cutoff labels (10.4px). Set an 11px floor.
 
 ### Consistency
 
-30. **Three "last updated" formats** ("Data as of Round 15 · Updated 10 Dec 2026", "Updated 9 Dec 2026
-    22:05 UTC", "Last updated: Dec 10, 2026, 12:05 AM"), some pages a day behind others, and many pages
-    show none. One format from one source, on every data page.
-31. **About is about 20,000px tall on phones** with no contents list. Add jump links to its sections.
 
 ### Performance (check, then decide)
 
@@ -164,3 +159,8 @@ Ordered by impact.
   tabs on Lineups/Pace/Replay/Records, Compare "View career", Hub "Full recap →"); (22) MVP Race timeline shows the
   top 5 on phones with a "Show all" toggle, legend below; (24) Game Finder form folds into a one-line summary with
   Edit after a search on phones. Spec: `superpowers/specs/2026-12-11-phone-pass-design.md`.
+- **Readability batch** (2026-12-12, merge `741522a8`): (30) one "last updated" line, "Round 16 · Updated 11 Dec
+  2026, 16:14 UTC", in the header of every page but About, from `docs/data/current/updated.json` via
+  `docs/updated-stamp.js`; (26) no page text under 11px (`tests/test_text_floor.py`), Career PIR chart re-spaced;
+  (31) About has a contents list with jump links and back links. Also: the Season Hub no longer scrolls sideways on
+  phones after opening the Oracle Forecast tab. Spec: `superpowers/specs/2026-12-11-readability-batch-design.md`.
