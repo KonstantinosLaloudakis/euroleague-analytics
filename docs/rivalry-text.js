@@ -43,11 +43,16 @@
     return lead + ' · ' + meetings;
   }
 
+  // false when the pair has no entry at all (a club missing from the notes); meetings: 0 still shows
+  function hasPair(pair) {
+    return !!pair;
+  }
+
   function shareUrl(loc, a, b) {
     return loc.origin + loc.pathname + '?a=' + a + '&b=' + b;
   }
 
-  const api = { pairKey, fill, summary, shareUrl };
+  const api = { pairKey, fill, summary, shareUrl, hasPair };
   if (typeof window !== 'undefined') window.RivalryText = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

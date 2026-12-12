@@ -5,6 +5,7 @@ Team facts cover every season in the frame ("since 2007-08"); text uses ``{t:COD
 (the page fills in names) and writes dates, scores and numbers out in full.
 """
 import json
+import os
 import re
 from itertools import combinations
 
@@ -22,13 +23,15 @@ _COLUMNS = ['season', 'gamecode', 'date', 'phase', 'round', 'home', 'away', 'hom
 
 MIN_STREAK = 3
 MIN_SNAPPED_RUN = 4
-MIN_RECORD_MEETINGS = 3
+# Records need about three seasons of history (6 meetings) to mean anything.
+MIN_RECORD_MEETINGS = 6
+MIN_MARGIN_RECORD = 15
 # Designer's call: a "matchup record set last game" needs a real history to beat, so 5 earlier meetings.
 MIN_FRESH_RECORD_HISTORY = 5
 MIN_PERFECT_GAMES = 5
 MIN_FIRST_WIN_LOSSES = 4
 # Designer's call: a single-game "matchup high" is only a record with a few meetings behind it.
-MIN_HIGH_MEETINGS = 3
+MIN_HIGH_MEETINGS = 6
 # Set after reading all 190 pairs: a points leader over one or two meetings is trivia, and a top-5 "pass" in a
 # short series is noise, so both need a real history.
 MIN_LEADER_MEETINGS = 5
@@ -38,6 +41,7 @@ MIN_BREAKOUT_EARLIER = 3
 MIN_BREAKOUT_POINTS = 15
 TOP_PASS_RANK = 5
 MAX_BOTH_SIDES = 3
+PLAYOFF_WINS = 3   # playoff series are best-of-5
 
 _TEAM_STATS = [('pts', 'points'), ('fg3a', 'three-point attempts'), ('fg3m', 'three-pointers made')]
 
@@ -273,7 +277,7 @@ def _ff_round_names(m, games):
     return names
 
 
-def _big_game_facts(m, games, a, b):
+def _big_game_facts(m, games, a, b, current_season=None):
     out = []
     ff = m[m['phase'] == 'FF']
     if len(ff):
@@ -290,7 +294,13 @@ def _big_game_facts(m, games, a, b):
         parts = []
         for season, grp in po.groupby('season', sort=True):
             wa, wb = int((grp['winner'] == a).sum()), int((grp['winner'] == b).sum())
-            if wa == wb:
+            if season == current_season and max(wa, wb) < PLAYOFF_WINS:
+                # best-of-5 not decided yet: never say "won" or "split"
+                if wa == wb:
+                    result = f"the series is tied {wa}-{wb}"
+                else:
+                    result = f"{_t(a if wa > wb else b)} lead the series {max(wa, wb)}-{min(wa, wb)}"
+            elif wa == wb:
                 result = f"split {wa}-{wb}"
             else:
                 lead = a if wa > wb else b
@@ -304,7 +314,7 @@ def _big_game_facts(m, games, a, b):
     return out
 
 
-def team_facts(m, games, a, b):
+def team_facts(m, games, a, b, season=None):
     """Team-level facts for the pair (``m`` from ``meetings``); [] when they never met."""
     if m.empty:
         return []
@@ -312,9 +322,10 @@ def team_facts(m, games, a, b):
     facts += _streak_facts(m, a, b)
     facts += _home_streak_facts(m, a, b)
     if len(m) >= MIN_RECORD_MEETINGS:
-        facts.append(_margin_fact(m, a, b))
+        if m['margin'].max() >= MIN_MARGIN_RECORD:
+            facts.append(_margin_fact(m, a, b))
         facts += _team_record_facts(m, games, a, b)
-    facts += _big_game_facts(m, games, a, b)
+    facts += _big_game_facts(m, games, a, b, season)
     return facts
 
 
@@ -376,6 +387,8 @@ def _perfect_facts(rows, a, b, active_ids):
         f = _pfact('player_perfect', text, active_ids, date=g['date'].iloc[-1], value=n)
         if not f['active']:
             f['key'] = 'player_perfect_past'   # a retired player's record ranks below the team facts
+        elif wins == 0:
+            f['key'] = 'player_perfect_winless'   # an all-loss record is less shareable than an all-win one
         out.append(f)
     return out
 
@@ -535,7 +548,7 @@ def player_facts(games, m, a, b, active_ids, fresh=True):
 # Builder's order after reading all 190 pairs: team streaks lead, an active player's perfect record next,
 # a retired player's after the all-time records.
 PRIORITY = ['streak_snapped', 'streak_active', 'player_perfect', 'home_streak', 'team_record_fresh', 'big_games',
-            'player_first_win', 'player_leader_pass', 'player_leader', 'player_high', 'player_perfect_past',
+            'player_perfect_winless', 'player_first_win', 'player_leader_pass', 'player_leader', 'player_high', 'player_perfect_past',
             'margin_record', 'player_games', 'both_sides', 'player_breakout', 'series', 'team_record']
 PLAYER_TYPES = {'player_perfect', 'player_first_win', 'player_high', 'player_leader', 'player_games',
                 'both_sides', 'player_breakout'}
@@ -582,7 +595,7 @@ def pair_notes(games, a, b, season, active_ids):
     last = m.iloc[-1]
     cur = round_hooks._in_season(games, season)
     fresh = (not cur.empty) and str(last['date']) >= str(round_hooks.round_games(cur)['date'].min())
-    facts = team_facts(m, games, a, b) + player_facts(games, m, a, b, active_ids, fresh)
+    facts = team_facts(m, games, a, b, season) + player_facts(games, m, a, b, active_ids, fresh)
     ranked_src = rank_facts(facts, fresh)
     ids = set()
     for f in ranked_src:
@@ -598,13 +611,17 @@ def pair_notes(games, a, b, season, active_ids):
 
 
 def current_teams(games, season, schedule_path):
-    """Sorted codes of the clubs in the current season's rows; the schedule's clubs before round one."""
+    """Sorted codes of the clubs in the current season's rows united with the schedule's clubs (a club may not
+    have played yet)."""
     cur = round_hooks._in_season(games, season)
-    if not cur.empty:
-        return sorted(set(cur['team']))
-    with open(schedule_path, encoding='utf-8') as fh:
-        sched = json.load(fh)
-    return sorted({g[k] for g in sched for k in ('homecode', 'awaycode') if g.get(k)})
+    teams = set(cur['team'])
+    if os.path.exists(schedule_path):
+        with open(schedule_path, encoding='utf-8') as fh:
+            sched = json.load(fh)
+        teams |= {g[k] for g in sched for k in ('homecode', 'awaycode') if g.get(k)}
+    elif not teams:
+        open(schedule_path, encoding='utf-8')   # nothing to go on: raise the missing-file error
+    return sorted(teams)
 
 
 def build_rivalry_notes(games, season, teams):

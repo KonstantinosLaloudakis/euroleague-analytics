@@ -183,12 +183,12 @@ def test_home_streak_ignores_final_four_games():
 
 
 def test_margin_record_tie_takes_most_recent():
-    games = frame(game(1, '2018-01-01', 'AAA', 'BBB', 100, 72), game(2, '2020-01-01', 'AAA', 'BBB', 90, 80),
+    games = frame(*[game(10 + i, f'2015-0{i}-01', 'AAA', 'BBB', 60, 55) for i in (1, 2, 3)], game(1, '2018-01-01', 'AAA', 'BBB', 100, 72), game(2, '2020-01-01', 'AAA', 'BBB', 90, 80),
                   game(3, '2021-03-17', 'BBB', 'AAA', 70, 98))
     f = by_type(facts_for(games), 'margin_record')
     assert 'Mar 17, 2021' in f['text'] and 'Jan 1, 2018' not in f['text'] and '28 points' in f['text']
     assert 'since 2007-08' in f['text'] and 'is tied for the widest margin' in f['text']
-    games2 = frame(game(1, '2018-01-01', 'AAA', 'BBB', 100, 70), game(2, '2020-01-01', 'AAA', 'BBB', 90, 80),
+    games2 = frame(*[game(10 + i, f'2015-0{i}-01', 'AAA', 'BBB', 60, 55) for i in (1, 2, 3)], game(1, '2018-01-01', 'AAA', 'BBB', 100, 70), game(2, '2020-01-01', 'AAA', 'BBB', 90, 80),
                    game(3, '2021-03-17', 'BBB', 'AAA', 70, 98))
     assert 'is the widest margin (30 points)' in by_type(facts_for(games2), 'margin_record')['text']
 
@@ -233,12 +233,12 @@ def test_team_record_fresh_stats_by_one_club_make_one_fact():
 
 
 def test_team_record_all_time_points_when_nothing_fresh():
-    games = frame(game(1, '2018-01-01', 'AAA', 'BBB', 110, 90), game(2, '2020-01-01', 'AAA', 'BBB', 80, 70),
+    games = frame(*[game(10 + i, f'2015-0{i}-01', 'AAA', 'BBB', 60, 55) for i in (1, 2, 3)], game(1, '2018-01-01', 'AAA', 'BBB', 110, 90), game(2, '2020-01-01', 'AAA', 'BBB', 80, 70),
                   game(3, '2021-01-01', 'AAA', 'BBB', 85, 75))
     f = by_type(facts_for(games), 'team_record')
     assert f['key'] == 'team_record' and '110 points' in f['text'] and 'Jan 1, 2018' in f['text']
     assert not f['cites_last'] and 'were the most' in f['text']
-    tie = frame(game(1, '2018-01-01', 'AAA', 'BBB', 110, 90), game(2, '2020-01-01', 'AAA', 'BBB', 80, 110),
+    tie = frame(*[game(10 + i, f'2015-0{i}-01', 'AAA', 'BBB', 60, 55) for i in (1, 2, 3)], game(1, '2018-01-01', 'AAA', 'BBB', 110, 90), game(2, '2020-01-01', 'AAA', 'BBB', 80, 110),
                 game(3, '2021-01-01', 'AAA', 'BBB', 85, 75))
     f = by_type(facts_for(tie), 'team_record')
     assert 'Jan 1, 2020' in f['text'] and 'were tied for the most' in f['text']
@@ -293,7 +293,8 @@ def test_every_team_fact_has_scope():
     ff = ff_day(2008, '2009-05-01', '2009-05-03', [('AAA', 'BBB', 84, 82), ('CCC', 'DDD', 70, 60)],
                 ('AAA', 'CCC', 70, 60))
     last = game(99, '2021-01-01', 'AAA', 'BBB', 70, 60, fg3a={'AAA': 40, 'BBB': 20})
-    facts = facts_for(frame(*earlier, *po, *ff, last))
+    big = game(50, '2019-01-01', 'AAA', 'BBB', 100, 70)   # a 30-point margin: the margin record is written
+    facts = facts_for(frame(*earlier, *po, *ff, big, last))
     assert len({f['type'] for f in facts}) >= 5
     for f in facts:
         assert 'Euroleague' in f['text'] and '{t:AAA}' in f['text'] and '{t:BBB}' in f['text'], f
@@ -400,11 +401,12 @@ def test_no_first_win_when_he_already_won_or_lost_last():
     assert of_type(pfacts(frame(*gs)), 'player_first_win') == []
 
 
-def test_player_high_tie_takes_most_recent_and_needs_three_meetings():
+def test_player_high_tie_takes_most_recent_and_needs_six_meetings():
     gs = [pgame(1, '2020-01-01', 'AAA', 'BBB', 70, 80, [('AAA', 'Q1', 'ONE, A', 30), ('BBB', 'Q2', 'TWO, B', 12)]),
           pgame(2, '2020-02-01', 'AAA', 'BBB', 70, 80, [('AAA', 'Q1', 'ONE, A', 10), ('BBB', 'Q2', 'TWO, B', 30)])]
+    gs += [pgame(i, f'2020-0{i}-01', 'AAA', 'BBB', 70, 80, [('AAA', 'Q1', 'ONE, A', 10)]) for i in (3, 4, 5)]
     assert of_type(pfacts(frame(*gs)), 'player_high') == []
-    gs.append(pgame(3, '2020-03-01', 'AAA', 'BBB', 70, 80, [('AAA', 'Q1', 'ONE, A', 10)]))
+    gs.append(pgame(6, '2020-06-01', 'AAA', 'BBB', 70, 80, [('AAA', 'Q1', 'ONE, A', 10)]))
     f = by_type(pfacts(frame(*gs)), 'player_high')
     assert '{p:Q2}' in f['text'] and '30 points on Feb 1, 2020' in f['text'] and 'since 2007-08' in f['text']
     assert not f['cites_last']
@@ -631,19 +633,22 @@ def rounds(games, mapping):
 
 
 def test_pair_notes_fresh_only_when_last_meeting_in_latest_round():
-    games = frame(game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
+    old = [game(20 + i, f'2015-0{i}-01', 'AAA', 'BBB', 80, 70, season=2014) for i in (1, 2, 3)]
+    games = frame(*old,
+                  game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
                   game(2, '2026-11-01', 'AAA', 'BBB', 80, 70, season=2026),
                   game(3, '2026-12-01', 'AAA', 'BBB', 80, 70, season=2026),
                   game(4, '2026-12-11', 'CCC', 'DDD', 80, 70, season=2026))
-    games = rounds(games, {1: 5, 2: 10, 3: 15, 4: 16})
+    games = rounds(games, {1: 5, 2: 10, 3: 15, 4: 16, 21: 1, 22: 1, 23: 1})
     entry, _ = pair_notes(games, 'AAA', 'BBB', 2026, set())
-    assert entry['meetings'] == 3 and entry['wins'] == {'AAA': 3, 'BBB': 0}
+    assert entry['meetings'] == 6 and entry['wins'] == {'AAA': 6, 'BBB': 0}
     assert entry['facts'] and not any(f['fresh'] for f in entry['facts'])
     # same pair meeting in the latest round: its last-meeting facts are fresh
-    games2 = frame(game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
+    games2 = frame(*old,
+                   game(1, '2026-10-01', 'AAA', 'BBB', 80, 70, season=2026),
                    game(2, '2026-11-01', 'AAA', 'BBB', 80, 70, season=2026),
                    game(3, '2026-12-11', 'AAA', 'BBB', 80, 70, season=2026))
-    games2 = rounds(games2, {1: 5, 2: 10, 3: 16})
+    games2 = rounds(games2, {1: 5, 2: 10, 3: 16, 21: 1, 22: 1, 23: 1})
     entry2, _ = pair_notes(games2, 'AAA', 'BBB', 2026, set())
     assert any(f['fresh'] for f in entry2['facts'])
 
@@ -690,7 +695,7 @@ def test_current_teams_falls_back_to_schedule(tmp_path):
     games = frame(game(1, '2025-10-01', 'AAA', 'CCC', 80, 70, season=2025))
     assert current_teams(games, 2026, str(sched)) == ['AAA', 'BBB', 'ZZZ']
     games2 = frame(game(1, '2026-10-01', 'QQQ', 'CCC', 80, 70, season=2026))
-    assert current_teams(games2, 2026, str(sched)) == ['CCC', 'QQQ']
+    assert current_teams(games2, 2026, str(sched)) == ['AAA', 'BBB', 'CCC', 'QQQ', 'ZZZ']
 
 
 def test_build_has_every_pair_and_referenced_players():
@@ -710,3 +715,79 @@ def test_build_has_every_pair_and_referenced_players():
     assert cited and cited <= set(out['players'])
     assert set(out['players']) == cited
     json.dumps(out)
+
+
+# ---------------------------------------------------------------- final-review fixes
+
+def _po_series(season, results):
+    """results: list of True (AAA wins) / False (BBB wins), one playoff game each."""
+    return [game(100 + i, f'{season + 1}-04-{i + 1:02d}', 'AAA', 'BBB', 80 if w else 70, 70 if w else 80,
+                 season=season, phase='PO') for i, w in enumerate(results)]
+
+
+def _po_text(results, season, current=2026):
+    games = frame(*_po_series(season, results))
+    m = meetings(games, 'AAA', 'BBB')
+    from rivalry_notes import _big_game_facts
+    return by_type(_big_game_facts(m, games, 'AAA', 'BBB', current), 'big_games')['text']
+
+
+def test_unfinished_current_series_is_not_reported_as_won():
+    t = _po_text([True, True, False], 2026)
+    assert '{t:AAA} lead the series 2-1' in t and 'won the series' not in t
+    assert 'Euroleague' in t and '{t:BBB}' in t and 'since 2007-08' in t
+
+
+def test_unfinished_current_series_tied():
+    t = _po_text([True, False], 2026)
+    assert 'the series is tied 1-1' in t and 'split' not in t and 'won the series' not in t
+
+
+def test_decided_current_series_is_a_win():
+    assert '{t:AAA} won the series 3-1' in _po_text([True, True, False, True], 2026)
+
+
+def test_past_series_unaffected_by_current_season():
+    assert '{t:AAA} won the series 2-1' in _po_text([True, True, False], 2025)
+    assert 'split 1-1' in _po_text([True, False], 2025)
+
+
+def test_record_thresholds_are_six_meetings():
+    from rivalry_notes import MIN_RECORD_MEETINGS, MIN_HIGH_MEETINGS
+    assert MIN_RECORD_MEETINGS == 6 and MIN_HIGH_MEETINGS == 6
+
+
+def test_margin_record_needs_margin_of_fifteen():
+    def six(margin):
+        return frame(*[game(i, f'2020-0{i}-01', 'AAA', 'BBB', 70 + margin, 70) for i in range(1, 7)])
+    assert of_type(facts_for(six(14)), 'margin_record') == []
+    assert len(of_type(facts_for(six(15)), 'margin_record')) == 1
+
+
+def test_five_meetings_have_no_record_facts():
+    games = frame(*[game(i, f'2020-0{i}-01', 'AAA', 'BBB', 100, 60) for i in range(1, 6)])
+    fs = facts_for(games)
+    assert of_type(fs, 'margin_record') == [] and of_type(fs, 'team_record') == []
+
+
+def test_current_teams_unions_schedule_with_games(tmp_path):
+    sched = tmp_path / 's.json'
+    sched.write_text(json.dumps([{'homecode': 'ZZZ', 'awaycode': 'AAA'}]))
+    games = frame(game(1, '2026-10-01', 'QQQ', 'CCC', 80, 70, season=2026))
+    assert current_teams(games, 2026, str(sched)) == ['AAA', 'CCC', 'QQQ', 'ZZZ']
+    assert current_teams(games, 2026, str(tmp_path / 'missing.json')) == ['CCC', 'QQQ']
+
+
+def test_winless_perfect_ranks_below_big_games():
+    assert PRIORITY.index('big_games') < PRIORITY.index('player_perfect_winless')
+    assert PRIORITY.index('player_perfect') < PRIORITY.index('home_streak')
+
+
+def test_winless_perfect_fact_key():
+    gs = [pgame(i, f'2020-0{i}-01', 'AAA', 'BBB', 80, 70, [('BBB', '008811', 'FALL, MOUSTAPHA', 5)])
+          for i in range(1, 6)]
+    f = by_type(pfacts(frame(*gs), active={'008811'}), 'player_perfect')
+    assert f['key'] == 'player_perfect_winless' and f['type'] == 'player_perfect'
+    gs2 = [pgame(i, f'2020-0{i}-01', 'AAA', 'BBB', 70, 80, [('BBB', '008811', 'FALL, MOUSTAPHA', 5)])
+           for i in range(1, 6)]
+    assert by_type(pfacts(frame(*gs2), active={'008811'}), 'player_perfect')['key'] == 'player_perfect'

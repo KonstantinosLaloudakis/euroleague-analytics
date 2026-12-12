@@ -114,6 +114,7 @@ function renderRivalryNotes(codeA, codeB) {
     if (!_rivalry) { card.style.display = 'none'; return; }
     const deps = rivalryDeps();
     const pair = (_rivalry.pairs || {})[RivalryText.pairKey(codeA, codeB)];
+    if (!RivalryText.hasPair(pair)) { card.style.display = 'none'; return; }
     document.getElementById('rivalry-summary').textContent =
         RivalryText.summary(pair, codeA, codeB, _rivalry.since, deps.teamName);
 
@@ -122,7 +123,7 @@ function renderRivalryNotes(codeA, codeB) {
     list.innerHTML = facts.map((f, i) => `
         <li>
             <span class="rivalry-text">${RivalryText.fill(f.text, 'html', deps)}</span>
-            <button type="button" class="rivalry-copy" data-i="${i}">Copy</button>
+            <button type="button" class="rivalry-copy" aria-label="Copy this fact with a link" data-i="${i}">Copy</button>
         </li>`).join('');
     list.onclick = e => {
         const btn = e.target.closest('.rivalry-copy');

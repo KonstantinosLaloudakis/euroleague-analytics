@@ -54,3 +54,9 @@ test('summary variants', () => {
 test('shareUrl', () => {
   assert.equal(R.shareUrl({ origin: 'https://x.io', pathname: '/h2h.html' }, 'OLY', 'PAN'), 'https://x.io/h2h.html?a=OLY&b=PAN');
 });
+
+test('hasPair: undefined pair is not shown, zero meetings is', () => {
+  assert.strictEqual(R.hasPair(undefined), false);
+  assert.strictEqual(R.hasPair({ meetings: 0 }), true);
+  assert.strictEqual(R.hasPair({ meetings: 3 }), true);
+});
