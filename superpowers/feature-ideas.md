@@ -108,3 +108,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   one-line summary on Careers pages. `build_big_moments.py` / `big_moments.py` write `docs/data/moments/`.
   2007-08 to 2010-11 clocks are minute-only, so their final-minute times are interpolated and marked "≈".
   Spec: `superpowers/specs/2026-12-12-big-moments-design.md`.
+- **All-time impact ratings** (2026-12-12, merge `58c328f4`): box-score-informed RAPM for every player-season
+  since 2007-08 (single season and 3-season windows, per 100 team possessions, one ridge alpha for every season,
+  rapm = O + D) and wins added (replacement −2.0 assumed, 32.8 points per win). `greatest.html` (Greatest Players)
+  under History, an Impact card on Careers pages, and the Players-page RAPM now comes from the same pipeline.
+  `impact.py` / `build_impact.py` write `docs/data/impact/`; `--all` is local-only. Validation:
+  `superpowers/reports/2026-12-12-impact-validation.md`. Spec: `superpowers/specs/2026-12-12-impact-ratings-design.md`.
