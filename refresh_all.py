@@ -232,6 +232,7 @@ def main():
         ('Oracle Forecast', 'mvp_oracle.py'),
         ('Oracle Accuracy Tracker', 'oracle_accuracy_tracker.py'),
         ('Build Round Hooks', 'build_round_hooks.py'),
+        ('Build Rivalry Notes', 'build_rivalry_notes.py'),
         ('Dashboard Export', 'export_dashboard_data.py'),
         ('Build Percentiles', 'build_percentiles.py'),
     ]
