@@ -10,7 +10,8 @@ blank (consumers drop rows whose lineup does not parse). A minutes guard blanks
 a game from the first lineup containing any player whose on-court seconds
 exceed his official minutes by more than GUARD_SECONDS.
 """
-from collections import Counter
+from bisect import bisect_left
+from collections import Counter, defaultdict
 
 import numpy as np
 import pandas as pd
@@ -117,11 +118,40 @@ def _chronological_order(periods, markers):
     return sorted(range(len(keys)), key=keys.__getitem__), late
 
 
-def _walk(rows, clocks, starters, names, cutoff):
+def _repair_side(on_team, roster, group_end, rows, own_rows):
+    """Fix one team's court after a substitution group dropped a row, or return it unchanged.
+
+    A player's own next row after the group tells whether he is on court: an event or OUT
+    means on, an IN means off, none means unknown (never moved). With 5 + k players the
+    off players are removed if exactly k are off; with 5 - k the off-court roster players
+    classified on are added if exactly k are. Anything else is left for the caller to break on.
+    """
+    def status(key):
+        rows_of = own_rows.get(key, ())
+        j = bisect_left(rows_of, group_end)
+        if j == len(rows_of):
+            return None
+        return 'off' if rows[rows_of[j]][1] == 'IN' else 'on'
+
+    gap = len(on_team) - 5
+    if gap > 0:
+        off = {k for k in on_team if status(k) == 'off'}
+        return on_team - off if len(off) == gap else on_team
+    if gap < 0:
+        back = {k for k in roster - on_team if status(k) == 'on'}
+        return on_team | back if len(back) == -gap else on_team
+    return on_team
+
+
+def _walk(rows, clocks, starters, names, cutoff, rosters):
     """Apply the substitutions. Rows from `cutoff` on stay blank.
 
-    Returns (cells, seconds, broken_idx, first_seen): cells[i] is None or a
-    {team: 'sorted name list'} dict; first_seen maps key -> first row whose cell holds him.
+    A run of consecutive IN/OUT rows is a substitution group; when it ends with a side
+    not at five, `_repair_side` tries to fix that side (a dropped IN or OUT row).
+
+    Returns (cells, seconds, broken_idx, first_seen, repairs): cells[i] is None or a
+    {team: 'sorted name list'} dict; first_seen maps key -> first row whose cell holds him;
+    repairs counts groups repaired.
     """
     on = {t: set(s) for t, s in starters.items()}
     seconds = Counter()
@@ -129,6 +159,12 @@ def _walk(rows, clocks, starters, names, cutoff):
     first_seen = {}
     broken = None
     text = {}
+    repairs = 0
+    in_group = False
+    own_rows = defaultdict(list)
+    for i, (_, _, key) in enumerate(rows):
+        if key:
+            own_rows[key].append(i)
 
     def render(team):
         text[team] = str(sorted(names[k] for k in on[team]))
@@ -140,6 +176,15 @@ def _walk(rows, clocks, starters, names, cutoff):
         if i >= cutoff:
             broken = i if broken is None else broken
             break
+        if in_group and ptype not in ('IN', 'OUT'):
+            in_group = False
+            if any(len(s) != 5 for s in on.values()):
+                fixed = {t: _repair_side(s, rosters.get(t, set()), i, rows, own_rows) for t, s in on.items()}
+                if all(len(s) == 5 for s in fixed.values()):
+                    on = fixed
+                    for t in on:
+                        render(t)
+                    repairs += 1
         dt = clocks[i] - prev
         prev = clocks[i]
         if dt:
@@ -147,6 +192,7 @@ def _walk(rows, clocks, starters, names, cutoff):
                 for k in side:
                     seconds[k] += dt
         if ptype in ('IN', 'OUT'):
+            in_group = True
             if key and team in on:
                 if ptype == 'IN':
                     on[team].add(key)
@@ -165,13 +211,13 @@ def _walk(rows, clocks, starters, names, cutoff):
         for side in on.values():
             for k in side:
                 first_seen.setdefault(k, i)
-    return cells, seconds, broken, first_seen
+    return cells, seconds, broken, first_seen, repairs
 
 
 def rebuild_game(game_pbp, game_box, names):
     """One game's rows with Lineup_{TEAM} columns, plus its stats dict."""
     stats = {'skipped': False, 'valid_all_game': False, 'broken_at': None, 'guard_hits': 0,
-             'guard_remaining': 0, 'seconds': {}}
+             'guard_remaining': 0, 'seconds': {}, 'repairs': 0}
     teams = sorted(set(game_box['team'])) if len(game_box) else []
     starters = {}
     for team in teams:
@@ -197,6 +243,8 @@ def rebuild_game(game_pbp, game_box, names):
     rows = [(g['CODETEAM'].iat[i], g['PLAYTYPE'].iat[i], keys[i]) for i in order]
     clocks = _clock_series(chrono['PERIOD'], chrono['MARKERTIME'])
 
+    rosters = {team: {k for k in map(player_key, game_box.loc[game_box['team'] == team, 'player_id']) if k}
+               for team in teams}
     official = {}
     for p, m in zip(game_box['player_id'], game_box['minutes']):
         key = player_key(p)
@@ -207,16 +255,17 @@ def rebuild_game(game_pbp, game_box, names):
         return {k for k, s in seconds.items() if k in official and s > official[k] + GUARD_SECONDS}
 
     cutoff = len(rows)
-    cells, seconds, broken, first_seen = _walk(rows, clocks, starters, names, cutoff)
+    cells, seconds, broken, first_seen, repairs = _walk(rows, clocks, starters, names, cutoff, rosters)
     bad = offenders(seconds)
     stats['guard_hits'] = len(bad)
     while bad:
         cutoff = min([cutoff - 1] + [first_seen[k] for k in bad if k in first_seen])
-        cells, seconds, _, first_seen = _walk(rows, clocks, starters, names, cutoff)
+        cells, seconds, _, first_seen, repairs = _walk(rows, clocks, starters, names, cutoff, rosters)
         broken = cutoff if broken is None else min(broken, cutoff)
         bad = offenders(seconds)
 
     stats['guard_remaining'] = len(offenders(seconds))
+    stats['repairs'] = repairs
     stats['seconds'] = dict(seconds)
     stats['valid_all_game'] = broken is None
     stats['broken_at'] = None if broken is None else int(chrono['NUMBEROFPLAY'].iloc[broken])
@@ -245,7 +294,7 @@ def rebuild_season(pbp, box):
     box_games = {gc: b for gc, b in box.groupby('gamecode')}
     frames = []
     games = len(box_games)                              # every game with a box score; none without PBP is valid
-    skipped = valid = broken = guard_hits = guard_left = 0
+    skipped = valid = broken = guard_hits = guard_left = repairs = repaired_games = 0
     covered = Counter()
     for gc, game_pbp in pbp.groupby('Gamecode'):
         game_box = box_games.get(gc)
@@ -259,6 +308,8 @@ def rebuild_season(pbp, box):
         guard_hits += st['guard_hits']
         guard_left += st['guard_remaining']
         valid += st['valid_all_game']
+        repairs += st['repairs']
+        repaired_games += bool(st['repairs'] and st['valid_all_game'])
         broken += not st['valid_all_game']
         for pid, team, m in zip(game_box['player_id'], game_box['team'], game_box['minutes']):
             key = player_key(pid)
@@ -274,6 +325,7 @@ def rebuild_season(pbp, box):
     summary = {
         'games': games, 'no_pbp': len(set(box_games) - set(pbp['Gamecode'])), 'skipped': skipped, 'valid_all_game': int(valid), 'broken': int(broken),
         'guard_hits': guard_hits, 'guard_remaining': guard_left,
+        'repairs': repairs, 'repaired_games': repaired_games,
         'median_coverage': float(np.median(ratios)) if ratios else 0.0,
     }
     if frames:
