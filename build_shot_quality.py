@@ -30,7 +30,10 @@ from season_config import ALL_SEASONS, CURRENT_SEASON
 CACHE_DIR = 'data_cache'
 OUT_DIR = os.path.join('docs', 'data', 'shots')
 
-PRIOR_K = 100
+# Prior weight (shots) pulling each season's bin rate toward the all-seasons rate. 25, not 100: the pool leans on
+# recent seasons, and k = 100 left 2007-08 with xPTS 1.6% above its actual points; k = 25 keeps every season
+# within 0.5% with the same year-to-year stability (bins under 25 attempts hold 0.25% of shots).
+PRIOR_K = 25
 MIN_FGA_SEASON = 150
 MIN_FGA_CAREER = 1000
 MIN_SEASONS_CAREER = 3
@@ -91,10 +94,11 @@ def _pooled_from_rows(rows):
     return pd.DataFrame(rows, columns=POOL_COLS)
 
 
-def season_xpts(prepared, pooled):
-    """Shots with xpts, rates shrunk toward the pooled bin rates; unreliable shots use the season's value rate."""
+def season_xpts(prepared, pooled, k=None):
+    """Shots with xpts, rates shrunk toward the pooled bin rates (prior weight k, default PRIOR_K);
+    unreliable shots use the season's value rate."""
     counts = sq.bin_rates(prepared[prepared['reliable']])
-    rates = sq.shrunk_rates(counts, pooled, PRIOR_K)
+    rates = sq.shrunk_rates(counts, pooled, PRIOR_K if k is None else k)
     value_rates = prepared.groupby('value')['made'].mean().to_dict()
     return sq.add_xpts(prepared, rates, value_rates)
 
@@ -263,7 +267,7 @@ def build_current(root, cache_dir, out_dir, constants):
     pooled = _pooled_from_rows(constants['pooled_rates'])
     floor = min_fga_current(cur.attrs['gp_max'])
     os.makedirs(out_dir, exist_ok=True)
-    payload = _write_season(out_dir, s, season_xpts(cur, pooled), floor)
+    payload = _write_season(out_dir, s, season_xpts(cur, pooled, constants['k']), floor)
     print(f"{s}: {len(cur)} shots, {len(payload['players'])} players")
     _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
     return 0

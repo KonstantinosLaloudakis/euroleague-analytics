@@ -111,6 +111,15 @@ def test_default_run_keeps_stored_constants(tmp_path, monkeypatch):
     assert after['current_season'] == CURRENT_SEASON
 
 
+def test_default_run_uses_stored_k(tmp_path, monkeypatch):
+    d = _run_all(tmp_path)
+    name = f'{CURRENT_SEASON}.json'
+    before = _load(d, name)
+    monkeypatch.setattr(bsq, 'PRIOR_K', 10_000)  # a code change to k must not leak into the CI run
+    assert bsq.main([], **d) == 0
+    assert _load(d, name) == before
+
+
 def test_files_are_valid_json_without_nan(tmp_path):
     d = _run_all(tmp_path)
     for name in ('index.json', 'players.json', f'{SEASONS[-1]}.json'):
