@@ -145,19 +145,20 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
     remaining = None
 
     def flush(end_clock):
+        # Raw possessions: no floor and no minimum, so a short stint keeps its
+        # points and may carry fractional, zero or negative possessions.
         poss = stint_fga + 0.44 * stint_fta + stint_to - stint_oreb
-        if poss >= 1:
-            stints.append({
-                'lineup_a': cur_a,
-                'lineup_b': cur_b,
-                'team_a': team_a,
-                'team_b': team_b,
-                'pts_a': last_a - start_score_a,
-                'pts_b': last_b - start_score_b,
-                'poss': max(poss, 1),
-                'sec': max(int(end_clock - stint_start), 0),
-                'events': stint_events,
-            })
+        stints.append({
+            'lineup_a': cur_a,
+            'lineup_b': cur_b,
+            'team_a': team_a,
+            'team_b': team_b,
+            'pts_a': last_a - start_score_a,
+            'pts_b': last_b - start_score_b,
+            'poss': poss,
+            'sec': max(int(end_clock - stint_start), 0),
+            'events': stint_events,
+        })
 
     for _, row in game_df.iterrows():
         la = parse_lineup(row.get(lineup_col_a))

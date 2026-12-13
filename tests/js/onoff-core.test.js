@@ -192,3 +192,14 @@ test('coverage caps each game at official minutes', () => {
   assert.ok(Math.abs(c.covered - (5 + 0 + 80 / 60)) < 1e-9);
   assert.ok(c.covered <= c.official);
 });
+
+test('split with total possessions below zero gives null ratings, no NaN', () => {
+  const d = mk();
+  d.stints.poss[0] = -4; d.stints.poss[2] = 0; d.stints.poss[4] = 2; // P on-court stints sum to -2
+  const r = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [] });
+  assert.ok(r.on.poss <= 0);
+  assert.strictEqual(r.on.ortg, null);
+  assert.strictEqual(r.on.drtg, null);
+  assert.strictEqual(r.on.net, null);
+  assert.ok(Object.values(r.on.box.per100).every(v => Number.isFinite(v)));
+});
