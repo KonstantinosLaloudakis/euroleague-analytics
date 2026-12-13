@@ -36,3 +36,21 @@ def test_shotquality_page_loads_season_file_lazily():
     js = _read("shotquality.js")
     assert "data/shots/index.json" in js
     assert "'data/shots/' + " in js
+
+
+def test_careers_line_reads_players_file():
+    js = _read("player.js")
+    assert "hero-shots" in js and "data/shots/players.json" in js and "loadShotsLine" in js
+    assert 'src="shotquality-core.js"' in _read("player.html")
+
+
+def test_about_has_shot_quality_section_with_stability_numbers():
+    import json
+    html = _read("about.html")
+    assert 'id="shot-quality"' in html and 'href="#shot-quality"' in html
+    section = html[html.index('id="shot-quality"'):]
+    section = section[:section.index("about-back")]
+    st = json.loads((DOCS / "data/shots/index.json").read_text(encoding="utf-8"))["constants"]["stability"]
+    assert f"{st['making']['r']:.2f}" in section and f"{st['quality']['r']:.2f}" in section
+    assert str(st["making"]["n"]) in section
+    assert "difficulty" not in section.lower() and "contested" not in section.lower()
