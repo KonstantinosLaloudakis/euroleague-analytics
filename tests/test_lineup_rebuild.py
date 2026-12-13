@@ -276,3 +276,82 @@ def test_consumer_seconds_match_summary_bogus_period():
     got = _consumer_seconds(out, st)
     for key, secs in st['seconds'].items():
         assert got[nm(key)] == secs, key
+
+
+# ---- late substitution runs placed at their own stamp ----
+
+def _cells(out, col='Lineup_T1'):
+    return [None if pd.isna(c) else lineup(c) for c in out[col]]
+
+
+def test_late_out_run_placed_at_its_stamp():
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T1', 'IN', 'Z1', 1, '08:00'),
+            ('T2', '2FGM', 'V', 1, '07:00'),
+            ('T1', 'OUT', 'A', 1, '08:00'),                 # A's OUT is written after the 07:00 play
+            ('T1', '2FGM', 'Z1', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, minutes={'A': 2.0, 'Z1': 2.0}, extra_box=[('T1', 'Z1', 2.0)]))
+    assert st['valid_all_game'] and st['late_subs_placed'] == 1
+    assert st['seconds']['A'] == 120 and st['seconds']['Z1'] == 120
+    assert _cells(out)[2] == sorted(nm(k) for k in ['B', 'C', 'D', 'E', 'Z1'])
+
+
+def test_late_run_with_neighbour_on_its_stamp_not_moved():
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T2', '2FGM', 'V', 1, '07:00'),
+            ('T1', 'CM', 'E', 1, '08:00'),                  # misclocked stretch: same stamp right before the run
+            ('T1', 'OUT', 'A', 1, '08:00'), ('T1', 'IN', 'Z1', 1, '08:00'),
+            ('T2', '2FGM', 'V', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+
+
+def test_late_run_after_end_of_period_at_full_length_not_moved():
+    rows = [('T1', '2FGM', 'B', 1, '05:00'),
+            ('T1', 'EP', None, 1, None),
+            ('T1', 'OUT', 'A', 1, '10:00'), ('T1', 'IN', 'Z1', 1, '10:00'),   # next period's first subs
+            ('T2', '2FGM', 'V', 2, '09:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+
+
+def test_late_run_failing_court_check_not_moved():
+    rows = [('T1', 'OUT', 'A', 1, '09:00'), ('T1', 'IN', 'Z1', 1, '09:00'),
+            ('T2', '2FGM', 'V', 1, '07:00'),
+            ('T1', 'OUT', 'A', 1, '08:00'),                 # A is already off at 08:00
+            ('T1', '2FGM', 'Z1', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0
+
+
+def test_minute_only_clock_has_no_spurious_moves():
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T1', 'OUT', 'A', 1, '09:00'), ('T1', 'IN', 'Z1', 1, '09:00'),
+            ('T2', '2FGM', 'V', 1, '08:00'),
+            ('T1', 'OUT', 'E', 1, '08:00'), ('T1', 'IN', 'Z2', 1, '08:00'),
+            ('T1', '2FGM', 'Z2', 1, '08:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0), ('T1', 'Z2', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+    assert _cells(out)[6] == sorted(nm(k) for k in ['B', 'C', 'D', 'Z1', 'Z2'])
+
+
+def test_late_run_that_moves_a_side_away_from_five_not_moved():
+    rows = [('T1', '2FGM', 'B', 1, '09:30'),
+            ('T1', 'OUT', 'A', 1, '08:00'),
+            ('T1', 'IN', 'Z1', 1, '09:00'),                 # misstamped IN: at 09:00 A is still on court
+            ('T2', '2FGM', 'V', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+
+
+def test_placed_run_that_breaks_the_minutes_guard_is_blanked():
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T1', 'IN', 'Z1', 1, '07:00'),
+            ('T2', '2FGM', 'V', 1, '06:00'),
+            ('T1', 'OUT', 'A', 1, '07:00'),                 # placed at 07:00: A plays 180 s
+            ('T1', '2FGM', 'Z1', 1, '05:00')]
+    out, st = rebuild_game(*make_game(rows, minutes={'A': 0.0, 'Z1': 2.0}, extra_box=[('T1', 'Z1', 2.0)]))
+    assert st['late_subs_placed'] == 1
+    assert st['guard_hits'] == 1 and st['guard_remaining'] == 0
+    assert not st['valid_all_game']
+    assert out['Lineup_T1'].isna().any()

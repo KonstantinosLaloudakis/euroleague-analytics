@@ -11,6 +11,7 @@ FGA_TYPES = frozenset({'2FGM', '2FGA', '2FGAB', '3FGM', '3FGA', '3FGAB',
 TO_TYPES = {'TO'}
 FTA_TYPES = {'FTM', 'FTA'}
 OREB_TYPES = {'O'}
+SUB_TYPES = frozenset({'IN', 'OUT'})
 
 
 def parse_lineup(val):
@@ -120,11 +121,12 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
 
     game_df = game_df.sort_values('NUMBEROFPLAY').copy()
 
-    # Forward-fill and clean scores
+    # Forward-fill and clean scores. A score never goes down: a row written late with a stale
+    # (lower) score must not take points back from one stint and hand them to the next.
     for col in ['POINTS_A', 'POINTS_B']:
         if col in game_df.columns:
             game_df[col] = pd.to_numeric(game_df[col], errors='coerce')
-            game_df[col] = game_df[col].ffill().fillna(0)
+            game_df[col] = game_df[col].ffill().fillna(0).cummax()
 
     stints = []
     prev_key = None
@@ -145,19 +147,26 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
     remaining = None
 
     def flush(end_clock):
+        # Raw possessions: no floor and no minimum, so a short stint keeps its
+        # points and may carry fractional, zero or negative possessions.
         poss = stint_fga + 0.44 * stint_fta + stint_to - stint_oreb
-        if poss >= 1:
-            stints.append({
-                'lineup_a': cur_a,
-                'lineup_b': cur_b,
-                'team_a': team_a,
-                'team_b': team_b,
-                'pts_a': last_a - start_score_a,
-                'pts_b': last_b - start_score_b,
-                'poss': max(poss, 1),
-                'sec': max(int(end_clock - stint_start), 0),
-                'events': stint_events,
-            })
+        # Mid-substitution state of a double sub (IN, OUT, IN, OUT): nothing happened in it, and
+        # its lineup never played. Every other stint is kept, however short.
+        if (end_clock - stint_start <= 0 and poss == 0 and last_a == start_score_a
+                and last_b == start_score_b
+                and all(pt in SUB_TYPES for _, pt in stint_events)):
+            return
+        stints.append({
+            'lineup_a': cur_a,
+            'lineup_b': cur_b,
+            'team_a': team_a,
+            'team_b': team_b,
+            'pts_a': last_a - start_score_a,
+            'pts_b': last_b - start_score_b,
+            'poss': poss,
+            'sec': max(int(end_clock - stint_start), 0),
+            'events': stint_events,
+        })
 
     for _, row in game_df.iterrows():
         la = parse_lineup(row.get(lineup_col_a))
@@ -181,14 +190,8 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
                 remaining = rem
             clock = max(clock, _elapsed(cur_period, remaining))
 
-        # Track running score
-        sa = row.get('POINTS_A', np.nan)
-        sb = row.get('POINTS_B', np.nan)
-        if pd.notna(sa):
-            last_a = float(sa)
-        if pd.notna(sb):
-            last_b = float(sb)
-
+        # A row's clock is when it happened, so the old stint ends and the new one starts at it. Its score is
+        # the state after it, so the stint boundary uses the score before it (updated below).
         if key != prev_key:
             # Flush previous stint
             if prev_key is not None:
@@ -205,6 +208,14 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
             stint_oreb = 0
             stint_start = clock
             stint_events = []
+
+        # Running score after this row: its points belong to the stint it starts or continues
+        sa = row.get('POINTS_A', np.nan)
+        sb = row.get('POINTS_B', np.nan)
+        if pd.notna(sa):
+            last_a = float(sa)
+        if pd.notna(sb):
+            last_b = float(sb)
 
         # Count possession components
         pt = row.get('PLAYTYPE', '')

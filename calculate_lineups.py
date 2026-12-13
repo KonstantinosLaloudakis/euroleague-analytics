@@ -97,7 +97,7 @@ def process_season(season, cache_dir=None):
             # combined poss from extract_stints counts both teams' plays;
             # divide by 2 to get per-team possession estimate
             team_poss = d['poss'] / 2
-            if team_poss < min_poss:
+            if team_poss <= 0 or team_poss < min_poss:
                 continue
             ortg = d['pts_for']    / team_poss * 100
             drtg = d['pts_against']/ team_poss * 100

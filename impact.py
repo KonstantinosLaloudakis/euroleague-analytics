@@ -96,6 +96,8 @@ def fit_rapm(stints, feats, alpha=None):
     alpha used (info['alpha_od'] is kept equal to it). The `prior` column is the overall box prior (pass-1
     overall rating predicted from box features); the O/D fit is centred on the O and D priors.
     """
+    # Stints keep raw possessions (zero or negative for rebound-only stretches): no weight, no rate.
+    stints = [s for s in stints if s['poss'] > 0]
     codes = sorted({p for s in stints for p in s['a'] + s['b']})
     p2i = {c: i for i, c in enumerate(codes)}
     n, ns = len(codes), len(stints)
