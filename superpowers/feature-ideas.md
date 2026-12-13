@@ -44,17 +44,11 @@ game since 2007, but exports only the top lines. A full player-game table is the
   `preprocess_wp_data.py --seasons 2007 … 2024`. Ripple: GCI history and every other replay-derived number (comebacks,
   game-winner and game-record lists built from replay WP) will shift, so check them before and after.
 
-- **Free-throw-only stints.** `lineup_utils.extract_stints_detailed` drops stints with under 1 possession, so
-  free throws shot in a stint with no other possession event are lost from on-court FTA (Lineups, RAPM, On/Off,
-  all seasons). Small; fix by keeping such stints for box counts while excluding them from per-100 rates.
-- **Repair missing substitution rows in the lineup rebuild.** The feed sometimes drops OUT (or IN) rows, so a
-  side suddenly holds 4 or 7 players and `lineup_rebuild` blanks the rest of the game. Example: 2026-27 game 37,
-  Crvena zvezda bring on Jones and Butler at Q3 6:16 with no OUT rows (play numbers 321–322 missing from the
-  feed). That's 8 of the 16 not-fully-valid 2026-27 games (the season is at 89.3% valid all game; past seasons
-  92–98%). Rule idea: when a side has too many players, mark as gone whoever has no event until their next
-  substitution, then confirm with the minutes guard, which must stay unrelaxed. Games whose substitutions
-  contradict official minutes (7 of the 16, e.g. game 75) stay excluded. Re-downloading the 16 games on
-  2026-12-12 changed nothing, so the feed won't fix it.
+- **Late substitution stamps about a minute off.** Lineup repairs place late substitution rows at their own
+  stamp; in 7 already-valid games (e.g. 2025-26 game 116) that stamp is ~60 s off (round-minute stamps, or after an
+  End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
+  Idea: distrust such stamps. Also left: 2026-27 games 34, 75, 125 (misstamped shot, ~48 interleaved late subs,
+  late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
 - **Rotation charts and coach minute heatmaps.** Small; stints now exist for every season since 2007-08. Good for Recap and Replay.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Historical twins / career paths.** Needs role groups (position data is weak).
@@ -138,3 +132,11 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   r 0.402 vs 0.462 for the current measure, 5 of 20 seasons. Also found: actual margin predicts later results better
   than expected margin (0.65 vs 0.46; leftover persists at r 0.48), so W − xW is described as not just luck.
   Report: `superpowers/reports/2026-12-13-xpts-scoring-check.md`. Spec: `superpowers/specs/2026-12-13-xpts-scoring-design.md`.
+- **Lineup repairs** (2026-12-13, merge `10e3ee23`): the feed writes many substitution rows late with their true
+  stamp, so `lineup_rebuild` places same-period late runs at their own stamp (under checks; the minutes guard
+  unchanged): games valid all game 4,971 → 5,091 of 5,197 (2026-27: 144 → 157 of 160). Short stints keep their real
+  possessions (no floor or minimum; empty 0-second substitution stints dropped), each stint starts at the score before
+  its first row and the running score never goes backwards, so valid games' stints add up to the final score (509 fell
+  short). Lineup game time 94.9% → 98.1%. All seasons' Lineups, On/Off and impact rebuilt; impact constants unchanged,
+  career top 20 same names. Report: `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
+  Spec: `superpowers/specs/2026-12-13-lineup-repairs-design.md`.
