@@ -91,3 +91,21 @@ fit's validation numbers (log loss, and how often the team that won the shot bat
 ## Left to the builder
 
 Exact verdict threshold and wording, file field names, the Games tab layout details, and the Replay card's position.
+
+## Settled after validation (controller's calls, 2026-12-13; override the text above)
+
+- **Home-court term.** P(home wins) = 1 / (1 + e^(−(a + b × expected margin))), a and b fitted jointly by maximum
+  likelihood on every game with shot data; **a = 0 for Final Four games** (neutral court). Stored as
+  `constants.win_a` / `constants.win_b`. Validation: a 0.387 (an even shot battle gives the home team 59.6%),
+  b 0.065, log loss 0.625 vs 0.693 for a coin flip; every calibration bin within 3.7 pp. Without the term home
+  teams won 8 pp more often than predicted.
+- **Regular season = phases RS and TS** (TS = Top 16, the second group stage of 2007-08 to 2015-16). Standings use
+  both; the steals filter's "Regular season" is RS + TS and "Playoffs" is PI, PO, FF. Games played differ within those
+  seasons (10 vs 24), so the standings table shows games played.
+- **Steal** stays defined by the shot battle (the winner had the lower expected margin), not by win probability; copy
+  reads "won despite losing the shot battle by X". A home team that lost the shot battle narrowly may still have been
+  the model's favourite; the list is ranked by margin, so its top is unaffected.
+- **What the expected margin measures.** Its variance is 54% field-goal attempts, 28% free throws made, 17% shot
+  quality. Copy says expected points come from how many shots a team took, where it took them, and its free throws;
+  never "shot quality" alone. Cards show FGA.
+- Coverage: 2007-08 and 2024-25 are complete; 2018-19 game 21 is missing from the source data.
