@@ -87,3 +87,10 @@ def test_stability_pairs_consecutive_qualifying_seasons():
     res = sq.stability(tables, 'making')
     assert res['n'] == 3  # d fails 2010 threshold; 2011->2013 not consecutive
     assert res['r'] == pytest.approx(1.0)
+
+
+def test_two_at_origin_is_unreliable_but_near_origin_is_rim():
+    df = shots([['P1', '2FGM', 0, 0], ['P1', '2FGM', 0, 1]])
+    out = sq.prepare(df, 2015)
+    assert list(out['reliable']) == [False, True]
+    assert out['zone'].iloc[1] == 'rim'

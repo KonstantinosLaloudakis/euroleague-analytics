@@ -10,8 +10,9 @@ Method
   - Threes: sector 'corner' if |x| >= 600 and y <= 300, else 'above' (above the break).
   - Twos: angle from the vertical axis, atan2(x, y): 'left' below -30 degrees,
     'right' above +30, else 'middle'.
-- Unreliable location: a three with d < line - 50, a two with d > line + 75, a three at (0, 0)
-  or missing coordinates. These use the season's make rate for their value, not a bin.
+- Axes: basket at the origin (0, 0) in cm, y toward mid-court, x across the court.
+- Unreliable location: a three with d < line - 50, a two with d > line + 75, any shot at exactly
+  (0, 0) (missing coordinates, not a real rim shot) or missing coordinates. These use the season's make rate for their value, not a bin.
   line = 625 cm for seasons <= 2009, 675 cm from 2010.
 - Season bin rates are shrunk toward the all-seasons rate for the same bin:
   (made + k * pooled_rate) / (att + k).
@@ -54,7 +55,7 @@ def prepare(shots, season):
     df['dbin'] = np.minimum((d // BIN_CM).fillna(LAST_BIN), LAST_BIN).astype(int)
     df['zone'] = np.where(three, 'three', np.where(d <= RIM_CM, 'rim', 'mid'))
     line = line_cm(season)
-    bad = (three & (d < line - 50)) | (~three & (d > line + 75)) | (three & (x == 0) & (y == 0)) | d.isna()
+    bad = (three & (d < line - 50)) | (~three & (d > line + 75)) | ((x == 0) & (y == 0)) | d.isna()
     df['reliable'] = ~bad
     return df
 
