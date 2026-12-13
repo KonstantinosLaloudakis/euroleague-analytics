@@ -60,3 +60,10 @@ test('trendSeries maps seasons and skips nulls', () => {
   const idx = { league: [{ season: 2007, three_share: 0.35 }, { season: 2008, three_share: null }, { season: 2009, three_share: 0.36 }] };
   assert.deepEqual(C.trendSeries(idx, 'three_share'), [{ s: 2007, v: 0.35 }, { s: 2009, v: 0.36 }]);
 });
+
+test('tickSeasons keeps the newest season and drops a tick closer than a step to it', () => {
+  assert.deepEqual(C.tickSeasons(2007, 2026, 2), [2007, 2009, 2011, 2013, 2015, 2017, 2019, 2021, 2023, 2026]);
+  assert.deepEqual(C.tickSeasons(2007, 2026, 6), [2007, 2013, 2019, 2026]);
+  assert.deepEqual(C.tickSeasons(2007, 2025, 6), [2007, 2013, 2019, 2025]);
+  assert.deepEqual(C.tickSeasons(2020, 2020, 2), [2020]);
+});

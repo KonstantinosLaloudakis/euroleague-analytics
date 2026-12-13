@@ -71,7 +71,15 @@
       .map(r => ({ s: r.season, v: r[key] }));
   }
 
-  const api = { TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  // Season ticks every `step` from s0, a full step away from the newest season, which is always the last tick.
+  function tickSeasons(s0, s1, step) {
+    const out = [];
+    for (let s = s0; s < s1; s += step) if (s === s0 || s1 - s >= step) out.push(s);
+    out.push(s1);
+    return out;
+  }
+
+  const api = { tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

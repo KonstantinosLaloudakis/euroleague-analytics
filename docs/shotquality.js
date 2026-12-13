@@ -114,10 +114,8 @@ function lineChart(width, series, fmt) {
     g += '<line class="ax" x1="' + L + '" x2="' + (width - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" opacity=".5"/>'
       + '<text class="tx" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(fmt(v)) + '</text>';
   }
-  // Ticks every `step` seasons, then always the newest season (anchored to the end); a tick too close to it is dropped.
-  const ticks = [];
-  for (let s = s0; s < s1; s += step) if (s1 - s >= step / 2 || s === s0) ticks.push(s);
-  ticks.push(s1);
+  // Ticks every `step` seasons, then always the newest season (anchored to the end); a tick closer than a step to it is dropped.
+  const ticks = Q.tickSeasons(s0, s1, step);
   ticks.forEach(s => {
     const a = s === s0 ? 'start' : (s === s1 ? 'end' : 'middle');
     g += '<text class="tx" x="' + x(s).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + a + '">' + esc(seasonLabel(s)) + '</text>';
