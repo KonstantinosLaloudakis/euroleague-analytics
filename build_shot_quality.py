@@ -346,11 +346,12 @@ def build_current(root, cache_dir, out_dir, constants):
     pooled = _pooled_from_rows(constants['pooled_rates'])
     floor = min_fga_current(cur.attrs['gp_max'])
     os.makedirs(out_dir, exist_ok=True)
-    payload = _write_season(out_dir, s, season_xpts(cur, pooled, constants['k']), floor)
+    df = season_xpts(cur, pooled, constants['k'])
+    payload = _write_season(out_dir, s, df, floor)
     print(f"{s}: {len(cur)} shots, {len(payload['players'])} players")
     b = constants.get('win_b')
     if b:
-        games, skipped = sg.game_rows(season_xpts(cur, pooled, constants['k']), load_team_games(s, root, cache_dir))
+        games, skipped = sg.game_rows(df, load_team_games(s, root, cache_dir))
         _write_games(out_dir, s, games, skipped, b)
     else:
         print('no win_b in index.json (run build_shot_quality.py --all), games file not written')
