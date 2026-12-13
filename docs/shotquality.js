@@ -26,16 +26,18 @@ function loadSeason(s) {
 }
 
 function pct(v) { return v === null || v === undefined ? '—' : (v * 100).toFixed(0) + '%'; }
-function teamName(code) { return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || code; }
+// Old clubs missing from TEAM_NAMES get their names from the Game Finder index (loaded in init, optional).
+let oldTeamNames = {};
+function teamName(code) { return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || oldTeamNames[code] || code; }
 
 // cols: {key, label, left, extra, rk, cell(row, i) -> html}. The sorted column is highlighted.
 function table(cols, rows, sort) {
   const head = cols.map(c => {
     const on = sort && c.key === sort.key;
     return '<th' + (c.aria ? ' aria-label="' + c.aria + '"' : '') + ' class="' + (c.left ? 'l' : '') + (c.extra ? ' sq-extra' : '') + '"'
-      + (on ? ' aria-sort="descending"' : '') + '>'
+      + (on ? ' aria-sort="' + (sort.asc ? 'ascending' : 'descending') + '"' : '') + '>'
       + (c.key && !sort.fixed ? '<button type="button" data-sort="' + c.key + '">' + c.label + (on ? ' ▼' : '') + '</button>'
-        : '<span class="sq-plain">' + c.label + (on && sort.fixed ? ' ▼' : '') + '</span>')
+        : '<span class="sq-plain">' + c.label + (on && sort.fixed ? (sort.asc ? ' ▲' : ' ▼') : '') + '</span>')
       + '</th>';
   }).join('');
   const body = rows.map((r, i) => '<tr>' + cols.map(c =>
@@ -53,7 +55,8 @@ const FGA = { key: 'fga', label: 'FGA', cell: r => Number(r.fga).toLocaleString(
 
 function playerLink(code, name) { return PlayerLinks.link(name, null, { code }); }
 
-function playersView(file, sortKey) {
+function playersView(file, requestedSort) {
+  const sortKey = Q.SORTS.includes(requestedSort) ? requestedSort : Q.defaultSort(sq.state.season);
   const rows = Q.playerRows(file, sortKey);
   if (!rows.length) return '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>';
   const career = sq.state.season === 'career';
@@ -72,7 +75,7 @@ function playersView(file, sortKey) {
   const thr = career
     ? 'Career: at least ' + c.min_fga_career.toLocaleString('en-US') + ' attempts over ' + c.min_seasons_career + ' or more seasons.'
     : 'Players with at least ' + (sq.state.season === c.current_season ? c.min_fga_current : c.min_fga_season) + ' attempts' + (sq.state.season === c.current_season ? ' (scaled to games played this season)' : '') + '.';
-  return table(cols, rows, { key: Q.SORTS.includes(sortKey) ? sortKey : 'making' })
+  return table(cols, rows, { key: sortKey })
     + '<p class="sq-note">Shot-making is points per shot above expected, from shot location alone. Points above expected is the season total. ' + thr + '</p>';
 }
 
@@ -92,7 +95,7 @@ function teamsView(file) {
   const note = def
     ? 'Defence shows shots allowed. A negative shot-making number is good: opponents scored fewer points per shot than their shot locations predicted. Shot quality is the expected points of the shots a team allowed. Sorted best defence first.'
     : 'Offence shows a team\'s own shots. Shot quality is the expected points of the shots it took; shot-making is what it scored above that.';
-  return lead + table(cols, rows, { key: 'making', fixed: true }) + '<p class="sq-note">' + note + '</p>';
+  return lead + table(cols, rows, { key: 'making', fixed: true, asc: def }) + '<p class="sq-note">' + note + '</p>';
 }
 
 // Inline SVG line chart sized to its container. series: [{label, color, pts: [{s, v}]}], fmt: y tick formatter.
@@ -235,6 +238,17 @@ function bind() {
   });
 }
 
+// Early in a season nobody has reached the attempts threshold yet: open the newest season that has qualifiers.
+async function newestWithQualifiers(start) {
+  const order = sq.seasons.filter(s => s <= start);
+  for (const s of order) {
+    try {
+      if ((await loadSeason(s)).players.some(r => r.q === true)) return s;
+    } catch (e) { return start; }
+  }
+  return start;
+}
+
 async function init() {
   try {
     sq.index = await fetchJSON(SQ_INDEX_URL);
@@ -247,7 +261,9 @@ async function init() {
     + '<option value="career">Career</option>';
   const p = Q.parseParams(location.search);
   const cur = sq.index.constants.current_season;
-  const season = p.season === 'career' || sq.seasons.includes(p.season) ? p.season : (sq.seasons.includes(cur) ? cur : sq.seasons[0]);
+  let season = p.season === 'career' || sq.seasons.includes(p.season) ? p.season : (sq.seasons.includes(cur) ? cur : sq.seasons[0]);
+  if (p.season === null) season = await newestWithQualifiers(season);
+  try { oldTeamNames = (await fetchJSON('data/finder/index.json')).names || {}; } catch (e) { /* codes stay as is */ }
   sq.state = { tab: p.tab, season, sort: p.sort };
   bind();
   await PlayerLinks.ready;

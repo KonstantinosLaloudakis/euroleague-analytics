@@ -43,6 +43,9 @@
     };
   }
 
+  // Career lists default to points above expected (the Careers-page rank); season views to shot-making.
+  function defaultSort(season) { return season === 'career' ? 'pae' : 'making'; }
+
   // Qualifiers only, best first by the chosen key (default shot-making).
   function playerRows(file, sort) {
     const key = SORTS.includes(sort) ? sort : 'making';
@@ -79,7 +82,7 @@
     return out;
   }
 
-  const api = { tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  const api = { defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

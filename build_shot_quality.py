@@ -196,7 +196,7 @@ def build_index(out_dir, constants):
     best_quality = sorted(qualified, key=lambda x: (-x['quality'], x['code'], x['season']))
     league = [{'season': s, **files[s]['league']} for s in seasons]
     index = {'seasons': seasons, 'built': date.today().isoformat(), 'constants': constants, 'league': league,
-             'career': ranked[:TOP_N], 'seasons_best': best_pae[:TOP_N], 'quality_best': best_quality[:TOP_N]}
+             'career': ranked, 'seasons_best': best_pae[:TOP_N], 'quality_best': best_quality[:TOP_N]}
 
     players = {}
     for code, items in series.items():

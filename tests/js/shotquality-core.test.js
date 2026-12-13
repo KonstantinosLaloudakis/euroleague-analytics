@@ -67,3 +67,8 @@ test('tickSeasons keeps the newest season and drops a tick closer than a step to
   assert.deepEqual(C.tickSeasons(2007, 2025, 6), [2007, 2013, 2019, 2025]);
   assert.deepEqual(C.tickSeasons(2020, 2020, 2), [2020]);
 });
+
+test('defaultSort is points above expected for the career list, shot-making for seasons', () => {
+  assert.equal(C.defaultSort('career'), 'pae');
+  assert.equal(C.defaultSort(2025), 'making');
+});

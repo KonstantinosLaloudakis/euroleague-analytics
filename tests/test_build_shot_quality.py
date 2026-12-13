@@ -143,9 +143,11 @@ def test_players_json_threshold_and_rank_only_for_qualifiers(tmp_path):
 def test_lists_top_100_ranked_by_pae(tmp_path):
     d = _run_all(tmp_path)
     index = _load(d, 'index.json')
+    players = _load(d, 'players.json')
+    assert len(index['career']) == sum(1 for p in players.values() if p['rank'] is not None)
     for key in ('career', 'seasons_best'):
         lst = index[key]
-        assert 0 < len(lst) <= 100
+        assert 0 < len(lst) <= (len(index['career']) if key == 'career' else 100)
         pae = [r['pae'] for r in lst]
         assert pae == sorted(pae, reverse=True)
     q = [r['quality'] for r in index['quality_best']]
