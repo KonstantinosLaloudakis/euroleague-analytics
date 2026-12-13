@@ -48,29 +48,29 @@ that became / stopped being valid all game. "Lineup game time" is Σ stint secon
 5 per overtime). "Stint pts / box pts" is Σ points inside stints ÷ Σ box-score team points. "Possessions" is Σ stint
 possessions, both teams (before: stints under 1 possession dropped, the rest floored at 1; after: raw).
 
-| Season | Games | Valid all game before | after | Late runs placed | Games gained | lost | Lineup game time before | after | Stint pts / box pts before | after | Possessions before | after | Stints with poss ≤ 0 (after) |
+| Season | Games | Valid all game before | after | Late runs placed | Games gained | lost | Lineup game time before | after | Stint pts / box pts before | after | Possessions before | after | Stints (after), of which poss ≤ 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2007-08 | 231 | 222 (96.1%) | 222 (96.1%) | 1 | 0 | 0 | 93.4% | 94.8% | 94.8% | 97.4% | 32,010 | 32,396 | 1,998 of 8,709 |
-| 2008-09 | 188 | 176 (93.6%) | 176 (93.6%) | 3 | 0 | 0 | 91.3% | 93.1% | 93.1% | 95.7% | 25,164 | 25,510 | 1,755 of 7,374 |
-| 2009-10 | 188 | 173 (92.0%) | 175 (93.1%) | 4 | 2 | 0 | 89.0% | 92.0% | 90.8% | 94.8% | 24,486 | 25,147 | 1,864 of 7,480 |
-| 2010-11 | 189 | 175 (92.6%) | 176 (93.1%) | 6 | 1 | 0 | 89.9% | 91.9% | 90.7% | 93.9% | 24,736 | 25,177 | 1,806 of 7,609 |
-| 2011-12 | 188 | 180 (95.7%) | 183 (97.3%) | 58 | 3 | 0 | 94.5% | 97.5% | 92.7% | 98.3% | 25,535 | 26,318 | 1,874 of 7,772 |
-| 2012-13 | 253 | 238 (94.1%) | 247 (97.6%) | 64 | 9 | 0 | 94.1% | 98.3% | 93.2% | 98.8% | 33,761 | 35,216 | 2,574 of 10,527 |
-| 2013-14 | 253 | 244 (96.4%) | 248 (98.0%) | 62 | 4 | 0 | 95.5% | 98.3% | 95.2% | 99.3% | 34,254 | 35,168 | 2,728 of 10,663 |
-| 2014-15 | 251 | 241 (96.0%) | 246 (98.0%) | 49 | 5 | 0 | 95.1% | 97.9% | 93.8% | 98.9% | 34,649 | 35,655 | 2,689 of 10,776 |
-| 2015-16 | 250 | 244 (97.6%) | 247 (98.8%) | 33 | 3 | 0 | 96.8% | 99.2% | 95.9% | 99.2% | 34,774 | 35,579 | 2,568 of 10,687 |
-| 2016-17 | 259 | 254 (98.1%) | 256 (98.8%) | 13 | 2 | 0 | 96.7% | 98.9% | 95.9% | 99.2% | 36,189 | 36,979 | 2,728 of 10,943 |
-| 2017-18 | 260 | 252 (96.9%) | 253 (97.3%) | 6 | 1 | 0 | 96.6% | 98.4% | 95.5% | 98.6% | 35,756 | 36,415 | 4,633 of 12,994 |
-| 2018-19 | 259 | 253 (97.7%) | 255 (98.5%) | 8 | 2 | 0 | 97.4% | 99.4% | 96.4% | 99.6% | 35,996 | 36,725 | 4,890 of 13,411 |
-| 2019-20 | 252 | 245 (97.2%) | 251 (99.6%) | 13 | 6 | 0 | 96.6% | 99.8% | 95.5% | 99.9% | 35,131 | 36,307 | 5,134 of 13,555 |
-| 2020-21 | 328 | 321 (97.9%) | 325 (99.1%) | 19 | 4 | 0 | 96.6% | 99.2% | 96.0% | 99.5% | 45,215 | 46,347 | 6,540 of 17,118 |
-| 2021-22 | 299 | 291 (97.3%) | 299 (100.0%) | 13 | 8 | 0 | 96.7% | 99.8% | 95.6% | 100.0% | 40,498 | 41,783 | 5,805 of 15,599 |
-| 2022-23 | 328 | 313 (95.4%) | 325 (99.1%) | 41 | 12 | 0 | 95.4% | 99.5% | 94.0% | 99.7% | 44,475 | 46,399 | 6,812 of 17,761 |
-| 2023-24 | 331 | 323 (97.6%) | 328 (99.1%) | 24 | 5 | 0 | 96.9% | 99.2% | 95.9% | 99.4% | 46,200 | 47,279 | 6,735 of 17,401 |
-| 2024-25 | 330 | 308 (93.3%) | 326 (98.8%) | 33 | 18 | 0 | 94.3% | 99.2% | 92.8% | 99.3% | 45,163 | 47,604 | 6,987 of 17,905 |
-| 2025-26 | 402 | 374 (93.0%) | 396 (98.5%) | 62 | 22 | 0 | 93.9% | 98.8% | 92.6% | 99.0% | 56,071 | 59,020 | 9,170 of 23,112 |
-| 2026-27 | 160 | 144 (90.0%) | 157 (98.1%) | 27 | 13 | 0 | 92.3% | 99.2% | 91.4% | 99.4% | 22,359 | 24,064 | 4,152 of 9,974 |
-| **All** | 5,199 | 4,971 (95.6%) | 5,091 (97.9%) | 539 | 120 | 0 | 94.9% | 98.1% | 94.3% | 98.7% | 712,424 | 735,088 | 83,442 |
+| 2007-08 | 231 | 222 (96.1%) | 222 (96.1%) | 1 | 0 | 0 | 93.4% | 94.8% | 94.8% | 97.4% | 32,010 | 32,396 | 296 of 7,007 |
+| 2008-09 | 188 | 176 (93.6%) | 176 (93.6%) | 3 | 0 | 0 | 91.3% | 93.1% | 93.1% | 95.7% | 25,164 | 25,510 | 298 of 5,917 |
+| 2009-10 | 188 | 173 (92.0%) | 175 (93.1%) | 4 | 2 | 0 | 89.0% | 92.0% | 90.8% | 94.8% | 24,486 | 25,147 | 346 of 5,962 |
+| 2010-11 | 189 | 175 (92.6%) | 176 (93.1%) | 6 | 1 | 0 | 89.9% | 91.9% | 90.7% | 93.9% | 24,736 | 25,177 | 316 of 6,119 |
+| 2011-12 | 188 | 180 (95.7%) | 183 (97.3%) | 58 | 3 | 0 | 94.5% | 97.5% | 92.7% | 98.3% | 25,535 | 26,318 | 338 of 6,236 |
+| 2012-13 | 253 | 238 (94.1%) | 247 (97.6%) | 64 | 9 | 0 | 94.1% | 98.3% | 93.2% | 98.8% | 33,761 | 35,216 | 456 of 8,409 |
+| 2013-14 | 253 | 244 (96.4%) | 248 (98.0%) | 62 | 4 | 0 | 95.5% | 98.3% | 95.2% | 99.3% | 34,254 | 35,168 | 505 of 8,440 |
+| 2014-15 | 251 | 241 (96.0%) | 246 (98.0%) | 49 | 5 | 0 | 95.1% | 97.9% | 93.8% | 98.9% | 34,649 | 35,655 | 460 of 8,547 |
+| 2015-16 | 250 | 244 (97.6%) | 247 (98.8%) | 33 | 3 | 0 | 96.8% | 99.2% | 95.9% | 99.2% | 34,774 | 35,579 | 447 of 8,566 |
+| 2016-17 | 259 | 254 (98.1%) | 256 (98.8%) | 13 | 2 | 0 | 96.7% | 98.9% | 95.9% | 99.2% | 36,189 | 36,979 | 454 of 8,669 |
+| 2017-18 | 260 | 252 (96.9%) | 253 (97.3%) | 6 | 1 | 0 | 96.6% | 98.4% | 95.5% | 98.6% | 35,756 | 36,415 | 487 of 8,848 |
+| 2018-19 | 259 | 253 (97.7%) | 255 (98.5%) | 8 | 2 | 0 | 97.4% | 99.4% | 96.4% | 99.6% | 35,996 | 36,725 | 534 of 9,055 |
+| 2019-20 | 252 | 245 (97.2%) | 251 (99.6%) | 13 | 6 | 0 | 96.6% | 99.8% | 95.5% | 99.9% | 35,131 | 36,307 | 474 of 8,895 |
+| 2020-21 | 328 | 321 (97.9%) | 325 (99.1%) | 19 | 4 | 0 | 96.6% | 99.2% | 96.0% | 99.5% | 45,215 | 46,347 | 639 of 11,217 |
+| 2021-22 | 299 | 291 (97.3%) | 299 (100.0%) | 13 | 8 | 0 | 96.7% | 99.8% | 95.6% | 100.0% | 40,498 | 41,783 | 567 of 10,361 |
+| 2022-23 | 328 | 313 (95.4%) | 325 (99.1%) | 41 | 12 | 0 | 95.4% | 99.5% | 94.0% | 99.7% | 44,475 | 46,399 | 708 of 11,657 |
+| 2023-24 | 331 | 323 (97.6%) | 328 (99.1%) | 24 | 5 | 0 | 96.9% | 99.2% | 95.9% | 99.4% | 46,200 | 47,279 | 656 of 11,322 |
+| 2024-25 | 330 | 308 (93.3%) | 326 (98.8%) | 33 | 18 | 0 | 94.3% | 99.2% | 92.8% | 99.3% | 45,163 | 47,604 | 642 of 11,560 |
+| 2025-26 | 402 | 374 (93.0%) | 396 (98.5%) | 62 | 22 | 0 | 93.9% | 98.8% | 92.6% | 99.0% | 56,071 | 59,020 | 731 of 14,673 |
+| 2026-27 | 160 | 144 (90.0%) | 157 (98.1%) | 27 | 13 | 0 | 92.3% | 99.2% | 91.4% | 99.4% | 22,359 | 24,064 | 329 of 6,151 |
+| **All** | 5,199 | 4,971 (95.6%) | 5,091 (97.9%) | 539 | 120 | 0 | 94.9% | 98.1% | 94.3% | 98.7% | 712,424 | 735,088 | 9,683 of 177,611 |
 
 Median share of a player's official minutes covered by lineups (`median_coverage`, players with 100+ minutes),
 before / after: 2007-08 96.1 / 96.1, 2008-09 94.8 / 94.8, 2009-10 91.4 / 92.8, 2010-11 92.3 / 92.7, 2011-12 99.3 / 99.5,
@@ -83,9 +83,12 @@ Notes:
 - The game-time and points gains have three sources: games that now resolve all game (Task 1), short stints no
   longer dropped (Task 2), and the stint-score fix (fix round 1). 2007-08 and 2008-09 gain no valid games but still
   gain about 2.6 points of points share and 1.4–1.8 of game time: those are the short stints and the score fix.
-- About a third of the kept stints have possessions ≤ 0 (rebound-only, foul-only or substitution-only stretches).
-  They carry seconds and box events; the RAPM fit skips them and `calculate_lineups` sums them into units, so the
-  per-stint rate never divides by zero. Σ possessions rose 3.2%.
+- Empty substitution stints are not kept. A double substitution written IN, OUT, IN, OUT passes through a lineup that
+  never played (0 s, 0 possessions, 0 points, only IN/OUT rows); `extract_stints_detailed` drops it (about 37% of
+  the stints before, 177,611 kept after; the files shrank by 10–25%). Every other stint stays, however short.
+  Σ possessions is unchanged. 9,683 stints (5.5%) still have possessions ≤ 0: stretches with a rebound, foul or
+  turnover that cancels the possession. They carry seconds and box events; the RAPM fit skips them and
+  `calculate_lineups` sums them into units, so the per-stint rate never divides by zero. Σ possessions rose 3.2%.
 - In games valid both before and after whose lineups changed (310 games), the gap between on-court seconds and
   official minutes (Σ over players of |seconds − official seconds|) fell 29%, from 79,880 s to 56,924 s.
 - The guard still has the last word: `guard_remaining` is 0 in every season, and no game was lost.
@@ -204,7 +207,7 @@ has the same names as the committed one in a slightly different order, so the en
 
 ## Lineups and On/Off files
 
-- `docs/data/onoff/`: every season rewritten. Stints per season equal the "after" stint counts above (2026-27: 9,974,
+- `docs/data/onoff/`: every season rewritten. Stints per season equal the "after" stint counts above (2026-27: 6,151,
   159 games with lineups; before 155 games).
 - `docs/data/lineups/`: every season rewritten; per-team possessions in units now include short stints, and points
   sit in the stint whose lineup scored them.
@@ -212,7 +215,7 @@ has the same names as the committed one in a slightly different order, so the en
 
 ## About
 
-- `#impact` Limits: "Lineups cover about 90–98% of game time per season" → "about 92–99%", plus two sentences: a
+- `#impact` Limits: "Lineups cover about 90–98% of game time per season" → "92% to almost 100%", plus two sentences: a
   substitution the feed writes late is placed at its own time; very short stretches, such as one between two free
   throws, keep their real possessions. The constants quoted there are unchanged (see above).
 - On/Off Coverage line: "about 90–98% of a player's minutes … (about 89% of its games are fully resolved so far)" →
@@ -240,6 +243,10 @@ has the same names as the committed one in a slightly different order, so the en
 - **Follow-up idea:** distrust round-minute stamps (e.g. "05:00") and End of Period rows not at full period length
   as placement targets; either may be what put these seven runs a minute off. Not done here.
 - 2007-08 to 2010-11 keep the lowest coverage (minute-only clocks; few late runs qualify there).
+- **A placed run's new lineup starts at the next play, not at the run's stamp.** Moved rows are blanked, so On/Off and
+  impact see the change on the first non-moved row after the stamp; the guard and coverage use the chronological
+  seconds. About 0.2% of those games' player-seconds (about 45 s per game against 1.2 s elsewhere in 2026-27), so the
+  "−29% gap" above is slightly smaller for consumers.
 - 106 games (2.0%) are still not valid all game; they are blanked from the break on, as before.
 - The running-maximum score trusts the play-by-play's highest score. A score that spikes too high and comes back
   would be kept; no valid game shows one (stints match the box score in all but 2017-18 g14, above).

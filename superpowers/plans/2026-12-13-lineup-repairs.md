@@ -12,6 +12,8 @@
 
 ## Global Constraints
 
+> Superseded: the inference repair was replaced by late-row placement — see the spec's 'Settled after the Task 1 diagnosis' section.
+
 - Substitution group = a run of consecutive IN/OUT rows in the walk's chronological order (never "same clock").
 - Classification by a player's own next row after the group: event or OUT → **on**; IN → **off**; no further row → **unknown**. Unknown players are never moved.
 - 5 + k players: remove the **off** players only if exactly k are off. 5 − k: add the team's off-court players classified **on** only if exactly k are. Otherwise break as today. Both sides checked independently.
@@ -32,6 +34,8 @@
 ---
 
 ### Task 1: Repair dropped substitution rows
+
+> Superseded: the inference repair was replaced by late-row placement — see the spec's 'Settled after the Task 1 diagnosis' section.
 
 **Files:**
 - Modify: `lineup_rebuild.py` (`_walk`, `rebuild_game`, `rebuild_season` stats), `build_lineups.py` (summary line gains repairs)
