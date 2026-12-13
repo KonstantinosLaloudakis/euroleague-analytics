@@ -54,8 +54,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Historical twins / career paths.** Needs role groups (position data is weak).
 - **Role archetypes and lineup chemistry.** Shares the role-group work with twins.
-- **Expected points (xPTS) and shot-making.** Highest ceiling, highest cost. 20 seasons of shots available. Label it
-  shot-location quality, not contest quality.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 
 ## Skipped for now
@@ -114,3 +112,11 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   under History, an Impact card on Careers pages, and the Players-page RAPM now comes from the same pipeline.
   `impact.py` / `build_impact.py` write `docs/data/impact/`; `--all` is local-only. Validation:
   `superpowers/reports/2026-12-12-impact-validation.md`. Spec: `superpowers/specs/2026-12-12-impact-ratings-design.md`.
+- **Shot quality: expected points and shot-making** (2026-12-13, merge `2da9c397`): location-only xPTS for every
+  field goal since 2007-08 (value × sector × 30 cm bins, each season shrunk toward the all-seasons rate with k = 25;
+  unreliable locations take the season's make rate). Shot quality (xPTS per shot), shot-making (points minus xPTS
+  per shot) and points above expected for players (season and career) and teams (offence and defence), plus a league
+  trend. `shotquality.html` (Shot Quality) under Players, a line on Careers pages, About `#shot-quality`.
+  `shot_quality.py` / `build_shot_quality.py` write `docs/data/shots/`; `--all` is local-only. Also completed the
+  2025-26 shot CSV (82 games, incl. playoffs). Validation: `superpowers/reports/2026-12-13-shot-quality-validation.md`.
+  Spec: `superpowers/specs/2026-12-13-shot-quality-design.md`.
