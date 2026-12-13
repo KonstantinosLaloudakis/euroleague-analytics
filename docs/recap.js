@@ -4,11 +4,20 @@ let _recaps = null;
 let _rounds = [];      // sorted list of available round numbers
 let _currentRound = 0;
 let _isInitialLoad = true;  // only auto-expand game on first load
+let _battles = null;   // current season's shot-battle rows by game code, or null when unavailable
+
+// Current season's shot battles; any failure leaves the verdict lines out.
+function loadBattles() {
+    return fetchJSON('data/shots/index.json')
+        .then(ix => ShotBattle.load(ix.constants.current_season))
+        .catch(() => null);
+}
 
 // ── Boot ──────────────────────────────────────────────────────────────────
-Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready])
-    .then(([data]) => {
+Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready, loadBattles()])
+    .then(([data, , battles]) => {
         _recaps = data;
+        _battles = battles;
         _rounds = Object.keys(data.rounds).map(Number).sort((a, b) => a - b);
 
         // Determine starting round from URL or default to latest
@@ -110,6 +119,8 @@ function renderRound() {
         const homeWon = g.homePts > g.awayPts;
         const margin = Math.abs(g.homePts - g.awayPts);
         const tp = g.topPerformer;
+        const battle = _battles && _battles[Number(g.gameCode)];
+        const battleLine = battle ? ShotBattle.verdict(battle, c => c === g.home ? g.homeName : c === g.away ? g.awayName : c) : '';
 
         return `
         <div class="game-card" id="game-${i}" onclick="toggleBoxScore(${i})">
@@ -139,6 +150,7 @@ function renderRound() {
                 </div>
                 <span class="margin-badge">+${margin}</span>
             </div>
+            ${battleLine ? `<div class="game-card-top-performer">Shot battle: ${battleLine.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))}</div>` : ''}
             ${tp ? `<div class="game-card-top-performer">MVP: <strong>${PlayerNames.responsiveHtml(tp.name)}</strong> — ${tp.pts}p ${tp.reb}r ${tp.ast}a (PIR ${tp.pir})</div>` : ''}
             <div class="expand-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
 

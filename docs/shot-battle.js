@@ -32,17 +32,18 @@
       + esc(name(row.away)) + ' ' + row.ap + ' points, ' + Number(row.ax).toFixed(1) + ' expected</span></div>';
   }
 
-  // Map keyed by game code, or null on any failure. One fetch per season.
+  // Map keyed by game code, or null on any failure. One fetch per season; a failure is not remembered, so a later call retries.
   function load(season) {
     if (!cache[season]) {
-      cache[season] = fetch('data/shots/games/' + season + '.json')
+      const p = fetch('data/shots/games/' + season + '.json')
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(f => {
           const m = {};
           ((f && f.games) || []).forEach(g => { m[g.gc] = g; });
           return m;
         })
-        .catch(() => null);
+        .catch(() => { if (cache[season] === p) delete cache[season]; return null; });
+      cache[season] = p;
     }
     return cache[season];
   }

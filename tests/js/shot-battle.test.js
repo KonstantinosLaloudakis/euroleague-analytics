@@ -31,3 +31,13 @@ test('load resolves null on failure', async () => {
   global.fetch = async () => ({ ok: true, json: async () => ({ games: [{ gc: 3, home: 'A' }] }) });
   assert.deepEqual(await B.load(2000), { 3: { gc: 3, home: 'A' } });
 });
+
+test('load retries after a failure but caches a success', async () => {
+  let calls = 0;
+  global.fetch = async () => { calls++; return { ok: false, status: 500 }; };
+  assert.equal(await B.load(2001), null);
+  global.fetch = async () => { calls++; return { ok: true, json: async () => ({ games: [{ gc: 9 }] }) }; };
+  assert.deepEqual(await B.load(2001), { 9: { gc: 9 } });
+  await B.load(2001);
+  assert.equal(calls, 2);
+});
