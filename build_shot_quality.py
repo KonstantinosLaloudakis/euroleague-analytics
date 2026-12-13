@@ -182,7 +182,7 @@ def build_index(out_dir, constants):
         careers[code] = {
             'code': code, 'name': names[code], 'fga': fga, 'pts': pts, 'xpts': round(xpts, 3),
             'quality': round(xpts / fga, 4), 'making': round((pts - xpts) / fga, 4), 'pae': round(pts - xpts, 2),
-            'seasons': sum(1 for _, r in items if r['q']), 'first': items[0][0], 'last': items[-1][0]}
+            'seasons': len(items), 'first': items[0][0], 'last': items[-1][0]}
     ranked = sorted((c for c in careers.values()
                      if c['fga'] >= constants['min_fga_career'] and c['seasons'] >= constants['min_seasons_career']),
                     key=lambda c: (-c['pae'], c['code']))

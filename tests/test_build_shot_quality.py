@@ -135,7 +135,7 @@ def test_players_json_threshold_and_rank_only_for_qualifiers(tmp_path):
     ranked = [c for c, p in players.items() if p['rank'] is not None]
     assert ranked
     for c in ranked:
-        assert players[c]['fga'] >= 1000 and sum(1 for s in players[c]['series'] if s['q']) >= 3
+        assert players[c]['fga'] >= 1000 and len(players[c]['series']) >= 3
     assert {r['code'] for r in index['career']} <= set(ranked)
     assert sorted(players[c]['rank'] for c in ranked) == list(range(1, len(ranked) + 1))
 
@@ -159,3 +159,17 @@ def test_team_defence_mirrors_opponent_offence(tmp_path):
     teams = _load(d, f'{SEASONS[-1]}.json')['teams']
     assert sum(t['def']['pts'] for t in teams) == sum(t['off']['pts'] for t in teams)
     assert sum(t['def']['fga'] for t in teams) == sum(t['off']['fga'] for t in teams)
+
+
+def test_career_rank_counts_seasons_played_not_qualifying_seasons(tmp_path):
+    def row(fga, q):
+        return {'code': '000001', 'name': 'A, B', 'team': 'AAA', 'fga': fga, 'pts': fga, 'xpts': fga * 0.9,
+                'quality': 0.9, 'making': 0.1, 'pae': fga * 0.1, 'q': q}
+    for s in (2020, 2021, 2022):
+        with open(tmp_path / f'{s}.json', 'w', encoding='utf-8') as f:
+            json.dump({'players': [row(400, True)] if s == 2020 else [row(400, False)],
+                       'league': {}}, f)
+    constants = {'min_fga_career': 1000, 'min_seasons_career': 3}
+    index, players = bsq.build_index(str(tmp_path), constants)
+    assert players['000001']['rank'] == 1
+    assert index['career'][0]['seasons'] == 3
