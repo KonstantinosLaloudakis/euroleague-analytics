@@ -15,6 +15,7 @@ from collections import defaultdict
 
 import pandas as pd
 
+import garbage_time
 from lineup_utils import extract_stints_detailed, order_lineup_cols
 from onoff import build_index, norm_name, player_code, season_payload
 
@@ -51,7 +52,7 @@ def load_home_map(cache_dir, season):
     return dict(zip(g['gamenumber'], g['homecode']))
 
 
-def build_season(season, cache_dir, fallback):
+def build_season(season, cache_dir, fallback, wp=None):
     df = pd.read_csv(os.path.join(cache_dir, f'pbp_lineups_{season}.csv'), low_memory=False)
     home_map = load_home_map(cache_dir, season)
 
@@ -70,7 +71,7 @@ def build_season(season, cache_dir, fallback):
         if len(lineup_cols) != 2:
             continue
         col_a, col_b = order_lineup_cols(game_df, lineup_cols, home_map.get(gc))
-        stints = extract_stints_detailed(game_df, col_a, col_b)
+        stints = extract_stints_detailed(game_df, col_a, col_b, wp=wp)
         ev = game_df[game_df['PLAYER_ID'].notna() & game_df['PLAYER'].notna()]
         id_to_name = dict(zip(ev['PLAYER_ID'], ev['PLAYER']))
         game_stints.append((int(gc), stints, id_to_name))
@@ -96,6 +97,7 @@ def main(cache_dir='data_cache', out_dir=os.path.join('docs', 'data', 'onoff'),
     if not files:
         print(f"No pbp_lineups_*.csv files found in {cache_dir}/")
         return
+    wp = garbage_time.model_wp()   # raises before anything is written when the model is missing
     os.makedirs(out_dir, exist_ok=True)
     fallback = load_name_fallback(player_index)
     for path in files:
@@ -103,7 +105,7 @@ def main(cache_dir='data_cache', out_dir=os.path.join('docs', 'data', 'onoff'),
         if not m:
             continue
         season = int(m.group(1))
-        payload = build_season(season, cache_dir, fallback)
+        payload = build_season(season, cache_dir, fallback, wp)
         changed = write_if_changed(os.path.join(out_dir, f'{season}.json'), payload)
         nulls = sum(1 for p in payload['players'] if not p['code'])
         print(f"  {season}: {payload['games']} games, {len(payload['box'])} stints, "

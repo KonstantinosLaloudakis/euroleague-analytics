@@ -162,3 +162,96 @@ def test_no_wp_means_no_flags():
     assert extract_stints_detailed(df, 'Lineup_HOM', 'Lineup_AWY', wp=fixed([0.5] * len(df))) == st
     assert extract_stints(df, 'Lineup_HOM', 'Lineup_AWY') == [
         {k: v for k, v in s.items() if k not in ('sec', 'events')} for s in st]
+
+
+# ── Consumers: On/Off payload, Lineups, impact ───────────────────────────────
+
+def test_season_payload_writes_gt():
+    from onoff import season_payload
+    base = dict(lineup_a=tuple(['H1', 'H2', 'H3', 'H4', 'H5']), lineup_b=tuple(['A1', 'A2', 'A3', 'A4', 'A5']),
+                team_a='HOM', team_b='AWY', pts_a=2, pts_b=0, poss=1.0, sec=60, events=[])
+    stints = [dict(base, gt=0), dict(base, gt=1), dict(base)]       # last one has no gt
+    p = season_payload(2099, [(1, stints, {})], {})
+    assert p['stints']['gt'] == [0, 1, 0]
+    assert len(p['stints']['gt']) == len(p['stints']['poss'])
+
+
+def _impact_season(tmp_path, gt_col):
+    import json
+    import tests.test_build_impact as tbi
+    tbi._write_season(str(tmp_path), tbi.S2, 'AAA', 1, games=4)
+    path = tmp_path / 'onoff' / f'{tbi.S2}.json'
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    n = len(payload['stints']['g'])
+    if gt_col == 'half':
+        payload['stints']['gt'] = [i % 2 for i in range(n)]
+    path.write_text(json.dumps(payload), encoding='utf-8')
+    return tbi, n
+
+
+def test_load_season_drops_garbage(tmp_path):
+    tbi, n = _impact_season(tmp_path, 'half')
+    stints, _ = tbi.bi.load_season(tbi.S2, **{k: v for k, v in tbi._dirs(tmp_path).items() if k != 'out_dir'})
+    assert len(stints) == n // 2
+
+
+def test_load_season_without_gt_keeps_all(tmp_path):
+    tbi, n = _impact_season(tmp_path, None)
+    stints, _ = tbi.bi.load_season(tbi.S2, **{k: v for k, v in tbi._dirs(tmp_path).items() if k != 'out_dir'})
+    assert len(stints) == n
+
+
+# A second game whose HOME2 lineup is only on the floor in garbage time
+def _lineups_season(tmp_path, monkeypatch, rows_by_game):
+    import calculate_lineups
+    monkeypatch.setattr(calculate_lineups, 'CACHE_DIR', str(tmp_path))
+    monkeypatch.setattr(calculate_lineups, 'MIN_POSS_5', 0)
+    monkeypatch.setattr(calculate_lineups, 'MIN_POSS_2', 0)
+    games = []
+    for gc, rows in rows_by_game:
+        df = _game(rows)
+        df['Gamecode'] = gc
+        games.append(df)
+    pd.concat(games).to_csv(tmp_path / 'pbp_lineups_2026.csv', index=False)
+    return calculate_lineups
+
+
+def _with_garbage_lineup(rows):
+    rows = list(rows)
+    rows[4] = rows[4] + (HOME2,)
+    rows[5:] = [r + (HOME2,) for r in rows[5:]]
+    return rows
+
+
+def test_lineups_skip_garbage(tmp_path, monkeypatch):
+    cl = _lineups_season(tmp_path, monkeypatch, [(1, _with_garbage_lineup(BLOWOUT)), (2, BLOWOUT)])
+    fiveman, pairs = cl.process_season(2026, wp=logistic)
+    lineups = {tuple(r['players']): r for r in fiveman}
+    assert tuple(HOME2_PLAYERS) not in lineups                       # only ever on the floor in garbage time
+    assert not any('H6' in r['players'] for r in pairs)
+    assert lineups[('H1', 'H2', 'H3', 'H4', 'H5')]['gp'] == 2
+    # Without the model, nothing is flagged and the garbage-time lineup is back
+    fiveman_all, _ = cl.process_season(2026)
+    assert tuple(HOME2_PLAYERS) in {tuple(r['players']) for r in fiveman_all}
+
+
+def test_all_garbage_unit_absent(tmp_path, monkeypatch):
+    import json
+    rows = [('2FGM', 20, 0, 4, '05:00'), ('2FGM', 22, 0, 4, '04:00'), ('2FGM', 24, 0, 4, '03:00'),
+            ('EP', None, None, 4, '00:00')]     # 20 up on the first row: every stint is garbage time
+    cl = _lineups_season(tmp_path, monkeypatch, [(1, rows)])
+    fiveman, pairs = cl.process_season(2026, wp=lambda m, s: np.full(len(m), 0.0))
+    assert fiveman == [] and pairs == []
+    fiveman, pairs = cl.process_season(2026)
+    assert fiveman and pairs
+    fiveman, pairs = cl.process_season(2026, wp=logistic)
+    json.dumps(fiveman + pairs, allow_nan=False)
+
+
+def test_lineups_main_raises_without_model(tmp_path, monkeypatch):
+    cl = _lineups_season(tmp_path, monkeypatch, [(1, BLOWOUT)])
+    monkeypatch.setattr(wp_model_utils, '_load_model', lambda: None)
+    out = tmp_path / 'out'
+    with pytest.raises(RuntimeError):
+        cl.main(cache_dir=str(tmp_path), out_dir=str(out))
+    assert not out.exists()
