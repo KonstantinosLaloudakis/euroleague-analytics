@@ -10,8 +10,7 @@ blank (consumers drop rows whose lineup does not parse). A minutes guard blanks
 a game from the first lineup containing any player whose on-court seconds
 exceed his official minutes by more than GUARD_SECONDS.
 """
-from bisect import bisect_left
-from collections import Counter, defaultdict
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -90,14 +89,64 @@ def _plausible(period, top):
     return top is None or period <= max(4, top + 1)
 
 
-def _chronological_order(periods, markers):
+LATE_SUB_SECONDS = 5       # a same-period substitution run stamped this much before the running clock is late
+
+
+def _late_sub_runs(periods, markers, ptypes):
+    """Runs of consecutive IN/OUT rows (file order) stamped more than LATE_SUB_SECONDS before the
+    running clock of their own period, as lists of row positions.
+
+    Only runs that look like an inserted correction qualify: (a) the rows just before and after
+    the run don't carry the run's stamp (otherwise it is a misclocked stretch of play), and (b)
+    the run does not directly follow End of Period while stamped at the full period length (a
+    relabelled period, not a correction).
+    """
+    n = len(periods)
+    cand = [False] * n
+    clock, top = 0, None
+    for i in range(n):
+        period, rem = periods[i], _parse_clock(markers[i])
+        if pd.notna(period) and top is not None and int(period) < top and rem is not None:
+            continue
+        if (pd.notna(period) and top is not None and int(period) == top and rem is not None
+                and ptypes[i] in ('IN', 'OUT') and rem <= _period_length(int(period))
+                and _elapsed(int(period), rem) < clock - LATE_SUB_SECONDS):
+            cand[i] = True
+            continue
+        if pd.notna(period) and _plausible(int(period), top):
+            period = int(period)
+            top = period if top is None else max(top, period)
+            if rem is not None:
+                clock = max(clock, _elapsed(period, rem))
+    runs, i = [], 0
+    while i < n:
+        if not cand[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and cand[j + 1]:
+            j += 1
+        stamp = (periods[i], markers[i])
+        before = (periods[i - 1], markers[i - 1]) if i > 0 else None
+        after = (periods[j + 1], markers[j + 1]) if j + 1 < n else None
+        after_end = i > 0 and ptypes[i - 1] == 'EP' and _parse_clock(markers[i]) == _period_length(int(periods[i]))
+        if before != stamp and after != stamp and not after_end:
+            runs.append(list(range(i, j + 1)))
+        i = j + 1
+    return runs
+
+
+def _chronological_order(periods, markers, ptypes=None, accepts=None):
     """Row order with late-inserted rows moved to where they belong.
 
     The feed sometimes appends a correction (usually an IN/OUT pair) at the end of
     the game with a high NUMBEROFPLAY but an earlier PERIOD. Walking those in file
     order leaves a player on court for the rest of the game, so such rows (PERIOD
     below the highest seen so far) are placed by their own period and clock, after
-    the rows already at that time. Returns (order, late): `late` marks moved rows.
+    the rows already at that time. Substitution runs written late within their own
+    period (see `_late_sub_runs`) get the same treatment when `ptypes` is given and
+    `accepts(run, order)` approves the trial order that places the run.
+    Returns (order, late, placed): `late` marks moved rows, `placed` counts moved runs.
     """
     keys, late = [], []
     clock, top = 0, None
@@ -115,43 +164,26 @@ def _chronological_order(periods, markers):
                 clock = max(clock, _elapsed(period, rem))
         keys.append((clock, i))
         late.append(stray)                  # stray rows stay in place but are blanked, so consumers never see them
-    return sorted(range(len(keys)), key=keys.__getitem__), late
+    placed = 0
+    if ptypes is not None:
+        periods, markers, ptypes = list(periods), list(markers), list(ptypes)
+        for run in _late_sub_runs(periods, markers, ptypes):
+            trial = list(keys)
+            for i in run:
+                trial[i] = (_elapsed(int(periods[i]), _parse_clock(markers[i])), i)
+            if accepts is None or accepts(run, sorted(range(len(trial)), key=trial.__getitem__)):
+                keys = trial
+                for i in run:
+                    late[i] = True
+                placed += 1
+    return sorted(range(len(keys)), key=keys.__getitem__), late, placed
 
 
-def _repair_side(on_team, roster, group_end, rows, own_rows):
-    """Fix one team's court after a substitution group dropped a row, or return it unchanged.
-
-    A player's own next row after the group tells whether he is on court: an event or OUT
-    means on, an IN means off, none means unknown (never moved). With 5 + k players the
-    off players are removed if exactly k are off; with 5 - k the off-court roster players
-    classified on are added if exactly k are. Anything else is left for the caller to break on.
-    """
-    def status(key):
-        rows_of = own_rows.get(key, ())
-        j = bisect_left(rows_of, group_end)
-        if j == len(rows_of):
-            return None
-        return 'off' if rows[rows_of[j]][1] == 'IN' else 'on'
-
-    gap = len(on_team) - 5
-    if gap > 0:
-        off = {k for k in on_team if status(k) == 'off'}
-        return on_team - off if len(off) == gap else on_team
-    if gap < 0:
-        back = {k for k in roster - on_team if status(k) == 'on'}
-        return on_team | back if len(back) == -gap else on_team
-    return on_team
-
-
-def _walk(rows, clocks, starters, names, cutoff, rosters):
+def _walk(rows, clocks, starters, names, cutoff):
     """Apply the substitutions. Rows from `cutoff` on stay blank.
 
-    A run of consecutive IN/OUT rows is a substitution group; when it ends with a side
-    not at five, `_repair_side` tries to fix that side (a dropped IN or OUT row).
-
-    Returns (cells, seconds, broken_idx, first_seen, repairs): cells[i] is None or a
-    {team: 'sorted name list'} dict; first_seen maps key -> first row whose cell holds him;
-    repairs counts groups repaired.
+    Returns (cells, seconds, broken_idx, first_seen): cells[i] is None or a
+    {team: 'sorted name list'} dict; first_seen maps key -> first row whose cell holds him.
     """
     on = {t: set(s) for t, s in starters.items()}
     seconds = Counter()
@@ -159,12 +191,6 @@ def _walk(rows, clocks, starters, names, cutoff, rosters):
     first_seen = {}
     broken = None
     text = {}
-    repairs = 0
-    in_group = False
-    own_rows = defaultdict(list)
-    for i, (_, _, key) in enumerate(rows):
-        if key:
-            own_rows[key].append(i)
 
     def render(team):
         text[team] = str(sorted(names[k] for k in on[team]))
@@ -176,15 +202,6 @@ def _walk(rows, clocks, starters, names, cutoff, rosters):
         if i >= cutoff:
             broken = i if broken is None else broken
             break
-        if in_group and ptype not in ('IN', 'OUT'):
-            in_group = False
-            if any(len(s) != 5 for s in on.values()):
-                fixed = {t: _repair_side(s, rosters.get(t, set()), i, rows, own_rows) for t, s in on.items()}
-                if all(len(s) == 5 for s in fixed.values()):
-                    on = fixed
-                    for t in on:
-                        render(t)
-                    repairs += 1
         dt = clocks[i] - prev
         prev = clocks[i]
         if dt:
@@ -192,7 +209,6 @@ def _walk(rows, clocks, starters, names, cutoff, rosters):
                 for k in side:
                     seconds[k] += dt
         if ptype in ('IN', 'OUT'):
-            in_group = True
             if key and team in on:
                 if ptype == 'IN':
                     on[team].add(key)
@@ -211,13 +227,13 @@ def _walk(rows, clocks, starters, names, cutoff, rosters):
         for side in on.values():
             for k in side:
                 first_seen.setdefault(k, i)
-    return cells, seconds, broken, first_seen, repairs
+    return cells, seconds, broken, first_seen
 
 
 def rebuild_game(game_pbp, game_box, names):
     """One game's rows with Lineup_{TEAM} columns, plus its stats dict."""
     stats = {'skipped': False, 'valid_all_game': False, 'broken_at': None, 'guard_hits': 0,
-             'guard_remaining': 0, 'seconds': {}, 'repairs': 0}
+             'guard_remaining': 0, 'seconds': {}, 'late_subs_placed': 0}
     teams = sorted(set(game_box['team'])) if len(game_box) else []
     starters = {}
     for team in teams:
@@ -229,9 +245,30 @@ def rebuild_game(game_pbp, game_box, names):
         return pd.DataFrame(columns=OUT_COLUMNS), stats
 
     g = game_pbp.sort_values('NUMBEROFPLAY', kind='stable').reset_index(drop=True)
-    order, late = _chronological_order(g['PERIOD'], g['MARKERTIME'])
-    chrono = g.iloc[order].reset_index(drop=True)
     keys = [player_key(p) for p in g['PLAYER_ID']]
+    file_rows = list(zip(g['CODETEAM'], g['PLAYTYPE'], keys))
+
+    def run_fits(run, order):
+        """Check (c): at its stamp the run's OUT players are on court and its IN players are off,
+        and the run leaves no side further from five players than it found it."""
+        on = {t: set(s) for t, s in starters.items()}
+        for i in order:
+            if i == run[0]:
+                break
+            team, ptype, key = file_rows[i]
+            if key and team in on and ptype in ('IN', 'OUT'):
+                on[team].add(key) if ptype == 'IN' else on[team].discard(key)
+        gap = {t: abs(len(s) - 5) for t, s in on.items()}
+        for i in run:
+            team, ptype, key = file_rows[i]
+            if not key or team not in on or (key in on[team]) == (ptype == 'IN'):
+                return False
+            on[team].add(key) if ptype == 'IN' else on[team].discard(key)
+        return all(abs(len(on[t]) - 5) <= gap[t] for t in on)
+
+    order, late, placed = _chronological_order(g['PERIOD'], g['MARKERTIME'], g['PLAYTYPE'], run_fits)
+    stats['late_subs_placed'] = placed
+    chrono = g.iloc[order].reset_index(drop=True)
     names = dict(names)
     for k, n in zip(keys, g['PLAYER']):                # in-game players the caller knew nothing about
         if k and k not in names and _clean_name(n):
@@ -243,8 +280,6 @@ def rebuild_game(game_pbp, game_box, names):
     rows = [(g['CODETEAM'].iat[i], g['PLAYTYPE'].iat[i], keys[i]) for i in order]
     clocks = _clock_series(chrono['PERIOD'], chrono['MARKERTIME'])
 
-    rosters = {team: {k for k in map(player_key, game_box.loc[game_box['team'] == team, 'player_id']) if k}
-               for team in teams}
     official = {}
     for p, m in zip(game_box['player_id'], game_box['minutes']):
         key = player_key(p)
@@ -255,17 +290,16 @@ def rebuild_game(game_pbp, game_box, names):
         return {k for k, s in seconds.items() if k in official and s > official[k] + GUARD_SECONDS}
 
     cutoff = len(rows)
-    cells, seconds, broken, first_seen, repairs = _walk(rows, clocks, starters, names, cutoff, rosters)
+    cells, seconds, broken, first_seen = _walk(rows, clocks, starters, names, cutoff)
     bad = offenders(seconds)
     stats['guard_hits'] = len(bad)
     while bad:
         cutoff = min([cutoff - 1] + [first_seen[k] for k in bad if k in first_seen])
-        cells, seconds, _, first_seen, repairs = _walk(rows, clocks, starters, names, cutoff, rosters)
+        cells, seconds, _, first_seen = _walk(rows, clocks, starters, names, cutoff)
         broken = cutoff if broken is None else min(broken, cutoff)
         bad = offenders(seconds)
 
     stats['guard_remaining'] = len(offenders(seconds))
-    stats['repairs'] = repairs
     stats['seconds'] = dict(seconds)
     stats['valid_all_game'] = broken is None
     stats['broken_at'] = None if broken is None else int(chrono['NUMBEROFPLAY'].iloc[broken])
@@ -294,7 +328,7 @@ def rebuild_season(pbp, box):
     box_games = {gc: b for gc, b in box.groupby('gamecode')}
     frames = []
     games = len(box_games)                              # every game with a box score; none without PBP is valid
-    skipped = valid = broken = guard_hits = guard_left = repairs = repaired_games = 0
+    skipped = valid = broken = guard_hits = guard_left = placed = 0
     covered = Counter()
     for gc, game_pbp in pbp.groupby('Gamecode'):
         game_box = box_games.get(gc)
@@ -308,8 +342,7 @@ def rebuild_season(pbp, box):
         guard_hits += st['guard_hits']
         guard_left += st['guard_remaining']
         valid += st['valid_all_game']
-        repairs += st['repairs']
-        repaired_games += bool(st['repairs'] and st['valid_all_game'])
+        placed += st['late_subs_placed']
         broken += not st['valid_all_game']
         for pid, team, m in zip(game_box['player_id'], game_box['team'], game_box['minutes']):
             key = player_key(pid)
@@ -324,8 +357,7 @@ def rebuild_season(pbp, box):
     ratios = [covered[k] / s for k, s in off.items() if s >= MIN_COVERAGE_MINUTES * 60]
     summary = {
         'games': games, 'no_pbp': len(set(box_games) - set(pbp['Gamecode'])), 'skipped': skipped, 'valid_all_game': int(valid), 'broken': int(broken),
-        'guard_hits': guard_hits, 'guard_remaining': guard_left,
-        'repairs': repairs, 'repaired_games': repaired_games,
+        'guard_hits': guard_hits, 'guard_remaining': guard_left, 'late_subs_placed': placed,
         'median_coverage': float(np.median(ratios)) if ratios else 0.0,
     }
     if frames:

@@ -68,7 +68,7 @@ def format_summary(season, s):
     games = s['games'] or 1
     return (f"{season}: games {s['games']}, valid all game {s['valid_all_game']} "
             f"({100 * s['valid_all_game'] / games:.1f}%), broken {s['broken']}, "
-            f"repairs {s['repairs']} (repaired games {s['repaired_games']}), "
+            f"late sub runs placed {s['late_subs_placed']}, "
             f"guard hits {s['guard_hits']} (remaining {s['guard_remaining']}), "
             f"median coverage {100 * s['median_coverage']:.1f}%")
 

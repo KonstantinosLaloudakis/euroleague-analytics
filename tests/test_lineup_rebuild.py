@@ -278,82 +278,67 @@ def test_consumer_seconds_match_summary_bogus_period():
         assert got[nm(key)] == secs, key
 
 
-# ---- repair of dropped substitution rows ----
+# ---- late substitution runs placed at their own stamp ----
 
 def _cells(out, col='Lineup_T1'):
     return [None if pd.isna(c) else lineup(c) for c in out[col]]
 
 
-def test_repair_missing_out():
+def test_late_out_run_placed_at_its_stamp():
     rows = [('T1', '2FGM', 'B', 1, '09:00'),
-            ('T1', 'IN', 'Z1', 1, '08:00'),                 # A's OUT row was dropped: side of 6
+            ('T1', 'IN', 'Z1', 1, '08:00'),
             ('T2', '2FGM', 'V', 1, '07:00'),
-            ('T1', '2FGM', 'Z1', 1, '06:00'),
-            ('T1', 'OUT', 'E', 1, '05:00'), ('T1', 'IN', 'A', 1, '05:00'),   # A's own next row is an IN: he was off
-            ('T1', '2FGM', 'A', 1, '04:00')]
-    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
-    assert st['valid_all_game'] and st['repairs'] == 1
-    assert _cells(out)[2] == sorted(nm(k) for k in ['B', 'C', 'D', 'E', 'Z1'])
-    assert _cells(out)[6] == sorted(nm(k) for k in ['A', 'B', 'C', 'D', 'Z1'])
-
-
-def test_repair_missing_in():
-    rows = [('T1', '2FGM', 'B', 1, '09:00'),
-            ('T1', 'OUT', 'A', 1, '08:00'),                 # the matching IN was dropped: side of 4
-            ('T2', '2FGM', 'V', 1, '07:00'),
-            ('T1', '2FGM', 'Z1', 1, '06:00')]               # Z1 scores before any IN of his: he is on
-    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0), ('T1', 'Z2', 40.0)]))
-    assert st['valid_all_game'] and st['repairs'] == 1
+            ('T1', 'OUT', 'A', 1, '08:00'),                 # A's OUT is written after the 07:00 play
+            ('T1', '2FGM', 'Z1', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, minutes={'A': 2.0, 'Z1': 2.0}, extra_box=[('T1', 'Z1', 2.0)]))
+    assert st['valid_all_game'] and st['late_subs_placed'] == 1
+    assert st['seconds']['A'] == 120 and st['seconds']['Z1'] == 120
     assert _cells(out)[2] == sorted(nm(k) for k in ['B', 'C', 'D', 'E', 'Z1'])
 
 
-def test_repair_ambiguous_breaks():
-    rows = [('T1', '2FGM', 'C', 1, '09:00'),
-            ('T1', 'IN', 'Z1', 1, '08:00'),
-            ('T2', '2FGM', 'V', 1, '07:00'),
-            ('T1', 'OUT', 'D', 1, '05:00'), ('T1', 'IN', 'A', 1, '05:00'),   # A and B both have a later IN
-            ('T1', 'OUT', 'E', 1, '04:00'), ('T1', 'IN', 'B', 1, '04:00')]
-    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
-    assert not st['valid_all_game'] and st['repairs'] == 0 and st['broken_at'] == 3
-
-
-def test_repair_unknown_not_moved():
-    rows = [('T2', '2FGM', 'V', 1, '09:00'),
-            ('T1', 'IN', 'Z1', 1, '08:00'),
-            ('T2', '2FGM', 'W', 1, '07:00')]                # nobody on T1 has a further row
-    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
-    assert not st['valid_all_game'] and st['repairs'] == 0 and st['broken_at'] == 3
-
-
-def test_repair_rejected_by_minutes_guard():
+def test_late_run_with_neighbour_on_its_stamp_not_moved():
     rows = [('T1', '2FGM', 'B', 1, '09:00'),
-            ('T1', 'OUT', 'A', 1, '08:00'),
             ('T2', '2FGM', 'V', 1, '07:00'),
-            ('T1', '2FGM', 'Z1', 1, '06:00'),
-            ('T2', '2FGM', 'V', 4, '00:30')]                # Z1 would be on court ~30 min, official 1
-    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 1.0)]))
-    assert st['guard_hits'] == 1 and st['guard_remaining'] == 0
-    assert not st['valid_all_game'] and st['repairs'] == 0
-    assert nm('Z1') not in ' '.join(out['Lineup_T1'].dropna())
-
-
-def test_repair_group_is_consecutive_sub_rows():
-    rows = [('T1', '2FGM', 'B', 1, '08:00'),                # every row shares one clock
-            ('T1', 'IN', 'Z1', 1, '08:00'),
-            ('T2', '2FGM', 'V', 1, '08:00'),
-            ('T1', '2FGM', 'Z1', 1, '08:00'),
-            ('T1', 'OUT', 'E', 1, '08:00'), ('T1', 'IN', 'A', 1, '08:00'),
-            ('T1', '2FGM', 'A', 1, '08:00')]
-    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
-    assert st['valid_all_game'] and st['repairs'] == 1
-    assert _cells(out)[2] == sorted(nm(k) for k in ['B', 'C', 'D', 'E', 'Z1'])
-
-
-def test_valid_games_unchanged_by_repair():
-    rows = [('T1', '2FGM', 'A', 1, '09:00'),
+            ('T1', 'CM', 'E', 1, '08:00'),                  # misclocked stretch: same stamp right before the run
             ('T1', 'OUT', 'A', 1, '08:00'), ('T1', 'IN', 'Z1', 1, '08:00'),
-            ('T2', '2FGM', 'V', 1, '07:00')]
-    out, st = rebuild_game(*make_game(rows))
-    assert st['valid_all_game'] and st['repairs'] == 0
-    assert _cells(out)[3] == sorted(nm(k) for k in ['B', 'C', 'D', 'E', 'Z1'])
-    assert _cells(out, 'Lineup_T2')[3] == sorted(nm(k) for k in T2)
+            ('T2', '2FGM', 'V', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+
+
+def test_late_run_after_end_of_period_at_full_length_not_moved():
+    rows = [('T1', '2FGM', 'B', 1, '05:00'),
+            ('T1', 'EP', None, 1, None),
+            ('T1', 'OUT', 'A', 1, '10:00'), ('T1', 'IN', 'Z1', 1, '10:00'),   # next period's first subs
+            ('T2', '2FGM', 'V', 2, '09:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+
+
+def test_late_run_failing_court_check_not_moved():
+    rows = [('T1', 'OUT', 'A', 1, '09:00'), ('T1', 'IN', 'Z1', 1, '09:00'),
+            ('T2', '2FGM', 'V', 1, '07:00'),
+            ('T1', 'OUT', 'A', 1, '08:00'),                 # A is already off at 08:00
+            ('T1', '2FGM', 'Z1', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0
+
+
+def test_minute_only_clock_has_no_spurious_moves():
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T1', 'OUT', 'A', 1, '09:00'), ('T1', 'IN', 'Z1', 1, '09:00'),
+            ('T2', '2FGM', 'V', 1, '08:00'),
+            ('T1', 'OUT', 'E', 1, '08:00'), ('T1', 'IN', 'Z2', 1, '08:00'),
+            ('T1', '2FGM', 'Z2', 1, '08:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0), ('T1', 'Z2', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
+    assert _cells(out)[6] == sorted(nm(k) for k in ['B', 'C', 'D', 'Z1', 'Z2'])
+
+
+def test_late_run_that_moves_a_side_away_from_five_not_moved():
+    rows = [('T1', '2FGM', 'B', 1, '09:30'),
+            ('T1', 'OUT', 'A', 1, '08:00'),
+            ('T1', 'IN', 'Z1', 1, '09:00'),                 # misstamped IN: at 09:00 A is still on court
+            ('T2', '2FGM', 'V', 1, '06:00')]
+    out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
+    assert st['late_subs_placed'] == 0 and st['valid_all_game']
