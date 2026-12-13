@@ -64,6 +64,20 @@
     .sq-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
     .sq-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
 
+    .sq-table .sq-tn-short { display: none; }
+    .sq-caveat-line { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 16px; border-left: 3px solid var(--accent-gold); padding: 6px 10px; }
+    .sq-caveat-line a { color: var(--accent-blue); }
+    .sq-h { font-size: 16px; margin: 20px 0 8px; }
+    .sq-steals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .sq-steal a {
+      display: block; padding: 10px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); text-decoration: none; min-height: 44px;
+    }
+    .sq-steal a:hover { border-color: var(--accent-blue); }
+    .sq-steal b { display: block; font-size: 14px; line-height: 1.4; }
+    .sq-steal span { display: block; font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .sq-steal small { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+
     .sq-chart { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
     .sq-chart h2 { font-size: 15px; margin: 0 0 4px; }
     .sq-chart p { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; line-height: 1.5; }
@@ -80,6 +94,8 @@
       .sq-field { flex: 1 1 140px; }
       .sq-field select { width: 100%; }
       .sq-more { display: flex; }
+      .sq-table .sq-tn-full { display: none; }
+      .sq-table .sq-tn-short { display: inline; }
       .sq-table .sq-extra { display: none; }
       .sq-table.show-more .sq-extra { display: table-cell; }
       .sq-table th button, .sq-table td { padding-left: 5px; padding-right: 5px; }
@@ -112,6 +128,7 @@
     <div class="sq-tabs" role="tablist" aria-label="View">
       <button class="sq-tab" role="tab" id="sq-tab-players" data-tab="players" aria-controls="sq-content">Players</button>
       <button class="sq-tab" role="tab" id="sq-tab-teams" data-tab="teams" aria-controls="sq-content">Teams</button>
+      <button class="sq-tab" role="tab" id="sq-tab-games" data-tab="games" aria-controls="sq-content">Games</button>
       <button class="sq-tab" role="tab" id="sq-tab-league" data-tab="league" aria-controls="sq-content">League</button>
     </div>
 
@@ -124,6 +141,13 @@
           <button type="button" data-side="def" aria-pressed="false">Defence</button>
         </div>
       </div>
+      <label class="sq-field" id="sq-phase-field" hidden><span>Steals</span>
+        <select id="sq-phase">
+          <option value="all">All games</option>
+          <option value="regular">Regular season</option>
+          <option value="playoffs">Playoffs</option>
+        </select>
+      </label>
       <div class="sq-field sq-more" id="sq-more-field">
         <span>Columns</span>
         <div class="sq-toggle"><button type="button" id="sq-more" aria-pressed="false">More columns</button></div>
@@ -138,6 +162,7 @@
   <script src="team-logos.js"></script>
   <script src="error-state.js"></script>
   <script src="shotquality-core.js"></script>
+  <script src="shot-battle.js"></script>
   <script src="shotquality.js"></script>
   <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->

@@ -72,3 +72,35 @@ test('defaultSort is points above expected for the career list, shot-making for 
   assert.equal(C.defaultSort('career'), 'pae');
   assert.equal(C.defaultSort(2025), 'making');
 });
+
+test('games tab is in the tab list and URL', () => {
+  assert.deepEqual(C.TABS, ['players', 'teams', 'games', 'league']);
+  assert.equal(C.parseParams('?tab=games&season=all').tab, 'games');
+  assert.equal(C.parseParams('?tab=games&season=all').season, 'all');
+});
+
+test('standingsRows sorts by W - xW descending, ranks and handles an empty file', () => {
+  const file = { standings: [
+    { team: 'A', gp: 3, w: 2, xw: 1.5, diff: 0.5, margin: 1, xmargin: 0 },
+    { team: 'B', gp: 3, w: 3, xw: 1.0, diff: 2.0, margin: 5, xmargin: -2 },
+    { team: 'C', gp: 3, w: 0, xw: 1.0, diff: -1.0, margin: -5, xmargin: 2 },
+  ] };
+  assert.deepEqual(C.standingsRows(file).map(r => r.team), ['B', 'A', 'C']);
+  assert.deepEqual(C.standingsRows(file, 'xw').map(r => r.team), ['A', 'B', 'C']);
+  assert.deepEqual(C.standingsRows(null), []);
+  assert.deepEqual(C.standingsRows({ standings: [] }), []);
+});
+
+test('stealRows filters by phase: regular = RS+TS, playoffs = PI+PO+FF', () => {
+  const list = ['RS', 'TS', 'PI', 'PO', 'FF'].map(p => ({ phase: p }));
+  assert.equal(C.stealRows(list, 'all').length, 5);
+  assert.deepEqual(C.stealRows(list, 'regular').map(r => r.phase), ['RS', 'TS']);
+  assert.deepEqual(C.stealRows(list, 'playoffs').map(r => r.phase), ['PI', 'PO', 'FF']);
+  assert.deepEqual(C.stealRows(null, 'all'), []);
+});
+
+test('phaseLabel', () => {
+  assert.equal(C.phaseLabel({ phase: 'RS', round: 5 }), 'Round 5');
+  assert.equal(C.phaseLabel({ phase: 'TS', round: 2 }), 'Top 16, round 2');
+  assert.equal(C.phaseLabel({ phase: 'FF', round: 1 }), 'Final Four');
+});

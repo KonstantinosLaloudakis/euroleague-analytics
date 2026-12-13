@@ -13,7 +13,7 @@ def test_shotquality_page_shell_and_scripts_in_order():
     assert '<nav class="site-nav" id="site-nav" aria-label="Main"></nav>' in html
     assert re.search(r'<header class="page-head">.*id="last-updated".*</header>', html, re.S)
     order = ["names.js", "nav.js", "scroll-hint.js", "constants.js", "player-links.js", "team-logos.js",
-             "shotquality-core.js", "shotquality.js", "updated-stamp.js"]
+             "shotquality-core.js", "shot-battle.js", "shotquality.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
     assert "about.html#shot-quality" in html
@@ -54,3 +54,13 @@ def test_about_has_shot_quality_section_with_stability_numbers():
     assert f"{st['making']['r']:.2f}" in section and f"{st['quality']['r']:.2f}" in section
     assert str(st["making"]["n"]) in section
     assert "difficulty" not in section.lower() and "contested" not in section.lower()
+
+
+def test_games_tab_and_caveat():
+    html, js = _read("shotquality.html"), _read("shotquality.js")
+    assert 'data-tab="games"' in html and 'src="shot-battle.js"' in html
+    assert html.index('id="sq-tab-teams"') < html.index('id="sq-tab-games"') < html.index('id="sq-tab-league"')
+    assert "does not see turnovers or offensive rebounds" in js
+    assert "most of the expected margin comes from taking more shots" in js
+    assert "won despite losing the shot battle by" in js and "upset" not in js.lower()
+    assert "replay.html?season=" in js and "data/shots/games/" in js

@@ -1,0 +1,53 @@
+/* Shot battle: expected points per game (field-goal xPTS + actual free throws), from data/shots/games/{S}.json.
+   Shared by the Shot Quality Games tab and Replay. Browser global ShotBattle; also exported for Node. */
+(function () {
+  'use strict';
+
+  const EVEN = 2;   // expected-point gap under which a shot battle counts as even
+  const cache = {};
+
+  const esc = s => String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const ident = c => c;
+
+  // "{Leader} won the shot battle by X expected points" (+ " · {Winner} won anyway"), or "Even shot battle".
+  function verdict(row, nameOf) {
+    if (!row) return '';
+    const name = nameOf || ident;
+    const gap = row.hx - row.ax;
+    if (Math.abs(gap) < EVEN) return 'Even shot battle';
+    const homeLeads = gap > 0;
+    const leader = homeLeads ? row.home : row.away;
+    let s = name(leader) + ' won the shot battle by ' + Math.abs(gap).toFixed(1) + ' expected points';
+    const homeWon = row.hp > row.ap;
+    if (row.hp !== row.ap && homeWon !== homeLeads) s += ' · ' + name(homeWon ? row.home : row.away) + ' won anyway';
+    return s;
+  }
+
+  function cardHtml(row, nameOf) {
+    if (!row) return '';
+    const name = nameOf || ident;
+    return '<div class="shot-battle"><b>' + esc(verdict(row, nameOf)) + '</b>'
+      + '<span>' + esc(name(row.home)) + ' ' + row.hp + ' points, ' + Number(row.hx).toFixed(1) + ' expected · '
+      + esc(name(row.away)) + ' ' + row.ap + ' points, ' + Number(row.ax).toFixed(1) + ' expected</span></div>';
+  }
+
+  // Map keyed by game code, or null on any failure. One fetch per season.
+  function load(season) {
+    if (!cache[season]) {
+      cache[season] = fetch('data/shots/games/' + season + '.json')
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(f => {
+          const m = {};
+          ((f && f.games) || []).forEach(g => { m[g.gc] = g; });
+          return m;
+        })
+        .catch(() => null);
+    }
+    return cache[season];
+  }
+
+  const api = { EVEN, verdict, cardHtml, load };
+  if (typeof window !== 'undefined') window.ShotBattle = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();

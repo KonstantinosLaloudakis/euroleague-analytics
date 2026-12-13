@@ -9,6 +9,7 @@ const sq = {
   seasons: [],           // newest first
   state: null,           // {tab, season, sort}
   side: 'off',
+  phase: 'all',          // steals filter on the Games tab
   more: false,
   cache: {},             // season -> Promise of the file
   token: 0,              // drops results of superseded loads
@@ -134,6 +135,59 @@ function lineChart(width, series, fmt) {
   return '<svg viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="' + esc(series.map(se => se.label).join(', ')) + ' by season">' + g + lines + '</svg>' + legend;
 }
 
+function gameFile(s) {
+  return fetchJSON('data/shots/games/' + s + '.json');
+}
+
+function standingsTable(file) {
+  const rows = Q.standingsRows(file);
+  if (!rows.length) return '<div class="sq-empty">No games with shot data for this season yet.</div>';
+  const who = { key: null, label: 'Team', left: true, cell: r => '<span class="sq-who">' + TeamLogos.html(r.team, { size: 22 })
+    + '<b class="sq-tn-full">' + esc(teamName(r.team)) + '</b><b class="sq-tn-short">' + esc(r.team) + '</b></span>' };
+  const cols = [RANK, who,
+    { key: null, label: 'GP', aria: 'Games played', cell: r => String(r.gp) },
+    { key: null, label: 'W', aria: 'Wins', cell: r => String(r.w) },
+    { key: null, label: 'xW', aria: 'Expected wins', cell: r => Q.fmtFixed(r.xw, 1) },
+    { key: 'diff', label: 'W − xW', aria: 'Wins minus expected wins', cell: r => Q.fmtSigned(r.diff, 1) },
+    { key: null, label: 'Margin', aria: 'Actual margin per game', extra: true, cell: r => Q.fmtSigned(r.margin, 1) },
+    { key: null, label: 'xMargin', aria: 'Expected margin per game', extra: true, cell: r => Q.fmtSigned(r.xmargin, 1) },
+  ];
+  return table(cols, rows, { key: 'diff', fixed: true })
+    + '<p class="sq-note">Regular season, including the Top 16 stage in seasons that had one. Expected wins add up each game\'s win probability from its expected-point margin, with a home-court term. Sorted by wins minus expected wins, the teams that won more than their shots suggest first. Margins are per game.</p>';
+}
+
+function stealsList(list) {
+  const rows = Q.stealRows(list, sq.phase);
+  if (!rows.length) return '<div class="sq-empty">No games where the team that lost the shot battle won, for this selection yet.</div>';
+  return '<ol class="sq-steals">' + rows.map(r => {
+    const x = Math.abs(r.xmargin).toFixed(1);
+    return '<li class="sq-steal"><a href="replay.html?season=' + r.season + '&amp;game=' + encodeURIComponent(r.gc) + '">'
+      + '<small>' + esc(seasonLabel(r.season)) + ' · ' + esc(Q.phaseLabel(r)) + '</small>'
+      + '<b>' + esc(teamName(r.winner)) + ' won despite losing the shot battle by ' + x + '</b>'
+      + '<span>' + esc(teamName(r.winner)) + ' ' + r.wp + ', ' + esc(teamName(r.loser)) + ' ' + r.lp
+      + ' · expected points ' + Number(r.wx).toFixed(1) + ' to ' + Number(r.lx).toFixed(1) + '</span></a></li>';
+  }).join('') + '</ol>';
+}
+
+const GAMES_CAVEAT = '<p class="sq-caveat-line">Expected points come from how many shots a team took, where it took them, and its free throws. '
+  + 'The model does not see turnovers or offensive rebounds, and most of the expected margin comes from taking more shots. '
+  + '<a href="about.html#shot-quality">How it works</a>.</p>';
+
+async function gamesView() {
+  const season = sq.state.season;
+  if (season === 'all') {
+    return GAMES_CAVEAT + '<h2 class="sq-h">Biggest steals, all seasons</h2>' + stealsList(sq.index.steals_all || []);
+  }
+  let file;
+  try { file = await gameFile(season); } catch (e) {
+    return GAMES_CAVEAT + '<div class="sq-empty">No shot-battle data for this season.</div>';
+  }
+  if (sq.state.season !== season) return null;
+  const skipped = file.skipped ? '<p class="sq-note">' + file.skipped + ' game' + (file.skipped === 1 ? '' : 's') + ' without shot data for both teams left out.</p>' : '';
+  return GAMES_CAVEAT + '<h2 class="sq-h">Expected standings</h2>' + standingsTable(file) + skipped
+    + '<h2 class="sq-h">Steals</h2>' + stealsList(file.steals || []);
+}
+
 function leagueView() {
   const ix = sq.index;
   const rim = Q.trendSeries(ix, 'rim_share');
@@ -172,12 +226,16 @@ function syncControls() {
     b.tabIndex = st.tab === t ? 0 : -1;
   });
   $('sq-season-field').hidden = st.tab === 'league';
-  // Career has no team view, so its option only shows on Players.
+  // Career has no team view, so its option only shows on Players; All seasons (steals only) only on Games.
   const career = $('sq-season').querySelector('option[value="career"]');
   if (career) career.hidden = career.disabled = st.tab !== 'players';
+  const all = $('sq-season').querySelector('option[value="all"]');
+  if (all) all.hidden = all.disabled = st.tab !== 'games';
+  $('sq-phase-field').hidden = st.tab !== 'games';
+  $('sq-phase').value = sq.phase;
   $('sq-season').value = String(st.season);
   $('sq-side-field').hidden = st.tab !== 'teams';
-  $('sq-more-field').hidden = st.tab !== 'players' || st.season === 'career';
+  $('sq-more-field').hidden = !(st.tab === 'players' && st.season !== 'career') && !(st.tab === 'games' && st.season !== 'all');
   $('sq-more').setAttribute('aria-pressed', String(sq.more));
   document.querySelectorAll('#sq-side-field button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === sq.side)));
   const q = new URLSearchParams({ tab: st.tab });
@@ -188,12 +246,18 @@ function syncControls() {
 
 async function render() {
   const st = sq.state;
-  if (st.tab === 'teams' && st.season === 'career') st.season = sq.seasons[0];
+  if (st.tab !== 'players' && st.season === 'career') st.season = sq.seasons[0];
+  if (st.tab !== 'games' && st.season === 'all') st.season = sq.seasons[0];
   const my = ++sq.token;
   syncControls();
   const box = $('sq-content');
   try {
     if (st.tab === 'league') { box.innerHTML = leagueView(); return; }
+    if (st.tab === 'games') {
+      const html = await gamesView();
+      if (my === sq.token && html !== null) box.innerHTML = html;
+      return;
+    }
     if (st.tab === 'players' && st.season === 'career') {
       box.innerHTML = playersView(Q.careerFile(sq.index), st.sort);
       return;
@@ -223,9 +287,10 @@ function bind() {
   });
   $('sq-season').addEventListener('change', e => {
     const v = e.target.value;
-    update({ season: v === 'career' ? 'career' : parseInt(v, 10) });
+    update({ season: v === 'career' || v === 'all' ? v : parseInt(v, 10) });
   });
   document.querySelectorAll('#sq-side-field button').forEach(b => b.addEventListener('click', () => { sq.side = b.dataset.side; render(); }));
+  $('sq-phase').addEventListener('change', e => { sq.phase = e.target.value; render(); });
   $('sq-more').addEventListener('click', () => { sq.more = !sq.more; render(); });
   $('sq-content').addEventListener('click', e => {
     const b = e.target.closest('button[data-sort]');
@@ -258,10 +323,10 @@ async function init() {
   }
   sq.seasons = (sq.index.seasons || []).slice().sort((a, b) => b - a);
   $('sq-season').innerHTML = sq.seasons.map(s => '<option value="' + s + '">' + esc(seasonLabel(s)) + '</option>').join('')
-    + '<option value="career">Career</option>';
+    + '<option value="career">Career</option><option value="all">All seasons</option>';
   const p = Q.parseParams(location.search);
   const cur = sq.index.constants.current_season;
-  let season = p.season === 'career' || sq.seasons.includes(p.season) ? p.season : (sq.seasons.includes(cur) ? cur : sq.seasons[0]);
+  let season = p.season === 'career' || p.season === 'all' || sq.seasons.includes(p.season) ? p.season : (sq.seasons.includes(cur) ? cur : sq.seasons[0]);
   if (p.season === null) season = await newestWithQualifiers(season);
   try { oldTeamNames = (await fetchJSON('data/finder/index.json')).names || {}; } catch (e) { /* codes stay as is */ }
   sq.state = { tab: p.tab, season, sort: p.sort };
