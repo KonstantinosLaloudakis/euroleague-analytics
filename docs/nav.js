@@ -31,6 +31,7 @@
       { href: 'onoff.html', text: 'On/Off' },
       { href: 'compare.html', text: 'Compare' },
       { href: 'shots.html', text: 'Shot Lab' },
+      { href: 'shotquality.html', text: 'Shot Quality' },
     ] },
     { label: 'History', links: [
       { href: 'records.html', text: 'All-Time Records' },

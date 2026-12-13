@@ -1,0 +1,62 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../../docs/shotquality-core.js');
+
+test('fmtSigned uses a real minus and drops the sign on zero', () => {
+  assert.equal(C.fmtSigned(0.0612, 2), '+0.06');
+  assert.equal(C.fmtSigned(-0.0612, 2), '−0.06');
+  assert.equal(C.fmtSigned(-0.001, 2), '0.00');
+  assert.equal(C.fmtSigned(null, 2), '—');
+  assert.equal(C.fmtSigned(undefined, 1), '—');
+});
+
+test('fmtFixed', () => {
+  assert.equal(C.fmtFixed(1.0456, 2), '1.05');
+  assert.equal(C.fmtFixed(null, 2), '—');
+});
+
+test('sortRows is stable, nulls last in both directions', () => {
+  const rows = [{ n: 'a', v: 1 }, { n: 'b', v: null }, { n: 'c', v: 1 }, { n: 'd', v: 3 }];
+  assert.deepEqual(C.sortRows(rows, 'v', 'desc').map(r => r.n), ['d', 'a', 'c', 'b']);
+  assert.deepEqual(C.sortRows(rows, 'v', 'asc').map(r => r.n), ['a', 'c', 'd', 'b']);
+});
+
+test('parseParams defaults and validation', () => {
+  assert.deepEqual(C.parseParams(''), { tab: 'players', season: null, sort: null });
+  assert.deepEqual(C.parseParams('?tab=league&season=2012&sort=quality'), { tab: 'league', season: 2012, sort: 'quality' });
+  assert.deepEqual(C.parseParams('tab=teams&season=career'), { tab: 'teams', season: 'career', sort: null });
+  assert.deepEqual(C.parseParams('?tab=x&season=20x&sort=nope'), { tab: 'players', season: null, sort: null });
+});
+
+test('playerRows keeps qualifiers only and sorts', () => {
+  const file = { players: [
+    { code: 'a', q: false, making: 0.5, fga: 10 },
+    { code: 'b', q: true, making: 0.1, fga: 300 },
+    { code: 'c', q: true, making: 0.2, fga: 200 },
+  ] };
+  assert.deepEqual(C.playerRows(file, 'making').map(r => r.code), ['c', 'b']);
+  assert.deepEqual(C.playerRows(file, 'fga').map(r => r.code), ['b', 'c']);
+  assert.deepEqual(C.playerRows(file, 'bogus').map(r => r.code), ['c', 'b']);
+  assert.deepEqual(C.playerRows(null, 'making'), []);
+});
+
+test('careerFile marks every career row as a qualifier', () => {
+  const rows = C.playerRows(C.careerFile({ career: [{ code: 'a', making: 0.1 }, { code: 'b', making: 0.3 }] }), 'making');
+  assert.deepEqual(rows.map(r => r.code), ['b', 'a']);
+});
+
+test('teamRows skips a missing side and orders defence best (lowest) first', () => {
+  const file = { teams: [
+    { code: 'AAA', off: { making: 0.1 }, def: { making: 0.05 } },
+    { code: 'BBB', off: null, def: { making: -0.04 } },
+    { code: 'CCC', off: { making: 0.3 }, def: null },
+  ] };
+  assert.deepEqual(C.teamRows(file, 'off').map(r => r.code), ['CCC', 'AAA']);
+  assert.deepEqual(C.teamRows(file, 'def').map(r => r.code), ['BBB', 'AAA']);
+  assert.deepEqual(C.teamRows({}, 'off'), []);
+});
+
+test('trendSeries maps seasons and skips nulls', () => {
+  const idx = { league: [{ season: 2007, three_share: 0.35 }, { season: 2008, three_share: null }, { season: 2009, three_share: 0.36 }] };
+  assert.deepEqual(C.trendSeries(idx, 'three_share'), [{ s: 2007, v: 0.35 }, { s: 2009, v: 0.36 }]);
+});
