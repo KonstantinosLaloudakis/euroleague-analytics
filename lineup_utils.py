@@ -120,11 +120,12 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
 
     game_df = game_df.sort_values('NUMBEROFPLAY').copy()
 
-    # Forward-fill and clean scores
+    # Forward-fill and clean scores. A score never goes down: a row written late with a stale
+    # (lower) score must not take points back from one stint and hand them to the next.
     for col in ['POINTS_A', 'POINTS_B']:
         if col in game_df.columns:
             game_df[col] = pd.to_numeric(game_df[col], errors='coerce')
-            game_df[col] = game_df[col].ffill().fillna(0)
+            game_df[col] = game_df[col].ffill().fillna(0).cummax()
 
     stints = []
     prev_key = None

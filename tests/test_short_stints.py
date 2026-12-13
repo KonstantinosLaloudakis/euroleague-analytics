@@ -133,3 +133,21 @@ def test_scoring_row_points_go_to_its_own_lineup():
     by = {s['lineup_a']: s['pts_a'] for s in st}
     assert by[tuple(H[0])] == 2
     assert by[tuple(H[1])] == 3
+
+
+def test_stale_score_row_takes_no_points_back():
+    # A row written late carries an old, lower score; the running score must not go backwards.
+    rows = [
+        (0, 'HOM', 'BP', None, None),
+        (0, 'HOM', '2FGM', 2, 0),
+        (0, 'HOM', '2FGM', 4, 0),
+        (0, 'HOM', '2FGA', 2, 0),     # stale score
+        (1, 'HOM', 'IN', None, None),
+        (1, 'HOM', '2FGM', 6, 0),
+        (1, 'HOM', 'EG', 2, 0),       # stale score on the last row
+    ]
+    st = _stints(_game(rows))
+    by = {s['lineup_a']: s['pts_a'] for s in st}
+    assert by[tuple(H[0])] == 4
+    assert by[tuple(H[1])] == 2
+    assert sum(s['pts_a'] for s in st) == 6
