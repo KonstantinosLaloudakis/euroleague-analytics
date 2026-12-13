@@ -93,3 +93,21 @@ marked in the output CSV (not required by any consumer).
   and from running the current `main` code into a scratch folder.
 - **Rating moves.** Rebuild, commit and report; no stop gate (user decision "Rebuild and report"). Merge and push
   are pre-approved when the final review is clean.
+
+## Settled after the Task 1 diagnosis (controller's call, 2026-12-13; overrides the repair rule above)
+
+- **The feed writes substitution rows late; it doesn't drop them.** All 15 still-broken 2026-27 games hold
+  same-period IN/OUT rows with their true clock stamp, written 13–600 s later in play order. Game 37's OUTs
+  (Weiler-Babb, Carter, plays 325–326) are stamped Q3 06:16 like the INs, after the 06:03 plays. In guard-only games
+  a player's excess minutes equal how late his row was written.
+- **Fix: place late substitution runs at their own stamp, within the period.** Extend `_chronological_order`'s
+  late-row placement to the same period: a run of consecutive IN/OUT rows stamped more than 5 s before the running
+  clock moves to its stamp, only if (a) the rows just before and after the run don't carry the same stamp (an
+  inserted correction, not a misclocked stretch), (b) the run does not directly follow End of Period stamped at the
+  full period length, and (c) at the target position its OUT players are on court and its IN players are off.
+  Otherwise it stays where it is.
+- **The event-inference repair is removed.** Its one 2026-27 success (game 34) put about 175 s on the wrong
+  player, because it fixes the count at the end of the group, not when the substitution happened.
+- **Acceptance:** report games gained and lost per season; a lost game must be blanked, never a wrong lineup that
+  passes the guard. Unlimited moving is unsafe (2015 stamps period-start subs "11:00": valid games fell from 244 to
+  78 of 250 without limits).
