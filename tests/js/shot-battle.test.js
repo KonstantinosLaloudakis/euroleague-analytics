@@ -32,6 +32,13 @@ test('load resolves null on failure', async () => {
   assert.deepEqual(await B.load(2000), { 3: { gc: 3, home: 'A' } });
 });
 
+test('signed uses a real minus and drops the sign on zero', () => {
+  assert.equal(B.signed(-0.45), '\u22120.45');
+  assert.equal(B.signed(0.12), '+0.12');
+  assert.equal(B.signed(-0.001), '0.00');
+  assert.equal(B.signed(3.14159, 1), '+3.1');
+});
+
 test('load retries after a failure but caches a success', async () => {
   let calls = 0;
   global.fetch = async () => { calls++; return { ok: false, status: 500 }; };

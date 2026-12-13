@@ -278,9 +278,9 @@ async function renderShotBattle(season, gc, seq, ta, tb, taName, tbName) {
     const f1 = v => Number(v).toFixed(1);
     const f2 = v => Number(v).toFixed(2);
     const tr = (label, h, a) => `<tr><td>${label}</td><td>${h}</td><td>${a}</td></tr>`;
-    const signed = v => { const t = f2(v); return Number(t) === 0 ? '0.00' : (v > 0 ? '+' : '') + t; };
+    const signed = v => ShotBattle.signed(v);
     document.getElementById('shot-battle-body').innerHTML =
-        `<div class="sb-verdict">${ShotBattle.verdict(row, nameOf).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))}</div>` +
+        `<div class="sb-verdict">${ShotBattle.esc(ShotBattle.verdict(row, nameOf))}</div>` +
         `<table class="sb-table"><thead><tr><th></th><th>${row.home}</th><th>${row.away}</th></tr></thead><tbody>` +
         tr('Points', row.hp, row.ap) +
         tr('Expected points', f1(row.hx), f1(row.ax)) +
@@ -987,6 +987,7 @@ function resetDownstream() {
     gameSummary.classList.add('hidden');
     document.getElementById('adv-stats').classList.add('hidden');
     document.getElementById('shot-battle-card').hidden = true;
+    _gameSeq++;   // a shot battle still loading must not re-show its card
     document.getElementById('chart-mode-toggle').style.display = 'none';
     Plotly.purge(chartDiv);
 }

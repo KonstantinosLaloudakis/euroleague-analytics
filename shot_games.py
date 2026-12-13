@@ -9,7 +9,7 @@ Method
   likelihood. Final Four games (FF) are at a neutral court, so they get no home term (a = 0), in the fit and in p.
 - Expected standings count the regular season: RS plus TS (the Top 16, the second group stage up to 2015-16).
   Expected wins = sum of win probabilities.
-- A steal is a game won by the team with the lower expected margin.
+- A steal is a game won by a team whose expected margin was at most -STEAL_MIN (a clearly lost shot battle).
 The model sees only where field goals were taken (no turnovers, offensive rebounds or free-throw trips).
 """
 import numpy as np
@@ -20,6 +20,7 @@ B_BOUNDS = (0.001, 2)
 A_BOUNDS = (-2, 2)
 NEUTRAL_PHASES = ('FF',)
 REGULAR_PHASES = ('RS', 'TS')
+STEAL_MIN = 2   # expected-point gap a winner must have trailed by (same as ShotBattle.EVEN on the pages)
 
 
 def team_games(box):
@@ -140,7 +141,7 @@ def steals(games, b, a, n, season=None):
         ph = win_prob(m, b, ai)
         home_won = r.hp > r.ap
         xm = m if home_won else -m
-        if xm >= 0:
+        if xm > -STEAL_MIN:
             continue
         out.append({
             'season': season, 'gc': int(r.gc), 'phase': r.phase, 'round': int(r.round),

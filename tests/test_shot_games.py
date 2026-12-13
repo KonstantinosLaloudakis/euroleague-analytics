@@ -103,6 +103,12 @@ def test_standings_regular_season_and_top16_only():
     assert by['BBB']['xmargin'] == -5.0
 
 
+def test_steal_needs_a_clearly_lost_shot_battle():
+    g = games_frame([(1, 'RS', 70, 80, 70.4, 70),   # away won, winner xm -0.4: not a steal
+                     (2, 'RS', 70, 80, 72, 70)])    # away won, winner xm -2.0: a steal
+    assert [r['gc'] for r in sg.steals(g, 0.1, 0.0, 10)] == [2]
+
+
 def test_steals_ranked_by_winner_expected_margin():
     g = games_frame([(1, 'RS', 80, 70, 62, 70),   # home won, xmargin -8
                      (2, 'PO', 60, 70, 70, 68),   # away won, home xm +2 -> winner -2

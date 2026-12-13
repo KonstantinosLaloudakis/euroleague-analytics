@@ -9,6 +9,12 @@
   const esc = s => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ident = c => c;
+  // Signed with a real minus; a value that rounds to zero carries no sign.
+  function signed(v, d) {
+    const s = Math.abs(v).toFixed(d === undefined ? 2 : d);
+    if (Number(s) === 0) return (0).toFixed(d === undefined ? 2 : d);
+    return (v > 0 ? '+' : '\u2212') + s;
+  }
 
   // "{Leader} won the shot battle by X expected points" (+ " · {Winner} won anyway"), or "Even shot battle".
   function verdict(row, nameOf) {
@@ -48,7 +54,7 @@
     return cache[season];
   }
 
-  const api = { EVEN, verdict, cardHtml, load };
+  const api = { EVEN, esc, signed, verdict, cardHtml, load };
   if (typeof window !== 'undefined') window.ShotBattle = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
