@@ -71,7 +71,7 @@ function playersView(file, sortKey) {
   const c = sq.index.constants;
   const thr = career
     ? 'Career: at least ' + c.min_fga_career.toLocaleString('en-US') + ' attempts over ' + c.min_seasons_career + ' or more seasons.'
-    : 'Players with at least ' + c.min_fga_season + ' attempts' + (sq.state.season === c.current_season ? ' (scaled to games played this season)' : '') + '.';
+    : 'Players with at least ' + (sq.state.season === c.current_season ? c.min_fga_current : c.min_fga_season) + ' attempts' + (sq.state.season === c.current_season ? ' (scaled to games played this season)' : '') + '.';
   return table(cols, rows, { key: Q.SORTS.includes(sortKey) ? sortKey : 'making' })
     + '<p class="sq-note">Shot-making is points per shot above expected, from shot location alone. Points above expected is the season total. ' + thr + '</p>';
 }
@@ -114,9 +114,14 @@ function lineChart(width, series, fmt) {
     g += '<line class="ax" x1="' + L + '" x2="' + (width - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" opacity=".5"/>'
       + '<text class="tx" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(fmt(v)) + '</text>';
   }
-  for (let s = s0; s <= s1; s += step) {
-    g += '<text class="tx" x="' + x(s).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (s === s0 ? 'start' : 'middle') + '">' + esc(seasonLabel(s)) + '</text>';
-  }
+  // Ticks every `step` seasons, then always the newest season (anchored to the end); a tick too close to it is dropped.
+  const ticks = [];
+  for (let s = s0; s < s1; s += step) if (s1 - s >= step / 2 || s === s0) ticks.push(s);
+  ticks.push(s1);
+  ticks.forEach(s => {
+    const a = s === s0 ? 'start' : (s === s1 ? 'end' : 'middle');
+    g += '<text class="tx" x="' + x(s).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + a + '">' + esc(seasonLabel(s)) + '</text>';
+  });
   const lines = series.map(se => {
     const d = se.pts.map((p, i) => (i ? 'L' : 'M') + x(p.s).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
     const dots = se.pts.map(p => '<circle cx="' + x(p.s).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="2.5" fill="' + se.color + '"><title>'
@@ -130,6 +135,12 @@ function lineChart(width, series, fmt) {
 
 function leagueView() {
   const ix = sq.index;
+  const rim = Q.trendSeries(ix, 'rim_share');
+  const rimPct = v => (v * 100).toFixed(0) + '%';
+  const rimNote = rim.length > 1
+    ? ' The rim share runs from ' + rimPct(rim[0].v) + ' in ' + seasonLabel(rim[0].s) + ' down to ' + rimPct(Math.min(...rim.map(p => p.v)))
+      + ' and ' + rimPct(rim[rim.length - 1].v) + ' in ' + seasonLabel(rim[rim.length - 1].s) + ', and much of that is how the data was recorded, not how teams played.'
+    : '';
   const w = Math.max(240, ($('sq-content').clientWidth || 340) - 26);
   const cp = 'var(--accent-blue)', cx = 'var(--accent-gold)', cg = 'var(--accent-green)', co = 'var(--accent-orange)', cpu = 'var(--accent-purple)';
   const dec = v => v.toFixed(2);
@@ -149,7 +160,7 @@ function leagueView() {
         { label: 'Rim share', color: co, pts: Q.trendSeries(ix, 'rim_share') },
         { label: 'Mid-range share', color: cpu, pts: Q.trendSeries(ix, 'mid_share') },
       ], pc),
-      '<p class="sq-caveat">Older seasons recorded shot locations differently, so rim and mid-range shares are not comparable across eras. The rim share swings from 39% in 2007-08 to 20% and back to 24%, and much of that is how the data was recorded, not how teams played.</p>');
+      '<p class="sq-caveat">Older seasons recorded shot locations differently, so rim and mid-range shares are not comparable across eras.' + rimNote + '</p>');
 }
 
 function syncControls() {
