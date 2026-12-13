@@ -120,3 +120,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   `shot_quality.py` / `build_shot_quality.py` write `docs/data/shots/`; `--all` is local-only. Also completed the
   2025-26 shot CSV (82 games, incl. playoffs). Validation: `superpowers/reports/2026-12-13-shot-quality-validation.md`.
   Spec: `superpowers/specs/2026-12-13-shot-quality-design.md`.
+- **Expected standings and steals** (2026-12-13, merge `f9b5b73a`): for every game since 2007-08, each team's
+  expected points (xPTS of its field goals + its free throws), a win probability from the expected margin with a
+  home-court term (a 0.387, b 0.065, Final Four neutral; log loss 0.625), expected standings per season (regular
+  season incl. Top 16) and steals (wins by the side that lost the shot battle by 2+). A Games tab on Shot Quality, a
+  card on every Replay game, a verdict line on Recap, About `#shot-quality`. `shot_games.py`; `build_shot_quality.py`
+  writes `docs/data/shots/games/`. Validation: `superpowers/reports/2026-12-13-expected-standings-validation.md`.
+  Spec: `superpowers/specs/2026-12-13-expected-standings-design.md`.
