@@ -171,6 +171,7 @@ function stealsList(list) {
 
 const GAMES_CAVEAT = '<p class="sq-caveat-line">Expected points come from how many shots a team took, where it took them, and its free throws. '
   + 'The model does not see turnovers or offensive rebounds, and most of the expected margin comes from taking more shots. '
+  + 'So W − xW is not just luck: teams that shoot well tend to keep shooting well. '
   + '<a href="about.html#shot-quality">How it works</a>.</p>';
 
 async function gamesView() {
