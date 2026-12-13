@@ -4,6 +4,27 @@ let _recaps = null;
 let _rounds = [];      // sorted list of available round numbers
 let _currentRound = 0;
 let _isInitialLoad = true;  // only auto-expand game on first load
+let _battles = null;   // current season's shot-battle rows by game code, or null when unavailable
+
+// Current season's shot battles; any failure leaves the verdict lines out.
+function loadBattles() {
+    return fetchJSON('data/current/updated.json')
+        .then(u => ShotBattle.load(u.season))
+        .catch(() => null);
+}
+
+// Fill each card's shot-battle verdict line once the data is here; cards without a row stay hidden.
+function fillBattles() {
+    if (!_battles || !_recaps) return;
+    const games = _recaps.rounds[String(_currentRound)] || [];
+    document.querySelectorAll('[data-battle-gc]').forEach(el => {
+        const g = games.find(x => String(x.gameCode) === el.dataset.battleGc);
+        const row = g && _battles[Number(g.gameCode)];
+        if (!row) return;
+        el.textContent = ShotBattle.verdict(row, c => c === g.home ? g.homeName : c === g.away ? g.awayName : c);
+        el.hidden = false;
+    });
+}
 
 // ── Boot ──────────────────────────────────────────────────────────────────
 Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready])
@@ -22,6 +43,8 @@ Promise.all([fetchJSON('data/current/game_recaps.json'), PlayerLinks.ready])
 
         buildRoundPills();
         renderRound();
+        // Verdict lines fill in when the shot data arrives; the page does not wait for it.
+        loadBattles().then(b => { _battles = b; fillBattles(); });
     })
     .catch(err => {
         console.error('Failed to load game recaps:', err);
@@ -139,6 +162,7 @@ function renderRound() {
                 </div>
                 <span class="margin-badge">+${margin}</span>
             </div>
+            <div class="game-card-top-performer" data-battle-gc="${g.gameCode}" hidden></div>
             ${tp ? `<div class="game-card-top-performer">MVP: <strong>${PlayerNames.responsiveHtml(tp.name)}</strong> — ${tp.pts}p ${tp.reb}r ${tp.ast}a (PIR ${tp.pir})</div>` : ''}
             <div class="expand-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
 
@@ -164,6 +188,7 @@ function renderRound() {
             </div>
         </div>`;
     }).join('');
+    fillBattles();
 
     // Auto-expand game from URL only on initial page load
     if (_isInitialLoad) {

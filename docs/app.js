@@ -251,6 +251,7 @@ gameSelect.addEventListener('change', async () => {
 
     replayMessage.innerHTML = '';
     placeholder.classList.add('hidden');
+    document.getElementById('shot-battle-card').hidden = true;
 
     try {
         const resp = await fetch(`${DATA_BASE}/${season}/${gc}.json`);
@@ -259,12 +260,40 @@ gameSelect.addEventListener('change', async () => {
         if (seq !== _gameSeq) return;
         const option = gameSelect.options[gameSelect.selectedIndex];
         renderChart(data, option.dataset.taName, option.dataset.tbName);
+        renderShotBattle(season, gc, seq, data.ta, data.tb, option.dataset.taName, option.dataset.tbName);
     } catch (err) {
         console.error('Failed to load game data:', err);
         if (seq !== _gameSeq) return;
         showMessage(ErrorState.loadFailed());
     }
 });
+
+// ── Shot battle card (expected points from shot locations) ─
+async function renderShotBattle(season, gc, seq, ta, tb, taName, tbName) {
+    const card = document.getElementById('shot-battle-card');
+    const rows = await ShotBattle.load(season);
+    const row = rows && rows[Number(gc)];
+    if (seq !== _gameSeq || !row) { card.hidden = true; return; }
+    const nameOf = c => (c === ta ? taName : c === tb ? tbName : c);
+    const f1 = v => Number(v).toFixed(1);
+    const f2 = v => Number(v).toFixed(2);
+    const tr = (label, h, a) => `<tr><td>${label}</td><td>${h}</td><td>${a}</td></tr>`;
+    const signed = v => ShotBattle.signed(v);
+    document.getElementById('shot-battle-body').innerHTML =
+        `<div class="sb-verdict">${ShotBattle.esc(ShotBattle.verdict(row, nameOf))}</div>` +
+        `<table class="sb-table"><thead><tr><th></th><th>${row.home}</th><th>${row.away}</th></tr></thead><tbody>` +
+        tr('Points', row.hp, row.ap) +
+        tr('Expected points', f1(row.hx), f1(row.ax)) +
+        tr('Field-goal attempts', row.hfga, row.afga) +
+        tr('Shot quality (xPTS/shot)', f2(row.hq), f2(row.aq)) +
+        tr('Shot-making (per shot)', signed(row.hm), signed(row.am)) +
+        '</tbody></table>' +
+        '<p class="sb-note">Expected points come from how many shots a team took, where it took them and its free throws. ' +
+        'The model does not see turnovers or offensive rebounds. ' +
+        `<a href="shotquality.html?tab=games&season=${encodeURIComponent(season)}">All games this season</a> · ` +
+        '<a href="about.html#shot-quality">How it works</a></p>';
+    card.hidden = false;
+}
 
 // ── WP Chart Builder ─────────────────────────────────────
 function _buildWPChart(full, ta, tb, taName, tbName) {
@@ -957,6 +986,8 @@ function resetDownstream() {
     keyPlaysSection.classList.add('hidden');
     gameSummary.classList.add('hidden');
     document.getElementById('adv-stats').classList.add('hidden');
+    document.getElementById('shot-battle-card').hidden = true;
+    _gameSeq++;   // a shot battle still loading must not re-show its card
     document.getElementById('chart-mode-toggle').style.display = 'none';
     Plotly.purge(chartDiv);
 }

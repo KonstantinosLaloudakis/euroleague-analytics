@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const TABS = ['players', 'teams', 'league'];
+  const TABS = ['players', 'teams', 'games', 'league'];
   const SORTS = ['making', 'pae', 'quality', 'fga', 'three_share', 'rim_share', 'mid_share'];
 
   const isNull = v => v === null || v === undefined || Number.isNaN(v);
@@ -38,7 +38,7 @@
     const tab = p.get('tab'), sort = p.get('sort'), s = p.get('season');
     return {
       tab: TABS.includes(tab) ? tab : 'players',
-      season: s === 'career' ? 'career' : /^\d{4}$/.test(s || '') ? parseInt(s, 10) : null,
+      season: s === 'career' || s === 'all' ? s : /^\d{4}$/.test(s || '') ? parseInt(s, 10) : null,
       sort: SORTS.includes(sort) ? sort : null,
     };
   }
@@ -82,7 +82,29 @@
     return out;
   }
 
-  const api = { defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  const REGULAR = ['RS', 'TS'], PLAYOFFS = ['PI', 'PO', 'FF'];
+  const PHASE_NAMES = { PI: 'Play-in', PO: 'Playoffs', FF: 'Final Four' };
+
+  // Expected-standings rows, ranked; default sort is wins minus expected wins, best first.
+  function standingsRows(file, sort) {
+    const key = ['diff', 'w', 'xw', 'margin', 'xmargin'].includes(sort) ? sort : 'diff';
+    return sortRows(((file && file.standings) || []).slice(), key, 'desc');
+  }
+
+  // phase: 'all' | 'regular' (RS + TS) | 'playoffs' (PI + PO + FF).
+  function stealRows(list, phase) {
+    const rows = list || [];
+    if (phase === 'regular') return rows.filter(r => REGULAR.includes(r.phase));
+    if (phase === 'playoffs') return rows.filter(r => PLAYOFFS.includes(r.phase));
+    return rows.slice();
+  }
+
+  function phaseLabel(r) {
+    if (r.phase === 'TS') return 'Top 16, round ' + r.round;
+    return PHASE_NAMES[r.phase] || 'Round ' + r.round;
+  }
+
+  const api = { standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

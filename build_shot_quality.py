@@ -2,6 +2,7 @@
 
 Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names)
 Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, per season),
+        docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals; needs constants.win_a and win_b),
         docs/data/shots/index.json (constants, league trend, all-time lists),
         docs/data/shots/players.json (per career code, for the Careers line)
 
@@ -21,6 +22,7 @@ from datetime import date
 
 import pandas as pd
 
+import shot_games as sg
 import shot_quality as sq
 from build_impact import _gp_max
 from build_onoff import write_if_changed
@@ -81,6 +83,12 @@ def load_season(season, root='.', cache_dir=CACHE_DIR):
     df['name'] = df['code'].map(names).fillna(df['PLAYER'])
     df.attrs['gp_max'] = _gp_max(box)
     return df
+
+
+def load_team_games(season, root='.', cache_dir=CACHE_DIR):
+    """One row per team-game from player_games (opponent, home, phase, round, points, free throws made)."""
+    box = pd.read_csv(os.path.join(root, cache_dir, f'player_games_{season}.csv'), dtype=DTYPES)
+    return sg.team_games(box)
 
 
 def pooled_counts(prepared_by_season):
@@ -159,6 +167,71 @@ def _stability(tables):
     return out
 
 
+GAME_COLS = ['gc', 'phase', 'round', 'home', 'away', 'hp', 'ap', 'hx', 'ax',
+             'hfga', 'afga', 'hq', 'aq', 'hm', 'am']
+STEALS_SEASON = 25
+STEALS_ALL = 50
+
+
+def stored_games(rows):
+    """DataFrame from stored game rows (the p column is dropped; it is derived from the margin)."""
+    return pd.DataFrame(rows, columns=GAME_COLS)
+
+
+def game_records(games):
+    """Game rows rounded for JSON: points 1 decimal, per-shot values 3 decimals."""
+    g = games.copy()
+    g[['hx', 'ax']] = g[['hx', 'ax']].round(1)
+    g[['hq', 'aq', 'hm', 'am']] = g[['hq', 'aq', 'hm', 'am']].round(3)
+    return g
+
+
+def games_payload(season, games, skipped, b, a):
+    g = game_records(games)
+    p = sg.win_prob((g['hx'] - g['ax']).to_numpy(dtype=float), b, sg.home_terms(g['phase'], a)) if len(g) else []
+    rows = g.to_dict('records')
+    for r, pi in zip(rows, p):
+        r['p'] = round(float(pi), 3)
+    return {'season': season, 'skipped': int(skipped), 'games': rows, 'standings': sg.standings(g, b, a),
+            'steals': sg.steals(g, b, a, STEALS_SEASON, season)}
+
+
+def win_params(constants):
+    """(a, b) of the win model, or None when index.json predates it (no win_b, or no win_a)."""
+    if not constants.get('win_b') or constants.get('win_a') is None:
+        return None
+    return constants['win_a'], constants['win_b']
+
+
+def _write_games(out_dir, season, games, skipped, b, a):
+    gdir = os.path.join(out_dir, 'games')
+    os.makedirs(gdir, exist_ok=True)
+    payload = games_payload(season, games, skipped, b, a)
+    write_if_changed(os.path.join(gdir, f'{season}.json'), payload)
+    return payload
+
+
+def _games_index(out_dir, constants):
+    """(seasons with a games file, top all-time steals) from the stored games files."""
+    gdir = os.path.join(out_dir, 'games')
+    params = win_params(constants)
+    if not os.path.isdir(gdir) or params is None:
+        return [], []
+    a, b = params
+    seasons, allsteals = [], []
+    for name in sorted(os.listdir(gdir)):
+        m = re.fullmatch(r'(\d{4})\.json', name)
+        if not m:
+            continue
+        with open(os.path.join(gdir, name), encoding='utf-8') as f:
+            payload = json.load(f)
+        s = int(m.group(1))
+        seasons.append(s)
+        allsteals += sg.steals(stored_games(payload['games']), b, a, STEALS_ALL, s)
+    allsteals.sort(key=lambda r: (r['xmargin'], r['season'], r['gc']))
+    return seasons, allsteals[:STEALS_ALL]
+
+
 def build_index(out_dir, constants):
     """(index, players) from every {S}.json on disk."""
     files = {}
@@ -197,6 +270,7 @@ def build_index(out_dir, constants):
     league = [{'season': s, **files[s]['league']} for s in seasons]
     index = {'seasons': seasons, 'built': date.today().isoformat(), 'constants': constants, 'league': league,
              'career': ranked, 'seasons_best': best_pae[:TOP_N], 'quality_best': best_quality[:TOP_N]}
+    index['games_seasons'], index['steals_all'] = _games_index(out_dir, constants)
 
     players = {}
     for code, items in series.items():
@@ -236,10 +310,11 @@ def build_all(root, cache_dir, out_dir):
         return 1
     pooled = pooled_counts(loaded)
     os.makedirs(out_dir, exist_ok=True)
-    tables = {}
+    tables, game_frames = {}, {}
     for s in sorted(loaded):
         t = time.time()
         df = season_xpts(loaded[s], pooled)
+        game_frames[s] = sg.game_rows(df, load_team_games(s, root, cache_dir))
         floor = min_fga_current(loaded[s].attrs['gp_max']) if s == CURRENT_SEASON else MIN_FGA_SEASON
         payload = _write_season(out_dir, s, df, floor)
         tables[s] = sq.summarize(df, ['code'])
@@ -247,6 +322,19 @@ def build_all(root, cache_dir, out_dir):
     gp_max = loaded[CURRENT_SEASON].attrs['gp_max'] if CURRENT_SEASON in loaded else 38
     constants = _constants(pooled, _stability(tables), gp_max)
     print(f"stability: making r {constants['stability']['making']}, quality r {constants['stability']['quality']}")
+    all_games = pd.concat([g for g, _ in game_frames.values()], ignore_index=True)
+    if len(all_games):
+        all_games = game_records(all_games)
+        margins = (all_games['hx'] - all_games['ax']).to_numpy(dtype=float)
+        a, b = sg.fit_win(margins, (all_games['hp'] > all_games['ap']).to_numpy(),
+                          all_games['phase'].isin(sg.NEUTRAL_PHASES).to_numpy())
+        constants['win_a'], constants['win_b'] = round(a, 4), round(b, 4)
+        constants['win_fit'] = sg.fit_summary(all_games, constants['win_b'], constants['win_a'])
+        print(f"win model: a {constants['win_a']}, b {constants['win_b']}, {constants['win_fit']}")
+        for s in sorted(game_frames):
+            _write_games(out_dir, s, *game_frames[s], constants['win_b'], constants['win_a'])
+    else:
+        print('no games with shot data for both teams, no games files written')
     _write_index(out_dir, constants)
     return 0
 
@@ -267,8 +355,16 @@ def build_current(root, cache_dir, out_dir, constants):
     pooled = _pooled_from_rows(constants['pooled_rates'])
     floor = min_fga_current(cur.attrs['gp_max'])
     os.makedirs(out_dir, exist_ok=True)
-    payload = _write_season(out_dir, s, season_xpts(cur, pooled, constants['k']), floor)
+    df = season_xpts(cur, pooled, constants['k'])
+    payload = _write_season(out_dir, s, df, floor)
     print(f"{s}: {len(cur)} shots, {len(payload['players'])} players")
+    params = win_params(constants)
+    if params is not None:
+        a, b = params
+        games, skipped = sg.game_rows(df, load_team_games(s, root, cache_dir))
+        _write_games(out_dir, s, games, skipped, b, a)
+    else:
+        print('no win_b / win_a in index.json (run build_shot_quality.py --all), games file not written')
     _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
     return 0
 

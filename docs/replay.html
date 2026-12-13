@@ -20,6 +20,13 @@
         rel="stylesheet">
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .sb-verdict { font-weight: 700; margin-bottom: 0.6rem; }
+        .sb-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .sb-table th, .sb-table td { padding: 0.35rem 0.4rem; text-align: right; border-bottom: 1px solid var(--border); }
+        .sb-table th:first-child, .sb-table td:first-child { text-align: left; color: var(--text-secondary); }
+        .sb-note { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--text-muted); }
+    </style>
 </head>
 
 <body>
@@ -127,6 +134,11 @@
                     <div id="shot-chart" style="height: 500px; width: 100%;"></div>
                 </div>
 
+                <div class="stat-card full-width" id="shot-battle-card" hidden>
+                    <h3>Shot Battle (Expected Points)</h3>
+                    <div id="shot-battle-body"></div>
+                </div>
+
                 <div class="stat-card full-width">
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
@@ -154,6 +166,7 @@
     </footer>
 
     <script src="error-state.js"></script>
+    <script src="shot-battle.js"></script>
     <script src="app.js"></script>
 <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->

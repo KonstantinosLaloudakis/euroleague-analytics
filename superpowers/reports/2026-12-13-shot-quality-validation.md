@@ -67,6 +67,16 @@ Every season file is far under 150 KiB gzip (largest 16.6 KiB), so the row-per-p
 - **Spot check**: Kuric 2020-21 (+0.407/shot, 4th-best season) matches the box score exactly: 199 FGA,
   290 FG points, 68/121 from three.
 
+- **Three-point distances in 2008-09 and 2009-10** (added 2026-12-13, controller audit): the line was 6.25 m, but
+  only 10–12% of threes are recorded between 6.25 and 6.75 m (2007-08: 33%; 2010-11, the first 6.75 m season, 12%,
+  all corners). Scorers appear to have placed threes on a court drawn with the later line. xPTS is barely affected
+  (rates are per season, 30 cm bins), but those seasons' distances aren't literal.
+- **Audit (2026-12-13)**: pooled make rates are plausible (within 1 m 83%, 1–2 m 56%, 2–6 m 37–40%, corner threes
+  41% vs 35% above the break, 9 m+ 14%). Per team-game xPTS agrees with a four-zone model (season make rate at the
+  rim, mid-range, corner three, other three) at r 0.971 (mean |diff| 1.6 pts) and predicts the actual field-goal margin
+  better (r 0.402 vs 0.366; field-goal attempts alone 0.312). Rating 2025-26 from 2007–2024 bins only: per-game r
+  0.994, season total 3.1% lower (2025-26 shooting above history; xPTS is "an average shooter this season").
+
 ## Team sanity
 
 - 2007-08: 24 teams, shots without opponent 0, teams missing a side none

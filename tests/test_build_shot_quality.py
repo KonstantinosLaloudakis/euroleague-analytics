@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -30,8 +31,10 @@ def _write_season(root, season, seed, traded=False):
                 team = TEAMS[t]
                 if traded and code == 'A00' and g <= 12:
                     team = 'DDD'
-                box.append([season, g, '2025-10-01', 'RS', g, team, 'XXX', True, True, 80, 70, code,
-                            f'NAME {code}', True, 20.0])
+                is_home = t == _pair(season, g)[0]
+                won = is_home == (g % 2 == 0)
+                box.append([season, g, '2025-10-01', 'RS', g, team, 'XXX', is_home, won, 80 if won else 70,
+                            70 if won else 80, code, f'NAME {code}', True, 20.0, 2])
                 for _ in range(SHOTS):
                     action = str(rng.choice(ACTIONS))
                     three = action.startswith('3')
@@ -40,7 +43,7 @@ def _write_season(root, season, seed, traded=False):
                     shots.append([season, 'RS', 1, g, team, f'P{code}', f'SHOT {code}', action,
                                   int(d * np.sin(ang)), int(d * np.cos(ang))])
     cols = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts',
-            'player_id', 'player_name', 'starter', 'minutes']
+            'player_id', 'player_name', 'starter', 'minutes', 'ftm']
     os.makedirs(os.path.join(root, 'cache'), exist_ok=True)
     pd.DataFrame(box, columns=cols).to_csv(os.path.join(root, 'cache', f'player_games_{season}.csv'), index=False)
     pd.DataFrame(shots, columns=['Season', 'Phase', 'Round', 'Gamecode', 'TEAM', 'ID_PLAYER', 'PLAYER',
@@ -175,3 +178,54 @@ def test_career_rank_counts_seasons_played_not_qualifying_seasons(tmp_path):
     index, players = bsq.build_index(str(tmp_path), constants)
     assert players['000001']['rank'] == 1
     assert index['career'][0]['seasons'] == 3
+
+
+def test_all_writes_games_files_and_win_b(tmp_path):
+    d = _run_all(tmp_path)
+    index = _load(d, 'index.json')
+    assert index['constants']['win_b'] > 0
+    assert isinstance(index['constants']['win_a'], float)
+    assert index['constants']['win_fit']['a'] == index['constants']['win_a']
+    assert index['constants']['win_fit']['n'] == GAMES * len(SEASONS)
+    assert index['games_seasons'] == SEASONS
+    for s in SEASONS:
+        g = _load(d, os.path.join('games', f'{s}.json'))
+        assert g['season'] == s and len(g['games']) == GAMES and g['skipped'] == 0
+        assert all(0 <= r['p'] <= 1 for r in g['games'])
+        assert g['standings'] and len(g['steals']) <= 25
+
+
+def test_default_run_reuses_stored_win_b(tmp_path):
+    d = _run_all(tmp_path)
+    before = _load(d, 'index.json')['constants']
+    path = os.path.join(d['out_dir'], 'games', f'{CURRENT_SEASON}.json')
+    os.remove(path)
+    assert bsq.main([], **d) == 0
+    after = _load(d, 'index.json')['constants']
+    assert after['win_b'] == before['win_b'] and after['win_a'] == before['win_a']
+    assert after['win_fit'] == before['win_fit']
+    assert os.path.exists(path)
+
+
+@pytest.mark.parametrize('missing', ['win_b', 'win_a'])
+def test_default_run_without_win_b_skips_games(tmp_path, capsys, missing):
+    d = _run_all(tmp_path)
+    index = _load(d, 'index.json')
+    del index['constants'][missing]
+    with open(os.path.join(d['out_dir'], 'index.json'), 'w', encoding='utf-8') as f:
+        json.dump(index, f)
+    shutil.rmtree(os.path.join(d['out_dir'], 'games'))
+    capsys.readouterr()
+    assert bsq.main([], **d) == 0
+    assert 'no win_b' in capsys.readouterr().out
+    assert not os.path.exists(os.path.join(d['out_dir'], 'games'))
+    assert _load(d, 'index.json')['steals_all'] == []
+
+
+def test_steals_all_spans_seasons(tmp_path):
+    d = _run_all(tmp_path)
+    steals = _load(d, 'index.json')['steals_all']
+    assert {r['season'] for r in steals} == set(SEASONS)
+    assert len(steals) <= 50
+    xm = [r['xmargin'] for r in steals]
+    assert xm == sorted(xm) and all(x < 0 for x in xm)
