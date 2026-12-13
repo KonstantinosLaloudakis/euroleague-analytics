@@ -105,3 +105,31 @@ def test_lineup_zero_poss_no_rating(tmp_path, monkeypatch):
         assert rec['poss'] > 0
         assert all(math.isfinite(v) for v in (rec['ortg'], rec['drtg'], rec['netrtg']))
     json.dumps(fiveman + pairs, allow_nan=False)
+
+
+def test_first_row_basket_counts():
+    # The feed opens with a made basket (no BP row): its points still belong to the first stint.
+    rows = [
+        (0, 'HOM', '2FGM', 2, 0),
+        (0, 'AWY', '3FGM', 2, 3),
+        (1, 'HOM', 'IN', None, None),
+        (1, 'HOM', 'FTM', 3, 3),
+    ]
+    st = _stints(_game(rows))
+    assert sum(s['pts_a'] for s in st) == 3
+    assert sum(s['pts_b'] for s in st) == 3
+    assert st[0]['pts_a'] == 2 and st[0]['pts_b'] == 3
+
+
+def test_scoring_row_points_go_to_its_own_lineup():
+    # The lineup changes on a scoring row: that row's points go to the stint whose lineup is on it.
+    rows = [
+        (0, 'HOM', 'BP', None, None),
+        (0, 'HOM', '2FGM', 2, 0),
+        (1, 'HOM', '2FGM', 4, 0),
+        (1, 'HOM', 'FTM', 5, 0),
+    ]
+    st = _stints(_game(rows))
+    by = {s['lineup_a']: s['pts_a'] for s in st}
+    assert by[tuple(H[0])] == 2
+    assert by[tuple(H[1])] == 3

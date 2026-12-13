@@ -182,14 +182,8 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
                 remaining = rem
             clock = max(clock, _elapsed(cur_period, remaining))
 
-        # Track running score
-        sa = row.get('POINTS_A', np.nan)
-        sb = row.get('POINTS_B', np.nan)
-        if pd.notna(sa):
-            last_a = float(sa)
-        if pd.notna(sb):
-            last_b = float(sb)
-
+        # A row's clock is when it happened, so the old stint ends and the new one starts at it. Its score is
+        # the state after it, so the stint boundary uses the score before it (updated below).
         if key != prev_key:
             # Flush previous stint
             if prev_key is not None:
@@ -206,6 +200,14 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
             stint_oreb = 0
             stint_start = clock
             stint_events = []
+
+        # Running score after this row: its points belong to the stint it starts or continues
+        sa = row.get('POINTS_A', np.nan)
+        sb = row.get('POINTS_B', np.nan)
+        if pd.notna(sa):
+            last_a = float(sa)
+        if pd.notna(sb):
+            last_b = float(sb)
 
         # Count possession components
         pt = row.get('PLAYTYPE', '')
