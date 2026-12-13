@@ -1,0 +1,273 @@
+'use strict';
+
+/* Shot Quality page: wiring only. Shaping, sorting and URL state come from ShotQualityCore (shotquality-core.js). */
+
+const SQ_INDEX_URL = 'data/shots/index.json';
+
+const sq = {
+  index: null,
+  seasons: [],           // newest first
+  state: null,           // {tab, season, sort}
+  side: 'off',
+  more: false,
+  cache: {},             // season -> Promise of the file
+  token: 0,              // drops results of superseded loads
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => PlayerNames.escape(s);
+const Q = ShotQualityCore;
+
+function loadSeason(s) {
+  if (!sq.cache[s]) {
+    sq.cache[s] = fetchJSON('data/shots/' + s + '.json').catch(e => { delete sq.cache[s]; throw e; });
+  }
+  return sq.cache[s];
+}
+
+function pct(v) { return v === null || v === undefined ? '—' : (v * 100).toFixed(0) + '%'; }
+// Old clubs missing from TEAM_NAMES get their names from the Game Finder index (loaded in init, optional).
+let oldTeamNames = {};
+function teamName(code) { return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || oldTeamNames[code] || code; }
+
+// cols: {key, label, left, extra, rk, cell(row, i) -> html}. The sorted column is highlighted.
+function table(cols, rows, sort) {
+  const head = cols.map(c => {
+    const on = sort && c.key === sort.key;
+    return '<th' + (c.aria ? ' aria-label="' + c.aria + '"' : '') + ' class="' + (c.left ? 'l' : '') + (c.extra ? ' sq-extra' : '') + '"'
+      + (on ? ' aria-sort="' + (sort.asc ? 'ascending' : 'descending') + '"' : '') + '>'
+      + (c.key && !sort.fixed ? '<button type="button" data-sort="' + c.key + '">' + c.label + (on ? ' ▼' : '') + '</button>'
+        : '<span class="sq-plain">' + c.label + (on && sort.fixed ? (sort.asc ? ' ▲' : ' ▼') : '') + '</span>')
+      + '</th>';
+  }).join('');
+  const body = rows.map((r, i) => '<tr>' + cols.map(c =>
+    '<td class="' + [c.left ? 'l' : '', c.extra ? 'sq-extra' : '', c.rk ? 'rk' : '', on(c, sort) ? 'sorted' : ''].join(' ').trim() + '">'
+    + c.cell(r, i) + '</td>').join('') + '</tr>').join('');
+  return '<div class="scroll-x"><table data-sticky-cols="2" class="sq-table' + (sq.more ? ' show-more' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+function on(c, sort) { return !!(sort && c.key && c.key === sort.key); }
+
+const RANK = { rk: true, label: '#', aria: 'Rank', cell: (r, i) => String(i + 1) };
+const MAKING = { key: 'making', label: 'Shot-making', cell: r => Q.fmtSigned(r.making, 2) };
+const PAE = { key: 'pae', label: 'Pts above exp.', cell: r => Q.fmtSigned(r.pae, 0) };
+const QUALITY = { key: 'quality', label: 'Shot quality', cell: r => Q.fmtFixed(r.quality, 2) };
+const FGA = { key: 'fga', label: 'FGA', cell: r => Number(r.fga).toLocaleString('en-US') };
+
+function playerLink(code, name) { return PlayerLinks.link(name, null, { code }); }
+
+function playersView(file, requestedSort) {
+  const sortKey = Q.SORTS.includes(requestedSort) ? requestedSort : Q.defaultSort(sq.state.season);
+  const rows = Q.playerRows(file, sortKey);
+  if (!rows.length) return '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>';
+  const career = sq.state.season === 'career';
+  const who = { key: null, label: 'Player', left: true, cell: r => {
+    const logos = career ? '' : (r.teams && r.teams.length ? r.teams : [r.team]).filter(Boolean).slice(0, 2).map(t => TeamLogos.html(t, { size: 18 })).join('');
+    const span = career ? '<small>' + esc(seasonLabel(r.first)) + ' – ' + esc(seasonLabel(r.last)) + ' · ' + r.seasons + ' seasons</small>' : '';
+    return '<span class="sq-who">' + logos + '<span>' + playerLink(r.code, r.name) + span + '</span></span>';
+  } };
+  const cols = [RANK, who, MAKING, PAE, QUALITY, FGA];
+  if (!career) {
+    cols.push({ key: 'three_share', label: '3PT share', extra: true, cell: r => pct(r.three_share) });
+    cols.push({ key: 'rim_share', label: 'Rim share', extra: true, cell: r => pct(r.rim_share) });
+    cols.push({ key: 'mid_share', label: 'Mid share', extra: true, cell: r => pct(r.mid_share) });
+  }
+  const c = sq.index.constants;
+  const thr = career
+    ? 'Career: at least ' + c.min_fga_career.toLocaleString('en-US') + ' attempts over ' + c.min_seasons_career + ' or more seasons.'
+    : 'Players with at least ' + (sq.state.season === c.current_season ? c.min_fga_current : c.min_fga_season) + ' attempts' + (sq.state.season === c.current_season ? ' (scaled to games played this season)' : '') + '.';
+  return table(cols, rows, { key: sortKey })
+    + '<p class="sq-note">Shot-making is points per shot above expected, from shot location alone. Points above expected is the season total. ' + thr + '</p>';
+}
+
+function teamsView(file) {
+  const rows = Q.teamRows(file, sq.side);
+  if (!rows.length) return '<div class="sq-empty">No team data for this season.</div>';
+  const def = sq.side === 'def';
+  const who = { key: null, label: 'Team', left: true, cell: r => '<span class="sq-who">' + TeamLogos.html(r.code, { size: 22 }) + '<b>' + esc(teamName(r.code)) + '</b></span>' };
+  const cols = [RANK, who, MAKING, PAE, QUALITY, FGA];
+  let lead = '';
+  if (def) {
+    const best = rows[0];
+    const x = Math.abs(best.making);
+    lead = '<p class="sq-lead"><b>' + esc(teamName(best.code)) + '</b>: Opponents scored ' + x.toFixed(2) + (best.making < 0 ? ' fewer' : ' more')
+      + ' points per shot than their locations predicted.</p>';
+  }
+  const note = def
+    ? 'Defence shows shots allowed. A negative shot-making number is good: opponents scored fewer points per shot than their shot locations predicted. Shot quality is the expected points of the shots a team allowed. Sorted best defence first.'
+    : 'Offence shows a team\'s own shots. Shot quality is the expected points of the shots it took; shot-making is what it scored above that.';
+  return lead + table(cols, rows, { key: 'making', fixed: true, asc: def }) + '<p class="sq-note">' + note + '</p>';
+}
+
+// Inline SVG line chart sized to its container. series: [{label, color, pts: [{s, v}]}], fmt: y tick formatter.
+function lineChart(width, series, fmt) {
+  const phone = width < 520;
+  const H = phone ? 190 : 220, L = 40, R = 10, T = 8, B = 24;
+  const all = series.flatMap(s => s.pts);
+  if (!all.length) return '';
+  let lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v));
+  const pad = (hi - lo) * 0.12 || 0.01;
+  lo -= pad; hi += pad;
+  const s0 = Math.min(...all.map(p => p.s)), s1 = Math.max(...all.map(p => p.s));
+  const x = s => L + (s1 === s0 ? 0 : (s - s0) / (s1 - s0) * (width - L - R));
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const step = phone ? 6 : 2;
+  let g = '';
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + (hi - lo) * i / 3;
+    g += '<line class="ax" x1="' + L + '" x2="' + (width - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" opacity=".5"/>'
+      + '<text class="tx" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(fmt(v)) + '</text>';
+  }
+  // Ticks every `step` seasons, then always the newest season (anchored to the end); a tick closer than a step to it is dropped.
+  const ticks = Q.tickSeasons(s0, s1, step);
+  ticks.forEach(s => {
+    const a = s === s0 ? 'start' : (s === s1 ? 'end' : 'middle');
+    g += '<text class="tx" x="' + x(s).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + a + '">' + esc(seasonLabel(s)) + '</text>';
+  });
+  const lines = series.map(se => {
+    const d = se.pts.map((p, i) => (i ? 'L' : 'M') + x(p.s).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+    const dots = se.pts.map(p => '<circle cx="' + x(p.s).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="2.5" fill="' + se.color + '"><title>'
+      + esc(se.label + ', ' + seasonLabel(p.s) + ': ' + fmt(p.v)) + '</title></circle>').join('');
+    return '<path d="' + d + '" fill="none" stroke="' + se.color + '" stroke-width="2"/>' + dots;
+  }).join('');
+  const legend = series.length > 1
+    ? '<div class="sq-legend">' + series.map(se => '<span><i style="background:' + se.color + '"></i>' + esc(se.label) + '</span>').join('') + '</div>' : '';
+  return '<svg viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="' + esc(series.map(se => se.label).join(', ')) + ' by season">' + g + lines + '</svg>' + legend;
+}
+
+function leagueView() {
+  const ix = sq.index;
+  const rim = Q.trendSeries(ix, 'rim_share');
+  const rimPct = v => (v * 100).toFixed(0) + '%';
+  const rimNote = rim.length > 1
+    ? ' The rim share runs from ' + rimPct(rim[0].v) + ' in ' + seasonLabel(rim[0].s) + ', with a low of ' + rimPct(Math.min(...rim.map(p => p.v)))
+      + ', to ' + rimPct(rim[rim.length - 1].v) + ' in ' + seasonLabel(rim[rim.length - 1].s) + ', and much of that is how the data was recorded, not how teams played.'
+    : '';
+  const w = Math.max(240, ($('sq-content').clientWidth || 340) - 26);
+  const cp = 'var(--accent-blue)', cx = 'var(--accent-gold)', cg = 'var(--accent-green)', co = 'var(--accent-orange)', cpu = 'var(--accent-purple)';
+  const dec = v => v.toFixed(2);
+  const pc = v => (v * 100).toFixed(0) + '%';
+  const card = (title, blurb, body, extra) =>
+    '<section class="sq-chart"><h2>' + title + '</h2><p>' + blurb + '</p>' + body + (extra || '') + '</section>';
+  return card('Points per shot and expected points per shot',
+      'Expected points follow where shots are taken; points follow what went in. Each season\'s expectation comes from that season\'s own make rates, so the two lines stay close by design.',
+      lineChart(w, [
+        { label: 'Points per shot', color: cp, pts: Q.trendSeries(ix, 'pts_per_shot') },
+        { label: 'Expected points per shot', color: cx, pts: Q.trendSeries(ix, 'xpts_per_shot') },
+      ], dec))
+    + card('Three-point share of shots', 'The share of field-goal attempts that were threes.',
+      lineChart(w, [{ label: 'Three-point share', color: cg, pts: Q.trendSeries(ix, 'three_share') }], pc))
+    + card('Rim and mid-range share of shots', 'Rim: twos within 1.5 m of the basket. Mid-range: all other twos.',
+      lineChart(w, [
+        { label: 'Rim share', color: co, pts: Q.trendSeries(ix, 'rim_share') },
+        { label: 'Mid-range share', color: cpu, pts: Q.trendSeries(ix, 'mid_share') },
+      ], pc),
+      '<p class="sq-caveat">Older seasons recorded shot locations differently, so rim and mid-range shares are not comparable across eras.' + rimNote + '</p>');
+}
+
+function syncControls() {
+  const st = sq.state;
+  Q.TABS.forEach(t => {
+    const b = $('sq-tab-' + t);
+    b.setAttribute('aria-selected', String(st.tab === t));
+    b.tabIndex = st.tab === t ? 0 : -1;
+  });
+  $('sq-season-field').hidden = st.tab === 'league';
+  // Career has no team view, so its option only shows on Players.
+  const career = $('sq-season').querySelector('option[value="career"]');
+  if (career) career.hidden = career.disabled = st.tab !== 'players';
+  $('sq-season').value = String(st.season);
+  $('sq-side-field').hidden = st.tab !== 'teams';
+  $('sq-more-field').hidden = st.tab !== 'players' || st.season === 'career';
+  $('sq-more').setAttribute('aria-pressed', String(sq.more));
+  document.querySelectorAll('#sq-side-field button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === sq.side)));
+  const q = new URLSearchParams({ tab: st.tab });
+  if (st.tab !== 'league') q.set('season', st.season);
+  if (st.tab === 'players' && st.sort) q.set('sort', st.sort);
+  history.replaceState(null, '', location.pathname + '?' + q.toString());
+}
+
+async function render() {
+  const st = sq.state;
+  if (st.tab === 'teams' && st.season === 'career') st.season = sq.seasons[0];
+  const my = ++sq.token;
+  syncControls();
+  const box = $('sq-content');
+  try {
+    if (st.tab === 'league') { box.innerHTML = leagueView(); return; }
+    if (st.tab === 'players' && st.season === 'career') {
+      box.innerHTML = playersView(Q.careerFile(sq.index), st.sort);
+      return;
+    }
+    const file = await loadSeason(st.season);
+    if (my !== sq.token) return;
+    box.innerHTML = st.tab === 'players' ? playersView(file, st.sort) : teamsView(file);
+  } catch (e) {
+    if (my !== sq.token) return;
+    box.innerHTML = ErrorState.loadFailed();
+  }
+}
+
+function update(patch) {
+  sq.state = Object.assign({}, sq.state, patch);
+  render();
+}
+
+function bind() {
+  document.querySelectorAll('.sq-tab').forEach(b => b.addEventListener('click', () => update({ tab: b.dataset.tab })));
+  $('sq-tab-players').parentElement.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const i = Q.TABS.indexOf(sq.state.tab) + (e.key === 'ArrowRight' ? 1 : -1);
+    const t = Q.TABS[(i + Q.TABS.length) % Q.TABS.length];
+    update({ tab: t });
+    $('sq-tab-' + t).focus();
+  });
+  $('sq-season').addEventListener('change', e => {
+    const v = e.target.value;
+    update({ season: v === 'career' ? 'career' : parseInt(v, 10) });
+  });
+  document.querySelectorAll('#sq-side-field button').forEach(b => b.addEventListener('click', () => { sq.side = b.dataset.side; render(); }));
+  $('sq-more').addEventListener('click', () => { sq.more = !sq.more; render(); });
+  $('sq-content').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sort]');
+    if (b) update({ sort: b.dataset.sort });
+  });
+  let t = null, lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { if (window.innerWidth !== lastW && sq.state.tab === 'league') render(); lastW = window.innerWidth; }, 150);
+  });
+}
+
+// Early in a season nobody has reached the attempts threshold yet: open the newest season that has qualifiers.
+async function newestWithQualifiers(start) {
+  const order = sq.seasons.filter(s => s <= start);
+  for (const s of order) {
+    try {
+      if ((await loadSeason(s)).players.some(r => r.q === true)) return s;
+    } catch (e) { return start; }
+  }
+  return start;
+}
+
+async function init() {
+  try {
+    sq.index = await fetchJSON(SQ_INDEX_URL);
+  } catch (e) {
+    $('sq-content').innerHTML = ErrorState.loadFailed();
+    return;
+  }
+  sq.seasons = (sq.index.seasons || []).slice().sort((a, b) => b - a);
+  $('sq-season').innerHTML = sq.seasons.map(s => '<option value="' + s + '">' + esc(seasonLabel(s)) + '</option>').join('')
+    + '<option value="career">Career</option>';
+  const p = Q.parseParams(location.search);
+  const cur = sq.index.constants.current_season;
+  let season = p.season === 'career' || sq.seasons.includes(p.season) ? p.season : (sq.seasons.includes(cur) ? cur : sq.seasons[0]);
+  if (p.season === null) season = await newestWithQualifiers(season);
+  try { oldTeamNames = (await fetchJSON('data/finder/index.json')).names || {}; } catch (e) { /* codes stay as is */ }
+  sq.state = { tab: p.tab, season, sort: p.sort };
+  bind();
+  await PlayerLinks.ready;
+  render();
+}
+
+init();

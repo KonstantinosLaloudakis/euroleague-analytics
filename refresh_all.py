@@ -207,6 +207,10 @@ def main():
             'Computing all-time impact ratings',
             'build_impact.py'
         )))
+        results.append(('Shot Quality', run_step(
+            'Building shot-location quality (expected points)',
+            'build_shot_quality.py'
+        )))
         results.append(('Big Moments', run_step(
             'Building Big Moments (scoring WPA, biggest shots)',
             'build_big_moments.py'
@@ -273,7 +277,7 @@ def main():
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season percentile files, per-player pages and Game Finder data (git add takes directories)
-        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact') if os.path.isdir(d)]
+        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/shots') if os.path.isdir(d)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")

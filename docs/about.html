@@ -312,6 +312,7 @@
                 <li><a href="#on-off">On/Off</a></li>
                 <li><a href="#big-moments">Big Moments</a></li>
                 <li><a href="#impact">Impact Ratings</a></li>
+                <li><a href="#shot-quality">Shot Quality</a></li>
             </ul>
         </nav>
 
@@ -893,6 +894,26 @@
                 <li><span class="metric-name">Who qualifies</span> &mdash; 500 team possessions in a season (the current season is scaled to games played, with a minimum of 150), 1,500 for a 3-season window, and 3 qualifying seasons for the career list.</li>
                 <li><span class="metric-name">Limits</span> &mdash; Data starts in 2007-08, so careers that began earlier are cut (Navarro's prime is missing). Recent seasons are longer, so recent players gather more wins added; the ratings themselves are era-neutral. There is no garbage-time filter. Lineups cover about 90&ndash;98% of game time per season. Playoff possessions are valued at the regular-season points-per-win rate. The box-score prior is weak (it explains little of the impact), so the ratings lean mostly on on/off data.</li>
                 <li><span class="metric-name">Players page</span> &mdash; On 2026-12-12 the current-season RAPM on the Players page switched to this method: ratings are per 100 team possessions, and the minutes shown are official minutes. Earlier numbers are not comparable.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── Shot Quality ──────────────────────────────────────── -->
+        <div class="about-section" id="shot-quality">
+            <h3>Shot Quality</h3>
+            <p>
+                <span class="metric-name">Shot Quality</span> asks two questions about every field-goal attempt since 2007-08: how good was the <em>location</em> of the shot, and did it go in more often than that location suggests? It drives the <a href="shotquality.html">Shot Quality</a> page and one line on each Careers page.
+            </p>
+            <ul>
+                <li><span class="metric-name">Expected points (xPTS)</span> &mdash; Each shot is placed by its coordinates in a bin: its value (two or three), a sector (left, middle or right for twos; corner or above the break for threes) and a 30 cm distance band. xPTS is the make rate of that bin times the shot's value. The make rate is the league's in that season from that spot, shrunk toward the all-seasons rate for the same spot with a prior weight of 25 shots, so thin bins stay stable.</li>
+                <li><span class="metric-name">Shot quality</span> &mdash; xPTS per shot: how valuable a player's shot locations are, on average. Rim attempts and corner threes score high, long twos low.</li>
+                <li><span class="metric-name">Shot-making</span> &mdash; (points &minus; xPTS) per shot. Points above expected is the same difference as a total. A positive number means he scored more than an average player would have from the same spots.</li>
+                <li><span class="metric-name">What it is not</span> &mdash; Location only. There is no defender data, no shot clock and no pass information, so a wide-open and a tightly guarded attempt from the same spot count the same. Shot-making is therefore a mix of skill, shot type and defensive pressure. Free throws are excluded.</li>
+                <li><span class="metric-name">Unreliable locations</span> &mdash; A three closer than the line minus 50 cm, a two farther than the line plus 75 cm (the line is 625 cm up to 2009-10 and 675 cm after), a shot at (0, 0) or a shot with no coordinates is treated as badly recorded. It gets that season's average make rate for its value (two or three) instead of a bin.</li>
+                <li><span class="metric-name">Zones</span> &mdash; Rim is a two within 150 cm of the basket, mid-range is every other two. Older seasons recorded shot locations differently, so rim and mid-range shares are not comparable across eras; the same holds for the league trends on the page. Each season's expectation is made from that season's own data, so the comparison within a season is fair.</li>
+                <li><span class="metric-name">Who qualifies</span> &mdash; 150 attempts in a season (the current season is scaled to games played, with a minimum of 50). Career ranks, shown as "#N since 2007-08" by points above expected, need at least 1,000 attempts over at least 3 seasons played.</li>
+                <li><span class="metric-name">Does it carry over?</span> &mdash; Shot-making persists only moderately from one season to the next (correlation 0.40 across 753 player pairs), so a hot season is partly luck. Shot quality persists strongly (correlation 0.82): a player's shot selection is a stable trait.</li>
+                <li><span class="metric-name">Careers pages</span> &mdash; The line shows career shot-making per shot, points above expected with his rank when he has one, and his shot quality. It is hidden for players under 100 career attempts.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

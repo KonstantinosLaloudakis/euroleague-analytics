@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Shot Quality — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Expected points from shot location and shot-making for every Euroleague player and team since 2007-08.">
+  <meta property="og:title" content="Shot Quality — Euroleague Analytics">
+  <meta property="og:description" content="Shot-location quality (expected points) and shot-making above it, by player, team and season since 2007-08.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .sq-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+    .sq-explain { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 16px; }
+    .sq-explain a { color: var(--accent-blue); }
+    .sq-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sq-tab {
+      min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .sq-tab[aria-selected=true] { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .sq-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+    .sq-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .sq-field[hidden] { display: none; }
+    .sq-field > span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .sq-field select {
+      min-height: 44px; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .sq-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .sq-toggle button {
+      min-height: 44px; padding: 0 14px; background: var(--bg-primary); border: 0;
+      color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .sq-toggle button[aria-pressed=true] { background: var(--accent-blue); color: #fff; }
+    .sq-more { display: none; }
+
+    .sq-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .sq-table th {
+      padding: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: .05em; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .sq-table th button {
+      width: 100%; min-height: 44px; padding: 8px; background: none; border: 0; color: inherit; font: inherit;
+      text-transform: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer;
+    }
+    .sq-table th.l button { text-align: left; }
+    .sq-table th .sq-plain { display: block; padding: 8px; }
+    .sq-table th[aria-sort] { color: var(--accent-green); }
+    .sq-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; white-space: nowrap; }
+    .sq-table th.l, .sq-table td.l { text-align: left; }
+    .sq-table td.rk { color: var(--text-muted); width: 28px; padding-right: 0; }
+    .sq-table td.l a, .sq-table td.l b { color: var(--text-primary); text-decoration: none; font-weight: 600; }
+    .sq-table td.l a:hover { color: var(--accent-blue); }
+    .sq-table td.sorted { color: var(--accent-green); font-weight: 700; }
+    .sq-table small { display: block; color: var(--text-muted); font-size: 11px; }
+    .sq-who { display: inline-flex; align-items: center; gap: 6px; }
+    .sq-lead { font-size: 14px; color: var(--text-primary); margin: 0 0 12px; line-height: 1.5; }
+    .sq-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+    .sq-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+
+    .sq-chart { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+    .sq-chart h2 { font-size: 15px; margin: 0 0 4px; }
+    .sq-chart p { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; line-height: 1.5; }
+    .sq-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .sq-chart .ax { stroke: var(--border); stroke-width: 1; }
+    .sq-chart .tx { fill: var(--text-muted); font-size: 11px; font-family: Inter, sans-serif; }
+    .sq-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+    .sq-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+    .sq-caveat { border-left: 3px solid var(--accent-gold); padding: 6px 10px; margin-top: 8px; }
+
+    @media (max-width: 640px) {
+      .sq-page { padding: 14px 12px; }
+      .sq-tab { flex: 1; min-width: 0; padding: 0 4px; }
+      .sq-field { flex: 1 1 140px; }
+      .sq-field select { width: 100%; }
+      .sq-more { display: flex; }
+      .sq-table .sq-extra { display: none; }
+      .sq-table.show-more .sq-extra { display: table-cell; }
+      .sq-table th button, .sq-table td { padding-left: 5px; padding-right: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+  <script src="scroll-hint.js"></script>
+
+  <main class="sq-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Shot Quality</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">Expected points from shot location, and shot-making above it, since 2007-08</p>
+    </header>
+
+    <p class="sq-explain">
+      Every field-goal attempt gets an expected-points value from where it was taken: the league's make rate from that spot
+      that season, times the shot's value. Shot quality is the average of those values (shot-location quality). Shot-making is
+      points per shot above that expectation. There is no defender data, so a hard contest and an open look from the same spot
+      count the same. <a href="about.html#shot-quality">How it works</a>.
+    </p>
+
+    <div class="sq-tabs" role="tablist" aria-label="View">
+      <button class="sq-tab" role="tab" id="sq-tab-players" data-tab="players" aria-controls="sq-content">Players</button>
+      <button class="sq-tab" role="tab" id="sq-tab-teams" data-tab="teams" aria-controls="sq-content">Teams</button>
+      <button class="sq-tab" role="tab" id="sq-tab-league" data-tab="league" aria-controls="sq-content">League</button>
+    </div>
+
+    <div class="sq-controls">
+      <label class="sq-field" id="sq-season-field"><span>Season</span><select id="sq-season"></select></label>
+      <div class="sq-field" id="sq-side-field" hidden>
+        <span>Side</span>
+        <div class="sq-toggle" role="group" aria-label="Side">
+          <button type="button" data-side="off" aria-pressed="true">Offence</button>
+          <button type="button" data-side="def" aria-pressed="false">Defence</button>
+        </div>
+      </div>
+      <div class="sq-field sq-more" id="sq-more-field">
+        <span>Columns</span>
+        <div class="sq-toggle"><button type="button" id="sq-more" aria-pressed="false">More columns</button></div>
+      </div>
+    </div>
+
+    <div id="sq-content" role="tabpanel" aria-live="polite"><div class="sq-empty">Loading…</div></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="error-state.js"></script>
+  <script src="shotquality-core.js"></script>
+  <script src="shotquality.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

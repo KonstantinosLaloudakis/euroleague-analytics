@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
+    loadShotsLine(code);   // not awaited
     loadImpactCard(code);   // not awaited
     loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
 });
@@ -71,6 +72,7 @@ function renderHero(player) {
         </div>
         <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
         <a class="hero-moments" id="hero-moments" hidden></a>
+        <a class="hero-shots" id="hero-shots" hidden></a>
       </div>
       <div class="hero-card-stats">
         <div class="season-label">${seasonLbl}</div>
@@ -395,6 +397,23 @@ async function loadMomentsLine(code) {
         a.textContent = `Scoring WPA ${MomentsCore.wpaLabel(m.wpa)} \u00B7 clutch ${MomentsCore.wpaLabel(m.clutch)} \u00B7 `
             + `Biggest moment: ${MomentsCore.swingLabel(b.swing)} ${MomentsCore.shotLabel(b)} vs ${opp}, ${seasonLabel(b.season)}`;
         a.href = `moments.html?tab=shots&season=${encodeURIComponent(b.season)}`;
+        a.hidden = false;
+    } catch { /* no line */ }
+}
+
+// "Shot-making ... shot quality" line in the hero; hidden under 100 career attempts, silent on any failure.
+async function loadShotsLine(code) {
+    try {
+        const r = await fetch('data/shots/players.json');
+        if (!r.ok) return;
+        const s = (await r.json())[code];
+        const a = document.getElementById('hero-shots');
+        if (!s || !(s.fga >= 100) || !a) return;
+        const f = ShotQualityCore.fmtSigned;
+        const rank = s.rank ? ` (#${s.rank} since 2007-08)` : '';
+        a.textContent = `Shot-making ${f(s.making, 2)} pts/shot \u00B7 ${f(s.pae, 0)} points above expected${rank} \u00B7 `
+            + `shot quality ${s.quality.toFixed(2)} xPTS/shot`;
+        a.href = 'shotquality.html?season=career';
         a.hidden = false;
     } catch { /* no line */ }
 }

@@ -1,0 +1,299 @@
+"""Build the shot-location quality files: expected points (xPTS) per field goal, from where it was taken.
+
+Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names)
+Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, per season),
+        docs/data/shots/index.json (constants, league trend, all-time lists),
+        docs/data/shots/players.json (per career code, for the Careers line)
+
+  python build_shot_quality.py          # rebuild the current season, then the index from the season files
+  python build_shot_quality.py --all    # every season, recomputing the pooled rates and stability (local, slow)
+
+Method lives in shot_quality.py (pure). This script only reads, pools and writes.
+"""
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import time
+from datetime import date
+
+import pandas as pd
+
+import shot_quality as sq
+from build_impact import _gp_max
+from build_onoff import write_if_changed
+from player_games import DTYPES
+from season_config import ALL_SEASONS, CURRENT_SEASON
+
+CACHE_DIR = 'data_cache'
+OUT_DIR = os.path.join('docs', 'data', 'shots')
+
+# Prior weight (shots) pulling each season's bin rate toward the all-seasons rate. 25, not 100: the pool leans on
+# recent seasons, and k = 100 left 2007-08 with xPTS 1.6% above its actual points; k = 25 keeps every season
+# within 0.5% with the same year-to-year stability (bins under 25 attempts hold 0.25% of shots).
+PRIOR_K = 25
+MIN_FGA_SEASON = 150
+MIN_FGA_CAREER = 1000
+MIN_SEASONS_CAREER = 3
+MIN_FGA_PLAYERS_FILE = 100
+TOP_N = 100
+POOL_COLS = ['value', 'sector', 'dbin', 'att', 'made']
+
+
+def min_fga_current(gp_max):
+    """Qualifying attempts for the current season: scaled by games played so far, never below 50."""
+    return max(50, round(MIN_FGA_SEASON * gp_max / 38))
+
+
+def _num(x, nd):
+    """Rounded float, or None when it is not finite (JSON has no NaN)."""
+    if x is None:
+        return None
+    x = float(x)
+    return round(x, nd) if math.isfinite(x) else None
+
+
+def load_season(season, root='.', cache_dir=CACHE_DIR):
+    """Prepared shots for a season, or None when the shot file or player_games is missing.
+
+    Adds `team` (shooter's team), `opp` (the other team of the game, keyed by gamecode) and `name`.
+    The frame's attrs carry gp_max (most regular-season games by a team).
+    """
+    shot_path = os.path.join(root, f'shot_data_{season}_{season}.csv')
+    box_path = os.path.join(root, cache_dir, f'player_games_{season}.csv')
+    if not (os.path.exists(shot_path) and os.path.exists(box_path)):
+        return None
+    shots = pd.read_csv(shot_path, dtype={'ID_PLAYER': str})
+    box = pd.read_csv(box_path, dtype=DTYPES)
+    df = sq.prepare(shots, season).reset_index(drop=True)
+    df['team'] = df['TEAM'].astype(str).str.strip()
+    df['Gamecode'] = df['Gamecode'].astype(int)
+
+    gt = box.drop_duplicates(['gamecode', 'team'])[['gamecode', 'team']]
+    pairs = gt.merge(gt, on='gamecode', suffixes=('', '_o'))
+    pairs = pairs[pairs['team'] != pairs['team_o']].rename(columns={'gamecode': 'Gamecode', 'team_o': 'opp'})
+    df = df.merge(pairs.drop_duplicates(['Gamecode', 'team']), on=['Gamecode', 'team'], how='left')
+
+    ordered = box.sort_values('date') if 'date' in box.columns else box
+    names = ordered.drop_duplicates('player_id', keep='last').set_index('player_id')['player_name'].to_dict()
+    df['name'] = df['code'].map(names).fillna(df['PLAYER'])
+    df.attrs['gp_max'] = _gp_max(box)
+    return df
+
+
+def pooled_counts(prepared_by_season):
+    """All-seasons (value, sector, dbin) attempts and makes, from reliable shots only."""
+    parts = [sq.bin_rates(p[p['reliable']]) for p in prepared_by_season.values()]
+    g = pd.concat(parts, ignore_index=True).groupby(sq.KEYS, as_index=False)[['att', 'made']].sum()
+    return g
+
+
+def _pooled_from_rows(rows):
+    return pd.DataFrame(rows, columns=POOL_COLS)
+
+
+def season_xpts(prepared, pooled, k=None):
+    """Shots with xpts, rates shrunk toward the pooled bin rates (prior weight k, default PRIOR_K);
+    unreliable shots use the season's value rate."""
+    counts = sq.bin_rates(prepared[prepared['reliable']])
+    rates = sq.shrunk_rates(counts, pooled, PRIOR_K if k is None else k)
+    value_rates = prepared.groupby('value')['made'].mean().to_dict()
+    return sq.add_xpts(prepared, rates, value_rates)
+
+
+def _stats(row):
+    return {'fga': int(row.fga), 'pts': int(row.pts), 'xpts': _num(row.xpts, 3), 'quality': _num(row.quality, 4),
+            'making': _num(row.making, 4), 'pae': _num(row.pae, 2)}
+
+
+def season_payload(season, df, min_fga):
+    s = sq.summarize(df, ['code'])
+    counts = df.groupby(['code', 'team']).size().reset_index(name='n') \
+        .sort_values(['code', 'n', 'team'], ascending=[True, False, True])
+    teams = counts.groupby('code')['team'].apply(list).to_dict()
+    names = df.drop_duplicates('code', keep='last').set_index('code')['name'].to_dict()
+    players = []
+    for r in s.itertuples(index=False):
+        t = teams[r.code]
+        players.append({'code': r.code, 'name': names[r.code], 'team': t[0], 'teams': t, **_stats(r),
+                        'three_share': _num(r.three_share, 3), 'rim_share': _num(r.rim_share, 3),
+                        'mid_share': _num(r.mid_share, 3), 'q': bool(r.fga >= min_fga)})
+    players.sort(key=lambda p: (-p['pae'], p['code']))
+
+    off = sq.summarize(df, ['team']).set_index('team')
+    dfd = df[df['opp'].notna()]
+    dfn = sq.summarize(dfd, ['opp']).set_index('opp') if len(dfd) else off.iloc[0:0]
+    teams_out = []
+    for code in sorted(set(off.index) | set(dfn.index)):
+        teams_out.append({'code': code,
+                          'off': _stats(next(off.loc[[code]].itertuples())) if code in off.index else None,
+                          'def': _stats(next(dfn.loc[[code]].itertuples())) if code in dfn.index else None})
+    n = len(df)
+    league = {'fga': n, 'pts_per_shot': _num(df['pts'].sum() / n, 4), 'xpts_per_shot': _num(df['xpts'].sum() / n, 4),
+              'three_share': _num((df['zone'] == 'three').mean(), 3), 'rim_share': _num((df['zone'] == 'rim').mean(), 3),
+              'mid_share': _num((df['zone'] == 'mid').mean(), 3)}
+    return {'season': season, 'players': players, 'teams': teams_out, 'league': league}
+
+
+def _constants(pooled, stability, gp_max):
+    return {
+        'k': PRIOR_K, 'bin_edges': {'bin_cm': sq.BIN_CM, 'last_bin': sq.LAST_BIN},
+        'sectors': {'three': ['corner', 'above'], 'two': ['left', 'middle', 'right'],
+                    'corner_x': sq.CORNER_X, 'corner_y': sq.CORNER_Y, 'angle_deg': sq.ANGLE_DEG},
+        'rim_cm': sq.RIM_CM, 'lines': {'to_2009': sq.line_cm(2009), 'from_2010': sq.line_cm(2010)},
+        'min_fga_season': MIN_FGA_SEASON, 'min_fga_current': min_fga_current(gp_max),
+        'min_fga_career': MIN_FGA_CAREER, 'min_seasons_career': MIN_SEASONS_CAREER,
+        'pooled_rates': [[int(r.value), str(r.sector), int(r.dbin), int(r.att), int(r.made)]
+                         for r in pooled[POOL_COLS].itertuples(index=False)],
+        'stability': stability, 'current_season': CURRENT_SEASON,
+    }
+
+
+def _stability(tables):
+    out = {}
+    for col in ('making', 'quality'):
+        r = sq.stability(tables, col, MIN_FGA_SEASON)
+        out[col] = {'r': _num(r['r'], 3), 'n': r['n']}
+    return out
+
+
+def build_index(out_dir, constants):
+    """(index, players) from every {S}.json on disk."""
+    files = {}
+    for name in os.listdir(out_dir):
+        m = re.fullmatch(r'(\d{4})\.json', name)
+        if m:
+            with open(os.path.join(out_dir, name), encoding='utf-8') as f:
+                files[int(m.group(1))] = json.load(f)
+    seasons = sorted(files)
+    series, names = {}, {}
+    for s in seasons:
+        for r in files[s]['players']:
+            series.setdefault(r['code'], []).append((s, r))
+            names[r['code']] = r['name']
+
+    careers = {}
+    for code, items in series.items():
+        fga = sum(r['fga'] for _, r in items)
+        pts = sum(r['pts'] for _, r in items)
+        xpts = sum(r['xpts'] for _, r in items)
+        careers[code] = {
+            'code': code, 'name': names[code], 'fga': fga, 'pts': pts, 'xpts': round(xpts, 3),
+            'quality': round(xpts / fga, 4), 'making': round((pts - xpts) / fga, 4), 'pae': round(pts - xpts, 2),
+            'seasons': len(items), 'first': items[0][0], 'last': items[-1][0]}
+    ranked = sorted((c for c in careers.values()
+                     if c['fga'] >= constants['min_fga_career'] and c['seasons'] >= constants['min_seasons_career']),
+                    key=lambda c: (-c['pae'], c['code']))
+    rank = {c['code']: i + 1 for i, c in enumerate(ranked)}
+
+    qualified = [{'code': r['code'], 'name': r['name'], 'season': s, 'team': r['team'], 'fga': r['fga'],
+                  'pts': r['pts'], 'xpts': r['xpts'], 'quality': r['quality'], 'making': r['making'],
+                  'pae': r['pae']}
+                 for s in seasons for r in files[s]['players'] if r['q']]
+    best_pae = sorted(qualified, key=lambda x: (-x['pae'], x['code'], x['season']))
+    best_quality = sorted(qualified, key=lambda x: (-x['quality'], x['code'], x['season']))
+    league = [{'season': s, **files[s]['league']} for s in seasons]
+    index = {'seasons': seasons, 'built': date.today().isoformat(), 'constants': constants, 'league': league,
+             'career': ranked, 'seasons_best': best_pae[:TOP_N], 'quality_best': best_quality[:TOP_N]}
+
+    players = {}
+    for code, items in series.items():
+        c = careers[code]
+        if c['fga'] < MIN_FGA_PLAYERS_FILE:
+            continue
+        players[code] = {
+            'name': c['name'], 'fga': c['fga'], 'quality': c['quality'], 'making': c['making'], 'pae': c['pae'],
+            'rank': rank.get(code),
+            'series': [{'s': s, 'fga': r['fga'], 'quality': r['quality'], 'making': r['making'], 'q': r['q']}
+                       for s, r in items]}
+    return index, players
+
+
+def _write_index(out_dir, constants):
+    index, players = build_index(out_dir, constants)
+    write_if_changed(os.path.join(out_dir, 'index.json'), index)
+    write_if_changed(os.path.join(out_dir, 'players.json'), players)
+
+
+def _write_season(out_dir, season, df, min_fga):
+    payload = season_payload(season, df, min_fga)
+    write_if_changed(os.path.join(out_dir, f'{season}.json'), payload)
+    return payload
+
+
+def build_all(root, cache_dir, out_dir):
+    loaded = {}
+    for s in ALL_SEASONS:
+        df = load_season(s, root, cache_dir)
+        if df is None:
+            print(f'{s}: shot or player_games file missing, skipped')
+        else:
+            loaded[s] = df
+    if not loaded:
+        print('no seasons built')
+        return 1
+    pooled = pooled_counts(loaded)
+    os.makedirs(out_dir, exist_ok=True)
+    tables = {}
+    for s in sorted(loaded):
+        t = time.time()
+        df = season_xpts(loaded[s], pooled)
+        floor = min_fga_current(loaded[s].attrs['gp_max']) if s == CURRENT_SEASON else MIN_FGA_SEASON
+        payload = _write_season(out_dir, s, df, floor)
+        tables[s] = sq.summarize(df, ['code'])
+        print(f"{s}: {len(df)} shots, {len(payload['players'])} players [{time.time() - t:.0f}s]")
+    gp_max = loaded[CURRENT_SEASON].attrs['gp_max'] if CURRENT_SEASON in loaded else 38
+    constants = _constants(pooled, _stability(tables), gp_max)
+    print(f"stability: making r {constants['stability']['making']}, quality r {constants['stability']['quality']}")
+    _write_index(out_dir, constants)
+    return 0
+
+
+def stored_constants(out_dir=OUT_DIR):
+    """constants from index.json, or None when the file or its pooled rates are missing."""
+    try:
+        with open(os.path.join(out_dir, 'index.json'), encoding='utf-8') as f:
+            constants = json.load(f)['constants']
+    except (OSError, ValueError, KeyError):
+        return None
+    return constants if constants.get('pooled_rates') else None
+
+
+def build_current(root, cache_dir, out_dir, constants):
+    s = CURRENT_SEASON
+    cur = load_season(s, root, cache_dir)
+    pooled = _pooled_from_rows(constants['pooled_rates'])
+    floor = min_fga_current(cur.attrs['gp_max'])
+    os.makedirs(out_dir, exist_ok=True)
+    payload = _write_season(out_dir, s, season_xpts(cur, pooled, constants['k']), floor)
+    print(f"{s}: {len(cur)} shots, {len(payload['players'])} players")
+    _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
+    return 0
+
+
+def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--all', action='store_true', help='rebuild every season and recompute pooled rates')
+    args = parser.parse_args(argv)
+    started = time.time()
+    if args.all:
+        code = build_all(root, cache_dir, out_dir)
+    elif not (os.path.exists(os.path.join(root, f'shot_data_{CURRENT_SEASON}_{CURRENT_SEASON}.csv'))
+              and os.path.exists(os.path.join(root, cache_dir, f'player_games_{CURRENT_SEASON}.csv'))):
+        print(f'{CURRENT_SEASON}: shot or player_games file missing, nothing to build')
+        return 0
+    else:
+        constants = stored_constants(out_dir)
+        if constants is None:
+            print('no index.json with pooled rates, computing them for every season')
+            code = build_all(root, cache_dir, out_dir)
+        else:
+            code = build_current(root, cache_dir, out_dir, constants)
+    print(f'total runtime {time.time() - started:.0f}s')
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
