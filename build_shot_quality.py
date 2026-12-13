@@ -2,7 +2,7 @@
 
 Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names)
 Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, per season),
-        docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals; needs constants.win_b),
+        docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals; needs constants.win_a and win_b),
         docs/data/shots/index.json (constants, league trend, all-time lists),
         docs/data/shots/players.json (per career code, for the Careers line)
 
@@ -186,20 +186,27 @@ def game_records(games):
     return g
 
 
-def games_payload(season, games, skipped, b):
+def games_payload(season, games, skipped, b, a):
     g = game_records(games)
-    p = sg.win_prob((g['hx'] - g['ax']).to_numpy(dtype=float), b) if len(g) else []
+    p = sg.win_prob((g['hx'] - g['ax']).to_numpy(dtype=float), b, sg.home_terms(g['phase'], a)) if len(g) else []
     rows = g.to_dict('records')
     for r, pi in zip(rows, p):
         r['p'] = round(float(pi), 3)
-    return {'season': season, 'skipped': int(skipped), 'games': rows, 'standings': sg.standings(g, b),
-            'steals': sg.steals(g, b, STEALS_SEASON, season)}
+    return {'season': season, 'skipped': int(skipped), 'games': rows, 'standings': sg.standings(g, b, a),
+            'steals': sg.steals(g, b, a, STEALS_SEASON, season)}
 
 
-def _write_games(out_dir, season, games, skipped, b):
+def win_params(constants):
+    """(a, b) of the win model, or None when index.json predates it (no win_b, or no win_a)."""
+    if not constants.get('win_b') or constants.get('win_a') is None:
+        return None
+    return constants['win_a'], constants['win_b']
+
+
+def _write_games(out_dir, season, games, skipped, b, a):
     gdir = os.path.join(out_dir, 'games')
     os.makedirs(gdir, exist_ok=True)
-    payload = games_payload(season, games, skipped, b)
+    payload = games_payload(season, games, skipped, b, a)
     write_if_changed(os.path.join(gdir, f'{season}.json'), payload)
     return payload
 
@@ -207,9 +214,10 @@ def _write_games(out_dir, season, games, skipped, b):
 def _games_index(out_dir, constants):
     """(seasons with a games file, top all-time steals) from the stored games files."""
     gdir = os.path.join(out_dir, 'games')
-    b = constants.get('win_b')
-    if not os.path.isdir(gdir) or not b:
+    params = win_params(constants)
+    if not os.path.isdir(gdir) or params is None:
         return [], []
+    a, b = params
     seasons, allsteals = [], []
     for name in sorted(os.listdir(gdir)):
         m = re.fullmatch(r'(\d{4})\.json', name)
@@ -219,7 +227,7 @@ def _games_index(out_dir, constants):
             payload = json.load(f)
         s = int(m.group(1))
         seasons.append(s)
-        allsteals += sg.steals(stored_games(payload['games']), b, STEALS_ALL, s)
+        allsteals += sg.steals(stored_games(payload['games']), b, a, STEALS_ALL, s)
     allsteals.sort(key=lambda r: (r['xmargin'], r['season'], r['gc']))
     return seasons, allsteals[:STEALS_ALL]
 
@@ -318,12 +326,13 @@ def build_all(root, cache_dir, out_dir):
     if len(all_games):
         all_games = game_records(all_games)
         margins = (all_games['hx'] - all_games['ax']).to_numpy(dtype=float)
-        b = sg.fit_win_b(margins, (all_games['hp'] > all_games['ap']).to_numpy())
-        constants['win_b'] = round(b, 4)
-        constants['win_fit'] = sg.fit_summary(all_games, constants['win_b'])
-        print(f"win model: b {constants['win_b']}, {constants['win_fit']}")
+        a, b = sg.fit_win(margins, (all_games['hp'] > all_games['ap']).to_numpy(),
+                          all_games['phase'].isin(sg.NEUTRAL_PHASES).to_numpy())
+        constants['win_a'], constants['win_b'] = round(a, 4), round(b, 4)
+        constants['win_fit'] = sg.fit_summary(all_games, constants['win_b'], constants['win_a'])
+        print(f"win model: a {constants['win_a']}, b {constants['win_b']}, {constants['win_fit']}")
         for s in sorted(game_frames):
-            _write_games(out_dir, s, *game_frames[s], constants['win_b'])
+            _write_games(out_dir, s, *game_frames[s], constants['win_b'], constants['win_a'])
     else:
         print('no games with shot data for both teams, no games files written')
     _write_index(out_dir, constants)
@@ -349,12 +358,13 @@ def build_current(root, cache_dir, out_dir, constants):
     df = season_xpts(cur, pooled, constants['k'])
     payload = _write_season(out_dir, s, df, floor)
     print(f"{s}: {len(cur)} shots, {len(payload['players'])} players")
-    b = constants.get('win_b')
-    if b:
+    params = win_params(constants)
+    if params is not None:
+        a, b = params
         games, skipped = sg.game_rows(df, load_team_games(s, root, cache_dir))
-        _write_games(out_dir, s, games, skipped, b)
+        _write_games(out_dir, s, games, skipped, b, a)
     else:
-        print('no win_b in index.json (run build_shot_quality.py --all), games file not written')
+        print('no win_b / win_a in index.json (run build_shot_quality.py --all), games file not written')
     _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
     return 0
 

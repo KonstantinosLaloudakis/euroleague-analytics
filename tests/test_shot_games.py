@@ -56,21 +56,49 @@ def test_win_prob_symmetric():
     assert sg.win_prob(5, 0.1) + sg.win_prob(-5, 0.1) == pytest.approx(1)
 
 
-def test_fit_win_b_recovers_slope():
+def test_win_prob_home_term():
+    a = 0.4
+    assert sg.win_prob(0, 0.1, a) == pytest.approx(1 / (1 + np.exp(-a)))
+    arr = sg.win_prob(np.array([0.0, 5.0]), 0.1, np.array([0.0, a]))
+    assert arr[0] == 0.5 and arr[1] == pytest.approx(1 / (1 + np.exp(-(a + 0.5))))
+
+
+def test_fit_win_recovers_home_term_and_slope():
     rng = np.random.default_rng(7)
-    m = rng.normal(0, 10, 4000)
-    won = rng.random(4000) < sg.win_prob(m, 0.12)
-    assert abs(sg.fit_win_b(m, won) - 0.12) < 0.02
+    n = 20000
+    m = rng.normal(0, 10, n)
+    neutral = rng.random(n) < 0.1
+    a_true, b_true = 0.4, 0.07
+    won = rng.random(n) < sg.win_prob(m, b_true, np.where(neutral, 0.0, a_true))
+    a, b = sg.fit_win(m, won, neutral)
+    assert abs(a - a_true) < 0.05 and abs(b - b_true) < 0.01
 
 
-def test_standings_regular_season_only():
-    g = games_frame([(1, 'RS', 80, 70, 75, 70), (2, 'RS', 60, 70, 65, 60), (3, 'PO', 90, 70, 80, 70),
-                     (4, 'PI', 90, 70, 80, 70)])
-    st = sg.standings(g, 0.1)
+def test_final_four_has_no_home_term():
+    a, b = 0.4, 0.1
+    g = games_frame([(1, 'FF', 70, 80, 70, 70), (2, 'RS', 70, 80, 70, 70)])
+    terms = sg.home_terms(g['phase'], a)
+    assert list(terms) == [0.0, a]
+    assert sg.win_prob(0, b, terms[0]) == 0.5
+    assert sg.win_prob(0, b, terms[1]) == pytest.approx(1 / (1 + np.exp(-a)))
+    # away won both with an even shot battle: not steals (expected margin 0)
+    assert sg.steals(g, b, a, 10) == []
+    g2 = games_frame([(1, 'FF', 70, 80, 72, 70), (2, 'RS', 70, 80, 72, 70)])  # away won despite -2
+    out = {r['phase']: r['p'] for r in sg.steals(g2, b, a, 10)}
+    assert out['FF'] == round(1 - sg.win_prob(2, b), 3)
+    assert out['RS'] == round(1 - sg.win_prob(2, b, a), 3)
+
+
+def test_standings_regular_season_and_top16_only():
+    g = games_frame([(1, 'RS', 80, 70, 75, 70), (2, 'TS', 60, 70, 65, 60), (3, 'PO', 90, 70, 80, 70),
+                     (4, 'PI', 90, 70, 80, 70), (5, 'FF', 90, 70, 80, 70)])
+    a = 0.3
+    st = sg.standings(g, 0.1, a)
     assert [r['gp'] for r in st] == [2, 2]
     by = {r['team']: r for r in st}
     assert by['AAA']['w'] == 1 and by['BBB']['w'] == 1
-    assert by['AAA']['xw'] == pytest.approx(round(sg.win_prob(5, 0.1) + sg.win_prob(5, 0.1), 1))
+    assert by['AAA']['xw'] == pytest.approx(round(2 * sg.win_prob(5, 0.1, a), 1))
+    assert by['BBB']['xw'] == pytest.approx(round(2 * (1 - sg.win_prob(5, 0.1, a)), 1))
     assert by['AAA']['margin'] == 0.0 and by['AAA']['xmargin'] == 5.0
     assert by['BBB']['xmargin'] == -5.0
 
@@ -80,16 +108,16 @@ def test_steals_ranked_by_winner_expected_margin():
                      (2, 'PO', 60, 70, 70, 68),   # away won, home xm +2 -> winner -2
                      (3, 'RS', 80, 70, 74, 70),   # home won, +4: no steal
                      (4, 'RS', 70, 75, 70, 70)])  # away won, xm 0: not a steal
-    out = sg.steals(g, 0.1, 10, season=2020)
+    out = sg.steals(g, 0.1, 0.0, 10, season=2020)
     assert [r['gc'] for r in out] == [1, 2]
     assert out[0]['xmargin'] == -8 and out[0]['winner'] == 'AAA' and out[0]['season'] == 2020
     assert out[1]['phase'] == 'PO' and out[1]['winner'] == 'BBB' and out[1]['xmargin'] == -2
     assert out[0]['p'] == round(float(sg.win_prob(-8, 0.1)), 3)
-    assert len(sg.steals(g, 0.1, 1)) == 1
+    assert len(sg.steals(g, 0.1, 0.0, 1)) == 1
 
 
 def test_standings_and_steals_with_few_games():
     g = games_frame([(1, 'RS', 80, 70, 75, 70)])
-    st = sg.standings(g, 0.1)
+    st = sg.standings(g, 0.1, 0.3)
     assert len(st) == 2 and all(r['gp'] == 1 for r in st)
-    assert sg.steals(g, 0.1, 25) == []
+    assert sg.steals(g, 0.1, 0.3, 25) == []

@@ -184,6 +184,8 @@ def test_all_writes_games_files_and_win_b(tmp_path):
     d = _run_all(tmp_path)
     index = _load(d, 'index.json')
     assert index['constants']['win_b'] > 0
+    assert isinstance(index['constants']['win_a'], float)
+    assert index['constants']['win_fit']['a'] == index['constants']['win_a']
     assert index['constants']['win_fit']['n'] == GAMES * len(SEASONS)
     assert index['games_seasons'] == SEASONS
     for s in SEASONS:
@@ -200,14 +202,16 @@ def test_default_run_reuses_stored_win_b(tmp_path):
     os.remove(path)
     assert bsq.main([], **d) == 0
     after = _load(d, 'index.json')['constants']
-    assert after['win_b'] == before['win_b'] and after['win_fit'] == before['win_fit']
+    assert after['win_b'] == before['win_b'] and after['win_a'] == before['win_a']
+    assert after['win_fit'] == before['win_fit']
     assert os.path.exists(path)
 
 
-def test_default_run_without_win_b_skips_games(tmp_path, capsys):
+@pytest.mark.parametrize('missing', ['win_b', 'win_a'])
+def test_default_run_without_win_b_skips_games(tmp_path, capsys, missing):
     d = _run_all(tmp_path)
     index = _load(d, 'index.json')
-    del index['constants']['win_b']
+    del index['constants'][missing]
     with open(os.path.join(d['out_dir'], 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(index, f)
     shutil.rmtree(os.path.join(d['out_dir'], 'games'))
