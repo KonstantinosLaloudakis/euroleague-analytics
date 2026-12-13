@@ -342,3 +342,16 @@ def test_late_run_that_moves_a_side_away_from_five_not_moved():
             ('T2', '2FGM', 'V', 1, '06:00')]
     out, st = rebuild_game(*make_game(rows, extra_box=[('T1', 'Z1', 40.0)]))
     assert st['late_subs_placed'] == 0 and st['valid_all_game']
+
+
+def test_placed_run_that_breaks_the_minutes_guard_is_blanked():
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T1', 'IN', 'Z1', 1, '07:00'),
+            ('T2', '2FGM', 'V', 1, '06:00'),
+            ('T1', 'OUT', 'A', 1, '07:00'),                 # placed at 07:00: A plays 180 s
+            ('T1', '2FGM', 'Z1', 1, '05:00')]
+    out, st = rebuild_game(*make_game(rows, minutes={'A': 0.0, 'Z1': 2.0}, extra_box=[('T1', 'Z1', 2.0)]))
+    assert st['late_subs_placed'] == 1
+    assert st['guard_hits'] == 1 and st['guard_remaining'] == 0
+    assert not st['valid_all_game']
+    assert out['Lineup_T1'].isna().any()

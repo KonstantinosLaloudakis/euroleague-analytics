@@ -151,3 +151,32 @@ def test_stale_score_row_takes_no_points_back():
     assert by[tuple(H[0])] == 4
     assert by[tuple(H[1])] == 2
     assert sum(s['pts_a'] for s in st) == 6
+
+
+def test_double_substitution_leaves_no_empty_stint():
+    """IN, OUT, IN, OUT: the lineup between the two pairs never played and is not emitted."""
+    rows = [
+        (0, 'HOM', 'BP', None, None),
+        (0, 'HOM', '2FGM', 2, 0),
+        (1, 'HOM', 'IN', None, None),      # H6 in (six on court for the walk's purposes)
+        (2, 'HOM', 'OUT', None, None),     # in-between lineup: nothing happens in it
+        (3, 'HOM', 'IN', None, None),
+        (3, 'HOM', '2FGM', 4, 0),
+    ]
+    st = _stints(_game(rows))
+    lineups = [s['lineup_a'] for s in st]
+    assert tuple(H[2]) not in lineups
+    assert tuple(H[0]) in lineups and tuple(H[3]) in lineups
+    assert sum(s['pts_a'] for s in st) == 4
+
+
+def test_zero_length_stint_with_a_real_event_is_kept():
+    rows = [
+        (0, 'HOM', '2FGM', 2, 0),
+        (1, 'HOM', 'IN', None, None),
+        (1, 'HOM', 'TO', 2, 0),
+        (2, 'HOM', 'IN', None, None),
+        (2, 'HOM', '2FGM', 4, 0),
+    ]
+    st = _stints(_game(rows))
+    assert any(s['lineup_a'] == tuple(H[1]) for s in st)

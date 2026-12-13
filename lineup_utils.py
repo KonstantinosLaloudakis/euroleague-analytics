@@ -11,6 +11,7 @@ FGA_TYPES = frozenset({'2FGM', '2FGA', '2FGAB', '3FGM', '3FGA', '3FGAB',
 TO_TYPES = {'TO'}
 FTA_TYPES = {'FTM', 'FTA'}
 OREB_TYPES = {'O'}
+SUB_TYPES = frozenset({'IN', 'OUT'})
 
 
 def parse_lineup(val):
@@ -149,6 +150,12 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
         # Raw possessions: no floor and no minimum, so a short stint keeps its
         # points and may carry fractional, zero or negative possessions.
         poss = stint_fga + 0.44 * stint_fta + stint_to - stint_oreb
+        # Mid-substitution state of a double sub (IN, OUT, IN, OUT): nothing happened in it, and
+        # its lineup never played. Every other stint is kept, however short.
+        if (end_clock - stint_start <= 0 and poss == 0 and last_a == start_score_a
+                and last_b == start_score_b
+                and all(pt in SUB_TYPES for _, pt in stint_events)):
+            return
         stints.append({
             'lineup_a': cur_a,
             'lineup_b': cur_b,
