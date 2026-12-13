@@ -13,7 +13,8 @@ def _pipeline_scripts():
               'preprocess_wp_data.py', 'calculate_gci_historical.py',
               'fetch_lineups.py', 'generate_clutch_data.py',
               'pbp_games.py', 'calculate_comebacks.py', 'game_highs.py', 'game_winners.py',
-              'player_games.py', 'check_player_games.py'}
+              'player_games.py', 'check_player_games.py',
+              'evaluate_xpts.py', 'xpts_eval.py'}
     return sorted(n for n in names if os.path.exists(os.path.join(ROOT, n)))
 
 
@@ -35,5 +36,6 @@ def test_guarded_scripts_are_scanned():
                  'fetch_lineups.py', 'generate_clutch_data.py', 'fetch_all_seasons.py',
                  'pbp_games.py', 'calculate_comebacks.py', 'game_highs.py',
                  'game_winners.py', 'calculate_game_records.py',
-                 'player_games.py', 'check_player_games.py'):
+                 'player_games.py', 'check_player_games.py',
+                 'evaluate_xpts.py', 'xpts_eval.py'):
         assert name in scanned, name

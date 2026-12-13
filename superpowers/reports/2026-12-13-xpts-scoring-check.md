@@ -4,7 +4,8 @@
 
 - Paired bootstrap over team-seasons (2000 resamples), difference in pooled r (expected free throws − current): margin -0.060 (95% interval -0.088 to -0.031; 0% of resamples ≥ 0); win share -0.036 (-0.065 to -0.007; 1% ≥ 0).
 - Same comparison with win share as the target: pooled r 0.384 vs 0.420; expected free throws wins 7 of 20 seasons.
-- For scale, the actual margin itself: pooled r 0.652 (margin), 0.629 (win share).
+- For scale, the actual margin itself: pooled r 0.652 (margin), 0.629 (win share). Paired bootstrap, actual − current expected margin: +0.190 (95% interval +0.119 to +0.261; 100% of resamples ≥ 0).
+- The leftover (actual − current expected margin, per game) is not just luck: its first-half mean correlates 0.476 with its second-half mean (412 team-seasons). Free throws made are on both sides, so the leftover is a team's field-goal points above expectation minus its opponents' (shot-making at both ends), and teams that shoot well, or hold opponents to poor shooting, tend to keep doing it.
 
 ## What was measured
 
@@ -97,5 +98,6 @@ The current bins beat the 4-zone baseline in 20 of 20 held-out seasons.
 - Seasons: every season with a shot file and box scores. Regular season = RS + TS.
 - Part 1 rates come only from the other seasons (no shrinkage toward the held-out season); a bin with no attempts elsewhere uses the other seasons' make rate for its value. Bins and zones use shots with a reliable location; the value baseline uses all field goals.
 - Part 2 uses the production expected points (season bin rates shrunk toward the all-seasons rate, k = 25); games without shot data for both teams are left out. Within each team-season the first half is the first n // 2 games by date (then game code).
+- Part 2's expected points are in-sample: each season's bin rates include its second-half shots. That favours the expected measures (league-wide, and only slightly per team), so "actual beats expected" is conservative; the current and candidate measures share the same bias, so their comparison is unaffected.
 - "Wins a season": the measure's correlation in that season is higher than the other's. The bootstrap resamples team-seasons with replacement and recomputes both pooled correlations on the same sample (paired), seed 0.
 - Script: `evaluate_xpts.py` (helpers in `xpts_eval.py`).

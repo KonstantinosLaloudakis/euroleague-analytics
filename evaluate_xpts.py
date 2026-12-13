@@ -10,7 +10,7 @@ the value in both location models.
 Part 2, per game (predictive): first-half mean of a margin measure vs second-half actual margin and win share,
 per team-season (RS + TS). Measures: actual margin, current expected margin (actual free throws), expected
 margin with expected free throws (FTA x the season's league free-throw percentage).
-Decision rule (spec 2026-12-13): adopt expected free throws if its pooled first-half -> second-half correlation
+Decision rule (the xPTS scoring spec): adopt expected free throws if its pooled first-half -> second-half correlation
 (margin) is at least the current measure's and it wins in at least half the seasons.
 Pure helpers live in xpts_eval.py.
 """
@@ -143,6 +143,10 @@ def build_report(shot, sp, info, tgm, n_boot=N_BOOT):
     wins_w, n_w = _wins(rows_w)
     boot_m = xe.bootstrap_r_diff(sp['cur'], sp['xft'], sp['second_margin'], n_boot)
     boot_w = xe.bootstrap_r_diff(sp['cur'], sp['xft'], sp['second_win'], n_boot)
+    boot_a = xe.bootstrap_r_diff(sp['cur'], sp['margin'], sp['second_margin'], n_boot)
+    left = tgm.assign(left=tgm['margin'] - tgm['cur'])
+    left_split = xe.half_split(left.assign(margin=left['left']), 'left')
+    left_persist = xe.pearson(left_split['first'], left_split['second_margin'])
     adopt = pooled_m['xft'] >= pooled_m['cur'] and 2 * wins_m >= n_m
     seasons = sorted(rows_m)
     lab = lambda s: season_label(s)  # noqa: E731
@@ -174,7 +178,14 @@ def build_report(shot, sp, info, tgm, n_boot=N_BOOT):
     L.append(f"- Same comparison with win share as the target: pooled r {_f(pooled_w['xft'])} vs "
              f"{_f(pooled_w['cur'])}; expected free throws wins {wins_w} of {n_w} seasons.")
     L.append(f"- For scale, the actual margin itself: pooled r {_f(pooled_m['margin'])} (margin), "
-             f"{_f(pooled_w['margin'])} (win share).")
+             f"{_f(pooled_w['margin'])} (win share). Paired bootstrap, actual − current expected margin: "
+             f"{boot_a['diff']:+.3f} (95% interval {boot_a['lo']:+.3f} to {boot_a['hi']:+.3f}; "
+             f"{100 * boot_a['share_ge0']:.0f}% of resamples ≥ 0).")
+    L.append(f"- The leftover (actual − current expected margin, per game) is not just luck: its first-half mean "
+             f"correlates {_f(left_persist)} with its second-half mean ({len(left_split)} team-seasons). Free throws "
+             f"made are on both sides, so the leftover is a team's field-goal points above expectation minus its "
+             f"opponents' (shot-making at both ends), and teams that shoot well, or hold opponents to poor "
+             f"shooting, tend to keep doing it.")
     L.append('')
     L.append('## What was measured')
     L.append('')
@@ -269,6 +280,10 @@ def build_report(shot, sp, info, tgm, n_boot=N_BOOT):
     L.append('- Part 2 uses the production expected points (season bin rates shrunk toward the all-seasons '
              f'rate, k = {bsq.PRIOR_K}); games without shot data for both teams are left out. Within each '
              'team-season the first half is the first n // 2 games by date (then game code).')
+    L.append('- Part 2\'s expected points are in-sample: each season\'s bin rates include its second-half shots. '
+             'That favours the expected measures (league-wide, and only slightly per team), so "actual beats '
+             'expected" is conservative; the current and candidate measures share the same bias, so their '
+             'comparison is unaffected.')
     L.append('- "Wins a season": the measure\'s correlation in that season is higher than the other\'s. The '
              'bootstrap resamples team-seasons with replacement and recomputes both pooled correlations on the '
              'same sample (paired), seed 0.')

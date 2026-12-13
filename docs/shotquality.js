@@ -169,23 +169,26 @@ function stealsList(list) {
   }).join('') + '</ol>';
 }
 
-const GAMES_CAVEAT = '<p class="sq-caveat-line">Expected points come from how many shots a team took, where it took them, and its free throws. '
-  + 'The model does not see turnovers or offensive rebounds, and most of the expected margin comes from taking more shots. '
-  + 'So W − xW is not just luck: teams that shoot well tend to keep shooting well. '
-  + '<a href="about.html#shot-quality">How it works</a>.</p>';
+// withStandings: the season view, whose standings table has the W − xW column.
+function gamesCaveat(withStandings) {
+  return '<p class="sq-caveat-line">Expected points come from how many shots a team took, where it took them, and its free throws. '
+    + 'The model does not see turnovers or offensive rebounds, and most of the expected margin comes from taking more shots. '
+    + (withStandings ? 'Wins minus expected wins (W − xW) is not just luck: teams that shoot well, or hold opponents to poor shooting, tend to keep doing it. ' : '')
+    + '<a href="about.html#shot-quality">How it works</a>.</p>';
+}
 
 async function gamesView() {
   const season = sq.state.season;
   if (season === 'all') {
-    return GAMES_CAVEAT + '<h2 class="sq-h">Biggest steals, all seasons</h2>' + stealsList(sq.index.steals_all || []);
+    return gamesCaveat(false) + '<h2 class="sq-h">Biggest steals, all seasons</h2>' + stealsList(sq.index.steals_all || []);
   }
   let file;
   try { file = await gameFile(season); } catch (e) {
-    return GAMES_CAVEAT + '<div class="sq-empty">No shot-battle data for this season.</div>';
+    return gamesCaveat(false) + '<div class="sq-empty">No shot-battle data for this season.</div>';
   }
   if (sq.state.season !== season) return null;
   const skipped = file.skipped ? '<p class="sq-note">' + file.skipped + ' game' + (file.skipped === 1 ? '' : 's') + ' without shot data for both teams left out.</p>' : '';
-  return GAMES_CAVEAT + '<h2 class="sq-h">Expected standings</h2>' + standingsTable(file) + skipped
+  return gamesCaveat(true) + '<h2 class="sq-h">Expected standings</h2>' + standingsTable(file) + skipped
     + '<h2 class="sq-h">Steals</h2>' + stealsList(file.steals || []);
 }
 
