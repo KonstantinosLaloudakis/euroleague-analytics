@@ -32,6 +32,11 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
+- **Next xPTS candidates, through the scoring check** (`evaluate_xpts.py`): putbacks (shot within ~3 s of the
+  team's own offensive rebound), transition (within ~6 s of a defensive rebound or steal) and end-of-quarter heaves,
+  derived from play-by-play timing (second-level clocks from 2011-12; never the shot file's FASTBREAK /
+  SECOND_CHANCE / POINTS_OFF_TURNOVER flags, which are set only on made shots); then a smooth model in place of
+  30 cm bins. Adopt only what beats the current model on held-out shots and on first-half → second-half prediction.
 - **Stronger box prior for impact ratings.** The prior (Ridge alpha 10 on unscaled per-minute stats) explains 1–6% of RAPM. A standardized-feature prior raised that to 9–30% and widened rating spread, but moved current-season RAPM to r 0.81 vs the old one and dropped Spanoulis from #10 to #24 (on the old, pre-fix units; see superpowers/reports/2026-12-12-impact-validation.md). Revisit with a validation pass.
 
 - **Rebuild Replay files with the ML model.** The `docs/data/{S}/*.json` files for 2007–2024 were built with the
@@ -127,3 +132,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   card on every Replay game, a verdict line on Recap, About `#shot-quality`. `shot_games.py`; `build_shot_quality.py`
   writes `docs/data/shots/games/`. Validation: `superpowers/reports/2026-12-13-expected-standings-validation.md`.
   Spec: `superpowers/specs/2026-12-13-expected-standings-design.md`.
+- **xPTS scoring check** (2026-12-13, merge `5daa766a`): `xpts_eval.py` / `evaluate_xpts.py` (local) score the
+  model per shot on held-out seasons (30 cm bins beat a four-zone model in 20 of 20 seasons) and per game by
+  first-half → second-half prediction. First candidate, expected free throws (attempts × league %), was not adopted:
+  r 0.402 vs 0.462 for the current measure, 5 of 20 seasons. Also found: actual margin predicts later results better
+  than expected margin (0.65 vs 0.46; leftover persists at r 0.48), so W − xW is described as not just luck.
+  Report: `superpowers/reports/2026-12-13-xpts-scoring-check.md`. Spec: `superpowers/specs/2026-12-13-xpts-scoring-design.md`.
