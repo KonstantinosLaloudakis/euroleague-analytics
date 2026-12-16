@@ -1278,5 +1278,61 @@
         "LocalScore":83.0,
         "RoadScore":76.0,
         "Winner":"PAN"
+    },
+    {
+        "GameCode":161,
+        "LocalTeam":"TEL",
+        "RoadTeam":"ZAL",
+        "LocalScore":77.0,
+        "RoadScore":93.0,
+        "Winner":"ZAL"
+    },
+    {
+        "GameCode":162,
+        "LocalTeam":"PAM",
+        "RoadTeam":"DUB",
+        "LocalScore":94.0,
+        "RoadScore":77.0,
+        "Winner":"PAM"
+    },
+    {
+        "GameCode":163,
+        "LocalTeam":"VIR",
+        "RoadTeam":"ASV",
+        "LocalScore":96.0,
+        "RoadScore":83.0,
+        "Winner":"VIR"
+    },
+    {
+        "GameCode":164,
+        "LocalTeam":"ULK",
+        "RoadTeam":"HTA",
+        "LocalScore":75.0,
+        "RoadScore":65.0,
+        "Winner":"ULK"
+    },
+    {
+        "GameCode":165,
+        "LocalTeam":"PRS",
+        "RoadTeam":"OLY",
+        "LocalScore":64.0,
+        "RoadScore":71.0,
+        "Winner":"OLY"
+    },
+    {
+        "GameCode":166,
+        "LocalTeam":"MAD",
+        "RoadTeam":"MUN",
+        "LocalScore":99.0,
+        "RoadScore":100.0,
+        "Winner":"MUN"
+    },
+    {
+        "GameCode":169,
+        "LocalTeam":"IST",
+        "RoadTeam":"PAR",
+        "LocalScore":89.0,
+        "RoadScore":76.0,
+        "Winner":"IST"
     }
 ]

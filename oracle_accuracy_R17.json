@@ -1,0 +1,125 @@
+{
+  "n_games": 303,
+  "accuracy": 63.0,
+  "brier_score": 0.2201,
+  "log_loss": 0.6288,
+  "calibration": [
+    {
+      "Bucket": "50-60%",
+      "Count": 96,
+      "Accuracy": 51.0,
+      "AvgConfidence": 56.1
+    },
+    {
+      "Bucket": "60-70%",
+      "Count": 87,
+      "Accuracy": 57.5,
+      "AvgConfidence": 65.3
+    },
+    {
+      "Bucket": "70-80%",
+      "Count": 63,
+      "Accuracy": 68.3,
+      "AvgConfidence": 75.9
+    },
+    {
+      "Bucket": "80-90%",
+      "Count": 27,
+      "Accuracy": 81.5,
+      "AvgConfidence": 84.7
+    },
+    {
+      "Bucket": "90%+",
+      "Count": 30,
+      "Accuracy": 90.0,
+      "AvgConfidence": 92.6
+    }
+  ],
+  "per_round": [
+    {
+      "Round": 1,
+      "Games": 10,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 2,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 3,
+      "Games": 10,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 4,
+      "Games": 10,
+      "Accuracy": 50.0
+    },
+    {
+      "Round": 5,
+      "Games": 20,
+      "Accuracy": 75.0
+    },
+    {
+      "Round": 6,
+      "Games": 30,
+      "Accuracy": 56.7
+    },
+    {
+      "Round": 7,
+      "Games": 30,
+      "Accuracy": 76.7
+    },
+    {
+      "Round": 8,
+      "Games": 20,
+      "Accuracy": 65.0
+    },
+    {
+      "Round": 9,
+      "Games": 30,
+      "Accuracy": 63.3
+    },
+    {
+      "Round": 10,
+      "Games": 20,
+      "Accuracy": 40.0
+    },
+    {
+      "Round": 11,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 12,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 13,
+      "Games": 20,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 14,
+      "Games": 19,
+      "Accuracy": 42.1
+    },
+    {
+      "Round": 15,
+      "Games": 20,
+      "Accuracy": 55.0
+    },
+    {
+      "Round": 16,
+      "Games": 20,
+      "Accuracy": 75.0
+    },
+    {
+      "Round": 17,
+      "Games": 14,
+      "Accuracy": 78.6
+    }
+  ]
+}

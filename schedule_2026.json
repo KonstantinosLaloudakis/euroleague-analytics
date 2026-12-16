@@ -2412,7 +2412,7 @@
     "arenaname": "TURKCELL BASKETBALL DEVELOPMENT CENTER",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2427,7 +2427,7 @@
     "arenaname": "MOVISTAR ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2442,7 +2442,7 @@
     "arenaname": "ADIDAS ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2457,7 +2457,7 @@
     "arenaname": "UNIPOL HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2487,7 +2487,7 @@
     "arenaname": "ROIG ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2532,7 +2532,7 @@
     "arenaname": "SPYROS KYPRIANOU ATHLETIC CENTER",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "17",
@@ -2547,7 +2547,7 @@
     "arenaname": "BMW PARK",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
@@ -2739,7 +2739,7 @@
     "homecode": "TEL",
     "awayteam": "ANADOLU EFES ISTANBUL",
     "awaycode": "IST",
-    "arenaname": "SPYROS KYPRIANOU ATHLETIC CENTER",
+    "arenaname": "ALEKSANDAR NIKOLIC HALL",
     "confirmeddate": "true",
     "confirmedtime": "true",
     "played": "false"
