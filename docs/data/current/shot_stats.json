@@ -13,64 +13,64 @@
   },
   "league": {
     "A": {
-      "attempts": 1073,
-      "makes": 1015,
-      "fg_pct": 94.6,
+      "attempts": 1088,
+      "makes": 1030,
+      "fg_pct": 94.7,
       "pps": 1.89
     },
     "B": {
-      "attempts": 4103,
-      "makes": 2399,
+      "attempts": 4161,
+      "makes": 2433,
       "fg_pct": 58.5,
       "pps": 1.17
     },
     "C": {
-      "attempts": 3493,
-      "makes": 1993,
-      "fg_pct": 57.1,
-      "pps": 1.14
+      "attempts": 3543,
+      "makes": 2028,
+      "fg_pct": 57.2,
+      "pps": 1.15
     },
     "D": {
-      "attempts": 1427,
-      "makes": 549,
-      "fg_pct": 38.5,
+      "attempts": 1462,
+      "makes": 561,
+      "fg_pct": 38.4,
       "pps": 0.77
     },
     "E": {
-      "attempts": 1356,
-      "makes": 510,
+      "attempts": 1384,
+      "makes": 520,
       "fg_pct": 37.6,
       "pps": 0.75
     },
     "F": {
-      "attempts": 676,
-      "makes": 284,
-      "fg_pct": 42.0,
+      "attempts": 686,
+      "makes": 287,
+      "fg_pct": 41.8,
       "pps": 0.84
     },
     "G": {
-      "attempts": 694,
-      "makes": 294,
-      "fg_pct": 42.4,
+      "attempts": 702,
+      "makes": 299,
+      "fg_pct": 42.6,
       "pps": 0.85
     },
     "H": {
-      "attempts": 4518,
-      "makes": 1614,
+      "attempts": 4601,
+      "makes": 1642,
       "fg_pct": 35.7,
       "pps": 1.07
     },
     "I": {
-      "attempts": 4641,
-      "makes": 1653,
-      "fg_pct": 35.6,
+      "attempts": 4723,
+      "makes": 1685,
+      "fg_pct": 35.7,
       "pps": 1.07
     },
     "J": {
-      "attempts": 27,
+      "attempts": 28,
       "makes": 3,
-      "fg_pct": 11.1,
-      "pps": 0.33
+      "fg_pct": 10.7,
+      "pps": 0.32
     }
   },
   "teams": {
@@ -132,58 +132,58 @@
     },
     "RED": {
       "A": {
-        "attempts": 57,
-        "makes": 52,
-        "fg_pct": 91.2,
-        "pps": 1.82
+        "attempts": 65,
+        "makes": 60,
+        "fg_pct": 92.3,
+        "pps": 1.85
       },
       "B": {
-        "attempts": 191,
-        "makes": 106,
-        "fg_pct": 55.5,
+        "attempts": 196,
+        "makes": 109,
+        "fg_pct": 55.6,
         "pps": 1.11
       },
       "C": {
-        "attempts": 146,
-        "makes": 84,
-        "fg_pct": 57.5,
-        "pps": 1.15
+        "attempts": 150,
+        "makes": 87,
+        "fg_pct": 58.0,
+        "pps": 1.16
       },
       "D": {
-        "attempts": 81,
-        "makes": 27,
-        "fg_pct": 33.3,
-        "pps": 0.67
+        "attempts": 87,
+        "makes": 30,
+        "fg_pct": 34.5,
+        "pps": 0.69
       },
       "E": {
-        "attempts": 62,
-        "makes": 20,
-        "fg_pct": 32.3,
-        "pps": 0.65
+        "attempts": 67,
+        "makes": 23,
+        "fg_pct": 34.3,
+        "pps": 0.69
       },
       "F": {
-        "attempts": 36,
-        "makes": 18,
+        "attempts": 38,
+        "makes": 19,
         "fg_pct": 50.0,
         "pps": 1.0
       },
       "G": {
-        "attempts": 33,
+        "attempts": 34,
         "makes": 18,
-        "fg_pct": 54.5,
-        "pps": 1.09
+        "fg_pct": 52.9,
+        "pps": 1.06
       },
       "H": {
-        "attempts": 216,
-        "makes": 85,
-        "fg_pct": 39.4,
-        "pps": 1.18
+        "attempts": 230,
+        "makes": 91,
+        "fg_pct": 39.6,
+        "pps": 1.19
       },
       "I": {
-        "attempts": 236,
-        "makes": 84,
-        "fg_pct": 35.6,
-        "pps": 1.07
+        "attempts": 251,
+        "makes": 92,
+        "fg_pct": 36.7,
+        "pps": 1.1
       },
       "J": {
         "attempts": 3,
@@ -504,106 +504,106 @@
         "pps": 1.95
       },
       "B": {
-        "attempts": 154,
-        "makes": 92,
-        "fg_pct": 59.7,
-        "pps": 1.19
+        "attempts": 169,
+        "makes": 99,
+        "fg_pct": 58.6,
+        "pps": 1.17
       },
       "C": {
-        "attempts": 184,
-        "makes": 109,
-        "fg_pct": 59.2,
-        "pps": 1.18
+        "attempts": 199,
+        "makes": 119,
+        "fg_pct": 59.8,
+        "pps": 1.2
       },
       "D": {
-        "attempts": 74,
+        "attempts": 77,
         "makes": 35,
-        "fg_pct": 47.3,
-        "pps": 0.95
+        "fg_pct": 45.5,
+        "pps": 0.91
       },
       "E": {
-        "attempts": 86,
-        "makes": 36,
-        "fg_pct": 41.9,
-        "pps": 0.84
+        "attempts": 90,
+        "makes": 37,
+        "fg_pct": 41.1,
+        "pps": 0.82
       },
       "F": {
-        "attempts": 31,
-        "makes": 17,
-        "fg_pct": 54.8,
-        "pps": 1.1
+        "attempts": 33,
+        "makes": 18,
+        "fg_pct": 54.5,
+        "pps": 1.09
       },
       "G": {
-        "attempts": 40,
-        "makes": 12,
-        "fg_pct": 30.0,
-        "pps": 0.6
+        "attempts": 41,
+        "makes": 13,
+        "fg_pct": 31.7,
+        "pps": 0.63
       },
       "H": {
-        "attempts": 205,
-        "makes": 79,
-        "fg_pct": 38.5,
-        "pps": 1.16
+        "attempts": 222,
+        "makes": 83,
+        "fg_pct": 37.4,
+        "pps": 1.12
       },
       "I": {
-        "attempts": 256,
-        "makes": 93,
-        "fg_pct": 36.3,
+        "attempts": 268,
+        "makes": 97,
+        "fg_pct": 36.2,
         "pps": 1.09
       }
     },
     "BAS": {
       "A": {
-        "attempts": 53,
-        "makes": 51,
-        "fg_pct": 96.2,
-        "pps": 1.92
+        "attempts": 54,
+        "makes": 52,
+        "fg_pct": 96.3,
+        "pps": 1.93
       },
       "B": {
-        "attempts": 227,
-        "makes": 141,
-        "fg_pct": 62.1,
-        "pps": 1.24
+        "attempts": 236,
+        "makes": 147,
+        "fg_pct": 62.3,
+        "pps": 1.25
       },
       "C": {
-        "attempts": 170,
-        "makes": 96,
-        "fg_pct": 56.5,
+        "attempts": 180,
+        "makes": 102,
+        "fg_pct": 56.7,
         "pps": 1.13
       },
       "D": {
-        "attempts": 62,
-        "makes": 21,
-        "fg_pct": 33.9,
-        "pps": 0.68
+        "attempts": 67,
+        "makes": 22,
+        "fg_pct": 32.8,
+        "pps": 0.66
       },
       "E": {
-        "attempts": 59,
+        "attempts": 63,
         "makes": 14,
-        "fg_pct": 23.7,
-        "pps": 0.47
+        "fg_pct": 22.2,
+        "pps": 0.44
       },
       "F": {
-        "attempts": 21,
+        "attempts": 24,
         "makes": 10,
-        "fg_pct": 47.6,
-        "pps": 0.95
+        "fg_pct": 41.7,
+        "pps": 0.83
       },
       "G": {
-        "attempts": 21,
-        "makes": 11,
-        "fg_pct": 52.4,
-        "pps": 1.05
+        "attempts": 23,
+        "makes": 12,
+        "fg_pct": 52.2,
+        "pps": 1.04
       },
       "H": {
-        "attempts": 199,
-        "makes": 63,
-        "fg_pct": 31.7,
-        "pps": 0.95
+        "attempts": 211,
+        "makes": 65,
+        "fg_pct": 30.8,
+        "pps": 0.92
       },
       "I": {
-        "attempts": 218,
-        "makes": 69,
+        "attempts": 230,
+        "makes": 73,
         "fg_pct": 31.7,
         "pps": 0.95
       }
@@ -796,40 +796,40 @@
     },
     "PAN": {
       "A": {
-        "attempts": 55,
-        "makes": 49,
-        "fg_pct": 89.1,
-        "pps": 1.78
+        "attempts": 59,
+        "makes": 53,
+        "fg_pct": 89.8,
+        "pps": 1.8
       },
       "B": {
-        "attempts": 198,
-        "makes": 107,
-        "fg_pct": 54.0,
-        "pps": 1.08
+        "attempts": 204,
+        "makes": 113,
+        "fg_pct": 55.4,
+        "pps": 1.11
       },
       "C": {
-        "attempts": 133,
-        "makes": 83,
-        "fg_pct": 62.4,
+        "attempts": 138,
+        "makes": 86,
+        "fg_pct": 62.3,
         "pps": 1.25
       },
       "D": {
-        "attempts": 69,
-        "makes": 30,
-        "fg_pct": 43.5,
-        "pps": 0.87
+        "attempts": 76,
+        "makes": 32,
+        "fg_pct": 42.1,
+        "pps": 0.84
       },
       "E": {
-        "attempts": 50,
-        "makes": 22,
-        "fg_pct": 44.0,
-        "pps": 0.88
+        "attempts": 53,
+        "makes": 23,
+        "fg_pct": 43.4,
+        "pps": 0.87
       },
       "F": {
-        "attempts": 28,
-        "makes": 12,
-        "fg_pct": 42.9,
-        "pps": 0.86
+        "attempts": 29,
+        "makes": 13,
+        "fg_pct": 44.8,
+        "pps": 0.9
       },
       "G": {
         "attempts": 32,
@@ -838,19 +838,19 @@
         "pps": 1.06
       },
       "H": {
-        "attempts": 220,
-        "makes": 80,
+        "attempts": 236,
+        "makes": 86,
         "fg_pct": 36.4,
         "pps": 1.09
       },
       "I": {
-        "attempts": 219,
-        "makes": 77,
-        "fg_pct": 35.2,
-        "pps": 1.05
+        "attempts": 235,
+        "makes": 83,
+        "fg_pct": 35.3,
+        "pps": 1.06
       },
       "J": {
-        "attempts": 2,
+        "attempts": 3,
         "makes": 0,
         "fg_pct": 0.0,
         "pps": 0.0
@@ -920,52 +920,52 @@
         "pps": 1.95
       },
       "B": {
-        "attempts": 203,
-        "makes": 117,
-        "fg_pct": 57.6,
-        "pps": 1.15
+        "attempts": 215,
+        "makes": 122,
+        "fg_pct": 56.7,
+        "pps": 1.13
       },
       "C": {
-        "attempts": 144,
-        "makes": 83,
-        "fg_pct": 57.6,
+        "attempts": 149,
+        "makes": 86,
+        "fg_pct": 57.7,
         "pps": 1.15
       },
       "D": {
-        "attempts": 61,
-        "makes": 26,
-        "fg_pct": 42.6,
-        "pps": 0.85
+        "attempts": 69,
+        "makes": 30,
+        "fg_pct": 43.5,
+        "pps": 0.87
       },
       "E": {
-        "attempts": 84,
-        "makes": 26,
-        "fg_pct": 31.0,
-        "pps": 0.62
+        "attempts": 89,
+        "makes": 27,
+        "fg_pct": 30.3,
+        "pps": 0.61
       },
       "F": {
-        "attempts": 29,
+        "attempts": 30,
         "makes": 13,
-        "fg_pct": 44.8,
-        "pps": 0.9
+        "fg_pct": 43.3,
+        "pps": 0.87
       },
       "G": {
-        "attempts": 39,
+        "attempts": 40,
         "makes": 13,
-        "fg_pct": 33.3,
-        "pps": 0.67
+        "fg_pct": 32.5,
+        "pps": 0.65
       },
       "H": {
-        "attempts": 192,
-        "makes": 74,
-        "fg_pct": 38.5,
-        "pps": 1.16
+        "attempts": 207,
+        "makes": 79,
+        "fg_pct": 38.2,
+        "pps": 1.14
       },
       "I": {
-        "attempts": 282,
-        "makes": 101,
-        "fg_pct": 35.8,
-        "pps": 1.07
+        "attempts": 300,
+        "makes": 109,
+        "fg_pct": 36.3,
+        "pps": 1.09
       },
       "J": {
         "attempts": 3,
@@ -1218,58 +1218,58 @@
     },
     "MIL": {
       "A": {
-        "attempts": 63,
-        "makes": 61,
-        "fg_pct": 96.8,
+        "attempts": 65,
+        "makes": 63,
+        "fg_pct": 96.9,
         "pps": 1.94
       },
       "B": {
-        "attempts": 173,
-        "makes": 99,
-        "fg_pct": 57.2,
-        "pps": 1.14
+        "attempts": 184,
+        "makes": 106,
+        "fg_pct": 57.6,
+        "pps": 1.15
       },
       "C": {
-        "attempts": 171,
-        "makes": 96,
-        "fg_pct": 56.1,
-        "pps": 1.12
+        "attempts": 182,
+        "makes": 106,
+        "fg_pct": 58.2,
+        "pps": 1.16
       },
       "D": {
-        "attempts": 46,
-        "makes": 16,
-        "fg_pct": 34.8,
-        "pps": 0.7
+        "attempts": 52,
+        "makes": 18,
+        "fg_pct": 34.6,
+        "pps": 0.69
       },
       "E": {
-        "attempts": 55,
-        "makes": 21,
-        "fg_pct": 38.2,
-        "pps": 0.76
+        "attempts": 62,
+        "makes": 25,
+        "fg_pct": 40.3,
+        "pps": 0.81
       },
       "F": {
-        "attempts": 37,
+        "attempts": 38,
         "makes": 14,
-        "fg_pct": 37.8,
-        "pps": 0.78
+        "fg_pct": 36.8,
+        "pps": 0.76
       },
       "G": {
-        "attempts": 39,
-        "makes": 11,
-        "fg_pct": 28.2,
-        "pps": 0.56
+        "attempts": 42,
+        "makes": 14,
+        "fg_pct": 33.3,
+        "pps": 0.67
       },
       "H": {
-        "attempts": 235,
-        "makes": 78,
-        "fg_pct": 33.2,
-        "pps": 1.0
+        "attempts": 244,
+        "makes": 83,
+        "fg_pct": 34.0,
+        "pps": 1.02
       },
       "I": {
-        "attempts": 204,
-        "makes": 67,
-        "fg_pct": 32.8,
-        "pps": 0.99
+        "attempts": 213,
+        "makes": 69,
+        "fg_pct": 32.4,
+        "pps": 0.97
       },
       "J": {
         "attempts": 1,
@@ -1342,7 +1342,7 @@
     },
     "JONES, CHRIS": {
       "team": "RED",
-      "total_fga": 106,
+      "total_fga": 117,
       "zones": {
         "A": {
           "attempts": 1,
@@ -1351,28 +1351,28 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 18,
-          "makes": 7,
-          "fg_pct": 38.9,
-          "pps": 0.78
+          "attempts": 19,
+          "makes": 8,
+          "fg_pct": 42.1,
+          "pps": 0.84
         },
         "C": {
-          "attempts": 17,
-          "makes": 13,
-          "fg_pct": 76.5,
-          "pps": 1.53
+          "attempts": 18,
+          "makes": 14,
+          "fg_pct": 77.8,
+          "pps": 1.56
         },
         "D": {
-          "attempts": 9,
-          "makes": 2,
-          "fg_pct": 22.2,
-          "pps": 0.44
+          "attempts": 10,
+          "makes": 3,
+          "fg_pct": 30.0,
+          "pps": 0.6
         },
         "E": {
-          "attempts": 9,
-          "makes": 6,
-          "fg_pct": 66.7,
-          "pps": 1.33
+          "attempts": 10,
+          "makes": 7,
+          "fg_pct": 70.0,
+          "pps": 1.4
         },
         "F": {
           "attempts": 8,
@@ -1381,22 +1381,22 @@
           "pps": 0.75
         },
         "G": {
-          "attempts": 8,
+          "attempts": 9,
           "makes": 8,
-          "fg_pct": 100.0,
-          "pps": 2.0
+          "fg_pct": 88.9,
+          "pps": 1.78
         },
         "H": {
-          "attempts": 18,
-          "makes": 6,
-          "fg_pct": 33.3,
-          "pps": 1.0
+          "attempts": 21,
+          "makes": 9,
+          "fg_pct": 42.9,
+          "pps": 1.29
         },
         "I": {
-          "attempts": 18,
-          "makes": 5,
-          "fg_pct": 27.8,
-          "pps": 0.83
+          "attempts": 21,
+          "makes": 7,
+          "fg_pct": 33.3,
+          "pps": 1.0
         }
       }
     },
@@ -1462,31 +1462,31 @@
     },
     "CARTER, TYSON": {
       "team": "RED",
-      "total_fga": 134,
+      "total_fga": 143,
       "zones": {
         "A": {
-          "attempts": 5,
-          "makes": 4,
-          "fg_pct": 80.0,
-          "pps": 1.6
+          "attempts": 6,
+          "makes": 5,
+          "fg_pct": 83.3,
+          "pps": 1.67
         },
         "B": {
-          "attempts": 17,
-          "makes": 11,
-          "fg_pct": 64.7,
-          "pps": 1.29
+          "attempts": 18,
+          "makes": 12,
+          "fg_pct": 66.7,
+          "pps": 1.33
         },
         "C": {
-          "attempts": 16,
-          "makes": 8,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "attempts": 17,
+          "makes": 9,
+          "fg_pct": 52.9,
+          "pps": 1.06
         },
         "D": {
-          "attempts": 9,
+          "attempts": 10,
           "makes": 3,
-          "fg_pct": 33.3,
-          "pps": 0.67
+          "fg_pct": 30.0,
+          "pps": 0.6
         },
         "E": {
           "attempts": 6,
@@ -1507,16 +1507,16 @@
           "pps": 1.0
         },
         "H": {
-          "attempts": 37,
-          "makes": 18,
-          "fg_pct": 48.6,
-          "pps": 1.46
+          "attempts": 41,
+          "makes": 19,
+          "fg_pct": 46.3,
+          "pps": 1.39
         },
         "I": {
-          "attempts": 36,
-          "makes": 14,
-          "fg_pct": 38.9,
-          "pps": 1.17
+          "attempts": 37,
+          "makes": 15,
+          "fg_pct": 40.5,
+          "pps": 1.22
         }
       }
     },
@@ -1582,7 +1582,7 @@
     },
     "WEILER-BABB, NICK": {
       "team": "RED",
-      "total_fga": 63,
+      "total_fga": 71,
       "zones": {
         "A": {
           "attempts": 1,
@@ -1603,16 +1603,16 @@
           "pps": 1.0
         },
         "D": {
-          "attempts": 4,
-          "makes": 0,
-          "fg_pct": 0.0,
-          "pps": 0.0
+          "attempts": 5,
+          "makes": 1,
+          "fg_pct": 20.0,
+          "pps": 0.4
         },
         "E": {
-          "attempts": 3,
-          "makes": 0,
-          "fg_pct": 0.0,
-          "pps": 0.0
+          "attempts": 5,
+          "makes": 1,
+          "fg_pct": 20.0,
+          "pps": 0.4
         },
         "F": {
           "attempts": 5,
@@ -1627,16 +1627,16 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 17,
-          "makes": 3,
-          "fg_pct": 17.6,
-          "pps": 0.53
+          "attempts": 18,
+          "makes": 4,
+          "fg_pct": 22.2,
+          "pps": 0.67
         },
         "I": {
-          "attempts": 20,
-          "makes": 7,
-          "fg_pct": 35.0,
-          "pps": 1.05
+          "attempts": 24,
+          "makes": 8,
+          "fg_pct": 33.3,
+          "pps": 1.0
         },
         "J": {
           "attempts": 1,
@@ -1768,13 +1768,13 @@
     },
     "MONEKE, CHIMA": {
       "team": "RED",
-      "total_fga": 98,
+      "total_fga": 103,
       "zones": {
         "A": {
-          "attempts": 5,
-          "makes": 4,
-          "fg_pct": 80.0,
-          "pps": 1.6
+          "attempts": 6,
+          "makes": 5,
+          "fg_pct": 83.3,
+          "pps": 1.67
         },
         "B": {
           "attempts": 27,
@@ -1783,16 +1783,22 @@
           "pps": 1.33
         },
         "C": {
-          "attempts": 15,
+          "attempts": 16,
           "makes": 9,
-          "fg_pct": 60.0,
-          "pps": 1.2
+          "fg_pct": 56.2,
+          "pps": 1.12
         },
         "D": {
           "attempts": 5,
           "makes": 3,
           "fg_pct": 60.0,
           "pps": 1.2
+        },
+        "E": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
         },
         "F": {
           "attempts": 2,
@@ -1807,10 +1813,10 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 20,
+          "attempts": 22,
           "makes": 8,
-          "fg_pct": 40.0,
-          "pps": 1.2
+          "fg_pct": 36.4,
+          "pps": 1.09
         },
         "I": {
           "attempts": 23,
@@ -1820,9 +1826,69 @@
         }
       }
     },
+    "KRAMER, DAVID": {
+      "team": "RED",
+      "total_fga": 50,
+      "zones": {
+        "A": {
+          "attempts": 1,
+          "makes": 1,
+          "fg_pct": 100.0,
+          "pps": 2.0
+        },
+        "B": {
+          "attempts": 4,
+          "makes": 3,
+          "fg_pct": 75.0,
+          "pps": 1.5
+        },
+        "C": {
+          "attempts": 2,
+          "makes": 1,
+          "fg_pct": 50.0,
+          "pps": 1.0
+        },
+        "D": {
+          "attempts": 3,
+          "makes": 2,
+          "fg_pct": 66.7,
+          "pps": 1.33
+        },
+        "E": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
+        },
+        "F": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
+        },
+        "G": {
+          "attempts": 1,
+          "makes": 1,
+          "fg_pct": 100.0,
+          "pps": 2.0
+        },
+        "H": {
+          "attempts": 21,
+          "makes": 5,
+          "fg_pct": 23.8,
+          "pps": 0.71
+        },
+        "I": {
+          "attempts": 16,
+          "makes": 7,
+          "fg_pct": 43.8,
+          "pps": 1.31
+        }
+      }
+    },
     "DOBRIC, OGNJEN": {
       "team": "RED",
-      "total_fga": 53,
+      "total_fga": 56,
       "zones": {
         "A": {
           "attempts": 1,
@@ -1867,16 +1933,16 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 11,
-          "makes": 3,
-          "fg_pct": 27.3,
-          "pps": 0.82
+          "attempts": 13,
+          "makes": 4,
+          "fg_pct": 30.8,
+          "pps": 0.92
         },
         "I": {
-          "attempts": 23,
-          "makes": 8,
-          "fg_pct": 34.8,
-          "pps": 1.04
+          "attempts": 24,
+          "makes": 9,
+          "fg_pct": 37.5,
+          "pps": 1.12
         }
       }
     },
@@ -1996,25 +2062,25 @@
     },
     "NWORA, JORDAN": {
       "team": "RED",
-      "total_fga": 179,
+      "total_fga": 186,
       "zones": {
         "A": {
-          "attempts": 8,
-          "makes": 6,
-          "fg_pct": 75.0,
-          "pps": 1.5
+          "attempts": 10,
+          "makes": 8,
+          "fg_pct": 80.0,
+          "pps": 1.6
         },
         "B": {
-          "attempts": 41,
-          "makes": 19,
-          "fg_pct": 46.3,
-          "pps": 0.93
+          "attempts": 42,
+          "makes": 20,
+          "fg_pct": 47.6,
+          "pps": 0.95
         },
         "C": {
-          "attempts": 22,
-          "makes": 16,
-          "fg_pct": 72.7,
-          "pps": 1.45
+          "attempts": 23,
+          "makes": 17,
+          "fg_pct": 73.9,
+          "pps": 1.48
         },
         "D": {
           "attempts": 21,
@@ -2023,10 +2089,10 @@
           "pps": 0.67
         },
         "E": {
-          "attempts": 14,
-          "makes": 5,
-          "fg_pct": 35.7,
-          "pps": 0.71
+          "attempts": 15,
+          "makes": 6,
+          "fg_pct": 40.0,
+          "pps": 0.8
         },
         "F": {
           "attempts": 6,
@@ -2041,16 +2107,16 @@
           "pps": 1.33
         },
         "H": {
-          "attempts": 31,
+          "attempts": 32,
           "makes": 15,
-          "fg_pct": 48.4,
-          "pps": 1.45
+          "fg_pct": 46.9,
+          "pps": 1.41
         },
         "I": {
-          "attempts": 30,
+          "attempts": 31,
           "makes": 9,
-          "fg_pct": 30.0,
-          "pps": 0.9
+          "fg_pct": 29.0,
+          "pps": 0.87
         }
       }
     },
@@ -3778,7 +3844,7 @@
     },
     "UMUDE, STANLEY": {
       "team": "BAR",
-      "total_fga": 67,
+      "total_fga": 69,
       "zones": {
         "A": {
           "attempts": 3,
@@ -3787,10 +3853,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 5,
+          "attempts": 6,
           "makes": 1,
-          "fg_pct": 20.0,
-          "pps": 0.4
+          "fg_pct": 16.7,
+          "pps": 0.33
         },
         "C": {
           "attempts": 7,
@@ -3811,10 +3877,10 @@
           "pps": 0.67
         },
         "H": {
-          "attempts": 16,
+          "attempts": 17,
           "makes": 9,
-          "fg_pct": 56.2,
-          "pps": 1.69
+          "fg_pct": 52.9,
+          "pps": 1.59
         },
         "I": {
           "attempts": 24,
@@ -3874,7 +3940,7 @@
     },
     "ROBINSON, JUSTIN": {
       "team": "BAR",
-      "total_fga": 167,
+      "total_fga": 177,
       "zones": {
         "A": {
           "attempts": 2,
@@ -3883,16 +3949,16 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 14,
-          "makes": 9,
-          "fg_pct": 64.3,
-          "pps": 1.29
+          "attempts": 16,
+          "makes": 10,
+          "fg_pct": 62.5,
+          "pps": 1.25
         },
         "C": {
-          "attempts": 31,
-          "makes": 17,
-          "fg_pct": 54.8,
-          "pps": 1.1
+          "attempts": 33,
+          "makes": 19,
+          "fg_pct": 57.6,
+          "pps": 1.15
         },
         "D": {
           "attempts": 6,
@@ -3901,10 +3967,10 @@
           "pps": 1.67
         },
         "E": {
-          "attempts": 11,
+          "attempts": 12,
           "makes": 4,
-          "fg_pct": 36.4,
-          "pps": 0.73
+          "fg_pct": 33.3,
+          "pps": 0.67
         },
         "F": {
           "attempts": 5,
@@ -3919,16 +3985,16 @@
           "pps": 0.25
         },
         "H": {
-          "attempts": 38,
-          "makes": 19,
-          "fg_pct": 50.0,
-          "pps": 1.5
+          "attempts": 42,
+          "makes": 20,
+          "fg_pct": 47.6,
+          "pps": 1.43
         },
         "I": {
-          "attempts": 52,
+          "attempts": 53,
           "makes": 20,
-          "fg_pct": 38.5,
-          "pps": 1.15
+          "fg_pct": 37.7,
+          "pps": 1.13
         }
       }
     },
@@ -4102,7 +4168,7 @@
     },
     "MARTIN, TYRESE": {
       "team": "BAR",
-      "total_fga": 144,
+      "total_fga": 154,
       "zones": {
         "A": {
           "attempts": 1,
@@ -4111,22 +4177,22 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 18,
+          "attempts": 19,
           "makes": 15,
-          "fg_pct": 83.3,
-          "pps": 1.67
+          "fg_pct": 78.9,
+          "pps": 1.58
         },
         "C": {
-          "attempts": 21,
-          "makes": 8,
-          "fg_pct": 38.1,
-          "pps": 0.76
+          "attempts": 22,
+          "makes": 9,
+          "fg_pct": 40.9,
+          "pps": 0.82
         },
         "D": {
-          "attempts": 10,
+          "attempts": 12,
           "makes": 3,
-          "fg_pct": 30.0,
-          "pps": 0.6
+          "fg_pct": 25.0,
+          "pps": 0.5
         },
         "E": {
           "attempts": 12,
@@ -4135,10 +4201,10 @@
           "pps": 0.5
         },
         "F": {
-          "attempts": 3,
-          "makes": 2,
-          "fg_pct": 66.7,
-          "pps": 1.33
+          "attempts": 5,
+          "makes": 3,
+          "fg_pct": 60.0,
+          "pps": 1.2
         },
         "G": {
           "attempts": 3,
@@ -4147,22 +4213,22 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 34,
+          "attempts": 35,
           "makes": 12,
-          "fg_pct": 35.3,
-          "pps": 1.06
+          "fg_pct": 34.3,
+          "pps": 1.03
         },
         "I": {
-          "attempts": 42,
-          "makes": 11,
-          "fg_pct": 26.2,
-          "pps": 0.79
+          "attempts": 45,
+          "makes": 13,
+          "fg_pct": 28.9,
+          "pps": 0.87
         }
       }
     },
     "PARRA, JOEL": {
       "team": "BAR",
-      "total_fga": 109,
+      "total_fga": 118,
       "zones": {
         "A": {
           "attempts": 3,
@@ -4171,16 +4237,16 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 13,
-          "makes": 4,
-          "fg_pct": 30.8,
-          "pps": 0.62
+          "attempts": 14,
+          "makes": 5,
+          "fg_pct": 35.7,
+          "pps": 0.71
         },
         "C": {
-          "attempts": 20,
-          "makes": 13,
-          "fg_pct": 65.0,
-          "pps": 1.3
+          "attempts": 22,
+          "makes": 14,
+          "fg_pct": 63.6,
+          "pps": 1.27
         },
         "D": {
           "attempts": 4,
@@ -4189,10 +4255,10 @@
           "pps": 1.0
         },
         "E": {
-          "attempts": 5,
-          "makes": 1,
-          "fg_pct": 20.0,
-          "pps": 0.4
+          "attempts": 6,
+          "makes": 2,
+          "fg_pct": 33.3,
+          "pps": 0.67
         },
         "F": {
           "attempts": 2,
@@ -4207,10 +4273,10 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 33,
-          "makes": 11,
-          "fg_pct": 33.3,
-          "pps": 1.0
+          "attempts": 38,
+          "makes": 14,
+          "fg_pct": 36.8,
+          "pps": 1.11
         },
         "I": {
           "attempts": 27,
@@ -4222,7 +4288,7 @@
     },
     "GIBSON, UMOJA": {
       "team": "BAR",
-      "total_fga": 56,
+      "total_fga": 62,
       "zones": {
         "A": {
           "attempts": 1,
@@ -4231,10 +4297,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 7,
-          "makes": 7,
-          "fg_pct": 100.0,
-          "pps": 2.0
+          "attempts": 10,
+          "makes": 8,
+          "fg_pct": 80.0,
+          "pps": 1.6
         },
         "C": {
           "attempts": 2,
@@ -4261,28 +4327,28 @@
           "pps": 0.0
         },
         "G": {
-          "attempts": 4,
-          "makes": 2,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "attempts": 5,
+          "makes": 3,
+          "fg_pct": 60.0,
+          "pps": 1.2
         },
         "H": {
-          "attempts": 13,
+          "attempts": 14,
           "makes": 5,
-          "fg_pct": 38.5,
-          "pps": 1.15
+          "fg_pct": 35.7,
+          "pps": 1.07
         },
         "I": {
-          "attempts": 21,
+          "attempts": 22,
           "makes": 11,
-          "fg_pct": 52.4,
-          "pps": 1.57
+          "fg_pct": 50.0,
+          "pps": 1.5
         }
       }
     },
     "BALCEROWSKI, OLEK": {
       "team": "BAR",
-      "total_fga": 62,
+      "total_fga": 66,
       "zones": {
         "A": {
           "attempts": 11,
@@ -4291,16 +4357,16 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 16,
-          "makes": 10,
-          "fg_pct": 62.5,
-          "pps": 1.25
+          "attempts": 17,
+          "makes": 11,
+          "fg_pct": 64.7,
+          "pps": 1.29
         },
         "C": {
-          "attempts": 25,
-          "makes": 19,
-          "fg_pct": 76.0,
-          "pps": 1.52
+          "attempts": 28,
+          "makes": 21,
+          "fg_pct": 75.0,
+          "pps": 1.5
         },
         "D": {
           "attempts": 2,
@@ -4444,7 +4510,7 @@
     },
     "BRIZUELA, DARIO": {
       "team": "BAR",
-      "total_fga": 121,
+      "total_fga": 127,
       "zones": {
         "B": {
           "attempts": 15,
@@ -4453,10 +4519,10 @@
           "pps": 1.6
         },
         "C": {
-          "attempts": 13,
-          "makes": 8,
-          "fg_pct": 61.5,
-          "pps": 1.23
+          "attempts": 14,
+          "makes": 9,
+          "fg_pct": 64.3,
+          "pps": 1.29
         },
         "D": {
           "attempts": 6,
@@ -4483,16 +4549,16 @@
           "pps": 0.4
         },
         "H": {
-          "attempts": 29,
+          "attempts": 32,
           "makes": 6,
-          "fg_pct": 20.7,
-          "pps": 0.62
+          "fg_pct": 18.8,
+          "pps": 0.56
         },
         "I": {
-          "attempts": 33,
-          "makes": 12,
-          "fg_pct": 36.4,
-          "pps": 1.09
+          "attempts": 35,
+          "makes": 13,
+          "fg_pct": 37.1,
+          "pps": 1.11
         }
       }
     },
@@ -4600,7 +4666,7 @@
     },
     "NKAMHOUA, OLIVIER": {
       "team": "BAR",
-      "total_fga": 60,
+      "total_fga": 68,
       "zones": {
         "A": {
           "attempts": 6,
@@ -4609,22 +4675,22 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 13,
-          "makes": 8,
-          "fg_pct": 61.5,
-          "pps": 1.23
+          "attempts": 16,
+          "makes": 9,
+          "fg_pct": 56.2,
+          "pps": 1.12
         },
         "C": {
-          "attempts": 13,
-          "makes": 9,
-          "fg_pct": 69.2,
+          "attempts": 16,
+          "makes": 11,
+          "fg_pct": 68.8,
           "pps": 1.38
         },
         "D": {
-          "attempts": 2,
+          "attempts": 3,
           "makes": 2,
-          "fg_pct": 100.0,
-          "pps": 2.0
+          "fg_pct": 66.7,
+          "pps": 1.33
         },
         "E": {
           "attempts": 10,
@@ -4651,16 +4717,16 @@
           "pps": 0.6
         },
         "I": {
-          "attempts": 9,
+          "attempts": 10,
           "makes": 4,
-          "fg_pct": 44.4,
-          "pps": 1.33
+          "fg_pct": 40.0,
+          "pps": 1.2
         }
       }
     },
     "SIMMONS, KOBI": {
       "team": "BAS",
-      "total_fga": 129,
+      "total_fga": 139,
       "zones": {
         "A": {
           "attempts": 5,
@@ -4669,16 +4735,16 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 26,
-          "makes": 14,
-          "fg_pct": 53.8,
-          "pps": 1.08
+          "attempts": 28,
+          "makes": 16,
+          "fg_pct": 57.1,
+          "pps": 1.14
         },
         "C": {
-          "attempts": 21,
-          "makes": 15,
-          "fg_pct": 71.4,
-          "pps": 1.43
+          "attempts": 24,
+          "makes": 16,
+          "fg_pct": 66.7,
+          "pps": 1.33
         },
         "D": {
           "attempts": 8,
@@ -4687,7 +4753,7 @@
           "pps": 0.75
         },
         "E": {
-          "attempts": 7,
+          "attempts": 9,
           "makes": 0,
           "fg_pct": 0.0,
           "pps": 0.0
@@ -4705,16 +4771,16 @@
           "pps": 1.33
         },
         "H": {
-          "attempts": 29,
-          "makes": 3,
-          "fg_pct": 10.3,
-          "pps": 0.31
+          "attempts": 30,
+          "makes": 4,
+          "fg_pct": 13.3,
+          "pps": 0.4
         },
         "I": {
-          "attempts": 26,
+          "attempts": 28,
           "makes": 9,
-          "fg_pct": 34.6,
-          "pps": 1.04
+          "fg_pct": 32.1,
+          "pps": 0.96
         }
       }
     },
@@ -4780,7 +4846,7 @@
     },
     "DUARTE, CHRIS": {
       "team": "BAS",
-      "total_fga": 101,
+      "total_fga": 111,
       "zones": {
         "A": {
           "attempts": 2,
@@ -4789,8 +4855,8 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 14,
-          "makes": 7,
+          "attempts": 16,
+          "makes": 8,
           "fg_pct": 50.0,
           "pps": 1.0
         },
@@ -4813,7 +4879,7 @@
           "pps": 0.25
         },
         "F": {
-          "attempts": 1,
+          "attempts": 3,
           "makes": 0,
           "fg_pct": 0.0,
           "pps": 0.0
@@ -4825,16 +4891,16 @@
           "pps": 0.5
         },
         "H": {
-          "attempts": 29,
-          "makes": 19,
-          "fg_pct": 65.5,
-          "pps": 1.97
+          "attempts": 32,
+          "makes": 20,
+          "fg_pct": 62.5,
+          "pps": 1.88
         },
         "I": {
-          "attempts": 32,
-          "makes": 7,
-          "fg_pct": 21.9,
-          "pps": 0.66
+          "attempts": 35,
+          "makes": 9,
+          "fg_pct": 25.7,
+          "pps": 0.77
         }
       }
     },
@@ -4954,7 +5020,7 @@
     },
     "LAWSON, A.J.": {
       "team": "BAS",
-      "total_fga": 136,
+      "total_fga": 141,
       "zones": {
         "A": {
           "attempts": 3,
@@ -4975,10 +5041,10 @@
           "pps": 0.5
         },
         "D": {
-          "attempts": 6,
+          "attempts": 7,
           "makes": 2,
-          "fg_pct": 33.3,
-          "pps": 0.67
+          "fg_pct": 28.6,
+          "pps": 0.57
         },
         "E": {
           "attempts": 3,
@@ -4999,16 +5065,70 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 43,
+          "attempts": 45,
           "makes": 14,
-          "fg_pct": 32.6,
-          "pps": 0.98
+          "fg_pct": 31.1,
+          "pps": 0.93
         },
         "I": {
-          "attempts": 44,
-          "makes": 16,
-          "fg_pct": 36.4,
-          "pps": 1.09
+          "attempts": 46,
+          "makes": 17,
+          "fg_pct": 37.0,
+          "pps": 1.11
+        }
+      }
+    },
+    "SPAGNOLO, MATTEO": {
+      "team": "BAS",
+      "total_fga": 51,
+      "zones": {
+        "A": {
+          "attempts": 1,
+          "makes": 1,
+          "fg_pct": 100.0,
+          "pps": 2.0
+        },
+        "B": {
+          "attempts": 9,
+          "makes": 4,
+          "fg_pct": 44.4,
+          "pps": 0.89
+        },
+        "C": {
+          "attempts": 9,
+          "makes": 8,
+          "fg_pct": 88.9,
+          "pps": 1.78
+        },
+        "D": {
+          "attempts": 2,
+          "makes": 1,
+          "fg_pct": 50.0,
+          "pps": 1.0
+        },
+        "E": {
+          "attempts": 5,
+          "makes": 4,
+          "fg_pct": 80.0,
+          "pps": 1.6
+        },
+        "G": {
+          "attempts": 5,
+          "makes": 2,
+          "fg_pct": 40.0,
+          "pps": 0.8
+        },
+        "H": {
+          "attempts": 6,
+          "makes": 1,
+          "fg_pct": 16.7,
+          "pps": 0.5
+        },
+        "I": {
+          "attempts": 14,
+          "makes": 6,
+          "fg_pct": 42.9,
+          "pps": 1.29
         }
       }
     },
@@ -5158,7 +5278,7 @@
     },
     "STEWART, DJ": {
       "team": "BAS",
-      "total_fga": 128,
+      "total_fga": 137,
       "zones": {
         "A": {
           "attempts": 6,
@@ -5167,10 +5287,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 15,
-          "makes": 11,
-          "fg_pct": 73.3,
-          "pps": 1.47
+          "attempts": 16,
+          "makes": 12,
+          "fg_pct": 75.0,
+          "pps": 1.5
         },
         "C": {
           "attempts": 15,
@@ -5179,16 +5299,16 @@
           "pps": 1.33
         },
         "D": {
-          "attempts": 22,
+          "attempts": 24,
           "makes": 9,
-          "fg_pct": 40.9,
-          "pps": 0.82
+          "fg_pct": 37.5,
+          "pps": 0.75
         },
         "E": {
-          "attempts": 15,
+          "attempts": 17,
           "makes": 7,
-          "fg_pct": 46.7,
-          "pps": 0.93
+          "fg_pct": 41.2,
+          "pps": 0.82
         },
         "F": {
           "attempts": 5,
@@ -5197,16 +5317,16 @@
           "pps": 1.2
         },
         "G": {
-          "attempts": 7,
-          "makes": 5,
-          "fg_pct": 71.4,
-          "pps": 1.43
+          "attempts": 8,
+          "makes": 6,
+          "fg_pct": 75.0,
+          "pps": 1.5
         },
         "H": {
-          "attempts": 22,
+          "attempts": 25,
           "makes": 7,
-          "fg_pct": 31.8,
-          "pps": 0.95
+          "fg_pct": 28.0,
+          "pps": 0.84
         },
         "I": {
           "attempts": 21,
@@ -5218,7 +5338,7 @@
     },
     "JOKSIMOVIC, STEFAN": {
       "team": "BAS",
-      "total_fga": 83,
+      "total_fga": 86,
       "zones": {
         "A": {
           "attempts": 5,
@@ -5233,10 +5353,10 @@
           "pps": 0.77
         },
         "C": {
-          "attempts": 19,
-          "makes": 8,
-          "fg_pct": 42.1,
-          "pps": 0.84
+          "attempts": 20,
+          "makes": 9,
+          "fg_pct": 45.0,
+          "pps": 0.9
         },
         "D": {
           "attempts": 2,
@@ -5263,10 +5383,10 @@
           "pps": 0.82
         },
         "I": {
-          "attempts": 18,
-          "makes": 6,
-          "fg_pct": 33.3,
-          "pps": 1.0
+          "attempts": 20,
+          "makes": 7,
+          "fg_pct": 35.0,
+          "pps": 1.05
         }
       }
     },
@@ -6478,7 +6598,7 @@
     },
     "GRANT, JERIAN": {
       "team": "PAN",
-      "total_fga": 58,
+      "total_fga": 59,
       "zones": {
         "B": {
           "attempts": 6,
@@ -6523,16 +6643,16 @@
           "pps": 1.0
         },
         "I": {
-          "attempts": 13,
+          "attempts": 14,
           "makes": 5,
-          "fg_pct": 38.5,
-          "pps": 1.15
+          "fg_pct": 35.7,
+          "pps": 1.07
         }
       }
     },
     "YABUSELE, GUERSCHON": {
       "team": "PAN",
-      "total_fga": 112,
+      "total_fga": 121,
       "zones": {
         "A": {
           "attempts": 6,
@@ -6541,10 +6661,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 20,
-          "makes": 8,
-          "fg_pct": 40.0,
-          "pps": 0.8
+          "attempts": 22,
+          "makes": 10,
+          "fg_pct": 45.5,
+          "pps": 0.91
         },
         "C": {
           "attempts": 14,
@@ -6553,16 +6673,16 @@
           "pps": 1.29
         },
         "D": {
-          "attempts": 4,
+          "attempts": 6,
           "makes": 2,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "fg_pct": 33.3,
+          "pps": 0.67
         },
         "E": {
-          "attempts": 5,
+          "attempts": 6,
           "makes": 1,
-          "fg_pct": 20.0,
-          "pps": 0.4
+          "fg_pct": 16.7,
+          "pps": 0.33
         },
         "F": {
           "attempts": 2,
@@ -6577,16 +6697,16 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 34,
-          "makes": 8,
-          "fg_pct": 23.5,
-          "pps": 0.71
+          "attempts": 37,
+          "makes": 10,
+          "fg_pct": 27.0,
+          "pps": 0.81
         },
         "I": {
-          "attempts": 25,
+          "attempts": 26,
           "makes": 11,
-          "fg_pct": 44.0,
-          "pps": 1.32
+          "fg_pct": 42.3,
+          "pps": 1.27
         },
         "J": {
           "attempts": 1,
@@ -6688,7 +6808,7 @@
     },
     "FRANCISCO, SYLVAIN": {
       "team": "PAN",
-      "total_fga": 170,
+      "total_fga": 181,
       "zones": {
         "A": {
           "attempts": 1,
@@ -6697,10 +6817,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 39,
-          "makes": 25,
-          "fg_pct": 64.1,
-          "pps": 1.28
+          "attempts": 41,
+          "makes": 27,
+          "fg_pct": 65.9,
+          "pps": 1.32
         },
         "C": {
           "attempts": 12,
@@ -6733,16 +6853,22 @@
           "pps": 1.0
         },
         "H": {
-          "attempts": 39,
+          "attempts": 41,
           "makes": 10,
-          "fg_pct": 25.6,
-          "pps": 0.77
+          "fg_pct": 24.4,
+          "pps": 0.73
         },
         "I": {
-          "attempts": 61,
-          "makes": 21,
-          "fg_pct": 34.4,
+          "attempts": 67,
+          "makes": 23,
+          "fg_pct": 34.3,
           "pps": 1.03
+        },
+        "J": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
         }
       }
     },
@@ -6796,31 +6922,31 @@
     },
     "LESSORT, MATHIAS": {
       "team": "PAN",
-      "total_fga": 99,
+      "total_fga": 105,
       "zones": {
         "A": {
-          "attempts": 25,
-          "makes": 20,
-          "fg_pct": 80.0,
-          "pps": 1.6
+          "attempts": 28,
+          "makes": 23,
+          "fg_pct": 82.1,
+          "pps": 1.64
         },
         "B": {
-          "attempts": 37,
-          "makes": 21,
-          "fg_pct": 56.8,
-          "pps": 1.14
+          "attempts": 38,
+          "makes": 22,
+          "fg_pct": 57.9,
+          "pps": 1.16
         },
         "C": {
-          "attempts": 26,
-          "makes": 13,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "attempts": 27,
+          "makes": 14,
+          "fg_pct": 51.9,
+          "pps": 1.04
         },
         "D": {
-          "attempts": 3,
-          "makes": 0,
-          "fg_pct": 0.0,
-          "pps": 0.0
+          "attempts": 4,
+          "makes": 1,
+          "fg_pct": 25.0,
+          "pps": 0.5
         },
         "E": {
           "attempts": 4,
@@ -6844,7 +6970,7 @@
     },
     "BONGA, ISAAC": {
       "team": "PAN",
-      "total_fga": 57,
+      "total_fga": 59,
       "zones": {
         "A": {
           "attempts": 2,
@@ -6871,16 +6997,16 @@
           "pps": 0.67
         },
         "E": {
-          "attempts": 3,
+          "attempts": 4,
           "makes": 0,
           "fg_pct": 0.0,
           "pps": 0.0
         },
         "H": {
-          "attempts": 11,
+          "attempts": 12,
           "makes": 5,
-          "fg_pct": 45.5,
-          "pps": 1.36
+          "fg_pct": 41.7,
+          "pps": 1.25
         },
         "I": {
           "attempts": 15,
@@ -7072,7 +7198,7 @@
     },
     "BADIO, BRANCOU": {
       "team": "PAN",
-      "total_fga": 58,
+      "total_fga": 61,
       "zones": {
         "A": {
           "attempts": 1,
@@ -7081,10 +7207,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 7,
-          "makes": 2,
-          "fg_pct": 28.6,
-          "pps": 0.57
+          "attempts": 8,
+          "makes": 3,
+          "fg_pct": 37.5,
+          "pps": 0.75
         },
         "C": {
           "attempts": 8,
@@ -7123,16 +7249,16 @@
           "pps": 0.43
         },
         "I": {
-          "attempts": 18,
-          "makes": 5,
-          "fg_pct": 27.8,
-          "pps": 0.83
+          "attempts": 20,
+          "makes": 6,
+          "fg_pct": 30.0,
+          "pps": 0.9
         }
       }
     },
     "OMORUYI, EUGENE": {
       "team": "BES",
-      "total_fga": 107,
+      "total_fga": 113,
       "zones": {
         "A": {
           "attempts": 3,
@@ -7141,10 +7267,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 33,
+          "attempts": 35,
           "makes": 17,
-          "fg_pct": 51.5,
-          "pps": 1.03
+          "fg_pct": 48.6,
+          "pps": 0.97
         },
         "C": {
           "attempts": 27,
@@ -7171,16 +7297,76 @@
           "pps": 0.67
         },
         "H": {
-          "attempts": 15,
+          "attempts": 17,
           "makes": 4,
-          "fg_pct": 26.7,
-          "pps": 0.8
+          "fg_pct": 23.5,
+          "pps": 0.71
+        },
+        "I": {
+          "attempts": 22,
+          "makes": 4,
+          "fg_pct": 18.2,
+          "pps": 0.55
+        }
+      }
+    },
+    "JEFFRIES, DAQUAN": {
+      "team": "BES",
+      "total_fga": 51,
+      "zones": {
+        "A": {
+          "attempts": 3,
+          "makes": 3,
+          "fg_pct": 100.0,
+          "pps": 2.0
+        },
+        "B": {
+          "attempts": 6,
+          "makes": 6,
+          "fg_pct": 100.0,
+          "pps": 2.0
+        },
+        "C": {
+          "attempts": 7,
+          "makes": 4,
+          "fg_pct": 57.1,
+          "pps": 1.14
+        },
+        "D": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
+        },
+        "E": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
+        },
+        "F": {
+          "attempts": 1,
+          "makes": 1,
+          "fg_pct": 100.0,
+          "pps": 2.0
+        },
+        "G": {
+          "attempts": 1,
+          "makes": 0,
+          "fg_pct": 0.0,
+          "pps": 0.0
+        },
+        "H": {
+          "attempts": 11,
+          "makes": 4,
+          "fg_pct": 36.4,
+          "pps": 1.09
         },
         "I": {
           "attempts": 20,
-          "makes": 4,
-          "fg_pct": 20.0,
-          "pps": 0.6
+          "makes": 7,
+          "fg_pct": 35.0,
+          "pps": 1.05
         }
       }
     },
@@ -7246,7 +7432,7 @@
     },
     "NOWELL, JAYLEN": {
       "team": "BES",
-      "total_fga": 118,
+      "total_fga": 122,
       "zones": {
         "A": {
           "attempts": 1,
@@ -7261,10 +7447,10 @@
           "pps": 0.8
         },
         "C": {
-          "attempts": 20,
-          "makes": 11,
-          "fg_pct": 55.0,
-          "pps": 1.1
+          "attempts": 22,
+          "makes": 13,
+          "fg_pct": 59.1,
+          "pps": 1.18
         },
         "D": {
           "attempts": 12,
@@ -7273,10 +7459,10 @@
           "pps": 1.0
         },
         "E": {
-          "attempts": 20,
+          "attempts": 21,
           "makes": 8,
-          "fg_pct": 40.0,
-          "pps": 0.8
+          "fg_pct": 38.1,
+          "pps": 0.76
         },
         "F": {
           "attempts": 4,
@@ -7291,10 +7477,10 @@
           "pps": 0.4
         },
         "H": {
-          "attempts": 12,
+          "attempts": 13,
           "makes": 6,
-          "fg_pct": 50.0,
-          "pps": 1.5
+          "fg_pct": 46.2,
+          "pps": 1.38
         },
         "I": {
           "attempts": 28,
@@ -7372,25 +7558,25 @@
     },
     "DEJULIUS, DAVID": {
       "team": "BES",
-      "total_fga": 77,
+      "total_fga": 90,
       "zones": {
         "B": {
-          "attempts": 14,
-          "makes": 5,
-          "fg_pct": 35.7,
+          "attempts": 17,
+          "makes": 6,
+          "fg_pct": 35.3,
           "pps": 0.71
         },
         "C": {
-          "attempts": 10,
+          "attempts": 11,
           "makes": 4,
-          "fg_pct": 40.0,
-          "pps": 0.8
+          "fg_pct": 36.4,
+          "pps": 0.73
         },
         "D": {
-          "attempts": 8,
-          "makes": 5,
-          "fg_pct": 62.5,
-          "pps": 1.25
+          "attempts": 13,
+          "makes": 8,
+          "fg_pct": 61.5,
+          "pps": 1.23
         },
         "E": {
           "attempts": 12,
@@ -7399,10 +7585,10 @@
           "pps": 1.0
         },
         "F": {
-          "attempts": 3,
+          "attempts": 4,
           "makes": 3,
-          "fg_pct": 100.0,
-          "pps": 2.0
+          "fg_pct": 75.0,
+          "pps": 1.5
         },
         "G": {
           "attempts": 4,
@@ -7417,10 +7603,10 @@
           "pps": 0.82
         },
         "I": {
-          "attempts": 15,
-          "makes": 7,
-          "fg_pct": 46.7,
-          "pps": 1.4
+          "attempts": 18,
+          "makes": 9,
+          "fg_pct": 50.0,
+          "pps": 1.5
         }
       }
     },
@@ -7534,7 +7720,7 @@
     },
     "DOTSON, DEVON": {
       "team": "BES",
-      "total_fga": 71,
+      "total_fga": 74,
       "zones": {
         "A": {
           "attempts": 1,
@@ -7543,10 +7729,10 @@
           "pps": 0.0
         },
         "B": {
-          "attempts": 10,
+          "attempts": 11,
           "makes": 6,
-          "fg_pct": 60.0,
-          "pps": 1.2
+          "fg_pct": 54.5,
+          "pps": 1.09
         },
         "C": {
           "attempts": 10,
@@ -7555,10 +7741,10 @@
           "pps": 1.0
         },
         "D": {
-          "attempts": 4,
+          "attempts": 5,
           "makes": 1,
-          "fg_pct": 25.0,
-          "pps": 0.5
+          "fg_pct": 20.0,
+          "pps": 0.4
         },
         "E": {
           "attempts": 7,
@@ -7579,10 +7765,10 @@
           "pps": 0.5
         },
         "H": {
-          "attempts": 12,
+          "attempts": 13,
           "makes": 6,
-          "fg_pct": 50.0,
-          "pps": 1.5
+          "fg_pct": 46.2,
+          "pps": 1.38
         },
         "I": {
           "attempts": 18,
@@ -7750,7 +7936,7 @@
     },
     "BROWN, ANTHONY": {
       "team": "BES",
-      "total_fga": 85,
+      "total_fga": 89,
       "zones": {
         "A": {
           "attempts": 2,
@@ -7759,10 +7945,10 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 4,
+          "attempts": 5,
           "makes": 4,
-          "fg_pct": 100.0,
-          "pps": 2.0
+          "fg_pct": 80.0,
+          "pps": 1.6
         },
         "D": {
           "attempts": 6,
@@ -7771,7 +7957,7 @@
           "pps": 0.67
         },
         "E": {
-          "attempts": 3,
+          "attempts": 4,
           "makes": 0,
           "fg_pct": 0.0,
           "pps": 0.0
@@ -7783,10 +7969,10 @@
           "pps": 0.33
         },
         "G": {
-          "attempts": 4,
+          "attempts": 5,
           "makes": 3,
-          "fg_pct": 75.0,
-          "pps": 1.5
+          "fg_pct": 60.0,
+          "pps": 1.2
         },
         "H": {
           "attempts": 25,
@@ -7795,10 +7981,10 @@
           "pps": 1.32
         },
         "I": {
-          "attempts": 35,
+          "attempts": 36,
           "makes": 15,
-          "fg_pct": 42.9,
-          "pps": 1.29
+          "fg_pct": 41.7,
+          "pps": 1.25
         }
       }
     },
@@ -7852,7 +8038,7 @@
     },
     "MORGAN, CONOR": {
       "team": "BES",
-      "total_fga": 78,
+      "total_fga": 83,
       "zones": {
         "A": {
           "attempts": 11,
@@ -7873,10 +8059,10 @@
           "pps": 1.6
         },
         "E": {
-          "attempts": 1,
+          "attempts": 2,
           "makes": 1,
-          "fg_pct": 100.0,
-          "pps": 2.0
+          "fg_pct": 50.0,
+          "pps": 1.0
         },
         "F": {
           "attempts": 1,
@@ -7891,16 +8077,16 @@
           "pps": 0.67
         },
         "H": {
-          "attempts": 25,
-          "makes": 10,
-          "fg_pct": 40.0,
-          "pps": 1.2
+          "attempts": 27,
+          "makes": 12,
+          "fg_pct": 44.4,
+          "pps": 1.33
         },
         "I": {
-          "attempts": 26,
-          "makes": 9,
-          "fg_pct": 34.6,
-          "pps": 1.04
+          "attempts": 28,
+          "makes": 11,
+          "fg_pct": 39.3,
+          "pps": 1.18
         }
       }
     },
@@ -7960,13 +8146,13 @@
     },
     "WILBEKIN, SCOTTIE": {
       "team": "BES",
-      "total_fga": 177,
+      "total_fga": 194,
       "zones": {
         "B": {
-          "attempts": 15,
-          "makes": 12,
-          "fg_pct": 80.0,
-          "pps": 1.6
+          "attempts": 16,
+          "makes": 13,
+          "fg_pct": 81.2,
+          "pps": 1.62
         },
         "C": {
           "attempts": 10,
@@ -7975,16 +8161,16 @@
           "pps": 1.2
         },
         "D": {
-          "attempts": 16,
-          "makes": 6,
-          "fg_pct": 37.5,
-          "pps": 0.75
+          "attempts": 18,
+          "makes": 7,
+          "fg_pct": 38.9,
+          "pps": 0.78
         },
         "E": {
-          "attempts": 10,
-          "makes": 5,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "attempts": 11,
+          "makes": 6,
+          "fg_pct": 54.5,
+          "pps": 1.09
         },
         "F": {
           "attempts": 6,
@@ -7999,16 +8185,16 @@
           "pps": 0.67
         },
         "H": {
-          "attempts": 48,
-          "makes": 12,
+          "attempts": 52,
+          "makes": 13,
           "fg_pct": 25.0,
           "pps": 0.75
         },
         "I": {
-          "attempts": 65,
-          "makes": 28,
-          "fg_pct": 43.1,
-          "pps": 1.29
+          "attempts": 74,
+          "makes": 31,
+          "fg_pct": 41.9,
+          "pps": 1.26
         },
         "J": {
           "attempts": 1,
@@ -9118,19 +9304,19 @@
     },
     "HALL, DEVON": {
       "team": "MIL",
-      "total_fga": 120,
+      "total_fga": 131,
       "zones": {
         "B": {
-          "attempts": 19,
-          "makes": 8,
-          "fg_pct": 42.1,
-          "pps": 0.84
+          "attempts": 21,
+          "makes": 9,
+          "fg_pct": 42.9,
+          "pps": 0.86
         },
         "C": {
-          "attempts": 11,
-          "makes": 6,
-          "fg_pct": 54.5,
-          "pps": 1.09
+          "attempts": 12,
+          "makes": 7,
+          "fg_pct": 58.3,
+          "pps": 1.17
         },
         "D": {
           "attempts": 5,
@@ -9139,16 +9325,16 @@
           "pps": 0.4
         },
         "E": {
-          "attempts": 6,
-          "makes": 5,
-          "fg_pct": 83.3,
-          "pps": 1.67
+          "attempts": 8,
+          "makes": 6,
+          "fg_pct": 75.0,
+          "pps": 1.5
         },
         "F": {
-          "attempts": 9,
+          "attempts": 10,
           "makes": 6,
-          "fg_pct": 66.7,
-          "pps": 1.33
+          "fg_pct": 60.0,
+          "pps": 1.2
         },
         "G": {
           "attempts": 7,
@@ -9157,16 +9343,16 @@
           "pps": 0.86
         },
         "H": {
-          "attempts": 34,
-          "makes": 10,
-          "fg_pct": 29.4,
-          "pps": 0.88
+          "attempts": 37,
+          "makes": 12,
+          "fg_pct": 32.4,
+          "pps": 0.97
         },
         "I": {
-          "attempts": 28,
-          "makes": 10,
-          "fg_pct": 35.7,
-          "pps": 1.07
+          "attempts": 30,
+          "makes": 11,
+          "fg_pct": 36.7,
+          "pps": 1.1
         },
         "J": {
           "attempts": 1,
@@ -9406,31 +9592,31 @@
     },
     "WRIGHT, MOSES": {
       "team": "MIL",
-      "total_fga": 142,
+      "total_fga": 156,
       "zones": {
         "A": {
-          "attempts": 39,
-          "makes": 38,
-          "fg_pct": 97.4,
+          "attempts": 41,
+          "makes": 40,
+          "fg_pct": 97.6,
           "pps": 1.95
         },
         "B": {
-          "attempts": 48,
-          "makes": 31,
-          "fg_pct": 64.6,
-          "pps": 1.29
+          "attempts": 53,
+          "makes": 35,
+          "fg_pct": 66.0,
+          "pps": 1.32
         },
         "C": {
-          "attempts": 20,
-          "makes": 13,
-          "fg_pct": 65.0,
-          "pps": 1.3
+          "attempts": 24,
+          "makes": 17,
+          "fg_pct": 70.8,
+          "pps": 1.42
         },
         "D": {
-          "attempts": 12,
+          "attempts": 13,
           "makes": 4,
-          "fg_pct": 33.3,
-          "pps": 0.67
+          "fg_pct": 30.8,
+          "pps": 0.62
         },
         "E": {
           "attempts": 3,
@@ -9451,16 +9637,16 @@
           "pps": 1.0
         },
         "H": {
-          "attempts": 9,
+          "attempts": 10,
           "makes": 0,
           "fg_pct": 0.0,
           "pps": 0.0
         },
         "I": {
-          "attempts": 6,
+          "attempts": 7,
           "makes": 1,
-          "fg_pct": 16.7,
-          "pps": 0.5
+          "fg_pct": 14.3,
+          "pps": 0.43
         }
       }
     },
@@ -9640,7 +9826,7 @@
     },
     "THOMPSON, DARIUS": {
       "team": "MIL",
-      "total_fga": 90,
+      "total_fga": 97,
       "zones": {
         "A": {
           "attempts": 1,
@@ -9655,16 +9841,16 @@
           "pps": 1.23
         },
         "C": {
-          "attempts": 19,
-          "makes": 14,
-          "fg_pct": 73.7,
-          "pps": 1.47
+          "attempts": 20,
+          "makes": 15,
+          "fg_pct": 75.0,
+          "pps": 1.5
         },
         "E": {
-          "attempts": 7,
-          "makes": 3,
-          "fg_pct": 42.9,
-          "pps": 0.86
+          "attempts": 9,
+          "makes": 5,
+          "fg_pct": 55.6,
+          "pps": 1.11
         },
         "F": {
           "attempts": 3,
@@ -9679,16 +9865,16 @@
           "pps": 0.0
         },
         "H": {
-          "attempts": 17,
-          "makes": 5,
-          "fg_pct": 29.4,
-          "pps": 0.88
+          "attempts": 20,
+          "makes": 6,
+          "fg_pct": 30.0,
+          "pps": 0.9
         },
         "I": {
-          "attempts": 25,
-          "makes": 7,
-          "fg_pct": 28.0,
-          "pps": 0.84
+          "attempts": 26,
+          "makes": 8,
+          "fg_pct": 30.8,
+          "pps": 0.92
         }
       }
     },
@@ -9748,7 +9934,7 @@
     },
     "BOLMARO, LEANDRO": {
       "team": "MIL",
-      "total_fga": 136,
+      "total_fga": 148,
       "zones": {
         "A": {
           "attempts": 7,
@@ -9757,28 +9943,28 @@
           "pps": 2.0
         },
         "B": {
-          "attempts": 19,
-          "makes": 10,
-          "fg_pct": 52.6,
+          "attempts": 21,
+          "makes": 11,
+          "fg_pct": 52.4,
           "pps": 1.05
         },
         "C": {
-          "attempts": 23,
-          "makes": 14,
-          "fg_pct": 60.9,
-          "pps": 1.22
+          "attempts": 26,
+          "makes": 16,
+          "fg_pct": 61.5,
+          "pps": 1.23
         },
         "D": {
-          "attempts": 10,
-          "makes": 3,
-          "fg_pct": 30.0,
-          "pps": 0.6
+          "attempts": 14,
+          "makes": 5,
+          "fg_pct": 35.7,
+          "pps": 0.71
         },
         "E": {
-          "attempts": 17,
-          "makes": 5,
-          "fg_pct": 29.4,
-          "pps": 0.59
+          "attempts": 19,
+          "makes": 6,
+          "fg_pct": 31.6,
+          "pps": 0.63
         },
         "F": {
           "attempts": 6,
@@ -9799,10 +9985,10 @@
           "pps": 0.9
         },
         "I": {
-          "attempts": 25,
+          "attempts": 26,
           "makes": 12,
-          "fg_pct": 48.0,
-          "pps": 1.44
+          "fg_pct": 46.2,
+          "pps": 1.38
         }
       }
     },
@@ -9934,7 +10120,7 @@
     },
     "BURNELL, JASON": {
       "team": "MIL",
-      "total_fga": 72,
+      "total_fga": 74,
       "zones": {
         "A": {
           "attempts": 4,
@@ -9949,10 +10135,10 @@
           "pps": 0.8
         },
         "C": {
-          "attempts": 10,
-          "makes": 6,
-          "fg_pct": 60.0,
-          "pps": 1.2
+          "attempts": 11,
+          "makes": 7,
+          "fg_pct": 63.6,
+          "pps": 1.27
         },
         "D": {
           "attempts": 2,
@@ -9979,22 +10165,22 @@
           "pps": 1.27
         },
         "I": {
-          "attempts": 14,
+          "attempts": 15,
           "makes": 5,
-          "fg_pct": 35.7,
-          "pps": 1.07
+          "fg_pct": 33.3,
+          "pps": 1.0
         }
       }
     },
     "COLE, RJ": {
       "team": "MIL",
-      "total_fga": 96,
+      "total_fga": 103,
       "zones": {
         "B": {
-          "attempts": 11,
-          "makes": 7,
-          "fg_pct": 63.6,
-          "pps": 1.27
+          "attempts": 12,
+          "makes": 8,
+          "fg_pct": 66.7,
+          "pps": 1.33
         },
         "C": {
           "attempts": 21,
@@ -10003,16 +10189,16 @@
           "pps": 0.95
         },
         "D": {
-          "attempts": 4,
+          "attempts": 5,
           "makes": 1,
-          "fg_pct": 25.0,
-          "pps": 0.5
+          "fg_pct": 20.0,
+          "pps": 0.4
         },
         "E": {
-          "attempts": 8,
+          "attempts": 9,
           "makes": 4,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "fg_pct": 44.4,
+          "pps": 0.89
         },
         "F": {
           "attempts": 9,
@@ -10021,22 +10207,22 @@
           "pps": 1.0
         },
         "G": {
-          "attempts": 8,
-          "makes": 4,
-          "fg_pct": 50.0,
-          "pps": 1.0
+          "attempts": 10,
+          "makes": 6,
+          "fg_pct": 60.0,
+          "pps": 1.2
         },
         "H": {
-          "attempts": 16,
-          "makes": 4,
-          "fg_pct": 25.0,
-          "pps": 0.75
+          "attempts": 17,
+          "makes": 5,
+          "fg_pct": 29.4,
+          "pps": 0.88
         },
         "I": {
-          "attempts": 19,
+          "attempts": 20,
           "makes": 8,
-          "fg_pct": 42.1,
-          "pps": 1.26
+          "fg_pct": 40.0,
+          "pps": 1.2
         }
       }
     },
@@ -10384,7 +10570,7 @@
     },
     "MATHEWS, GARRISON": {
       "team": "MIL",
-      "total_fga": 69,
+      "total_fga": 70,
       "zones": {
         "B": {
           "attempts": 6,
@@ -10411,10 +10597,10 @@
           "pps": 1.06
         },
         "I": {
-          "attempts": 28,
+          "attempts": 29,
           "makes": 5,
-          "fg_pct": 17.9,
-          "pps": 0.54
+          "fg_pct": 17.2,
+          "pps": 0.52
         }
       }
     },
@@ -10756,11 +10942,11 @@
     },
     "HAYES-DAVIS, NIGEL": {
       "team": "PAN",
-      "total_fga": 127,
+      "total_fga": 137,
       "zones": {
         "A": {
-          "attempts": 2,
-          "makes": 2,
+          "attempts": 3,
+          "makes": 3,
           "fg_pct": 100.0,
           "pps": 2.0
         },
@@ -10771,22 +10957,22 @@
           "pps": 0.78
         },
         "C": {
-          "attempts": 8,
-          "makes": 6,
-          "fg_pct": 75.0,
-          "pps": 1.5
+          "attempts": 10,
+          "makes": 7,
+          "fg_pct": 70.0,
+          "pps": 1.4
         },
         "D": {
-          "attempts": 22,
-          "makes": 10,
-          "fg_pct": 45.5,
-          "pps": 0.91
+          "attempts": 25,
+          "makes": 11,
+          "fg_pct": 44.0,
+          "pps": 0.88
         },
         "E": {
-          "attempts": 16,
-          "makes": 7,
-          "fg_pct": 43.8,
-          "pps": 0.88
+          "attempts": 17,
+          "makes": 8,
+          "fg_pct": 47.1,
+          "pps": 0.94
         },
         "F": {
           "attempts": 6,
@@ -10801,16 +10987,16 @@
           "pps": 1.0
         },
         "H": {
-          "attempts": 36,
-          "makes": 13,
-          "fg_pct": 36.1,
-          "pps": 1.08
+          "attempts": 38,
+          "makes": 14,
+          "fg_pct": 36.8,
+          "pps": 1.11
         },
         "I": {
-          "attempts": 17,
-          "makes": 6,
-          "fg_pct": 35.3,
-          "pps": 1.06
+          "attempts": 18,
+          "makes": 7,
+          "fg_pct": 38.9,
+          "pps": 1.17
         }
       }
     },
@@ -11248,7 +11434,7 @@
     },
     "NUNN, KENDRICK": {
       "team": "PAN",
-      "total_fga": 121,
+      "total_fga": 129,
       "zones": {
         "A": {
           "attempts": 3,
@@ -11263,10 +11449,10 @@
           "pps": 1.2
         },
         "C": {
-          "attempts": 25,
+          "attempts": 26,
           "makes": 15,
-          "fg_pct": 60.0,
-          "pps": 1.2
+          "fg_pct": 57.7,
+          "pps": 1.15
         },
         "D": {
           "attempts": 8,
@@ -11293,16 +11479,16 @@
           "pps": 1.0
         },
         "H": {
-          "attempts": 25,
-          "makes": 14,
-          "fg_pct": 56.0,
-          "pps": 1.68
+          "attempts": 30,
+          "makes": 16,
+          "fg_pct": 53.3,
+          "pps": 1.6
         },
         "I": {
-          "attempts": 28,
-          "makes": 7,
-          "fg_pct": 25.0,
-          "pps": 0.75
+          "attempts": 30,
+          "makes": 8,
+          "fg_pct": 26.7,
+          "pps": 0.8
         }
       }
     },
@@ -11399,12 +11585,12 @@
         ],
         [
           49.3,
-          40.7,
+          43.9,
           16.7,
           40.0,
-          28.6,
+          25.0,
           30.0,
-          40.0,
+          36.4,
           30.0,
           12.5,
           40.0,
@@ -11425,26 +11611,26 @@
           39.2
         ],
         [
-          38.3,
-          45.0,
+          38.0,
+          43.9,
           null,
           28.6,
           43.3,
           45.7,
-          46.3,
+          47.3,
           30.4,
           47.7,
           48.8,
           67.3,
-          84.2,
-          94.0,
-          81.3,
-          62.6,
-          52.7,
+          84.3,
+          94.1,
+          81.4,
+          62.8,
+          53.1,
           29.5,
           40.0,
           35.6,
-          40.5,
+          39.5,
           39.3,
           58.3,
           33.3,
@@ -11452,54 +11638,54 @@
           40.7
         ],
         [
-          32.8,
+          33.9,
           28.9,
           null,
           28.6,
           48.6,
           33.3,
-          45.7,
-          41.7,
-          28.8,
-          48.0,
-          58.6,
-          68.0,
+          44.7,
+          41.0,
+          28.3,
+          48.3,
+          58.7,
+          68.1,
           67.7,
-          64.6,
-          61.9,
-          40.7,
-          48.1,
-          40.7,
+          64.9,
+          62.3,
+          41.9,
+          46.4,
+          42.9,
           43.2,
-          19.4,
+          18.9,
           43.5,
           11.1,
           null,
-          25.8,
-          28.8
+          26.6,
+          28.3
         ],
         [
           23.3,
-          31.8,
-          null,
+          30.4,
           null,
           40.0,
-          36.8,
-          36.1,
+          40.0,
+          35.0,
+          34.2,
           36.0,
-          26.2,
-          38.3,
-          46.3,
-          54.9,
-          56.4,
-          51.3,
+          25.0,
+          38.9,
+          46.1,
+          55.2,
+          56.2,
+          51.8,
           42.9,
-          31.6,
+          32.9,
           37.2,
-          20.0,
+          22.7,
           34.8,
           39.1,
-          53.3,
+          56.2,
           null,
           null,
           35.3,
@@ -11507,30 +11693,30 @@
         ],
         [
           42.9,
-          28.9,
+          30.8,
           null,
           null,
           50.0,
-          27.3,
-          37.5,
-          28.6,
-          47.8,
-          29.2,
-          29.7,
-          35.9,
-          35.9,
-          41.4,
-          29.9,
-          37.2,
-          30.0,
-          52.6,
+          30.4,
+          32.4,
+          34.8,
+          50.0,
+          28.8,
+          30.3,
+          35.2,
+          36.2,
+          41.5,
+          30.1,
           37.0,
+          29.0,
+          50.0,
+          36.7,
           38.1,
           41.7,
           60.0,
           null,
-          42.5,
-          22.2
+          42.0,
+          27.3
         ],
         [
           16.7,
@@ -11538,132 +11724,132 @@
           null,
           null,
           72.7,
-          66.7,
-          40.6,
-          25.0,
+          60.9,
+          42.4,
+          23.8,
           20.0,
-          45.6,
-          39.0,
+          46.6,
+          40.5,
           35.6,
-          42.6,
-          34.0,
-          46.9,
+          42.3,
+          34.6,
+          46.0,
           30.6,
-          39.1,
+          40.0,
           27.3,
           37.9,
           52.9,
           44.4,
           null,
           57.1,
-          37.8,
+          38.5,
           20.0
         ],
         [
           null,
-          45.7,
-          39.6,
+          45.1,
+          38.8,
           null,
           null,
           28.6,
           50.0,
           28.6,
-          13.0,
-          54.5,
-          31.8,
-          45.3,
-          43.5,
-          49.2,
+          16.7,
+          55.9,
+          29.8,
+          45.5,
+          42.6,
+          50.0,
           39.5,
-          39.6,
+          38.8,
           47.4,
           56.0,
-          33.3,
+          35.3,
           26.3,
           45.5,
           null,
           36.7,
-          37.9,
+          38.2,
           null
         ],
         [
           null,
-          26.9,
-          39.3,
+          27.1,
+          39.0,
           0.0,
           66.7,
           66.7,
           56.0,
           31.0,
           57.9,
-          38.2,
-          35.0,
+          37.1,
           36.4,
-          45.7,
-          29.6,
+          36.4,
+          46.5,
+          30.9,
           50.0,
           45.7,
           35.0,
-          50.0,
+          48.0,
           60.0,
           60.0,
           null,
           null,
-          42.5,
-          45.2,
+          43.4,
+          44.4,
           null
         ],
         [
           null,
-          48.1,
-          36.2,
-          42.7,
+          48.3,
+          36.6,
+          43.4,
           null,
           null,
           45.5,
           50.0,
           29.4,
-          43.5,
+          41.7,
           62.5,
           31.6,
           39.1,
-          44.8,
-          25.0,
+          46.7,
+          28.6,
           38.9,
           35.0,
-          37.0,
+          39.3,
           50.0,
           60.0,
           null,
-          41.4,
-          35.5,
-          45.0,
+          41.8,
+          36.1,
+          39.1,
           null
         ],
         [
           null,
-          14.3,
-          29.3,
-          35.9,
-          27.9,
+          12.5,
+          28.7,
+          35.6,
+          27.4,
           null,
           null,
           20.0,
           35.7,
-          33.3,
+          30.8,
           44.4,
-          31.2,
+          33.3,
           28.9,
           46.7,
           30.0,
-          50.0,
+          43.8,
           60.0,
           55.6,
           null,
           null,
           42.4,
-          27.0,
-          31.8,
+          26.8,
+          31.5,
           33.3,
           null
         ],
@@ -11671,9 +11857,9 @@
           null,
           25.0,
           35.4,
-          30.8,
-          41.2,
-          40.5,
+          30.1,
+          40.7,
+          41.3,
           null,
           null,
           37.5,
@@ -11688,19 +11874,19 @@
           null,
           null,
           38.0,
-          33.2,
-          34.4,
-          38.1,
-          53.8,
+          32.8,
+          34.6,
+          37.8,
+          57.1,
           null
         ],
         [
           null,
           null,
+          34.1,
           32.6,
-          32.2,
-          33.8,
-          39.9,
+          33.1,
+          39.5,
           32.4,
           20.0,
           null,
@@ -11714,8 +11900,8 @@
           null,
           35.3,
           36.0,
-          38.9,
-          33.1,
+          39.2,
+          32.8,
           37.0,
           36.7,
           20.0,
@@ -11725,12 +11911,12 @@
           null,
           null,
           33.3,
-          28.3,
-          32.9,
-          36.5,
-          33.1,
-          40.9,
+          29.8,
+          34.1,
+          36.8,
+          32.8,
           40.5,
+          40.0,
           37.0,
           22.2,
           null,
@@ -11738,11 +11924,11 @@
           null,
           22.2,
           32.3,
-          51.4,
+          52.1,
           40.7,
-          28.1,
-          43.0,
-          25.8,
+          28.2,
+          43.2,
+          26.5,
           31.7,
           47.6,
           null,
@@ -11753,24 +11939,24 @@
           null,
           40.0,
           26.9,
-          29.4,
-          31.7,
-          29.1,
-          36.8,
-          33.8,
+          28.6,
+          33.3,
+          28.6,
+          35.0,
+          36.2,
           34.5,
           36.0,
           35.7,
           42.3,
-          43.0,
+          41.7,
           45.3,
           44.9,
-          38.4,
-          33.3,
-          28.3,
+          39.0,
+          31.6,
+          30.4,
           26.5,
-          13.0,
-          31.2,
+          15.4,
+          33.3,
           16.7,
           null,
           null
@@ -11782,20 +11968,20 @@
           null,
           40.0,
           33.3,
-          22.7,
+          21.7,
           35.0,
-          37.0,
+          35.7,
           34.8,
-          34.7,
           33.3,
-          36.2,
-          27.8,
+          33.3,
+          35.8,
+          29.3,
           23.4,
           27.8,
-          27.3,
+          29.4,
           28.6,
-          14.3,
-          38.9,
+          17.4,
+          36.8,
           30.0,
           25.0,
           null,
@@ -11809,18 +11995,18 @@
           null,
           0.0,
           37.5,
-          30.8,
+          28.6,
           16.7,
-          33.3,
+          30.0,
           60.0,
           30.8,
-          24.0,
+          26.9,
           22.2,
           30.3,
           28.6,
           33.3,
           18.2,
-          27.3,
+          25.0,
           28.6,
           25.0,
           null,
@@ -12076,18 +12262,18 @@
         ],
         [
           150,
-          54,
+          57,
           6,
           5,
-          7,
+          8,
           10,
-          10,
+          11,
           10,
           8,
           25,
           55,
           30,
-          343,
+          346,
           30,
           36,
           21,
@@ -12102,26 +12288,26 @@
           153
         ],
         [
-          120,
-          40,
+          121,
+          41,
           0,
           7,
           30,
           35,
-          54,
+          55,
           23,
           44,
           166,
-          620,
-          342,
-          702,
-          310,
-          473,
-          146,
+          626,
+          343,
+          714,
+          311,
+          476,
+          147,
           44,
           30,
           45,
-          37,
+          38,
           28,
           12,
           9,
@@ -12129,54 +12315,54 @@
           108
         ],
         [
-          61,
+          62,
           45,
           0,
           7,
           35,
           39,
-          46,
-          36,
-          52,
-          223,
-          674,
-          581,
+          47,
+          39,
+          53,
+          234,
+          690,
+          583,
           220,
-          475,
-          527,
-          199,
-          54,
-          27,
+          479,
+          533,
+          210,
+          56,
+          28,
           44,
-          36,
+          37,
           23,
           9,
           0,
-          62,
-          59
+          64,
+          60
         ],
         [
           30,
-          44,
+          46,
           0,
-          0,
+          5,
           15,
-          19,
-          36,
-          25,
-          42,
-          107,
-          242,
-          324,
-          383,
-          300,
-          184,
-          133,
-          43,
           20,
+          38,
+          25,
+          44,
+          113,
+          245,
+          330,
+          388,
+          305,
+          189,
+          140,
+          43,
+          22,
           23,
           23,
-          15,
+          16,
           0,
           0,
           51,
@@ -12184,30 +12370,30 @@
         ],
         [
           21,
-          76,
+          78,
           0,
           0,
           10,
-          22,
-          32,
-          21,
           23,
-          65,
-          118,
-          156,
-          245,
-          186,
-          134,
-          78,
+          37,
+          23,
+          24,
+          66,
+          119,
+          159,
+          246,
+          188,
+          136,
+          81,
+          31,
+          40,
           30,
-          38,
-          27,
           21,
           12,
           5,
           0,
-          80,
-          9
+          81,
+          11
         ],
         [
           6,
@@ -12215,132 +12401,132 @@
           0,
           0,
           11,
-          21,
-          32,
-          20,
-          20,
-          57,
-          77,
-          87,
-          122,
-          106,
-          49,
-          49,
           23,
+          33,
+          21,
+          20,
+          58,
+          79,
+          87,
+          123,
+          107,
+          50,
+          49,
+          25,
           33,
           29,
           17,
           9,
           0,
           7,
-          90,
+          96,
           10
         ],
         [
           0,
-          81,
-          48,
+          82,
+          49,
           0,
           0,
           21,
           34,
           21,
-          23,
-          33,
-          44,
-          75,
-          92,
-          59,
+          24,
+          34,
+          47,
+          77,
+          94,
+          62,
           43,
-          48,
+          49,
           19,
           25,
-          33,
+          34,
           19,
           11,
           0,
           49,
-          87,
+          89,
           0
         ],
         [
           0,
-          67,
-          140,
+          70,
+          141,
           6,
           6,
           9,
           25,
           29,
           19,
-          34,
-          20,
+          35,
+          22,
           44,
-          70,
-          54,
+          71,
+          55,
           36,
           35,
           20,
-          24,
+          25,
           25,
           10,
           0,
           0,
-          134,
-          42,
+          136,
+          45,
           0
         ],
         [
           0,
-          27,
-          130,
-          75,
+          29,
+          134,
+          76,
           0,
           0,
           11,
           28,
           17,
-          23,
+          24,
           16,
           38,
           46,
-          29,
-          20,
+          30,
+          21,
           18,
           20,
-          27,
+          28,
           20,
           5,
           0,
-          87,
-          141,
-          20,
+          91,
+          144,
+          23,
           0
         ],
         [
           0,
-          7,
-          99,
-          170,
-          61,
+          8,
+          101,
+          174,
+          62,
           0,
           0,
           10,
           14,
-          12,
+          13,
           18,
-          32,
+          33,
           45,
           30,
           20,
-          14,
+          16,
           25,
           9,
           0,
           0,
           85,
-          178,
-          88,
+          179,
+          92,
           6,
           0
         ],
@@ -12348,9 +12534,9 @@
           0,
           8,
           65,
-          133,
-          211,
-          74,
+          136,
+          214,
+          75,
           0,
           0,
           8,
@@ -12365,19 +12551,19 @@
           0,
           0,
           79,
-          232,
-          154,
-          42,
-          13,
+          235,
+          156,
+          45,
+          14,
           0
         ],
         [
           0,
           0,
-          43,
-          87,
-          157,
-          188,
+          44,
+          89,
+          163,
+          190,
           71,
           5,
           0,
@@ -12391,8 +12577,8 @@
           0,
           17,
           114,
-          193,
-          175,
+          194,
+          177,
           92,
           30,
           5,
@@ -12402,12 +12588,12 @@
           0,
           0,
           15,
-          46,
-          79,
+          47,
           85,
-          130,
-          110,
-          79,
+          87,
+          131,
+          111,
+          80,
           27,
           9,
           0,
@@ -12415,11 +12601,11 @@
           0,
           9,
           31,
-          70,
+          71,
           118,
-          153,
-          86,
-          66,
+          156,
+          88,
+          68,
           60,
           21,
           0,
@@ -12430,24 +12616,24 @@
           0,
           5,
           26,
-          34,
-          41,
-          55,
-          57,
-          77,
+          35,
+          42,
+          56,
+          60,
+          80,
           84,
           89,
           98,
           137,
-          93,
+          96,
           75,
           89,
-          73,
-          54,
-          53,
+          77,
+          57,
+          56,
           34,
-          23,
-          16,
+          26,
+          18,
           6,
           0,
           0
@@ -12459,20 +12645,20 @@
           0,
           15,
           18,
-          22,
+          23,
           20,
-          27,
+          28,
           46,
-          49,
-          78,
-          80,
-          72,
+          51,
+          81,
+          81,
+          75,
           47,
           36,
-          33,
+          34,
           28,
-          21,
-          18,
+          23,
+          19,
           10,
           8,
           0,
@@ -12486,18 +12672,18 @@
           0,
           6,
           8,
-          13,
+          14,
           6,
-          9,
+          10,
           10,
           13,
-          25,
+          26,
           27,
           33,
           21,
           12,
           11,
-          11,
+          12,
           7,
           8,
           0,
@@ -14112,7 +14298,7 @@
           ],
           [
             50.0,
-            0.0,
+            33.3,
             null,
             null,
             null,
@@ -14150,7 +14336,7 @@
             55.6,
             63.3,
             57.1,
-            86.7,
+            89.2,
             62.5,
             82.1,
             60.0,
@@ -14172,24 +14358,24 @@
             50.0,
             null,
             25.0,
-            0.0,
+            33.3,
             14.3,
             50.0,
-            74.1,
-            56.0,
+            71.4,
+            57.7,
             61.5,
             46.7,
             77.8,
-            85.7,
+            88.9,
             40.0,
-            null,
+            50.0,
             0.0,
             0.0,
             null,
             null,
             null,
             null,
-            16.7
+            14.3
           ],
           [
             0.0,
@@ -14200,14 +14386,14 @@
             50.0,
             25.0,
             50.0,
-            50.0,
-            25.0,
+            33.3,
+            22.2,
             36.4,
             54.5,
             42.9,
             55.6,
-            45.5,
-            25.0,
+            41.7,
+            40.0,
             null,
             66.7,
             null,
@@ -14220,7 +14406,7 @@
           ],
           [
             50.0,
-            33.3,
+            50.0,
             null,
             null,
             null,
@@ -14228,13 +14414,13 @@
             null,
             null,
             null,
-            25.0,
+            20.0,
             10.0,
             37.5,
             50.0,
             0.0,
             0.0,
-            28.6,
+            25.0,
             null,
             50.0,
             null,
@@ -14259,7 +14445,7 @@
             33.3,
             0.0,
             75.0,
-            0.0,
+            33.3,
             0.0,
             75.0,
             50.0,
@@ -14281,7 +14467,7 @@
             0.0,
             100.0,
             null,
-            null,
+            50.0,
             null,
             0.0,
             50.0,
@@ -14312,12 +14498,12 @@
             25.0,
             null,
             40.0,
-            40.0,
+            50.0,
             33.3,
             100.0,
             50.0,
             null,
-            50.0,
+            33.3,
             50.0,
             null,
             null,
@@ -14349,7 +14535,7 @@
             null,
             null,
             50.0,
-            50.0,
+            60.0,
             null,
             null
           ],
@@ -14365,7 +14551,7 @@
             null,
             null,
             null,
-            null,
+            50.0,
             33.3,
             null,
             null,
@@ -14384,7 +14570,7 @@
             null,
             0.0,
             60.0,
-            50.0,
+            42.9,
             66.7,
             0.0,
             null,
@@ -14401,9 +14587,9 @@
             null,
             null,
             33.3,
-            16.7,
-            50.0,
+            14.3,
             66.7,
+            50.0,
             null,
             null
           ],
@@ -14412,7 +14598,7 @@
             null,
             66.7,
             37.5,
-            71.4,
+            55.6,
             40.0,
             50.0,
             null,
@@ -14438,7 +14624,7 @@
             null,
             null,
             0.0,
-            null,
+            50.0,
             25.0,
             50.0,
             33.3,
@@ -14454,7 +14640,7 @@
             null,
             66.7,
             42.9,
-            0.0,
+            12.5,
             33.3,
             null,
             25.0,
@@ -14478,9 +14664,9 @@
             50.0,
             null,
             50.0,
-            20.0,
+            16.7,
             50.0,
-            14.3,
+            25.0,
             33.3,
             0.0,
             null,
@@ -14497,7 +14683,7 @@
             null,
             0.0,
             33.3,
-            null,
+            0.0,
             100.0,
             33.3,
             50.0,
@@ -14507,7 +14693,7 @@
             25.0,
             75.0,
             66.7,
-            40.0,
+            33.3,
             50.0,
             50.0,
             50.0,
@@ -14789,7 +14975,7 @@
           ],
           [
             6,
-            2,
+            3,
             0,
             0,
             0,
@@ -14800,7 +14986,7 @@
             0,
             3,
             3,
-            21,
+            23,
             2,
             2,
             2,
@@ -14827,7 +15013,7 @@
             9,
             30,
             14,
-            30,
+            37,
             8,
             28,
             10,
@@ -14842,31 +15028,31 @@
             9
           ],
           [
-            3,
+            4,
             2,
             0,
             0,
             2,
             0,
             4,
-            2,
+            3,
             7,
-            10,
-            27,
-            25,
+            12,
+            28,
+            26,
             13,
             15,
             18,
-            7,
+            9,
             5,
-            0,
             2,
             2,
+            2,
             0,
             0,
             0,
             0,
-            6
+            7
           ],
           [
             3,
@@ -14877,14 +15063,14 @@
             2,
             4,
             2,
-            2,
-            8,
+            3,
+            9,
             11,
             11,
             14,
             9,
-            11,
-            4,
+            12,
+            5,
             0,
             3,
             0,
@@ -14897,171 +15083,171 @@
           ],
           [
             4,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
             10,
             16,
             6,
             7,
             4,
+            8,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            2,
+            8,
+            3,
+            4,
+            4,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0,
+            2,
+            8,
+            6,
+            0,
+            0,
+            3,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            3,
+            5,
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            4,
+            0,
+            5,
+            6,
+            3,
+            2,
+            2,
+            0,
+            3,
+            2,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            2,
+            3,
+            2,
+            0,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            8,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            5,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            5,
             7,
-            0,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            4,
-            0
-          ],
-          [
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            2,
-            8,
-            2,
-            3,
-            4,
-            2,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            2,
-            0
-          ],
-          [
-            0,
-            5,
-            0,
-            0,
-            0,
-            2,
-            2,
-            0,
-            0,
-            0,
-            2,
-            8,
-            6,
-            0,
-            0,
-            3,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            2,
-            0
-          ],
-          [
-            0,
-            3,
-            5,
-            0,
-            0,
-            0,
-            0,
-            5,
-            0,
-            4,
-            0,
-            5,
-            5,
-            3,
-            2,
-            2,
-            0,
-            2,
-            2,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            2,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            2,
-            3,
-            2,
-            0,
-            3,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            2,
-            4,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            2,
-            8,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            5,
-            4,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            3,
-            5,
-            6,
             9,
             2,
             0,
@@ -15078,9 +15264,9 @@
             0,
             0,
             6,
-            6,
-            2,
+            7,
             3,
+            4,
             0,
             0
           ],
@@ -15089,7 +15275,7 @@
             0,
             6,
             8,
-            7,
+            9,
             5,
             2,
             0,
@@ -15115,9 +15301,9 @@
             0,
             0,
             2,
-            0,
-            4,
             2,
+            4,
+            4,
             3,
             8,
             0,
@@ -15131,7 +15317,7 @@
             0,
             3,
             7,
-            7,
+            8,
             3,
             0,
             4,
@@ -15145,9 +15331,9 @@
             4,
             0,
             3,
+            5,
+            3,
             4,
-            3,
-            3,
             4,
             3,
             0,
@@ -15155,9 +15341,9 @@
             4,
             0,
             2,
-            5,
+            6,
             4,
-            7,
+            8,
             3,
             3,
             0,
@@ -15174,7 +15360,7 @@
             0,
             3,
             3,
-            0,
+            2,
             2,
             3,
             2,
@@ -15184,7 +15370,7 @@
             4,
             4,
             3,
-            5,
+            6,
             2,
             2,
             2,
@@ -22284,12 +22470,12 @@
             null,
             null,
             66.7,
-            65.2,
+            66.7,
             77.8,
             100.0,
-            81.8,
+            83.3,
             74.1,
-            45.5,
+            50.0,
             0.0,
             50.0,
             0.0,
@@ -22308,16 +22494,16 @@
             null,
             null,
             33.3,
-            66.7,
+            50.0,
             0.0,
-            66.7,
-            66.7,
-            68.0,
+            57.1,
+            68.2,
+            69.2,
             75.0,
-            63.6,
+            68.0,
             71.4,
-            36.4,
-            null,
+            42.9,
+            50.0,
             null,
             100.0,
             25.0,
@@ -22329,21 +22515,21 @@
           ],
           [
             33.3,
-            50.0,
-            null,
-            null,
-            null,
-            null,
-            50.0,
-            null,
-            null,
-            null,
-            60.0,
-            47.1,
-            52.4,
-            73.3,
-            60.0,
             33.3,
+            null,
+            null,
+            null,
+            0.0,
+            50.0,
+            null,
+            null,
+            0.0,
+            60.0,
+            47.4,
+            47.8,
+            75.0,
+            58.3,
+            30.0,
             0.0,
             null,
             50.0,
@@ -22356,23 +22542,23 @@
           ],
           [
             null,
-            75.0,
+            80.0,
             null,
             null,
             null,
-            null,
+            50.0,
             null,
             null,
             null,
             null,
             66.7,
-            33.3,
-            35.7,
-            11.1,
+            25.0,
+            40.0,
+            20.0,
             0.0,
             28.6,
-            null,
-            75.0,
+            0.0,
+            60.0,
             null,
             null,
             null,
@@ -22419,7 +22605,7 @@
             null,
             50.0,
             100.0,
-            50.0,
+            33.3,
             25.0,
             50.0,
             25.0,
@@ -22432,13 +22618,13 @@
             50.0,
             null,
             100.0,
-            60.0,
+            50.0,
             null
           ],
           [
             null,
             50.0,
-            62.5,
+            55.6,
             null,
             null,
             null,
@@ -22449,7 +22635,7 @@
             null,
             0.0,
             22.2,
-            33.3,
+            42.9,
             100.0,
             null,
             null,
@@ -22459,13 +22645,13 @@
             null,
             null,
             10.0,
-            25.0,
+            33.3,
             null
           ],
           [
             null,
             null,
-            33.3,
+            37.5,
             null,
             null,
             null,
@@ -22485,7 +22671,7 @@
             null,
             null,
             50.0,
-            16.7,
+            23.1,
             null,
             null
           ],
@@ -22547,9 +22733,9 @@
             null,
             null,
             null,
-            50.0,
+            33.3,
             28.6,
-            44.4,
+            40.0,
             50.0,
             null,
             null,
@@ -22564,7 +22750,7 @@
             null,
             50.0,
             54.5,
-            26.7,
+            23.5,
             14.3,
             null,
             null,
@@ -22579,7 +22765,7 @@
             50.0,
             10.0,
             0.0,
-            100.0,
+            75.0,
             null,
             null,
             null,
@@ -22589,9 +22775,9 @@
             null,
             66.7,
             50.0,
-            23.1,
+            20.0,
             75.0,
-            66.7,
+            75.0,
             50.0,
             null,
             null,
@@ -22605,7 +22791,7 @@
             0.0,
             25.0,
             0.0,
-            null,
+            50.0,
             33.3,
             50.0,
             20.0,
@@ -22615,8 +22801,8 @@
             20.0,
             66.7,
             50.0,
+            14.3,
             16.7,
-            20.0,
             50.0,
             null,
             null,
@@ -22636,7 +22822,7 @@
             0.0,
             33.3,
             50.0,
-            25.0,
+            16.7,
             85.7,
             12.5,
             0.0,
@@ -22928,7 +23114,7 @@
             2,
             0,
             0,
-            3,
+            4,
             0,
             2,
             0,
@@ -22961,12 +23147,12 @@
             0,
             0,
             6,
-            23,
+            24,
             9,
             29,
-            11,
+            12,
             27,
-            11,
+            12,
             2,
             2,
             4,
@@ -22985,16 +23171,16 @@
             0,
             0,
             3,
-            3,
+            4,
             2,
-            6,
-            18,
-            25,
-            8,
+            7,
             22,
+            26,
+            8,
+            25,
             28,
-            11,
-            0,
+            14,
+            2,
             0,
             3,
             4,
@@ -23006,21 +23192,21 @@
           ],
           [
             3,
+            3,
+            0,
+            0,
+            0,
+            2,
             2,
             0,
             0,
-            0,
-            0,
-            2,
-            0,
-            0,
-            0,
+            3,
             5,
-            17,
-            21,
-            15,
+            19,
+            23,
+            16,
+            12,
             10,
-            9,
             4,
             0,
             2,
@@ -23033,23 +23219,23 @@
           ],
           [
             0,
-            4,
+            5,
             0,
             0,
             0,
-            0,
+            2,
             0,
             0,
             0,
             0,
             6,
-            6,
-            14,
-            9,
-            4,
+            8,
+            15,
+            10,
+            5,
             7,
-            0,
-            4,
+            2,
+            5,
             0,
             0,
             0,
@@ -23096,7 +23282,7 @@
             0,
             2,
             3,
-            2,
+            3,
             4,
             6,
             4,
@@ -23109,43 +23295,43 @@
             2,
             0,
             2,
-            5,
+            6,
             0
           ],
           [
             0,
             2,
+            9,
+            0,
+            0,
+            0,
+            3,
+            0,
+            2,
+            0,
+            0,
+            2,
+            9,
+            7,
+            2,
+            0,
+            0,
+            3,
+            0,
+            2,
+            0,
+            0,
+            10,
+            6,
+            0
+          ],
+          [
+            0,
+            0,
             8,
             0,
             0,
             0,
-            3,
-            0,
-            2,
-            0,
-            0,
-            2,
-            9,
-            6,
-            2,
-            0,
-            0,
-            3,
-            0,
-            2,
-            0,
-            0,
-            10,
-            4,
-            0
-          ],
-          [
-            0,
-            0,
-            6,
-            0,
-            0,
-            0,
             0,
             2,
             2,
@@ -23162,113 +23348,113 @@
             0,
             0,
             2,
-            12,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            6,
-            7,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            3,
-            0,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            15,
-            5,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            4,
-            4,
-            9,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            12,
-            11,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            2,
-            7,
-            9,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            6,
-            11,
-            15,
-            7,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            3,
-            6,
-            10,
-            5,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            4,
             13,
-            8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            7,
             3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            3,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            15,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            4,
+            9,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            11,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            7,
+            10,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            11,
+            17,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            4,
+            6,
+            10,
+            6,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            4,
+            15,
+            8,
+            4,
             2,
             0,
             0,
@@ -23279,10 +23465,10 @@
             0,
             0,
             0,
-            3,
+            4,
             4,
             8,
-            0,
+            2,
             3,
             6,
             5,
@@ -23292,8 +23478,8 @@
             5,
             6,
             8,
+            7,
             6,
-            5,
             2,
             0,
             0,
@@ -23313,7 +23499,7 @@
             2,
             3,
             4,
-            4,
+            6,
             7,
             8,
             2,
@@ -23644,7 +23830,7 @@
             83.3,
             93.8,
             77.8,
-            70.0,
+            72.7,
             40.0,
             null,
             66.7,
@@ -23664,15 +23850,15 @@
             33.3,
             null,
             null,
-            null,
+            0.0,
             33.3,
-            60.0,
-            80.0,
+            63.6,
+            79.0,
             66.7,
             100.0,
             65.2,
-            64.9,
-            33.3,
+            67.5,
+            35.3,
             100.0,
             null,
             null,
@@ -23694,12 +23880,12 @@
             null,
             50.0,
             66.7,
-            21.4,
-            47.4,
+            20.0,
+            50.0,
             50.0,
             63.6,
-            45.5,
-            22.2,
+            41.7,
+            20.0,
             0.0,
             null,
             0.0,
@@ -23717,7 +23903,7 @@
             null,
             null,
             0.0,
-            null,
+            0.0,
             50.0,
             100.0,
             16.7,
@@ -23726,7 +23912,7 @@
             50.0,
             20.0,
             11.1,
-            20.0,
+            16.7,
             33.3,
             0.0,
             null,
@@ -23743,14 +23929,14 @@
             null,
             null,
             null,
-            null,
+            50.0,
             null,
             null,
             null,
             50.0,
             25.0,
             66.7,
-            16.7,
+            14.3,
             33.3,
             50.0,
             null,
@@ -23766,7 +23952,7 @@
           ],
           [
             null,
-            50.0,
+            40.0,
             0.0,
             null,
             null,
@@ -23777,7 +23963,7 @@
             null,
             33.3,
             40.0,
-            33.3,
+            25.0,
             50.0,
             0.0,
             0.0,
@@ -23793,7 +23979,7 @@
           ],
           [
             null,
-            0.0,
+            14.3,
             40.0,
             null,
             null,
@@ -23820,15 +24006,15 @@
           ],
           [
             null,
-            50.0,
-            11.1,
+            33.3,
+            10.0,
             25.0,
             null,
             null,
             null,
             100.0,
             null,
-            50.0,
+            33.3,
             null,
             null,
             33.3,
@@ -23861,14 +24047,14 @@
             null,
             null,
             null,
-            null,
+            0.0,
             null,
             null,
             null,
             null,
             null,
             33.3,
-            0.0,
+            25.0,
             null,
             null
           ],
@@ -23895,8 +24081,8 @@
             50.0,
             50.0,
             23.1,
-            28.6,
-            50.0,
+            25.0,
+            66.7,
             null
           ],
           [
@@ -23904,7 +24090,7 @@
             null,
             0.0,
             100.0,
-            16.7,
+            15.4,
             60.0,
             null,
             null,
@@ -23931,7 +24117,7 @@
             null,
             null,
             50.0,
-            71.4,
+            66.7,
             25.0,
             0.0,
             50.0,
@@ -23946,7 +24132,7 @@
             66.7,
             20.0,
             30.0,
-            44.4,
+            40.0,
             0.0,
             0.0,
             66.7,
@@ -23967,15 +24153,15 @@
             null,
             50.0,
             60.0,
-            33.3,
+            25.0,
             null,
             33.3,
-            0.0,
+            25.0,
             null,
             0.0,
             0.0,
             0.0,
-            null,
+            50.0,
             0.0,
             null,
             null
@@ -23987,13 +24173,13 @@
             null,
             null,
             null,
-            null,
+            0.0,
             50.0,
             0.0,
             0.0,
-            50.0,
+            33.3,
             25.0,
-            50.0,
+            42.9,
             60.0,
             0.0,
             50.0,
@@ -24292,7 +24478,7 @@
             0,
             0,
             2,
-            23,
+            24,
             2,
             0,
             0,
@@ -24317,11 +24503,11 @@
             2,
             0,
             6,
-            34,
+            37,
             12,
             32,
             9,
-            20,
+            22,
             5,
             0,
             3,
@@ -24341,15 +24527,15 @@
             3,
             0,
             0,
-            0,
+            2,
             3,
-            10,
-            60,
+            11,
+            62,
             30,
             5,
             23,
-            37,
-            15,
+            40,
+            17,
             2,
             0,
             0,
@@ -24371,12 +24557,12 @@
             0,
             2,
             6,
-            14,
-            19,
-            18,
+            15,
+            20,
+            20,
             11,
-            11,
-            9,
+            12,
+            10,
             3,
             0,
             2,
@@ -24394,18 +24580,18 @@
             0,
             0,
             2,
-            0,
             2,
             2,
+            3,
             6,
             2,
             10,
             12,
             5,
             9,
-            5,
             6,
-            2,
+            6,
+            3,
             0,
             2,
             0,
@@ -24420,14 +24606,14 @@
             0,
             0,
             0,
-            0,
+            2,
             0,
             0,
             0,
             2,
             4,
             3,
-            6,
+            7,
             3,
             4,
             0,
@@ -24443,7 +24629,7 @@
           ],
           [
             0,
-            4,
+            5,
             2,
             0,
             0,
@@ -24454,10 +24640,10 @@
             0,
             3,
             5,
-            3,
+            4,
             4,
             2,
-            3,
+            4,
             0,
             0,
             0,
@@ -24470,7 +24656,7 @@
           ],
           [
             0,
-            5,
+            7,
             5,
             0,
             0,
@@ -24492,20 +24678,20 @@
             0,
             0,
             8,
-            2,
+            3,
             2
           ],
           [
             0,
-            2,
-            9,
+            3,
+            10,
             4,
             0,
             0,
             0,
             2,
             0,
-            2,
+            3,
             0,
             0,
             3,
@@ -24519,13 +24705,13 @@
             0,
             2,
             9,
-            2,
+            3,
             0
           ],
           [
             0,
             0,
-            3,
+            4,
             4,
             0,
             0,
@@ -24538,14 +24724,14 @@
             0,
             0,
             0,
-            0,
+            2,
             0,
             0,
             0,
             0,
             0,
             3,
-            3,
+            4,
             0,
             0
           ],
@@ -24572,8 +24758,8 @@
             2,
             4,
             13,
-            7,
-            2,
+            8,
+            3,
             0
           ],
           [
@@ -24581,7 +24767,7 @@
             0,
             3,
             3,
-            12,
+            13,
             5,
             0,
             0,
@@ -24608,7 +24794,7 @@
             0,
             0,
             2,
-            7,
+            9,
             4,
             7,
             4,
@@ -24623,8 +24809,8 @@
             3,
             5,
             10,
-            9,
-            4,
+            10,
+            5,
             2,
             3,
             0,
@@ -24644,15 +24830,15 @@
             0,
             2,
             5,
-            3,
+            4,
             0,
             6,
-            3,
+            4,
             0,
             5,
             2,
             2,
-            0,
+            2,
             2,
             0,
             0
@@ -24664,13 +24850,13 @@
             0,
             0,
             0,
-            0,
+            2,
             2,
             3,
             2,
-            2,
+            3,
             4,
-            6,
+            7,
             5,
             4,
             2,
@@ -29028,7 +29214,7 @@
           ],
           [
             33.3,
-            33.3,
+            42.9,
             null,
             null,
             null,
@@ -29065,10 +29251,10 @@
             null,
             16.7,
             60.0,
-            75.0,
-            84.8,
+            76.9,
+            85.7,
             100.0,
-            57.9,
+            60.0,
             null,
             null,
             null,
@@ -29087,16 +29273,16 @@
             null,
             33.3,
             66.7,
-            null,
+            50.0,
             100.0,
             0.0,
-            14.3,
-            67.4,
+            33.3,
+            68.8,
             70.6,
             50.0,
             70.6,
             78.9,
-            66.7,
+            62.5,
             100.0,
             null,
             100.0,
@@ -29104,7 +29290,7 @@
             null,
             null,
             null,
-            66.7,
+            50.0,
             50.0
           ],
           [
@@ -29114,18 +29300,18 @@
             null,
             100.0,
             null,
-            100.0,
+            75.0,
             null,
-            null,
-            14.3,
+            0.0,
+            33.3,
             41.7,
             41.2,
-            65.0,
+            66.7,
             63.6,
             63.6,
-            33.3,
+            30.0,
             100.0,
-            null,
+            0.0,
             50.0,
             null,
             null,
@@ -29141,8 +29327,8 @@
             null,
             null,
             null,
-            null,
-            50.0,
+            0.0,
+            66.7,
             50.0,
             0.0,
             50.0,
@@ -29153,13 +29339,13 @@
             0.0,
             33.3,
             null,
-            null,
+            50.0,
             50.0,
             null,
             null,
             null,
             60.0,
-            null
+            0.0
           ],
           [
             null,
@@ -29168,24 +29354,24 @@
             null,
             null,
             null,
-            50.0,
+            66.7,
             null,
             null,
             0.0,
-            50.0,
+            66.7,
             null,
             null,
             33.3,
             60.0,
             null,
-            33.3,
+            25.0,
             0.0,
             0.0,
             null,
             null,
             0.0,
             null,
-            null,
+            50.0,
             null
           ],
           [
@@ -29212,12 +29398,12 @@
             null,
             null,
             33.3,
-            16.7,
+            28.6,
             null
           ],
           [
             null,
-            50.0,
+            42.9,
             50.0,
             null,
             null,
@@ -29226,7 +29412,7 @@
             null,
             null,
             33.3,
-            null,
+            0.0,
             66.7,
             80.0,
             0.0,
@@ -29244,7 +29430,7 @@
           ],
           [
             null,
-            null,
+            50.0,
             66.7,
             50.0,
             null,
@@ -29266,7 +29452,7 @@
             null,
             100.0,
             16.7,
-            null,
+            33.3,
             null
           ],
           [
@@ -29292,7 +29478,7 @@
             null,
             0.0,
             21.4,
-            33.3,
+            25.0,
             null,
             null
           ],
@@ -29300,7 +29486,7 @@
             null,
             null,
             25.0,
-            33.3,
+            28.6,
             22.2,
             100.0,
             null,
@@ -29318,7 +29504,7 @@
             null,
             33.3,
             27.3,
-            40.0,
+            36.4,
             null,
             null,
             null
@@ -29327,8 +29513,8 @@
             null,
             null,
             null,
-            20.0,
-            25.0,
+            33.3,
+            22.2,
             12.5,
             null,
             null,
@@ -29355,7 +29541,7 @@
             null,
             null,
             0.0,
-            null,
+            66.7,
             null,
             75.0,
             42.9,
@@ -29369,7 +29555,7 @@
             null,
             0.0,
             25.0,
-            25.0,
+            33.3,
             null,
             50.0,
             null,
@@ -29383,9 +29569,9 @@
             null,
             null,
             0.0,
-            null,
             50.0,
-            33.3,
+            50.0,
+            25.0,
             100.0,
             20.0,
             33.3,
@@ -29395,10 +29581,10 @@
             37.5,
             37.5,
             50.0,
-            null,
-            null,
-            50.0,
             0.0,
+            50.0,
+            50.0,
+            25.0,
             null,
             null,
             null,
@@ -29415,16 +29601,16 @@
             null,
             null,
             100.0,
-            50.0,
+            33.3,
             33.3,
             null,
             0.0,
             0.0,
             null,
+            50.0,
             null,
-            null,
-            null,
-            null,
+            50.0,
+            50.0,
             50.0,
             null,
             null,
@@ -29443,7 +29629,7 @@
             null,
             null,
             null,
-            null,
+            100.0,
             null,
             0.0,
             null,
@@ -29705,7 +29891,7 @@
           ],
           [
             12,
-            6,
+            7,
             0,
             0,
             0,
@@ -29731,8 +29917,8 @@
             7
           ],
           [
+            4,
             3,
-            2,
             0,
             0,
             0,
@@ -29742,10 +29928,10 @@
             0,
             6,
             20,
-            12,
-            46,
+            13,
+            49,
             6,
-            19,
+            20,
             0,
             0,
             0,
@@ -29764,16 +29950,16 @@
             0,
             3,
             3,
-            0,
             2,
             2,
-            7,
-            46,
+            2,
+            9,
+            48,
             34,
             12,
             17,
             19,
-            6,
+            8,
             2,
             0,
             2,
@@ -29781,7 +29967,7 @@
             0,
             0,
             0,
-            3,
+            4,
             4
           ],
           [
@@ -29791,18 +29977,18 @@
             0,
             2,
             0,
-            3,
+            4,
             0,
-            0,
-            7,
+            2,
+            9,
             12,
             17,
-            20,
+            21,
             11,
             11,
-            9,
+            10,
             2,
-            0,
+            2,
             2,
             0,
             0,
@@ -29818,8 +30004,8 @@
             0,
             0,
             0,
-            0,
             2,
+            3,
             2,
             2,
             4,
@@ -29830,71 +30016,71 @@
             2,
             3,
             0,
-            0,
-            4,
-            0,
-            0,
-            0,
-            5,
-            0
-          ],
-          [
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            2,
-            0,
-            0,
-            2,
-            2,
-            0,
-            0,
-            3,
-            5,
-            0,
-            3,
-            2,
-            3,
-            0,
-            0,
-            2,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            2,
-            0,
-            0,
-            3,
-            0,
-            0,
-            2,
-            2,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
             2,
             4,
             0,
             0,
             0,
+            5,
+            2
+          ],
+          [
+            0,
             3,
-            6,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0,
+            3,
+            5,
+            0,
+            4,
+            2,
+            3,
+            0,
+            0,
+            2,
+            0,
+            2,
             0
           ],
           [
             0,
-            6,
+            2,
+            0,
+            0,
+            3,
+            0,
+            0,
+            2,
+            2,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            2,
+            4,
+            0,
+            0,
+            0,
+            3,
+            7,
+            0
+          ],
+          [
+            0,
+            7,
             6,
             0,
             0,
@@ -29903,7 +30089,7 @@
             0,
             0,
             3,
-            0,
+            2,
             3,
             5,
             2,
@@ -29921,7 +30107,7 @@
           ],
           [
             0,
-            0,
+            2,
             6,
             4,
             0,
@@ -29943,7 +30129,7 @@
             0,
             2,
             12,
-            0,
+            3,
             0
           ],
           [
@@ -29969,7 +30155,7 @@
             0,
             2,
             14,
-            3,
+            4,
             0,
             0
           ],
@@ -29977,7 +30163,7 @@
             0,
             0,
             4,
-            6,
+            7,
             9,
             2,
             0,
@@ -29995,7 +30181,7 @@
             0,
             3,
             11,
-            10,
+            11,
             0,
             0,
             0
@@ -30004,8 +30190,8 @@
             0,
             0,
             0,
-            5,
-            8,
+            6,
+            9,
             8,
             0,
             0,
@@ -30032,7 +30218,7 @@
             0,
             0,
             2,
-            0,
+            3,
             0,
             4,
             7,
@@ -30046,7 +30232,7 @@
             0,
             3,
             4,
-            8,
+            9,
             0,
             2,
             0,
@@ -30060,9 +30246,9 @@
             0,
             0,
             4,
-            0,
             2,
-            3,
+            2,
+            4,
             2,
             5,
             12,
@@ -30072,10 +30258,10 @@
             8,
             8,
             6,
-            0,
-            0,
             2,
             2,
+            2,
+            4,
             0,
             0,
             0,
@@ -30092,16 +30278,16 @@
             0,
             0,
             2,
-            2,
+            3,
             6,
             0,
             4,
             4,
             0,
+            2,
             0,
-            0,
-            0,
-            0,
+            2,
+            2,
             2,
             0,
             0,
@@ -30120,7 +30306,7 @@
             0,
             0,
             0,
-            0,
+            2,
             0,
             2,
             0,
@@ -31776,7 +31962,7 @@
             null,
             75.0,
             25.0,
-            65.8,
+            65.0,
             85.0,
             100.0,
             90.9,
@@ -31802,13 +31988,13 @@
             0.0,
             60.0,
             0.0,
-            53.8,
-            53.3,
+            46.7,
+            53.1,
             76.5,
             72.7,
             75.0,
             73.7,
-            16.7,
+            14.3,
             50.0,
             null,
             16.7,
@@ -31830,12 +32016,12 @@
             null,
             null,
             40.0,
-            54.5,
-            57.1,
+            50.0,
+            62.5,
             36.8,
             50.0,
-            33.3,
-            33.3,
+            50.0,
+            38.5,
             33.3,
             null,
             null,
@@ -31853,16 +32039,16 @@
             null,
             null,
             null,
-            null,
+            0.0,
             null,
             null,
             66.7,
-            33.3,
-            87.5,
+            40.0,
+            77.8,
             30.8,
-            14.3,
+            12.5,
             16.7,
-            33.3,
+            42.9,
             50.0,
             40.0,
             0.0,
@@ -31884,7 +32070,7 @@
             0.0,
             0.0,
             0.0,
-            null,
+            50.0,
             33.3,
             0.0,
             55.6,
@@ -31897,23 +32083,23 @@
             33.3,
             null,
             null,
-            44.4,
+            45.5,
             null
           ],
           [
             null,
             40.0,
-            25.0,
+            20.0,
             null,
             null,
             null,
             100.0,
             null,
             0.0,
-            75.0,
-            null,
             80.0,
-            80.0,
+            0.0,
+            83.3,
+            66.7,
             33.3,
             20.0,
             25.0,
@@ -31950,14 +32136,14 @@
             null,
             null,
             33.3,
-            27.3,
+            38.5,
             50.0,
             null
           ],
           [
             null,
             null,
-            33.3,
+            42.9,
             0.0,
             null,
             null,
@@ -31976,8 +32162,8 @@
             null,
             null,
             null,
-            38.5,
-            80.0,
+            43.8,
+            66.7,
             null,
             null
           ],
@@ -31985,8 +32171,8 @@
             null,
             null,
             50.0,
-            44.4,
-            33.3,
+            40.0,
+            28.6,
             null,
             null,
             null,
@@ -31997,13 +32183,13 @@
             null,
             50.0,
             null,
-            null,
+            50.0,
             null,
             null,
             null,
             null,
             14.3,
-            21.4,
+            20.0,
             0.0,
             null,
             null
@@ -32012,9 +32198,9 @@
             null,
             null,
             null,
-            50.0,
-            50.0,
-            71.4,
+            40.0,
+            40.0,
+            75.0,
             null,
             null,
             null,
@@ -32029,7 +32215,7 @@
             null,
             null,
             28.6,
-            41.7,
+            35.7,
             83.3,
             null,
             null,
@@ -32041,7 +32227,7 @@
             null,
             null,
             50.0,
-            60.0,
+            54.5,
             50.0,
             null,
             null,
@@ -32067,7 +32253,7 @@
             null,
             null,
             null,
-            null,
+            50.0,
             null,
             33.3,
             66.7,
@@ -32097,7 +32283,7 @@
             null,
             null,
             null,
-            null,
+            0.0,
             50.0,
             0.0,
             60.0,
@@ -32106,7 +32292,7 @@
             0.0,
             null,
             16.7,
-            null,
+            33.3,
             0.0,
             100.0,
             null,
@@ -32130,7 +32316,7 @@
             null,
             null,
             0.0,
-            null,
+            50.0,
             null,
             50.0,
             0.0,
@@ -32453,7 +32639,7 @@
             0,
             4,
             8,
-            38,
+            40,
             20,
             27,
             11,
@@ -32462,7 +32648,7 @@
             2,
             2,
             2,
-            3,
+            4,
             2,
             0,
             0,
@@ -32478,14 +32664,14 @@
             0,
             3,
             5,
-            4,
-            13,
-            30,
+            5,
+            15,
+            32,
             17,
             11,
             20,
             19,
-            6,
+            7,
             2,
             0,
             6,
@@ -32498,7 +32684,7 @@
           ],
           [
             2,
-            2,
+            3,
             0,
             0,
             0,
@@ -32507,12 +32693,12 @@
             0,
             0,
             5,
-            11,
-            14,
-            19,
+            12,
             16,
-            3,
-            12,
+            19,
+            18,
+            4,
+            13,
             3,
             0,
             0,
@@ -32530,19 +32716,19 @@
             0,
             0,
             0,
-            0,
+            2,
             0,
             0,
             3,
+            10,
             9,
-            8,
             13,
+            8,
+            6,
             7,
-            6,
-            6,
             2,
             5,
-            3,
+            4,
             2,
             0,
             2,
@@ -32561,7 +32747,7 @@
             2,
             3,
             2,
-            0,
+            2,
             3,
             3,
             9,
@@ -32574,67 +32760,67 @@
             3,
             0,
             0,
-            9,
-            0
-          ],
-          [
-            0,
-            5,
-            4,
-            0,
-            0,
-            0,
-            2,
-            0,
-            2,
-            4,
-            0,
-            5,
-            5,
-            3,
-            5,
-            4,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            7,
-            7,
-            0
-          ],
-          [
-            0,
-            3,
-            6,
-            2,
-            0,
-            0,
-            2,
-            3,
-            0,
-            3,
-            0,
-            2,
-            2,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
             11,
+            0
+          ],
+          [
+            0,
+            5,
+            5,
+            0,
+            0,
+            0,
+            2,
+            0,
+            2,
+            5,
+            3,
+            6,
+            6,
+            3,
+            5,
+            4,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            7,
+            7,
+            0
+          ],
+          [
+            0,
+            3,
+            6,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            13,
             2,
             0
           ],
           [
             0,
             0,
-            6,
+            7,
             7,
             0,
             0,
@@ -32653,8 +32839,8 @@
             0,
             0,
             0,
-            13,
-            5,
+            16,
+            6,
             0,
             0
           ],
@@ -32662,8 +32848,8 @@
             0,
             0,
             2,
-            9,
-            6,
+            10,
+            7,
             0,
             0,
             0,
@@ -32673,6 +32859,32 @@
             0,
             0,
             2,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            7,
+            15,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            10,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0,
             0,
             0,
@@ -32681,32 +32893,6 @@
             0,
             7,
             14,
-            3,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            4,
-            8,
-            7,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            7,
-            12,
             6,
             0,
             0,
@@ -32717,8 +32903,8 @@
             0,
             0,
             0,
-            4,
-            10,
+            6,
+            11,
             6,
             0,
             0,
@@ -32744,7 +32930,7 @@
             0,
             0,
             0,
-            0,
+            2,
             0,
             3,
             3,
@@ -32774,7 +32960,7 @@
             0,
             0,
             0,
-            0,
+            2,
             4,
             3,
             5,
@@ -32783,8 +32969,8 @@
             3,
             0,
             6,
-            0,
-            2,
+            3,
+            3,
             2,
             0,
             0,
@@ -32807,7 +32993,7 @@
             0,
             0,
             2,
-            0,
+            4,
             0,
             2,
             3,
@@ -38558,7 +38744,7 @@
             0.0,
             59.6,
             100.0,
-            90.0,
+            90.5,
             95.7,
             56.5,
             50.0,
@@ -38582,13 +38768,13 @@
             100.0,
             50.0,
             null,
-            33.3,
-            60.7,
+            50.0,
+            60.6,
             54.2,
             56.2,
-            71.9,
-            39.1,
-            41.7,
+            72.7,
+            46.2,
+            46.2,
             0.0,
             66.7,
             null,
@@ -38609,18 +38795,18 @@
             null,
             null,
             null,
-            0.0,
-            30.0,
-            66.7,
-            50.0,
-            45.5,
+            20.0,
+            36.4,
             60.0,
-            40.0,
+            50.0,
+            53.8,
+            60.0,
+            57.1,
             null,
-            null,
+            50.0,
             null,
             0.0,
-            null,
+            50.0,
             null,
             null,
             null,
@@ -38633,7 +38819,7 @@
             null,
             null,
             null,
-            100.0,
+            66.7,
             null,
             null,
             null,
@@ -38641,16 +38827,16 @@
             20.0,
             33.3,
             42.9,
-            25.0,
+            40.0,
             null,
             null,
             null,
-            null,
+            50.0,
             null,
             66.7,
             null,
             null,
-            33.3,
+            28.6,
             null
           ],
           [
@@ -38670,14 +38856,14 @@
             100.0,
             33.3,
             null,
+            50.0,
             null,
             null,
             null,
             null,
             null,
             null,
-            null,
-            33.3,
+            28.6,
             null
           ],
           [
@@ -38692,14 +38878,14 @@
             0.0,
             null,
             33.3,
-            33.3,
+            25.0,
             0.0,
-            null,
+            66.7,
             null,
             40.0,
             null,
             null,
-            0.0,
+            25.0,
             33.3,
             null,
             null,
@@ -38717,7 +38903,7 @@
             null,
             0.0,
             null,
-            50.0,
+            33.3,
             null,
             null,
             66.7,
@@ -38738,7 +38924,7 @@
             null,
             null,
             60.0,
-            40.0,
+            50.0,
             null,
             null,
             null,
@@ -38756,7 +38942,7 @@
             50.0,
             null,
             null,
-            50.0,
+            33.3,
             50.0,
             null,
             null
@@ -38765,35 +38951,35 @@
             null,
             null,
             50.0,
+            29.4,
+            50.0,
+            null,
+            null,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            50.0,
+            null,
+            null,
+            null,
+            33.3,
+            0.0,
+            20.0,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            0.0,
+            33.3,
             28.6,
-            50.0,
-            null,
-            null,
-            0.0,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            50.0,
-            null,
-            null,
-            null,
-            33.3,
-            0.0,
-            25.0,
-            null,
-            null
-          ],
-          [
-            null,
-            null,
-            0.0,
-            33.3,
-            30.8,
             66.7,
             null,
             null,
@@ -38835,7 +39021,7 @@
             null,
             null,
             66.7,
-            75.0,
+            80.0,
             14.3,
             null,
             null,
@@ -38849,7 +39035,7 @@
             null,
             50.0,
             33.3,
-            42.9,
+            37.5,
             null,
             0.0,
             null,
@@ -38859,7 +39045,7 @@
             null,
             null,
             null,
-            50.0,
+            60.0,
             50.0,
             30.0,
             25.0,
@@ -38878,19 +39064,19 @@
             null,
             null,
             0.0,
-            0.0,
+            40.0,
             20.0,
             25.0,
             33.3,
             33.3,
-            50.0,
+            41.7,
             25.0,
             50.0,
             null,
             null,
             null,
             null,
-            null,
+            0.0,
             null,
             null,
             null,
@@ -38908,7 +39094,7 @@
             null,
             50.0,
             0.0,
-            0.0,
+            25.0,
             100.0,
             0.0,
             null,
@@ -39235,7 +39421,7 @@
             3,
             47,
             16,
-            40,
+            42,
             23,
             23,
             6,
@@ -39259,14 +39445,14 @@
             2,
             4,
             0,
-            3,
-            28,
+            6,
+            33,
             24,
             16,
-            32,
-            23,
-            12,
-            3,
+            33,
+            26,
+            13,
+            4,
             3,
             0,
             0,
@@ -39286,18 +39472,18 @@
             0,
             0,
             0,
-            4,
-            10,
-            9,
-            14,
+            5,
             11,
+            10,
+            14,
+            13,
             5,
-            5,
+            7,
             0,
-            0,
+            2,
             0,
             3,
-            0,
+            2,
             0,
             0,
             0,
@@ -39310,7 +39496,7 @@
             0,
             0,
             0,
-            2,
+            3,
             0,
             0,
             0,
@@ -39318,16 +39504,16 @@
             5,
             6,
             7,
-            4,
+            5,
             0,
             0,
             0,
-            0,
+            2,
             0,
             3,
             0,
             0,
-            6,
+            7,
             0
           ],
           [
@@ -39347,14 +39533,14 @@
             3,
             3,
             0,
+            2,
             0,
             0,
             0,
             0,
             0,
             0,
-            0,
-            6,
+            7,
             0
           ],
           [
@@ -39369,14 +39555,14 @@
             2,
             0,
             3,
-            3,
             4,
-            0,
+            4,
+            3,
             0,
             5,
             0,
             0,
-            3,
+            4,
             3,
             0,
             0,
@@ -39394,7 +39580,7 @@
             0,
             2,
             0,
-            2,
+            3,
             0,
             0,
             6,
@@ -39415,62 +39601,62 @@
             0,
             0,
             10,
+            6,
+            0,
+            0,
+            0,
+            4,
+            3,
+            0,
+            0,
+            2,
+            6,
+            0,
+            0,
+            0,
+            3,
+            4,
+            2,
+            0,
+            0,
+            3,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            17,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            3,
+            6,
             5,
             0,
-            0,
-            0,
-            4,
-            3,
-            0,
-            0,
-            2,
-            6,
-            0,
-            0,
-            0,
-            3,
-            4,
-            2,
-            0,
-            0,
-            2,
-            6,
-            0,
             0
           ],
           [
             0,
             0,
-            2,
+            3,
+            3,
             14,
-            2,
-            0,
-            0,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            4,
-            0,
-            0,
-            0,
-            3,
-            6,
-            4,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            3,
-            3,
-            13,
             3,
             0,
             0,
@@ -39512,7 +39698,7 @@
             0,
             0,
             6,
-            4,
+            5,
             7,
             0,
             0,
@@ -39526,7 +39712,7 @@
             0,
             2,
             3,
-            7,
+            8,
             0,
             3,
             0,
@@ -39536,7 +39722,7 @@
             0,
             0,
             0,
-            4,
+            5,
             8,
             10,
             4,
@@ -39555,19 +39741,19 @@
             0,
             0,
             2,
-            3,
+            5,
             5,
             8,
             6,
             18,
-            10,
+            12,
             4,
             6,
             0,
             0,
             0,
             0,
-            0,
+            2,
             0,
             0,
             0,
@@ -39585,7 +39771,7 @@
             0,
             2,
             3,
-            3,
+            4,
             2,
             5,
             0,

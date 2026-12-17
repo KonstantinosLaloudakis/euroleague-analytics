@@ -35971,5 +35971,644 @@
         "GmSc":5.3,
         "PIR":6.0,
         "PTS":9.0
+    },
+    {
+        "PlayerCode":"012233",
+        "PlayerName":"AKSU, YAGIZ",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"009025",
+        "PlayerName":"BROWN, ANTHONY",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":-1.6,
+        "PIR":-3.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"013250",
+        "PlayerName":"DEJULIUS, DAVID",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":11.3,
+        "PIR":11.0,
+        "PTS":16.0
+    },
+    {
+        "PlayerCode":"013285",
+        "PlayerName":"DOTSON, DEVON",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":-1.5,
+        "PIR":-4.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"014785",
+        "PlayerName":"JEFFRIES, DAQUAN",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":9.6,
+        "PIR":13.0,
+        "PTS":12.0
+    },
+    {
+        "PlayerCode":"005763",
+        "PlayerName":"KORKMAZ, FURKAN",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":3.6,
+        "PIR":4.0,
+        "PTS":5.0
+    },
+    {
+        "PlayerCode":"009680",
+        "PlayerName":"MORGAN, CONOR",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":17.7,
+        "PIR":21.0,
+        "PTS":14.0
+    },
+    {
+        "PlayerCode":"014786",
+        "PlayerName":"NOWELL, JAYLEN",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":3.4,
+        "PIR":6.0,
+        "PTS":7.0
+    },
+    {
+        "PlayerCode":"014207",
+        "PlayerName":"OMORUYI, EUGENE",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":-1.6,
+        "PIR":2.0,
+        "PTS":1.0
+    },
+    {
+        "PlayerCode":"015550",
+        "PlayerName":"SISSOKO, MADY",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":4.1,
+        "PIR":7.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"006661",
+        "PlayerName":"WILBEKIN, SCOTTIE",
+        "TeamCode":"BES",
+        "GameCode":167,
+        "GmSc":13.2,
+        "PIR":22.0,
+        "PTS":20.0
+    },
+    {
+        "PlayerCode":"008985",
+        "PlayerName":"BOLMARO, LEANDRO",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":9.8,
+        "PIR":15.0,
+        "PTS":13.0
+    },
+    {
+        "PlayerCode":"014782",
+        "PlayerName":"BURNELL, JASON",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":2.4,
+        "PIR":4.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"013929",
+        "PlayerName":"COLE, RJ",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":8.1,
+        "PIR":12.0,
+        "PTS":11.0
+    },
+    {
+        "PlayerCode":"013385",
+        "PlayerName":"DIOP, OUSMANE",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":0.4,
+        "PIR":1.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"011205",
+        "PlayerName":"HALL, DEVON",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":13.1,
+        "PIR":16.0,
+        "PTS":15.0
+    },
+    {
+        "PlayerCode":"014783",
+        "PlayerName":"MATHEWS, GARRISON",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":-2.1,
+        "PIR":-3.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"015557",
+        "PlayerName":"ONYEMA, ZE'RIK",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"008829",
+        "PlayerName":"PETERS, ALEC",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":1.0,
+        "PIR":2.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"001518",
+        "PlayerName":"RICCI, GIAMPAOLO",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":3.2,
+        "PIR":3.0,
+        "PTS":5.0
+    },
+    {
+        "PlayerCode":"011078",
+        "PlayerName":"THOMPSON, DARIUS",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":12.4,
+        "PIR":18.0,
+        "PTS":14.0
+    },
+    {
+        "PlayerCode":"006509",
+        "PlayerName":"TONUT, STEFANO",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":-0.7,
+        "PIR":-1.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"012878",
+        "PlayerName":"WRIGHT, MOSES",
+        "TeamCode":"MIL",
+        "GameCode":167,
+        "GmSc":20.3,
+        "PIR":33.0,
+        "PTS":22.0
+    },
+    {
+        "PlayerCode":"014735",
+        "PlayerName":"DUARTE, CHRIS",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":13.5,
+        "PIR":20.0,
+        "PTS":18.0
+    },
+    {
+        "PlayerCode":"014107",
+        "PlayerName":"JOKSIMOVIC, STEFAN",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":5.0,
+        "PIR":6.0,
+        "PTS":10.0
+    },
+    {
+        "PlayerCode":"008325",
+        "PlayerName":"KAMENJAS, KENAN",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":9.4,
+        "PIR":17.0,
+        "PTS":6.0
+    },
+    {
+        "PlayerCode":"005713",
+        "PlayerName":"KURUCS, RODIONS",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":-0.5,
+        "PIR":0.0,
+        "PTS":4.0
+    },
+    {
+        "PlayerCode":"014734",
+        "PlayerName":"LAWSON, A.J.",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":5.3,
+        "PIR":9.0,
+        "PTS":8.0
+    },
+    {
+        "PlayerCode":"011579",
+        "PlayerName":"PERRIN, ZACHARIE",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":3.5,
+        "PIR":7.0,
+        "PTS":4.0
+    },
+    {
+        "PlayerCode":"013289",
+        "PlayerName":"SANTOS, MARCIO",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"007230",
+        "PlayerName":"SEDEKERSKIS, TADAS",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":5.6,
+        "PIR":8.0,
+        "PTS":6.0
+    },
+    {
+        "PlayerCode":"014152",
+        "PlayerName":"SIMMONS, KOBI",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":13.7,
+        "PIR":19.0,
+        "PTS":13.0
+    },
+    {
+        "PlayerCode":"007109",
+        "PlayerName":"SMITS, ROLANDS",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":0.6,
+        "PIR":0.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"008173",
+        "PlayerName":"SPAGNOLO, MATTEO",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":3.6,
+        "PIR":6.0,
+        "PTS":5.0
+    },
+    {
+        "PlayerCode":"012700",
+        "PlayerName":"STEWART, DJ",
+        "TeamCode":"BAS",
+        "GameCode":168,
+        "GmSc":-0.3,
+        "PIR":-2.0,
+        "PTS":4.0
+    },
+    {
+        "PlayerCode":"007553",
+        "PlayerName":"BALCEROWSKI, OLEK",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":1.7,
+        "PIR":0.0,
+        "PTS":6.0
+    },
+    {
+        "PlayerCode":"009992",
+        "PlayerName":"BRIZUELA, DARIO",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":2.6,
+        "PIR":4.0,
+        "PTS":8.0
+    },
+    {
+        "PlayerCode":"015141",
+        "PlayerName":"EVBUOMWAN, TOSAN",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":0.3,
+        "PIR":2.0,
+        "PTS":3.0
+    },
+    {
+        "PlayerCode":"013855",
+        "PlayerName":"GIBSON, UMOJA",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":3.7,
+        "PIR":7.0,
+        "PTS":4.0
+    },
+    {
+        "PlayerCode":"009661",
+        "PlayerName":"HAYES, KILLIAN",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":-4.0,
+        "PIR":-7.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"012879",
+        "PlayerName":"KONE, ABDU",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":0.2,
+        "PIR":0.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"015138",
+        "PlayerName":"MARTIN, TYRESE",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":7.7,
+        "PIR":10.0,
+        "PTS":10.0
+    },
+    {
+        "PlayerCode":"015140",
+        "PlayerName":"NKAMHOUA, OLIVIER",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":5.9,
+        "PIR":11.0,
+        "PTS":6.0
+    },
+    {
+        "PlayerCode":"007464",
+        "PlayerName":"PARRA, JOEL",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":13.9,
+        "PIR":21.0,
+        "PTS":18.0
+    },
+    {
+        "PlayerCode":"014008",
+        "PlayerName":"ROBINSON, JUSTIN",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":9.9,
+        "PIR":15.0,
+        "PTS":9.0
+    },
+    {
+        "PlayerCode":"010062",
+        "PlayerName":"UBAL, AGUSTIN",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":7.0,
+        "PIR":11.0,
+        "PTS":6.0
+    },
+    {
+        "PlayerCode":"015139",
+        "PlayerName":"UMUDE, STANLEY",
+        "TeamCode":"BAR",
+        "GameCode":168,
+        "GmSc":-3.2,
+        "PIR":-6.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"007527",
+        "PlayerName":"BADIO, BRANCOU",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":4.0,
+        "PIR":5.0,
+        "PTS":5.0
+    },
+    {
+        "PlayerCode":"006760",
+        "PlayerName":"BONGA, ISAAC",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":-0.6,
+        "PIR":-1.0,
+        "PTS":1.0
+    },
+    {
+        "PlayerCode":"008811",
+        "PlayerName":"FALL, MOUSTAPHA",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":1.1,
+        "PIR":2.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"007975",
+        "PlayerName":"FRANCISCO, SYLVAIN",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":9.5,
+        "PIR":17.0,
+        "PTS":16.0
+    },
+    {
+        "PlayerCode":"011204",
+        "PlayerName":"GRANT, JERIAN",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":-0.8,
+        "PIR":-1.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"008962",
+        "PlayerName":"HAYES-DAVIS, NIGEL",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":11.4,
+        "PIR":13.0,
+        "PTS":14.0
+    },
+    {
+        "PlayerCode":"012712",
+        "PlayerName":"HERNANGOMEZ, JUANCHO",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":2.6,
+        "PIR":3.0,
+        "PTS":5.0
+    },
+    {
+        "PlayerCode":"003842",
+        "PlayerName":"LESSORT, MATHIAS",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":20.4,
+        "PIR":28.0,
+        "PTS":18.0
+    },
+    {
+        "PlayerCode":"012774",
+        "PlayerName":"NUNN, KENDRICK",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":2.9,
+        "PIR":5.0,
+        "PTS":9.0
+    },
+    {
+        "PlayerCode":"011085",
+        "PlayerName":"ROGKAVOPOULOS, NIKOLAOS",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":3.6,
+        "PIR":3.0,
+        "PTS":7.0
+    },
+    {
+        "PlayerCode":"001926",
+        "PlayerName":"SLOUKAS, KOSTAS",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":0.9,
+        "PIR":2.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"010357",
+        "PlayerName":"YABUSELE, GUERSCHON",
+        "TeamCode":"PAN",
+        "GameCode":170,
+        "GmSc":10.1,
+        "PIR":15.0,
+        "PTS":14.0
+    },
+    {
+        "PlayerCode":"014728",
+        "PlayerName":"BALDWIN, PATRICK",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0
+    },
+    {
+        "PlayerCode":"011305",
+        "PlayerName":"CARTER, TYSON",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":10.8,
+        "PIR":15.0,
+        "PTS":16.0
+    },
+    {
+        "PlayerCode":"007960",
+        "PlayerName":"DAVIDOVAC, DEJAN",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":4.9,
+        "PIR":9.0,
+        "PTS":3.0
+    },
+    {
+        "PlayerCode":"004007",
+        "PlayerName":"DOBRIC, OGNJEN",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":6.1,
+        "PIR":9.0,
+        "PTS":8.0
+    },
+    {
+        "PlayerCode":"014029",
+        "PlayerName":"IZUNDU, EBUKA",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":9.6,
+        "PIR":11.0,
+        "PTS":10.0
+    },
+    {
+        "PlayerCode":"010568",
+        "PlayerName":"JONES, CHRIS",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":22.6,
+        "PIR":28.0,
+        "PTS":25.0
+    },
+    {
+        "PlayerCode":"015396",
+        "PlayerName":"KOLOKO, CHRISTIAN",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":1.8,
+        "PIR":0.0,
+        "PTS":4.0
+    },
+    {
+        "PlayerCode":"006482",
+        "PlayerName":"KRAMER, DAVID",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":5.6,
+        "PIR":7.0,
+        "PTS":8.0
+    },
+    {
+        "PlayerCode":"012201",
+        "PlayerName":"MONEKE, CHIMA",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":5.5,
+        "PIR":9.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"011157",
+        "PlayerName":"MOTLEY, JOHNATHAN",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":0.4,
+        "PIR":2.0,
+        "PTS":2.0
+    },
+    {
+        "PlayerCode":"013363",
+        "PlayerName":"NWORA, JORDAN",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":9.5,
+        "PIR":15.0,
+        "PTS":15.0
+    },
+    {
+        "PlayerCode":"010391",
+        "PlayerName":"WEILER-BABB, NICK",
+        "TeamCode":"RED",
+        "GameCode":170,
+        "GmSc":8.8,
+        "PIR":11.0,
+        "PTS":10.0
     }
 ]
