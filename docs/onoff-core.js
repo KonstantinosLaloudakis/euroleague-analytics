@@ -83,7 +83,26 @@
     };
   }
 
+  // View of `data` without garbage-time stints (column `gt`, missing = all 0).
+  // Returns `data` itself when nothing is flagged. Cached per stints object.
+  const viewCache = new WeakMap();
+  function withoutGarbage(data) {
+    const S = data.stints;
+    if (!S || !S.gt || S.gt.indexOf(1) === -1) return data;
+    let v = viewCache.get(S);
+    if (!v) {
+      const keep = [];
+      for (let i = 0; i < S.g.length; i++) if (!S.gt[i]) keep.push(i);
+      const stints = {};
+      ['g', 'ta', 'tb', 'a', 'b', 'pa', 'pb', 'poss', 'sec'].forEach(k => { stints[k] = keep.map(i => S[k][i]); });
+      v = { stints, box: data.box ? keep.map(i => data.box[i]) : data.box };
+      viewCache.set(S, v);
+    }
+    return Object.assign({}, data, { stints: v.stints, box: v.box });
+  }
+
   function computeSplits(data, opts) {
+    if (!opts.garbage) data = withoutGarbage(data);
     const p = opts.p;
     const team = opts.team;
     const filters = opts.filters || [];
@@ -165,7 +184,7 @@
       seen.add(c);
       filters.push({ code: c, mode });
     });
-    return { code: code || null, season, team, filters };
+    return { code: code || null, season, team, filters, garbage: q.get('gt') === '1' };
   }
 
   function stateQuery(state) {
@@ -181,13 +200,15 @@
       fs.push(f.code + ':' + f.mode);
     });
     if (fs.length) parts.push('f=' + fs.join(','));
+    if (state.garbage) parts.push('gt=1');
     return parts.join('&');
   }
 
   // Lineup coverage of a player's official minutes for one team: per official game,
   // min(lineup on-court minutes, official minutes), so lineup minutes never exceed his official ones.
   // `rows` are game-log rows, `cols` the log columns (gc, team, min).
-  function coverage(data, p, team, rows, cols) {
+  function coverage(data, p, team, rows, cols, garbage) {
+    if (!garbage) data = withoutGarbage(data);
     const gi = cols.indexOf('gc'), mi = cols.indexOf('min'), ti = cols.indexOf('team');
     const S = data.stints;
     const onSec = {};
@@ -206,7 +227,7 @@
   }
 
   const api = {
-    coverage, MAX_FILTERS, SMALL_POSS, playerIndex, teamsFor, candidates, computeSplits, parseState, stateQuery,
+    coverage, withoutGarbage, MAX_FILTERS, SMALL_POSS, playerIndex, teamsFor, candidates, computeSplits, parseState, stateQuery,
   };
   if (typeof window !== 'undefined') window.OnOffCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

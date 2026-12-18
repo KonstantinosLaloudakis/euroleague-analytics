@@ -94,7 +94,14 @@
     .oo-explain { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
     .oo-empty a { color: var(--accent-blue); }
 
+    .oo-check { flex-direction: row; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+    .oo-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-blue); cursor: pointer; }
+    .oo-check span { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 400; color: var(--text-primary); }
+    .oo-check-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .oo-check a { color: var(--accent-blue); font-size: 13px; padding: 8px 4px; }
+
     @media (max-width: 640px) {
+      .oo-check { min-height: 44px; }
       .oo-controls { flex-direction: column; align-items: stretch; }
       .oo-search { flex: none; }
       .onoff-page select, .onoff-page input[type=search] { min-height: 44px; }
@@ -133,6 +140,11 @@
       </div>
       <label class="oo-field"><span>Season</span><select id="oo-season"></select></label>
       <label class="oo-field" id="oo-team-field" hidden><span>Team</span><select id="oo-team"></select></label>
+      <div class="oo-field oo-check">
+        <label class="oo-check-label">
+          <input type="checkbox" id="oo-garbage"><span>Include garbage time</span></label>
+        <a href="about.html#garbage-time" aria-label="What is garbage time?">?</a>
+      </div>
     </div>
 
     <div id="oo-content" aria-live="polite"></div>

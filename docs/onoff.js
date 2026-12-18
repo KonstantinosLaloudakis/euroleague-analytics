@@ -15,6 +15,7 @@ const oo = {
   rows: [],           // filter rows: {idx, code, side, mode}; idx null while nothing is picked
   cands: null,        // OnOffCore.candidates() for the current player/team
   teams: [],
+  garbage: false,     // include garbage-time stints
   gameLog: undefined, // player's game log (undefined = not tried, null = failed)
   token: 0,           // drops results of superseded loads
 };
@@ -46,6 +47,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadSearch();
   bindControls();
   const parsed = OnOffCore.parseState(location.search);
+  oo.garbage = parsed.garbage;
+  $('oo-garbage').checked = oo.garbage;
   try {
     if (parsed.code) await openPlayer(parsed);
     else await openDefault();
@@ -183,12 +186,18 @@ function syncUrl() {
     code: oo.state.code, season: oo.state.season,
     team: oo.teams.length >= 2 ? oo.state.team : null,
     filters: oo.rows.filter(r => r.code).map(r => ({ code: r.code, mode: r.mode })),
+    garbage: oo.garbage,
   };
   history.replaceState(null, '', location.pathname + '?' + OnOffCore.stateQuery(st));
 }
 
 // ── Controls ────────────────────────────────────────────────────────────────
 function bindControls() {
+  $('oo-garbage').addEventListener('change', () => {
+    oo.garbage = $('oo-garbage').checked;
+    if (oo.data && oo.state.code) render();
+    syncUrl();
+  });
   $('oo-season').addEventListener('change', () => {
     openPlayer({ code: oo.state.code, season: parseInt($('oo-season').value, 10), team: null, filters: currentFilterCodes() }).catch(fail);
   });
@@ -294,8 +303,8 @@ function render(badSeason) {
   const d = oo.data;
   const p = OnOffCore.playerIndex(d, oo.state.code);
   const team = oo.state.team;
-  const base = OnOffCore.computeSplits(d, { p, team, filters: [] });
-  const res = OnOffCore.computeSplits(d, { p, team, filters: activeFilters() });
+  const base = OnOffCore.computeSplits(d, { p, team, filters: [], garbage: oo.garbage });
+  const res = OnOffCore.computeSplits(d, { p, team, filters: activeFilters(), garbage: oo.garbage });
   const name = d.players[p].name;
 
   let html = '';
@@ -327,7 +336,7 @@ function coverageHtml() {
   if (!log || !log.cols || !log.seasons) return '';
   const rows = log.seasons[String(oo.state.season)];
   if (!rows || !rows.length || log.cols.indexOf('min') < 0 || log.cols.indexOf('gc') < 0) return '';
-  const c = OnOffCore.coverage(oo.data, OnOffCore.playerIndex(oo.data, oo.state.code), oo.state.team, rows, log.cols);
+  const c = OnOffCore.coverage(oo.data, OnOffCore.playerIndex(oo.data, oo.state.code), oo.state.team, rows, log.cols, oo.garbage);
   if (!(c.official > 0)) return '';
   const when = oo.state.season === Math.max.apply(null, oo.index.seasons)
     ? 'this season' : 'in ' + ooSeasonLabel(oo.state.season);
