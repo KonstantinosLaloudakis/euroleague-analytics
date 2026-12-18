@@ -1,0 +1,1990 @@
+[
+    {
+        "Player":"HIFI, NADIR",
+        "Team":"PRS",
+        "Action_WPA":857.674881337,
+        "Plays":735,
+        "WPA_Rank":1
+    },
+    {
+        "Player":"VEZENKOV, SASHA",
+        "Team":"OLY",
+        "Action_WPA":845.2319236945,
+        "Plays":546,
+        "WPA_Rank":2
+    },
+    {
+        "Player":"SHORTS, TJ",
+        "Team":"PAM",
+        "Action_WPA":790.9925178032,
+        "Plays":858,
+        "WPA_Rank":3
+    },
+    {
+        "Player":"ROBINSON, JUSTIN",
+        "Team":"BAR",
+        "Action_WPA":745.69052553,
+        "Plays":671,
+        "WPA_Rank":4
+    },
+    {
+        "Player":"EDWARDS, CARSEN",
+        "Team":"ZAL",
+        "Action_WPA":679.6455833995,
+        "Plays":626,
+        "WPA_Rank":5
+    },
+    {
+        "Player":"JONES, CARLIK",
+        "Team":"PAR",
+        "Action_WPA":673.8999117644,
+        "Plays":754,
+        "WPA_Rank":6
+    },
+    {
+        "Player":"NUNN, KENDRICK",
+        "Team":"PAN",
+        "Action_WPA":653.8105326809,
+        "Plays":415,
+        "WPA_Rank":7
+    },
+    {
+        "Player":"BROOKS, ARMONI",
+        "Team":"PAM",
+        "Action_WPA":648.2079495251,
+        "Plays":618,
+        "WPA_Rank":8
+    },
+    {
+        "Player":"FOURNIER, EVAN",
+        "Team":"OLY",
+        "Action_WPA":618.6396105742,
+        "Plays":564,
+        "WPA_Rank":9
+    },
+    {
+        "Player":"WRIGHT, MOSES",
+        "Team":"MIL",
+        "Action_WPA":602.5253362538,
+        "Plays":654,
+        "WPA_Rank":10
+    },
+    {
+        "Player":"WILBEKIN, SCOTTIE",
+        "Team":"BES",
+        "Action_WPA":583.1458465535,
+        "Plays":544,
+        "WPA_Rank":11
+    },
+    {
+        "Player":"GRIGONIS, MARIUS",
+        "Team":"ZAL",
+        "Action_WPA":576.94924416,
+        "Plays":437,
+        "WPA_Rank":12
+    },
+    {
+        "Player":"BRYANT, ELIJAH",
+        "Team":"HTA",
+        "Action_WPA":568.9872111661,
+        "Plays":736,
+        "WPA_Rank":13
+    },
+    {
+        "Player":"BACON, DWAYNE",
+        "Team":"DUB",
+        "Action_WPA":547.7777514493,
+        "Plays":614,
+        "WPA_Rank":14
+    },
+    {
+        "Player":"BLAKENEY, ANTONIO",
+        "Team":"HTA",
+        "Action_WPA":537.3512564305,
+        "Plays":474,
+        "WPA_Rank":15
+    },
+    {
+        "Player":"MOORE, WENDELL",
+        "Team":"VIR",
+        "Action_WPA":528.982949727,
+        "Plays":548,
+        "WPA_Rank":16
+    },
+    {
+        "Player":"SHIELDS, SHAVON",
+        "Team":"ULK",
+        "Action_WPA":507.6018365095,
+        "Plays":492,
+        "WPA_Rank":17
+    },
+    {
+        "Player":"CLARK III, JIMMY",
+        "Team":"TEL",
+        "Action_WPA":502.6819446428,
+        "Plays":671,
+        "WPA_Rank":18
+    },
+    {
+        "Player":"FELIZ, ANDRES",
+        "Team":"MAD",
+        "Action_WPA":499.0369442253,
+        "Plays":690,
+        "WPA_Rank":19
+    },
+    {
+        "Player":"DIARRA, ALIOU",
+        "Team":"VIR",
+        "Action_WPA":497.851634562,
+        "Plays":615,
+        "WPA_Rank":20
+    },
+    {
+        "Player":"NWORA, JORDAN",
+        "Team":"RED",
+        "Action_WPA":484.6425922908,
+        "Plays":573,
+        "WPA_Rank":21
+    },
+    {
+        "Player":"WASHINGTON, DUANE",
+        "Team":"MUN",
+        "Action_WPA":483.5622407946,
+        "Plays":594,
+        "WPA_Rank":22
+    },
+    {
+        "Player":"MADAR, YAM",
+        "Team":"TEL",
+        "Action_WPA":474.451247644,
+        "Plays":609,
+        "WPA_Rank":23
+    },
+    {
+        "Player":"BALDWIN IV, WADE",
+        "Team":"ULK",
+        "Action_WPA":466.4705967846,
+        "Plays":601,
+        "WPA_Rank":24
+    },
+    {
+        "Player":"RHODEN, JARED",
+        "Team":"PRS",
+        "Action_WPA":457.4665957538,
+        "Plays":530,
+        "WPA_Rank":25
+    },
+    {
+        "Player":"CARR, MARCUS",
+        "Team":"VIR",
+        "Action_WPA":457.2887801494,
+        "Plays":553,
+        "WPA_Rank":26
+    },
+    {
+        "Player":"MALEDON, THEO",
+        "Team":"MAD",
+        "Action_WPA":447.1754460414,
+        "Plays":695,
+        "WPA_Rank":27
+    },
+    {
+        "Player":"HORTON TUCKER, TALEN",
+        "Team":"ULK",
+        "Action_WPA":446.1687653258,
+        "Plays":649,
+        "WPA_Rank":28
+    },
+    {
+        "Player":"FRAZIER, TRENT",
+        "Team":"VIR",
+        "Action_WPA":444.5214170073,
+        "Plays":513,
+        "WPA_Rank":29
+    },
+    {
+        "Player":"BRIZUELA, DARIO",
+        "Team":"BAR",
+        "Action_WPA":444.3329678262,
+        "Plays":425,
+        "WPA_Rank":30
+    },
+    {
+        "Player":"TUBELIS, AZUOLAS",
+        "Team":"ZAL",
+        "Action_WPA":443.1052403875,
+        "Plays":609,
+        "WPA_Rank":31
+    },
+    {
+        "Player":"TAYLOR, KAMERON",
+        "Team":"PAM",
+        "Action_WPA":442.1108721395,
+        "Plays":582,
+        "WPA_Rank":32
+    },
+    {
+        "Player":"HALL, DEVON",
+        "Team":"MIL",
+        "Action_WPA":441.0422839481,
+        "Plays":513,
+        "WPA_Rank":33
+    },
+    {
+        "Player":"ETIENNE, TYSON",
+        "Team":"PRS",
+        "Action_WPA":440.0580256008,
+        "Plays":419,
+        "WPA_Rank":34
+    },
+    {
+        "Player":"MICIC, VASILIJE",
+        "Team":"HTA",
+        "Action_WPA":437.8701597733,
+        "Plays":560,
+        "WPA_Rank":35
+    },
+    {
+        "Player":"SARIC, DARIO",
+        "Team":"IST",
+        "Action_WPA":437.1085890959,
+        "Plays":642,
+        "WPA_Rank":36
+    },
+    {
+        "Player":"ALSTON JR., DERRICK",
+        "Team":"VIR",
+        "Action_WPA":434.2032288666,
+        "Plays":463,
+        "WPA_Rank":37
+    },
+    {
+        "Player":"BOLMARO, LEANDRO",
+        "Team":"MIL",
+        "Action_WPA":431.8980535325,
+        "Plays":550,
+        "WPA_Rank":38
+    },
+    {
+        "Player":"KABENGELE, MFIONDU",
+        "Team":"DUB",
+        "Action_WPA":425.0569564826,
+        "Plays":659,
+        "WPA_Rank":39
+    },
+    {
+        "Player":"THIEMANN, JOHANNES",
+        "Team":"MUN",
+        "Action_WPA":424.9848982674,
+        "Plays":531,
+        "WPA_Rank":40
+    },
+    {
+        "Player":"LESSORT, MATHIAS",
+        "Team":"PAN",
+        "Action_WPA":423.0650915967,
+        "Plays":646,
+        "WPA_Rank":41
+    },
+    {
+        "Player":"OBST, ANDREAS",
+        "Team":"MUN",
+        "Action_WPA":422.3014787438,
+        "Plays":497,
+        "WPA_Rank":42
+    },
+    {
+        "Player":"FRANCISCO, SYLVAIN",
+        "Team":"PAN",
+        "Action_WPA":417.8633132061,
+        "Plays":673,
+        "WPA_Rank":43
+    },
+    {
+        "Player":"JONES, CHRIS",
+        "Team":"RED",
+        "Action_WPA":409.3418458669,
+        "Plays":449,
+        "WPA_Rank":44
+    },
+    {
+        "Player":"CARTER, TYSON",
+        "Team":"RED",
+        "Action_WPA":408.03424853,
+        "Plays":454,
+        "WPA_Rank":45
+    },
+    {
+        "Player":"VALANCIUNAS, JONAS",
+        "Team":"ZAL",
+        "Action_WPA":404.592734536,
+        "Plays":713,
+        "WPA_Rank":46
+    },
+    {
+        "Player":"HERRERA, SEBASTIAN",
+        "Team":"PRS",
+        "Action_WPA":402.4576743507,
+        "Plays":460,
+        "WPA_Rank":47
+    },
+    {
+        "Player":"STRAZEL, MATTHEW",
+        "Team":"IST",
+        "Action_WPA":400.1755464321,
+        "Plays":601,
+        "WPA_Rank":48
+    },
+    {
+        "Player":"NDIAYE, MBAYE",
+        "Team":"OLY",
+        "Action_WPA":397.5385062824,
+        "Plays":410,
+        "WPA_Rank":49
+    },
+    {
+        "Player":"HAYES-DAVIS, NIGEL",
+        "Team":"PAN",
+        "Action_WPA":393.104474169,
+        "Plays":422,
+        "WPA_Rank":50
+    },
+    {
+        "Player":"MILLS, PATTY",
+        "Team":"ASV",
+        "Action_WPA":387.0929990943,
+        "Plays":336,
+        "WPA_Rank":51
+    },
+    {
+        "Player":"PUNTER, KEVIN",
+        "Team":"BAR",
+        "Action_WPA":386.4291133507,
+        "Plays":362,
+        "WPA_Rank":52
+    },
+    {
+        "Player":"OKOBO, ELIE",
+        "Team":"DUB",
+        "Action_WPA":382.6056528558,
+        "Plays":506,
+        "WPA_Rank":53
+    },
+    {
+        "Player":"MORGAN, CONOR",
+        "Team":"BES",
+        "Action_WPA":380.735024425,
+        "Plays":381,
+        "WPA_Rank":54
+    },
+    {
+        "Player":"MIROTIC, NIKOLA",
+        "Team":"PAM",
+        "Action_WPA":379.933739029,
+        "Plays":427,
+        "WPA_Rank":55
+    },
+    {
+        "Player":"PAYNE, CAMERON",
+        "Team":"IST",
+        "Action_WPA":378.1881666833,
+        "Plays":493,
+        "WPA_Rank":56
+    },
+    {
+        "Player":"OTURU, DAN",
+        "Team":"HTA",
+        "Action_WPA":372.5642288681,
+        "Plays":569,
+        "WPA_Rank":57
+    },
+    {
+        "Player":"GACH, BOTH",
+        "Team":"ASV",
+        "Action_WPA":371.8733075078,
+        "Plays":441,
+        "WPA_Rank":58
+    },
+    {
+        "Player":"BESSON, HUGO",
+        "Team":"ASV",
+        "Action_WPA":369.9716906156,
+        "Plays":468,
+        "WPA_Rank":59
+    },
+    {
+        "Player":"BROWN, STERLING",
+        "Team":"ZAL",
+        "Action_WPA":367.846466965,
+        "Plays":403,
+        "WPA_Rank":60
+    },
+    {
+        "Player":"SORKIN, ROMAN",
+        "Team":"TEL",
+        "Action_WPA":363.2280045236,
+        "Plays":462,
+        "WPA_Rank":61
+    },
+    {
+        "Player":"COLE, RJ",
+        "Team":"MIL",
+        "Action_WPA":362.9633201365,
+        "Plays":463,
+        "WPA_Rank":62
+    },
+    {
+        "Player":"GUDURIC, MARKO",
+        "Team":"MIL",
+        "Action_WPA":362.3212991154,
+        "Plays":385,
+        "WPA_Rank":63
+    },
+    {
+        "Player":"HAYES, KEVARRIUS",
+        "Team":"PAR",
+        "Action_WPA":359.7267977282,
+        "Plays":437,
+        "WPA_Rank":64
+    },
+    {
+        "Player":"MALCOLM, COLLIN",
+        "Team":"IST",
+        "Action_WPA":355.0109606515,
+        "Plays":423,
+        "WPA_Rank":65
+    },
+    {
+        "Player":"LEDAY, ZACH",
+        "Team":"HTA",
+        "Action_WPA":353.3460671525,
+        "Plays":474,
+        "WPA_Rank":66
+    },
+    {
+        "Player":"WALKER IV, LONNIE",
+        "Team":"BES",
+        "Action_WPA":351.514670313,
+        "Plays":287,
+        "WPA_Rank":67
+    },
+    {
+        "Player":"DUARTE, CHRIS",
+        "Team":"BAS",
+        "Action_WPA":350.9135444024,
+        "Plays":447,
+        "WPA_Rank":68
+    },
+    {
+        "Player":"PARRA, JOEL",
+        "Team":"BAR",
+        "Action_WPA":348.5245189466,
+        "Plays":464,
+        "WPA_Rank":69
+    },
+    {
+        "Player":"WATERS, TREMONT",
+        "Team":"ASV",
+        "Action_WPA":345.8923851351,
+        "Plays":530,
+        "WPA_Rank":70
+    },
+    {
+        "Player":"BALCEROWSKI, OLEK",
+        "Team":"BAR",
+        "Action_WPA":339.4708603081,
+        "Plays":419,
+        "WPA_Rank":71
+    },
+    {
+        "Player":"COLSON, BONZIE",
+        "Team":"TEL",
+        "Action_WPA":337.5918632682,
+        "Plays":428,
+        "WPA_Rank":72
+    },
+    {
+        "Player":"MONEKE, CHIMA",
+        "Team":"RED",
+        "Action_WPA":333.6555019009,
+        "Plays":428,
+        "WPA_Rank":73
+    },
+    {
+        "Player":"CLYBURN, WILL",
+        "Team":"ULK",
+        "Action_WPA":333.538309026,
+        "Plays":520,
+        "WPA_Rank":74
+    },
+    {
+        "Player":"LOYD, JORDAN",
+        "Team":"IST",
+        "Action_WPA":322.5766454625,
+        "Plays":506,
+        "WPA_Rank":75
+    },
+    {
+        "Player":"LARKIN, SHANE",
+        "Team":"ULK",
+        "Action_WPA":320.6065641337,
+        "Plays":339,
+        "WPA_Rank":76
+    },
+    {
+        "Player":"MARTIN, TYRESE",
+        "Team":"BAR",
+        "Action_WPA":317.0095655485,
+        "Plays":502,
+        "WPA_Rank":77
+    },
+    {
+        "Player":"WARD, TYSON",
+        "Team":"OLY",
+        "Action_WPA":315.4304075008,
+        "Plays":488,
+        "WPA_Rank":78
+    },
+    {
+        "Player":"TAVARES, WALTER",
+        "Team":"MAD",
+        "Action_WPA":313.4949398777,
+        "Plays":589,
+        "WPA_Rank":79
+    },
+    {
+        "Player":"HOARD, JAYLEN",
+        "Team":"TEL",
+        "Action_WPA":304.383821796,
+        "Plays":498,
+        "WPA_Rank":80
+    },
+    {
+        "Player":"SAKO, NEAL",
+        "Team":"PAM",
+        "Action_WPA":302.1500635116,
+        "Plays":565,
+        "WPA_Rank":81
+    },
+    {
+        "Player":"YABUSELE, GUERSCHON",
+        "Team":"PAN",
+        "Action_WPA":297.9054846423,
+        "Plays":451,
+        "WPA_Rank":82
+    },
+    {
+        "Player":"ALLMAN, KYLE",
+        "Team":"PAR",
+        "Action_WPA":297.5167354144,
+        "Plays":350,
+        "WPA_Rank":83
+    },
+    {
+        "Player":"DEJULIUS, DAVID",
+        "Team":"BES",
+        "Action_WPA":296.159564749,
+        "Plays":328,
+        "WPA_Rank":84
+    },
+    {
+        "Player":"BRISSETT, O'SHAE J",
+        "Team":"TEL",
+        "Action_WPA":295.7303544371,
+        "Plays":493,
+        "WPA_Rank":85
+    },
+    {
+        "Player":"JOKUBAITIS, ROKAS",
+        "Team":"MUN",
+        "Action_WPA":291.6863398618,
+        "Plays":441,
+        "WPA_Rank":86
+    },
+    {
+        "Player":"MONTERO, JEAN",
+        "Team":"OLY",
+        "Action_WPA":290.381981263,
+        "Plays":223,
+        "WPA_Rank":87
+    },
+    {
+        "Player":"JESSUP, JUSTINIAN",
+        "Team":"MUN",
+        "Action_WPA":290.3583575596,
+        "Plays":365,
+        "WPA_Rank":88
+    },
+    {
+        "Player":"BONGA, ISAAC",
+        "Team":"PAN",
+        "Action_WPA":289.1492053474,
+        "Plays":322,
+        "WPA_Rank":89
+    },
+    {
+        "Player":"LAWSON, A.J.",
+        "Team":"BAS",
+        "Action_WPA":285.6753773348,
+        "Plays":467,
+        "WPA_Rank":90
+    },
+    {
+        "Player":"ABALDE, ALBERTO",
+        "Team":"MAD",
+        "Action_WPA":285.2513764319,
+        "Plays":333,
+        "WPA_Rank":91
+    },
+    {
+        "Player":"ODIASE, TAI",
+        "Team":"HTA",
+        "Action_WPA":281.3566228007,
+        "Plays":292,
+        "WPA_Rank":92
+    },
+    {
+        "Player":"LUWAWU-CABARROT, TIMOTHE",
+        "Team":"MAD",
+        "Action_WPA":280.8961622611,
+        "Plays":433,
+        "WPA_Rank":93
+    },
+    {
+        "Player":"CROWDER, JAE",
+        "Team":"ASV",
+        "Action_WPA":279.5763191128,
+        "Plays":415,
+        "WPA_Rank":94
+    },
+    {
+        "Player":"SIMMONS, KOBI",
+        "Team":"BAS",
+        "Action_WPA":278.2750164037,
+        "Plays":523,
+        "WPA_Rank":95
+    },
+    {
+        "Player":"BUTLER, JARED",
+        "Team":"RED",
+        "Action_WPA":277.0743795964,
+        "Plays":391,
+        "WPA_Rank":96
+    },
+    {
+        "Player":"WARREN, TJ",
+        "Team":"PRS",
+        "Action_WPA":276.6463387499,
+        "Plays":369,
+        "WPA_Rank":97
+    },
+    {
+        "Player":"WRIGHT IV, MCKINLEY",
+        "Team":"DUB",
+        "Action_WPA":276.2384242034,
+        "Plays":397,
+        "WPA_Rank":98
+    },
+    {
+        "Player":"OJELEYE, SEMI",
+        "Team":"RED",
+        "Action_WPA":270.9908288222,
+        "Plays":417,
+        "WPA_Rank":99
+    },
+    {
+        "Player":"JONES, TYRIQUE",
+        "Team":"OLY",
+        "Action_WPA":268.572483884,
+        "Plays":372,
+        "WPA_Rank":100
+    },
+    {
+        "Player":"DA SILVA, OSCAR",
+        "Team":"MUN",
+        "Action_WPA":268.4403097574,
+        "Plays":355,
+        "WPA_Rank":101
+    },
+    {
+        "Player":"WASHINGTON JR, TYTY",
+        "Team":"ASV",
+        "Action_WPA":264.5311673865,
+        "Plays":383,
+        "WPA_Rank":102
+    },
+    {
+        "Player":"JOSEPH, CORY",
+        "Team":"OLY",
+        "Action_WPA":264.4716899145,
+        "Plays":321,
+        "WPA_Rank":103
+    },
+    {
+        "Player":"STEWART, DJ",
+        "Team":"BAS",
+        "Action_WPA":262.369317649,
+        "Plays":445,
+        "WPA_Rank":104
+    },
+    {
+        "Player":"WALLACE, KEATON",
+        "Team":"TEL",
+        "Action_WPA":259.3051303777,
+        "Plays":384,
+        "WPA_Rank":105
+    },
+    {
+        "Player":"BOLOMBOY, JOEL",
+        "Team":"ASV",
+        "Action_WPA":259.1065279596,
+        "Plays":352,
+        "WPA_Rank":106
+    },
+    {
+        "Player":"FERNANDO, BRUNO",
+        "Team":"IST",
+        "Action_WPA":257.6002775094,
+        "Plays":434,
+        "WPA_Rank":107
+    },
+    {
+        "Player":"BLOSSOMGAME, JARON",
+        "Team":"DUB",
+        "Action_WPA":257.249019864,
+        "Plays":313,
+        "WPA_Rank":108
+    },
+    {
+        "Player":"PETRUSEV, FILIP",
+        "Team":"DUB",
+        "Action_WPA":255.2367220811,
+        "Plays":360,
+        "WPA_Rank":109
+    },
+    {
+        "Player":"WILEY, AUSTIN",
+        "Team":"MUN",
+        "Action_WPA":248.9043904887,
+        "Plays":451,
+        "WPA_Rank":110
+    },
+    {
+        "Player":"BROWN, ANTHONY",
+        "Team":"BES",
+        "Action_WPA":246.9508972949,
+        "Plays":327,
+        "WPA_Rank":111
+    },
+    {
+        "Player":"JEKIRI, TONYE",
+        "Team":"PAR",
+        "Action_WPA":246.3509235657,
+        "Plays":349,
+        "WPA_Rank":112
+    },
+    {
+        "Player":"NOWELL, JAYLEN",
+        "Team":"BES",
+        "Action_WPA":243.2955570338,
+        "Plays":382,
+        "WPA_Rank":113
+    },
+    {
+        "Player":"FAYE, MOUHAMED",
+        "Team":"PRS",
+        "Action_WPA":242.7915792437,
+        "Plays":449,
+        "WPA_Rank":114
+    },
+    {
+        "Player":"THOMPSON, ETHAN",
+        "Team":"PAR",
+        "Action_WPA":241.1583618897,
+        "Plays":360,
+        "WPA_Rank":115
+    },
+    {
+        "Player":"BURNELL, JASON",
+        "Team":"MIL",
+        "Action_WPA":238.7537213891,
+        "Plays":356,
+        "WPA_Rank":116
+    },
+    {
+        "Player":"JONES, DAMIAN",
+        "Team":"MAD",
+        "Action_WPA":238.1638576526,
+        "Plays":334,
+        "WPA_Rank":117
+    },
+    {
+        "Player":"NTILIKINA, FRANK",
+        "Team":"PRS",
+        "Action_WPA":237.6879200883,
+        "Plays":248,
+        "WPA_Rank":118
+    },
+    {
+        "Player":"NEBO, JOSH",
+        "Team":"BAR",
+        "Action_WPA":237.5797070712,
+        "Plays":328,
+        "WPA_Rank":119
+    },
+    {
+        "Player":"CAMPAZZO, FACUNDO",
+        "Team":"MAD",
+        "Action_WPA":236.9374977362,
+        "Plays":457,
+        "WPA_Rank":120
+    },
+    {
+        "Player":"DOTSON, DEVON",
+        "Team":"BES",
+        "Action_WPA":234.8512154594,
+        "Plays":424,
+        "WPA_Rank":121
+    },
+    {
+        "Player":"GABRIEL, WENYEN",
+        "Team":"BES",
+        "Action_WPA":230.2964085793,
+        "Plays":349,
+        "WPA_Rank":122
+    },
+    {
+        "Player":"UMUDE, STANLEY",
+        "Team":"BAR",
+        "Action_WPA":228.386085377,
+        "Plays":327,
+        "WPA_Rank":123
+    },
+    {
+        "Player":"GIBSON, UMOJA",
+        "Team":"BAR",
+        "Action_WPA":227.4485193638,
+        "Plays":279,
+        "WPA_Rank":124
+    },
+    {
+        "Player":"RIVERO, JASIEL",
+        "Team":"PAM",
+        "Action_WPA":224.6688935601,
+        "Plays":454,
+        "WPA_Rank":125
+    },
+    {
+        "Player":"SESTINA, NATHAN",
+        "Team":"ASV",
+        "Action_WPA":223.0771071076,
+        "Plays":368,
+        "WPA_Rank":126
+    },
+    {
+        "Player":"PROCIDA, GABRIELE",
+        "Team":"MAD",
+        "Action_WPA":222.8470038186,
+        "Plays":240,
+        "WPA_Rank":127
+    },
+    {
+        "Player":"MUSA, DZANAN",
+        "Team":"DUB",
+        "Action_WPA":221.1353356295,
+        "Plays":292,
+        "WPA_Rank":128
+    },
+    {
+        "Player":"BELLO, RASHEED",
+        "Team":"VIR",
+        "Action_WPA":219.7208629635,
+        "Plays":448,
+        "WPA_Rank":129
+    },
+    {
+        "Player":"OMORUYI, EUGENE",
+        "Team":"BES",
+        "Action_WPA":218.8484028273,
+        "Plays":502,
+        "WPA_Rank":130
+    },
+    {
+        "Player":"EDWARDS, KESSLER",
+        "Team":"VIR",
+        "Action_WPA":215.742600081,
+        "Plays":413,
+        "WPA_Rank":131
+    },
+    {
+        "Player":"SHENGELIA, TORNIKE",
+        "Team":"DUB",
+        "Action_WPA":215.4956327109,
+        "Plays":372,
+        "WPA_Rank":132
+    },
+    {
+        "Player":"MILLER-MCINTYRE, CODI",
+        "Team":"OLY",
+        "Action_WPA":215.0621324679,
+        "Plays":418,
+        "WPA_Rank":133
+    },
+    {
+        "Player":"BEAUCHAMP, MARJON",
+        "Team":"MUN",
+        "Action_WPA":211.2378431681,
+        "Plays":282,
+        "WPA_Rank":134
+    },
+    {
+        "Player":"PAJOLA, ALESSANDRO",
+        "Team":"PAR",
+        "Action_WPA":206.2917269095,
+        "Plays":459,
+        "WPA_Rank":135
+    },
+    {
+        "Player":"STEVENS, LAMAR",
+        "Team":"PAR",
+        "Action_WPA":205.4201873987,
+        "Plays":286,
+        "WPA_Rank":136
+    },
+    {
+        "Player":"THEIS, DANIEL",
+        "Team":"TEL",
+        "Action_WPA":203.9841808911,
+        "Plays":298,
+        "WPA_Rank":137
+    },
+    {
+        "Player":"JOHNSON, ALIZE",
+        "Team":"PRS",
+        "Action_WPA":203.7407166255,
+        "Plays":358,
+        "WPA_Rank":138
+    },
+    {
+        "Player":"LUCIC, VLADIMIR",
+        "Team":"MUN",
+        "Action_WPA":203.5052806298,
+        "Plays":291,
+        "WPA_Rank":139
+    },
+    {
+        "Player":"KLINTMAN, BO",
+        "Team":"VIR",
+        "Action_WPA":201.5358508936,
+        "Plays":326,
+        "WPA_Rank":140
+    },
+    {
+        "Player":"JANTUNEN, MIKAEL",
+        "Team":"MAD",
+        "Action_WPA":198.2647298483,
+        "Plays":270,
+        "WPA_Rank":141
+    },
+    {
+        "Player":"JOKSIMOVIC, STEFAN",
+        "Team":"BAS",
+        "Action_WPA":194.4988860436,
+        "Plays":348,
+        "WPA_Rank":142
+    },
+    {
+        "Player":"THOMPSON, DARIUS",
+        "Team":"MIL",
+        "Action_WPA":190.7143811996,
+        "Plays":399,
+        "WPA_Rank":143
+    },
+    {
+        "Player":"PETERS, ALEC",
+        "Team":"MIL",
+        "Action_WPA":190.60670529,
+        "Plays":312,
+        "WPA_Rank":144
+    },
+    {
+        "Player":"PUERTO, JOSEP",
+        "Team":"PAM",
+        "Action_WPA":186.6991956874,
+        "Plays":295,
+        "WPA_Rank":145
+    },
+    {
+        "Player":"ZIZIC, ANTE",
+        "Team":"BES",
+        "Action_WPA":181.7920252642,
+        "Plays":329,
+        "WPA_Rank":146
+    },
+    {
+        "Player":"BAUGH, DAMION",
+        "Team":"BAS",
+        "Action_WPA":181.4759796285,
+        "Plays":338,
+        "WPA_Rank":147
+    },
+    {
+        "Player":"SLEVA, DUSTIN",
+        "Team":"ZAL",
+        "Action_WPA":181.1898971007,
+        "Plays":411,
+        "WPA_Rank":148
+    },
+    {
+        "Player":"SATORANSKY, TOMAS",
+        "Team":"HTA",
+        "Action_WPA":181.1415863107,
+        "Plays":431,
+        "WPA_Rank":149
+    },
+    {
+        "Player":"SMITH JR, NICK",
+        "Team":"MAD",
+        "Action_WPA":180.9618465503,
+        "Plays":275,
+        "WPA_Rank":150
+    },
+    {
+        "Player":"TANASKOVIC, NIKOLA",
+        "Team":"PAR",
+        "Action_WPA":180.7290357607,
+        "Plays":380,
+        "WPA_Rank":151
+    },
+    {
+        "Player":"ULANOVAS, EDGARAS",
+        "Team":"ZAL",
+        "Action_WPA":180.4876705139,
+        "Plays":348,
+        "WPA_Rank":152
+    },
+    {
+        "Player":"NKAMHOUA, OLIVIER",
+        "Team":"BAR",
+        "Action_WPA":180.1776345468,
+        "Plays":374,
+        "WPA_Rank":153
+    },
+    {
+        "Player":"DIOUF, MOUHAMET",
+        "Team":"VIR",
+        "Action_WPA":177.8538000024,
+        "Plays":420,
+        "WPA_Rank":154
+    },
+    {
+        "Player":"KOLOKO, CHRISTIAN",
+        "Team":"RED",
+        "Action_WPA":177.263625321,
+        "Plays":242,
+        "WPA_Rank":155
+    },
+    {
+        "Player":"IZUNDU, EBUKA",
+        "Team":"RED",
+        "Action_WPA":174.3491158566,
+        "Plays":261,
+        "WPA_Rank":156
+    },
+    {
+        "Player":"HERNANGOMEZ, JUANCHO",
+        "Team":"PAN",
+        "Action_WPA":173.2392245698,
+        "Plays":232,
+        "WPA_Rank":157
+    },
+    {
+        "Player":"KEY, BRAXTON",
+        "Team":"ULK",
+        "Action_WPA":169.7535156609,
+        "Plays":317,
+        "WPA_Rank":158
+    },
+    {
+        "Player":"VILDOZA, LUCA",
+        "Team":"PAR",
+        "Action_WPA":163.222493145,
+        "Plays":293,
+        "WPA_Rank":159
+    },
+    {
+        "Player":"OSETKOWSKI, DYLAN",
+        "Team":"PAM",
+        "Action_WPA":160.2282379686,
+        "Plays":439,
+        "WPA_Rank":160
+    },
+    {
+        "Player":"EVANS, KEENAN",
+        "Team":"ZAL",
+        "Action_WPA":159.0788842713,
+        "Plays":285,
+        "WPA_Rank":161
+    },
+    {
+        "Player":"MATHEWS, GARRISON",
+        "Team":"MIL",
+        "Action_WPA":157.9066060095,
+        "Plays":289,
+        "WPA_Rank":162
+    },
+    {
+        "Player":"WAINRIGHT, ISH",
+        "Team":"HTA",
+        "Action_WPA":156.2926892917,
+        "Plays":309,
+        "WPA_Rank":163
+    },
+    {
+        "Player":"FRANKS, ROBERT",
+        "Team":"PAR",
+        "Action_WPA":156.0204265452,
+        "Plays":230,
+        "WPA_Rank":164
+    },
+    {
+        "Player":"OSMANI, ERCAN",
+        "Team":"IST",
+        "Action_WPA":155.5391599005,
+        "Plays":215,
+        "WPA_Rank":165
+    },
+    {
+        "Player":"PRADILLA, JAIME",
+        "Team":"MAD",
+        "Action_WPA":153.4166925698,
+        "Plays":386,
+        "WPA_Rank":166
+    },
+    {
+        "Player":"YUSTA, SANTI",
+        "Team":"IST",
+        "Action_WPA":152.8732977958,
+        "Plays":283,
+        "WPA_Rank":167
+    },
+    {
+        "Player":"OKEKE, CHUMA",
+        "Team":"MAD",
+        "Action_WPA":152.1617771934,
+        "Plays":321,
+        "WPA_Rank":168
+    },
+    {
+        "Player":"SPAGNOLO, MATTEO",
+        "Team":"BAS",
+        "Action_WPA":150.3989776302,
+        "Plays":276,
+        "WPA_Rank":169
+    },
+    {
+        "Player":"MITOGLOU, KONSTANTINOS",
+        "Team":"PAN",
+        "Action_WPA":147.7206123396,
+        "Plays":222,
+        "WPA_Rank":170
+    },
+    {
+        "Player":"SEDEKERSKIS, TADAS",
+        "Team":"BAS",
+        "Action_WPA":145.641383221,
+        "Plays":190,
+        "WPA_Rank":171
+    },
+    {
+        "Player":"SAINT-SUPERY, MARIO",
+        "Team":"PAM",
+        "Action_WPA":145.1781587032,
+        "Plays":319,
+        "WPA_Rank":172
+    },
+    {
+        "Player":"FARIED, KENNETH",
+        "Team":"BAS",
+        "Action_WPA":144.9554206911,
+        "Plays":382,
+        "WPA_Rank":173
+    },
+    {
+        "Player":"AYAYI, JOEL",
+        "Team":"PRS",
+        "Action_WPA":144.0418184572,
+        "Plays":305,
+        "WPA_Rank":174
+    },
+    {
+        "Player":"REUVERS, NATHAN",
+        "Team":"PAM",
+        "Action_WPA":143.1040286581,
+        "Plays":193,
+        "WPA_Rank":175
+    },
+    {
+        "Player":"DOZIER, PJ",
+        "Team":"IST",
+        "Action_WPA":142.9336218036,
+        "Plays":265,
+        "WPA_Rank":176
+    },
+    {
+        "Player":"JEFFRIES, DAQUAN",
+        "Team":"BES",
+        "Action_WPA":141.6297395318,
+        "Plays":181,
+        "WPA_Rank":177
+    },
+    {
+        "Player":"KRAMER, DAVID",
+        "Team":"RED",
+        "Action_WPA":137.6973839749,
+        "Plays":233,
+        "WPA_Rank":178
+    },
+    {
+        "Player":"LEE, SABEN",
+        "Team":"ZAL",
+        "Action_WPA":137.627913341,
+        "Plays":362,
+        "WPA_Rank":179
+    },
+    {
+        "Player":"JAMES, MIKE",
+        "Team":"IST",
+        "Action_WPA":135.4437003627,
+        "Plays":116,
+        "WPA_Rank":180
+    },
+    {
+        "Player":"DOBRIC, OGNJEN",
+        "Team":"RED",
+        "Action_WPA":134.0365627593,
+        "Plays":223,
+        "WPA_Rank":181
+    },
+    {
+        "Player":"DOKOSSI, ALLAN",
+        "Team":"PRS",
+        "Action_WPA":133.6941212919,
+        "Plays":516,
+        "WPA_Rank":182
+    },
+    {
+        "Player":"SANTOS, MARCIO",
+        "Team":"BAS",
+        "Action_WPA":131.759410406,
+        "Plays":239,
+        "WPA_Rank":183
+    },
+    {
+        "Player":"VOIGTMANN, JOHANNES",
+        "Team":"MUN",
+        "Action_WPA":131.5439106383,
+        "Plays":274,
+        "WPA_Rank":184
+    },
+    {
+        "Player":"CORBALAN, GONZALO",
+        "Team":"PAM",
+        "Action_WPA":130.9762374792,
+        "Plays":304,
+        "WPA_Rank":185
+    },
+    {
+        "Player":"GRANT, JERIAN",
+        "Team":"PAN",
+        "Action_WPA":128.1970621852,
+        "Plays":249,
+        "WPA_Rank":186
+    },
+    {
+        "Player":"BACOT JR., ARMANDO",
+        "Team":"TEL",
+        "Action_WPA":126.5252378498,
+        "Plays":266,
+        "WPA_Rank":187
+    },
+    {
+        "Player":"JONES, KAI",
+        "Team":"IST",
+        "Action_WPA":125.4179322703,
+        "Plays":274,
+        "WPA_Rank":188
+    },
+    {
+        "Player":"HALL, DONTA",
+        "Team":"OLY",
+        "Action_WPA":122.0371382575,
+        "Plays":256,
+        "WPA_Rank":189
+    },
+    {
+        "Player":"MINAYA, JUSTIN",
+        "Team":"BAR",
+        "Action_WPA":119.3829338159,
+        "Plays":244,
+        "WPA_Rank":190
+    },
+    {
+        "Player":"MARINKOVIC, VANJA",
+        "Team":"PAR",
+        "Action_WPA":118.4669521152,
+        "Plays":140,
+        "WPA_Rank":191
+    },
+    {
+        "Player":"BADIO, BRANCOU",
+        "Team":"PAN",
+        "Action_WPA":116.30699382,
+        "Plays":312,
+        "WPA_Rank":192
+    },
+    {
+        "Player":"DORSEY, TYLER",
+        "Team":"OLY",
+        "Action_WPA":115.8993448252,
+        "Plays":118,
+        "WPA_Rank":193
+    },
+    {
+        "Player":"ROGKAVOPOULOS, NIKOLAOS",
+        "Team":"PAN",
+        "Action_WPA":115.6828270477,
+        "Plays":112,
+        "WPA_Rank":194
+    },
+    {
+        "Player":"FORREST, TRENT",
+        "Team":"ULK",
+        "Action_WPA":115.3578397972,
+        "Plays":338,
+        "WPA_Rank":195
+    },
+    {
+        "Player":"LUNDBERG, IFFE",
+        "Team":"TEL",
+        "Action_WPA":112.8787664114,
+        "Plays":172,
+        "WPA_Rank":196
+    },
+    {
+        "Player":"BINGHAM, MARCUS",
+        "Team":"ULK",
+        "Action_WPA":112.3927481579,
+        "Plays":418,
+        "WPA_Rank":197
+    },
+    {
+        "Player":"CARDENAS, ALVARO",
+        "Team":"PAM",
+        "Action_WPA":112.3246161143,
+        "Plays":380,
+        "WPA_Rank":198
+    },
+    {
+        "Player":"FRISCH, CLEMENT",
+        "Team":"BAS",
+        "Action_WPA":107.0510613134,
+        "Plays":194,
+        "WPA_Rank":199
+    },
+    {
+        "Player":"BOOKER, DEVIN",
+        "Team":"MIL",
+        "Action_WPA":106.7629297481,
+        "Plays":208,
+        "WPA_Rank":200
+    },
+    {
+        "Player":"FODZO DADA, MARC-OWEN",
+        "Team":"ASV",
+        "Action_WPA":106.2862515647,
+        "Plays":399,
+        "WPA_Rank":201
+    },
+    {
+        "Player":"DAVIDOVAC, DEJAN",
+        "Team":"RED",
+        "Action_WPA":105.7681451211,
+        "Plays":208,
+        "WPA_Rank":202
+    },
+    {
+        "Player":"HACKETT, DANIEL",
+        "Team":"VIR",
+        "Action_WPA":104.1484252117,
+        "Plays":260,
+        "WPA_Rank":203
+    },
+    {
+        "Player":"SANLI, SERTAC",
+        "Team":"ULK",
+        "Action_WPA":103.9061612083,
+        "Plays":275,
+        "WPA_Rank":204
+    },
+    {
+        "Player":"NORRIS, MILES",
+        "Team":"MUN",
+        "Action_WPA":102.1813681747,
+        "Plays":254,
+        "WPA_Rank":205
+    },
+    {
+        "Player":"SLOUKAS, KOSTAS",
+        "Team":"PAN",
+        "Action_WPA":101.3152388237,
+        "Plays":155,
+        "WPA_Rank":206
+    },
+    {
+        "Player":"BALDWIN, KAMAR",
+        "Team":"MUN",
+        "Action_WPA":100.8446162269,
+        "Plays":255,
+        "WPA_Rank":207
+    },
+    {
+        "Player":"DIOP, OUSMANE",
+        "Team":"MIL",
+        "Action_WPA":99.8085285997,
+        "Plays":226,
+        "WPA_Rank":208
+    },
+    {
+        "Player":"COFFEY, AMIR",
+        "Team":"HTA",
+        "Action_WPA":98.0273506721,
+        "Plays":231,
+        "WPA_Rank":209
+    },
+    {
+        "Player":"BUTKEVICIUS, ARNAS",
+        "Team":"ZAL",
+        "Action_WPA":97.2831422538,
+        "Plays":332,
+        "WPA_Rank":210
+    },
+    {
+        "Player":"BIRSEN, METECAN",
+        "Team":"BES",
+        "Action_WPA":96.6276540785,
+        "Plays":221,
+        "WPA_Rank":211
+    },
+    {
+        "Player":"RICCI, GIAMPAOLO",
+        "Team":"MIL",
+        "Action_WPA":94.9204634252,
+        "Plays":204,
+        "WPA_Rank":212
+    },
+    {
+        "Player":"PERRIN, ZACHARIE",
+        "Team":"BAS",
+        "Action_WPA":94.5267046685,
+        "Plays":145,
+        "WPA_Rank":213
+    },
+    {
+        "Player":"CAVALIERE, LEOPOLD",
+        "Team":"PRS",
+        "Action_WPA":91.956707555,
+        "Plays":269,
+        "WPA_Rank":214
+    },
+    {
+        "Player":"KAMENJAS, KENAN",
+        "Team":"BAS",
+        "Action_WPA":90.7192706222,
+        "Plays":196,
+        "WPA_Rank":215
+    },
+    {
+        "Player":"WEILER-BABB, NICK",
+        "Team":"RED",
+        "Action_WPA":90.5214316129,
+        "Plays":374,
+        "WPA_Rank":216
+    },
+    {
+        "Player":"DIAKITE, MAMADI",
+        "Team":"DUB",
+        "Action_WPA":89.5688654315,
+        "Plays":226,
+        "WPA_Rank":217
+    },
+    {
+        "Player":"EVBUOMWAN, TOSAN",
+        "Team":"BAR",
+        "Action_WPA":89.0513061516,
+        "Plays":242,
+        "WPA_Rank":218
+    },
+    {
+        "Player":"DOSSOU-YOVO, MATHIS",
+        "Team":"ASV",
+        "Action_WPA":85.5486605789,
+        "Plays":161,
+        "WPA_Rank":219
+    },
+    {
+        "Player":"KORKMAZ, FURKAN",
+        "Team":"BES",
+        "Action_WPA":85.235021345,
+        "Plays":136,
+        "WPA_Rank":220
+    },
+    {
+        "Player":"KURUCS, RODIONS",
+        "Team":"BAS",
+        "Action_WPA":85.1425700647,
+        "Plays":331,
+        "WPA_Rank":221
+    },
+    {
+        "Player":"WALKUP, THOMAS",
+        "Team":"DUB",
+        "Action_WPA":82.5221807287,
+        "Plays":192,
+        "WPA_Rank":222
+    },
+    {
+        "Player":"JUZANG, JOHNNY",
+        "Team":"ULK",
+        "Action_WPA":80.7745212469,
+        "Plays":191,
+        "WPA_Rank":223
+    },
+    {
+        "Player":"KOKILA, KEVIN",
+        "Team":"VIR",
+        "Action_WPA":79.2726363165,
+        "Plays":229,
+        "WPA_Rank":224
+    },
+    {
+        "Player":"GERMAN, EUGENE",
+        "Team":"HTA",
+        "Action_WPA":79.0170434464,
+        "Plays":157,
+        "WPA_Rank":225
+    },
+    {
+        "Player":"PAPANIKOLAOU, KOSTAS",
+        "Team":"OLY",
+        "Action_WPA":78.5257359016,
+        "Plays":197,
+        "WPA_Rank":226
+    },
+    {
+        "Player":"PAPAGIANNIS, GEORGIOS",
+        "Team":"IST",
+        "Action_WPA":77.5602648542,
+        "Plays":131,
+        "WPA_Rank":227
+    },
+    {
+        "Player":"PONS, YVES",
+        "Team":"ASV",
+        "Action_WPA":75.5444390939,
+        "Plays":176,
+        "WPA_Rank":228
+    },
+    {
+        "Player":"MOORE, OMARI",
+        "Team":"PAM",
+        "Action_WPA":74.5689545956,
+        "Plays":231,
+        "WPA_Rank":229
+    },
+    {
+        "Player":"BALDWIN, PATRICK",
+        "Team":"RED",
+        "Action_WPA":72.9504722885,
+        "Plays":116,
+        "WPA_Rank":230
+    },
+    {
+        "Player":"MORGAN, JEREMY",
+        "Team":"PRS",
+        "Action_WPA":70.6890277691,
+        "Plays":285,
+        "WPA_Rank":231
+    },
+    {
+        "Player":"LLULL, SERGIO",
+        "Team":"MAD",
+        "Action_WPA":69.6359259294,
+        "Plays":144,
+        "WPA_Rank":232
+    },
+    {
+        "Player":"MANTZOUKAS, ELEFTHERIOS",
+        "Team":"PAN",
+        "Action_WPA":68.2494060731,
+        "Plays":96,
+        "WPA_Rank":233
+    },
+    {
+        "Player":"PEREIRA, MAOZINHA",
+        "Team":"PRS",
+        "Action_WPA":67.4011681913,
+        "Plays":83,
+        "WPA_Rank":234
+    },
+    {
+        "Player":"LEAF, TJ",
+        "Team":"TEL",
+        "Action_WPA":66.6512384815,
+        "Plays":183,
+        "WPA_Rank":235
+    },
+    {
+        "Player":"BALDASSO, TOMMASO",
+        "Team":"VIR",
+        "Action_WPA":64.8916486504,
+        "Plays":100,
+        "WPA_Rank":236
+    },
+    {
+        "Player":"MILUTINOV, NIKOLA",
+        "Team":"OLY",
+        "Action_WPA":63.829780562,
+        "Plays":213,
+        "WPA_Rank":237
+    },
+    {
+        "Player":"CABOCLO, BRUNO",
+        "Team":"HTA",
+        "Action_WPA":61.7370406713,
+        "Plays":91,
+        "WPA_Rank":238
+    },
+    {
+        "Player":"LAKIC, ARIJAN",
+        "Team":"PAR",
+        "Action_WPA":60.5069360553,
+        "Plays":209,
+        "WPA_Rank":239
+    },
+    {
+        "Player":"LIGHTY, DAVID",
+        "Team":"ASV",
+        "Action_WPA":59.8308217111,
+        "Plays":208,
+        "WPA_Rank":240
+    },
+    {
+        "Player":"HOMMES, DAULTON",
+        "Team":"PRS",
+        "Action_WPA":58.9376225659,
+        "Plays":169,
+        "WPA_Rank":241
+    },
+    {
+        "Player":"TOPPIN, JACOB",
+        "Team":"HTA",
+        "Action_WPA":57.6736985623,
+        "Plays":137,
+        "WPA_Rank":242
+    },
+    {
+        "Player":"FALL, MOUSTAPHA",
+        "Team":"PAN",
+        "Action_WPA":56.2646195251,
+        "Plays":141,
+        "WPA_Rank":243
+    },
+    {
+        "Player":"JACKSON, EDWIN",
+        "Team":"ASV",
+        "Action_WPA":54.6281391651,
+        "Plays":109,
+        "WPA_Rank":244
+    },
+    {
+        "Player":"BERTANS, DAVIS",
+        "Team":"DUB",
+        "Action_WPA":53.8152918338,
+        "Plays":118,
+        "WPA_Rank":245
+    },
+    {
+        "Player":"UBAL, AGUSTIN",
+        "Team":"BAR",
+        "Action_WPA":52.1881249151,
+        "Plays":102,
+        "WPA_Rank":246
+    },
+    {
+        "Player":"POWELL, DWIGHT",
+        "Team":"ULK",
+        "Action_WPA":51.9675135182,
+        "Plays":250,
+        "WPA_Rank":247
+    },
+    {
+        "Player":"DANGUBIC, NEMANJA",
+        "Team":"DUB",
+        "Action_WPA":49.3949389432,
+        "Plays":69,
+        "WPA_Rank":248
+    },
+    {
+        "Player":"NUNEZ, JUAN",
+        "Team":"BAR",
+        "Action_WPA":48.752807578,
+        "Plays":122,
+        "WPA_Rank":249
+    },
+    {
+        "Player":"SMITS, ROLANDS",
+        "Team":"BAS",
+        "Action_WPA":48.7123780738,
+        "Plays":89,
+        "WPA_Rank":250
+    },
+    {
+        "Player":"MELLI, NICOLO",
+        "Team":"ULK",
+        "Action_WPA":48.4785966449,
+        "Plays":240,
+        "WPA_Rank":251
+    },
+    {
+        "Player":"WILLIAMS-GOSS, NIGEL",
+        "Team":"ZAL",
+        "Action_WPA":47.4354001673,
+        "Plays":137,
+        "WPA_Rank":252
+    },
+    {
+        "Player":"LO, MAODO",
+        "Team":"ZAL",
+        "Action_WPA":47.0482903995,
+        "Plays":165,
+        "WPA_Rank":253
+    },
+    {
+        "Player":"MINTZ, DAVION",
+        "Team":"DUB",
+        "Action_WPA":44.3382817085,
+        "Plays":120,
+        "WPA_Rank":254
+    },
+    {
+        "Player":"ABASS, AWUDU",
+        "Team":"VIR",
+        "Action_WPA":43.0222244402,
+        "Plays":98,
+        "WPA_Rank":255
+    },
+    {
+        "Player":"HUERTAS, MARCELINHO",
+        "Team":"DUB",
+        "Action_WPA":42.7791415171,
+        "Plays":123,
+        "WPA_Rank":256
+    },
+    {
+        "Player":"CALE, MYLES",
+        "Team":"ASV",
+        "Action_WPA":42.2874429666,
+        "Plays":99,
+        "WPA_Rank":257
+    },
+    {
+        "Player":"DUNSTON, BRYANT",
+        "Team":"OLY",
+        "Action_WPA":41.437721747,
+        "Plays":55,
+        "WPA_Rank":258
+    },
+    {
+        "Player":"TARPEY, TERRY",
+        "Team":"PRS",
+        "Action_WPA":37.1797164459,
+        "Plays":260,
+        "WPA_Rank":259
+    },
+    {
+        "Player":"REEVES, ANTONIO",
+        "Team":"PAR",
+        "Action_WPA":37.1014728272,
+        "Plays":96,
+        "WPA_Rank":260
+    },
+    {
+        "Player":"BLAZEVIC, MAREK",
+        "Team":"ZAL",
+        "Action_WPA":35.3834340757,
+        "Plays":164,
+        "WPA_Rank":261
+    },
+    {
+        "Player":"RUSSELL, DARON",
+        "Team":"IST",
+        "Action_WPA":34.6778332702,
+        "Plays":98,
+        "WPA_Rank":262
+    },
+    {
+        "Player":"SARGIUNAS, IGNAS",
+        "Team":"ULK",
+        "Action_WPA":34.5871755976,
+        "Plays":187,
+        "WPA_Rank":263
+    },
+    {
+        "Player":"NETZIPOGLOU, OMIROS",
+        "Team":"OLY",
+        "Action_WPA":34.5180625583,
+        "Plays":95,
+        "WPA_Rank":264
+    },
+    {
+        "Player":"HOLLATZ, JUSTUS",
+        "Team":"MUN",
+        "Action_WPA":33.636001823,
+        "Plays":138,
+        "WPA_Rank":265
+    },
+    {
+        "Player":"MASSA, BODIAN",
+        "Team":"ASV",
+        "Action_WPA":32.5876864793,
+        "Plays":307,
+        "WPA_Rank":266
+    },
+    {
+        "Player":"JENSEN, TOBIAS",
+        "Team":"MUN",
+        "Action_WPA":31.1381466744,
+        "Plays":107,
+        "WPA_Rank":267
+    },
+    {
+        "Player":"UGURLU, BERK",
+        "Team":"BES",
+        "Action_WPA":30.8017400792,
+        "Plays":100,
+        "WPA_Rank":268
+    },
+    {
+        "Player":"SIRVYDIS, DEIVIDAS",
+        "Team":"ZAL",
+        "Action_WPA":30.5898497243,
+        "Plays":54,
+        "WPA_Rank":269
+    },
+    {
+        "Player":"DIBARTOLOMEO, JOHN",
+        "Team":"TEL",
+        "Action_WPA":30.45067389,
+        "Plays":120,
+        "WPA_Rank":270
+    },
+    {
+        "Player":"MOTLEY, JOHNATHAN",
+        "Team":"RED",
+        "Action_WPA":25.7462973172,
+        "Plays":134,
+        "WPA_Rank":271
+    },
+    {
+        "Player":"LAUVERGNE, JOFFREY",
+        "Team":"PAR",
+        "Action_WPA":24.6544648148,
+        "Plays":97,
+        "WPA_Rank":272
+    },
+    {
+        "Player":"HAYES, KILLIAN",
+        "Team":"BAR",
+        "Action_WPA":22.8035962335,
+        "Plays":78,
+        "WPA_Rank":273
+    },
+    {
+        "Player":"GUEYE, MOUHAMADOU",
+        "Team":"PAM",
+        "Action_WPA":22.2668305067,
+        "Plays":88,
+        "WPA_Rank":274
+    },
+    {
+        "Player":"SARR, OLIVIER",
+        "Team":"MAD",
+        "Action_WPA":20.2845965682,
+        "Plays":82,
+        "WPA_Rank":275
+    },
+    {
+        "Player":"DJURISIC, NIKOLA",
+        "Team":"RED",
+        "Action_WPA":19.85315896,
+        "Plays":63,
+        "WPA_Rank":276
+    },
+    {
+        "Player":"SISSOKO, MADY",
+        "Team":"BES",
+        "Action_WPA":18.8531584076,
+        "Plays":67,
+        "WPA_Rank":277
+    },
+    {
+        "Player":"SILVA, CHRIS",
+        "Team":"ULK",
+        "Action_WPA":18.8447749855,
+        "Plays":137,
+        "WPA_Rank":278
+    },
+    {
+        "Player":"YILMAZ, ERKAN",
+        "Team":"IST",
+        "Action_WPA":15.0913674095,
+        "Plays":60,
+        "WPA_Rank":279
+    },
+    {
+        "Player":"KONDIC, KOSTA",
+        "Team":"DUB",
+        "Action_WPA":6.3578752055,
+        "Plays":110,
+        "WPA_Rank":280
+    },
+    {
+        "Player":"RAYMAN, WILLIAM",
+        "Team":"TEL",
+        "Action_WPA":3.6985514315,
+        "Plays":110,
+        "WPA_Rank":281
+    },
+    {
+        "Player":"GIFFEY, NIELS",
+        "Team":"MUN",
+        "Action_WPA":3.6408666915,
+        "Plays":62,
+        "WPA_Rank":282
+    },
+    {
+        "Player":"KALAITZAKIS, PANAGIOTIS",
+        "Team":"PAN",
+        "Action_WPA":1.6444545004,
+        "Plays":108,
+        "WPA_Rank":283
+    },
+    {
+        "Player":"GIEDRAITIS, DOVYDAS",
+        "Team":"ZAL",
+        "Action_WPA":0.0,
+        "Plays":51,
+        "WPA_Rank":284
+    }
+]

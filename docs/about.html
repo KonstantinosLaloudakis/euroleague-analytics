@@ -372,7 +372,7 @@
                 <li><span class="metric-name">Game Replay</span> — Win probability timelines for every game, showing how the probability shifted play-by-play. Hover any moment to see the exact game state.</li>
                 <li><span class="metric-name">Playoffs</span> — Interactive playoff bracket with live result tracking. Completed games are locked into the bracket with actual scores and series status, while unplayed games remain interactive for "what if" simulation. Championship Odds Tracker: a Plotly line chart showing how each team's title probability evolves after every playoff game day, with eliminated teams grayed out. Post-game Recap Cards for every completed playoff game, showing scores, series status, pre-game win probability, upset badges (when the underdog wins), and championship odds deltas. Path to Title: a per-team grid showing each road to the championship (completed rounds with actual results, upcoming rounds with probabilities); click any alive team's row to expand a branching tree of possible future opponents. Probabilities use model-based matchup odds (adjusted ratings + Elo + ML win probability) with a 10,000-run Monte Carlo. Share your bracket via URL. Until the regular season is complete the bracket is a labelled "if the season ended today" what-if seeded from the current standings, with its own clearly labelled what-if championship odds; the official championship odds, odds tracker and Path to Title are published only once the seeds are final.</li>
                 <li><span class="metric-name">Series Hub</span> — A dedicated page per playoff matchup (quarterfinals, semifinals, final). Each bracket matchup line and recap card clicks through to a hub with the series hero (seeds, best-of-5 format, live series-win probability bar), a <strong>Tale of the Tape</strong> (8-row stat comparison covering pace, adjusted ratings, shooting splits, FT rate, and bench share, plus a deterministic <em>Edges</em> panel surfacing the three sharpest matchup advantages including regular-season head-to-head), a <strong>Series Momentum</strong> chart that tracks series win probability after each completed game with a biggest-swing callout, a game-by-game timeline with scheduled tip-off dates and times for upcoming games (sourced from the official Euroleague schedule), scores and replay links for completed ones, the regular-season head-to-head between the two teams with combined margin, and the full set of playoff recap cards for that matchup.</li>
-                <li><span class="metric-name">MVP Race</span> — Composite MVP rankings with sortable columns, plus a race chart showing how rankings evolved across rounds.</li>
+                <li><span class="metric-name">MVP Race</span> — Composite MVP rankings with sortable columns, plus a race chart showing how rankings evolved across rounds. Every round in the chart is scored with the current formula, using only the games played up to that round.</li>
                 <li><span class="metric-name">Game Finder</span> — Search every player box score since 2007-08 by season range, phase, team, opponent, home/away, result, starter/bench, player and up to six stat conditions (for example 30+ points and 10+ rebounds), with double-double and triple-double switches. Shows matching games or players, and every search is a shareable link.</li>
                 <li><span class="metric-name">Game Control</span> — How teams win, not just that they win. The Game Control Index (GCI) uses Win Probability trajectory analysis to measure dominance, drama, comeback resilience, crunch-time performance, and killer instinct for every game and team.</li>
                 <li><span class="metric-name">GCI History</span> — 20 seasons of Euroleague evolution through the GCI lens. Hero trend cards with sparklines show how drama, comebacks, and GCI spread changed from 2007 to 2026. Interactive team comparison chart across all 33 historical teams, era breakdown (Expansion, Contraction, Modern), and all-time superlatives for most dramatic game, biggest comeback, most dominant game, and highest single-season GCI.</li>
@@ -437,6 +437,10 @@
                     <strong>Composite MVP Ranking</strong> — A weighted blend of per-game performance (PIR), win probability added (WPA),
                     team success (win %), consistency (inverse coefficient of variation), and clutch efficiency.
                     Designed to approximate how the Euroleague MVP award is actually voted on.
+                    Missed games count against a player: the score is multiplied by the square root of games played
+                    divided by 80% of his team's games, capped at 1. A player who plays 80% or more of his team's games
+                    keeps his full score; one who has played 6 of 16 keeps about 68%. Games where a player was listed
+                    but did not play do not count as games played. A player needs 5 games to be ranked.
                 </li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
@@ -512,9 +516,21 @@
                     <span class="metric-name">Oracle Forecast</span>
                     <span class="metric-tag model">ML Model</span>
                     <br>
-                    Game-by-game win/loss predictions using Logistic Regression. Features include adjusted net rating differential,
-                    Elo difference, home/away net ratings, recent form differential, and strength of schedule difference.
-                    Produces win probabilities and predicted margins for upcoming rounds.
+                    Game-by-game win probabilities from a logistic regression of the home result on two gaps: the adjusted net
+                    rating gap, trusted more as the season goes on (it counts half once both teams have played 6 games), and the
+                    Elo gap. The model's constant is the home advantage (about 65% for two equal teams). It is fitted on
+                    walk-forward forecasts of the last five completed seasons, rating every game only from games played before
+                    its round; on 2011&ndash;2026 the same method scored a log loss of 0.603 against 0.609 for the previous
+                    formula. The predicted margin is the same log-odds in points, so it always agrees with the pick.
+                    Player forecasts and round MVP candidates only include players who played in at least one of their
+                    team's last two games, so injured players are left out until they return.
+                    A player's forecast starts from his home or away average, pulled towards his season average
+                    (adjusted by the league-wide home/away difference) as if he had 20 more average games, so a hot
+                    run in a few home games does not inflate it.
+                    A round's official forecast is the one made before the round starts: accuracy grades that forecast,
+                    once per game, and forecasts updated during a round only change games not yet played. Games
+                    without a saved forecast (before live tracking began) are graded with a backtest of the same formula,
+                    rating each round only from games played before it; round 1 uses last season's Elo.
                 </li>
 
                 <li>

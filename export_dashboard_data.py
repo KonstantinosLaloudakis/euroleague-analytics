@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from season_config import CURRENT_SEASON, COMPLETED_SEASONS, season_label
+from oracle_forecasts import display_forecast, played_pairs
 
 S = CURRENT_SEASON
 
@@ -316,27 +317,6 @@ def parse_schedule_dates():
     except Exception as e:
         print(f"  [WARN] Could not parse schedule XML: {e}")
     return dates
-
-
-def find_latest_oracle_forecast():
-    """Scan for oracle_forecast_round_*_ml.json or oracle_forecast_round_*.json,
-    pick highest round number. Returns (path, round_num) or (None, None)."""
-    best_round = -1
-    best_path = None
-
-    # Prefer ML variants
-    for pattern in ['oracle_forecast_round_*_ml.json', 'oracle_forecast_round_*.json']:
-        for fpath in glob.glob(pattern):
-            m = re.search(r'oracle_forecast_round_(\d+)', fpath)
-            if m:
-                rnum = int(m.group(1))
-                if rnum > best_round:
-                    best_round = rnum
-                    best_path = fpath
-
-    if best_path:
-        print(f"  Latest oracle forecast: {best_path} (Round {best_round})")
-    return best_path, best_round
 
 
 def find_latest_player_forecast(oracle_round):
@@ -2007,8 +1987,12 @@ def main():
     if accuracy_data is None:
         accuracy_data = load_with_fallback(suffix, 'oracle_accuracy_ml.json', strict=True)
 
-    oracle_path, oracle_round = find_latest_oracle_forecast()
-    oracle_data = load_json(oracle_path) if oracle_path else None
+    # The latest round's pre-round forecast, with games not yet played
+    # refreshed from the newest run (see oracle_forecasts.py).
+    oracle_data, oracle_round = display_forecast(
+        '.', played_pairs(load_json('mvp_game_results.json') or []))
+    if oracle_round:
+        print(f"  Oracle forecast: Round {oracle_round} (pre-round, unplayed games refreshed)")
 
     # Load player forecast and attach it to oracle data
     player_forecasts = find_latest_player_forecast(oracle_round)

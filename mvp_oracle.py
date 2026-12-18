@@ -9,7 +9,7 @@ import matplotlib.image as mpimg
 from PIL import Image
 import os
 
-from wp_model_utils import predict_wp
+from oracle_model import STARTING_ELO, game_forecast, home_advantage, team_split_stats
 from predict_round_mvp import predict_round_mvp, print_mvp_leaderboard
 from predict_player_performance import predict_round as predict_player_round, print_leaderboard as print_player_leaderboard
 
@@ -29,49 +29,12 @@ def run_oracle(target_round=None):
         print("No played games found. Cannot calculate stats.")
         return
         
-    avg_local = played['LocalScore'].mean()
-    avg_road = played['RoadScore'].mean()
-    hca = avg_local - avg_road
+    hca = home_advantage(played)
     print(f"Global Home Court Advantage (HCA): +{hca:.1f} pts")
 
-    # 3. Calculate Team Ratings (ORTG/DRTG) with Home/Away Splits
-    teams = {}
-    
-    for _, row in played.iterrows():
-        local = row['LocalTeam']
-        road = row['RoadTeam']
-        l_pts = row['LocalScore']
-        r_pts = row['RoadScore']
-        
-        if local not in teams: teams[local] = {
-            'PTS': 0, 'PA': 0, 'GP': 0,
-            'HomePTS': 0, 'HomePA': 0, 'HomeGP': 0,
-            'AwayPTS': 0, 'AwayPA': 0, 'AwayGP': 0,
-            'GameMargins': []
-        }
-        if road not in teams: teams[road] = {
-            'PTS': 0, 'PA': 0, 'GP': 0,
-            'HomePTS': 0, 'HomePA': 0, 'HomeGP': 0,
-            'AwayPTS': 0, 'AwayPA': 0, 'AwayGP': 0,
-            'GameMargins': []
-        }
-        
-        teams[local]['PTS'] += l_pts
-        teams[local]['PA'] += r_pts
-        teams[local]['GP'] += 1
-        teams[local]['HomePTS'] += l_pts
-        teams[local]['HomePA'] += r_pts
-        teams[local]['HomeGP'] += 1
-        teams[local]['GameMargins'].append(l_pts - r_pts)
-        
-        teams[road]['PTS'] += r_pts
-        teams[road]['PA'] += l_pts
-        teams[road]['GP'] += 1
-        teams[road]['AwayPTS'] += r_pts
-        teams[road]['AwayPA'] += l_pts
-        teams[road]['AwayGP'] += 1
-        teams[road]['GameMargins'].append(r_pts - l_pts)
-        
+    # 3. Team ratings (ORTG/DRTG) with home/away splits
+    team_stats = team_split_stats(played)
+
     team_names = {
         'OLY': 'Olympiacos', 'ULK': 'Fenerbahce', 'PAN': 'Panathinaikos',
         'MAD': 'Real Madrid', 'BAR': 'Barcelona', 'MCO': 'Monaco',
@@ -83,24 +46,6 @@ def run_oracle(target_round=None):
         'PRS': 'Paris Basketball', 'BER': 'ALBA Berlin',
         'MIL': 'EA7 Milan'
     }
-
-    team_stats = {}
-    for t, s in teams.items():
-        if s['GP'] > 0:
-            home_net = (s['HomePTS'] - s['HomePA']) / s['HomeGP'] if s['HomeGP'] > 0 else 0
-            away_net = (s['AwayPTS'] - s['AwayPA']) / s['AwayGP'] if s['AwayGP'] > 0 else 0
-            form_margins = s['GameMargins'][-5:] if len(s['GameMargins']) >= 5 else s['GameMargins']
-            form = sum(form_margins) / len(form_margins) if form_margins else 0
-            team_stats[t] = {
-                'ORTG': s['PTS'] / s['GP'],
-                'DRTG': s['PA'] / s['GP'],
-                'Net': (s['PTS'] - s['PA']) / s['GP'],
-                'HomeNet': home_net,
-                'AwayNet': away_net,
-                'Form': form
-            }
-        else:
-             team_stats[t] = {'ORTG': 80, 'DRTG': 80, 'Net': 0, 'HomeNet': 0, 'AwayNet': 0, 'Form': 0}
 
     # 3.1 Load KenPom Adjusted Net Ratings
     adj_net_lookup = {}
@@ -299,6 +244,13 @@ def run_oracle(target_round=None):
             & (round_games['LocalTeam'] != 'UNKNOWN')
             & (round_games['RoadTeam'] != 'UNKNOWN')
         ].copy()
+        # Schedule rows carry 0-0 scores, so also drop games already in the
+        # results: a run during the round forecasts only what is left
+        # (see oracle_forecasts.py).
+        played = set(zip(df['LocalTeam'], df['RoadTeam']))
+        keep = [(h, a) not in played
+                for h, a in zip(round_games['LocalTeam'], round_games['RoadTeam'])]
+        round_games = round_games[keep].copy()
 
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
     json_out = f"oracle_forecast_round_{target_round}{round_suffix}.json"
@@ -350,40 +302,14 @@ def run_oracle(target_round=None):
         l_home_pct = (l_form['HomeW'] / l_form['HomeG']) * 100 if l_form['HomeG'] > 0 else 0
         r_road_pct = (r_form['RoadW'] / r_form['RoadG']) * 100 if r_form['RoadG'] > 0 else 0
         
-        # === OPTIMIZED PREDICTION MODEL ===
-        # 25% Elo + 75% Adj Net + per-team HCA (optimized via incremental backtest)
-        # Elo tracks real-time team quality; Adj Net corrects for opponent quality
-        
-        # Factor 1: KenPom Adjusted Net Rating (75%)
+        # Pre-game model (oracle_model.game_forecast): adjusted net gap and
+        # Elo gap; winner, confidence and margin share one log-odds.
         l_adj = adj_net_lookup.get(local, l_stat['Net'])
         r_adj = adj_net_lookup.get(road, r_stat['Net'])
-        
-        # Factor 2: Rolling Elo Rating (25%) — converted to points scale
-        l_elo = elo_lookup.get(local, 1500)
-        r_elo = elo_lookup.get(road, 1500)
-        elo_margin = (l_elo - r_elo + 50) / 25  # +50 for Elo HCA, /25 to convert to pts
-        
-        # Blended prediction: 75% Adj Net diff + 25% Elo margin
-        adj_diff = l_adj - r_adj
-        margin_raw = (adj_diff * 0.75) + (elo_margin * 0.25)
-        
-        # Per-team HCA: blend global HCA with team-specific home boost
-        l_net_overall = l_stat['Net']
-        team_hca = l_stat['HomeNet'] - l_net_overall
-        hca_alpha = 0.3  # 30% team-specific, 70% global
-        blended_hca = (hca * (1 - hca_alpha) + team_hca * hca_alpha) * 0.5
-        
-        margin = margin_raw + blended_hca
-        
-        # Win probability: feed the blended predicted margin into the ML model
-        # (full time remaining = pre-game). Winner and confidence are derived
-        # from the same signal so they are always consistent.
-        home_win_prob = predict_wp(
-            margin=margin,
-            seconds_remaining=2400,
-            elo_diff=l_elo - r_elo,
-            is_home=True,
-        ) * 100
+        l_elo = elo_lookup.get(local, STARTING_ELO)
+        r_elo = elo_lookup.get(road, STARTING_ELO)
+        home_win_prob, margin = game_forecast(
+            local, road, adj_net_lookup, elo_lookup, team_stats)
         winner = local if home_win_prob >= 50 else road
         win_prob = home_win_prob if winner == local else 100 - home_win_prob
         

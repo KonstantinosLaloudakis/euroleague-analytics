@@ -27,14 +27,13 @@ def get_seconds(time_str):
     except:
         return 0
 
-def calculate_action_wpa():
-    pbp_path = f'pbp_{CURRENT_SEASON}.csv'
-    if not os.path.exists(pbp_path):
-        print(f"{pbp_path} not found (no games played yet?) - skipping WPA.")
-        return None
-    print(f"Loading {pbp_path}...")
-    df = pd.read_csv(pbp_path)
-    
+def play_wpa(df):
+    """Per-play WPA from a play-by-play frame.
+
+    Returns one row per play with a player and team: Gamecode, PLAYER,
+    CODETEAM and WPA (percentage points, from that player's team's side),
+    in chronological order.
+    """
     # Sort chronologically
     df = df.sort_values(['Gamecode', 'NUMBEROFPLAY']).reset_index(drop=True)
     
@@ -84,34 +83,26 @@ def calculate_action_wpa():
         if not scored_a.empty:
             local_team_codes[g] = scored_a.iloc[0]['CODETEAM']
             
-    # Assign WPA
+    # Assign WPA: positive for the local team (Team A) when Delta_WP_A is
+    # positive, mirrored for the road team; in percentage points (-100 to 100).
+    plays = df[df['PLAYER'].notna() & df['CODETEAM'].notna()].copy()
+    is_local = plays['CODETEAM'] == plays['Gamecode'].map(local_team_codes)
+    plays['WPA'] = np.where(is_local, plays['Delta_WP_A'], -plays['Delta_WP_A']) * 100
+    return plays[['Gamecode', 'PLAYER', 'CODETEAM', 'WPA']].reset_index(drop=True)
+
+
+def summarize_wpa(plays):
+    """Season WPA per player from play_wpa rows (players with 50+ plays).
+
+    Team is the player's team on his first play.
+    """
     player_wpa = {}
-    
-    for _, row in df.iterrows():
-        player = row['PLAYER']
-        team = row['CODETEAM']
-        game = row['Gamecode']
-        
-        if pd.isna(player) or pd.isna(team):
-            continue
-            
-        local_team = local_team_codes.get(game)
-        
-        # If team == local_team, this player's WPA is positive when Delta_WP_A is positive
-        if team == local_team:
-            wpa = row['Delta_WP_A']
-        else:
-            wpa = -row['Delta_WP_A']
-            
-        # Give WPA as a percentage point (-100 to 100)
-        wpa_pct = wpa * 100
-        
+    for player, team, wpa_pct in zip(plays['PLAYER'], plays['CODETEAM'], plays['WPA']):
         if player not in player_wpa:
             player_wpa[player] = {'Team': team, 'Action_WPA': 0.0, 'Plays': 0}
-            
         player_wpa[player]['Action_WPA'] += wpa_pct
         player_wpa[player]['Plays'] += 1
-        
+
     res = []
     for p, d in player_wpa.items():
         if d['Plays'] > 50: # Filter for players with enough tracked actions
@@ -122,9 +113,23 @@ def calculate_action_wpa():
                 'Plays': d['Plays']
             })
             
+    if not res:
+        return pd.DataFrame(columns=['Player', 'Team', 'Action_WPA', 'Plays', 'WPA_Rank'])
     res_df = pd.DataFrame(res).sort_values('Action_WPA', ascending=False).reset_index(drop=True)
     res_df['WPA_Rank'] = res_df.index + 1
-    
+    return res_df
+
+
+def calculate_action_wpa():
+    pbp_path = f'pbp_{CURRENT_SEASON}.csv'
+    if not os.path.exists(pbp_path):
+        print(f"{pbp_path} not found (no games played yet?) - skipping WPA.")
+        return None
+    print(f"Loading {pbp_path}...")
+    df = pd.read_csv(pbp_path)
+    season = int(df['Season'].iloc[0]) if 'Season' in df.columns else CURRENT_SEASON
+    res_df = summarize_wpa(play_wpa(df))
+
     print(f"\n{'='*65}")
     print(f"  ACTION WIN PROBABILITY ADDED (WPA) — Euroleague {season_label()}")
     print(f"{'='*65}")

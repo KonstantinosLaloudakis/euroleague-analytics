@@ -4,6 +4,7 @@ import numpy as np
 import os
 from season_config import CURRENT_SEASON
 from chart_utils import ratings_path
+from mvp_availability import availability_factor, played_rows
 
 
 def z_normalize(series, clip=3.0):
@@ -18,20 +19,24 @@ def z_normalize(series, clip=3.0):
     return (z.clip(-clip, clip) + clip) / (2 * clip) * 100
 
 
-def calculate_mvp_scores():
-    # 1. Load Data
-    try:
-        df_games = pd.read_json('mvp_parsed_games.json')
-        with open('mvp_standings_derived.json', 'r') as f:
-            standings = json.load(f)
-        with open(f'clutch_stats_{CURRENT_SEASON}_{CURRENT_SEASON}.json', 'r') as f:
-            clutch_data = json.load(f)
-            df_clutch = pd.DataFrame(clutch_data.get(str(CURRENT_SEASON), []))
-    except Exception as e:
-        print(f"Error loading data: {e}")
-        return
+FINAL_COLS = [
+    'MVP_Rank', 'PlayerName', 'TeamCode', 'MVP_Score',
+    'AvgPIR', 'AvgGmSc', 'WPA', 'TeamWinPct', 'ClutchPoints', 'ClutchEff', 'Consistency', 'GP',
+    'TeamGP', 'Availability'
+]
+CLUTCH_COLS = ['ClutchPoints', 'ClutchFGM', 'ClutchFGA', 'ClutchFTM', 'ClutchFTA']
 
-    print(f"Loaded {len(df_games)} player-games.")
+
+def compute_mvp_rankings(df_games, standings, df_clutch, wpa_lookup):
+    """MVP ladder from one cut of the season.
+
+    df_games: box-score rows (mvp_parsed_games), standings: {team: {GP, WinPct}},
+    df_clutch: clutch stats rows (Player + CLUTCH_COLS), wpa_lookup:
+    {PLAYER NAME (upper): season WPA}. Returns the ranked ladder with
+    FINAL_COLS (empty when nobody has 5 games yet).
+    """
+    # Count only games with time on court: a DNP is not a game played.
+    df_games = played_rows(df_games)
 
     # Determine primary team per player (mode across all games — handles mid-season transfers)
     primary_team = (
@@ -59,6 +64,8 @@ def calculate_mvp_scores():
 
     # Minimum sample filter
     player_stats = player_stats[player_stats['GP'] >= 5].copy()
+    if player_stats.empty:
+        return pd.DataFrame(columns=FINAL_COLS)
 
     # 3. Consistency — inverse coefficient of variation
     #    Higher = more reliable night-to-night performer
@@ -69,28 +76,18 @@ def calculate_mvp_scores():
     standings_map = {k: v['WinPct'] for k, v in standings.items()}
     player_stats['TeamWinPct'] = player_stats['TeamCode'].map(standings_map).fillna(0)
 
-    # 5. WPA — Win Probability Added (season cumulative, from wpa_ratings.json)
-    # This round's file only: the unsuffixed one is last season's (see ratings_path).
-    round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    wpa_file = ratings_path('wpa_ratings')
-
-    wpa_lookup = {}
-    if wpa_file:
-        with open(wpa_file) as f:
-            wpa_data = json.load(f)
-        for entry in wpa_data:
-            wpa_lookup[entry['Player'].upper().strip()] = entry.get('Action_WPA', 0.0)
-        print(f"Loaded WPA for {len(wpa_lookup)} players.")
-    else:
-        print(f"Warning: wpa_ratings{round_suffix}.json not found — WPA factor set to 0.")
-
+    # 5. WPA — Win Probability Added (season cumulative)
     player_stats['PlayerUpper'] = player_stats['PlayerName'].str.upper().str.strip()
     player_stats['WPA'] = player_stats['PlayerUpper'].map(wpa_lookup).fillna(0)
 
     # 6. Clutch True Shooting efficiency
     #    ClutchTS% = ClutchPTS / (2 * (ClutchFGA + 0.44 * ClutchFTA))
     #    Multiplied by per-game clutch scoring to blend volume + efficiency
-    df_clutch['PlayerUpper'] = df_clutch['Player'].str.upper().str.strip()
+    if df_clutch.empty:
+        df_clutch = pd.DataFrame({'Player': pd.Series(dtype=str),
+                                  **{c: pd.Series(dtype=float) for c in CLUTCH_COLS}})
+    df_clutch = df_clutch.copy()
+    df_clutch['PlayerUpper'] = df_clutch['Player'].astype(str).str.upper().str.strip()
     merged = pd.merge(
         player_stats,
         df_clutch[['PlayerUpper', 'ClutchPoints', 'ClutchFGM', 'ClutchFGA', 'ClutchFTM', 'ClutchFTA']],
@@ -126,8 +123,52 @@ def calculate_mvp_scores():
         merged['Consist_Norm'] * 0.05
     )
 
+    # 9. Availability: per-game parts ignore missed games, so scale the score by
+    #    sqrt(GP / (80% of team games)), capped at 1. Playing 80%+ costs nothing.
+    standings_gp = {k: v.get('GP', 0) for k, v in standings.items()}
+    merged['TeamGP'] = merged['TeamCode'].map(standings_gp).fillna(0).astype(int)
+    merged['Availability'] = [
+        availability_factor(gp, tgp) for gp, tgp in zip(merged['GP'], merged['TeamGP'])
+    ]
+    merged['MVP_Score'] = merged['MVP_Score'] * merged['Availability']
+
     merged.sort_values('MVP_Score', ascending=False, inplace=True)
     merged['MVP_Rank'] = range(1, len(merged) + 1)
+    return merged[FINAL_COLS]
+
+
+def load_wpa_lookup():
+    """{PLAYER NAME (upper): Action_WPA} from this round's wpa_ratings file.
+
+    This round's file only: the unsuffixed one is last season's (see ratings_path).
+    """
+    wpa_file = ratings_path('wpa_ratings')
+    if not wpa_file:
+        round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
+        print(f"Warning: wpa_ratings{round_suffix}.json not found — WPA factor set to 0.")
+        return {}
+    with open(wpa_file) as f:
+        wpa_data = json.load(f)
+    lookup = {e['Player'].upper().strip(): e.get('Action_WPA', 0.0) for e in wpa_data}
+    print(f"Loaded WPA for {len(lookup)} players.")
+    return lookup
+
+
+def calculate_mvp_scores():
+    # 1. Load Data
+    try:
+        df_games = pd.read_json('mvp_parsed_games.json')
+        with open('mvp_standings_derived.json', 'r') as f:
+            standings = json.load(f)
+        with open(f'clutch_stats_{CURRENT_SEASON}_{CURRENT_SEASON}.json', 'r') as f:
+            clutch_data = json.load(f)
+            df_clutch = pd.DataFrame(clutch_data.get(str(CURRENT_SEASON), []))
+    except Exception as e:
+        print(f"Error loading data: {e}")
+        return
+    print(f"Loaded {len(played_rows(df_games))} player-games.")
+
+    merged = compute_mvp_rankings(df_games, standings, df_clutch, load_wpa_lookup())
 
     # Print leaderboard
     print(f"\n{'='*75}")
@@ -143,12 +184,9 @@ def calculate_mvp_scores():
         )
 
     # Save
-    final_cols = [
-        'MVP_Rank', 'PlayerName', 'TeamCode', 'MVP_Score',
-        'AvgPIR', 'AvgGmSc', 'WPA', 'TeamWinPct', 'ClutchPoints', 'ClutchEff', 'Consistency', 'GP'
-    ]
+    round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
     outfile = f'mvp_rankings_{CURRENT_SEASON}{round_suffix}.json'
-    merged[final_cols].to_json(outfile, orient='records', indent=4)
+    merged.to_json(outfile, orient='records', indent=4)
     print(f"\nSaved {outfile}")
 
 

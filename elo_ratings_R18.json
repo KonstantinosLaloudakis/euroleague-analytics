@@ -1,0 +1,102 @@
+[
+    {
+        "Team": "OLY",
+        "Elo": 1599.5,
+        "Delta": 99.5
+    },
+    {
+        "Team": "ULK",
+        "Elo": 1594.7,
+        "Delta": 94.7
+    },
+    {
+        "Team": "PAN",
+        "Elo": 1554.5,
+        "Delta": 54.5
+    },
+    {
+        "Team": "MAD",
+        "Elo": 1554.0,
+        "Delta": 54.0
+    },
+    {
+        "Team": "PAM",
+        "Elo": 1542.9,
+        "Delta": 42.9
+    },
+    {
+        "Team": "DUB",
+        "Elo": 1534.2,
+        "Delta": 34.2
+    },
+    {
+        "Team": "RED",
+        "Elo": 1522.2,
+        "Delta": 22.2
+    },
+    {
+        "Team": "BAR",
+        "Elo": 1521.2,
+        "Delta": 21.2
+    },
+    {
+        "Team": "ZAL",
+        "Elo": 1510.4,
+        "Delta": 10.4
+    },
+    {
+        "Team": "PRS",
+        "Elo": 1508.6,
+        "Delta": 8.6
+    },
+    {
+        "Team": "HTA",
+        "Elo": 1501.7,
+        "Delta": 1.7
+    },
+    {
+        "Team": "MIL",
+        "Elo": 1496.6,
+        "Delta": -3.4
+    },
+    {
+        "Team": "PAR",
+        "Elo": 1489.7,
+        "Delta": -10.3
+    },
+    {
+        "Team": "BES",
+        "Elo": 1476.0,
+        "Delta": -24.0
+    },
+    {
+        "Team": "VIR",
+        "Elo": 1468.5,
+        "Delta": -31.5
+    },
+    {
+        "Team": "IST",
+        "Elo": 1463.8,
+        "Delta": -36.2
+    },
+    {
+        "Team": "MUN",
+        "Elo": 1457.8,
+        "Delta": -42.2
+    },
+    {
+        "Team": "TEL",
+        "Elo": 1453.9,
+        "Delta": -46.1
+    },
+    {
+        "Team": "BAS",
+        "Elo": 1438.4,
+        "Delta": -61.6
+    },
+    {
+        "Team": "ASV",
+        "Elo": 1400.6,
+        "Delta": -99.4
+    }
+]

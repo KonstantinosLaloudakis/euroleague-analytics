@@ -2,11 +2,14 @@
 Oracle Accuracy Tracker for Euroleague.
 
 Two modes:
-  1. Backtest  — retroactively applies the oracle prediction formula to all
-                 played historical games using current ratings. Saves
+  1. Backtest  — replays the Oracle's game formula on every played game,
+                 rating each round only from games played before its first
+                 day (adjusted net, Elo, home splits, home advantage), as
+                 the Oracle would have before the round. Round 1 uses last
+                 season's Elo only. Saves
                  oracle_backtest_predictions.json.
-  2. Track     — reads backtest + any saved oracle forecast JSONs, matches
-                 against actual results, and computes accuracy metrics.
+  2. Track     — reads backtest + the official (pre-round) oracle forecasts,
+                 matches against actual results, and computes accuracy metrics.
                  Saves oracle_accuracy.json + oracle_accuracy.png.
 
 Usage:
@@ -18,124 +21,138 @@ from season_config import CURRENT_SEASON
 import json
 import os
 import argparse
-import xml.etree.ElementTree as ET
+from datetime import datetime
 
 import numpy as np
 import pandas as pd
+
+from oracle_forecasts import official_forecasts
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-from wp_model_utils import predict_wp
+from calculate_adjusted_ratings import adjusted_net
+from calculate_elo import _load_prior_season_elos, elo_ratings
+from oracle_model import game_forecast, team_split_stats
 
 
-# ── Constants (mirror oracle formula exactly) ─────────────────────────────────
-STARTING_ELO  = 1500
-ADJ_NET_W     = 0.75
-ELO_W         = 0.25
-ELO_HCA       = 50       # Elo home-court advantage points
-ELO_SCALE     = 25       # convert Elo pts → margin pts
-
-from team_aliases import NAME_TO_CODE
-# ─────────────────────────────────────────────────────────────────────────────
+def round_of(game_code, rounds):
+    """Round of a game: its schedule gameday, else (code - 1) // 10 + 1
+    (play-in and playoffs, as the adjusted ratings number them)."""
+    return rounds.get(game_code, (game_code - 1) // 10 + 1)
 
 
-def _load_ratings():
-    """Load current adj_net and Elo ratings into dicts."""
-    adj_net, elo = {}, {}
+def load_schedule(path):
+    """({game code: regular-season round}, {game code: date}) from a schedule_{S}.json."""
+    if not os.path.exists(path):
+        return {}, {}
+    with open(path, encoding='utf-8') as f:
+        schedule = json.load(f)
+    rounds, dates = {}, {}
+    for g in schedule:
+        try:
+            code = int(str(g['gamecode']).split('_')[-1])
+        except (KeyError, ValueError):
+            continue
+        if g.get('round') == 'RS':
+            try:
+                rounds[code] = int(g['gameday'])
+            except (KeyError, ValueError):
+                pass
+        try:
+            dates[code] = datetime.strptime(g['date'], '%b %d, %Y')
+        except (KeyError, ValueError):
+            pass
+    return rounds, dates
 
-    round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    for fname, fallback, target in [
-        (f'adjusted_ratings{round_suffix}.json', 'adjusted_ratings.json', (adj_net, 'Adj_Net')),
-        (f'elo_ratings{round_suffix}.json',      'elo_ratings.json',      (elo,     'Elo')),
-    ]:
-        path = fname if os.path.exists(fname) else fallback
-        if os.path.exists(path):
-            with open(path) as f:
-                for entry in json.load(f):
-                    target[0][entry['Team']] = entry[target[1]]
 
-    return adj_net, elo
+def round_starts(rounds, dates):
+    """{round: first scheduled date} over every scheduled game with a date."""
+    starts = {}
+    for code, d in dates.items():
+        r = round_of(code, rounds)
+        starts[r] = min(starts.get(r, d), d)
+    return starts
 
 
-def _predict_game(home, away, adj_net, elo, hca=3.3):
-    """Apply oracle formula → (home_win_prob, predicted_margin)."""
-    h_adj = adj_net.get(home, 0.0)
-    a_adj = adj_net.get(away, 0.0)
-    h_elo = elo.get(home, STARTING_ELO)
-    a_elo = elo.get(away, STARTING_ELO)
+def games_before(played, rnd, start):
+    """Played games the Oracle had before round `rnd`: dated before its first
+    day; by round number when either date is missing."""
+    if start is None:
+        return played[played['Round'] < rnd]
+    dated = played['Date'].notna()
+    return played[(dated & (played['Date'] < start))
+                  | (~dated & (played['Round'] < rnd))]
 
-    adj_diff   = h_adj - a_adj
-    elo_margin = (h_elo - a_elo + ELO_HCA) / ELO_SCALE
-    margin     = adj_diff * ADJ_NET_W + elo_margin * ELO_W + hca * 0.5
 
-    home_win_prob = predict_wp(
-        margin=margin,
-        seconds_remaining=2400,
-        elo_diff=h_elo - a_elo,
-    )
-    return round(home_win_prob * 100, 1), round(margin, 2)
+def forecast_round(games, known, prior_elos):
+    """Backtest records for one round's games, rated from `known` games only.
+
+    With no known games (round 1) the forecast rests on last season's Elo alone.
+    """
+    known = known.sort_values('GameCode')
+    adj = adjusted_net(known[['LocalTeam', 'RoadTeam', 'LocalScore', 'RoadScore', 'Round']]
+                       .to_dict('records'))
+    elo = dict(prior_elos)
+    elo.update(elo_ratings(known.to_dict('records'), prior_elos)[0])
+    stats = team_split_stats(known)
+
+    records = []
+    for row in games.itertuples(index=False):
+        home, away = row.LocalTeam, row.RoadTeam
+        prob, margin = game_forecast(home, away, adj, elo, stats)
+        home_win_prob = round(prob, 1)
+        predicted_winner = home if home_win_prob >= 50 else away
+        actual_winner = row.Winner
+        prob_correct = home_win_prob / 100 if actual_winner == home else (100 - home_win_prob) / 100
+        records.append({
+            'GameCode':        int(row.GameCode),
+            'Round':           int(row.Round),
+            'Home':            home,
+            'Away':            away,
+            'HomeWinProb':     home_win_prob,
+            'PredictedMargin': round(margin, 2),
+            'PredictedWinner': predicted_winner,
+            'ActualWinner':    actual_winner,
+            'Correct':         predicted_winner == actual_winner,
+            'ProbCorrect':     round(prob_correct, 4),
+            'KnownGames':      len(known),
+        })
+    return records
+
+
+def backtest(results, rounds, dates, prior_elos):
+    """Records for every played game, each rated from the games before its round."""
+    played = results[(results['LocalScore'] > 0) & (results['RoadScore'] > 0)
+                     & (results['LocalTeam'] != 'UNKNOWN')
+                     & (results['RoadTeam'] != 'UNKNOWN')].copy()
+    played['GameCode'] = played['GameCode'].astype(int)
+    played['Round'] = [round_of(gc, rounds) for gc in played['GameCode']]
+    played['Date'] = [dates.get(gc) for gc in played['GameCode']]
+    played['Date'] = pd.to_datetime(played['Date'])
+    starts = round_starts(rounds, dates)
+
+    records = []
+    for rnd in sorted(played['Round'].unique()):
+        start = starts.get(rnd)
+        known = games_before(played, rnd, None if start is None else pd.Timestamp(start))
+        records += forecast_round(played[played['Round'] == rnd], known, prior_elos)
+    return records
 
 
 def run_backtest():
     """
-    Generate oracle predictions for every played historical game.
-    Saves oracle_backtest_predictions.json.
+    Generate oracle predictions for every played game, each round rated only
+    from the games before it. Saves oracle_backtest_predictions.json.
     """
-    print("Running historical backtest...")
-
-    adj_net, elo = _load_ratings()
-    if not adj_net:
-        print("Warning: no adjusted ratings found — backtest predictions will be less accurate.")
-
-    # Load played results
+    print("Running historical backtest (ratings as of each round)...")
     results = pd.read_json('mvp_game_results.json')
-    played  = results[(results['LocalScore'] > 0) & (results['RoadScore'] > 0)].copy()
-
-    # Load XML schedule for round mapping
-    round_map = {}  # GameCode int → round number
-    if os.path.exists(f'official_schedule_{CURRENT_SEASON}.xml'):
-        tree = ET.parse(f'official_schedule_{CURRENT_SEASON}.xml')
-        for item in tree.getroot().findall('item'):
-            gc_el = item.find('gamecode')
-            gd_el = item.find('gameday')
-            if gc_el is not None and gd_el is not None:
-                gc_text = gc_el.text
-                gc_num  = int(gc_text.split('_')[1]) if '_' in gc_text else int(gc_text)
-                round_map[gc_num] = int(gd_el.text)
-
-    # Compute global HCA from results
-    hca = (played['LocalScore'] - played['RoadScore']).mean()
-
-    records = []
-    for _, row in played.iterrows():
-        home, away = row['LocalTeam'], row['RoadTeam']
-        if home == 'UNKNOWN' or away == 'UNKNOWN':
-            continue
-
-        home_win_prob, margin = _predict_game(home, away, adj_net, elo, hca)
-        predicted_winner = home if home_win_prob >= 50 else away
-        actual_winner    = row['Winner']
-        correct          = predicted_winner == actual_winner
-        # Probability assigned to the actual winner
-        prob_correct     = home_win_prob / 100 if actual_winner == home else (100 - home_win_prob) / 100
-
-        records.append({
-            'GameCode':        int(row['GameCode']),
-            'Round':           round_map.get(int(row['GameCode']), -1),
-            'Home':            home,
-            'Away':            away,
-            'HomeWinProb':     home_win_prob,
-            'PredictedMargin': margin,
-            'PredictedWinner': predicted_winner,
-            'ActualWinner':    actual_winner,
-            'Correct':         correct,
-            'ProbCorrect':     round(prob_correct, 4),
-        })
+    rounds, dates = load_schedule(f'schedule_{CURRENT_SEASON}.json')
+    records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON))
 
     with open('oracle_backtest_predictions.json', 'w') as f:
         json.dump(records, f, indent=2)
     print(f"Backtest saved: {len(records)} games across "
-          f"{len(set(r['Round'] for r in records if r['Round'] > 0))} rounds.")
+          f"{len(set(r['Round'] for r in records))} rounds.")
     return records
 
 
@@ -150,18 +167,10 @@ def load_oracle_forecasts():
     actual_map = {(r['LocalTeam'], r['RoadTeam']): r['Winner']
                   for _, r in played.iterrows()}
 
+    # Grade only each round's pre-round forecast, so a game is graded once
+    # and never with a forecast made after it was played.
     records = []
-    for fname in sorted(os.listdir('.')):
-        if not (fname.startswith('oracle_forecast_round_') and fname.endswith('.json')):
-            continue
-        # Extract round number from filename
-        try:
-            # oracle_forecast_round_32_ml.json → 32
-            part = fname.replace('oracle_forecast_round_', '').replace('.json', '')
-            round_num = int(part.split('_')[0])
-        except (ValueError, IndexError):
-            continue
-
+    for round_num, fname in sorted(official_forecasts('.').items()):
         with open(fname) as f:
             data = json.load(f)
 
@@ -191,6 +200,16 @@ def load_oracle_forecasts():
             })
 
     return records
+
+
+def merge_records(backtest_records, live_records):
+    """Live forecasts plus backtest records for games no live forecast graded.
+
+    A game (home, away) is counted once; the live forecast wins.
+    """
+    live_games = {(r['Home'], r['Away']) for r in live_records}
+    return [r for r in backtest_records
+            if (r['Home'], r['Away']) not in live_games] + list(live_records)
 
 
 def compute_metrics(records):
@@ -372,7 +391,7 @@ if __name__ == '__main__':
         print(f"Found {len(live_records)} verified predictions from saved oracle forecasts.")
 
     # Combine — live forecasts take priority over backtest for same game
-    all_records = backtest_records + live_records  # deduplicate if needed
+    all_records = merge_records(backtest_records, live_records)
 
     # 3. Compute metrics
     metrics = compute_metrics(all_records)

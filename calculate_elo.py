@@ -56,6 +56,32 @@ def _load_prior_season_elos(current_season):
         return {}
 
 
+def elo_ratings(played, prior_elos=None):
+    """(Elo per team, per-game snapshots) after the given played games, in order.
+
+    Teams start from prior_elos (last season, regressed) or STARTING_ELO.
+    """
+    prior_elos = prior_elos or {}
+    elo = {}
+    history = []
+    for game in played:
+        local = game['LocalTeam']
+        road = game['RoadTeam']
+        if local not in elo:
+            elo[local] = prior_elos.get(local, STARTING_ELO)
+        if road not in elo:
+            elo[road] = prior_elos.get(road, STARTING_ELO)
+
+        actual_score_local = 1.0 if game['LocalScore'] - game['RoadScore'] > 0 else 0.0
+        exp_local = expected_score(elo[local], elo[road], ELO_HCA)
+
+        # No margin-of-victory multiplier (backtested as better)
+        elo[local] += K_FACTOR * (actual_score_local - exp_local)
+        elo[road] += K_FACTOR * ((1 - actual_score_local) - (1 - exp_local))
+        history.append({'GameCode': game['GameCode'], 'EloSnapshot': dict(elo)})
+    return elo, history
+
+
 def compute_elo_ratings():
     """Compute rolling Elo ratings from game results."""
 
@@ -76,35 +102,8 @@ def compute_elo_ratings():
 
     # Warm-start Elo from prior season snapshot
     prior_elos = _load_prior_season_elos(current_season)
+    elo, history = elo_ratings(played, prior_elos)
 
-    # Initialize Elo ratings — use warm-start values where available
-    elo = {}
-    history = []  # Track Elo after each round for visualization
-
-    for game in played:
-        local = game['LocalTeam']
-        road = game['RoadTeam']
-
-        if local not in elo:
-            elo[local] = prior_elos.get(local, STARTING_ELO)
-        if road not in elo:
-            elo[road] = prior_elos.get(road, STARTING_ELO)
-        
-        actual_margin = game['LocalScore'] - game['RoadScore']
-        actual_score_local = 1.0 if actual_margin > 0 else 0.0
-        
-        # Expected outcome
-        exp_local = expected_score(elo[local], elo[road], ELO_HCA)
-        
-        # Update Elo (no margin-of-victory multiplier — backtested as better)
-        elo[local] += K_FACTOR * (actual_score_local - exp_local)
-        elo[road] += K_FACTOR * ((1 - actual_score_local) - (1 - exp_local))
-        
-        history.append({
-            'GameCode': game['GameCode'],
-            'EloSnapshot': dict(elo)
-        })
-    
     # Sort by Elo rating
     sorted_elo = sorted(elo.items(), key=lambda x: x[1], reverse=True)
     
