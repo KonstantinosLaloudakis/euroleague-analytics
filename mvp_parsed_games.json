@@ -41638,5 +41638,245 @@
         "PIR":12.0,
         "PTS":15.0,
         "Seconds":1598.0
+    },
+    {
+        "PlayerCode":"012742",
+        "PlayerName":"DOZIER, PJ",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":8.2,
+        "PIR":9.0,
+        "PTS":10.0,
+        "Seconds":1646.0
+    },
+    {
+        "PlayerCode":"013422",
+        "PlayerName":"FENEMEN, RUZGAR",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"013667",
+        "PlayerName":"FERNANDO, BRUNO",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":9.2,
+        "PIR":15.0,
+        "PTS":10.0,
+        "Seconds":1330.0
+    },
+    {
+        "PlayerCode":"014102",
+        "PlayerName":"JONES, KAI",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":7.7,
+        "PIR":11.0,
+        "PTS":8.0,
+        "Seconds":798.0
+    },
+    {
+        "PlayerCode":"013431",
+        "PlayerName":"KARUTASU, DARIUS",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"009754",
+        "PlayerName":"LOYD, JORDAN",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":4.6,
+        "PIR":8.0,
+        "PTS":9.0,
+        "Seconds":2180.0
+    },
+    {
+        "PlayerCode":"005844",
+        "PlayerName":"PAPAGIANNIS, GEORGIOS",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":0.9,
+        "PIR":0.0,
+        "PTS":2.0,
+        "Seconds":248.0
+    },
+    {
+        "PlayerCode":"014213",
+        "PlayerName":"PAYNE, CAMERON",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":-2.8,
+        "PIR":-2.0,
+        "PTS":0.0,
+        "Seconds":955.0
+    },
+    {
+        "PlayerCode":"003112",
+        "PlayerName":"SARIC, DARIO",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":9.8,
+        "PIR":19.0,
+        "PTS":12.0,
+        "Seconds":2139.0
+    },
+    {
+        "PlayerCode":"008099",
+        "PlayerName":"STRAZEL, MATTHEW",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":11.9,
+        "PIR":20.0,
+        "PTS":16.0,
+        "Seconds":1445.0
+    },
+    {
+        "PlayerCode":"006372",
+        "PlayerName":"YILMAZ, ERKAN",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":1.6,
+        "PIR":1.0,
+        "PTS":2.0,
+        "Seconds":260.0
+    },
+    {
+        "PlayerCode":"005368",
+        "PlayerName":"YUSTA, SANTI",
+        "TeamCode":"IST",
+        "GameCode":176,
+        "GmSc":1.7,
+        "PIR":4.0,
+        "PTS":3.0,
+        "Seconds":999.0
+    },
+    {
+        "PlayerCode":"008985",
+        "PlayerName":"BOLMARO, LEANDRO",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":7.7,
+        "PIR":10.0,
+        "PTS":12.0,
+        "Seconds":1780.0
+    },
+    {
+        "PlayerCode":"014782",
+        "PlayerName":"BURNELL, JASON",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":4.3,
+        "PIR":9.0,
+        "PTS":8.0,
+        "Seconds":1711.0
+    },
+    {
+        "PlayerCode":"013929",
+        "PlayerName":"COLE, RJ",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":9.9,
+        "PIR":13.0,
+        "PTS":13.0,
+        "Seconds":1167.0
+    },
+    {
+        "PlayerCode":"013385",
+        "PlayerName":"DIOP, OUSMANE",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":1.0,
+        "PIR":1.0,
+        "PTS":2.0,
+        "Seconds":436.0
+    },
+    {
+        "PlayerCode":"011205",
+        "PlayerName":"HALL, DEVON",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":2.7,
+        "PIR":4.0,
+        "PTS":8.0,
+        "Seconds":1075.0
+    },
+    {
+        "PlayerCode":"014783",
+        "PlayerName":"MATHEWS, GARRISON",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":0.5,
+        "PIR":0.0,
+        "PTS":3.0,
+        "Seconds":479.0
+    },
+    {
+        "PlayerCode":"015557",
+        "PlayerName":"ONYEMA, ZE'RIK",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"008829",
+        "PlayerName":"PETERS, ALEC",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":1.5,
+        "PIR":2.0,
+        "PTS":4.0,
+        "Seconds":594.0
+    },
+    {
+        "PlayerCode":"001518",
+        "PlayerName":"RICCI, GIAMPAOLO",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":5.1,
+        "PIR":6.0,
+        "PTS":8.0,
+        "Seconds":1372.0
+    },
+    {
+        "PlayerCode":"011078",
+        "PlayerName":"THOMPSON, DARIUS",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":4.6,
+        "PIR":6.0,
+        "PTS":5.0,
+        "Seconds":1422.0
+    },
+    {
+        "PlayerCode":"006509",
+        "PlayerName":"TONUT, STEFANO",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"012878",
+        "PlayerName":"WRIGHT, MOSES",
+        "TeamCode":"MIL",
+        "GameCode":176,
+        "GmSc":12.8,
+        "PIR":21.0,
+        "PTS":14.0,
+        "Seconds":1964.0
     }
 ]

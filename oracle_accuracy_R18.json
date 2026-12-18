@@ -1,8 +1,8 @@
 {
-  "n_games": 174,
-  "accuracy": 58.0,
-  "brier_score": 0.2316,
-  "log_loss": 0.6541,
+  "n_games": 175,
+  "accuracy": 57.7,
+  "brier_score": 0.2319,
+  "log_loss": 0.6546,
   "calibration": [
     {
       "Bucket": "50-60%",
@@ -12,9 +12,9 @@
     },
     {
       "Bucket": "60-70%",
-      "Count": 52,
-      "Accuracy": 48.1,
-      "AvgConfidence": 65.8
+      "Count": 53,
+      "Accuracy": 47.2,
+      "AvgConfidence": 65.7
     },
     {
       "Bucket": "70-80%",
@@ -26,7 +26,7 @@
       "Bucket": "80-90%",
       "Count": 8,
       "Accuracy": 62.5,
-      "AvgConfidence": 84.2
+      "AvgConfidence": 84.3
     },
     {
       "Bucket": "90%+",
@@ -54,7 +54,7 @@
     {
       "Round": 4,
       "Games": 10,
-      "Accuracy": 50.0
+      "Accuracy": 40.0
     },
     {
       "Round": 5,
@@ -94,7 +94,7 @@
     {
       "Round": 12,
       "Games": 10,
-      "Accuracy": 60.0
+      "Accuracy": 70.0
     },
     {
       "Round": 13,
@@ -123,8 +123,8 @@
     },
     {
       "Round": 18,
-      "Games": 4,
-      "Accuracy": 75.0
+      "Games": 5,
+      "Accuracy": 60.0
     }
   ]
 }

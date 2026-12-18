@@ -181,6 +181,21 @@
             "FT%": "N/A"
         },
         {
+            "Player": "HALL, DEVON",
+            "Team": "MIL",
+            "Season": 2026,
+            "ClutchPoints": 19,
+            "ClutchFGM": 7,
+            "ClutchFGA": 12,
+            "ClutchFTM": 2,
+            "ClutchFTA": 4,
+            "Clutch3PM": 3,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 1,
+            "FG%": "58.3%",
+            "FT%": "50.0%"
+        },
+        {
             "Player": "LESSORT, MATHIAS",
             "Team": "PAN",
             "Season": 2026,
@@ -269,21 +284,6 @@
             "ClutchTurnovers": 0,
             "FG%": "66.7%",
             "FT%": "83.3%"
-        },
-        {
-            "Player": "HALL, DEVON",
-            "Team": "MIL",
-            "Season": 2026,
-            "ClutchPoints": 17,
-            "ClutchFGM": 6,
-            "ClutchFGA": 11,
-            "ClutchFTM": 2,
-            "ClutchFTA": 4,
-            "Clutch3PM": 3,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 1,
-            "FG%": "54.5%",
-            "FT%": "50.0%"
         },
         {
             "Player": "HERRERA, SEBASTIAN",
@@ -556,6 +556,21 @@
             "FT%": "50.0%"
         },
         {
+            "Player": "STRAZEL, MATTHEW",
+            "Team": "IST",
+            "Season": 2026,
+            "ClutchPoints": 13,
+            "ClutchFGM": 3,
+            "ClutchFGA": 12,
+            "ClutchFTM": 5,
+            "ClutchFTA": 6,
+            "Clutch3PM": 2,
+            "ClutchFoulsDrawn": 3,
+            "ClutchTurnovers": 1,
+            "FG%": "25.0%",
+            "FT%": "83.3%"
+        },
+        {
             "Player": "TAYLOR, KAMERON",
             "Team": "PAM",
             "Season": 2026,
@@ -584,6 +599,21 @@
             "ClutchTurnovers": 1,
             "FG%": "57.1%",
             "FT%": "100.0%"
+        },
+        {
+            "Player": "WRIGHT, MOSES",
+            "Team": "MIL",
+            "Season": 2026,
+            "ClutchPoints": 13,
+            "ClutchFGM": 4,
+            "ClutchFGA": 7,
+            "ClutchFTM": 5,
+            "ClutchFTA": 6,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 6,
+            "ClutchTurnovers": 3,
+            "FG%": "57.1%",
+            "FT%": "83.3%"
         },
         {
             "Player": "ETIENNE, TYSON",
@@ -706,21 +736,6 @@
             "FT%": "50.0%"
         },
         {
-            "Player": "STRAZEL, MATTHEW",
-            "Team": "IST",
-            "Season": 2026,
-            "ClutchPoints": 11,
-            "ClutchFGM": 3,
-            "ClutchFGA": 12,
-            "ClutchFTM": 3,
-            "ClutchFTA": 4,
-            "Clutch3PM": 2,
-            "ClutchFoulsDrawn": 3,
-            "ClutchTurnovers": 1,
-            "FG%": "25.0%",
-            "FT%": "75.0%"
-        },
-        {
             "Player": "MIROTIC, NIKOLA",
             "Team": "PAM",
             "Season": 2026,
@@ -794,21 +809,6 @@
             "ClutchTurnovers": 0,
             "FG%": "100.0%",
             "FT%": "66.7%"
-        },
-        {
-            "Player": "WRIGHT, MOSES",
-            "Team": "MIL",
-            "Season": 2026,
-            "ClutchPoints": 10,
-            "ClutchFGM": 3,
-            "ClutchFGA": 6,
-            "ClutchFTM": 4,
-            "ClutchFTA": 4,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 5,
-            "ClutchTurnovers": 3,
-            "FG%": "50.0%",
-            "FT%": "100.0%"
         },
         {
             "Player": "CARR, MARCUS",
@@ -1255,10 +1255,25 @@
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 0,
+            "ClutchFoulsDrawn": 1,
             "ClutchTurnovers": 0,
             "FG%": "42.9%",
             "FT%": "N/A"
+        },
+        {
+            "Player": "COLE, RJ",
+            "Team": "MIL",
+            "Season": 2026,
+            "ClutchPoints": 7,
+            "ClutchFGM": 1,
+            "ClutchFGA": 5,
+            "ClutchFTM": 4,
+            "ClutchFTA": 4,
+            "Clutch3PM": 1,
+            "ClutchFoulsDrawn": 3,
+            "ClutchTurnovers": 1,
+            "FG%": "20.0%",
+            "FT%": "100.0%"
         },
         {
             "Player": "DA SILVA, OSCAR",
@@ -1664,21 +1679,6 @@
             "ClutchTurnovers": 3,
             "FG%": "50.0%",
             "FT%": "50.0%"
-        },
-        {
-            "Player": "COLE, RJ",
-            "Team": "MIL",
-            "Season": 2026,
-            "ClutchPoints": 5,
-            "ClutchFGM": 1,
-            "ClutchFGA": 5,
-            "ClutchFTM": 2,
-            "ClutchFTA": 2,
-            "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 1,
-            "FG%": "20.0%",
-            "FT%": "100.0%"
         },
         {
             "Player": "PAJOLA, ALESSANDRO",

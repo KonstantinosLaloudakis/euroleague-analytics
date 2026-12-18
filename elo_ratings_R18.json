@@ -55,14 +55,14 @@
         "Delta": 1.7
     },
     {
+        "Team": "MIL",
+        "Elo": 1496.6,
+        "Delta": -3.4
+    },
+    {
         "Team": "PAR",
         "Elo": 1492.7,
         "Delta": -7.3
-    },
-    {
-        "Team": "MIL",
-        "Elo": 1491.2,
-        "Delta": -8.8
     },
     {
         "Team": "BES",
@@ -70,14 +70,14 @@
         "Delta": -24.0
     },
     {
-        "Team": "IST",
-        "Elo": 1469.2,
-        "Delta": -30.8
-    },
-    {
         "Team": "VIR",
         "Elo": 1468.5,
         "Delta": -31.5
+    },
+    {
+        "Team": "IST",
+        "Elo": 1463.8,
+        "Delta": -36.2
     },
     {
         "Team": "MUN",

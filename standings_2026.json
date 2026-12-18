@@ -2861,20 +2861,20 @@
         "points_for": 1612
       },
       {
-        "code": "IST",
+        "code": "MIL",
         "position": 14,
-        "wins": 7,
+        "wins": 8,
         "losses": 10,
-        "points_diff": 4,
-        "points_for": 1454
+        "points_diff": -26,
+        "points_for": 1483
       },
       {
-        "code": "MIL",
+        "code": "IST",
         "position": 15,
         "wins": 7,
-        "losses": 10,
-        "points_diff": -31,
-        "points_for": 1406
+        "losses": 11,
+        "points_diff": -1,
+        "points_for": 1526
       },
       {
         "code": "BES",
