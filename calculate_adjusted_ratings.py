@@ -11,6 +11,8 @@ Also calculates Remaining Strength of Schedule (SOS) for each team based on
 the unplayed games in the official schedule.
 """
 
+import contextlib
+import io
 import json
 import os
 import xml.etree.ElementTree as ET
@@ -231,6 +233,20 @@ def run_iterative_adjustment(teams, league_avg, num_iterations=NUM_ITERATIONS):
     adj_net = {t: adj_off[t] - adj_def[t] for t in team_list}
     
     return adj_off, adj_def, adj_net
+
+
+def adjusted_net(games):
+    """{team: adjusted net rating} from played games, each with a 'Round'.
+
+    The same calculation as the published ratings, without the printing;
+    {} when there are no games.
+    """
+    if not games:
+        return {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        teams, league_avg = calculate_raw_ratings(games)
+        _, _, adj_net = run_iterative_adjustment(teams, league_avg)
+    return adj_net
 
 
 def calculate_remaining_sos(adj_net, teams):
