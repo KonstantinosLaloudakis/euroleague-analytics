@@ -1,19 +1,51 @@
-"""The Oracle's game forecast: team stats from played games and the formula.
+"""The Oracle's game forecast: team stats from played games and the pre-game model.
 
 Shared by mvp_oracle.py (this round's forecast) and oracle_accuracy_tracker.py
 (the backtest, which rebuilds every input from games played before each round).
+
+The home win probability is a logistic model of the adjusted net rating gap
+(trusted more as both teams play more games) and the Elo gap. Its coefficients
+live in oracle_model_coefs.json, fitted by fit_oracle_model.py on walk-forward
+forecasts of the last five completed seasons.
 """
 
-from wp_model_utils import predict_wp
+import json
+import math
+import os
 
 STARTING_ELO = 1500
-ADJ_NET_W = 0.75     # share of the margin from the adjusted net rating gap
-ELO_W = 0.25         # share from the Elo gap
-ELO_HCA = 50         # Elo points of home advantage
-ELO_SCALE = 25       # Elo points per point of margin
-HCA_ALPHA = 0.3      # weight of a team's own home boost against the league's
+COEFS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'oracle_model_coefs.json')
 
-DEFAULT_STATS = {'ORTG': 80, 'DRTG': 80, 'Net': 0, 'HomeNet': 0, 'AwayNet': 0, 'Form': 0}
+DEFAULT_STATS = {'ORTG': 80, 'DRTG': 80, 'Net': 0, 'HomeNet': 0, 'AwayNet': 0, 'Form': 0, 'GP': 0}
+
+_coefs = None
+
+
+def load_coefs(path=None):
+    """Model coefficients: intercept, adj, elo, k_games, points_per_logit.
+
+    The default file is read once and cached; an explicit path is always read.
+    """
+    global _coefs
+    if path is not None:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    if _coefs is None:
+        with open(COEFS_PATH, encoding='utf-8') as f:
+            _coefs = json.load(f)
+    return _coefs
+
+
+def adj_weight(games, k):
+    """Share of the adjusted net gap trusted after `games` (fewest of the two teams)."""
+    return games / (games + k) if games > 0 else 0.0
+
+
+def logit_home(adj_diff, elo_diff, games, coefs):
+    """Linear predictor (log-odds of a home win)."""
+    return (coefs['intercept']
+            + coefs['adj'] * adj_diff * adj_weight(games, coefs['k_games'])
+            + coefs['elo'] * elo_diff / 25)
 
 
 def home_advantage(played):
@@ -51,34 +83,23 @@ def team_split_stats(played):
             'HomeNet': home_net,
             'AwayNet': away_net,
             'Form': sum(form_margins) / len(form_margins),
+            'GP': s['GP'],
         }
     return stats
 
 
-def game_forecast(local, road, adj_net, elo, team_stats, hca):
+def game_forecast(local, road, adj_net, elo, team_stats, coefs=None):
     """(home win probability 0-100, predicted home margin) for one game.
 
-    75% adjusted net rating gap + 25% Elo gap, plus a home advantage that is
-    70% the league's and 30% the home team's own home boost, halved. A team
-    without an adjusted rating falls back to its raw net rating.
+    A team without an adjusted rating falls back to its raw net rating; a
+    team without an Elo starts at 1500. The margin is the log-odds in points,
+    so it always agrees with the pick.
     """
+    coefs = coefs or load_coefs()
     l_stat = team_stats.get(local, DEFAULT_STATS)
     r_stat = team_stats.get(road, DEFAULT_STATS)
-    l_adj = adj_net.get(local, l_stat['Net'])
-    r_adj = adj_net.get(road, r_stat['Net'])
-    l_elo = elo.get(local, STARTING_ELO)
-    r_elo = elo.get(road, STARTING_ELO)
-
-    elo_margin = (l_elo - r_elo + ELO_HCA) / ELO_SCALE
-    margin_raw = (l_adj - r_adj) * ADJ_NET_W + elo_margin * ELO_W
-    team_hca = l_stat['HomeNet'] - l_stat['Net']
-    blended_hca = (hca * (1 - HCA_ALPHA) + team_hca * HCA_ALPHA) * 0.5
-    margin = margin_raw + blended_hca
-
-    home_win_prob = predict_wp(
-        margin=margin,
-        seconds_remaining=2400,
-        elo_diff=l_elo - r_elo,
-        is_home=True,
-    ) * 100
-    return home_win_prob, margin
+    adj_diff = adj_net.get(local, l_stat['Net']) - adj_net.get(road, r_stat['Net'])
+    elo_diff = elo.get(local, STARTING_ELO) - elo.get(road, STARTING_ELO)
+    games = min(l_stat.get('GP', 0), r_stat.get('GP', 0))
+    z = logit_home(adj_diff, elo_diff, games, coefs)
+    return 100 / (1 + math.exp(-z)), z * coefs['points_per_logit']

@@ -302,14 +302,14 @@ def run_oracle(target_round=None):
         l_home_pct = (l_form['HomeW'] / l_form['HomeG']) * 100 if l_form['HomeG'] > 0 else 0
         r_road_pct = (r_form['RoadW'] / r_form['RoadG']) * 100 if r_form['RoadG'] > 0 else 0
         
-        # 75% Adj Net + 25% Elo + per-team HCA (oracle_model.game_forecast);
-        # winner and confidence come from the same win probability.
+        # Pre-game model (oracle_model.game_forecast): adjusted net gap and
+        # Elo gap; winner, confidence and margin share one log-odds.
         l_adj = adj_net_lookup.get(local, l_stat['Net'])
         r_adj = adj_net_lookup.get(road, r_stat['Net'])
         l_elo = elo_lookup.get(local, STARTING_ELO)
         r_elo = elo_lookup.get(road, STARTING_ELO)
         home_win_prob, margin = game_forecast(
-            local, road, adj_net_lookup, elo_lookup, team_stats, hca)
+            local, road, adj_net_lookup, elo_lookup, team_stats)
         winner = local if home_win_prob >= 50 else road
         win_prob = home_win_prob if winner == local else 100 - home_win_prob
         

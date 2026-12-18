@@ -1,0 +1,19 @@
+{
+  "intercept": 0.6153,
+  "adj": 0.0508,
+  "elo": 0.1578,
+  "k_games": 6,
+  "points_per_logit": 6.38,
+  "fit": {
+    "games": 1690,
+    "log_loss": 0.6157,
+    "home_win_equal_teams": 64.9
+  },
+  "seasons": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ]
+}

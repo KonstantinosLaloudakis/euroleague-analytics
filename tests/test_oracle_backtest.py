@@ -4,8 +4,7 @@ import pandas as pd
 
 from calculate_adjusted_ratings import adjusted_net
 from calculate_elo import STARTING_ELO, elo_ratings
-from oracle_accuracy_tracker import (backtest, games_before, prior_home_advantage, round_of,
-                                     round_starts)
+from oracle_accuracy_tracker import backtest, games_before, round_of, round_starts
 from oracle_model import game_forecast, team_split_stats
 
 TEAMS = ['AAA', 'BBB', 'CCC', 'DDD']
@@ -84,8 +83,7 @@ def test_backtest_matches_formula_on_known_games():
     known = results[results.GameCode <= 4].assign(Round=[1, 1, 2, 2])
     adj = adjusted_net(known.to_dict('records'))
     elo, _ = elo_ratings(known.to_dict('records'))
-    hca = known.LocalScore.mean() - known.RoadScore.mean()
-    prob, margin = game_forecast('AAA', 'DDD', adj, elo, team_split_stats(known), hca)
+    prob, margin = game_forecast('AAA', 'DDD', adj, elo, team_split_stats(known))
     assert rec['PredictedMargin'] == round(margin, 2)
     assert rec['HomeWinProb'] == round(prob, 1)
 
@@ -106,16 +104,9 @@ def test_adjusted_net_empty():
 def test_first_round_uses_last_season_only():
     results, rounds, dates = _season()
     prior = {'AAA': 1450, 'BBB': 1560}
-    rec = next(r for r in backtest(results, rounds, dates, prior, preseason_hca=4.0)
-               if r['GameCode'] == 1)
-    prob, margin = game_forecast('AAA', 'BBB', {}, prior, {}, 4.0)
+    rec = next(r for r in backtest(results, rounds, dates, prior) if r['GameCode'] == 1)
+    prob, margin = game_forecast('AAA', 'BBB', {}, prior, {})
     assert rec['KnownGames'] == 0
     assert rec['PredictedMargin'] == round(margin, 2)
     assert rec['PredictedWinner'] == 'BBB'
 
-
-def test_prior_home_advantage(tmp_path):
-    pd.DataFrame({'homescore': [90, 80, 0], 'awayscore': [80, 84, 0]}).to_csv(
-        tmp_path / 'games_2025.csv', index=False)
-    assert prior_home_advantage(2026, str(tmp_path)) == 3.0
-    assert prior_home_advantage(2030, str(tmp_path)) == 0.0

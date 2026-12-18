@@ -6,7 +6,7 @@ Two modes:
                  rating each round only from games played before its first
                  day (adjusted net, Elo, home splits, home advantage), as
                  the Oracle would have before the round. Round 1 uses last
-                 season's Elo and home advantage only. Saves
+                 season's Elo only. Saves
                  oracle_backtest_predictions.json.
   2. Track     — reads backtest + the official (pre-round) oracle forecasts,
                  matches against actual results, and computes accuracy metrics.
@@ -32,7 +32,7 @@ import matplotlib.gridspec as gridspec
 
 from calculate_adjusted_ratings import adjusted_net
 from calculate_elo import _load_prior_season_elos, elo_ratings
-from oracle_model import game_forecast, home_advantage, team_split_stats
+from oracle_model import game_forecast, team_split_stats
 
 
 def round_of(game_code, rounds):
@@ -84,21 +84,10 @@ def games_before(played, rnd, start):
                   | (~dated & (played['Round'] < rnd))]
 
 
-def prior_home_advantage(season, cache_dir='data_cache'):
-    """Mean home margin of last season's played games; 0.0 when unavailable."""
-    path = os.path.join(cache_dir, f'games_{season - 1}.csv')
-    if not os.path.exists(path):
-        return 0.0
-    games = pd.read_csv(path)
-    played = games[(games['homescore'] > 0) & (games['awayscore'] > 0)]
-    return float((played['homescore'] - played['awayscore']).mean()) if len(played) else 0.0
-
-
-def forecast_round(games, known, prior_elos, preseason_hca=0.0):
+def forecast_round(games, known, prior_elos):
     """Backtest records for one round's games, rated from `known` games only.
 
-    With no known games (round 1) the forecast rests on last season's Elo
-    and home advantage alone.
+    With no known games (round 1) the forecast rests on last season's Elo alone.
     """
     known = known.sort_values('GameCode')
     adj = adjusted_net(known[['LocalTeam', 'RoadTeam', 'LocalScore', 'RoadScore', 'Round']]
@@ -106,12 +95,11 @@ def forecast_round(games, known, prior_elos, preseason_hca=0.0):
     elo = dict(prior_elos)
     elo.update(elo_ratings(known.to_dict('records'), prior_elos)[0])
     stats = team_split_stats(known)
-    hca = home_advantage(known) if len(known) else preseason_hca
 
     records = []
     for row in games.itertuples(index=False):
         home, away = row.LocalTeam, row.RoadTeam
-        prob, margin = game_forecast(home, away, adj, elo, stats, hca)
+        prob, margin = game_forecast(home, away, adj, elo, stats)
         home_win_prob = round(prob, 1)
         predicted_winner = home if home_win_prob >= 50 else away
         actual_winner = row.Winner
@@ -132,7 +120,7 @@ def forecast_round(games, known, prior_elos, preseason_hca=0.0):
     return records
 
 
-def backtest(results, rounds, dates, prior_elos, preseason_hca=0.0):
+def backtest(results, rounds, dates, prior_elos):
     """Records for every played game, each rated from the games before its round."""
     played = results[(results['LocalScore'] > 0) & (results['RoadScore'] > 0)
                      & (results['LocalTeam'] != 'UNKNOWN')
@@ -147,8 +135,7 @@ def backtest(results, rounds, dates, prior_elos, preseason_hca=0.0):
     for rnd in sorted(played['Round'].unique()):
         start = starts.get(rnd)
         known = games_before(played, rnd, None if start is None else pd.Timestamp(start))
-        records += forecast_round(played[played['Round'] == rnd], known, prior_elos,
-                                  preseason_hca)
+        records += forecast_round(played[played['Round'] == rnd], known, prior_elos)
     return records
 
 
@@ -160,8 +147,7 @@ def run_backtest():
     print("Running historical backtest (ratings as of each round)...")
     results = pd.read_json('mvp_game_results.json')
     rounds, dates = load_schedule(f'schedule_{CURRENT_SEASON}.json')
-    records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON),
-                       prior_home_advantage(CURRENT_SEASON))
+    records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON))
 
     with open('oracle_backtest_predictions.json', 'w') as f:
         json.dump(records, f, indent=2)

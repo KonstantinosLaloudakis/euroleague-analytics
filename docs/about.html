@@ -516,9 +516,12 @@
                     <span class="metric-name">Oracle Forecast</span>
                     <span class="metric-tag model">ML Model</span>
                     <br>
-                    Game-by-game win/loss predictions using Logistic Regression. Features include adjusted net rating differential,
-                    Elo difference, home/away net ratings, recent form differential, and strength of schedule difference.
-                    Produces win probabilities and predicted margins for upcoming rounds.
+                    Game-by-game win probabilities from a logistic regression of the home result on two gaps: the adjusted net
+                    rating gap, trusted more as the season goes on (it counts half once both teams have played 6 games), and the
+                    Elo gap. The model's constant is the home advantage (about 65% for two equal teams). It is fitted on
+                    walk-forward forecasts of the last five completed seasons, rating every game only from games played before
+                    its round; on 2011&ndash;2026 the same method scored a log loss of 0.603 against 0.609 for the previous
+                    formula. The predicted margin is the same log-odds in points, so it always agrees with the pick.
                     Player forecasts and round MVP candidates only include players who played in at least one of their
                     team's last two games, so injured players are left out until they return.
                     A player's forecast starts from his home or away average, pulled towards his season average
@@ -527,7 +530,7 @@
                     A round's official forecast is the one made before the round starts: accuracy grades that forecast,
                     once per game, and forecasts updated during a round only change games not yet played. Games
                     without a saved forecast (before live tracking began) are graded with a backtest of the same formula,
-                    rating each round only from games played before it; round 1 uses last season's Elo and home advantage.
+                    rating each round only from games played before it; round 1 uses last season's Elo.
                 </li>
 
                 <li>
