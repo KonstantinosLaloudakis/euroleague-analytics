@@ -27,8 +27,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
 3. **Round-by-round hooks.** Done, see below.
 4. **Percentile player cards.** Done, see below.
 5. **WOWY / on-off.** Done, see below.
-6. **Garbage-time filter.** Defined by the existing WP model, adapted to 40 minutes. Touches RAPM, lineups and
-   ratings.
+6. **Garbage-time filter.** Done, see below.
 
 ## Later
 
@@ -140,3 +139,11 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   short). Lineup game time 94.9% → 98.1%. All seasons' Lineups, On/Off and impact rebuilt; impact constants unchanged,
   career top 20 same names. Report: `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
   Spec: `superpowers/specs/2026-12-13-lineup-repairs-design.md`.
+- **6. Garbage-time filter** (2026-12-19, merge `2e8f76ce`): from the first play where the trailing side's model
+  win probability is under 0.5% and it is down 15+, the rest of the game is left out of impact ratings, Greatest
+  Players, Lineups and this season's RAPM (`garbage_time.py`; stint column `gt` in `docs/data/onoff/{S}.json`). On/Off
+  has an "Include garbage time" switch (default off; the coverage line always counts every minute). 9.7% of game time
+  (8–11% per season), about one game in three; impact constants barely moved (points per win 32.8, R² 0.87); 407
+  ranked careers (446 before). The trailing side still won 19 of 1,667 flagged games (~1 in 90, model overconfident in
+  its tails). Report: `superpowers/reports/2026-12-13-garbage-time-validation.md`.
+  Spec: `superpowers/specs/2026-12-13-garbage-time-design.md`.

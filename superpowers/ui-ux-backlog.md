@@ -66,11 +66,13 @@ Ordered by impact.
 
 ## Data gaps seen on the site (not UI, but visible)
 
-- MVP Race timeline has no rounds 10–11: no rankings were saved while the refresh workflow was failing
-  (fixed 2026-11-18). They can't be rebuilt exactly; leave the gap or reconstruct approximately.
+*(MVP Race rounds 10–11 gap done — see "Done" below.)*
 
 ## Done
 
+- **MVP Race rounds 10–11 gap** (2026-12-18, `c0ecb1ed`): `rebuild_mvp_race.py` recomputes every past round from
+  the season as it stood after that round, with the current formula, so rounds 10 and 11 exist again and the whole
+  timeline uses one formula.
 - **Players with few games have no career page** (2026-12-09, merge `0e217e05`): players missing from the
   API's season stats now get pages built from official box scores (`build_player_pages.py`), marked † in the season
   table; 1,045 new players. Records and Compare include these seasons.
