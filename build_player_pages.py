@@ -15,6 +15,7 @@ from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
 FINDER_DIR = os.path.join('docs', 'data', 'finder')
+CAREERS_DIR = os.path.join('docs', 'data', 'careers')
 CSV_GLOB = os.path.join('data_cache', 'player_games_*.csv')
 KNOWN_PHASES = {'RS', 'TS', 'PI', 'PO', 'FF'}
 
@@ -112,10 +113,11 @@ def strip_box_rows(players, index):
 
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
           schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None,
-          finder_dir=FINDER_DIR):
+          finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR):
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
               'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
-              'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0}
+              'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0,
+              'careers_written': 0, 'careers_unchanged': 0, 'careers_removed': 0}
 
     required = list(COMPLETED_SEASONS if required_seasons is None else required_seasons)
     missing = [s for s in required
@@ -166,6 +168,8 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     career['players'] = new_players
 
     _write_if_changed(career_path, _dump(career))
+    if careers_dir:
+        _write_careers(careers_dir, new_players, report)
     name_to_code, _ = build_name_index(new_players)
     _, api_collisions = build_name_index(players)
     report['taken_over_names'] = sorted(
@@ -188,6 +192,20 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     if finder_dir:
         _write_finder(finder_dir, games, new_players, report, names_by_season)
     return report
+
+
+def _write_careers(careers_dir, players, report):
+    """One file per player ({code}.json: the player's object from player_career_stats.json), so the Careers
+    and Compare pages load only the players they show. Files for codes no longer in the career data go."""
+    os.makedirs(careers_dir, exist_ok=True)
+    for code in sorted(players):
+        key = 'careers_written' if _write_if_changed(os.path.join(careers_dir, f'{code}.json'),
+                                                     _dump(players[code])) else 'careers_unchanged'
+        report[key] += 1
+    for name in sorted(os.listdir(careers_dir)):
+        if name.endswith('.json') and name[:-5] not in players:
+            os.remove(os.path.join(careers_dir, name))
+            report['careers_removed'] += 1
 
 
 def _write_finder(finder_dir, games, new_players, report, names_by_season):
@@ -222,6 +240,8 @@ if __name__ == '__main__':
     print(f"Player pages: {rep['files_written']} written, {rep['files_unchanged']} unchanged, "
           f"{rep['gap_rows']} gap rows, {rep['new_players']} new players")
     print(f"Finder: {rep['finder_written']} written, {rep['finder_unchanged']} unchanged")
+    print(f"Careers: {rep['careers_written']} written, {rep['careers_unchanged']} unchanged, "
+          f"{rep['careers_removed']} removed")
     if rep['aliases']:
         print(f"  Aliases: {rep['aliases']}")
     if rep['taken_over_names']:

@@ -44,7 +44,8 @@ def _setup(tmp_path, rows):
     return dict(players_dir=str(tmp_path / 'players'), career_path=str(career),
                 index_path=str(tmp_path / 'index.json'), csv_glob=str(cache / 'player_games_*.csv'),
                 schedule_loader=lambda s: SCHEDULE, search_path=str(tmp_path / 'search.json'),
-                required_seasons=[2008], finder_dir=str(tmp_path / 'finder'))
+                required_seasons=[2008], finder_dir=str(tmp_path / 'finder'),
+                careers_dir=str(tmp_path / 'careers'))
 
 
 ROWS = [{}, {'player_id': 'P2', 'player_name': 'ROE, RICHARD'}]
@@ -252,3 +253,20 @@ def test_finder_not_written_when_required_csv_missing(tmp_path):
     kw['required_seasons'] = [2008, 2009]
     build(**kw)
     assert not (tmp_path / 'finder').exists()
+
+
+def test_build_writes_one_career_file_per_player_and_prunes_stale(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    careers = tmp_path / 'careers'
+    careers.mkdir()
+    (careers / 'GONE.json').write_text('{}', encoding='utf-8')
+    (careers / 'notes.txt').write_text('keep', encoding='utf-8')
+    rep = build(**kw)
+    career = json.loads((tmp_path / 'career.json').read_text(encoding='utf-8'))
+    assert sorted(p.name for p in careers.glob('*.json')) == ['P1.json', 'P2.json']
+    assert (careers / 'notes.txt').exists()
+    for code in ('P1', 'P2'):
+        assert json.loads((careers / f'{code}.json').read_text(encoding='utf-8')) == career['players'][code]
+    assert rep['careers_written'] == 2 and rep['careers_removed'] == 1
+    rep2 = build(**kw)
+    assert rep2['careers_written'] == 0 and rep2['careers_unchanged'] == 2

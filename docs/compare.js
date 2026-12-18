@@ -1,6 +1,5 @@
 'use strict';
 
-const COMPARE_DATA_URL = 'data/current/player_career_stats.json';
 
 const TOT_STATS = [
   { key: 'ppg',     label: 'PPG',  pct: false },
@@ -24,17 +23,14 @@ const TABLE_COLS = [
   { key: 'fg3_pct', label: '3P%',  dec: 1 },
 ];
 
-let _lookup = {};   // code → player object
-let _index  = [];   // [{code, name, current_team, seasons}]
+let _index  = [];   // [{code, name, current_team, seasons}], from search_index.json via career-data.js
 let _slotA  = null; // enriched player object (with _code) or null
 let _slotB  = null; // enriched player object (with _code) or null
 
-function buildLookup(data) {
-  _index = data.index || [];
-  _lookup = {};
-  Object.entries(data.players || {}).forEach(([code, player]) => {
-    _lookup[code] = player;
-  });
+// Players load one at a time (data/careers/{code}.json); null when the code has no career file.
+async function loadSlotPlayer(code) {
+  const player = await CareerData.player(code);
+  return player ? Object.assign({ _code: code }, player) : null;
 }
 
 function getParams() {
@@ -109,11 +105,15 @@ function setupSearch(slot) {
     activeIdx = -1;
   }
 
-  function selectItem(code) {
-    const player = _lookup[code];
-    if (!player) return;
-    if (slot === 'a') _slotA = Object.assign({ _code: code }, player);
-    else              _slotB = Object.assign({ _code: code }, player);
+  let pending = 0;   // only the latest pick for this slot lands
+  async function selectItem(code) {
+    hideDropdown();
+    const ticket = ++pending;
+    let player;
+    try { player = await loadSlotPlayer(code); } catch (e) { console.error('compare player load failed', e); return; }
+    if (!player || ticket !== pending) return;
+    if (slot === 'a') _slotA = player;
+    else              _slotB = player;
     updateURL();
     syncInputs();
     hideDropdown();
@@ -427,19 +427,18 @@ async function renderPercentiles() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  let data;
   try {
-    [data] = await Promise.all([fetchJSON(COMPARE_DATA_URL), PlayerLinks.ready]);
+    const { a, b } = getParams();
+    let index;
+    [index, _slotA, _slotB] = await Promise.all([
+      CareerData.index(), loadSlotPlayer(a), loadSlotPlayer(b), PlayerLinks.ready]);
+    _index = index.players;
   } catch (e) {
     console.error('compare data load failed', e);
     document.getElementById('compare-heroes').innerHTML = ErrorState.loadFailed();
     return;
   }
-  buildLookup(data);
-
   const { a, b } = getParams();
-  if (a && _lookup[a]) _slotA = Object.assign({ _code: a }, _lookup[a]);
-  if (b && _lookup[b]) _slotB = Object.assign({ _code: b }, _lookup[b]);
 
   setupSearch('a');
   setupSearch('b');
@@ -466,10 +465,12 @@ async function applyTopicalDefault() {
   const top = highlights && highlights.mvp_top2;
   if (!Array.isArray(top) || top.length < 2) return;
   const [ca, cb] = [top[0] && top[0].code, top[1] && top[1].code];
-  if (!ca || !cb || ca === cb || !_lookup[ca] || !_lookup[cb]) return;
-  if (_slotA || _slotB) return;
-  _slotA = Object.assign({ _code: ca }, _lookup[ca]);
-  _slotB = Object.assign({ _code: cb }, _lookup[cb]);
+  if (!ca || !cb || ca === cb) return;
+  let pa, pb;
+  try { [pa, pb] = await Promise.all([loadSlotPlayer(ca), loadSlotPlayer(cb)]); } catch { return; }
+  if (!pa || !pb || _slotA || _slotB) return;
+  _slotA = pa;
+  _slotB = pb;
   syncInputs();
   renderAll();
   const label = document.createElement('p');

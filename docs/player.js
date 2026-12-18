@@ -1,5 +1,4 @@
-// player.js
-const DATA_URL = 'data/current/player_career_stats.json';
+// player.js — one player's career from data/careers/{code}.json (via career-data.js)
 let CURRENT_SEASON_CODE = null;  // set from dashboard.json season
 
 // Season of the live dashboard.
@@ -10,21 +9,19 @@ async function loadCurrentSeasonCode() {
     } catch { /* keep default */ }
 }
 
-let careerData = null;
-
 document.addEventListener('DOMContentLoaded', async () => {
     const code = new URLSearchParams(window.location.search).get('code');
     if (!code) { await showWelcome(); return; }
 
     await loadCurrentSeasonCode();
+    let player;
     try {
-        careerData = await fetch(DATA_URL).then(r => r.json());
+        player = await CareerData.player(code);
     } catch (e) {
         console.error('player data load failed', e);
         showError(ErrorState.loadFailed()); return;
     }
 
-    const player = careerData.players[code];
     if (!player) { showError(ErrorState.html({
         title: "We don't have a page for this player",
         text: 'The link may be old, or the player has no Euroleague games since 2007-08.',
@@ -243,17 +240,11 @@ async function showWelcome() {
 
     let index = [];
     try {
-        const data = await fetch(DATA_URL).then(r => r.json());
-        index = data.index;
-        careerData = data;
-        const years = new Set();
-        Object.values(data.players || {}).forEach(p => (p.seasons || []).forEach(s => {
-            const y = parseInt(String(s.season_code).slice(1), 10);
-            if (y) years.add(y);
-        }));
-        const lastYear = years.size ? Math.max(...years) : '';
+        const idx = await CareerData.index();
+        index = idx.players;
+        const lastYear = idx.seasons.length ? idx.seasons[idx.seasons.length - 1] : '';
         document.getElementById('player-count').textContent =
-            `${index.length.toLocaleString()} players · ${years.size} seasons · 2007–${lastYear}`;
+            `${index.length.toLocaleString()} players · ${idx.seasons.length} seasons · 2007–${lastYear}`;
     } catch (e) {
         console.error('player data load failed', e);
         showError(ErrorState.loadFailed());
