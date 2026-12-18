@@ -161,3 +161,47 @@ def test_finder_season_is_column_major_and_ordered():
     assert sec == [59, 1800, 1230] and all(isinstance(s, int) for s in sec)
     home = f['data'][FINDER_COLS.index('home')]
     assert set(home) <= {0, 1}
+
+
+def _rec_player(name, gp, seasons, **career):
+    return {'name': name, 'seasons': seasons, 'career': {'gp': gp, **career}}
+
+
+def _rec_season(season, gp, **vals):
+    return {'season': season, 'team_code': 'OLY', 'team_name': 'Olympiacos', 'gp': gp, **vals}
+
+
+def test_records_rankings_filters_rounding_and_players():
+    from player_pages import records_rankings
+    players = {
+        'A': _rec_player('A, A', 120, [_rec_season('2020-21', 30, ppg=20.0, pir=18.0)],
+                         total_pts=2400.5, ppg=20.0, pir=18.0),
+        'B': _rec_player('B, B', 60, [_rec_season('2021-22', 14, ppg=30.0)], total_pts=1000.4, ppg=16.7),
+        'C': _rec_player('C, C', 0, [], total_pts=None),
+    }
+    r = records_rankings(players)
+    assert r['min_gp_options'] == [0, 50, 100, 200]
+    # Totals round halves up like Math.round; PIR is not rounded.
+    assert r['career']['0']['scoring']['career'] == [['A', 2401], ['B', 1000]]
+    assert r['career']['100']['scoring']['career'] == [['A', 2401]]
+    assert r['career']['200']['scoring']['career'] == []
+    assert r['career']['0']['efficiency']['career'] == [['A', 18.0]]
+    # Seasons need 15+ GP: B's 14-game season is out.
+    assert r['season']['scoring'] == [['A', '2020-21', 'OLY', 'Olympiacos', 30, 20.0]]
+    # Players are only those listed somewhere: [name, seasons, career GP].
+    assert r['players'] == {'A': ['A, A', 1, 120], 'B': ['B, B', 1, 60]}
+
+
+def test_records_rankings_ties_follow_javascript_key_order():
+    from player_pages import records_rankings
+    # JSON.parse puts integer-like keys first (ascending), then the rest in file order; a stable sort keeps that.
+    players = {'Z': _rec_player('Z, Z', 100, [], ppg=10.0), '7': _rec_player('S, S', 100, [], ppg=10.0),
+               '3': _rec_player('T, T', 100, [], ppg=10.0), 'X': _rec_player('X, X', 100, [], ppg=10.0)}
+    assert [c for c, _ in records_rankings(players)['career']['0']['scoring']['avg']] == ['3', '7', 'Z', 'X']
+
+
+def test_records_rankings_keeps_top_25():
+    from player_pages import records_rankings
+    players = {f'P{i:02d}': _rec_player(f'P{i}', 100, [], ppg=float(i)) for i in range(30)}
+    avg = records_rankings(players)['career']['0']['scoring']['avg']
+    assert len(avg) == 25 and avg[0] == ['P29', 29.0] and avg[-1] == ['P05', 5.0]

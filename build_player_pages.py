@@ -10,12 +10,13 @@ import player_games
 from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
-from player_pages import fill_gaps, find_aliases, finder_season, game_file
+from player_pages import fill_gaps, find_aliases, finder_season, game_file, records_rankings
 from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
 FINDER_DIR = os.path.join('docs', 'data', 'finder')
 CAREERS_DIR = os.path.join('docs', 'data', 'careers')
+RECORDS_PATH = os.path.join('docs', 'data', 'current', 'records.json')
 CSV_GLOB = os.path.join('data_cache', 'player_games_*.csv')
 KNOWN_PHASES = {'RS', 'TS', 'PI', 'PO', 'FF'}
 
@@ -113,7 +114,7 @@ def strip_box_rows(players, index):
 
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
           schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None,
-          finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR):
+          finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR, records_path=RECORDS_PATH):
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
               'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
               'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0,
@@ -170,6 +171,8 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     _write_if_changed(career_path, _dump(career))
     if careers_dir:
         _write_careers(careers_dir, new_players, report)
+    if records_path:
+        _write_if_changed(records_path, _dump(records_rankings(new_players)))
     name_to_code, _ = build_name_index(new_players)
     _, api_collisions = build_name_index(players)
     report['taken_over_names'] = sorted(

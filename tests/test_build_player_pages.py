@@ -45,7 +45,7 @@ def _setup(tmp_path, rows):
                 index_path=str(tmp_path / 'index.json'), csv_glob=str(cache / 'player_games_*.csv'),
                 schedule_loader=lambda s: SCHEDULE, search_path=str(tmp_path / 'search.json'),
                 required_seasons=[2008], finder_dir=str(tmp_path / 'finder'),
-                careers_dir=str(tmp_path / 'careers'))
+                careers_dir=str(tmp_path / 'careers'), records_path=str(tmp_path / 'records.json'))
 
 
 ROWS = [{}, {'player_id': 'P2', 'player_name': 'ROE, RICHARD'}]
@@ -270,3 +270,10 @@ def test_build_writes_one_career_file_per_player_and_prunes_stale(tmp_path):
     assert rep['careers_written'] == 2 and rep['careers_removed'] == 1
     rep2 = build(**kw)
     assert rep2['careers_written'] == 0 and rep2['careers_unchanged'] == 2
+
+
+def test_build_writes_records_file(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    build(**kw)
+    rec = json.loads((tmp_path / 'records.json').read_text(encoding='utf-8'))
+    assert rec['min_gp_options'] == [0, 50, 100, 200] and 'P1' in rec['players']

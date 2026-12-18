@@ -1,5 +1,6 @@
 // records.js
-const DATA_URL      = 'data/current/player_career_stats.json';
+// Top-25 lists precomputed by build_player_pages.py for each career minimum (player_pages.records_rankings).
+const DATA_URL      = 'data/current/records.json';
 const MIN_GP_SEASON = 15;
 const TOP_INITIAL   = 10;
 const TOP_EXTENDED  = 25;
@@ -10,7 +11,7 @@ const LAZY_URLS     = {
 };
 const PHASE_LABEL   = { RS: 'RS', TS: 'Top 16', PO: 'Playoffs', PI: 'Play-In', FF: 'Final Four' };
 
-let _data        = null; // cached raw JSON — reused on filter changes, no re-fetch
+let _data        = null; // records.json — reused on filter changes, no re-fetch
 let _rankings    = null; // cached computed rankings
 let _activeTab   = 'scoring';
 let _minGpCareer = 100;
@@ -41,50 +42,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderPage();
 });
 
-// ── Compute all rankings ───────────────────────────────────────────────────────
+// ── Rankings for one career minimum, from the precomputed lists ─────────────────
 function computeRankings(data, minGpCareer) {
-    const players = Object.entries(data.players);
-    const careerPts = [], careerAst = [], careerReb = [], careerStl = [], careerPIR = [];
-    const avgPPG = [], avgAPG = [], avgRPG = [], avgSPG = [], avgFg2 = [];
-    const szPPG = [], szAPG = [], szRPG = [], szSPG = [], szPIR = [];
-
-    for (const [code, p] of players) {
-        const totalGp = p.career?.gp || 0;
-
-        if (totalGp >= minGpCareer) {
-            const base = { code, name: p.name, image: p.image, seasons: p.seasons.length, gp: totalGp };
-            // Use pre-computed totals from the JSON (exact, not re-derived from rounded per-game)
-            if (p.career.total_pts != null) careerPts.push({ ...base, value: Math.round(p.career.total_pts) });
-            if (p.career.total_ast != null) careerAst.push({ ...base, value: Math.round(p.career.total_ast) });
-            if (p.career.total_reb != null) careerReb.push({ ...base, value: Math.round(p.career.total_reb) });
-            if (p.career.total_stl != null) careerStl.push({ ...base, value: Math.round(p.career.total_stl) });
-            if (p.career.pir       != null) careerPIR.push({ ...base, value: p.career.pir });
-            if (p.career.ppg    != null) avgPPG.push({ ...base, value: p.career.ppg });
-            if (p.career.apg    != null) avgAPG.push({ ...base, value: p.career.apg });
-            if (p.career.rpg    != null) avgRPG.push({ ...base, value: p.career.rpg });
-            if (p.career.spg    != null) avgSPG.push({ ...base, value: p.career.spg });
-            if (p.career.fg2_pct != null) avgFg2.push({ ...base, value: p.career.fg2_pct });
-        }
-
-        for (const s of p.seasons) {
-            if (!s.gp || s.gp < MIN_GP_SEASON) continue;
-            const base = { code, name: p.name, image: p.image, season: s.season, team_code: s.team_code, team_name: s.team_name, gp: s.gp };
-            if (s.ppg != null) szPPG.push({ ...base, value: s.ppg });
-            if (s.apg != null) szAPG.push({ ...base, value: s.apg });
-            if (s.rpg != null) szRPG.push({ ...base, value: s.rpg });
-            if (s.spg != null) szSPG.push({ ...base, value: s.spg });
-            if (s.pir != null) szPIR.push({ ...base, value: s.pir });
-        }
+    const career = data.career[String(minGpCareer)];
+    const player = code => { const [name, seasons, gp] = data.players[code]; return { code, name, seasons, gp }; };
+    const careerRows = rows => rows.map(([code, value]) => ({ ...player(code), value }));
+    const seasonRows = rows => rows.map(([code, season, team_code, team_name, gp, value]) =>
+        ({ code, name: data.players[code][0], season, team_code, team_name, gp, value }));
+    const out = {};
+    for (const cat of Object.keys(career)) {
+        out[cat] = { career: careerRows(career[cat].career), avg: careerRows(career[cat].avg), season: seasonRows(data.season[cat]) };
     }
-
-    const top = arr => arr.sort((a, b) => b.value - a.value).slice(0, TOP_EXTENDED);
-    return {
-        scoring:    { career: top(careerPts), avg: top(avgPPG), season: top(szPPG) },
-        playmaking: { career: top(careerAst), avg: top(avgAPG), season: top(szAPG) },
-        rebounding: { career: top(careerReb), avg: top(avgRPG), season: top(szRPG) },
-        defense:    { career: top(careerStl), avg: top(avgSPG), season: top(szSPG) },
-        efficiency: { career: top(careerPIR), avg: top(avgFg2), season: top(szPIR) },
-    };
+    return out;
 }
 
 // ── Render full page ───────────────────────────────────────────────────────────
@@ -132,7 +101,8 @@ function renderPage() {
     document.querySelectorAll('.cat-tab').forEach(btn => {
         btn.addEventListener('click', async () => {
             const key = btn.dataset.tab;
-            if (LAZY_URLS[key] && !_lazy[key]) _lazy[key] = await loadJson(LAZY_URLS[key]);
+            // Player links in these tabs need the link index (PlayerLinks), so wait for it too.
+            if (LAZY_URLS[key] && !_lazy[key]) [_lazy[key]] = await Promise.all([loadJson(LAZY_URLS[key]), PlayerLinks.ready]);
             _activeTab = key;
             renderPage();
         });
@@ -221,7 +191,7 @@ function replayLink(r, label, title) {
 
 function playerLink(r) {
     const name = r.player_name ? PlayerNames.responsiveHtml(r.player_name) : esc(r.player || '—');
-    return r.player && _data && _data.players && _data.players[r.player] ? `<a class="player-link" href="player.html?code=${encodeURIComponent(r.player)}">${name}</a>` : name;
+    return r.player && PlayerLinks.url(null, { code: r.player }) ? `<a class="player-link" href="player.html?code=${encodeURIComponent(r.player)}">${name}</a>` : name;
 }
 
 function showMoreBtn(n, all) {

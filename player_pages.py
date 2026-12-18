@@ -1,5 +1,8 @@
-"""Pure builders for career-page game logs: box-score season rows, alias detection, gap fill, game files."""
+"""Pure builders for career-page game logs: box-score season rows, alias detection, gap fill, game files,
+and the Records page's top-25 lists."""
 import copy
+import math
+import re
 
 import pandas as pd
 
@@ -179,3 +182,75 @@ def finder_season(season, sg):
         else:
             data.append([_cell(c, v) for v in g[_SRC[c]]])
     return {'season': int(season), 'cols': list(FINDER_COLS), 'data': data}
+
+
+# ── All-Time Records (records.html) ───────────────────────────────────────────
+RECORDS_TOP = 25
+RECORDS_MIN_SEASON_GP = 15
+RECORDS_MIN_GP_OPTIONS = (0, 50, 100, 200)
+# category -> (career-total key, career-average key, season key); totals are rounded, except PIR.
+RECORDS_CATEGORIES = {
+    'scoring':    ('total_pts', 'ppg', 'ppg'),
+    'playmaking': ('total_ast', 'apg', 'apg'),
+    'rebounding': ('total_reb', 'rpg', 'rpg'),
+    'defense':    ('total_stl', 'spg', 'spg'),
+    'efficiency': ('pir', 'fg2_pct', 'pir'),
+}
+
+
+def _js_round(x):
+    """Math.round: halves round up (Python's round() rounds halves to even)."""
+    return int(math.floor(x + 0.5))
+
+
+def _js_key_order(players):
+    """Codes in the order JavaScript iterates the parsed object: integer-like keys first, ascending."""
+    ints = sorted((k for k in players if re.fullmatch(r'0|[1-9][0-9]*', k)), key=int)
+    return ints + [k for k in players if k not in set(ints)]
+
+
+def records_rankings(players):
+    """Top-25 lists for the Records page, precomputed for each career-minimum option so the page
+    needs no per-player data. Same rules and tie order as the browser code it replaces:
+    career lists for players with career GP >= the minimum, season lists for seasons with GP >= 15,
+    each sorted by value (descending, stable)."""
+    order = _js_key_order(players)
+    top = lambda rows: sorted(rows, key=lambda r: -r[-1])[:RECORDS_TOP]
+
+    career, used = {}, set()
+    for min_gp in RECORDS_MIN_GP_OPTIONS:
+        lists = {}
+        for cat, (total_key, avg_key, _) in RECORDS_CATEGORIES.items():
+            tot, avg = [], []
+            for code in order:
+                c = players[code].get('career') or {}
+                if (c.get('gp') or 0) < min_gp:
+                    continue
+                if c.get(total_key) is not None:
+                    v = c[total_key]
+                    tot.append([code, v if total_key == 'pir' else _js_round(v)])
+                if c.get(avg_key) is not None:
+                    avg.append([code, c[avg_key]])
+            lists[cat] = {'career': top(tot), 'avg': top(avg)}
+            used.update(r[0] for r in lists[cat]['career'] + lists[cat]['avg'])
+        career[str(min_gp)] = lists
+
+    season = {}
+    for cat, (_, _, key) in RECORDS_CATEGORIES.items():
+        rows = []
+        for code in order:
+            for s in players[code].get('seasons') or []:
+                if not s.get('gp') or s['gp'] < RECORDS_MIN_SEASON_GP or s.get(key) is None:
+                    continue
+                rows.append([code, s['season'], s.get('team_code'), s.get('team_name'), s['gp'], s[key]])
+        season[cat] = top(rows)
+        used.update(r[0] for r in season[cat])
+
+    return {
+        'top': RECORDS_TOP, 'min_season_gp': RECORDS_MIN_SEASON_GP,
+        'min_gp_options': list(RECORDS_MIN_GP_OPTIONS),
+        'players': {code: [players[code]['name'], len(players[code].get('seasons') or []),
+                           (players[code].get('career') or {}).get('gp') or 0]
+                    for code in order if code in used},
+        'career': career, 'season': season,
+    }
