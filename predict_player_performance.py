@@ -5,7 +5,7 @@ Predicts per-player PIR and PTS for an upcoming round using:
   1. Season average baseline (from current-season game logs)
   2. Opponent defensive quality  (PIR allowed per team vs league average)
   3. Recent form                 (last-5-game rolling average vs season avg)
-  4. Home / away effect          (computed from historical splits this season)
+  4. Home / away effect          (player's split, shrunk towards season avg × league home/away ratio)
   5. Win probability boost       (from oracle forecast — winning teams play freely)
 
 Usage:
@@ -30,6 +30,8 @@ FORM_GAMES      = 5      # number of recent games for form calculation
 FORM_WEIGHT     = 0.30   # how much recent form pulls prediction (0 = ignore form)
 WIN_BOOST       = 0.15   # max PIR multiplier from win probability
 DEF_WEIGHT      = 0.50   # how much opponent defence adjusts prediction
+SPLIT_PRIOR     = 20     # games of weight on the league prior for home/away splits
+                         # (2026 backtest: 20 best; the raw split over 6-9 games was worst)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
@@ -51,6 +53,19 @@ def _load_game_logs():
         logs['IsHome'] = True  # safe fallback
 
     return logs
+
+
+def shrink_split(split_mean, games, prior, k=SPLIT_PRIOR):
+    """(games × split mean + k × prior) / (games + k); the prior when games is 0."""
+    split_mean = pd.Series(split_mean).fillna(0)
+    return (games * split_mean + k * prior) / (games + k)
+
+
+def _league_ratio(logs, mask):
+    """League PIR per player-game on `mask` rows / overall (1.0 when undefined)."""
+    overall = logs['PIR'].mean()
+    ratio = logs.loc[mask, 'PIR'].mean() / overall if overall else float('nan')
+    return ratio if pd.notna(ratio) else 1.0
 
 
 def _build_player_profiles(logs):
@@ -85,6 +100,7 @@ def _build_player_profiles(logs):
             # Home splits
             HomePIR = ('PIR',      lambda x: x[logs.loc[x.index, 'IsHome']].mean()),
             AwayPIR = ('PIR',      lambda x: x[~logs.loc[x.index, 'IsHome']].mean()),
+            HomeGP  = ('IsHome',   'sum'),
         )
         .reset_index()
     )
@@ -111,9 +127,16 @@ def _build_player_profiles(logs):
     profiles = profiles[(profiles['GP'] >= MIN_GAMES)
                         & profiles['PlayerCode'].isin(active)].copy()
 
-    # Fill NaN home/away splits with season average
-    profiles['HomePIR'] = profiles['HomePIR'].fillna(profiles['AvgPIR'])
-    profiles['AwayPIR'] = profiles['AwayPIR'].fillna(profiles['AvgPIR'])
+    # Home/away splits over a handful of games are mostly noise (a 17.6 home /
+    # 4.0 away split for an 11.8 player), so shrink them towards the season
+    # average times the league-wide home or away ratio.
+    home_ratio = _league_ratio(logs, logs['IsHome'])
+    away_ratio = _league_ratio(logs, ~logs['IsHome'])
+    away_gp = profiles['GP'] - profiles['HomeGP']
+    profiles['HomePIR'] = shrink_split(profiles['HomePIR'], profiles['HomeGP'],
+                                       profiles['AvgPIR'] * home_ratio)
+    profiles['AwayPIR'] = shrink_split(profiles['AwayPIR'], away_gp,
+                                       profiles['AvgPIR'] * away_ratio)
 
     return profiles
 
