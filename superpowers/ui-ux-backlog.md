@@ -57,8 +57,6 @@ Ordered by impact.
     names show as codes (PAR next to PRS) because the name box is about 55px wide. This predates item 28.
     Keeping the record on one line needs the box laid out again (the % column, the empty check column and the
     Series Hub "→" link all compete for the width). Phones are fine.
-36. **MVP Race timeline line colours:** lines use team colours, so players from teams with grey ink look alike
-    (on phones two of the top 5, Hifi and C. Jones, are both grey). Distinct colours within the shown set.
 37. **Team picker row in narrow desktop windows** shows the browser's white scrollbar under the chips. Style it
     thin and dark (phones overlay their own).
 38. **Game Finder on phones:** the form stays open while seasons load, then folds; fold first, or show the
@@ -70,6 +68,9 @@ Ordered by impact.
 
 ## Done
 
+- **MVP Race timeline line colours** (2026-12-19, `117d46b7`): the current top 8 take a fixed, validated
+  8-hue palette by ladder position (teammates no longer match, colours kept in the phone top-5 view); the rest
+  fold into a grey "Others" legend group, named on hover.
 - **MVP Race rounds 10–11 gap** (2026-12-18, `c0ecb1ed`): `rebuild_mvp_race.py` recomputes every past round from
   the season as it stood after that round, with the current formula, so rounds 10 and 11 exist again and the whole
   timeline uses one formula.
