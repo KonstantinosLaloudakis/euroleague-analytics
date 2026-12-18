@@ -18,6 +18,7 @@ from itertools import combinations
 
 import pandas as pd
 
+import garbage_time
 from build_onoff import write_if_changed
 from lineup_utils import extract_stints, order_lineup_cols
 
@@ -39,7 +40,7 @@ def load_home_map(season, cache_dir=None):
     return dict(zip(gdf['gamenumber'], gdf['homecode']))
 
 
-def process_season(season, cache_dir=None):
+def process_season(season, cache_dir=None, wp=None):
     cache_dir = cache_dir or CACHE_DIR
     path = os.path.join(cache_dir, f"pbp_lineups_{season}.csv")
     df = pd.read_csv(path, low_memory=False)
@@ -57,10 +58,12 @@ def process_season(season, cache_dir=None):
 
         # POINTS_A (home) team first - CSV column order is not home/away
         col_a, col_b = order_lineup_cols(game_df, lineup_cols, home_map.get(gc))
-        stints = extract_stints(game_df, col_a, col_b)
+        stints = extract_stints(game_df, col_a, col_b, wp=wp)
         gamecode = int(gc)
 
         for s in stints:
+            if s['gt']:     # garbage time stays out of Lineups
+                continue
             # ── 5-man: team A ──
             ka = (s['team_a'], s['lineup_a'])
             fiveman[ka]['poss']       += s['poss']
@@ -125,6 +128,7 @@ def main(cache_dir=None, out_dir=None):
         print(f"No pbp_lineups_*.csv files found in {cache_dir}/")
         return
 
+    wp = garbage_time.model_wp()   # raises before anything is written when the model is missing
     os.makedirs(out_dir, exist_ok=True)
     n_five = n_pairs = 0
     for f in files:
@@ -132,7 +136,7 @@ def main(cache_dir=None, out_dir=None):
         if not m:
             continue
         season = int(m.group(1))
-        fiveman, pairs = process_season(season, cache_dir)
+        fiveman, pairs = process_season(season, cache_dir, wp)
         changed = write_if_changed(os.path.join(out_dir, f"{season}.json"),
                                    {'season': season, 'fiveman': fiveman, 'pairs': pairs})
         n_five += len(fiveman)

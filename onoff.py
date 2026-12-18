@@ -103,7 +103,7 @@ def season_payload(season, game_stints, name_to_code):
     players, keys = [], {}      # keys: code or ('n', normalised name) -> index
     name_to_code = {norm_name(k): v for k, v in name_to_code.items()}
     code_to_idx = {}
-    cols = {k: [] for k in ("g", "ta", "tb", "a", "b", "pa", "pb", "poss", "sec")}
+    cols = {k: [] for k in ("g", "ta", "tb", "a", "b", "pa", "pb", "poss", "sec", "gt")}
     box = []
     games = set()
 
@@ -133,6 +133,7 @@ def season_payload(season, game_stints, name_to_code):
             cols["pb"].append(int(round(s["pts_b"])))
             cols["poss"].append(round(float(s["poss"]), 2))
             cols["sec"].append(int(s["sec"]))
+            cols["gt"].append(int(bool(s.get("gt", 0))))
             box.append(box_triples(s["events"], code_to_idx))
     return {"season": season, "games": len(games), "stats": list(STATS),
             "players": players, "stints": cols, "box": box}

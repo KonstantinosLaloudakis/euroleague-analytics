@@ -60,7 +60,7 @@ def load_season(season, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR):
     """(stints, box DataFrame) for a season, or None when either file is missing.
 
     Stints have the impact.fit_rapm shape: a/b career codes, pa/pb points, poss, home = +1 when side A is the
-    home team, -1 when side B is, 0 when unknown. Stints without possessions are dropped.
+    home team, -1 when side B is, 0 when unknown. Stints without possessions and garbage-time stints (gt == 1) are dropped.
     """
     onoff_path = os.path.join(onoff_dir, f'{season}.json')
     box_path = os.path.join(cache_dir, f'player_games_{season}.csv')
@@ -74,9 +74,10 @@ def load_season(season, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR):
     codes = [p['code'] for p in payload['players']]
     st = payload['stints']
     stints = []
-    for g, ta, tb, a, b, pa, pb, poss in zip(st['g'], st['ta'], st['tb'], st['a'], st['b'],
-                                             st['pa'], st['pb'], st['poss']):
-        if poss <= 0:
+    gts = st.get('gt') or [0] * len(st['g'])     # files without the column: every stint counts
+    for g, ta, tb, a, b, pa, pb, poss, gt in zip(st['g'], st['ta'], st['tb'], st['a'], st['b'],
+                                                 st['pa'], st['pb'], st['poss'], gts):
+        if poss <= 0 or gt:
             continue
         la = [codes[i] for i in a if codes[i]]
         lb = [codes[i] for i in b if codes[i]]

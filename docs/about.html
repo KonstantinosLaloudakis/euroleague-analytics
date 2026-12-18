@@ -312,6 +312,7 @@
                 <li><a href="#on-off">On/Off</a></li>
                 <li><a href="#big-moments">Big Moments</a></li>
                 <li><a href="#impact">Impact Ratings</a></li>
+                <li><a href="#garbage-time">Garbage Time</a></li>
                 <li><a href="#shot-quality">Shot Quality</a></li>
             </ul>
         </nav>
@@ -850,6 +851,7 @@
             <li><span class="metric-name">Net Rtg</span> — ORtg minus DRtg. Positive means the unit outscored opponents.</li>
             <li><span class="metric-name">Poss</span> — Estimated possessions, using the standard formula: FGA + 0.44 × FTA + TO − OREB.</li>
             <li>Minimum threshold: 75 possessions for 5-man lineups, 150 for pairs. Units below this are hidden to reduce small-sample noise.</li>
+            <li>Garbage time is left out: points, possessions and games count only time when the game was still live. See <a href="#garbage-time">Garbage Time</a>.</li>
             <li>Unlike RAPM, lineup ratings are <em>raw</em> — they do not adjust for the quality of opponents faced. A great lineup on a weak schedule will look better than it truly is.</li>
           </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
@@ -869,6 +871,7 @@
                 <li><span class="metric-name">Method</span> — The game is cut into stretches with the same ten players on the court. Each stretch has its points and possessions from the play-by-play; ORtg and DRtg are points scored and allowed per 100 team possessions, and Net is the difference. Each filter keeps only the stretches that match it.</li>
                 <li><span class="metric-name">Off</span> — Only games the player appeared in for the chosen team, so a game he missed never counts as time he sat. A player traded mid-season gets a team picker.</li>
                 <li><span class="metric-name">On &minus; Off</span> — The gap between the two. Positive means the team did better with him on the court.</li>
+                <li><span class="metric-name">Garbage time</span> — Left out by default, so every split, game count and minute total covers only time when the game was still live. The one exception is the coverage line, which counts every minute because it is checked against box-score minutes. Tick "Include garbage time" to add it back. See <a href="#garbage-time">Garbage Time</a>.</li>
                 <li><span class="metric-name">Small sample</span> — A split under 100 team possessions is marked "small sample"; read it as a hint, not a verdict. A split with no possessions shows a dash.</li>
                 <li><span class="metric-name">Coverage</span> — The rebuilt lineups account for about 93% to over 99% of a player's minutes, depending on the season; the rest sit in stretches where the substitutions could not be resolved. Coverage is lowest from 2008-09 to 2010-11. From 2011-12 on it is above 99%. Each player's page shows his share.</li>
                 <li>Like lineup ratings, these numbers are <em>raw</em>: they do not adjust for teammates or opponents (see RAPM for that), and a player who always shares the court with the same teammates is hard to separate from them.</li>
@@ -908,8 +911,27 @@
                 <li><span class="metric-name">One strength for every season</span> &mdash; The same shrinkage (ridge alpha 3000) is used for every season and every 3-season window, so seasons are comparable. A 3-season rating pools a season with up to two before it (2007-08 and 2008-09 have shorter windows). It is steadier and somewhat larger than a single-season number.</li>
                 <li><span class="metric-name">Wins added</span> &mdash; (rating &minus; replacement) &times; possessions &divide; 100 &divide; points per win. Points per win is 32.8, fitted on every regular season's team results (R&sup2; 0.87). Replacement level is an <em>assumption</em> of −2.0 per 100 possessions, the usual convention for this kind of stat. The measured level of end-of-bench players came out near 0, because shrinkage pulls low-minute players toward average. Wins added is an estimate, not an exact count.</li>
                 <li><span class="metric-name">Who qualifies</span> &mdash; 500 team possessions in a season (the current season is scaled to games played, with a minimum of 150), 1,500 for a 3-season window, and 3 qualifying seasons for the career list.</li>
-                <li><span class="metric-name">Limits</span> &mdash; Data starts in 2007-08, so careers that began earlier are cut (Navarro's prime is missing). Recent seasons are longer, so recent players gather more wins added; the ratings themselves are era-neutral. There is no garbage-time filter. Lineups cover 92% to almost 100% of game time per season. When the feed writes a substitution late, it is placed at its own time. Very short stretches, such as one between two free throws, keep their real possessions. Playoff possessions are valued at the regular-season points-per-win rate. The box-score prior is weak (it explains little of the impact), so the ratings lean mostly on on/off data.</li>
+                <li><span class="metric-name">Limits</span> &mdash; Data starts in 2007-08, so careers that began earlier are cut (Navarro's prime is missing). Recent seasons are longer, so recent players gather more wins added; the ratings themselves are era-neutral. Garbage time is left out (see <a href="#garbage-time">Garbage Time</a>); the box-score prior still uses full games. Lineups cover 92% to almost 100% of game time per season. When the feed writes a substitution late, it is placed at its own time. Very short stretches, such as one between two free throws, keep their real possessions. Playoff possessions are valued at the regular-season points-per-win rate. The box-score prior is weak (it explains little of the impact), so the ratings lean mostly on on/off data.</li>
                 <li><span class="metric-name">Players page</span> &mdash; On 2026-12-12 the current-season RAPM on the Players page switched to this method: ratings are per 100 team possessions, and the minutes shown are official minutes. Earlier numbers are not comparable.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── Garbage Time ──────────────────────────────────────── -->
+        <div class="about-section" id="garbage-time">
+            <h3>Garbage Time</h3>
+            <p>
+                <span class="metric-name">Garbage time</span> is the part of a game after the result is settled. Once the trailing team's chance is under 0.5% and it is down 15 or more, the rest of the game is left out. Minutes like these say little about a player: the bench is often on, and nobody plays to win the possession.
+            </p>
+            <ul>
+                <li><span class="metric-name">The chance</span> &mdash; It comes from the site's win-probability model, the one behind Replay and Big Moments. Here it sees only the score and the clock, not which team is stronger.</li>
+                <li><span class="metric-name">Why 15 points too</span> &mdash; In the last seconds of a close game, the trailing team's chance also falls under 0.5%. Those finishes are not garbage time. The 15-point floor keeps them in.</li>
+                <li><span class="metric-name">To the end</span> &mdash; Once a game enters garbage time, it stays there, even if the gap shrinks. It applies to everyone on the court, starters and bench alike.</li>
+                <li><span class="metric-name">How much</span> &mdash; About 10% of all game time since 2007-08 (8% to 11% per season), in about one game in three. Most of it starts in the third or fourth quarter.</li>
+                <li><span class="metric-name">What it changes</span> &mdash; <a href="#impact">Impact ratings</a> (Greatest Players and the Impact card on Careers pages), this season's RAPM on the Players page, and <a href="#lineup-net-ratings">Lineup Net Ratings</a> leave it out. On/Off leaves it out too, but has an "Include garbage time" switch to add it back.</li>
+                <li><span class="metric-name">What it does not change</span> &mdash; Box-score stats (with minutes and games played), team ratings, Big Moments, Shot Quality and Replay count the whole game. The box-score part of the impact ratings uses whole games too.</li>
+                <li><span class="metric-name">Side effects</span> &mdash; Wins added now counts only live possessions, so totals are about 12% lower than before. The possession minimums did not change, so some fringe players and lineups no longer qualify.</li>
+                <li><span class="metric-name">Limits</span> &mdash; The model is a little too sure at the extremes. About 1 in 90 games with garbage time was still won by the team that trailed, and about 1 in 9 got back within 5. From 2007-08 to 2010-11 the feed recorded only whole minutes, so the start of garbage time there is approximate. The cut can land a few seconds after the true moment.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

@@ -149,7 +149,7 @@ test('parseState and stateQuery', () => {
   const t = OC.parseState('code=1&team=PAN');
   assert.strictEqual(t.team, 'PAN');
   assert.deepStrictEqual(OC.parseState(OC.stateQuery(t)), t);
-  assert.deepStrictEqual(OC.parseState(''), { code: null, season: null, team: null, filters: [] });
+  assert.deepStrictEqual(OC.parseState(''), { code: null, season: null, team: null, filters: [], garbage: false });
 });
 
 test('filter: opponent present (side opp, mode with)', () => {
@@ -202,4 +202,85 @@ test('split with total possessions below zero gives null ratings, no NaN', () =>
   assert.strictEqual(r.on.drtg, null);
   assert.strictEqual(r.on.net, null);
   assert.ok(Object.values(r.on.box.per100).every(v => Number.isFinite(v)));
+});
+
+// ── garbage-time switch ─────────────────────────────────────────────────────
+function withGt(gt) { const d = mk(); d.stints.gt = gt; return d; }
+
+test('computeSplits excludes gt stints by default', () => {
+  // stint 2 (P on, game 1) and stint 5 (P off, game 3) are garbage
+  const d = withGt([0, 0, 1, 0, 0, 1]);
+  const r = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [] });
+  assert.strictEqual(r.on.stints, 2);
+  assert.strictEqual(r.on.poss, (20 + 8) / 2);
+  assert.strictEqual(r.on.sec, 300 + 80);
+  assert.strictEqual(r.on.ptsFor, 10 + 7);
+  assert.strictEqual(r.on.ptsAgainst, 8 + 3);
+  assert.strictEqual(r.off.stints, 1);
+  assert.strictEqual(r.off.poss, 10 / 2);
+  assert.strictEqual(r.games, 2);
+  // box events of the garbage stint 2 (P: 2PM 4, 2PA 5 ...) are dropped
+  const full = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [] });
+  assert.ok(r.on.box.shooting.FT[1] === full.on.box.shooting.FT[1] - 4);
+  // coverage counts gt stints too (data-quality measure vs box-score minutes)
+  const cols = ['gc', 'team', 'min'];
+  const rows = [[1, 'AAA', 20], [3, 'AAA', 20]];
+  assert.deepStrictEqual(OC.coverage(d, 0, 'AAA', rows, cols), OC.coverage(mk(), 0, 'AAA', rows, cols));
+  assert.ok(Math.abs(OC.coverage(d, 0, 'AAA', rows, cols).covered - (300 + 100 + 80) / 60) < 1e-9);
+});
+
+test('a game whose only stints for the player are garbage is not counted', () => {
+  const d = withGt([0, 0, 0, 0, 1, 1]); // game 3 fully garbage
+  const r = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [] });
+  assert.strictEqual(r.games, 1);
+  assert.strictEqual(r.off.stints, 1);
+});
+
+test('computeSplits with garbage: true equals the unfiltered sums', () => {
+  const plain = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [] });
+  const inc = OC.computeSplits(withGt([0, 1, 1, 0, 0, 1]), { p: 0, team: 'AAA', filters: [], garbage: true });
+  assert.deepStrictEqual(inc, plain);
+  const cols = ['gc', 'team', 'min'];
+  const rows = [[1, 'AAA', 5], [2, 'AAA', 10], [3, 'AAA', 3]];
+  assert.deepStrictEqual(OC.coverage(withGt([0, 1, 1, 0, 0, 1]), 0, 'AAA', rows, cols), OC.coverage(mk(), 0, 'AAA', rows, cols));
+});
+
+test('missing gt column counts as 0', () => {
+  const a = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [] });
+  const b = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [], garbage: true });
+  assert.deepStrictEqual(a, b);
+});
+
+test('all-garbage player gives null ratings, no NaN', () => {
+  const d = withGt([1, 1, 1, 1, 1, 1]);
+  const r = OC.computeSplits(d, { p: 0, team: 'AAA', filters: [] });
+  assert.strictEqual(r.games, 0);
+  [r.on, r.off].forEach(s => {
+    assert.strictEqual(s.stints, 0);
+    assert.strictEqual(s.ortg, null);
+    assert.strictEqual(s.drtg, null);
+    assert.strictEqual(s.net, null);
+  });
+  assert.ok(Object.values(r.on.box.per100).every(v => Number.isFinite(v)));
+});
+
+test('stateQuery/parseState round-trip gt=1; default omits it', () => {
+  const s = OC.parseState('?code=1&season=2025&gt=1');
+  assert.strictEqual(s.garbage, true);
+  const q = OC.stateQuery(s);
+  assert.ok(/(^|&)gt=1(&|$)/.test(q));
+  assert.deepStrictEqual(OC.parseState(q), s);
+  const d = OC.parseState('?code=1&season=2025');
+  assert.strictEqual(d.garbage, false);
+  assert.ok(!/gt=/.test(OC.stateQuery(d)));
+  assert.strictEqual(OC.parseState('?code=1&gt=0').garbage, false);
+});
+
+test('onlyGarbage: true only when every stint for the team is garbage time', () => {
+  const d = mk();
+  d.stints.gt = d.stints.g.map(() => 0);
+  assert.strictEqual(OC.onlyGarbage(d, 0, 'AAA'), false);
+  d.stints.gt = d.stints.g.map((g, i) => (d.stints.ta[i] === 'AAA' || d.stints.tb[i] === 'AAA' ? 1 : 0));
+  assert.strictEqual(OC.onlyGarbage(d, 0, 'AAA'), true);
+  assert.strictEqual(OC.onlyGarbage(d, 0, 'ZZZ'), false);
 });

@@ -4,6 +4,8 @@ from collections import Counter
 import pandas as pd
 import numpy as np
 
+from garbage_time import flags as garbage_flags
+
 # 2008-2014 feeds record 2-pt shots as LAYUPMD/LAYUPATT/DUNK; blocked attempts
 # (2FGAB/3FGAB) appear in every season.
 FGA_TYPES = frozenset({'2FGM', '2FGA', '2FGAB', '3FGM', '3FGA', '3FGAB',
@@ -100,21 +102,64 @@ def _parse_clock(val):
         return None
 
 
-def extract_stints(game_df, lineup_col_a, lineup_col_b):
+def _clock_step(state, period, marker):
+    """Advance the game clock state (cur_period, remaining, clock) by one row.
+
+    A blank MARKERTIME carries the last known value; a row whose PERIOD moves backwards is stray
+    data and leaves the clock alone. `clock` (elapsed game seconds) never goes back."""
+    cur_period, remaining, clock = state
+    if pd.notna(period) and (cur_period is None or int(period) >= cur_period):
+        period = int(period)
+        rem = _parse_clock(marker)
+        if period != cur_period:
+            cur_period = period
+            remaining = _period_length(period) if rem is None else rem
+        elif rem is not None:
+            remaining = rem
+        clock = max(clock, _elapsed(cur_period, remaining))
+    return cur_period, remaining, clock
+
+
+def _garbage_rows(game_df, wp):
+    """Per row (in game_df order), whether the game is in garbage time after it.
+
+    Every row counts, whether or not its lineup parses: margin is the running team-A margin
+    (scores already forward-filled), seconds left are those the win-probability model expects
+    (regulation: game seconds left; overtime: the period's)."""
+    n = len(game_df)
+    if wp is None or n == 0 or 'POINTS_A' not in game_df or 'POINTS_B' not in game_df:
+        return np.zeros(n, dtype=bool)
+    margins = (game_df['POINTS_A'] - game_df['POINTS_B']).to_numpy(dtype=float)
+    secs = np.empty(n)
+    state = (None, None, 0)
+    for i, (period, marker) in enumerate(zip(game_df.get('PERIOD', pd.Series([np.nan] * n)),
+                                             game_df.get('MARKERTIME', pd.Series([None] * n)))):
+        state = _clock_step(state, period, marker)
+        cur_period, _, clock = state
+        end = _elapsed(max(cur_period or 4, 4), 0)    # end of regulation, or of this overtime
+        secs[i] = max(end - clock, 0)
+    return garbage_flags(margins, secs, wp)
+
+
+def extract_stints(game_df, lineup_col_a, lineup_col_b, wp=None):
     """
     Extract stints from a single game's play-by-play data.
     A stint = contiguous stretch where the same 10 players are on court.
-    Returns list of stint dicts with lineup, points, and possession info.
+    Returns list of stint dicts with lineup, points, possession info and `gt`.
     """
     return [{k: v for k, v in s.items() if k not in ('sec', 'events')}
-            for s in extract_stints_detailed(game_df, lineup_col_a, lineup_col_b)]
+            for s in extract_stints_detailed(game_df, lineup_col_a, lineup_col_b, wp=wp)]
 
 
-def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
+def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b, wp=None):
     """
     Same walk as `extract_stints`, plus per stint `sec` (seconds of game clock,
     from PERIOD + MARKERTIME) and `events` ((PLAYER_ID, PLAYTYPE) of every row
     inside the stint; PLAYER_ID is '' when the row has none).
+
+    `gt` is 1 for stints in garbage time (see garbage_time.py), judged with `wp(margins, secs_left)`,
+    the team-A (home) win probability; `wp=None` flags nothing. The row where garbage time starts
+    is a stint boundary, so no stint is part garbage.
     """
     team_a = lineup_col_a.replace('Lineup_', '')
     team_b = lineup_col_b.replace('Lineup_', '')
@@ -127,6 +172,8 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
         if col in game_df.columns:
             game_df[col] = pd.to_numeric(game_df[col], errors='coerce')
             game_df[col] = game_df[col].ffill().fillna(0).cummax()
+
+    garbage = _garbage_rows(game_df, wp)
 
     stints = []
     prev_key = None
@@ -142,9 +189,8 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
     stint_oreb = 0
     stint_start = 0
     stint_events = []
-    clock = 0          # elapsed game seconds at the latest row
-    cur_period = None
-    remaining = None
+    cur_gt = False
+    clock_state = (None, None, 0)    # (period, seconds left in it, elapsed game seconds) at the latest row
 
     def flush(end_clock):
         # Raw possessions: no floor and no minimum, so a short stint keeps its
@@ -166,29 +212,22 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
             'poss': poss,
             'sec': max(int(end_clock - stint_start), 0),
             'events': stint_events,
+            'gt': int(cur_gt),
         })
 
-    for _, row in game_df.iterrows():
+    for i, (_, row) in enumerate(game_df.iterrows()):
         la = parse_lineup(row.get(lineup_col_a))
         lb = parse_lineup(row.get(lineup_col_b))
 
         if la is None or lb is None:
             continue
 
-        key = (la, lb)
+        # Garbage time is part of the key: the row where it starts opens a new stint
+        key = (la, lb, bool(garbage[i]))
 
-        # Track the game clock (blank MARKERTIME carries the last known value)
-        period = row.get('PERIOD')
-        if pd.notna(period) and (cur_period is None or int(period) >= cur_period):
-            # rows whose PERIOD moves backwards are stray data: ignore their clock
-            period = int(period)
-            rem = _parse_clock(row.get('MARKERTIME'))
-            if period != cur_period:
-                cur_period = period
-                remaining = _period_length(period) if rem is None else rem
-            elif rem is not None:
-                remaining = rem
-            clock = max(clock, _elapsed(cur_period, remaining))
+        # Track the game clock (lineup rows only, as the stint seconds always have)
+        clock_state = _clock_step(clock_state, row.get('PERIOD'), row.get('MARKERTIME'))
+        clock = clock_state[2]
 
         # A row's clock is when it happened, so the old stint ends and the new one starts at it. Its score is
         # the state after it, so the stint boundary uses the score before it (updated below).
@@ -199,7 +238,7 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
 
             # Start new stint
             prev_key = key
-            cur_a, cur_b = la, lb
+            cur_a, cur_b, cur_gt = key
             start_score_a = last_a
             start_score_b = last_b
             stint_fga = 0
@@ -234,6 +273,6 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b):
 
     # Final stint
     if prev_key is not None:
-        flush(clock)
+        flush(clock_state[2])
 
     return stints

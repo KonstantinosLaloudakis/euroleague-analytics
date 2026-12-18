@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import build_onoff
 import calculate_lineups
+import garbage_time
 from lineup_utils import extract_stints_detailed, order_lineup_cols
 from onoff import season_payload
 from tests import test_lineup_orientation as orient
@@ -22,7 +23,8 @@ def _onoff_2010():
     return season_payload(2010, [(7, stints, ids)], {'A3, X': '000003'})
 
 
-def test_onoff_index_keeps_unbuilt_seasons(tmp_path):
+def test_onoff_index_keeps_unbuilt_seasons(tmp_path, monkeypatch):
+    monkeypatch.setattr(garbage_time, 'model_wp', lambda: None)
     cache, out = tmp_path / 'cache', tmp_path / 'onoff'
     cache.mkdir()
     out.mkdir()
@@ -42,6 +44,7 @@ def test_onoff_index_keeps_unbuilt_seasons(tmp_path):
 
 
 def test_lineups_split_per_season_keeps_unbuilt(tmp_path, monkeypatch):
+    monkeypatch.setattr(garbage_time, 'model_wp', lambda: None)
     cache, out = tmp_path / 'cache', tmp_path / 'lineups'
     cache.mkdir()
     out.mkdir()
