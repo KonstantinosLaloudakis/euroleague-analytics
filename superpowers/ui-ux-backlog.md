@@ -46,9 +46,6 @@ Ordered by impact.
 
 ### Performance (check, then decide)
 
-33. **Season Hub loads slowest:** 63 requests and about 4s locally, other pages under 1s. Find what
-    dominates (Plotly, charts, logos) before changing anything.
-
 ### Follow-ups
 
 35. **Playoff bracket play-in boxes on desktop:** the record line ("9-6 · Elo 1493") wraps to two lines, and
@@ -66,6 +63,9 @@ Ordered by impact.
 
 ## Done
 
+- **Season Hub load time** (2026-12-19, `d8b54a76`): the full Plotly build (1.09 MB compressed) blocked the
+  page head; the hub now loads the basic build (335 KB) async, renders tables first and charts once Plotly is ready,
+  and fetches `dashboard.json` once. On throttled 4G: first paint 6.1 s -> 0.65 s, all charts 8.6 s -> 4.3 s.
 - **Careers and Compare load per-player career files** (2026-12-19, `f60e7f65`): `docs/data/careers/{code}.json`
   (1–4 KB each, written by `build_player_pages.py`) instead of the whole 3 MB `player_career_stats.json`; search
   lists come from `search_index.json`.
