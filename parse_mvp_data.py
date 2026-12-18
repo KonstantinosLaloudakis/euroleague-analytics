@@ -2,6 +2,28 @@ import json
 import pandas as pd
 from season_config import CURRENT_SEASON
 
+def compute_standings(game_results):
+    """{team: {W, L, GP, WinPct}} from game results (regular season only:
+    playoff games have GameCode > 380)."""
+    standings = {}
+    for res in game_results:
+        gc = int(res.get('GameCode', 0))
+        if gc > 380:  # Skip play-in, QF, SF, Final
+            continue
+        local, road, winner = res['LocalTeam'], res['RoadTeam'], res['Winner']
+        if local == "UNKNOWN" or road == "UNKNOWN":
+            continue
+        for team in (local, road):
+            standings.setdefault(team, {'W': 0, 'L': 0, 'GP': 0})
+            standings[team]['GP'] += 1
+        winner_side, loser = (local, road) if winner == local else (road, local)
+        standings[winner_side]['W'] += 1
+        standings[loser]['L'] += 1
+    for stats in standings.values():
+        stats['WinPct'] = stats['W'] / stats['GP'] if stats['GP'] > 0 else 0.0
+    return standings
+
+
 def parse_game_data():
     with open(f'mvp_all_game_stats_{CURRENT_SEASON}.json', 'r') as f:
         games = json.load(f)
@@ -138,43 +160,8 @@ def parse_game_data():
     df_results.to_json('mvp_game_results.json', orient='records', indent=4)
     print("Saved mvp_game_results.json")
     
-    # Compute Standings (regular season only — playoff games have GameCode > 380)
-    standings = {}
+    standings = compute_standings(game_results)
 
-    for res in game_results:
-        gc = res.get('GameCode', 0)
-        if isinstance(gc, float):
-            gc = int(gc)
-        if gc > 380:  # Skip play-in, QF, SF, Final
-            continue
-
-        local = res['LocalTeam']
-        road = res['RoadTeam']
-        winner = res['Winner']
-
-        if local == "UNKNOWN" or road == "UNKNOWN":
-            continue
-
-        if local not in standings: standings[local] = {'W': 0, 'L': 0, 'GP': 0}
-        if road not in standings: standings[road] = {'W': 0, 'L': 0, 'GP': 0}
-
-        standings[local]['GP'] += 1
-        standings[road]['GP'] += 1
-
-        if winner == local:
-            standings[local]['W'] += 1
-            standings[road]['L'] += 1
-        else:
-            standings[local]['L'] += 1
-            standings[road]['W'] += 1
-            
-    # Compute WinPct
-    for team, stats in standings.items():
-        if stats['GP'] > 0:
-            stats['WinPct'] = stats['W'] / stats['GP']
-        else:
-            stats['WinPct'] = 0.0
-            
     with open('mvp_standings_derived.json', 'w') as f:
         json.dump(standings, f, indent=4)
     print("Saved mvp_standings_derived.json")
