@@ -207,8 +207,8 @@
   // Lineup coverage of a player's official minutes for one team: per official game,
   // min(lineup on-court minutes, official minutes), so lineup minutes never exceed his official ones.
   // `rows` are game-log rows, `cols` the log columns (gc, team, min).
-  function coverage(data, p, team, rows, cols, garbage) {
-    if (!garbage) data = withoutGarbage(data);
+  function coverage(data, p, team, rows, cols) {
+    // Data-quality measure against box-score minutes: counts every stint, garbage time included.
     const gi = cols.indexOf('gc'), mi = cols.indexOf('min'), ti = cols.indexOf('team');
     const S = data.stints;
     const onSec = {};

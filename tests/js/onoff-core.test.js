@@ -222,11 +222,11 @@ test('computeSplits excludes gt stints by default', () => {
   // box events of the garbage stint 2 (P: 2PM 4, 2PA 5 ...) are dropped
   const full = OC.computeSplits(mk(), { p: 0, team: 'AAA', filters: [] });
   assert.ok(r.on.box.shooting.FT[1] === full.on.box.shooting.FT[1] - 4);
-  // coverage ignores gt stints too
+  // coverage counts gt stints too (data-quality measure vs box-score minutes)
   const cols = ['gc', 'team', 'min'];
   const rows = [[1, 'AAA', 20], [3, 'AAA', 20]];
-  const c = OC.coverage(d, 0, 'AAA', rows, cols);
-  assert.ok(Math.abs(c.covered - (300 + 80) / 60) < 1e-9);
+  assert.deepStrictEqual(OC.coverage(d, 0, 'AAA', rows, cols), OC.coverage(mk(), 0, 'AAA', rows, cols));
+  assert.ok(Math.abs(OC.coverage(d, 0, 'AAA', rows, cols).covered - (300 + 100 + 80) / 60) < 1e-9);
 });
 
 test('a game whose only stints for the player are garbage is not counted', () => {
@@ -242,7 +242,7 @@ test('computeSplits with garbage: true equals the unfiltered sums', () => {
   assert.deepStrictEqual(inc, plain);
   const cols = ['gc', 'team', 'min'];
   const rows = [[1, 'AAA', 5], [2, 'AAA', 10], [3, 'AAA', 3]];
-  assert.deepStrictEqual(OC.coverage(withGt([0, 1, 1, 0, 0, 1]), 0, 'AAA', rows, cols, true), OC.coverage(mk(), 0, 'AAA', rows, cols, true));
+  assert.deepStrictEqual(OC.coverage(withGt([0, 1, 1, 0, 0, 1]), 0, 'AAA', rows, cols), OC.coverage(mk(), 0, 'AAA', rows, cols));
 });
 
 test('missing gt column counts as 0', () => {
@@ -262,8 +262,6 @@ test('all-garbage player gives null ratings, no NaN', () => {
     assert.strictEqual(s.net, null);
   });
   assert.ok(Object.values(r.on.box.per100).every(v => Number.isFinite(v)));
-  const c = OC.coverage(d, 0, 'AAA', [[1, 'AAA', 5]], ['gc', 'team', 'min']);
-  assert.strictEqual(c.covered, 0);
 });
 
 test('stateQuery/parseState round-trip gt=1; default omits it', () => {

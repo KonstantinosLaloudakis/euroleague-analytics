@@ -336,7 +336,7 @@ function coverageHtml() {
   if (!log || !log.cols || !log.seasons) return '';
   const rows = log.seasons[String(oo.state.season)];
   if (!rows || !rows.length || log.cols.indexOf('min') < 0 || log.cols.indexOf('gc') < 0) return '';
-  const c = OnOffCore.coverage(oo.data, OnOffCore.playerIndex(oo.data, oo.state.code), oo.state.team, rows, log.cols, oo.garbage);
+  const c = OnOffCore.coverage(oo.data, OnOffCore.playerIndex(oo.data, oo.state.code), oo.state.team, rows, log.cols);
   if (!(c.official > 0)) return '';
   const when = oo.state.season === Math.max.apply(null, oo.index.seasons)
     ? 'this season' : 'in ' + ooSeasonLabel(oo.state.season);
