@@ -4,6 +4,7 @@ import numpy as np
 import os
 from season_config import CURRENT_SEASON
 from chart_utils import ratings_path
+from mvp_availability import availability_factor, played_rows
 
 
 def z_normalize(series, clip=3.0):
@@ -31,6 +32,8 @@ def calculate_mvp_scores():
         print(f"Error loading data: {e}")
         return
 
+    # Count only games with time on court: a DNP is not a game played.
+    df_games = played_rows(df_games)
     print(f"Loaded {len(df_games)} player-games.")
 
     # Determine primary team per player (mode across all games — handles mid-season transfers)
@@ -126,6 +129,15 @@ def calculate_mvp_scores():
         merged['Consist_Norm'] * 0.05
     )
 
+    # 9. Availability: per-game parts ignore missed games, so scale the score by
+    #    sqrt(GP / (80% of team games)), capped at 1. Playing 80%+ costs nothing.
+    standings_gp = {k: v.get('GP', 0) for k, v in standings.items()}
+    merged['TeamGP'] = merged['TeamCode'].map(standings_gp).fillna(0).astype(int)
+    merged['Availability'] = [
+        availability_factor(gp, tgp) for gp, tgp in zip(merged['GP'], merged['TeamGP'])
+    ]
+    merged['MVP_Score'] = merged['MVP_Score'] * merged['Availability']
+
     merged.sort_values('MVP_Score', ascending=False, inplace=True)
     merged['MVP_Rank'] = range(1, len(merged) + 1)
 
@@ -145,7 +157,8 @@ def calculate_mvp_scores():
     # Save
     final_cols = [
         'MVP_Rank', 'PlayerName', 'TeamCode', 'MVP_Score',
-        'AvgPIR', 'AvgGmSc', 'WPA', 'TeamWinPct', 'ClutchPoints', 'ClutchEff', 'Consistency', 'GP'
+        'AvgPIR', 'AvgGmSc', 'WPA', 'TeamWinPct', 'ClutchPoints', 'ClutchEff', 'Consistency', 'GP',
+        'TeamGP', 'Availability'
     ]
     outfile = f'mvp_rankings_{CURRENT_SEASON}{round_suffix}.json'
     merged[final_cols].to_json(outfile, orient='records', indent=4)

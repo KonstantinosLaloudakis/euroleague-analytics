@@ -20,6 +20,9 @@ import xml.etree.ElementTree as ET
 import pandas as pd
 import numpy as np
 
+from mvp_availability import active_players, played_rows, schedule_game_dates
+from season_config import CURRENT_SEASON
+
 
 # ── Tuning knobs ──────────────────────────────────────────────────────────────
 MIN_GAMES       = 5      # minimum season appearances to be considered
@@ -57,7 +60,12 @@ def _build_player_profiles(logs):
       - home/away splits
       - recent-form ratio
       - primary team
+    Only players who played in one of their team's last 2 games are kept
+    (injured players are not forecast); DNPs do not count as games played.
     """
+    active = active_players(logs, game_dates=schedule_game_dates(f'schedule_{CURRENT_SEASON}.json'))
+    logs = played_rows(logs)
+
     # Primary team = most frequent
     primary = (
         logs.groupby(['PlayerCode', 'PlayerName'])['TeamCode']
@@ -100,7 +108,8 @@ def _build_player_profiles(logs):
 
     profiles = agg.merge(primary, on=['PlayerCode', 'PlayerName'])
     profiles = profiles.merge(form, on=['PlayerCode', 'PlayerName'])
-    profiles = profiles[profiles['GP'] >= MIN_GAMES].copy()
+    profiles = profiles[(profiles['GP'] >= MIN_GAMES)
+                        & profiles['PlayerCode'].isin(active)].copy()
 
     # Fill NaN home/away splits with season average
     profiles['HomePIR'] = profiles['HomePIR'].fillna(profiles['AvgPIR'])
