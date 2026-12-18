@@ -42118,5 +42118,245 @@
         "PIR":4.0,
         "PTS":1.0,
         "Seconds":882.0
+    },
+    {
+        "PlayerCode":"011244",
+        "PlayerName":"DA SILVA, OSCAR",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":2.0,
+        "PIR":3.0,
+        "PTS":4.0,
+        "Seconds":946.0
+    },
+    {
+        "PlayerCode":"001557",
+        "PlayerName":"GIFFEY, NIELS",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"009513",
+        "PlayerName":"HOLLATZ, JUSTUS",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":5.4,
+        "PIR":6.0,
+        "PTS":2.0,
+        "Seconds":1241.0
+    },
+    {
+        "PlayerCode":"013290",
+        "PlayerName":"JESSUP, JUSTINIAN",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":5.2,
+        "PIR":7.0,
+        "PTS":8.0,
+        "Seconds":1135.0
+    },
+    {
+        "PlayerCode":"007519",
+        "PlayerName":"JOKUBAITIS, ROKAS",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":-0.6,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":695.0
+    },
+    {
+        "PlayerCode":"001288",
+        "PlayerName":"LUCIC, VLADIMIR",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":3.2,
+        "PIR":7.0,
+        "PTS":4.0,
+        "Seconds":1113.0
+    },
+    {
+        "PlayerCode":"014134",
+        "PlayerName":"NORRIS, MILES",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":-0.4,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":307.0
+    },
+    {
+        "PlayerCode":"004508",
+        "PlayerName":"OBST, ANDREAS",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":6.1,
+        "PIR":9.0,
+        "PTS":11.0,
+        "Seconds":1476.0
+    },
+    {
+        "PlayerCode":"003958",
+        "PlayerName":"THIEMANN, JOHANNES",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":6.7,
+        "PIR":11.0,
+        "PTS":7.0,
+        "Seconds":1487.0
+    },
+    {
+        "PlayerCode":"007201",
+        "PlayerName":"VOIGTMANN, JOHANNES",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":6.6,
+        "PIR":11.0,
+        "PTS":5.0,
+        "Seconds":1319.0
+    },
+    {
+        "PlayerCode":"013370",
+        "PlayerName":"WASHINGTON, DUANE",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":11.6,
+        "PIR":16.0,
+        "PTS":23.0,
+        "Seconds":1540.0
+    },
+    {
+        "PlayerCode":"013278",
+        "PlayerName":"WILEY, AUSTIN",
+        "TeamCode":"MUN",
+        "GameCode":179,
+        "GmSc":4.2,
+        "PIR":7.0,
+        "PTS":6.0,
+        "Seconds":741.0
+    },
+    {
+        "PlayerCode":"007527",
+        "PlayerName":"BADIO, BRANCOU",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":1.3,
+        "PIR":0.0,
+        "PTS":4.0,
+        "Seconds":477.0
+    },
+    {
+        "PlayerCode":"006760",
+        "PlayerName":"BONGA, ISAAC",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":11.2,
+        "PIR":13.0,
+        "PTS":15.0,
+        "Seconds":1422.0
+    },
+    {
+        "PlayerCode":"008811",
+        "PlayerName":"FALL, MOUSTAPHA",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":0.8,
+        "PIR":3.0,
+        "PTS":0.0,
+        "Seconds":856.0
+    },
+    {
+        "PlayerCode":"007975",
+        "PlayerName":"FRANCISCO, SYLVAIN",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":13.8,
+        "PIR":22.0,
+        "PTS":17.0,
+        "Seconds":1506.0
+    },
+    {
+        "PlayerCode":"011204",
+        "PlayerName":"GRANT, JERIAN",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":9.3,
+        "PIR":13.0,
+        "PTS":9.0,
+        "Seconds":1726.0
+    },
+    {
+        "PlayerCode":"012712",
+        "PlayerName":"HERNANGOMEZ, JUANCHO",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":4.4,
+        "PIR":8.0,
+        "PTS":5.0,
+        "Seconds":1041.0
+    },
+    {
+        "PlayerCode":"003842",
+        "PlayerName":"LESSORT, MATHIAS",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":7.2,
+        "PIR":12.0,
+        "PTS":10.0,
+        "Seconds":1534.0
+    },
+    {
+        "PlayerCode":"006544",
+        "PlayerName":"MORAITIS, DIMITRIS",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":-0.1,
+        "PIR":2.0,
+        "PTS":0.0,
+        "Seconds":303.0
+    },
+    {
+        "PlayerCode":"012774",
+        "PlayerName":"NUNN, KENDRICK",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":8.5,
+        "PIR":10.0,
+        "PTS":12.0,
+        "Seconds":1265.0
+    },
+    {
+        "PlayerCode":"011085",
+        "PlayerName":"ROGKAVOPOULOS, NIKOLAOS",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":5.6,
+        "PIR":6.0,
+        "PTS":7.0,
+        "Seconds":840.0
+    },
+    {
+        "PlayerCode":"001926",
+        "PlayerName":"SLOUKAS, KOSTAS",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":1.7,
+        "PIR":4.0,
+        "PTS":0.0,
+        "Seconds":483.0
+    },
+    {
+        "PlayerCode":"010357",
+        "PlayerName":"YABUSELE, GUERSCHON",
+        "TeamCode":"PAN",
+        "GameCode":179,
+        "GmSc":4.7,
+        "PIR":6.0,
+        "PTS":6.0,
+        "Seconds":547.0
     }
 ]

@@ -2775,10 +2775,10 @@
       {
         "code": "PAN",
         "position": 3,
-        "wins": 12,
+        "wins": 13,
         "losses": 5,
-        "points_diff": 104,
-        "points_for": 1446
+        "points_diff": 119,
+        "points_for": 1531
       },
       {
         "code": "PAM",
@@ -2896,9 +2896,9 @@
         "code": "MUN",
         "position": 18,
         "wins": 5,
-        "losses": 12,
-        "points_diff": -105,
-        "points_for": 1478
+        "losses": 13,
+        "points_diff": -120,
+        "points_for": 1548
       },
       {
         "code": "TEL",

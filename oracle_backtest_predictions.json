@@ -2286,5 +2286,18 @@
     "Correct": true,
     "ProbCorrect": 0.825,
     "KnownGames": 170
+  },
+  {
+    "GameCode": 179,
+    "Round": 18,
+    "Home": "MUN",
+    "Away": "PAN",
+    "HomeWinProb": 39.8,
+    "PredictedMargin": -2.65,
+    "PredictedWinner": "PAN",
+    "ActualWinner": "PAN",
+    "Correct": true,
+    "ProbCorrect": 0.602,
+    "KnownGames": 170
   }
 ]

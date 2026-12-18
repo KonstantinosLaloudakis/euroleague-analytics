@@ -7,12 +7,12 @@
       "LocalName": "Crvena Zvezda",
       "Road": "BAS",
       "RoadName": "Baskonia",
-      "Margin": 9.22,
+      "Margin": 9.23,
       "Winner": "RED",
       "WinnerName": "Crvena Zvezda",
-      "HomeWinProb": 80.9,
-      "Conf": 80.9,
-      "Insight": "\ud83d\udcc8 Crvena Zvezda +8.0 Adj Net advantage\nAdj Net: +3.0 v -5.0  |  Elo: 1522 v 1438\nL5: 3-2 v 4-1  |  H: 4-3 v A: 1-7\nKey players \u2014 H: Nwora  |  A: Duarte"
+      "HomeWinProb": 81.0,
+      "Conf": 81.0,
+      "Insight": "\ud83d\udcc8 Crvena Zvezda +8.1 Adj Net advantage\nAdj Net: +3.0 v -5.1  |  Elo: 1522 v 1438\nL5: 3-2 v 4-1  |  H: 4-3 v A: 1-7\nKey players \u2014 H: Nwora  |  A: Duarte"
     },
     {
       "Round": 19,
@@ -20,12 +20,12 @@
       "LocalName": "Dubai BC",
       "Road": "PAN",
       "RoadName": "Panathinaikos",
-      "Margin": 2.32,
+      "Margin": 2.08,
       "Winner": "DUB",
       "WinnerName": "Dubai BC",
-      "HomeWinProb": 59.0,
-      "Conf": 59.0,
-      "Insight": "\u2708\ufe0f Panathinaikos 71% Away Win Rate\nAdj Net: +1.8 v +5.9  |  Elo: 1534 v 1550\nL5: 3-2 v 4-1  |  H: 5-3 v A: 5-2\nKey players \u2014 H: Bacon  |  A: Nunn"
+      "HomeWinProb": 58.1,
+      "Conf": 58.1,
+      "Insight": "\u2708\ufe0f Panathinaikos 75% Away Win Rate\nAdj Net: +1.8 v +6.1  |  Elo: 1534 v 1554\nL5: 3-2 v 4-1  |  H: 5-3 v A: 6-2\nKey players \u2014 H: Bacon  |  A: Nunn"
     },
     {
       "Round": 19,
@@ -75,8 +75,8 @@
       "Margin": -0.88,
       "Winner": "MAD",
       "WinnerName": "Real Madrid",
-      "HomeWinProb": 46.5,
-      "Conf": 53.5,
+      "HomeWinProb": 46.6,
+      "Conf": 53.4,
       "Insight": "\ud83d\udcc8 Real Madrid +5.7 Adj Net advantage\nAdj Net: -0.4 v +5.3  |  Elo: 1468 v 1554\nL5: 3-2 v 3-2  |  H: 5-4 v A: 3-6\nKey players \u2014 H: Moore  |  A: Feliz"
     },
     {
@@ -124,12 +124,12 @@
       "LocalName": "Bayern",
       "Road": "OLY",
       "RoadName": "Olympiacos",
-      "Margin": -5.22,
+      "Margin": -5.5,
       "Winner": "OLY",
       "WinnerName": "Olympiacos",
-      "HomeWinProb": 30.6,
-      "Conf": 69.4,
-      "Insight": "\u2708\ufe0f Olympiacos 78% Away Win Rate\nAdj Net: -6.8 v +8.3  |  Elo: 1462 v 1600\nL5: 2-3 v 4-1  |  H: 1-6 v A: 7-2\nKey players \u2014 H: Washington  |  A: Vezenkov"
+      "HomeWinProb": 29.7,
+      "Conf": 70.3,
+      "Insight": "\u2708\ufe0f Olympiacos 78% Away Win Rate\nAdj Net: -7.0 v +8.3  |  Elo: 1458 v 1600\nL5: 1-4 v 4-1  |  H: 1-7 v A: 7-2\nKey players \u2014 H: Washington  |  A: Vezenkov"
     }
   ],
   "mvp_candidates": [
@@ -140,8 +140,8 @@
       "AvgPIR": 23.0,
       "MaxPIR": 41.0,
       "AvgPTS": 19.7,
-      "WinProb": 69.4,
-      "ExpectedPIR": 26.1
+      "WinProb": 70.3,
+      "ExpectedPIR": 26.0
     },
     {
       "Player": "WRIGHT, MOSES",
@@ -160,7 +160,7 @@
       "AvgPIR": 22.2,
       "MaxPIR": 40.0,
       "AvgPTS": 18.0,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "ExpectedPIR": 22.1
     },
     {
@@ -170,7 +170,7 @@
       "AvgPIR": 19.9,
       "MaxPIR": 32.0,
       "AvgPTS": 12.4,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "ExpectedPIR": 21.6
     },
     {
@@ -245,9 +245,9 @@
       "MaxPIR": 41.0,
       "AvgPTS": 19.7,
       "FormFactor": 0.995,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
-      "PredictedPIR": 26.1,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
+      "PredictedPIR": 26.0,
       "PredictedPTS": 21.7
     },
     {
@@ -276,7 +276,7 @@
       "AvgPTS": 18.0,
       "FormFactor": 1.032,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 22.1,
       "PredictedPTS": 18.9
     },
@@ -291,7 +291,7 @@
       "AvgPTS": 12.4,
       "FormFactor": 1.04,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 21.6,
       "PredictedPTS": 12.8
     },
@@ -350,7 +350,7 @@
       "MaxPIR": 33.0,
       "AvgPTS": 16.6,
       "FormFactor": 0.966,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 18.2,
       "PredictedPTS": 16.1
@@ -396,7 +396,7 @@
       "AvgPTS": 10.5,
       "FormFactor": 1.028,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 16.8,
       "PredictedPTS": 11.6
     },
@@ -426,9 +426,9 @@
       "AvgPTS": 14.2,
       "FormFactor": 0.993,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 15.7,
-      "PredictedPTS": 15.1
+      "PredictedPTS": 15.2
     },
     {
       "Player": "KABENGELE, MFIONDU",
@@ -440,8 +440,8 @@
       "MaxPIR": 29.0,
       "AvgPTS": 13.0,
       "FormFactor": 0.951,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 15.6,
       "PredictedPTS": 11.6
     },
@@ -455,8 +455,8 @@
       "MaxPIR": 28.0,
       "AvgPTS": 16.3,
       "FormFactor": 1.152,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 15.5,
       "PredictedPTS": 20.8
     },
@@ -473,7 +473,7 @@
       "DefFactor": 0.951,
       "WinProb": 66.6,
       "PredictedPIR": 15.2,
-      "PredictedPTS": 11.0
+      "PredictedPTS": 11.1
     },
     {
       "Player": "SARIC, DARIO",
@@ -487,7 +487,7 @@
       "FormFactor": 1.012,
       "DefFactor": 1.041,
       "WinProb": 44.3,
-      "PredictedPIR": 15.0,
+      "PredictedPIR": 15.1,
       "PredictedPTS": 12.6
     },
     {
@@ -501,7 +501,7 @@
       "AvgPTS": 8.9,
       "FormFactor": 1.041,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 15.0,
       "PredictedPTS": 9.5
     },
@@ -516,9 +516,9 @@
       "AvgPTS": 9.6,
       "FormFactor": 1.023,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 14.5,
-      "PredictedPTS": 10.5
+      "PredictedPTS": 10.6
     },
     {
       "Player": "BACON, DWAYNE",
@@ -530,8 +530,8 @@
       "MaxPIR": 31.0,
       "AvgPTS": 15.2,
       "FormFactor": 0.889,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 14.2,
       "PredictedPTS": 12.7
     },
@@ -561,7 +561,7 @@
       "AvgPTS": 8.8,
       "FormFactor": 0.983,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 13.5,
       "PredictedPTS": 8.1
     },
@@ -575,10 +575,25 @@
       "MaxPIR": 33.0,
       "AvgPTS": 9.2,
       "FormFactor": 1.127,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
-      "PredictedPIR": 13.5,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
+      "PredictedPIR": 13.4,
       "PredictedPTS": 9.8
+    },
+    {
+      "Player": "STRAZEL, MATTHEW",
+      "Team": "IST",
+      "Opponent": "TEL",
+      "IsHome": false,
+      "GP": 18,
+      "AvgPIR": 13.6,
+      "MaxPIR": 25.0,
+      "AvgPTS": 11.8,
+      "FormFactor": 1.0,
+      "DefFactor": 1.041,
+      "WinProb": 44.3,
+      "PredictedPIR": 13.4,
+      "PredictedPTS": 12.2
     },
     {
       "Player": "ROBINSON, JUSTIN",
@@ -590,7 +605,7 @@
       "MaxPIR": 23.0,
       "AvgPTS": 14.4,
       "FormFactor": 0.939,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 13.4,
       "PredictedPTS": 15.3
@@ -641,34 +656,34 @@
       "PredictedPTS": 13.0
     },
     {
-      "Player": "NUNN, KENDRICK",
+      "Player": "LESSORT, MATHIAS",
       "Team": "PAN",
       "Opponent": "DUB",
       "IsHome": false,
-      "GP": 11,
-      "AvgPIR": 15.0,
-      "MaxPIR": 31.0,
-      "AvgPTS": 17.2,
-      "FormFactor": 0.924,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
+      "GP": 18,
+      "AvgPIR": 16.7,
+      "MaxPIR": 30.0,
+      "AvgPTS": 10.9,
+      "FormFactor": 0.934,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
       "PredictedPIR": 13.3,
-      "PredictedPTS": 15.1
+      "PredictedPTS": 9.7
     },
     {
-      "Player": "STRAZEL, MATTHEW",
-      "Team": "IST",
-      "Opponent": "TEL",
+      "Player": "FRANCISCO, SYLVAIN",
+      "Team": "PAN",
+      "Opponent": "DUB",
       "IsHome": false,
       "GP": 18,
-      "AvgPIR": 13.6,
-      "MaxPIR": 25.0,
-      "AvgPTS": 11.8,
-      "FormFactor": 1.0,
-      "DefFactor": 1.041,
-      "WinProb": 44.3,
+      "AvgPIR": 13.9,
+      "MaxPIR": 27.0,
+      "AvgPTS": 13.5,
+      "FormFactor": 1.08,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
       "PredictedPIR": 13.3,
-      "PredictedPTS": 12.2
+      "PredictedPTS": 13.9
     },
     {
       "Player": "MADAR, YAM",
@@ -684,21 +699,6 @@
       "WinProb": 55.7,
       "PredictedPIR": 13.2,
       "PredictedPTS": 10.9
-    },
-    {
-      "Player": "LESSORT, MATHIAS",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 17,
-      "AvgPIR": 16.9,
-      "MaxPIR": 30.0,
-      "AvgPTS": 10.9,
-      "FormFactor": 0.905,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 13.1,
-      "PredictedPTS": 9.4
     },
     {
       "Player": "BALDWIN IV, WADE",
@@ -741,7 +741,7 @@
       "AvgPTS": 11.9,
       "FormFactor": 1.094,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 12.7,
       "PredictedPTS": 14.0
     },
@@ -756,7 +756,7 @@
       "AvgPTS": 12.2,
       "FormFactor": 1.04,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 12.7,
       "PredictedPTS": 12.5
     },
@@ -770,7 +770,7 @@
       "MaxPIR": 36.0,
       "AvgPTS": 14.8,
       "FormFactor": 0.982,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 12.6,
       "PredictedPTS": 14.6
@@ -786,7 +786,7 @@
       "AvgPTS": 9.2,
       "FormFactor": 1.028,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 12.5,
       "PredictedPTS": 9.6
     },
@@ -815,10 +815,25 @@
       "MaxPIR": 24.0,
       "AvgPTS": 12.1,
       "FormFactor": 1.006,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 12.2,
       "PredictedPTS": 12.2
+    },
+    {
+      "Player": "NUNN, KENDRICK",
+      "Team": "PAN",
+      "Opponent": "DUB",
+      "IsHome": false,
+      "GP": 12,
+      "AvgPIR": 14.6,
+      "MaxPIR": 31.0,
+      "AvgPTS": 16.8,
+      "FormFactor": 0.873,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 12.1,
+      "PredictedPTS": 13.9
     },
     {
       "Player": "PARRA, JOEL",
@@ -830,7 +845,7 @@
       "MaxPIR": 24.0,
       "AvgPTS": 9.7,
       "FormFactor": 1.152,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 12.0,
       "PredictedPTS": 12.7
@@ -890,7 +905,7 @@
       "MaxPIR": 24.0,
       "AvgPTS": 11.6,
       "FormFactor": 0.934,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 11.8,
       "PredictedPTS": 10.9
@@ -905,25 +920,10 @@
       "MaxPIR": 29.0,
       "AvgPTS": 7.8,
       "FormFactor": 0.993,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 11.8,
       "PredictedPTS": 8.6
-    },
-    {
-      "Player": "FRANCISCO, SYLVAIN",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 17,
-      "AvgPIR": 13.4,
-      "MaxPIR": 27.0,
-      "AvgPTS": 13.3,
-      "FormFactor": 1.004,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 11.7,
-      "PredictedPTS": 12.7
     },
     {
       "Player": "FELIZ, ANDRES",
@@ -936,7 +936,7 @@
       "AvgPTS": 13.2,
       "FormFactor": 0.972,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 11.7,
       "PredictedPTS": 13.1
     },
@@ -980,8 +980,8 @@
       "MaxPIR": 30.0,
       "AvgPTS": 7.5,
       "FormFactor": 1.089,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 11.3,
       "PredictedPTS": 9.1
     },
@@ -995,8 +995,8 @@
       "MaxPIR": 27.0,
       "AvgPTS": 9.5,
       "FormFactor": 1.038,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 11.2,
       "PredictedPTS": 9.3
     },
@@ -1071,9 +1071,24 @@
       "AvgPTS": 7.4,
       "FormFactor": 0.954,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 11.0,
       "PredictedPTS": 7.6
+    },
+    {
+      "Player": "HAYES-DAVIS, NIGEL",
+      "Team": "PAN",
+      "Opponent": "DUB",
+      "IsHome": false,
+      "GP": 15,
+      "AvgPIR": 11.3,
+      "MaxPIR": 22.0,
+      "AvgPTS": 11.3,
+      "FormFactor": 1.014,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 11.0,
+      "PredictedPTS": 10.9
     },
     {
       "Player": "OKOBO, ELIE",
@@ -1085,8 +1100,8 @@
       "MaxPIR": 28.0,
       "AvgPTS": 10.3,
       "FormFactor": 1.011,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 11.0,
       "PredictedPTS": 9.8
     },
@@ -1100,7 +1115,7 @@
       "MaxPIR": 26.0,
       "AvgPTS": 6.6,
       "FormFactor": 0.984,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 11.0,
       "PredictedPTS": 6.5
@@ -1121,21 +1136,6 @@
       "PredictedPTS": 9.9
     },
     {
-      "Player": "WASHINGTON, DUANE",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 15,
-      "AvgPIR": 12.2,
-      "MaxPIR": 33.0,
-      "AvgPTS": 16.1,
-      "FormFactor": 1.039,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 11.0,
-      "PredictedPTS": 15.1
-    },
-    {
       "Player": "SEDEKERSKIS, TADAS",
       "Team": "BAS",
       "Opponent": "RED",
@@ -1146,24 +1146,9 @@
       "AvgPTS": 8.8,
       "FormFactor": 1.023,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 10.9,
       "PredictedPTS": 8.4
-    },
-    {
-      "Player": "HAYES-DAVIS, NIGEL",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 15,
-      "AvgPIR": 11.3,
-      "MaxPIR": 22.0,
-      "AvgPTS": 11.3,
-      "FormFactor": 1.014,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 10.9,
-      "PredictedPTS": 10.9
     },
     {
       "Player": "MILUTINOV, NIKOLA",
@@ -1175,25 +1160,10 @@
       "MaxPIR": 22.0,
       "AvgPTS": 3.3,
       "FormFactor": 1.019,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 10.8,
       "PredictedPTS": 3.8
-    },
-    {
-      "Player": "BRISSETT, O'SHAE J",
-      "Team": "TEL",
-      "Opponent": "IST",
-      "IsHome": true,
-      "GP": 18,
-      "AvgPIR": 10.8,
-      "MaxPIR": 22.0,
-      "AvgPTS": 7.7,
-      "FormFactor": 0.984,
-      "DefFactor": 0.976,
-      "WinProb": 55.7,
-      "PredictedPIR": 10.7,
-      "PredictedPTS": 7.5
     },
     {
       "Player": "GRIGONIS, MARIUS",
@@ -1224,6 +1194,21 @@
       "WinProb": 37.5,
       "PredictedPIR": 10.7,
       "PredictedPTS": 6.1
+    },
+    {
+      "Player": "BRISSETT, O'SHAE J",
+      "Team": "TEL",
+      "Opponent": "IST",
+      "IsHome": true,
+      "GP": 18,
+      "AvgPIR": 10.8,
+      "MaxPIR": 22.0,
+      "AvgPTS": 7.7,
+      "FormFactor": 0.984,
+      "DefFactor": 0.976,
+      "WinProb": 55.7,
+      "PredictedPIR": 10.6,
+      "PredictedPTS": 7.5
     },
     {
       "Player": "BLAKENEY, ANTONIO",
@@ -1265,8 +1250,8 @@
       "MaxPIR": 18.0,
       "AvgPTS": 8.6,
       "FormFactor": 1.003,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 10.4,
       "PredictedPTS": 9.6
     },
@@ -1281,7 +1266,7 @@
       "AvgPTS": 9.6,
       "FormFactor": 1.331,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 10.3,
       "PredictedPTS": 11.9
     },
@@ -1325,10 +1310,25 @@
       "MaxPIR": 23.0,
       "AvgPTS": 5.0,
       "FormFactor": 1.101,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 10.3,
       "PredictedPTS": 6.1
+    },
+    {
+      "Player": "WASHINGTON, DUANE",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 16,
+      "AvgPIR": 12.4,
+      "MaxPIR": 33.0,
+      "AvgPTS": 16.6,
+      "FormFactor": 0.951,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 10.3,
+      "PredictedPTS": 14.1
     },
     {
       "Player": "CARR, MARCUS",
@@ -1341,24 +1341,9 @@
       "AvgPTS": 11.6,
       "FormFactor": 0.968,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 10.1,
       "PredictedPTS": 11.1
-    },
-    {
-      "Player": "WILEY, AUSTIN",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 15,
-      "AvgPIR": 10.3,
-      "MaxPIR": 32.0,
-      "AvgPTS": 7.6,
-      "FormFactor": 1.031,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 9.9,
-      "PredictedPTS": 7.0
     },
     {
       "Player": "SHENGELIA, TORNIKE",
@@ -1370,8 +1355,8 @@
       "MaxPIR": 24.0,
       "AvgPTS": 7.8,
       "FormFactor": 1.229,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 9.8,
       "PredictedPTS": 9.0
     },
@@ -1385,25 +1370,10 @@
       "MaxPIR": 21.0,
       "AvgPTS": 8.3,
       "FormFactor": 0.916,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 9.8,
       "PredictedPTS": 8.6
-    },
-    {
-      "Player": "THIEMANN, JOHANNES",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 17,
-      "AvgPIR": 12.4,
-      "MaxPIR": 34.0,
-      "AvgPTS": 10.5,
-      "FormFactor": 0.928,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 9.8,
-      "PredictedPTS": 8.8
     },
     {
       "Player": "SORKIN, ROMAN",
@@ -1451,6 +1421,21 @@
       "PredictedPTS": 9.5
     },
     {
+      "Player": "THIEMANN, JOHANNES",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 18,
+      "AvgPIR": 12.3,
+      "MaxPIR": 34.0,
+      "AvgPTS": 10.3,
+      "FormFactor": 0.92,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 9.6,
+      "PredictedPTS": 8.5
+    },
+    {
       "Player": "STEWART, DJ",
       "Team": "BAS",
       "Opponent": "RED",
@@ -1461,7 +1446,7 @@
       "AvgPTS": 9.5,
       "FormFactor": 1.038,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 9.5,
       "PredictedPTS": 9.3
     },
@@ -1475,7 +1460,7 @@
       "MaxPIR": 20.0,
       "AvgPTS": 9.0,
       "FormFactor": 0.994,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 9.5,
       "PredictedPTS": 10.2
@@ -1536,7 +1521,7 @@
       "AvgPTS": 11.5,
       "FormFactor": 1.018,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 9.2,
       "PredictedPTS": 11.0
     },
@@ -1556,6 +1541,21 @@
       "PredictedPTS": 12.3
     },
     {
+      "Player": "WILEY, AUSTIN",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 16,
+      "AvgPIR": 10.1,
+      "MaxPIR": 32.0,
+      "AvgPTS": 7.5,
+      "FormFactor": 0.973,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 9.1,
+      "PredictedPTS": 6.6
+    },
+    {
       "Player": "ALSTON JR. , DERRICK",
       "Team": "VIR",
       "Opponent": "MAD",
@@ -1566,9 +1566,24 @@
       "AvgPTS": 11.5,
       "FormFactor": 1.04,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 9.0,
       "PredictedPTS": 11.8
+    },
+    {
+      "Player": "BONGA, ISAAC",
+      "Team": "PAN",
+      "Opponent": "DUB",
+      "IsHome": false,
+      "GP": 16,
+      "AvgPIR": 7.4,
+      "MaxPIR": 23.0,
+      "AvgPTS": 6.8,
+      "FormFactor": 1.172,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 8.8,
+      "PredictedPTS": 7.5
     },
     {
       "Player": "PAYNE, CAMERON",
@@ -1611,7 +1626,7 @@
       "AvgPTS": 5.9,
       "FormFactor": 1.079,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 8.8,
       "PredictedPTS": 6.3
     },
@@ -1655,7 +1670,7 @@
       "MaxPIR": 13.0,
       "AvgPTS": 5.4,
       "FormFactor": 1.058,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 8.7,
       "PredictedPTS": 6.4
@@ -1671,7 +1686,7 @@
       "AvgPTS": 9.7,
       "FormFactor": 1.045,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 8.7,
       "PredictedPTS": 10.0
     },
@@ -1686,7 +1701,7 @@
       "AvgPTS": 5.4,
       "FormFactor": 1.125,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 8.6,
       "PredictedPTS": 6.0
     },
@@ -1700,8 +1715,8 @@
       "MaxPIR": 16.0,
       "AvgPTS": 7.2,
       "FormFactor": 1.132,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 8.5,
       "PredictedPTS": 7.7
     },
@@ -1715,7 +1730,7 @@
       "MaxPIR": 28.0,
       "AvgPTS": 7.4,
       "FormFactor": 0.978,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 8.5,
       "PredictedPTS": 8.2
@@ -1731,24 +1746,24 @@
       "AvgPTS": 7.3,
       "FormFactor": 1.023,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
-      "PredictedPIR": 8.4,
+      "WinProb": 53.4,
+      "PredictedPIR": 8.5,
       "PredictedPTS": 7.6
     },
     {
-      "Player": "LUCIC, VLADIMIR",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 14,
-      "AvgPIR": 9.6,
-      "MaxPIR": 28.0,
-      "AvgPTS": 6.4,
-      "FormFactor": 1.076,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 8.4,
-      "PredictedPTS": 6.2
+      "Player": "OKEKE, CHUMA",
+      "Team": "MAD",
+      "Opponent": "VIR",
+      "IsHome": false,
+      "GP": 16,
+      "AvgPIR": 8.6,
+      "MaxPIR": 20.0,
+      "AvgPTS": 7.2,
+      "FormFactor": 1.006,
+      "DefFactor": 1.012,
+      "WinProb": 53.4,
+      "PredictedPIR": 8.3,
+      "PredictedPTS": 7.4
     },
     {
       "Player": "THOMPSON, DARIUS",
@@ -1764,36 +1779,6 @@
       "WinProb": 62.5,
       "PredictedPIR": 8.3,
       "PredictedPTS": 7.8
-    },
-    {
-      "Player": "BONGA, ISAAC",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 15,
-      "AvgPIR": 7.0,
-      "MaxPIR": 23.0,
-      "AvgPTS": 6.2,
-      "FormFactor": 1.171,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 8.2,
-      "PredictedPTS": 6.9
-    },
-    {
-      "Player": "YABUSELE, GUERSCHON",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 17,
-      "AvgPIR": 9.5,
-      "MaxPIR": 16.0,
-      "AvgPTS": 8.5,
-      "FormFactor": 0.983,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 8.2,
-      "PredictedPTS": 8.0
     },
     {
       "Player": "WATERS, TREMONT",
@@ -1841,21 +1826,6 @@
       "PredictedPTS": 6.7
     },
     {
-      "Player": "OKEKE, CHUMA",
-      "Team": "MAD",
-      "Opponent": "VIR",
-      "IsHome": false,
-      "GP": 16,
-      "AvgPIR": 8.6,
-      "MaxPIR": 20.0,
-      "AvgPTS": 7.2,
-      "FormFactor": 1.006,
-      "DefFactor": 1.012,
-      "WinProb": 53.5,
-      "PredictedPIR": 8.2,
-      "PredictedPTS": 7.4
-    },
-    {
       "Player": "JOHNSON, ALIZE",
       "Team": "PRS",
       "Opponent": "MIL",
@@ -1896,7 +1866,7 @@
       "AvgPTS": 8.3,
       "FormFactor": 0.879,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 7.8,
       "PredictedPTS": 7.8
     },
@@ -1911,7 +1881,7 @@
       "AvgPTS": 8.0,
       "FormFactor": 0.963,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 7.8,
       "PredictedPTS": 7.2
     },
@@ -1931,6 +1901,21 @@
       "PredictedPTS": 7.5
     },
     {
+      "Player": "YABUSELE, GUERSCHON",
+      "Team": "PAN",
+      "Opponent": "DUB",
+      "IsHome": false,
+      "GP": 18,
+      "AvgPIR": 9.3,
+      "MaxPIR": 16.0,
+      "AvgPTS": 8.4,
+      "FormFactor": 0.957,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 7.7,
+      "PredictedPTS": 7.7
+    },
+    {
       "Player": "EVBUOMWAN, TOSAN",
       "Team": "BAR",
       "Opponent": "ASV",
@@ -1940,7 +1925,7 @@
       "MaxPIR": 15.0,
       "AvgPTS": 5.2,
       "FormFactor": 1.091,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 7.7,
       "PredictedPTS": 6.5
@@ -1976,19 +1961,19 @@
       "PredictedPTS": 3.8
     },
     {
-      "Player": "DA SILVA, OSCAR",
+      "Player": "OBST, ANDREAS",
       "Team": "MUN",
       "Opponent": "OLY",
       "IsHome": true,
-      "GP": 15,
-      "AvgPIR": 8.7,
-      "MaxPIR": 22.0,
-      "AvgPTS": 7.4,
-      "FormFactor": 0.865,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
+      "GP": 18,
+      "AvgPIR": 8.5,
+      "MaxPIR": 20.0,
+      "AvgPTS": 11.6,
+      "FormFactor": 1.025,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
       "PredictedPIR": 7.4,
-      "PredictedPTS": 5.8
+      "PredictedPTS": 10.6
     },
     {
       "Player": "HUERTAS, MARCELINHO",
@@ -2000,8 +1985,8 @@
       "MaxPIR": 18.0,
       "AvgPTS": 3.9,
       "FormFactor": 1.073,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 7.3,
       "PredictedPTS": 3.9
     },
@@ -2015,7 +2000,7 @@
       "MaxPIR": 31.0,
       "AvgPTS": 9.6,
       "FormFactor": 1.137,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 7.2,
       "PredictedPTS": 12.4
@@ -2030,7 +2015,7 @@
       "MaxPIR": 20.0,
       "AvgPTS": 7.1,
       "FormFactor": 0.962,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 7.2,
       "PredictedPTS": 6.9
@@ -2046,7 +2031,7 @@
       "AvgPTS": 7.1,
       "FormFactor": 1.066,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 7.2,
       "PredictedPTS": 7.7
     },
@@ -2061,9 +2046,24 @@
       "AvgPTS": 4.9,
       "FormFactor": 1.077,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 7.2,
       "PredictedPTS": 5.4
+    },
+    {
+      "Player": "LUCIC, VLADIMIR",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 15,
+      "AvgPIR": 9.4,
+      "MaxPIR": 28.0,
+      "AvgPTS": 6.2,
+      "FormFactor": 0.949,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 7.2,
+      "PredictedPTS": 5.3
     },
     {
       "Player": "PETERS, ALEC",
@@ -2079,21 +2079,6 @@
       "WinProb": 62.5,
       "PredictedPIR": 7.1,
       "PredictedPTS": 6.5
-    },
-    {
-      "Player": "OBST, ANDREAS",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 17,
-      "AvgPIR": 8.5,
-      "MaxPIR": 20.0,
-      "AvgPTS": 11.6,
-      "FormFactor": 0.99,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 7.1,
-      "PredictedPTS": 10.3
     },
     {
       "Player": "DOSSOU-YOVO, MATHIS",
@@ -2141,6 +2126,21 @@
       "PredictedPTS": 3.2
     },
     {
+      "Player": "VOIGTMANN, JOHANNES",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 16,
+      "AvgPIR": 6.4,
+      "MaxPIR": 17.0,
+      "AvgPTS": 3.4,
+      "FormFactor": 1.114,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 7.0,
+      "PredictedPTS": 3.4
+    },
+    {
       "Player": "JOSEPH, CORY",
       "Team": "OLY",
       "Opponent": "MUN",
@@ -2150,8 +2150,8 @@
       "MaxPIR": 31.0,
       "AvgPTS": 7.2,
       "FormFactor": 1.201,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 7.0,
       "PredictedPTS": 9.6
     },
@@ -2186,21 +2186,6 @@
       "PredictedPTS": 6.4
     },
     {
-      "Player": "JOKUBAITIS, ROKAS",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 16,
-      "AvgPIR": 8.1,
-      "MaxPIR": 20.0,
-      "AvgPTS": 8.0,
-      "FormFactor": 0.936,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 6.9,
-      "PredictedPTS": 6.7
-    },
-    {
       "Player": "DAVIDOVAC, DEJAN",
       "Team": "RED",
       "Opponent": "BAS",
@@ -2211,7 +2196,7 @@
       "AvgPTS": 3.3,
       "FormFactor": 1.014,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 6.8,
       "PredictedPTS": 3.6
     },
@@ -2285,25 +2270,10 @@
       "MaxPIR": 19.0,
       "AvgPTS": 7.1,
       "FormFactor": 0.854,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 6.5,
       "PredictedPTS": 6.7
-    },
-    {
-      "Player": "JESSUP, JUSTINIAN",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 16,
-      "AvgPIR": 6.7,
-      "MaxPIR": 16.0,
-      "AvgPTS": 8.5,
-      "FormFactor": 0.969,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 6.5,
-      "PredictedPTS": 7.4
     },
     {
       "Player": "MINAYA, JUSTIN",
@@ -2315,25 +2285,25 @@
       "MaxPIR": 21.0,
       "AvgPTS": 3.8,
       "FormFactor": 1.247,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 6.4,
-      "PredictedPTS": 5.3
+      "PredictedPTS": 5.4
     },
     {
-      "Player": "NORRIS, MILES",
+      "Player": "DA SILVA, OSCAR",
       "Team": "MUN",
       "Opponent": "OLY",
       "IsHome": true,
-      "GP": 13,
-      "AvgPIR": 6.3,
-      "MaxPIR": 17.0,
-      "AvgPTS": 5.5,
-      "FormFactor": 0.976,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
+      "GP": 16,
+      "AvgPIR": 8.4,
+      "MaxPIR": 22.0,
+      "AvgPTS": 7.2,
+      "FormFactor": 0.793,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
       "PredictedPIR": 6.4,
-      "PredictedPTS": 4.9
+      "PredictedPTS": 5.1
     },
     {
       "Player": "BURNELL, JASON",
@@ -2366,6 +2336,36 @@
       "PredictedPTS": 5.6
     },
     {
+      "Player": "JOKUBAITIS, ROKAS",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 17,
+      "AvgPIR": 7.6,
+      "MaxPIR": 20.0,
+      "AvgPTS": 7.5,
+      "FormFactor": 0.92,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 6.3,
+      "PredictedPTS": 6.2
+    },
+    {
+      "Player": "JESSUP, JUSTINIAN",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 17,
+      "AvgPIR": 6.7,
+      "MaxPIR": 16.0,
+      "AvgPTS": 8.5,
+      "FormFactor": 0.942,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 6.3,
+      "PredictedPTS": 7.2
+    },
+    {
       "Player": "ABALDE, ALBERTO",
       "Team": "MAD",
       "Opponent": "VIR",
@@ -2376,24 +2376,9 @@
       "AvgPTS": 7.6,
       "FormFactor": 0.902,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 6.2,
       "PredictedPTS": 7.0
-    },
-    {
-      "Player": "VOIGTMANN, JOHANNES",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 15,
-      "AvgPIR": 6.1,
-      "MaxPIR": 17.0,
-      "AvgPTS": 3.3,
-      "FormFactor": 1.046,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 6.2,
-      "PredictedPTS": 3.1
     },
     {
       "Player": "LUWAWU-CABARROT, TIMOTHE",
@@ -2406,7 +2391,7 @@
       "AvgPTS": 10.3,
       "FormFactor": 1.154,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 6.1,
       "PredictedPTS": 12.1
     },
@@ -2424,6 +2409,21 @@
       "WinProb": 33.4,
       "PredictedPIR": 6.1,
       "PredictedPTS": 5.3
+    },
+    {
+      "Player": "FORREST, TRENT",
+      "Team": "ULK",
+      "Opponent": "BES",
+      "IsHome": false,
+      "GP": 16,
+      "AvgPIR": 5.4,
+      "MaxPIR": 14.0,
+      "AvgPTS": 4.2,
+      "FormFactor": 1.086,
+      "DefFactor": 1.05,
+      "WinProb": 64.0,
+      "PredictedPIR": 6.1,
+      "PredictedPTS": 4.9
     },
     {
       "Player": "JUZANG, JOHNNY",
@@ -2456,19 +2456,19 @@
       "PredictedPTS": 5.0
     },
     {
-      "Player": "FORREST, TRENT",
-      "Team": "ULK",
-      "Opponent": "BES",
+      "Player": "HERNANGOMEZ, JUANCHO",
+      "Team": "PAN",
+      "Opponent": "DUB",
       "IsHome": false,
-      "GP": 16,
-      "AvgPIR": 5.4,
+      "GP": 15,
+      "AvgPIR": 6.7,
       "MaxPIR": 14.0,
-      "AvgPTS": 4.2,
-      "FormFactor": 1.086,
-      "DefFactor": 1.05,
-      "WinProb": 64.0,
-      "PredictedPIR": 6.0,
-      "PredictedPTS": 4.9
+      "AvgPTS": 4.3,
+      "FormFactor": 0.961,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 5.9,
+      "PredictedPTS": 4.0
     },
     {
       "Player": "KLINTMAN, BO",
@@ -2481,7 +2481,7 @@
       "AvgPTS": 5.9,
       "FormFactor": 1.01,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 5.9,
       "PredictedPTS": 5.9
     },
@@ -2526,7 +2526,7 @@
       "AvgPTS": 3.4,
       "FormFactor": 1.135,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 5.8,
       "PredictedPTS": 4.2
     },
@@ -2541,9 +2541,24 @@
       "AvgPTS": 9.9,
       "FormFactor": 0.875,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 5.8,
       "PredictedPTS": 8.1
+    },
+    {
+      "Player": "GRANT, JERIAN",
+      "Team": "PAN",
+      "Opponent": "DUB",
+      "IsHome": false,
+      "GP": 16,
+      "AvgPIR": 6.0,
+      "MaxPIR": 15.0,
+      "AvgPTS": 5.2,
+      "FormFactor": 1.0,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 5.8,
+      "PredictedPTS": 4.9
     },
     {
       "Player": "HERRERA, SEBASTIAN",
@@ -2576,34 +2591,19 @@
       "PredictedPTS": 8.1
     },
     {
-      "Player": "SLOUKAS, KOSTAS",
+      "Player": "ROGKAVOPOULOS, NIKOLAOS",
       "Team": "PAN",
       "Opponent": "DUB",
       "IsHome": false,
-      "GP": 8,
-      "AvgPIR": 5.5,
-      "MaxPIR": 10.0,
-      "AvgPTS": 5.4,
-      "FormFactor": 1.038,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
+      "GP": 9,
+      "AvgPIR": 6.7,
+      "MaxPIR": 18.0,
+      "AvgPTS": 6.1,
+      "FormFactor": 0.97,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
       "PredictedPIR": 5.7,
-      "PredictedPTS": 5.3
-    },
-    {
-      "Player": "HERNANGOMEZ, JUANCHO",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 14,
-      "AvgPIR": 6.6,
-      "MaxPIR": 14.0,
-      "AvgPTS": 4.3,
-      "FormFactor": 0.956,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 5.7,
-      "PredictedPTS": 3.9
+      "PredictedPTS": 5.7
     },
     {
       "Player": "TARPEY, TERRY",
@@ -2631,7 +2631,7 @@
       "AvgPTS": 4.8,
       "FormFactor": 0.994,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 5.6,
       "PredictedPTS": 4.5
     },
@@ -2646,7 +2646,7 @@
       "AvgPTS": 3.4,
       "FormFactor": 1.116,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 5.6,
       "PredictedPTS": 3.8
     },
@@ -2661,7 +2661,7 @@
       "AvgPTS": 6.4,
       "FormFactor": 0.882,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 5.6,
       "PredictedPTS": 5.7
     },
@@ -2676,7 +2676,7 @@
       "AvgPTS": 6.9,
       "FormFactor": 1.226,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 5.5,
       "PredictedPTS": 7.9
     },
@@ -2696,19 +2696,34 @@
       "PredictedPTS": 6.7
     },
     {
-      "Player": "ROGKAVOPOULOS, NIKOLAOS",
+      "Player": "NORRIS, MILES",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 14,
+      "AvgPIR": 5.9,
+      "MaxPIR": 17.0,
+      "AvgPTS": 5.1,
+      "FormFactor": 0.925,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 5.5,
+      "PredictedPTS": 4.3
+    },
+    {
+      "Player": "SLOUKAS, KOSTAS",
       "Team": "PAN",
       "Opponent": "DUB",
       "IsHome": false,
-      "GP": 8,
-      "AvgPIR": 6.8,
-      "MaxPIR": 18.0,
-      "AvgPTS": 6.0,
-      "FormFactor": 0.904,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 5.3,
-      "PredictedPTS": 5.2
+      "GP": 9,
+      "AvgPIR": 5.3,
+      "MaxPIR": 10.0,
+      "AvgPTS": 4.8,
+      "FormFactor": 0.981,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 5.2,
+      "PredictedPTS": 4.5
     },
     {
       "Player": "UBAL, AGUSTIN",
@@ -2720,7 +2735,7 @@
       "MaxPIR": 14.0,
       "AvgPTS": 2.4,
       "FormFactor": 0.977,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 5.2,
       "PredictedPTS": 2.7
@@ -2736,7 +2751,7 @@
       "AvgPTS": 4.8,
       "FormFactor": 1.074,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 5.1,
       "PredictedPTS": 5.5
     },
@@ -2795,7 +2810,7 @@
       "MaxPIR": 21.0,
       "AvgPTS": 4.6,
       "FormFactor": 1.043,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 4.8,
       "PredictedPTS": 4.8
@@ -2831,21 +2846,6 @@
       "PredictedPTS": 5.9
     },
     {
-      "Player": "GRANT, JERIAN",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 15,
-      "AvgPIR": 5.5,
-      "MaxPIR": 15.0,
-      "AvgPTS": 4.9,
-      "FormFactor": 0.873,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 4.6,
-      "PredictedPTS": 4.1
-    },
-    {
       "Player": "FODZO DADA, MARC-OWEN",
       "Team": "ASV",
       "Opponent": "BAR",
@@ -2873,7 +2873,7 @@
       "DefFactor": 0.988,
       "WinProb": 33.4,
       "PredictedPIR": 4.6,
-      "PredictedPTS": 5.9
+      "PredictedPTS": 6.0
     },
     {
       "Player": "COFFEY, AMIR",
@@ -2915,7 +2915,7 @@
       "MaxPIR": 11.0,
       "AvgPTS": 3.9,
       "FormFactor": 1.033,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 4.3,
       "PredictedPTS": 4.1
@@ -2931,7 +2931,7 @@
       "AvgPTS": 4.6,
       "FormFactor": 1.143,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 4.1,
       "PredictedPTS": 4.9
     },
@@ -2946,7 +2946,7 @@
       "AvgPTS": 6.5,
       "FormFactor": 1.003,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 4.1,
       "PredictedPTS": 6.5
     },
@@ -2975,25 +2975,10 @@
       "MaxPIR": 13.0,
       "AvgPTS": 5.3,
       "FormFactor": 0.898,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 4.0,
       "PredictedPTS": 4.8
-    },
-    {
-      "Player": "LLULL, SERGIO",
-      "Team": "MAD",
-      "Opponent": "VIR",
-      "IsHome": false,
-      "GP": 8,
-      "AvgPIR": 4.2,
-      "MaxPIR": 9.0,
-      "AvgPTS": 4.8,
-      "FormFactor": 0.954,
-      "DefFactor": 1.012,
-      "WinProb": 53.5,
-      "PredictedPIR": 3.8,
-      "PredictedPTS": 4.6
     },
     {
       "Player": "NTILIKINA, FRANK",
@@ -3007,8 +2992,23 @@
       "FormFactor": 1.042,
       "DefFactor": 0.992,
       "WinProb": 37.5,
-      "PredictedPIR": 3.8,
+      "PredictedPIR": 3.9,
       "PredictedPTS": 7.7
+    },
+    {
+      "Player": "LLULL, SERGIO",
+      "Team": "MAD",
+      "Opponent": "VIR",
+      "IsHome": false,
+      "GP": 8,
+      "AvgPIR": 4.2,
+      "MaxPIR": 9.0,
+      "AvgPTS": 4.8,
+      "FormFactor": 0.954,
+      "DefFactor": 1.012,
+      "WinProb": 53.4,
+      "PredictedPIR": 3.8,
+      "PredictedPTS": 4.6
     },
     {
       "Player": "OSETKOWSKI, DYLAN",
@@ -3020,7 +3020,7 @@
       "MaxPIR": 20.0,
       "AvgPTS": 5.3,
       "FormFactor": 0.916,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 3.6,
       "PredictedPTS": 4.9
@@ -3035,7 +3035,7 @@
       "MaxPIR": 10.0,
       "AvgPTS": 4.3,
       "FormFactor": 1.188,
-      "DefFactor": 1.011,
+      "DefFactor": 1.012,
       "WinProb": 45.9,
       "PredictedPIR": 3.6,
       "PredictedPTS": 5.1
@@ -3050,8 +3050,8 @@
       "MaxPIR": 13.0,
       "AvgPTS": 2.7,
       "FormFactor": 1.186,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 3.5,
       "PredictedPTS": 3.0
     },
@@ -3126,7 +3126,7 @@
       "AvgPTS": 4.3,
       "FormFactor": 0.879,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 3.4,
       "PredictedPTS": 4.1
     },
@@ -3215,7 +3215,7 @@
       "MaxPIR": 18.0,
       "AvgPTS": 5.0,
       "FormFactor": 0.777,
-      "DefFactor": 1.116,
+      "DefFactor": 1.117,
       "WinProb": 62.9,
       "PredictedPIR": 3.3,
       "PredictedPTS": 4.4
@@ -3261,24 +3261,9 @@
       "AvgPTS": 4.2,
       "FormFactor": 0.826,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": 3.1,
       "PredictedPTS": 3.7
-    },
-    {
-      "Player": "FALL, MOUSTAPHA",
-      "Team": "PAN",
-      "Opponent": "DUB",
-      "IsHome": false,
-      "GP": 11,
-      "AvgPIR": 3.4,
-      "MaxPIR": 15.0,
-      "AvgPTS": 2.5,
-      "FormFactor": 0.914,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 3.1,
-      "PredictedPTS": 2.2
     },
     {
       "Player": "WALLACE, KEATON",
@@ -3311,6 +3296,21 @@
       "PredictedPTS": 3.7
     },
     {
+      "Player": "FALL, MOUSTAPHA",
+      "Team": "PAN",
+      "Opponent": "DUB",
+      "IsHome": false,
+      "GP": 12,
+      "AvgPIR": 3.3,
+      "MaxPIR": 15.0,
+      "AvgPTS": 2.3,
+      "FormFactor": 0.916,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 3.0,
+      "PredictedPTS": 2.0
+    },
+    {
       "Player": "AYAYI, JOEL",
       "Team": "PRS",
       "Opponent": "MIL",
@@ -3336,7 +3336,7 @@
       "AvgPTS": 4.2,
       "FormFactor": 1.0,
       "DefFactor": 0.981,
-      "WinProb": 19.1,
+      "WinProb": 19.0,
       "PredictedPIR": 2.8,
       "PredictedPTS": 3.9
     },
@@ -3360,14 +3360,14 @@
       "Team": "PAN",
       "Opponent": "DUB",
       "IsHome": false,
-      "GP": 16,
-      "AvgPIR": 3.6,
+      "GP": 17,
+      "AvgPIR": 3.4,
       "MaxPIR": 12.0,
       "AvgPTS": 4.1,
-      "FormFactor": 0.849,
-      "DefFactor": 0.965,
-      "WinProb": 41.0,
-      "PredictedPIR": 2.6,
+      "FormFactor": 0.858,
+      "DefFactor": 0.966,
+      "WinProb": 41.9,
+      "PredictedPIR": 2.5,
       "PredictedPTS": 3.3
     },
     {
@@ -3381,7 +3381,7 @@
       "AvgPTS": 6.1,
       "FormFactor": 0.7,
       "DefFactor": 1.012,
-      "WinProb": 53.5,
+      "WinProb": 53.4,
       "PredictedPIR": 2.5,
       "PredictedPTS": 4.4
     },
@@ -3395,8 +3395,8 @@
       "MaxPIR": 13.0,
       "AvgPTS": 4.1,
       "FormFactor": 0.634,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 2.4,
       "PredictedPTS": 2.4
     },
@@ -3411,24 +3411,9 @@
       "AvgPTS": 3.2,
       "FormFactor": 0.647,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 2.4,
       "PredictedPTS": 2.1
-    },
-    {
-      "Player": "GIFFEY, NIELS",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 6,
-      "AvgPIR": 2.7,
-      "MaxPIR": 11.0,
-      "AvgPTS": 3.0,
-      "FormFactor": 1.015,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 2.3,
-      "PredictedPTS": 2.7
     },
     {
       "Player": "BLAZEVIC, MAREK",
@@ -3470,8 +3455,8 @@
       "MaxPIR": 13.0,
       "AvgPTS": 2.5,
       "FormFactor": 0.817,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 2.2,
       "PredictedPTS": 2.3
     },
@@ -3489,6 +3474,21 @@
       "WinProb": 33.4,
       "PredictedPIR": 2.0,
       "PredictedPTS": 4.2
+    },
+    {
+      "Player": "HOLLATZ, JUSTUS",
+      "Team": "MUN",
+      "Opponent": "OLY",
+      "IsHome": true,
+      "GP": 9,
+      "AvgPIR": 1.0,
+      "MaxPIR": 9.0,
+      "AvgPTS": 1.9,
+      "FormFactor": 1.6,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
+      "PredictedPIR": 2.0,
+      "PredictedPTS": 2.7
     },
     {
       "Player": "LAKIC, ARIJAN",
@@ -3515,8 +3515,8 @@
       "MaxPIR": 13.0,
       "AvgPTS": 3.5,
       "FormFactor": 0.94,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 1.8,
       "PredictedPTS": 3.1
     },
@@ -3545,10 +3545,10 @@
       "MaxPIR": 10.0,
       "AvgPTS": 3.2,
       "FormFactor": 0.947,
-      "DefFactor": 0.929,
-      "WinProb": 59.0,
+      "DefFactor": 0.928,
+      "WinProb": 58.1,
       "PredictedPIR": 1.5,
-      "PredictedPTS": 2.9
+      "PredictedPTS": 2.8
     },
     {
       "Player": "CARRINGTON, KHADEEN",
@@ -3575,8 +3575,8 @@
       "MaxPIR": 6.0,
       "AvgPTS": 2.0,
       "FormFactor": 1.009,
-      "DefFactor": 1.078,
-      "WinProb": 69.4,
+      "DefFactor": 1.076,
+      "WinProb": 70.3,
       "PredictedPIR": 1.4,
       "PredictedPTS": 2.2
     },
@@ -3621,24 +3621,9 @@
       "AvgPTS": 2.3,
       "FormFactor": 0.671,
       "DefFactor": 0.995,
-      "WinProb": 46.5,
+      "WinProb": 46.6,
       "PredictedPIR": 1.1,
       "PredictedPTS": 1.5
-    },
-    {
-      "Player": "HOLLATZ, JUSTUS",
-      "Team": "MUN",
-      "Opponent": "OLY",
-      "IsHome": true,
-      "GP": 8,
-      "AvgPIR": 0.4,
-      "MaxPIR": 9.0,
-      "AvgPTS": 1.9,
-      "FormFactor": 1.98,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
-      "PredictedPIR": 1.0,
-      "PredictedPTS": 3.3
     },
     {
       "Player": "JENSEN, TOBIAS",
@@ -3650,8 +3635,8 @@
       "MaxPIR": 6.0,
       "AvgPTS": 2.8,
       "FormFactor": 0.7,
-      "DefFactor": 0.926,
-      "WinProb": 30.6,
+      "DefFactor": 0.927,
+      "WinProb": 29.7,
       "PredictedPIR": 1.0,
       "PredictedPTS": 1.7
     },
@@ -3711,7 +3696,7 @@
       "AvgPTS": 2.1,
       "FormFactor": 6.16,
       "DefFactor": 1.024,
-      "WinProb": 80.9,
+      "WinProb": 81.0,
       "PredictedPIR": -1.6,
       "PredictedPTS": 14.1
     }

@@ -10,14 +10,14 @@
         "Delta": 94.7
     },
     {
+        "Team": "PAN",
+        "Elo": 1554.5,
+        "Delta": 54.5
+    },
+    {
         "Team": "MAD",
         "Elo": 1554.0,
         "Delta": 54.0
-    },
-    {
-        "Team": "PAN",
-        "Elo": 1550.0,
-        "Delta": 50.0
     },
     {
         "Team": "PAM",
@@ -81,8 +81,8 @@
     },
     {
         "Team": "MUN",
-        "Elo": 1462.3,
-        "Delta": -37.7
+        "Elo": 1457.8,
+        "Delta": -42.2
     },
     {
         "Team": "TEL",
