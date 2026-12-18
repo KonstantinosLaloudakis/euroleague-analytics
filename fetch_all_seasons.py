@@ -13,7 +13,7 @@ import sys
 
 from euroleague_api import play_by_play_data
 
-from incremental_fetch import fetch_missing_games, played_gamecodes
+from incremental_fetch import fetch_missing_games, played_game_dates, played_gamecodes
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
@@ -59,7 +59,8 @@ def fetch_current_season(season, pbp, cache_dir=CACHE_DIR):
     print(f"  [INCREMENTAL] Season {season}: {len(gamecodes)} played games in schedule")
     df, failed = fetch_missing_games(
         cache_path, gamecodes,
-        lambda gc: with_phase_round(pbp.get_game_play_by_play_data(season, gc), gc, lookup))
+        lambda gc: with_phase_round(pbp.get_game_play_by_play_data(season, gc), gc, lookup),
+        refresh_dates=played_game_dates(schedule_path))
     n = df['Gamecode'].nunique() if not df.empty else 0
     print(f"    {cache_path}: {n} games")
     return df, failed

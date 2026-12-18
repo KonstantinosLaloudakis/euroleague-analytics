@@ -38,6 +38,7 @@ jobs:
       with:
         path: |
           pbp_${{ steps.season.outputs.season }}.csv
+          pbp_${{ steps.season.outputs.season }}_fetched.json
           shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}.csv
           data/shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}.csv
           data_cache/pbp_lineups_${{ steps.season.outputs.season }}.csv
@@ -67,6 +68,7 @@ jobs:
       with:
         path: |
           pbp_${{ steps.season.outputs.season }}.csv
+          pbp_${{ steps.season.outputs.season }}_fetched.json
           shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}.csv
           data/shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}.csv
           data_cache/pbp_lineups_${{ steps.season.outputs.season }}.csv

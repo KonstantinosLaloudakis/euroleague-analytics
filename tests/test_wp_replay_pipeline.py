@@ -40,7 +40,9 @@ def test_current_season_fetch_is_incremental(tmp_path, monkeypatch):
     monkeypatch.setattr('incremental_fetch.time.sleep', lambda s: None)
     pbp = FakePBP()
     df, failed = fetch_all_seasons.fetch_current_season(2026, pbp, cache_dir='data_cache')
-    assert pbp.calls == [2] and failed == []
+    # the new game first, then the cached one is refreshed (never fetched before = stalest)
+    assert pbp.calls == [2, 1] and failed == []
+    assert sorted(json.load(open('data_cache/pbp_2026_fetched.json'))) == ['1', '2']
     saved = pd.read_csv('data_cache/pbp_2026.csv')
     assert sorted(saved['Gamecode']) == [1, 2]
     assert saved.loc[saved['Gamecode'] == 2, 'Phase'].iloc[0] == 'RS'
