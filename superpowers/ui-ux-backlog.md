@@ -44,8 +44,6 @@ Ordered by impact.
     Measured 2026-12-12: the labels are 11px in viewBox units but render at about 6.6px on a 390px phone (the
     540-unit viewBox is scaled down); raising the font clips labels, so it needs a phone layout for the chart.
 
-### Performance (check, then decide)
-
 ### Follow-ups
 
 35. **Playoff bracket play-in boxes on desktop:** the record line ("9-6 · Elo 1493") wraps to two lines, and
