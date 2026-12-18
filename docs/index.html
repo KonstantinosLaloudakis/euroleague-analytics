@@ -18,7 +18,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- Basic build (scatter, bar, pie: all the hub draws), loaded without blocking; season.js waits for it before charts. -->
+    <script async src="https://cdn.plot.ly/plotly-basic-2.27.0.min.js"></script>
     <link rel="stylesheet" href="style.css">
 
     <style>
@@ -249,11 +250,6 @@
 <script src="error-state.js"></script>
 <script src="chart-logos.js"></script>
 <script src="season.js"></script>
-<script>
-fetchJSON('data/current/dashboard.json')
-    .then(d => { if (playoffsStarted(d)) document.getElementById('playoff-banner').classList.remove('hidden'); })
-    .catch(() => {});
-</script>
 <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>

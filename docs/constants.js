@@ -119,6 +119,19 @@ const PLOTLY_THEME = {
 
 const PLOTLY_CONFIG = { displayModeBar: false, responsive: true };
 
+// Resolves with Plotly once its script has run. Pages that load Plotly with `async` (the Season Hub)
+// render tables first and call this before drawing charts; it never rejects (a failed load just leaves charts out).
+function plotlyReady() {
+    if (typeof window === 'undefined') return Promise.resolve(undefined);
+    if (window.Plotly) return Promise.resolve(window.Plotly);
+    const tag = document.querySelector('script[src*="plotly"]');
+    if (!tag) return Promise.resolve(undefined);
+    return new Promise(resolve => {
+        tag.addEventListener('load', () => resolve(window.Plotly));
+        tag.addEventListener('error', () => resolve(undefined));
+    });
+}
+
 // ── Team color helper ──────────────────────────────────────────────────
 function getTeamColor(code) { return TEAM_COLORS[code] || '#6b7280'; }
 

@@ -18,18 +18,22 @@ async function init() {
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
 
-        renderStandings(data.teams || []);
-        renderPowerScatter(data.teams || []);
+        if (playoffsStarted(data)) document.getElementById('playoff-banner').classList.remove('hidden');
         _seasonRound = data.round || 0;
-        renderMVPRace(data.mvp || []);
-        renderScheduleDifficulty(data.teams || []);
-        renderStandingsTimeline(data.teams || []);
+
+        // Tables and text first; charts once Plotly (loaded async in index.html) is ready.
+        renderStandings(data.teams || []);
         renderOracleHeader(data);
         renderOracleCards(data.oracle);
         renderPlayerForecasts(
             (data.oracle && data.oracle.player_forecasts) ? data.oracle.player_forecasts : [],
             data.teams || []
         );
+        if (!(await plotlyReady())) throw new Error('Plotly failed to load');
+        renderPowerScatter(data.teams || []);
+        renderMVPRace(data.mvp || []);
+        renderScheduleDifficulty(data.teams || []);
+        renderStandingsTimeline(data.teams || []);
         renderAccuracyStats(data.accuracy);
 
         // Restore tab from URL hash
@@ -53,7 +57,7 @@ const SEASON_TAB_OPTS = {
     onSwitch(tabId) {
         if (tabId === 'tab-oracle') {
             setTimeout(() => {
-                document.querySelectorAll('#tab-oracle .js-plotly-plot')
+                if (window.Plotly) document.querySelectorAll('#tab-oracle .js-plotly-plot')
                     .forEach(el => Plotly.Plots.resize(el));
             }, 50);
         }
