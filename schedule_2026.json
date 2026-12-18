@@ -2562,7 +2562,7 @@
     "arenaname": "MOVISTAR ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
@@ -2637,7 +2637,7 @@
     "arenaname": "BMW PARK",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
@@ -2652,7 +2652,7 @@
     "arenaname": "ARENA 8888 SOFIA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
@@ -2697,7 +2697,7 @@
     "arenaname": "ASTROBALLE",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "19",

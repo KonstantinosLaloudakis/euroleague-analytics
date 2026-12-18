@@ -31,6 +31,21 @@
             "FT%": "87.5%"
         },
         {
+            "Player": "SHORTS, TJ",
+            "Team": "PAM",
+            "Season": 2026,
+            "ClutchPoints": 32,
+            "ClutchFGM": 10,
+            "ClutchFGA": 22,
+            "ClutchFTM": 12,
+            "ClutchFTA": 14,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 10,
+            "ClutchTurnovers": 4,
+            "FG%": "45.5%",
+            "FT%": "85.7%"
+        },
+        {
             "Player": "BROOKS, ARMONI",
             "Team": "PAM",
             "Season": 2026,
@@ -44,21 +59,6 @@
             "ClutchTurnovers": 1,
             "FG%": "33.3%",
             "FT%": "100.0%"
-        },
-        {
-            "Player": "SHORTS, TJ",
-            "Team": "PAM",
-            "Season": 2026,
-            "ClutchPoints": 28,
-            "ClutchFGM": 10,
-            "ClutchFGA": 21,
-            "ClutchFTM": 8,
-            "ClutchFTA": 10,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 7,
-            "ClutchTurnovers": 3,
-            "FG%": "47.6%",
-            "FT%": "80.0%"
         },
         {
             "Player": "VEZENKOV, SASHA",
@@ -94,13 +94,13 @@
             "Player": "EDWARDS, CARSEN",
             "Team": "ZAL",
             "Season": 2026,
-            "ClutchPoints": 25,
+            "ClutchPoints": 27,
             "ClutchFGM": 8,
             "ClutchFGA": 17,
-            "ClutchFTM": 6,
-            "ClutchFTA": 6,
+            "ClutchFTM": 8,
+            "ClutchFTA": 8,
             "Clutch3PM": 3,
-            "ClutchFoulsDrawn": 6,
+            "ClutchFoulsDrawn": 7,
             "ClutchTurnovers": 3,
             "FG%": "47.1%",
             "FT%": "100.0%"
@@ -316,6 +316,21 @@
             "FT%": "81.8%"
         },
         {
+            "Player": "FELIZ, ANDRES",
+            "Team": "MAD",
+            "Season": 2026,
+            "ClutchPoints": 16,
+            "ClutchFGM": 5,
+            "ClutchFGA": 14,
+            "ClutchFTM": 4,
+            "ClutchFTA": 4,
+            "Clutch3PM": 2,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 0,
+            "FG%": "35.7%",
+            "FT%": "100.0%"
+        },
+        {
             "Player": "PUNTER, KEVIN",
             "Team": "BAR",
             "Season": 2026,
@@ -441,13 +456,13 @@
             "Season": 2026,
             "ClutchPoints": 14,
             "ClutchFGM": 4,
-            "ClutchFGA": 5,
+            "ClutchFGA": 6,
             "ClutchFTM": 5,
             "ClutchFTA": 5,
             "Clutch3PM": 1,
             "ClutchFoulsDrawn": 3,
             "ClutchTurnovers": 4,
-            "FG%": "80.0%",
+            "FG%": "66.7%",
             "FT%": "100.0%"
         },
         {
@@ -496,21 +511,6 @@
             "FT%": "N/A"
         },
         {
-            "Player": "FELIZ, ANDRES",
-            "Team": "MAD",
-            "Season": 2026,
-            "ClutchPoints": 13,
-            "ClutchFGM": 4,
-            "ClutchFGA": 12,
-            "ClutchFTM": 4,
-            "ClutchFTA": 4,
-            "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 0,
-            "FG%": "33.3%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "JOKUBAITIS, ROKAS",
             "Team": "MUN",
             "Season": 2026,
@@ -524,6 +524,21 @@
             "ClutchTurnovers": 3,
             "FG%": "66.7%",
             "FT%": "71.4%"
+        },
+        {
+            "Player": "BLAKENEY, ANTONIO",
+            "Team": "HTA",
+            "Season": 2026,
+            "ClutchPoints": 13,
+            "ClutchFGM": 5,
+            "ClutchFGA": 9,
+            "ClutchFTM": 2,
+            "ClutchFTA": 2,
+            "Clutch3PM": 1,
+            "ClutchFoulsDrawn": 3,
+            "ClutchTurnovers": 3,
+            "FG%": "55.6%",
+            "FT%": "100.0%"
         },
         {
             "Player": "BRIZUELA, DARIO",
@@ -546,13 +561,13 @@
             "Season": 2026,
             "ClutchPoints": 13,
             "ClutchFGM": 4,
-            "ClutchFGA": 14,
+            "ClutchFGA": 15,
             "ClutchFTM": 4,
             "ClutchFTA": 6,
             "Clutch3PM": 1,
             "ClutchFoulsDrawn": 4,
             "ClutchTurnovers": 2,
-            "FG%": "28.6%",
+            "FG%": "26.7%",
             "FT%": "66.7%"
         },
         {
@@ -676,21 +691,6 @@
             "FT%": "100.0%"
         },
         {
-            "Player": "BLAKENEY, ANTONIO",
-            "Team": "HTA",
-            "Season": 2026,
-            "ClutchPoints": 11,
-            "ClutchFGM": 4,
-            "ClutchFGA": 7,
-            "ClutchFTM": 2,
-            "ClutchFTA": 2,
-            "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 3,
-            "ClutchTurnovers": 3,
-            "FG%": "57.1%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "BALCEROWSKI, OLEK",
             "Team": "BAR",
             "Season": 2026,
@@ -719,6 +719,36 @@
             "ClutchTurnovers": 1,
             "FG%": "25.0%",
             "FT%": "75.0%"
+        },
+        {
+            "Player": "MIROTIC, NIKOLA",
+            "Team": "PAM",
+            "Season": 2026,
+            "ClutchPoints": 11,
+            "ClutchFGM": 2,
+            "ClutchFGA": 5,
+            "ClutchFTM": 7,
+            "ClutchFTA": 7,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 3,
+            "ClutchTurnovers": 0,
+            "FG%": "40.0%",
+            "FT%": "100.0%"
+        },
+        {
+            "Player": "GRIGONIS, MARIUS",
+            "Team": "ZAL",
+            "Season": 2026,
+            "ClutchPoints": 11,
+            "ClutchFGM": 2,
+            "ClutchFGA": 3,
+            "ClutchFTM": 5,
+            "ClutchFTA": 6,
+            "Clutch3PM": 2,
+            "ClutchFoulsDrawn": 3,
+            "ClutchTurnovers": 2,
+            "FG%": "66.7%",
+            "FT%": "83.3%"
         },
         {
             "Player": "MADAR, YAM",
@@ -871,21 +901,6 @@
             "FT%": "100.0%"
         },
         {
-            "Player": "MIROTIC, NIKOLA",
-            "Team": "PAM",
-            "Season": 2026,
-            "ClutchPoints": 9,
-            "ClutchFGM": 1,
-            "ClutchFGA": 4,
-            "ClutchFTM": 7,
-            "ClutchFTA": 7,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 3,
-            "ClutchTurnovers": 0,
-            "FG%": "25.0%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "WARD, TYSON",
             "Team": "OLY",
             "Season": 2026,
@@ -899,21 +914,6 @@
             "ClutchTurnovers": 1,
             "FG%": "75.0%",
             "FT%": "100.0%"
-        },
-        {
-            "Player": "GRIGONIS, MARIUS",
-            "Team": "ZAL",
-            "Season": 2026,
-            "ClutchPoints": 9,
-            "ClutchFGM": 2,
-            "ClutchFGA": 3,
-            "ClutchFTM": 3,
-            "ClutchFTA": 4,
-            "Clutch3PM": 2,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 1,
-            "FG%": "66.7%",
-            "FT%": "75.0%"
         },
         {
             "Player": "MILLS, PATTY",
@@ -1004,6 +1004,21 @@
             "ClutchTurnovers": 2,
             "FG%": "22.2%",
             "FT%": "66.7%"
+        },
+        {
+            "Player": "TAVARES, WALTER",
+            "Team": "MAD",
+            "Season": 2026,
+            "ClutchPoints": 8,
+            "ClutchFGM": 3,
+            "ClutchFGA": 4,
+            "ClutchFTM": 2,
+            "ClutchFTA": 4,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 2,
+            "FG%": "75.0%",
+            "FT%": "50.0%"
         },
         {
             "Player": "OBST, ANDREAS",
@@ -1216,6 +1231,21 @@
             "FT%": "N/A"
         },
         {
+            "Player": "ABALDE, ALBERTO",
+            "Team": "MAD",
+            "Season": 2026,
+            "ClutchPoints": 7,
+            "ClutchFGM": 2,
+            "ClutchFGA": 5,
+            "ClutchFTM": 3,
+            "ClutchFTA": 3,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 0,
+            "FG%": "40.0%",
+            "FT%": "100.0%"
+        },
+        {
             "Player": "BOLMARO, LEANDRO",
             "Team": "MIL",
             "Season": 2026,
@@ -1411,6 +1441,21 @@
             "FT%": "100.0%"
         },
         {
+            "Player": "SLEVA, DUSTIN",
+            "Team": "ZAL",
+            "Season": 2026,
+            "ClutchPoints": 6,
+            "ClutchFGM": 3,
+            "ClutchFGA": 3,
+            "ClutchFTM": 0,
+            "ClutchFTA": 0,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 0,
+            "ClutchTurnovers": 0,
+            "FG%": "100.0%",
+            "FT%": "N/A"
+        },
+        {
             "Player": "NEBO, JOSH",
             "Team": "BAR",
             "Season": 2026,
@@ -1546,23 +1591,23 @@
             "FT%": "N/A"
         },
         {
-            "Player": "NOWELL, JAYLEN",
-            "Team": "BES",
+            "Player": "OTURU, DAN",
+            "Team": "HTA",
             "Season": 2026,
             "ClutchPoints": 5,
             "ClutchFGM": 2,
-            "ClutchFGA": 5,
+            "ClutchFGA": 2,
             "ClutchFTM": 1,
-            "ClutchFTA": 1,
+            "ClutchFTA": 2,
             "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 0,
-            "FG%": "40.0%",
-            "FT%": "100.0%"
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 1,
+            "FG%": "100.0%",
+            "FT%": "50.0%"
         },
         {
-            "Player": "ABALDE, ALBERTO",
-            "Team": "MAD",
+            "Player": "NOWELL, JAYLEN",
+            "Team": "BES",
             "Season": 2026,
             "ClutchPoints": 5,
             "ClutchFGM": 2,
@@ -1585,7 +1630,7 @@
             "ClutchFTM": 2,
             "ClutchFTA": 4,
             "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 2,
+            "ClutchFoulsDrawn": 3,
             "ClutchTurnovers": 0,
             "FG%": "100.0%",
             "FT%": "50.0%"
@@ -1711,6 +1756,36 @@
             "FT%": "100.0%"
         },
         {
+            "Player": "EVANS, KEENAN",
+            "Team": "ZAL",
+            "Season": 2026,
+            "ClutchPoints": 5,
+            "ClutchFGM": 1,
+            "ClutchFGA": 2,
+            "ClutchFTM": 2,
+            "ClutchFTA": 2,
+            "Clutch3PM": 1,
+            "ClutchFoulsDrawn": 1,
+            "ClutchTurnovers": 0,
+            "FG%": "50.0%",
+            "FT%": "100.0%"
+        },
+        {
+            "Player": "CAMPAZZO, FACUNDO",
+            "Team": "MAD",
+            "Season": 2026,
+            "ClutchPoints": 4,
+            "ClutchFGM": 1,
+            "ClutchFGA": 8,
+            "ClutchFTM": 2,
+            "ClutchFTA": 2,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 1,
+            "FG%": "12.5%",
+            "FT%": "100.0%"
+        },
+        {
             "Player": "BACON, DWAYNE",
             "Team": "DUB",
             "Season": 2026,
@@ -1724,21 +1799,6 @@
             "ClutchTurnovers": 0,
             "FG%": "0.0%",
             "FT%": "66.7%"
-        },
-        {
-            "Player": "TAVARES, WALTER",
-            "Team": "MAD",
-            "Season": 2026,
-            "ClutchPoints": 4,
-            "ClutchFGM": 1,
-            "ClutchFGA": 2,
-            "ClutchFTM": 2,
-            "ClutchFTA": 4,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 2,
-            "FG%": "50.0%",
-            "FT%": "50.0%"
         },
         {
             "Player": "JESSUP, JUSTINIAN",
@@ -1814,21 +1874,6 @@
             "ClutchTurnovers": 1,
             "FG%": "20.0%",
             "FT%": "100.0%"
-        },
-        {
-            "Player": "SLEVA, DUSTIN",
-            "Team": "ZAL",
-            "Season": 2026,
-            "ClutchPoints": 4,
-            "ClutchFGM": 2,
-            "ClutchFGA": 2,
-            "ClutchFTM": 0,
-            "ClutchFTA": 0,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 0,
-            "ClutchTurnovers": 0,
-            "FG%": "100.0%",
-            "FT%": "N/A"
         },
         {
             "Player": "EVBUOMWAN, TOSAN",
@@ -2116,21 +2161,6 @@
             "FT%": "N/A"
         },
         {
-            "Player": "OTURU, DAN",
-            "Team": "HTA",
-            "Season": 2026,
-            "ClutchPoints": 3,
-            "ClutchFGM": 1,
-            "ClutchFGA": 1,
-            "ClutchFTM": 1,
-            "ClutchFTA": 1,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 1,
-            "FG%": "100.0%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "OSETKOWSKI, DYLAN",
             "Team": "PAM",
             "Season": 2026,
@@ -2158,6 +2188,21 @@
             "ClutchFoulsDrawn": 0,
             "ClutchTurnovers": 0,
             "FG%": "33.3%",
+            "FT%": "N/A"
+        },
+        {
+            "Player": "WAINRIGHT, ISH",
+            "Team": "HTA",
+            "Season": 2026,
+            "ClutchPoints": 3,
+            "ClutchFGM": 1,
+            "ClutchFGA": 1,
+            "ClutchFTM": 0,
+            "ClutchFTA": 0,
+            "Clutch3PM": 1,
+            "ClutchFoulsDrawn": 0,
+            "ClutchTurnovers": 0,
+            "FG%": "100.0%",
             "FT%": "N/A"
         },
         {
@@ -2326,21 +2371,6 @@
             "FT%": "N/A"
         },
         {
-            "Player": "CAMPAZZO, FACUNDO",
-            "Team": "MAD",
-            "Season": 2026,
-            "ClutchPoints": 2,
-            "ClutchFGM": 0,
-            "ClutchFGA": 7,
-            "ClutchFTM": 2,
-            "ClutchFTA": 2,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 1,
-            "FG%": "0.0%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "BEAUCHAMP, MARJON",
             "Team": "MUN",
             "Season": 2026,
@@ -2381,6 +2411,21 @@
             "ClutchFTA": 0,
             "Clutch3PM": 0,
             "ClutchFoulsDrawn": 0,
+            "ClutchTurnovers": 0,
+            "FG%": "50.0%",
+            "FT%": "N/A"
+        },
+        {
+            "Player": "SAINT-SUPERY, MARIO",
+            "Team": "PAM",
+            "Season": 2026,
+            "ClutchPoints": 2,
+            "ClutchFGM": 1,
+            "ClutchFGA": 2,
+            "ClutchFTM": 0,
+            "ClutchFTA": 0,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 1,
             "ClutchTurnovers": 0,
             "FG%": "50.0%",
             "FT%": "N/A"
@@ -3001,21 +3046,6 @@
             "FT%": "N/A"
         },
         {
-            "Player": "SAINT-SUPERY, MARIO",
-            "Team": "PAM",
-            "Season": 2026,
-            "ClutchPoints": 0,
-            "ClutchFGM": 0,
-            "ClutchFGA": 1,
-            "ClutchFTM": 0,
-            "ClutchFTA": 0,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 0,
-            "FG%": "0.0%",
-            "FT%": "N/A"
-        },
-        {
             "Player": "OKEKE, CHUMA",
             "Team": "MAD",
             "Season": 2026,
@@ -3243,21 +3273,6 @@
         {
             "Player": "REEVES, ANTONIO",
             "Team": "PAR",
-            "Season": 2026,
-            "ClutchPoints": 0,
-            "ClutchFGM": 0,
-            "ClutchFGA": 1,
-            "ClutchFTM": 0,
-            "ClutchFTA": 0,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 0,
-            "ClutchTurnovers": 0,
-            "FG%": "0.0%",
-            "FT%": "N/A"
-        },
-        {
-            "Player": "EVANS, KEENAN",
-            "Team": "ZAL",
             "Season": 2026,
             "ClutchPoints": 0,
             "ClutchFGM": 0,

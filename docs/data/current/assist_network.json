@@ -1009,11 +1009,38 @@
         {
           "id": "P014008",
           "name": "ROBINSON, JUSTIN",
-          "ast_given": 52,
-          "ast_received": 13,
+          "ast_given": 57,
+          "ast_received": 14,
+          "gp": 17,
+          "ast_per_game": 3.4,
+          "unique_targets": 10
+        },
+        {
+          "id": "P009992",
+          "name": "BRIZUELA, DARIO",
+          "ast_given": 28,
+          "ast_received": 25,
+          "gp": 15,
+          "ast_per_game": 1.9,
+          "unique_targets": 11
+        },
+        {
+          "id": "P007464",
+          "name": "PARRA, JOEL",
+          "ast_given": 19,
+          "ast_received": 32,
           "gp": 16,
-          "ast_per_game": 3.2,
+          "ast_per_game": 1.2,
           "unique_targets": 9
+        },
+        {
+          "id": "P015138",
+          "name": "MARTIN, TYRESE",
+          "ast_given": 20,
+          "ast_received": 30,
+          "gp": 17,
+          "ast_per_game": 1.2,
+          "unique_targets": 8
         },
         {
           "id": "P012731",
@@ -1025,49 +1052,31 @@
           "unique_targets": 7
         },
         {
-          "id": "P009992",
-          "name": "BRIZUELA, DARIO",
-          "ast_given": 26,
-          "ast_received": 23,
-          "gp": 14,
-          "ast_per_game": 1.9,
-          "unique_targets": 11
-        },
-        {
-          "id": "P015138",
-          "name": "MARTIN, TYRESE",
-          "ast_given": 19,
-          "ast_received": 28,
-          "gp": 16,
-          "ast_per_game": 1.2,
-          "unique_targets": 7
-        },
-        {
-          "id": "P007464",
-          "name": "PARRA, JOEL",
-          "ast_given": 19,
-          "ast_received": 27,
-          "gp": 15,
-          "ast_per_game": 1.3,
-          "unique_targets": 9
-        },
-        {
           "id": "P007553",
           "name": "BALCEROWSKI, OLEK",
           "ast_given": 8,
-          "ast_received": 30,
-          "gp": 16,
+          "ast_received": 32,
+          "gp": 17,
           "ast_per_game": 0.5,
           "unique_targets": 6
         },
         {
           "id": "P013855",
           "name": "GIBSON, UMOJA",
-          "ast_given": 21,
+          "ast_given": 25,
           "ast_received": 10,
-          "gp": 10,
-          "ast_per_game": 2.1,
+          "gp": 11,
+          "ast_per_game": 2.3,
           "unique_targets": 10
+        },
+        {
+          "id": "P015140",
+          "name": "NKAMHOUA, OLIVIER",
+          "ast_given": 10,
+          "ast_received": 21,
+          "gp": 17,
+          "ast_per_game": 0.6,
+          "unique_targets": 9
         },
         {
           "id": "P009862",
@@ -1079,20 +1088,11 @@
           "unique_targets": 10
         },
         {
-          "id": "P015140",
-          "name": "NKAMHOUA, OLIVIER",
-          "ast_given": 9,
-          "ast_received": 20,
-          "gp": 16,
-          "ast_per_game": 0.6,
-          "unique_targets": 8
-        },
-        {
           "id": "P015139",
           "name": "UMUDE, STANLEY",
           "ast_given": 6,
           "ast_received": 21,
-          "gp": 16,
+          "gp": 17,
           "ast_per_game": 0.4,
           "unique_targets": 5
         },
@@ -1117,9 +1117,9 @@
         {
           "id": "P015141",
           "name": "EVBUOMWAN, TOSAN",
-          "ast_given": 9,
-          "ast_received": 4,
-          "gp": 8,
+          "ast_given": 10,
+          "ast_received": 5,
+          "gp": 9,
           "ast_per_game": 1.1,
           "unique_targets": 5
         },
@@ -1135,20 +1135,29 @@
         {
           "id": "P009661",
           "name": "HAYES, KILLIAN",
-          "ast_given": 5,
-          "ast_received": 3,
-          "gp": 2,
-          "ast_per_game": 2.5,
+          "ast_given": 7,
+          "ast_received": 4,
+          "gp": 3,
+          "ast_per_game": 2.3,
           "unique_targets": 5
         },
         {
           "id": "P010062",
           "name": "UBAL, AGUSTIN",
           "ast_given": 3,
-          "ast_received": 2,
-          "gp": 8,
-          "ast_per_game": 0.4,
+          "ast_received": 4,
+          "gp": 9,
+          "ast_per_game": 0.3,
           "unique_targets": 2
+        },
+        {
+          "id": "P012879",
+          "name": "KONE, ABDU",
+          "ast_given": 1,
+          "ast_received": 0,
+          "gp": 2,
+          "ast_per_game": 0.5,
+          "unique_targets": 1
         }
       ],
       "edges": [
@@ -1281,9 +1290,9 @@
         {
           "from": "P009992",
           "to": "P014008",
-          "count": 3,
+          "count": 4,
           "fg2": 0,
-          "fg3": 3
+          "fg3": 4
         },
         {
           "from": "P007553",
@@ -1309,9 +1318,9 @@
         {
           "from": "P014008",
           "to": "P009992",
-          "count": 4,
+          "count": 5,
           "fg2": 2,
-          "fg3": 2
+          "fg3": 3
         },
         {
           "from": "P007553",
@@ -1323,9 +1332,9 @@
         {
           "from": "P014008",
           "to": "P007464",
-          "count": 7,
-          "fg2": 2,
-          "fg3": 5
+          "count": 9,
+          "fg2": 3,
+          "fg3": 6
         },
         {
           "from": "P015140",
@@ -1365,9 +1374,9 @@
         {
           "from": "P013855",
           "to": "P007464",
-          "count": 3,
+          "count": 4,
           "fg2": 0,
-          "fg3": 3
+          "fg3": 4
         },
         {
           "from": "P015139",
@@ -1428,9 +1437,9 @@
         {
           "from": "P014008",
           "to": "P015138",
-          "count": 11,
+          "count": 12,
           "fg2": 3,
-          "fg3": 8
+          "fg3": 9
         },
         {
           "from": "P015142",
@@ -1477,8 +1486,8 @@
         {
           "from": "P009992",
           "to": "P007464",
-          "count": 1,
-          "fg2": 0,
+          "count": 2,
+          "fg2": 1,
           "fg3": 1
         },
         {
@@ -1526,9 +1535,9 @@
         {
           "from": "P009661",
           "to": "P015141",
-          "count": 1,
+          "count": 2,
           "fg2": 1,
-          "fg3": 0
+          "fg3": 1
         },
         {
           "from": "P009661",
@@ -1540,13 +1549,62 @@
         {
           "from": "P009661",
           "to": "P007464",
-          "count": 1,
+          "count": 2,
           "fg2": 0,
-          "fg3": 1
+          "fg3": 2
         },
         {
           "from": "P015141",
           "to": "P009661",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P012879",
+          "to": "P009992",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P014008",
+          "to": "P010062",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P013855",
+          "to": "P015140",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
+        },
+        {
+          "from": "P015138",
+          "to": "P009661",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P015141",
+          "to": "P015138",
+          "count": 2,
+          "fg2": 0,
+          "fg3": 2
+        },
+        {
+          "from": "P013855",
+          "to": "P007553",
+          "count": 4,
+          "fg2": 4,
+          "fg3": 0
+        },
+        {
+          "from": "P015140",
+          "to": "P010062",
           "count": 1,
           "fg2": 1,
           "fg3": 0
@@ -1578,13 +1636,6 @@
           "count": 2,
           "fg2": 0,
           "fg3": 2
-        },
-        {
-          "from": "P013855",
-          "to": "P015140",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
         },
         {
           "from": "P015139",
@@ -1626,13 +1677,6 @@
           "to": "P010106",
           "count": 1,
           "fg2": 1,
-          "fg3": 0
-        },
-        {
-          "from": "P013855",
-          "to": "P007553",
-          "count": 2,
-          "fg2": 2,
           "fg3": 0
         },
         {
@@ -1718,13 +1762,6 @@
           "count": 1,
           "fg2": 1,
           "fg3": 0
-        },
-        {
-          "from": "P015141",
-          "to": "P015138",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
         },
         {
           "from": "P007464",
@@ -1873,9 +1910,9 @@
         {
           "id": "P014152",
           "name": "SIMMONS, KOBI",
-          "ast_given": 49,
-          "ast_received": 17,
-          "gp": 15,
+          "ast_given": 53,
+          "ast_received": 18,
+          "gp": 16,
           "ast_per_game": 3.3,
           "unique_targets": 12
         },
@@ -1883,27 +1920,27 @@
           "id": "P014734",
           "name": "LAWSON, A.J.",
           "ast_given": 21,
-          "ast_received": 38,
-          "gp": 16,
-          "ast_per_game": 1.3,
+          "ast_received": 39,
+          "gp": 17,
+          "ast_per_game": 1.2,
           "unique_targets": 10
         },
         {
           "id": "P012700",
           "name": "STEWART, DJ",
-          "ast_given": 19,
+          "ast_given": 20,
           "ast_received": 28,
-          "gp": 16,
+          "gp": 17,
           "ast_per_game": 1.2,
           "unique_targets": 8
         },
         {
           "id": "P005713",
           "name": "KURUCS, RODIONS",
-          "ast_given": 31,
+          "ast_given": 32,
           "ast_received": 12,
-          "gp": 11,
-          "ast_per_game": 2.8,
+          "gp": 12,
+          "ast_per_game": 2.7,
           "unique_targets": 11
         },
         {
@@ -1916,12 +1953,21 @@
           "unique_targets": 12
         },
         {
+          "id": "P014735",
+          "name": "DUARTE, CHRIS",
+          "ast_given": 20,
+          "ast_received": 22,
+          "gp": 14,
+          "ast_per_game": 1.4,
+          "unique_targets": 11
+        },
+        {
           "id": "P014107",
           "name": "JOKSIMOVIC, STEFAN",
           "ast_given": 27,
-          "ast_received": 13,
-          "gp": 14,
-          "ast_per_game": 1.9,
+          "ast_received": 14,
+          "gp": 15,
+          "ast_per_game": 1.8,
           "unique_targets": 10
         },
         {
@@ -1934,21 +1980,12 @@
           "unique_targets": 7
         },
         {
-          "id": "P014735",
-          "name": "DUARTE, CHRIS",
-          "ast_given": 19,
-          "ast_received": 18,
-          "gp": 13,
-          "ast_per_game": 1.5,
-          "unique_targets": 11
-        },
-        {
           "id": "P008173",
           "name": "SPAGNOLO, MATTEO",
-          "ast_given": 22,
+          "ast_given": 23,
           "ast_received": 11,
-          "gp": 15,
-          "ast_per_game": 1.5,
+          "gp": 16,
+          "ast_per_game": 1.4,
           "unique_targets": 10
         },
         {
@@ -1963,28 +2000,28 @@
         {
           "id": "P007230",
           "name": "SEDEKERSKIS, TADAS",
-          "ast_given": 1,
-          "ast_received": 25,
-          "gp": 8,
-          "ast_per_game": 0.1,
-          "unique_targets": 1
+          "ast_given": 2,
+          "ast_received": 26,
+          "gp": 9,
+          "ast_per_game": 0.2,
+          "unique_targets": 2
         },
         {
           "id": "P011579",
           "name": "PERRIN, ZACHARIE",
-          "ast_given": 7,
-          "ast_received": 16,
-          "gp": 3,
-          "ast_per_game": 2.3,
+          "ast_given": 8,
+          "ast_received": 17,
+          "gp": 4,
+          "ast_per_game": 2.0,
           "unique_targets": 4
         },
         {
           "id": "P008325",
           "name": "KAMENJAS, KENAN",
           "ast_given": 7,
-          "ast_received": 13,
-          "gp": 5,
-          "ast_per_game": 1.4,
+          "ast_received": 15,
+          "gp": 6,
+          "ast_per_game": 1.2,
           "unique_targets": 6
         },
         {
@@ -1999,9 +2036,9 @@
         {
           "id": "P007109",
           "name": "SMITS, ROLANDS",
-          "ast_given": 3,
+          "ast_given": 4,
           "ast_received": 6,
-          "gp": 4,
+          "gp": 5,
           "ast_per_game": 0.8,
           "unique_targets": 3
         },
@@ -2110,15 +2147,15 @@
         {
           "from": "P014152",
           "to": "P014735",
-          "count": 3,
+          "count": 4,
           "fg2": 1,
-          "fg3": 2
+          "fg3": 3
         },
         {
           "from": "P014152",
           "to": "P008325",
-          "count": 8,
-          "fg2": 8,
+          "count": 9,
+          "fg2": 9,
           "fg3": 0
         },
         {
@@ -2187,16 +2224,16 @@
         {
           "from": "P005713",
           "to": "P014735",
-          "count": 4,
+          "count": 5,
           "fg2": 0,
-          "fg3": 4
+          "fg3": 5
         },
         {
           "from": "P012700",
           "to": "P014734",
-          "count": 7,
+          "count": 8,
           "fg2": 2,
-          "fg3": 5
+          "fg3": 6
         },
         {
           "from": "P014026",
@@ -2264,9 +2301,9 @@
         {
           "from": "P014735",
           "to": "P014152",
-          "count": 2,
+          "count": 3,
           "fg2": 0,
-          "fg3": 2
+          "fg3": 3
         },
         {
           "from": "P014735",
@@ -2320,8 +2357,8 @@
         {
           "from": "P011579",
           "to": "P014735",
-          "count": 1,
-          "fg2": 0,
+          "count": 2,
+          "fg2": 1,
           "fg3": 1
         },
         {
@@ -2355,9 +2392,9 @@
         {
           "from": "P008173",
           "to": "P014735",
-          "count": 3,
+          "count": 4,
           "fg2": 0,
-          "fg3": 3
+          "fg3": 4
         },
         {
           "from": "P014107",
@@ -2397,8 +2434,8 @@
         {
           "from": "P007109",
           "to": "P011579",
-          "count": 1,
-          "fg2": 1,
+          "count": 2,
+          "fg2": 2,
           "fg3": 0
         },
         {
@@ -2544,8 +2581,8 @@
         {
           "from": "P014152",
           "to": "P007230",
-          "count": 4,
-          "fg2": 3,
+          "count": 5,
+          "fg2": 4,
           "fg3": 1
         },
         {
@@ -2554,6 +2591,20 @@
           "count": 1,
           "fg2": 1,
           "fg3": 0
+        },
+        {
+          "from": "P007230",
+          "to": "P008325",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P014152",
+          "to": "P014107",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
         },
         {
           "from": "P008173",
@@ -2630,13 +2681,6 @@
           "to": "P005713",
           "count": 3,
           "fg2": 3,
-          "fg3": 0
-        },
-        {
-          "from": "P014152",
-          "to": "P014107",
-          "count": 1,
-          "fg2": 1,
           "fg3": 0
         },
         {
@@ -2863,47 +2907,56 @@
         {
           "id": "P006661",
           "name": "WILBEKIN, SCOTTIE",
-          "ast_given": 50,
-          "ast_received": 25,
-          "gp": 16,
-          "ast_per_game": 3.1,
+          "ast_given": 54,
+          "ast_received": 27,
+          "gp": 17,
+          "ast_per_game": 3.2,
           "unique_targets": 13
         },
         {
           "id": "P014207",
           "name": "OMORUYI, EUGENE",
-          "ast_given": 38,
-          "ast_received": 28,
-          "gp": 15,
-          "ast_per_game": 2.5,
-          "unique_targets": 10
-        },
-        {
-          "id": "P013285",
-          "name": "DOTSON, DEVON",
           "ast_given": 39,
-          "ast_received": 13,
-          "gp": 14,
-          "ast_per_game": 2.8,
-          "unique_targets": 11
+          "ast_received": 28,
+          "gp": 16,
+          "ast_per_game": 2.4,
+          "unique_targets": 10
         },
         {
           "id": "P009680",
           "name": "MORGAN, CONOR",
-          "ast_given": 18,
-          "ast_received": 34,
-          "gp": 16,
-          "ast_per_game": 1.1,
-          "unique_targets": 8
+          "ast_given": 22,
+          "ast_received": 38,
+          "gp": 17,
+          "ast_per_game": 1.3,
+          "unique_targets": 9
+        },
+        {
+          "id": "P013285",
+          "name": "DOTSON, DEVON",
+          "ast_given": 40,
+          "ast_received": 13,
+          "gp": 15,
+          "ast_per_game": 2.7,
+          "unique_targets": 11
         },
         {
           "id": "P009025",
           "name": "BROWN, ANTHONY",
           "ast_given": 17,
           "ast_received": 30,
-          "gp": 15,
+          "gp": 16,
           "ast_per_game": 1.1,
           "unique_targets": 8
+        },
+        {
+          "id": "P013250",
+          "name": "DEJULIUS, DAVID",
+          "ast_given": 35,
+          "ast_received": 11,
+          "gp": 14,
+          "ast_per_game": 2.5,
+          "unique_targets": 11
         },
         {
           "id": "P013383",
@@ -2915,13 +2968,13 @@
           "unique_targets": 4
         },
         {
-          "id": "P013250",
-          "name": "DEJULIUS, DAVID",
-          "ast_given": 31,
-          "ast_received": 9,
+          "id": "P014786",
+          "name": "NOWELL, JAYLEN",
+          "ast_given": 21,
+          "ast_received": 19,
           "gp": 13,
-          "ast_per_game": 2.4,
-          "unique_targets": 11
+          "ast_per_game": 1.6,
+          "unique_targets": 9
         },
         {
           "id": "P004554",
@@ -2933,15 +2986,6 @@
           "unique_targets": 6
         },
         {
-          "id": "P014786",
-          "name": "NOWELL, JAYLEN",
-          "ast_given": 21,
-          "ast_received": 18,
-          "gp": 12,
-          "ast_per_game": 1.8,
-          "unique_targets": 9
-        },
-        {
           "id": "P013403",
           "name": "WALKER IV, LONNIE",
           "ast_given": 16,
@@ -2951,6 +2995,15 @@
           "unique_targets": 8
         },
         {
+          "id": "P014785",
+          "name": "JEFFRIES, DAQUAN",
+          "ast_given": 2,
+          "ast_received": 18,
+          "gp": 8,
+          "ast_per_game": 0.2,
+          "unique_targets": 1
+        },
+        {
           "id": "P003091",
           "name": "BIRSEN, METECAN",
           "ast_given": 9,
@@ -2958,15 +3011,6 @@
           "gp": 12,
           "ast_per_game": 0.8,
           "unique_targets": 7
-        },
-        {
-          "id": "P014785",
-          "name": "JEFFRIES, DAQUAN",
-          "ast_given": 2,
-          "ast_received": 14,
-          "gp": 7,
-          "ast_per_game": 0.3,
-          "unique_targets": 1
         },
         {
           "id": "P003783",
@@ -2981,8 +3025,8 @@
           "id": "P005763",
           "name": "KORKMAZ, FURKAN",
           "ast_given": 3,
-          "ast_received": 5,
-          "gp": 9,
+          "ast_received": 6,
+          "gp": 10,
           "ast_per_game": 0.3,
           "unique_targets": 3
         },
@@ -2991,8 +3035,8 @@
           "name": "SISSOKO, MADY",
           "ast_given": 2,
           "ast_received": 2,
-          "gp": 2,
-          "ast_per_game": 1.0,
+          "gp": 3,
+          "ast_per_game": 0.7,
           "unique_targets": 2
         }
       ],
@@ -3091,9 +3135,9 @@
         {
           "from": "P009680",
           "to": "P006661",
-          "count": 2,
+          "count": 4,
           "fg2": 0,
-          "fg3": 2
+          "fg3": 4
         },
         {
           "from": "P014207",
@@ -3105,9 +3149,9 @@
         {
           "from": "P013250",
           "to": "P009680",
-          "count": 7,
+          "count": 10,
           "fg2": 2,
-          "fg3": 5
+          "fg3": 8
         },
         {
           "from": "P006661",
@@ -3119,22 +3163,22 @@
         {
           "from": "P013250",
           "to": "P014785",
-          "count": 2,
-          "fg2": 0,
-          "fg3": 2
-        },
-        {
-          "from": "P006661",
-          "to": "P013250",
           "count": 3,
           "fg2": 0,
           "fg3": 3
         },
         {
+          "from": "P006661",
+          "to": "P013250",
+          "count": 4,
+          "fg2": 0,
+          "fg3": 4
+        },
+        {
           "from": "P014207",
           "to": "P014785",
-          "count": 5,
-          "fg2": 1,
+          "count": 6,
+          "fg2": 2,
           "fg3": 4
         },
         {
@@ -3182,9 +3226,9 @@
         {
           "from": "P013285",
           "to": "P014785",
-          "count": 2,
+          "count": 3,
           "fg2": 1,
-          "fg3": 1
+          "fg3": 2
         },
         {
           "from": "P009680",
@@ -3217,8 +3261,8 @@
         {
           "from": "P006661",
           "to": "P014785",
-          "count": 2,
-          "fg2": 2,
+          "count": 3,
+          "fg2": 3,
           "fg3": 0
         },
         {
@@ -3343,9 +3387,9 @@
         {
           "from": "P006661",
           "to": "P009680",
-          "count": 5,
+          "count": 6,
           "fg2": 1,
-          "fg3": 4
+          "fg3": 5
         },
         {
           "from": "P013250",
@@ -3374,6 +3418,27 @@
           "count": 1,
           "fg2": 1,
           "fg3": 0
+        },
+        {
+          "from": "P009680",
+          "to": "P013250",
+          "count": 2,
+          "fg2": 2,
+          "fg3": 0
+        },
+        {
+          "from": "P006661",
+          "to": "P014786",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
+        },
+        {
+          "from": "P009680",
+          "to": "P005763",
+          "count": 1,
+          "fg2": 0,
+          "fg3": 1
         },
         {
           "from": "P009025",
@@ -3628,13 +3693,6 @@
           "fg3": 1
         },
         {
-          "from": "P009680",
-          "to": "P013250",
-          "count": 1,
-          "fg2": 1,
-          "fg3": 0
-        },
-        {
           "from": "P013383",
           "to": "P013250",
           "count": 2,
@@ -3675,13 +3733,6 @@
           "count": 1,
           "fg2": 1,
           "fg3": 0
-        },
-        {
-          "from": "P006661",
-          "to": "P014786",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
         },
         {
           "from": "P003783",
@@ -7051,45 +7102,45 @@
         {
           "id": "P012878",
           "name": "WRIGHT, MOSES",
-          "ast_given": 13,
-          "ast_received": 66,
-          "gp": 16,
-          "ast_per_game": 0.8,
+          "ast_given": 15,
+          "ast_received": 74,
+          "gp": 17,
+          "ast_per_game": 0.9,
           "unique_targets": 6
         },
         {
           "id": "P011205",
           "name": "HALL, DEVON",
-          "ast_given": 52,
-          "ast_received": 14,
-          "gp": 16,
-          "ast_per_game": 3.2,
+          "ast_given": 56,
+          "ast_received": 17,
+          "gp": 17,
+          "ast_per_game": 3.3,
           "unique_targets": 11
         },
         {
           "id": "P008985",
           "name": "BOLMARO, LEANDRO",
-          "ast_given": 33,
-          "ast_received": 31,
-          "gp": 15,
+          "ast_given": 36,
+          "ast_received": 32,
+          "gp": 16,
           "ast_per_game": 2.2,
           "unique_targets": 11
         },
         {
           "id": "P013929",
           "name": "COLE, RJ",
-          "ast_given": 44,
-          "ast_received": 14,
-          "gp": 16,
-          "ast_per_game": 2.8,
+          "ast_given": 46,
+          "ast_received": 15,
+          "gp": 17,
+          "ast_per_game": 2.7,
           "unique_targets": 10
         },
         {
           "id": "P011078",
           "name": "THOMPSON, DARIUS",
-          "ast_given": 36,
+          "ast_given": 38,
           "ast_received": 14,
-          "gp": 16,
+          "gp": 17,
           "ast_per_game": 2.2,
           "unique_targets": 7
         },
@@ -7105,10 +7156,10 @@
         {
           "id": "P014782",
           "name": "BURNELL, JASON",
-          "ast_given": 13,
+          "ast_given": 15,
           "ast_received": 21,
-          "gp": 16,
-          "ast_per_game": 0.8,
+          "gp": 17,
+          "ast_per_game": 0.9,
           "unique_targets": 7
         },
         {
@@ -7116,8 +7167,17 @@
           "name": "PETERS, ALEC",
           "ast_given": 9,
           "ast_received": 22,
-          "gp": 12,
-          "ast_per_game": 0.8,
+          "gp": 13,
+          "ast_per_game": 0.7,
+          "unique_targets": 5
+        },
+        {
+          "id": "P013385",
+          "name": "DIOP, OUSMANE",
+          "ast_given": 6,
+          "ast_received": 16,
+          "gp": 11,
+          "ast_per_game": 0.5,
           "unique_targets": 5
         },
         {
@@ -7125,7 +7185,7 @@
           "name": "MATHEWS, GARRISON",
           "ast_given": 6,
           "ast_received": 16,
-          "gp": 15,
+          "gp": 16,
           "ast_per_game": 0.4,
           "unique_targets": 5
         },
@@ -7139,21 +7199,12 @@
           "unique_targets": 4
         },
         {
-          "id": "P013385",
-          "name": "DIOP, OUSMANE",
-          "ast_given": 6,
-          "ast_received": 15,
-          "gp": 10,
-          "ast_per_game": 0.6,
-          "unique_targets": 5
-        },
-        {
           "id": "P001518",
           "name": "RICCI, GIAMPAOLO",
-          "ast_given": 4,
-          "ast_received": 13,
-          "gp": 12,
-          "ast_per_game": 0.3,
+          "ast_given": 5,
+          "ast_received": 15,
+          "gp": 13,
+          "ast_per_game": 0.4,
           "unique_targets": 3
         },
         {
@@ -7161,8 +7212,8 @@
           "name": "TONUT, STEFANO",
           "ast_given": 1,
           "ast_received": 0,
-          "gp": 3,
-          "ast_per_game": 0.3,
+          "gp": 4,
+          "ast_per_game": 0.2,
           "unique_targets": 1
         }
       ],
@@ -7170,9 +7221,9 @@
         {
           "from": "P012878",
           "to": "P011205",
-          "count": 3,
-          "fg2": 0,
-          "fg3": 3
+          "count": 5,
+          "fg2": 1,
+          "fg3": 4
         },
         {
           "from": "P011205",
@@ -7268,8 +7319,8 @@
         {
           "from": "P008985",
           "to": "P012878",
-          "count": 9,
-          "fg2": 9,
+          "count": 10,
+          "fg2": 10,
           "fg3": 0
         },
         {
@@ -7331,8 +7382,8 @@
         {
           "from": "P011078",
           "to": "P012878",
-          "count": 8,
-          "fg2": 8,
+          "count": 10,
+          "fg2": 10,
           "fg3": 0
         },
         {
@@ -7401,8 +7452,8 @@
         {
           "from": "P008985",
           "to": "P013385",
-          "count": 3,
-          "fg2": 3,
+          "count": 4,
+          "fg2": 4,
           "fg3": 0
         },
         {
@@ -7422,8 +7473,8 @@
         {
           "from": "P013929",
           "to": "P012878",
-          "count": 11,
-          "fg2": 10,
+          "count": 12,
+          "fg2": 11,
           "fg3": 1
         },
         {
@@ -7471,16 +7522,16 @@
         {
           "from": "P011205",
           "to": "P012878",
-          "count": 15,
-          "fg2": 15,
+          "count": 19,
+          "fg2": 19,
           "fg3": 0
         },
         {
           "from": "P013929",
           "to": "P001518",
-          "count": 4,
+          "count": 5,
           "fg2": 1,
-          "fg3": 3
+          "fg3": 4
         },
         {
           "from": "P011205",
@@ -7541,8 +7592,8 @@
         {
           "from": "P008985",
           "to": "P001518",
-          "count": 2,
-          "fg2": 0,
+          "count": 3,
+          "fg2": 1,
           "fg3": 2
         },
         {
@@ -7565,6 +7616,27 @@
           "count": 4,
           "fg2": 1,
           "fg3": 3
+        },
+        {
+          "from": "P001518",
+          "to": "P008985",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
+        },
+        {
+          "from": "P014782",
+          "to": "P011205",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
+        },
+        {
+          "from": "P014782",
+          "to": "P013929",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
         },
         {
           "from": "P011205",
@@ -7624,13 +7696,6 @@
         },
         {
           "from": "P014783",
-          "to": "P008985",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
-        },
-        {
-          "from": "P001518",
           "to": "P008985",
           "count": 1,
           "fg2": 0,
@@ -7693,13 +7758,6 @@
           "fg3": 1
         },
         {
-          "from": "P014782",
-          "to": "P013929",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
-        },
-        {
           "from": "P008985",
           "to": "P013929",
           "count": 1,
@@ -7747,13 +7805,6 @@
           "count": 1,
           "fg2": 1,
           "fg3": 0
-        },
-        {
-          "from": "P014782",
-          "to": "P011205",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
         }
       ]
     },
@@ -10441,37 +10492,46 @@
         {
           "id": "P007975",
           "name": "FRANCISCO, SYLVAIN",
-          "ast_given": 58,
-          "ast_received": 19,
-          "gp": 16,
+          "ast_given": 61,
+          "ast_received": 20,
+          "gp": 17,
           "ast_per_game": 3.6,
           "unique_targets": 10
         },
         {
           "id": "P003842",
           "name": "LESSORT, MATHIAS",
-          "ast_given": 21,
-          "ast_received": 40,
-          "gp": 16,
-          "ast_per_game": 1.3,
+          "ast_given": 23,
+          "ast_received": 44,
+          "gp": 17,
+          "ast_per_game": 1.4,
           "unique_targets": 8
         },
         {
           "id": "P010357",
           "name": "YABUSELE, GUERSCHON",
-          "ast_given": 18,
-          "ast_received": 33,
-          "gp": 16,
-          "ast_per_game": 1.1,
-          "unique_targets": 10
+          "ast_given": 20,
+          "ast_received": 36,
+          "gp": 17,
+          "ast_per_game": 1.2,
+          "unique_targets": 11
         },
         {
           "id": "P008962",
           "name": "HAYES-DAVIS, NIGEL",
-          "ast_given": 11,
-          "ast_received": 27,
-          "gp": 14,
+          "ast_given": 12,
+          "ast_received": 29,
+          "gp": 15,
           "ast_per_game": 0.8,
+          "unique_targets": 8
+        },
+        {
+          "id": "P012774",
+          "name": "NUNN, KENDRICK",
+          "ast_given": 17,
+          "ast_received": 20,
+          "gp": 11,
+          "ast_per_game": 1.5,
           "unique_targets": 7
         },
         {
@@ -10479,25 +10539,16 @@
           "name": "BADIO, BRANCOU",
           "ast_given": 29,
           "ast_received": 6,
-          "gp": 15,
-          "ast_per_game": 1.9,
+          "gp": 16,
+          "ast_per_game": 1.8,
           "unique_targets": 10
-        },
-        {
-          "id": "P012774",
-          "name": "NUNN, KENDRICK",
-          "ast_given": 15,
-          "ast_received": 19,
-          "gp": 10,
-          "ast_per_game": 1.5,
-          "unique_targets": 7
         },
         {
           "id": "P006760",
           "name": "BONGA, ISAAC",
           "ast_given": 10,
           "ast_received": 22,
-          "gp": 14,
+          "gp": 15,
           "ast_per_game": 0.7,
           "unique_targets": 5
         },
@@ -10506,8 +10557,8 @@
           "name": "GRANT, JERIAN",
           "ast_given": 26,
           "ast_received": 5,
-          "gp": 14,
-          "ast_per_game": 1.9,
+          "gp": 15,
+          "ast_per_game": 1.7,
           "unique_targets": 8
         },
         {
@@ -10522,11 +10573,20 @@
         {
           "id": "P001926",
           "name": "SLOUKAS, KOSTAS",
-          "ast_given": 18,
+          "ast_given": 20,
           "ast_received": 6,
-          "gp": 7,
-          "ast_per_game": 2.6,
+          "gp": 8,
+          "ast_per_game": 2.5,
           "unique_targets": 9
+        },
+        {
+          "id": "P012712",
+          "name": "HERNANGOMEZ, JUANCHO",
+          "ast_given": 2,
+          "ast_received": 17,
+          "gp": 14,
+          "ast_per_game": 0.1,
+          "unique_targets": 2
         },
         {
           "id": "P011209",
@@ -10536,15 +10596,6 @@
           "gp": 9,
           "ast_per_game": 1.6,
           "unique_targets": 4
-        },
-        {
-          "id": "P012712",
-          "name": "HERNANGOMEZ, JUANCHO",
-          "ast_given": 2,
-          "ast_received": 15,
-          "gp": 13,
-          "ast_per_game": 0.2,
-          "unique_targets": 2
         },
         {
           "id": "P008084",
@@ -10559,19 +10610,19 @@
           "id": "P011085",
           "name": "ROGKAVOPOULOS, NIKOLAOS",
           "ast_given": 4,
-          "ast_received": 10,
-          "gp": 7,
-          "ast_per_game": 0.6,
+          "ast_received": 11,
+          "gp": 8,
+          "ast_per_game": 0.5,
           "unique_targets": 3
         },
         {
           "id": "P008811",
           "name": "FALL, MOUSTAPHA",
-          "ast_given": 4,
+          "ast_given": 6,
           "ast_received": 6,
-          "gp": 10,
-          "ast_per_game": 0.4,
-          "unique_targets": 3
+          "gp": 11,
+          "ast_per_game": 0.5,
+          "unique_targets": 5
         },
         {
           "id": "P006544",
@@ -10622,8 +10673,8 @@
         {
           "from": "P007975",
           "to": "P010357",
-          "count": 9,
-          "fg2": 5,
+          "count": 10,
+          "fg2": 6,
           "fg3": 4
         },
         {
@@ -10643,9 +10694,9 @@
         {
           "from": "P012774",
           "to": "P012712",
-          "count": 2,
+          "count": 3,
           "fg2": 1,
-          "fg3": 1
+          "fg3": 2
         },
         {
           "from": "P011204",
@@ -10671,8 +10722,8 @@
         {
           "from": "P007975",
           "to": "P003842",
-          "count": 15,
-          "fg2": 15,
+          "count": 17,
+          "fg2": 17,
           "fg3": 0
         },
         {
@@ -10748,8 +10799,8 @@
         {
           "from": "P012774",
           "to": "P003842",
-          "count": 5,
-          "fg2": 5,
+          "count": 6,
+          "fg2": 6,
           "fg3": 0
         },
         {
@@ -10895,9 +10946,9 @@
         {
           "from": "P001926",
           "to": "P008962",
-          "count": 1,
+          "count": 2,
           "fg2": 0,
-          "fg3": 1
+          "fg3": 2
         },
         {
           "from": "P001926",
@@ -10937,9 +10988,9 @@
         {
           "from": "P003842",
           "to": "P012774",
-          "count": 4,
+          "count": 5,
           "fg2": 1,
-          "fg3": 3
+          "fg3": 4
         },
         {
           "from": "P003842",
@@ -10975,6 +11026,55 @@
           "count": 3,
           "fg2": 1,
           "fg3": 2
+        },
+        {
+          "from": "P008811",
+          "to": "P007975",
+          "count": 1,
+          "fg2": 0,
+          "fg3": 1
+        },
+        {
+          "from": "P008811",
+          "to": "P010357",
+          "count": 1,
+          "fg2": 0,
+          "fg3": 1
+        },
+        {
+          "from": "P003842",
+          "to": "P008962",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
+        },
+        {
+          "from": "P010357",
+          "to": "P003842",
+          "count": 2,
+          "fg2": 2,
+          "fg3": 0
+        },
+        {
+          "from": "P010357",
+          "to": "P011085",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P001926",
+          "to": "P012712",
+          "count": 3,
+          "fg2": 1,
+          "fg3": 2
+        },
+        {
+          "from": "P008962",
+          "to": "P010357",
+          "count": 1,
+          "fg2": 0,
+          "fg3": 1
         },
         {
           "from": "P011204",
@@ -11124,13 +11224,6 @@
           "fg3": 0
         },
         {
-          "from": "P010357",
-          "to": "P003842",
-          "count": 1,
-          "fg2": 1,
-          "fg3": 0
-        },
-        {
           "from": "P011204",
           "to": "P011209",
           "count": 1,
@@ -11143,13 +11236,6 @@
           "count": 1,
           "fg2": 1,
           "fg3": 0
-        },
-        {
-          "from": "P003842",
-          "to": "P008962",
-          "count": 1,
-          "fg2": 0,
-          "fg3": 1
         },
         {
           "from": "P008811",
@@ -11213,13 +11299,6 @@
           "count": 1,
           "fg2": 0,
           "fg3": 1
-        },
-        {
-          "from": "P001926",
-          "to": "P012712",
-          "count": 2,
-          "fg2": 0,
-          "fg3": 2
         },
         {
           "from": "P012774",
@@ -13112,47 +13191,47 @@
         {
           "id": "P010568",
           "name": "JONES, CHRIS",
-          "ast_given": 72,
-          "ast_received": 9,
-          "gp": 15,
-          "ast_per_game": 4.8,
+          "ast_given": 75,
+          "ast_received": 13,
+          "gp": 16,
+          "ast_per_game": 4.7,
           "unique_targets": 12
         },
         {
           "id": "P011305",
           "name": "CARTER, TYSON",
           "ast_given": 35,
-          "ast_received": 30,
-          "gp": 16,
-          "ast_per_game": 2.2,
+          "ast_received": 33,
+          "gp": 17,
+          "ast_per_game": 2.1,
           "unique_targets": 11
         },
         {
           "id": "P013363",
           "name": "NWORA, JORDAN",
           "ast_given": 14,
-          "ast_received": 48,
-          "gp": 16,
-          "ast_per_game": 0.9,
+          "ast_received": 50,
+          "gp": 17,
+          "ast_per_game": 0.8,
           "unique_targets": 6
         },
         {
           "id": "P012201",
           "name": "MONEKE, CHIMA",
-          "ast_given": 22,
+          "ast_given": 27,
           "ast_received": 37,
-          "gp": 14,
-          "ast_per_game": 1.6,
+          "gp": 15,
+          "ast_per_game": 1.8,
           "unique_targets": 8
         },
         {
           "id": "P010391",
           "name": "WEILER-BABB, NICK",
-          "ast_given": 49,
-          "ast_received": 6,
-          "gp": 16,
-          "ast_per_game": 3.1,
-          "unique_targets": 11
+          "ast_given": 51,
+          "ast_received": 7,
+          "gp": 17,
+          "ast_per_game": 3.0,
+          "unique_targets": 12
         },
         {
           "id": "P011982",
@@ -13176,46 +13255,46 @@
           "id": "P004007",
           "name": "DOBRIC, OGNJEN",
           "ast_given": 9,
-          "ast_received": 18,
-          "gp": 15,
+          "ast_received": 20,
+          "gp": 16,
           "ast_per_game": 0.6,
           "unique_targets": 7
         },
         {
           "id": "P015396",
           "name": "KOLOKO, CHRISTIAN",
-          "ast_given": 4,
-          "ast_received": 21,
-          "gp": 9,
-          "ast_per_game": 0.4,
+          "ast_given": 5,
+          "ast_received": 23,
+          "gp": 10,
+          "ast_per_game": 0.5,
           "unique_targets": 2
         },
         {
           "id": "P006482",
           "name": "KRAMER, DAVID",
-          "ast_given": 4,
-          "ast_received": 16,
-          "gp": 14,
+          "ast_given": 5,
+          "ast_received": 18,
+          "gp": 15,
           "ast_per_game": 0.3,
-          "unique_targets": 3
+          "unique_targets": 4
         },
         {
           "id": "P007960",
           "name": "DAVIDOVAC, DEJAN",
-          "ast_given": 9,
+          "ast_given": 12,
           "ast_received": 10,
-          "gp": 13,
-          "ast_per_game": 0.7,
+          "gp": 14,
+          "ast_per_game": 0.9,
           "unique_targets": 7
         },
         {
           "id": "P014029",
           "name": "IZUNDU, EBUKA",
-          "ast_given": 3,
-          "ast_received": 12,
-          "gp": 11,
+          "ast_given": 4,
+          "ast_received": 13,
+          "gp": 12,
           "ast_per_game": 0.3,
-          "unique_targets": 2
+          "unique_targets": 3
         },
         {
           "id": "P014728",
@@ -13229,11 +13308,11 @@
         {
           "id": "P011157",
           "name": "MOTLEY, JOHNATHAN",
-          "ast_given": 5,
-          "ast_received": 5,
-          "gp": 6,
-          "ast_per_game": 0.8,
-          "unique_targets": 3
+          "ast_given": 7,
+          "ast_received": 6,
+          "gp": 7,
+          "ast_per_game": 1.0,
+          "unique_targets": 5
         },
         {
           "id": "P010262",
@@ -13286,8 +13365,8 @@
         {
           "from": "P010568",
           "to": "P013363",
-          "count": 17,
-          "fg2": 11,
+          "count": 18,
+          "fg2": 12,
           "fg3": 6
         },
         {
@@ -13363,8 +13442,8 @@
         {
           "from": "P010568",
           "to": "P011305",
-          "count": 6,
-          "fg2": 2,
+          "count": 7,
+          "fg2": 3,
           "fg3": 4
         },
         {
@@ -13447,9 +13526,9 @@
         {
           "from": "P007960",
           "to": "P010391",
-          "count": 1,
+          "count": 2,
           "fg2": 1,
-          "fg3": 0
+          "fg3": 1
         },
         {
           "from": "P011305",
@@ -13461,8 +13540,8 @@
         {
           "from": "P015396",
           "to": "P013363",
-          "count": 2,
-          "fg2": 2,
+          "count": 3,
+          "fg2": 3,
           "fg3": 0
         },
         {
@@ -13538,8 +13617,8 @@
         {
           "from": "P010568",
           "to": "P015396",
-          "count": 7,
-          "fg2": 6,
+          "count": 8,
+          "fg2": 7,
           "fg3": 1
         },
         {
@@ -13552,9 +13631,9 @@
         {
           "from": "P010391",
           "to": "P011305",
-          "count": 4,
+          "count": 5,
           "fg2": 3,
-          "fg3": 1
+          "fg3": 2
         },
         {
           "from": "P004007",
@@ -13685,8 +13764,8 @@
         {
           "from": "P012201",
           "to": "P015396",
-          "count": 3,
-          "fg2": 3,
+          "count": 4,
+          "fg2": 4,
           "fg3": 0
         },
         {
@@ -13720,9 +13799,9 @@
         {
           "from": "P012201",
           "to": "P011305",
-          "count": 4,
+          "count": 5,
           "fg2": 1,
-          "fg3": 3
+          "fg3": 4
         },
         {
           "from": "P011305",
@@ -13734,9 +13813,9 @@
         {
           "from": "P012201",
           "to": "P010568",
-          "count": 3,
+          "count": 5,
           "fg2": 1,
-          "fg3": 2
+          "fg3": 4
         },
         {
           "from": "P013363",
@@ -13758,6 +13837,62 @@
           "count": 1,
           "fg2": 0,
           "fg3": 1
+        },
+        {
+          "from": "P007960",
+          "to": "P006482",
+          "count": 3,
+          "fg2": 1,
+          "fg3": 2
+        },
+        {
+          "from": "P007960",
+          "to": "P004007",
+          "count": 2,
+          "fg2": 1,
+          "fg3": 1
+        },
+        {
+          "from": "P014029",
+          "to": "P010568",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P012201",
+          "to": "P014029",
+          "count": 2,
+          "fg2": 2,
+          "fg3": 0
+        },
+        {
+          "from": "P011157",
+          "to": "P004007",
+          "count": 1,
+          "fg2": 0,
+          "fg3": 1
+        },
+        {
+          "from": "P011157",
+          "to": "P006482",
+          "count": 1,
+          "fg2": 0,
+          "fg3": 1
+        },
+        {
+          "from": "P006482",
+          "to": "P011157",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
+        },
+        {
+          "from": "P010391",
+          "to": "P010568",
+          "count": 1,
+          "fg2": 1,
+          "fg3": 0
         },
         {
           "from": "P011982",
@@ -13858,13 +13993,6 @@
           "fg3": 0
         },
         {
-          "from": "P012201",
-          "to": "P014029",
-          "count": 1,
-          "fg2": 1,
-          "fg3": 0
-        },
-        {
           "from": "P013363",
           "to": "P006482",
           "count": 1,
@@ -13915,24 +14043,10 @@
         },
         {
           "from": "P007960",
-          "to": "P006482",
-          "count": 2,
-          "fg2": 1,
-          "fg3": 1
-        },
-        {
-          "from": "P007960",
           "to": "P014163",
           "count": 1,
           "fg2": 0,
           "fg3": 1
-        },
-        {
-          "from": "P007960",
-          "to": "P004007",
-          "count": 1,
-          "fg2": 1,
-          "fg3": 0
         }
       ]
     },
@@ -17254,6 +17368,28 @@
       "per_game": 1.24
     },
     {
+      "passer": "HALL, DEVON",
+      "passer_id": "P011205",
+      "scorer": "WRIGHT, MOSES",
+      "scorer_id": "P012878",
+      "team": "MIL",
+      "count": 19,
+      "fg2": 19,
+      "fg3": 0,
+      "per_game": 1.12
+    },
+    {
+      "passer": "JONES, CHRIS",
+      "passer_id": "P010568",
+      "scorer": "NWORA, JORDAN",
+      "scorer_id": "P013363",
+      "team": "RED",
+      "count": 18,
+      "fg2": 12,
+      "fg3": 6,
+      "per_game": 1.12
+    },
+    {
       "passer": "FRAZIER, TRENT",
       "passer_id": "P015029",
       "scorer": "DIARRA, ALIOU",
@@ -17265,17 +17401,6 @@
       "per_game": 1.06
     },
     {
-      "passer": "JONES, CHRIS",
-      "passer_id": "P010568",
-      "scorer": "NWORA, JORDAN",
-      "scorer_id": "P013363",
-      "team": "RED",
-      "count": 17,
-      "fg2": 11,
-      "fg3": 6,
-      "per_game": 1.13
-    },
-    {
       "passer": "FOURNIER, EVAN",
       "passer_id": "P013380",
       "scorer": "VEZENKOV, SASHA",
@@ -17285,6 +17410,17 @@
       "fg2": 13,
       "fg3": 4,
       "per_game": 1.21
+    },
+    {
+      "passer": "FRANCISCO, SYLVAIN",
+      "passer_id": "P007975",
+      "scorer": "LESSORT, MATHIAS",
+      "scorer_id": "P003842",
+      "team": "PAN",
+      "count": 17,
+      "fg2": 17,
+      "fg3": 0,
+      "per_game": 1.0
     },
     {
       "passer": "MADAR, YAM",
@@ -17309,33 +17445,11 @@
       "per_game": 1.07
     },
     {
-      "passer": "FRANCISCO, SYLVAIN",
-      "passer_id": "P007975",
-      "scorer": "LESSORT, MATHIAS",
-      "scorer_id": "P003842",
-      "team": "PAN",
-      "count": 15,
-      "fg2": 15,
-      "fg3": 0,
-      "per_game": 0.94
-    },
-    {
       "passer": "CARR, MARCUS",
       "passer_id": "P012707",
       "scorer": "DIARRA, ALIOU",
       "scorer_id": "P014108",
       "team": "VIR",
-      "count": 15,
-      "fg2": 15,
-      "fg3": 0,
-      "per_game": 0.94
-    },
-    {
-      "passer": "HALL, DEVON",
-      "passer_id": "P011205",
-      "scorer": "WRIGHT, MOSES",
-      "scorer_id": "P012878",
-      "team": "MIL",
       "count": 15,
       "fg2": 15,
       "fg3": 0,
@@ -17350,7 +17464,7 @@
       "count": 14,
       "fg2": 8,
       "fg3": 6,
-      "per_game": 0.93
+      "per_game": 0.88
     },
     {
       "passer": "WRIGHT IV, MCKINLEY",
@@ -17463,6 +17577,16 @@
       "top_target_count": 13
     },
     {
+      "player": "JONES, CHRIS",
+      "player_id": "P010568",
+      "team": "RED",
+      "ast": 75,
+      "per_game": 4.7,
+      "unique_targets": 12,
+      "top_target": "NWORA, JORDAN",
+      "top_target_count": 18
+    },
+    {
       "player": "STRAZEL, MATTHEW",
       "player_id": "P008099",
       "team": "IST",
@@ -17471,16 +17595,6 @@
       "unique_targets": 12,
       "top_target": "MALCOLM, COLLIN",
       "top_target_count": 11
-    },
-    {
-      "player": "JONES, CHRIS",
-      "player_id": "P010568",
-      "team": "RED",
-      "ast": 72,
-      "per_game": 4.8,
-      "unique_targets": 12,
-      "top_target": "NWORA, JORDAN",
-      "top_target_count": 17
     },
     {
       "player": "MADAR, YAM",
@@ -17523,6 +17637,16 @@
       "top_target_count": 14
     },
     {
+      "player": "FRANCISCO, SYLVAIN",
+      "player_id": "P007975",
+      "team": "PAN",
+      "ast": 61,
+      "per_game": 3.6,
+      "unique_targets": 10,
+      "top_target": "LESSORT, MATHIAS",
+      "top_target_count": 17
+    },
+    {
       "player": "MILLER-MCINTYRE, CODI",
       "player_id": "P009048",
       "team": "OLY",
@@ -17553,14 +17677,24 @@
       "top_target_count": 15
     },
     {
-      "player": "FRANCISCO, SYLVAIN",
-      "player_id": "P007975",
-      "team": "PAN",
-      "ast": 58,
-      "per_game": 3.6,
+      "player": "ROBINSON, JUSTIN",
+      "player_id": "P014008",
+      "team": "BAR",
+      "ast": 57,
+      "per_game": 3.4,
       "unique_targets": 10,
-      "top_target": "LESSORT, MATHIAS",
-      "top_target_count": 15
+      "top_target": "MARTIN, TYRESE",
+      "top_target_count": 12
+    },
+    {
+      "player": "HALL, DEVON",
+      "player_id": "P011205",
+      "team": "MIL",
+      "ast": 56,
+      "per_game": 3.3,
+      "unique_targets": 11,
+      "top_target": "WRIGHT, MOSES",
+      "top_target_count": 19
     },
     {
       "player": "JOKUBAITIS, ROKAS",
@@ -17621,26 +17755,6 @@
       "unique_targets": 12,
       "top_target": "PETRUSEV, FILIP",
       "top_target_count": 11
-    },
-    {
-      "player": "PAJOLA, ALESSANDRO",
-      "player_id": "P006739",
-      "team": "PAR",
-      "ast": 54,
-      "per_game": 3.2,
-      "unique_targets": 12,
-      "top_target": "HAYES, KEVARRIUS",
-      "top_target_count": 9
-    },
-    {
-      "player": "HALL, DEVON",
-      "player_id": "P011205",
-      "team": "MIL",
-      "ast": 52,
-      "per_game": 3.2,
-      "unique_targets": 11,
-      "top_target": "WRIGHT, MOSES",
-      "top_target_count": 15
     }
   ]
 }

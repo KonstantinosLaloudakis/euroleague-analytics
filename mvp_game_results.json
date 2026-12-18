@@ -1358,5 +1358,37 @@
         "LocalScore":91.0,
         "RoadScore":103.0,
         "Winner":"RED"
+    },
+    {
+        "GameCode":171,
+        "LocalTeam":"HTA",
+        "RoadTeam":"ZAL",
+        "LocalScore":109.0,
+        "RoadScore":110.0,
+        "Winner":"ZAL"
+    },
+    {
+        "GameCode":172,
+        "LocalTeam":"ASV",
+        "RoadTeam":"DUB",
+        "LocalScore":85.0,
+        "RoadScore":101.0,
+        "Winner":"DUB"
+    },
+    {
+        "GameCode":173,
+        "LocalTeam":"ULK",
+        "RoadTeam":"TEL",
+        "LocalScore":98.0,
+        "RoadScore":85.0,
+        "Winner":"ULK"
+    },
+    {
+        "GameCode":174,
+        "LocalTeam":"MAD",
+        "RoadTeam":"PAM",
+        "LocalScore":107.0,
+        "RoadScore":101.0,
+        "Winner":"MAD"
     }
 ]
