@@ -1,8 +1,8 @@
 [
     {
         "Team": "OLY",
-        "Elo": 1596.6,
-        "Delta": 96.6
+        "Elo": 1599.5,
+        "Delta": 99.5
     },
     {
         "Team": "ULK",
@@ -61,8 +61,8 @@
     },
     {
         "Team": "PAR",
-        "Elo": 1492.7,
-        "Delta": -7.3
+        "Elo": 1489.7,
+        "Delta": -10.3
     },
     {
         "Team": "BES",

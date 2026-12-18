@@ -2759,10 +2759,10 @@
       {
         "code": "OLY",
         "position": 1,
-        "wins": 13,
+        "wins": 14,
         "losses": 4,
-        "points_diff": 132,
-        "points_for": 1470
+        "points_diff": 141,
+        "points_for": 1550
       },
       {
         "code": "ULK",
@@ -2805,16 +2805,8 @@
         "points_for": 1460
       },
       {
-        "code": "PAR",
-        "position": 7,
-        "wins": 10,
-        "losses": 7,
-        "points_diff": 17,
-        "points_for": 1337
-      },
-      {
         "code": "PRS",
-        "position": 8,
+        "position": 7,
         "wins": 10,
         "losses": 7,
         "points_diff": -12,
@@ -2822,11 +2814,19 @@
       },
       {
         "code": "MAD",
-        "position": 9,
+        "position": 8,
         "wins": 10,
         "losses": 8,
         "points_diff": 102,
         "points_for": 1705
+      },
+      {
+        "code": "PAR",
+        "position": 9,
+        "wins": 10,
+        "losses": 8,
+        "points_diff": 8,
+        "points_for": 1408
       },
       {
         "code": "ZAL",

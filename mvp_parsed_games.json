@@ -41878,5 +41878,245 @@
         "PIR":21.0,
         "PTS":14.0,
         "Seconds":1964.0
+    },
+    {
+        "PlayerCode":"013380",
+        "PlayerName":"FOURNIER, EVAN",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":9.4,
+        "PIR":13.0,
+        "PTS":19.0,
+        "Seconds":2166.0
+    },
+    {
+        "PlayerCode":"011196",
+        "PlayerName":"HALL, DONTA",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":2.5,
+        "PIR":5.0,
+        "PTS":2.0,
+        "Seconds":344.0
+    },
+    {
+        "PlayerCode":"011981",
+        "PlayerName":"JONES, TYRIQUE",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":12.4,
+        "PIR":15.0,
+        "PTS":13.0,
+        "Seconds":1127.0
+    },
+    {
+        "PlayerCode":"014316",
+        "PlayerName":"JOSEPH, CORY",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":5.7,
+        "PIR":9.0,
+        "PTS":11.0,
+        "Seconds":1702.0
+    },
+    {
+        "PlayerCode":"007853",
+        "PlayerName":"MCKISSIC, SHAQUIELLE",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":-0.4,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":543.0
+    },
+    {
+        "PlayerCode":"009048",
+        "PlayerName":"MILLER-MCINTYRE, CODI",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":-0.2,
+        "PIR":-1.0,
+        "PTS":2.0,
+        "Seconds":900.0
+    },
+    {
+        "PlayerCode":"003941",
+        "PlayerName":"MILUTINOV, NIKOLA",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":7.6,
+        "PIR":16.0,
+        "PTS":3.0,
+        "Seconds":929.0
+    },
+    {
+        "PlayerCode":"012731",
+        "PlayerName":"NDIAYE, MBAYE",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":5.8,
+        "PIR":10.0,
+        "PTS":6.0,
+        "Seconds":817.0
+    },
+    {
+        "PlayerCode":"014122",
+        "PlayerName":"NETZIPOGLOU, OMIROS",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"010091",
+        "PlayerName":"PLOTAS, NIKOLAOS",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":0.0,
+        "PIR":0.0,
+        "PTS":0.0,
+        "Seconds":0.0
+    },
+    {
+        "PlayerCode":"003469",
+        "PlayerName":"VEZENKOV, SASHA",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":12.8,
+        "PIR":19.0,
+        "PTS":18.0,
+        "Seconds":1860.0
+    },
+    {
+        "PlayerCode":"012610",
+        "PlayerName":"WARD, TYSON",
+        "TeamCode":"OLY",
+        "GameCode":180,
+        "GmSc":5.1,
+        "PIR":4.0,
+        "PTS":6.0,
+        "Seconds":1612.0
+    },
+    {
+        "PlayerCode":"011924",
+        "PlayerName":"ALLMAN, KYLE",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":7.2,
+        "PIR":12.0,
+        "PTS":9.0,
+        "Seconds":1240.0
+    },
+    {
+        "PlayerCode":"015400",
+        "PlayerName":"FRANKS, ROBERT",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":5.1,
+        "PIR":9.0,
+        "PTS":6.0,
+        "Seconds":1267.0
+    },
+    {
+        "PlayerCode":"010390",
+        "PlayerName":"HAYES, KEVARRIUS",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":11.3,
+        "PIR":15.0,
+        "PTS":13.0,
+        "Seconds":1478.0
+    },
+    {
+        "PlayerCode":"009733",
+        "PlayerName":"JEKIRI, TONYE",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":1.5,
+        "PIR":1.0,
+        "PTS":2.0,
+        "Seconds":505.0
+    },
+    {
+        "PlayerCode":"013369",
+        "PlayerName":"JONES, CARLIK",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":10.9,
+        "PIR":19.0,
+        "PTS":10.0,
+        "Seconds":1811.0
+    },
+    {
+        "PlayerCode":"007736",
+        "PlayerName":"LAKIC, ARIJAN",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":-0.7,
+        "PIR":-1.0,
+        "PTS":0.0,
+        "Seconds":274.0
+    },
+    {
+        "PlayerCode":"004761",
+        "PlayerName":"MARINKOVIC, VANJA",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":2.7,
+        "PIR":3.0,
+        "PTS":3.0,
+        "Seconds":284.0
+    },
+    {
+        "PlayerCode":"006739",
+        "PlayerName":"PAJOLA, ALESSANDRO",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":0.1,
+        "PIR":0.0,
+        "PTS":3.0,
+        "Seconds":818.0
+    },
+    {
+        "PlayerCode":"014220",
+        "PlayerName":"SILVA, CHRIS",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":0.1,
+        "PIR":-1.0,
+        "PTS":2.0,
+        "Seconds":417.0
+    },
+    {
+        "PlayerCode":"014009",
+        "PlayerName":"STEVENS, LAMAR",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":9.1,
+        "PIR":9.0,
+        "PTS":14.0,
+        "Seconds":1857.0
+    },
+    {
+        "PlayerCode":"014742",
+        "PlayerName":"THOMPSON, ETHAN",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":5.3,
+        "PIR":8.0,
+        "PTS":8.0,
+        "Seconds":1167.0
+    },
+    {
+        "PlayerCode":"009664",
+        "PlayerName":"WILLIS, DEREK",
+        "TeamCode":"PAR",
+        "GameCode":180,
+        "GmSc":2.8,
+        "PIR":4.0,
+        "PTS":1.0,
+        "Seconds":882.0
     }
 ]
