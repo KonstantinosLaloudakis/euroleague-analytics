@@ -181,6 +181,21 @@
             "FT%": "N/A"
         },
         {
+            "Player": "DIARRA, ALIOU",
+            "Team": "VIR",
+            "Season": 2026,
+            "ClutchPoints": 19,
+            "ClutchFGM": 7,
+            "ClutchFGA": 10,
+            "ClutchFTM": 5,
+            "ClutchFTA": 6,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 4,
+            "ClutchTurnovers": 0,
+            "FG%": "70.0%",
+            "FT%": "83.3%"
+        },
+        {
             "Player": "HALL, DEVON",
             "Team": "MIL",
             "Season": 2026,
@@ -269,21 +284,6 @@
             "ClutchTurnovers": 1,
             "FG%": "45.5%",
             "FT%": "100.0%"
-        },
-        {
-            "Player": "DIARRA, ALIOU",
-            "Team": "VIR",
-            "Season": 2026,
-            "ClutchPoints": 17,
-            "ClutchFGM": 6,
-            "ClutchFGA": 9,
-            "ClutchFTM": 5,
-            "ClutchFTA": 6,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 4,
-            "ClutchTurnovers": 0,
-            "FG%": "66.7%",
-            "FT%": "83.3%"
         },
         {
             "Player": "HERRERA, SEBASTIAN",

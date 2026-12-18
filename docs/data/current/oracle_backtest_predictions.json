@@ -2299,5 +2299,44 @@
     "Correct": true,
     "ProbCorrect": 0.602,
     "KnownGames": 170
+  },
+  {
+    "GameCode": 175,
+    "Round": 18,
+    "Home": "RED",
+    "Away": "BES",
+    "HomeWinProb": 77.4,
+    "PredictedMargin": 7.84,
+    "PredictedWinner": "RED",
+    "ActualWinner": "RED",
+    "Correct": true,
+    "ProbCorrect": 0.774,
+    "KnownGames": 170
+  },
+  {
+    "GameCode": 177,
+    "Round": 18,
+    "Home": "BAS",
+    "Away": "PRS",
+    "HomeWinProb": 49.2,
+    "PredictedMargin": -0.21,
+    "PredictedWinner": "PRS",
+    "ActualWinner": "BAS",
+    "Correct": false,
+    "ProbCorrect": 0.492,
+    "KnownGames": 170
+  },
+  {
+    "GameCode": 178,
+    "Round": 18,
+    "Home": "BAR",
+    "Away": "VIR",
+    "HomeWinProb": 72.1,
+    "PredictedMargin": 6.07,
+    "PredictedWinner": "BAR",
+    "ActualWinner": "VIR",
+    "Correct": false,
+    "ProbCorrect": 0.279,
+    "KnownGames": 170
   }
 ]

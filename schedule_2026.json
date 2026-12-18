@@ -2577,7 +2577,7 @@
     "arenaname": "BELGRADE ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
@@ -2607,7 +2607,7 @@
     "arenaname": "BUESA ARENA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
@@ -2622,7 +2622,7 @@
     "arenaname": "PALAU BLAUGRANA",
     "confirmeddate": "true",
     "confirmedtime": "true",
-    "played": "false"
+    "played": "true"
   },
   {
     "gameday": "18",
