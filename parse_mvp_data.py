@@ -67,7 +67,9 @@ def parse_game_data():
                 'GameCode': game_code,
                 'GmSc': gmsc,
                 'PIR': stats.get('valuation', 0),
-                'PTS': pts
+                'PTS': pts,
+                # Seconds on court: 0 = listed but did not play (DNP)
+                'Seconds': stats.get('timePlayed') or 0,
             })
 
         # Process Road Players
@@ -103,7 +105,9 @@ def parse_game_data():
                 'GameCode': game_code,
                 'GmSc': gmsc,
                 'PIR': stats.get('valuation', 0),
-                'PTS': pts
+                'PTS': pts,
+                # Seconds on court: 0 = listed but did not play (DNP)
+                'Seconds': stats.get('timePlayed') or 0,
             })
 
         game_results.append({

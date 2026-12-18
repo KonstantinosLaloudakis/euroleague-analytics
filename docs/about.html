@@ -437,6 +437,10 @@
                     <strong>Composite MVP Ranking</strong> — A weighted blend of per-game performance (PIR), win probability added (WPA),
                     team success (win %), consistency (inverse coefficient of variation), and clutch efficiency.
                     Designed to approximate how the Euroleague MVP award is actually voted on.
+                    Missed games count against a player: the score is multiplied by the square root of games played
+                    divided by 80% of his team's games, capped at 1. A player who plays 80% or more of his team's games
+                    keeps his full score; one who has played 6 of 16 keeps about 68%. Games where a player was listed
+                    but did not play do not count as games played. A player needs 5 games to be ranked.
                 </li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
@@ -515,6 +519,8 @@
                     Game-by-game win/loss predictions using Logistic Regression. Features include adjusted net rating differential,
                     Elo difference, home/away net ratings, recent form differential, and strength of schedule difference.
                     Produces win probabilities and predicted margins for upcoming rounds.
+                    Player forecasts and round MVP candidates only include players who played in at least one of their
+                    team's last two games, so injured players are left out until they return.
                 </li>
 
                 <li>
