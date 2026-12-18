@@ -22,6 +22,8 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 import pandas as pd
+
+from oracle_forecasts import official_forecasts
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
@@ -150,18 +152,10 @@ def load_oracle_forecasts():
     actual_map = {(r['LocalTeam'], r['RoadTeam']): r['Winner']
                   for _, r in played.iterrows()}
 
+    # Grade only each round's pre-round forecast, so a game is graded once
+    # and never with a forecast made after it was played.
     records = []
-    for fname in sorted(os.listdir('.')):
-        if not (fname.startswith('oracle_forecast_round_') and fname.endswith('.json')):
-            continue
-        # Extract round number from filename
-        try:
-            # oracle_forecast_round_32_ml.json → 32
-            part = fname.replace('oracle_forecast_round_', '').replace('.json', '')
-            round_num = int(part.split('_')[0])
-        except (ValueError, IndexError):
-            continue
-
+    for round_num, fname in sorted(official_forecasts('.').items()):
         with open(fname) as f:
             data = json.load(f)
 
@@ -191,6 +185,16 @@ def load_oracle_forecasts():
             })
 
     return records
+
+
+def merge_records(backtest_records, live_records):
+    """Live forecasts plus backtest records for games no live forecast graded.
+
+    A game (home, away) is counted once; the live forecast wins.
+    """
+    live_games = {(r['Home'], r['Away']) for r in live_records}
+    return [r for r in backtest_records
+            if (r['Home'], r['Away']) not in live_games] + list(live_records)
 
 
 def compute_metrics(records):
@@ -372,7 +376,7 @@ if __name__ == '__main__':
         print(f"Found {len(live_records)} verified predictions from saved oracle forecasts.")
 
     # Combine — live forecasts take priority over backtest for same game
-    all_records = backtest_records + live_records  # deduplicate if needed
+    all_records = merge_records(backtest_records, live_records)
 
     # 3. Compute metrics
     metrics = compute_metrics(all_records)

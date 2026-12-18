@@ -299,6 +299,13 @@ def run_oracle(target_round=None):
             & (round_games['LocalTeam'] != 'UNKNOWN')
             & (round_games['RoadTeam'] != 'UNKNOWN')
         ].copy()
+        # Schedule rows carry 0-0 scores, so also drop games already in the
+        # results: a run during the round forecasts only what is left
+        # (see oracle_forecasts.py).
+        played = set(zip(df['LocalTeam'], df['RoadTeam']))
+        keep = [(h, a) not in played
+                for h, a in zip(round_games['LocalTeam'], round_games['RoadTeam'])]
+        round_games = round_games[keep].copy()
 
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
     json_out = f"oracle_forecast_round_{target_round}{round_suffix}.json"
