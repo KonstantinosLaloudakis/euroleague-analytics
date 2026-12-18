@@ -295,21 +295,9 @@ function renderRaceChart() {
         return;
     }
 
-    // Group by player
-    const byPlayer = {};
-    for (const r of _raceData) {
-        if (!byPlayer[r.player]) byPlayer[r.player] = { team: r.team, rounds: [], scores: [] };
-        byPlayer[r.player].rounds.push(r.round);
-        byPlayer[r.player].scores.push(r.score);
-    }
-
-    const traces = [];
-    // Sort players by their latest score descending
-    const players = Object.entries(byPlayer).sort((a, b) => {
-        const aLast = a[1].scores[a[1].scores.length - 1];
-        const bLast = b[1].scores[b[1].scores.length - 1];
-        return bLast - aLast;
-    });
+    // Colour by player (current top 8 from a fixed palette, the rest one grey "Others" group), not by team:
+    // teammates and grey-ink teams used to look alike. See race-colours.js.
+    const players = RaceColours.raceSeries(_raceData);
 
     const phone = window.matchMedia('(max-width: 640px)').matches;
     const showAll = !phone || _raceShowAll;
@@ -320,41 +308,50 @@ function renderRaceChart() {
         toggle.textContent = _raceShowAll ? 'Show top 5' : 'Show all ' + players.length;
         toggle.setAttribute('aria-pressed', _raceShowAll ? 'true' : 'false');
     }
+    const others = drawn.filter(p => p.other);
+    const legendEntries = drawn.length - others.length + (others.length ? 1 : 0);
     // Phone: the plot stays ~340px tall; the bottom margin grows with the legend rows (2 per row at 390px).
-    const legendRows = Math.ceil(drawn.length / 2);
+    const legendRows = Math.ceil(legendEntries / 2);
     const phoneBottom = 100 + legendRows * 20;
     const phoneHeight = 360 + phoneBottom;
     container.style.height = phone ? phoneHeight + 'px' : '420px';
 
-    for (const [name, data] of drawn) {
-        const color = teamInk(data.team);
-        traces.push({
-            x: data.rounds.map(r => `R${r}`),
-            y: data.scores,
-            name: PlayerNames.short(name),
-            mode: 'lines+markers',
-            line: { color, width: 2.5, shape: 'linear' },
-            marker: { size: 6, color },
-            customdata: data.rounds.map(() => name),
-            hovertemplate: `<b>${PlayerNames.full(name)}</b><br>Round %{x}<br>Score: %{y:.1f}` +
-                (PlayerLinks.url(name) ? `<br><i>${PlayerLinks.chartHint()}</i>` : '') + '<extra></extra>',
-        });
-    }
+    const trace = (p, i) => ({
+        x: p.rounds.map(r => `R${r}`),
+        y: p.scores,
+        name: p.other ? `Others (${others.length})` : PlayerNames.short(p.player),
+        mode: 'lines+markers',
+        line: { color: p.colour, width: p.other ? 1.5 : 2, shape: 'linear' },
+        marker: { size: p.other ? 6 : 8, color: p.colour },
+        legendrank: p.other ? 1000 : i + 1,
+        ...(p.other ? { legendgroup: 'others', showlegend: p === others[0] } : {}),
+        hoverlabel: { bordercolor: p.colour },
+        customdata: p.rounds.map(() => p.player),
+        hovertemplate: `<b>${PlayerNames.full(p.player)}</b> · ${p.team}<br>Round %{x}<br>Score: %{y:.1f}` +
+            (PlayerLinks.url(p.player) ? `<br><i>${PlayerLinks.chartHint()}</i>` : '') + '<extra></extra>',
+    });
+    // Grey lines first so the coloured ones draw on top; legendrank keeps the legend in ladder order.
+    const traces = [
+        ...others.map(p => trace(p, 0)),
+        ...drawn.map((p, i) => [p, i]).filter(([p]) => !p.other).map(([p, i]) => trace(p, i)),
+    ];
 
+    const roundLabels = [...new Set(drawn.flatMap(p => p.rounds))].sort((a, b) => a - b).map(r => `R${r}`);
     const layout = {
         ...PLOTLY_THEME,
-        margin: phone ? { t: 20, r: 12, b: phoneBottom, l: 44 } : { t: 20, r: 20, b: 50, l: 50 },
-        xaxis: { ...PLOTLY_THEME.xaxis, title: 'Round' },
+        margin: phone ? { t: 20, r: 12, b: phoneBottom, l: 44 } : { t: 20, r: 20, b: 100, l: 50 },
+        // Grey traces are drawn first, so pin the round order rather than taking it from the first trace.
+        xaxis: { ...PLOTLY_THEME.xaxis, title: 'Round', categoryorder: 'array', categoryarray: roundLabels },
         yaxis: { ...PLOTLY_THEME.yaxis, title: 'MVP Score' },
         legend: {
             orientation: 'h',
-            y: phone ? -78 / (phoneHeight - 20 - phoneBottom) : -0.18,
+            y: phone ? -78 / (phoneHeight - 20 - phoneBottom) : -78 / (420 - 20 - 100), // below the axis title
             yanchor: phone ? 'top' : 'auto',
             x: 0.5,
             xanchor: 'center',
             font: { size: 11 },
         },
-        hoverlabel: { font: { color: '#111111' } },
+        hoverlabel: { bgcolor: '#252630', font: { color: '#f3f4f6' } },
         hovermode: 'closest',
     };
 
