@@ -48,8 +48,8 @@ Ordered by impact.
 
 33. **Season Hub loads slowest:** 63 requests and about 4s locally, other pages under 1s. Find what
     dominates (Plotly, charts, logos) before changing anything.
-34. **`player_career_stats.json`** is 516KB compressed (3MB raw) and is loaded whole by Careers, Compare
-    and Records. Per-player files (like the game logs) would cut Careers to a few KB.
+34. **`player_career_stats.json`** is 516KB compressed (3MB raw) and is still loaded whole by Records, which
+    ranks every player (a compact column-major records file would cut it). Careers and Compare are done (see Done).
 
 ### Follow-ups
 
@@ -68,6 +68,9 @@ Ordered by impact.
 
 ## Done
 
+- **Careers and Compare load per-player career files** (2026-12-19, `f60e7f65`): `docs/data/careers/{code}.json`
+  (1–4 KB each, written by `build_player_pages.py`) instead of the whole 3 MB `player_career_stats.json`; search
+  lists come from `search_index.json`. Records still loads the full file (#34).
 - **MVP Race timeline line colours** (2026-12-19, `117d46b7`): the current top 8 take a fixed, validated
   8-hue palette by ladder position (teammates no longer match, colours kept in the phone top-5 view); the rest
   fold into a grey "Others" legend group, named on hover.
