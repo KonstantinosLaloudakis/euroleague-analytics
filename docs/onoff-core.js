@@ -94,7 +94,7 @@
       const keep = [];
       for (let i = 0; i < S.g.length; i++) if (!S.gt[i]) keep.push(i);
       const stints = {};
-      ['g', 'ta', 'tb', 'a', 'b', 'pa', 'pb', 'poss', 'sec'].forEach(k => { stints[k] = keep.map(i => S[k][i]); });
+      Object.keys(S).forEach(k => { if (k !== 'gt') stints[k] = keep.map(i => S[k][i]); });
       v = { stints, box: data.box ? keep.map(i => data.box[i]) : data.box };
       viewCache.set(S, v);
     }
@@ -226,8 +226,14 @@
     return { covered, official };
   }
 
+  // True when the player has time for `team` only in garbage time (so the default view is empty).
+  function onlyGarbage(data, p, team) {
+    if (computeSplits(data, { p, team, filters: [], garbage: false }).games > 0) return false;
+    return computeSplits(data, { p, team, filters: [], garbage: true }).games > 0;
+  }
+
   const api = {
-    coverage, withoutGarbage, MAX_FILTERS, SMALL_POSS, playerIndex, teamsFor, candidates, computeSplits, parseState, stateQuery,
+    onlyGarbage, coverage, withoutGarbage, MAX_FILTERS, SMALL_POSS, playerIndex, teamsFor, candidates, computeSplits, parseState, stateQuery,
   };
   if (typeof window !== 'undefined') window.OnOffCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

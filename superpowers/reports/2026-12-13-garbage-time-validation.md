@@ -113,6 +113,8 @@ Shares for these seasons (9.7% to 10.7%) are in line with later seasons.
 
 ## 10 biggest career movers (career rating, players ranked before and after)
 
+Career rating = possession-weighted mean of the player's single-season ratings (the `rapm` field `build_impact.py` writes per career); rank is by wins added among players with enough qualified seasons. (Read from `build_impact.py`; the original script was not kept.)
+
 | Player | Rating before | After | Change | Rank before | After | Wins before | After |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Nikolaos Rogkavopoulos | +1.79 | +1.16 | -0.64 | 283 | 319 | 3.21 | 2.24 |

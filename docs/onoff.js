@@ -321,6 +321,9 @@ function render(badSeason) {
     + base.games + ' games · ' + Math.round(base.on.sec / 60).toLocaleString('en-US') + ' min on court</div></div></div>'
     + coverageHtml() + '</section>';
 
+  if (!oo.garbage && OnOffCore.onlyGarbage(d, p, team)) {
+    html += '<div class="oo-card oo-empty"><p>All his minutes this season came in garbage time. Tick Include garbage time to see them.</p></div>';
+  }
   html += '<section class="oo-card"><div class="oo-label" style="margin-bottom:8px">Filters</div><div class="oo-filters">'
     + oo.rows.map(filterRowHtml).join('')
     + (oo.rows.length < OnOffCore.MAX_FILTERS ? '<button type="button" class="oo-btn oo-add" data-act="add">+ Add filter</button>' : '')

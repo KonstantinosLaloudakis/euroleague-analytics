@@ -275,3 +275,12 @@ test('stateQuery/parseState round-trip gt=1; default omits it', () => {
   assert.ok(!/gt=/.test(OC.stateQuery(d)));
   assert.strictEqual(OC.parseState('?code=1&gt=0').garbage, false);
 });
+
+test('onlyGarbage: true only when every stint for the team is garbage time', () => {
+  const d = mk();
+  d.stints.gt = d.stints.g.map(() => 0);
+  assert.strictEqual(OC.onlyGarbage(d, 0, 'AAA'), false);
+  d.stints.gt = d.stints.g.map((g, i) => (d.stints.ta[i] === 'AAA' || d.stints.tb[i] === 'AAA' ? 1 : 0));
+  assert.strictEqual(OC.onlyGarbage(d, 0, 'AAA'), true);
+  assert.strictEqual(OC.onlyGarbage(d, 0, 'ZZZ'), false);
+});
