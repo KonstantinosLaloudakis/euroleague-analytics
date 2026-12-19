@@ -50,8 +50,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
   late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
 - **Rotation charts and coach minute heatmaps.** Small; stints now exist for every season since 2007-08. Good for Recap and Replay.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
-- **Historical twins / career paths.** Needs role groups (position data is weak).
-- **Role archetypes and lineup chemistry.** Shares the role-group work with twins.
+- **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 
 ## Skipped for now
@@ -147,3 +146,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   ranked careers (446 before). The trailing side still won 19 of 1,667 flagged games (~1 in 90, model overconfident in
   its tails). Report: `superpowers/reports/2026-12-13-garbage-time-validation.md`.
   Spec: `superpowers/specs/2026-12-13-garbage-time-design.md`.
+- **Historical twins** (2026-12-19, merge `ba728145`): each player-season (15+ GP, 10+ MPG) gets its 5 most
+  similar seasons by other players from completed seasons: 16 features (per-40 box stats, shrunk shooting
+  percentages, minutes), z-scored within season, Euclidean distance; score 0–100 against the median random-pair
+  distance. `twins.py`, `build_twins.py` (Phase 2) write `docs/data/twins/`; a card on Careers pages
+  (`docs/twins-core.js`). Career paths (ages) left out: birth dates cover 71% of players.
+  Spec: `superpowers/specs/2026-12-19-historical-twins-design.md`.
