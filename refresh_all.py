@@ -215,6 +215,10 @@ def main():
             'Building Big Moments (scoring WPA, biggest shots)',
             'build_big_moments.py'
         )))
+        results.append(('Historical Twins', run_step(
+            'Finding historical twins (most similar seasons)',
+            'build_twins.py'
+        )))
         results.append(('GCI Ratings', run_step(
             'Computing Game Control Index (GCI)',
             'calculate_gci.py'

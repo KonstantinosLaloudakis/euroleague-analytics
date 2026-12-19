@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${PlayerNames.full(player.name)} — EL Analytics`;
 
     const el = document.getElementById('player-content');
-    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="impact-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
+    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
     setupTabs(player);
     setupSort(player);
     loadPercentileCard(player);   // not awaited
@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadMomentsLine(code);   // not awaited
     loadShotsLine(code);   // not awaited
     loadImpactCard(code);   // not awaited
+    loadTwinsCard(code);   // not awaited
     loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
 });
 
@@ -459,6 +460,42 @@ async function loadImpactCard(code) {
                 + (model ? impactBarsSvg(model) : '<div class="pct-note">No qualifying 3-season windows.</div>')
                 + `<div class="imp-note">RAPM per 100 team possessions${faded ? ' \u00B7 Faded: under the season\'s possession minimum' : ''}</div>`;
             host.querySelectorAll('button[data-v]').forEach(btn => btn.addEventListener('click', () => { view = btn.dataset.v; draw(); }));
+        };
+        draw();
+        host.hidden = false;
+    } catch { /* no card */ }
+}
+
+async function loadTwinsCard(code) {
+    try {
+        const host = document.getElementById('twins-card');
+        if (!host) return;
+        const r = await fetch(`data/twins/${encodeURIComponent(code)}.json`);
+        if (!r.ok) return;
+        const file = await r.json();
+        const years = TwinsCore.seasonsWithTwins(file);
+        if (!years.length) return;
+        await PlayerLinks.ready;
+        let season = TwinsCore.defaultSeason(file);
+        const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const f1 = v => Number(v).toFixed(1);
+        const draw = () => {
+            const own = file.seasons[String(season)];
+            const body = TwinsCore.rows(file, season).map(t => {
+                const name = PlayerLinks.link(t.name, undefined, { code: t.code });
+                return `<div class="tw-row"><div class="tw-who"><div class="tw-name">${name}</div>`
+                    + `<div class="tw-sub">${esc(t.label)} \u00B7 ${TeamLogos.html(String(t.team).split('/')[0], { size: 16 })} ${esc(t.team)}</div></div>`
+                    + `<div class="tw-line">${f1(t.line.ppg)} / ${f1(t.line.rpg)} / ${f1(t.line.apg)}</div>`
+                    + `<div class="tw-score" title="Similarity, 0\u2013100">${t.score}</div></div>`;
+            }).join('');
+            host.innerHTML = `<div class="imp-head"><div class="imp-title">Historical twins</div>`
+                + `<select class="pct-select" id="twins-season" aria-label="Season">`
+                + years.map(y => `<option value="${y}"${y === season ? ' selected' : ''}>${TwinsCore.seasonLabel(y)}</option>`).join('')
+                + `</select></div>`
+                + `<div class="imp-line">The five most similar player-seasons from completed seasons, by per-40 stats, shooting and minutes. `
+                + `${TwinsCore.seasonLabel(season)}: ${f1(own.line.ppg)} / ${f1(own.line.rpg)} / ${f1(own.line.apg)} (PPG / RPG / APG). 100 = identical profile.</div>`
+                + `<div class="tw-head"><span>Player</span><span>PPG / RPG / APG</span><span>Match</span></div>` + body;
+            host.querySelector('#twins-season').addEventListener('change', e => { season = Number(e.target.value); draw(); host.querySelector('#twins-season').focus(); });
         };
         draw();
         host.hidden = false;
