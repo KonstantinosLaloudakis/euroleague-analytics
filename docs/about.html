@@ -691,6 +691,18 @@
                 Player data is refreshed as part of the weekly pipeline. Historical season data is cached and only
                 re-fetched with the <code style="color:var(--accent-blue)">--force</code> flag.
             </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Historical twins</h4>
+            <p>
+                The Historical twins card lists, for a chosen season of a player, the five most similar player-seasons
+                from completed seasons. A season is described by 12 per-40-minute rates (points, 2- and 3-point attempts,
+                free-throw attempts, offensive and defensive rebounds, assists, turnovers, steals, blocks, fouls, fouls
+                drawn), shrunk 2-point, 3-point and free-throw percentages, and minutes per game. Each number is compared
+                with the other players of that same season, so eras with different scoring levels line up.
+                Only seasons with 15 or more games and 10 or more minutes per game count, and each twin is a different
+                player, shown in the season that matches best. The 0&ndash;100 match scale is 100 for an identical profile
+                and 0 for two seasons as different as two random ones; it is a similarity, not a probability.
+                The current season can be looked up but never appears as a twin until it is complete.
+            </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
