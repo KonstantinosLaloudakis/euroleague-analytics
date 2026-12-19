@@ -18,7 +18,7 @@ long each run on court lasted and how it went. Basketball Reference-style refere
 ## Non-goals
 
 - Season-long coach minute heatmaps (the other view; possible later on the Team page).
-- A chart on Recap (Recap only lists this season's games and already links to Replay).
+- A chart on Recap (Recap only lists this season's games; a link from Recap to Replay could come later).
 - Editing or repairing lineup data.
 
 ## Anti-goals
