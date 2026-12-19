@@ -51,6 +51,8 @@ def build(csv_glob='data_cache/player_games_*.csv', career_path=OUT_FULL, out_di
     frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in files]
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
     profiles = twins.season_profiles(games)
+    if profiles.empty:
+        raise SystemExit('build_twins: no eligible seasons found; refusing to prune docs/data/twins')
     os.makedirs(out_dir, exist_ok=True)
 
     Z = twins.zscores(profiles)

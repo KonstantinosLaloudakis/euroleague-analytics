@@ -482,9 +482,7 @@ async function loadTwinsCard(code) {
         const draw = () => {
             const own = file.seasons[String(season)];
             const body = TwinsCore.rows(file, season).map(t => {
-                const name = PlayerLinks.url(null, { code: t.code })
-                    ? PlayerLinks.link(t.name, undefined, { code: t.code })
-                    : esc(PlayerNames.full(t.name));
+                const name = PlayerLinks.link(t.name, undefined, { code: t.code });
                 return `<div class="tw-row"><div class="tw-who"><div class="tw-name">${name}</div>`
                     + `<div class="tw-sub">${esc(t.label)} \u00B7 ${TeamLogos.html(String(t.team).split('/')[0], { size: 16 })} ${esc(t.team)}</div></div>`
                     + `<div class="tw-line">${f1(t.line.ppg)} / ${f1(t.line.rpg)} / ${f1(t.line.apg)}</div>`
@@ -492,12 +490,12 @@ async function loadTwinsCard(code) {
             }).join('');
             host.innerHTML = `<div class="imp-head"><div class="imp-title">Historical twins</div>`
                 + `<select class="pct-select" id="twins-season" aria-label="Season">`
-                + years.map(y => `<option value="${y}"${y === season ? ' selected' : ''}>${seasonLabel(y)}</option>`).join('')
+                + years.map(y => `<option value="${y}"${y === season ? ' selected' : ''}>${TwinsCore.seasonLabel(y)}</option>`).join('')
                 + `</select></div>`
                 + `<div class="imp-line">The five most similar player-seasons from completed seasons, by per-40 stats, shooting and minutes. `
-                + `${seasonLabel(season)}: ${f1(own.line.ppg)} / ${f1(own.line.rpg)} / ${f1(own.line.apg)} (PPG / RPG / APG). 100 = identical profile.</div>`
+                + `${TwinsCore.seasonLabel(season)}: ${f1(own.line.ppg)} / ${f1(own.line.rpg)} / ${f1(own.line.apg)} (PPG / RPG / APG). 100 = identical profile.</div>`
                 + `<div class="tw-head"><span>Player</span><span>PPG / RPG / APG</span><span>Match</span></div>` + body;
-            host.querySelector('#twins-season').addEventListener('change', e => { season = Number(e.target.value); draw(); });
+            host.querySelector('#twins-season').addEventListener('change', e => { season = Number(e.target.value); draw(); host.querySelector('#twins-season').focus(); });
         };
         draw();
         host.hidden = false;

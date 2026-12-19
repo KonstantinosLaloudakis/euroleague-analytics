@@ -77,3 +77,14 @@ def test_build_no_current_season_rows(tmp_path):
     assert report['seasons'] == [2020, 2021]
     a = json.loads((tmp_path / 'twins' / 'A.json').read_text(encoding='utf-8'))
     assert '2022' not in a['seasons']
+
+
+def test_build_refuses_to_prune_when_no_profiles(tmp_path):
+    import pytest
+    out = tmp_path / 'twins'
+    out.mkdir()
+    (out / 'X.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(SystemExit):
+        build_twins.build(csv_glob=str(tmp_path / 'nothing_*.csv'), career_path=str(tmp_path / 'c.json'),
+                          out_dir=str(out), completed=[2020])
+    assert (out / 'X.json').exists()
