@@ -121,3 +121,18 @@ def test_team_b_pm_from_b_side():
     rot = game_rotation([S(0, 2400, HA, AA, 10, 4)], CODES, 2400, False)
     assert by_name(rot, 'H1', 'a')['pm'] == 6
     assert by_name(rot, 'A1', 'b')['pm'] == -6
+
+
+def test_zero_length_stint_gap_merges():
+    st = [S(0, 800, HA, AA), S(800, 0, HB, AA, 1, 0), S(800, 800, HA, AA, 2, 0)]
+    rot = game_rotation(st, CODES, 1600, False)
+    p = by_name(rot, 'H5', 'a')
+    assert p['iv'] == [[0, 1600, 2]] and p['sec'] == 1600 and p['pm'] == 2
+
+
+def test_overtime_bars_past_2400():
+    st = [S(0, 2400, HA, AA, 70, 70), S(2400, 300, HB, AA, 5, 3)]
+    rot = game_rotation(st, CODES, game_length([1, 2, 3, 4, 5]), False)
+    assert rot['len'] == 2700
+    assert by_name(rot, 'H6', 'a')['iv'] == [[2400, 2700, 2]]
+    assert by_name(rot, 'H1', 'a')['iv'] == [[0, 2700, 2]]

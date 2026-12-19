@@ -37,9 +37,13 @@ def game_rotation(stints, codes, length, approx):
                 p['pm'] += pm
                 run = open_run.get(key)
                 if run is None:
-                    run = [s['start'], end, 0]
+                    # A run starting where the previous one ended (a zero-length stint between) continues it
+                    if p['iv'] and p['iv'][-1][1] == s['start']:
+                        run = p['iv'][-1]
+                    else:
+                        run = [s['start'], end, 0]
+                        p['iv'].append(run)
                     open_run[key] = run
-                    p['iv'].append(run)
                 run[1] = end
                 run[2] += pm
             for key in [k for k in open_run if k[0] == side and k not in here]:
