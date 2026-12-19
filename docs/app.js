@@ -252,6 +252,7 @@ gameSelect.addEventListener('change', async () => {
     replayMessage.innerHTML = '';
     placeholder.classList.add('hidden');
     document.getElementById('shot-battle-card').hidden = true;
+    document.getElementById('rotation-card').hidden = true;
 
     try {
         const resp = await fetch(`${DATA_BASE}/${season}/${gc}.json`);
@@ -261,6 +262,7 @@ gameSelect.addEventListener('change', async () => {
         const option = gameSelect.options[gameSelect.selectedIndex];
         renderChart(data, option.dataset.taName, option.dataset.tbName);
         renderShotBattle(season, gc, seq, data.ta, data.tb, option.dataset.taName, option.dataset.tbName);
+        renderRotation(season, gc, seq, option.dataset.taName, option.dataset.tbName);
     } catch (err) {
         console.error('Failed to load game data:', err);
         if (seq !== _gameSeq) return;
@@ -293,6 +295,60 @@ async function renderShotBattle(season, gc, seq, ta, tb, taName, tbName) {
         `<a href="shotquality.html?tab=games&season=${encodeURIComponent(season)}">All games this season</a> · ` +
         '<a href="about.html#shot-quality">How it works</a></p>';
     card.hidden = false;
+}
+
+// ── Rotation card (who was on court when) ───────────────
+const ROT_ROW = 22;   // px per player row; matches .rot-names/.rot-stats row height in replay.html
+function _rotEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function _rotTeamHtml(g, file, taName, tbName) {
+    const len = file.len;
+    const h = g.players.length * ROT_ROW;
+    const name = (g.team === 'a' ? taName : tbName) || TEAM_NAMES[g.code] || g.code;
+    const colour = _rotEsc(teamInk(g.code));
+    const ticks = RotationCore.ticks(len);
+    let svg = `<svg class="rot-plot" viewBox="0 0 ${len} ${h}" preserveAspectRatio="none" height="${h}" role="img" aria-label="${_rotEsc(name)} rotation">`;
+    if (file.gt) {
+        svg += `<rect class="rot-gt" x="${file.gt[0]}" y="0" width="${file.gt[1] - file.gt[0]}" height="${h}"><title>Garbage time</title></rect>`;
+    }
+    for (const t of ticks) {
+        if (t.sec > 0) svg += `<line class="rot-grid-line" x1="${t.sec}" x2="${t.sec}" y1="0" y2="${h}" vector-effect="non-scaling-stroke"/>`;
+    }
+    g.players.forEach((p, i) => {
+        for (const iv of p.iv) {
+            svg += `<rect class="rot-bar" x="${iv[0]}" y="${i * ROT_ROW + 4}" width="${Math.max(iv[1] - iv[0], 1)}" height="${ROT_ROW - 8}" fill="${colour}"><title>${_rotEsc(RotationCore.runText(iv, len))}</title></rect>`;
+        }
+    });
+    svg += '</svg>';
+    const axis = ticks.map(t => `<span style="left:${(t.sec / len * 100).toFixed(2)}%">${_rotEsc(t.label)}</span>`).join('');
+    const names = g.players.map(p => `<div>${PlayerLinks.link(p.name, undefined, { code: p.code })}</div>`).join('');
+    const stats = g.players.map(p =>
+        `<div>${RotationCore.fmtMin(p.sec)} <span class="rot-pm">${RotationCore.fmtPm(p.pm)}</span></div>`).join('');
+    return `<div class="rot-team"><h4>${TeamLogos.html(g.code, { size: 22 })}<span>${_rotEsc(name)}</span></h4>` +
+        `<div class="rot-grid"><div></div><div class="rot-axis">${axis}</div><div></div>` +
+        `<div class="rot-names">${names}</div><div>${svg}</div><div class="rot-stats">${stats}</div></div></div>`;
+}
+
+async function renderRotation(season, gc, seq, taName, tbName) {
+    const card = document.getElementById('rotation-card');
+    try {
+        const resp = await fetch(`${DATA_BASE}/rotations/${season}/${gc}.json`);
+        if (!resp.ok) { if (seq === _gameSeq) card.hidden = true; return; }   // no file: this game has no chart
+        const file = await resp.json();
+        await PlayerLinks.ready;
+        if (seq !== _gameSeq) return;
+        document.getElementById('rotation-body').innerHTML =
+            '<p class="rot-explain">Bars show when each player was on court; hover a bar for the run\'s +/-.</p>' +
+            (file.approx ? '<p class="rot-approx">Approximate times: this season\'s feed recorded only whole minutes.</p>' : '') +
+            RotationCore.groups(file).map(g => _rotTeamHtml(g, file, taName, tbName)).join('');
+        card.hidden = false;
+    } catch (err) {
+        console.error('Rotation card failed:', err);
+        if (seq === _gameSeq) card.hidden = true;
+    }
 }
 
 // ── WP Chart Builder ─────────────────────────────────────
@@ -987,6 +1043,7 @@ function resetDownstream() {
     gameSummary.classList.add('hidden');
     document.getElementById('adv-stats').classList.add('hidden');
     document.getElementById('shot-battle-card').hidden = true;
+    document.getElementById('rotation-card').hidden = true;
     _gameSeq++;   // a shot battle still loading must not re-show its card
     document.getElementById('chart-mode-toggle').style.display = 'none';
     Plotly.purge(chartDiv);
