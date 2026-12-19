@@ -154,14 +154,14 @@ def test_no_wp_means_no_flags():
     df = _game(BLOWOUT)
     st = extract_stints_detailed(df, 'Lineup_HOM', 'Lineup_AWY')
     assert [s['gt'] for s in st] == [0]
-    assert set(st[0]) == {'lineup_a', 'lineup_b', 'team_a', 'team_b', 'pts_a', 'pts_b', 'poss', 'sec',
+    assert set(st[0]) == {'lineup_a', 'lineup_b', 'team_a', 'team_b', 'pts_a', 'pts_b', 'poss', 'sec', 'start',
                           'events', 'gt'}
     assert (st[0]['pts_a'], st[0]['pts_b'], st[0]['sec']) == (22, 4, 2400)
     assert st[0]['poss'] == pytest.approx(6.44)
     # A model that never qualifies gives the same stints as no model
     assert extract_stints_detailed(df, 'Lineup_HOM', 'Lineup_AWY', wp=fixed([0.5] * len(df))) == st
     assert extract_stints(df, 'Lineup_HOM', 'Lineup_AWY') == [
-        {k: v for k, v in s.items() if k not in ('sec', 'events')} for s in st]
+        {k: v for k, v in s.items() if k not in ('sec', 'events', 'start')} for s in st]
 
 
 # ── Consumers: On/Off payload, Lineups, impact ───────────────────────────────
