@@ -318,9 +318,9 @@ function _rotTeamHtml(g, file, taName, tbName) {
         if (t.sec > 0) svg += `<line class="rot-grid-line" x1="${t.sec}" x2="${t.sec}" y1="0" y2="${h}" vector-effect="non-scaling-stroke"/>`;
     }
     g.players.forEach((p, i) => {
-        for (const iv of p.iv) {
-            svg += `<rect class="rot-bar" x="${iv[0]}" y="${i * ROT_ROW + 4}" width="${Math.max(iv[1] - iv[0], 1)}" height="${ROT_ROW - 8}" fill="${colour}"><title>${_rotEsc(RotationCore.runText(iv, len))}</title></rect>`;
-        }
+        p.iv.forEach((iv, r) => {
+            svg += `<rect class="rot-bar" data-t="${g.team}" data-p="${i}" data-r="${r}" x="${iv[0]}" y="${i * ROT_ROW + 4}" width="${Math.max(iv[1] - iv[0], 1)}" height="${ROT_ROW - 8}" fill="${colour}" stroke="${colour}" stroke-width="2" vector-effect="non-scaling-stroke"><title>${_rotEsc(RotationCore.runText(iv, len))}</title></rect>`;
+        });
     });
     svg += '</svg>';
     const axis = ticks.map(t => `<span style="left:${(t.sec / len * 100).toFixed(2)}%">${_rotEsc(t.label)}</span>`).join('');
@@ -329,7 +329,29 @@ function _rotTeamHtml(g, file, taName, tbName) {
         `<div>${RotationCore.fmtMin(p.sec)} <span class="rot-pm">${RotationCore.fmtPm(p.pm)}</span></div>`).join('');
     return `<div class="rot-team"><h4>${TeamLogos.html(g.code, { size: 22 })}<span>${_rotEsc(name)}</span></h4>` +
         `<div class="rot-grid"><div></div><div class="rot-axis">${axis}</div><div></div>` +
-        `<div class="rot-names">${names}</div><div>${svg}</div><div class="rot-stats">${stats}</div></div></div>`;
+        `<div class="rot-names">${names}</div><div>${svg}</div><div class="rot-stats">${stats}</div></div>` +
+        `<p class="rot-readout" data-t="${g.team}" aria-live="polite"></p></div>`;
+}
+
+// Tap/click readout: one delegated listener on the persistent #rotation-body, attached once.
+let _rotState = null;
+let _rotBound = false;
+function _rotBindReadout() {
+    if (_rotBound) return;
+    _rotBound = true;
+    document.getElementById('rotation-body').addEventListener('click', ev => {
+        const bar = ev.target.closest && ev.target.closest('.rot-bar');
+        if (!bar || !_rotState) return;
+        const g = _rotState.groups.find(x => x.team === bar.dataset.t);
+        const pl = g && g.players[+bar.dataset.p];
+        const iv = pl && pl.iv[+bar.dataset.r];
+        if (!iv) return;
+        const body = bar.closest('#rotation-body');
+        body.querySelectorAll(`.rot-bar.sel[data-t="${g.team}"]`).forEach(b => b.classList.remove('sel'));
+        bar.classList.add('sel');
+        const out = body.querySelector(`.rot-readout[data-t="${g.team}"]`);
+        if (out) out.textContent = `${PlayerNames.short(pl.name)} · ${RotationCore.runText(iv, _rotState.len)}`;
+    });
 }
 
 async function renderRotation(season, gc, seq, taName, tbName) {
@@ -340,10 +362,13 @@ async function renderRotation(season, gc, seq, taName, tbName) {
         const file = await resp.json();
         await PlayerLinks.ready;
         if (seq !== _gameSeq) return;
+        const groups = RotationCore.groups(file);
+        _rotState = { groups, len: file.len };
+        _rotBindReadout();
         document.getElementById('rotation-body').innerHTML =
-            '<p class="rot-explain">Bars show when each player was on court; hover a bar for the run\'s +/-.</p>' +
+            '<p class="rot-explain">Bars show when each player was on court; hover or tap a bar for the run\'s clock times and +/-.</p>' +
             (file.approx ? '<p class="rot-approx">Approximate times: this season\'s feed recorded only whole minutes.</p>' : '') +
-            RotationCore.groups(file).map(g => _rotTeamHtml(g, file, taName, tbName)).join('');
+            groups.map(g => _rotTeamHtml(g, file, taName, tbName)).join('');
         card.hidden = false;
     } catch (err) {
         console.error('Rotation card failed:', err);

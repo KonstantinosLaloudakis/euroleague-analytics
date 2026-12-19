@@ -40,6 +40,8 @@
         .rot-plot .rot-gt { fill: var(--text-muted); opacity: 0.18; }
         .rot-plot .rot-bar { opacity: 0.9; }
         .rot-plot .rot-bar:hover { opacity: 1; }
+        .rot-plot .rot-bar.sel { stroke: var(--text-primary); }
+        .rot-readout { margin: 0.3rem 0 0; min-height: 1.2em; font-size: 0.8rem; color: var(--text-secondary); }
         @media (max-width: 600px) {
             .rot-grid { grid-template-columns: 4.6rem minmax(0, 1fr) 4.3rem; font-size: 0.72rem; }
             .rot-stats .rot-pm { min-width: 1.6rem; }
@@ -110,6 +112,11 @@
             <h2>📊 Advanced Game Analytics</h2>
 
             <div class="stats-grid">
+                <div class="stat-card full-width" id="rotation-card" hidden>
+                    <h3>Rotation</h3>
+                    <div id="rotation-body"></div>
+                </div>
+
                 <div class="stat-card">
                     <h3>Quarter-by-Quarter Margin</h3>
                     <div id="q-margin-chart" style="height: 250px;"></div>
@@ -151,11 +158,6 @@
                         </div>
                     </div>
                     <div id="shot-chart" style="height: 500px; width: 100%;"></div>
-                </div>
-
-                <div class="stat-card full-width" id="rotation-card" hidden>
-                    <h3>Rotation</h3>
-                    <div id="rotation-body"></div>
                 </div>
 
                 <div class="stat-card full-width" id="shot-battle-card" hidden>
