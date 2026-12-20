@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Timeouts — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Do Euroleague timeouts stop opponent runs? Teams that called timeout compared with teams that did not, since 2007-08, and how each coach uses the timeout.">
+  <meta property="og:title" content="Timeouts — Euroleague Analytics">
+  <meta property="og:description" content="Do timeouts stop runs? A matched comparison by run size, plus which coaches call timeout and how their teams fare afterwards.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .to-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; --to-c: #3b82f6; --no-c: #ee6c14; }
+    .to-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; min-width: 0; }
+    .to-card h2 { font-family: 'Outfit', sans-serif; font-size: 20px; margin: 0 0 12px; }
+    .to-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+    .to-head h2 { margin: 0; }
+    .to-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .to-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .to-field > span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .to-field select {
+      min-height: 44px; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px; max-width: 100%;
+    }
+    .to-toggle {
+      min-height: 44px; padding: 0 14px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .to-toggle[aria-pressed=true] { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+
+    .to-sentence { font-size: 16px; line-height: 1.5; margin: 0 0 14px; }
+    .to-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
+    .to-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .to-sw-to { background: var(--to-c); }
+    .to-sw-no { background: var(--no-c); }
+    .to-metric { margin-bottom: 18px; }
+    .to-metric h3 { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+    .to-bucket { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+    .to-blabel { font-size: 13px; font-weight: 600; }
+    .to-blabel small { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+    .to-bars { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .to-bar { display: flex; align-items: center; gap: 8px; }
+    .to-track { position: relative; flex: 1; height: 16px; min-width: 0; }
+    .to-track::before { content: ''; position: absolute; inset: 0; background: var(--bg-secondary); border-radius: 3px; }
+    .to-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+    .to-fill.to { background: var(--to-c); }
+    .to-fill.no { background: var(--no-c); }
+    .to-val { width: 54px; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .to-val.none { color: var(--text-muted); font-weight: 400; }
+    .to-why { font-size: 13px; color: var(--text-secondary); margin: 4px 0 0; }
+    .to-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+
+    .to-scroll { overflow-x: auto; }
+    .to-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .to-table th { padding: 0; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    .to-table th button {
+      min-height: 44px; padding: 8px; width: 100%; background: none; border: 0; color: var(--text-muted); font: inherit;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; text-align: inherit;
+    }
+    .to-table th[aria-sort] button { color: var(--accent-green); }
+    .to-table th.l, .to-table td.l { text-align: left; }
+    .to-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    .to-table td.l { min-width: 150px; }
+    .to-coach { display: flex; align-items: center; gap: 8px; }
+    .to-coach b { font-weight: 600; }
+    .to-coach .nr { color: var(--text-muted); font-weight: 400; font-style: italic; }
+    .to-logos { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .to-table small { display: block; color: var(--text-muted); font-size: 11px; }
+    .to-pos { color: var(--accent-green); }
+    .to-neg { color: var(--accent-red); }
+    .to-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+
+    @media (max-width: 640px) {
+      .to-page { padding: 14px 12px; }
+      .to-card { padding: 14px 12px; }
+      .to-bucket { grid-template-columns: 1fr; row-gap: 4px; }
+      .to-blabel small { display: inline; margin-left: 8px; }
+      .to-field { flex: 1 1 140px; }
+      .to-field select { width: 100%; }
+      .to-table th button, .to-table td { padding-left: 5px; padding-right: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="to-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Timeouts</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">Do timeouts stop runs, and which coaches reach for them?</p>
+    </header>
+
+    <section class="to-card" aria-labelledby="to-verdict-h">
+      <div class="to-head">
+        <h2 id="to-verdict-h">Do timeouts stop runs?</h2>
+        <label class="to-field"><span>Season</span><select id="to-vseason"></select></label>
+      </div>
+      <div id="to-verdict" aria-live="polite"></div>
+    </section>
+
+    <section class="to-card" aria-labelledby="to-coaches-h">
+      <div class="to-head">
+        <h2 id="to-coaches-h">Coaches</h2>
+        <div class="to-controls">
+          <label class="to-field"><span>Season</span><select id="to-cseason"></select></label>
+          <button type="button" class="to-toggle" id="to-showall" aria-pressed="false">Show all</button>
+        </div>
+      </div>
+      <div id="to-coaches" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="error-state.js"></script>
+  <script src="timeouts-core.js"></script>
+  <script src="timeouts.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
