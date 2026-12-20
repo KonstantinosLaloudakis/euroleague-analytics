@@ -61,9 +61,49 @@ def test_prunes_stale_and_skipped(tmp_path):
 
 def test_other_season_dirs_untouched_and_indexed(tmp_path):
     cache, out, pi = _setup(tmp_path, {1: (1, 2, 3, 4)})
-    os.makedirs(os.path.join(out, '2019'))
-    with open(os.path.join(out, '2019', '5.json'), 'w') as f:
-        f.write('{}')
+    _game_file(out, 2019, 5, 'AAA', 'BBB')
     build_rotations.build(cache, out, pi, None)
     assert os.path.exists(os.path.join(out, '2019', '5.json'))
     assert json.load(open(os.path.join(out, 'index.json')))['seasons'] == [2019, 2020]
+
+
+def _game_file(out, season, gc, ta, tb):
+    d = os.path.join(out, str(season))
+    os.makedirs(d, exist_ok=True)
+    players = [{'code': 'P1', 'name': 'One', 't': 'a', 'st': 1, 'sec': 600, 'pm': 0, 'iv': [[0, 600, 0]]},
+               {'code': None, 'name': 'Two', 't': 'b', 'st': 0, 'sec': 60, 'pm': 0, 'iv': [[600, 660, 0]]}]
+    with open(os.path.join(d, f'{gc}.json'), 'w', encoding='utf-8') as f:
+        json.dump({'gc': gc, 'ta': ta, 'tb': tb, 'len': 2400, 'approx': False, 'gt': None,
+                   'players': players}, f)
+
+
+def test_summaries_from_disk_without_lineup_csvs(tmp_path):
+    out = str(tmp_path / 'out')
+    cache = tmp_path / 'cache'
+    cache.mkdir()
+    _game_file(out, 2019, 1, 'AAA', 'BBB')
+    _game_file(out, 2019, 2, 'BBB', 'AAA')
+    rep = build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
+    assert rep['teams_written'] == 1 and rep['teams_unchanged'] == 0
+    t = json.load(open(os.path.join(out, 'teams', '2019.json'), encoding='utf-8'))
+    assert t['season'] == 2019 and sorted(t['teams']) == ['AAA', 'BBB']
+    assert t['teams']['AAA']['games'] == 2
+    assert t['teams']['AAA']['players'][0]['heat'][0] == 50
+    assert json.load(open(os.path.join(out, 'index.json'))) == {'seasons': [2019]}
+    rep2 = build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
+    assert rep2['teams_written'] == 0 and rep2['teams_unchanged'] == 1
+    assert json.load(open(os.path.join(out, 'index.json'))) == {'seasons': [2019]}
+
+
+def test_stale_summary_removed(tmp_path):
+    out = str(tmp_path / 'out')
+    cache = tmp_path / 'cache'
+    cache.mkdir()
+    _game_file(out, 2019, 1, 'AAA', 'BBB')
+    os.makedirs(os.path.join(out, 'teams'))
+    for n in ('2018.json', '2019.json'):
+        with open(os.path.join(out, 'teams', n), 'w') as f:
+            f.write('{}')
+    build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
+    assert sorted(os.listdir(os.path.join(out, 'teams'))) == ['2019.json']
+    assert json.load(open(os.path.join(out, 'index.json')))['seasons'] == [2019]

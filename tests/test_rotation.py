@@ -136,3 +136,68 @@ def test_overtime_bars_past_2400():
     assert rot['len'] == 2700
     assert by_name(rot, 'H6', 'a')['iv'] == [[2400, 2700, 2]]
     assert by_name(rot, 'H1', 'a')['iv'] == [[0, 2700, 2]]
+
+
+# ---- team_heat ----
+from rotation import team_heat
+
+
+def _pl(code, name, t, st, sec, iv):
+    return {'code': code, 'name': name, 't': t, 'st': st, 'sec': sec, 'pm': 0, 'iv': iv}
+
+
+def _g(gc, ta, tb, players):
+    return {'gc': gc, 'ta': ta, 'tb': tb, 'len': 2400, 'approx': False, 'gt': None, 'players': players}
+
+
+def _two_games():
+    g1 = _g(1, 'X', 'Y', [
+        _pl('P1', 'One', 'a', 1, 600, [[0, 600, 0]]),
+        _pl('P2', 'Two', 'a', 1, 1200, [[0, 1230, 0]]),
+        _pl(None, 'Nocode', 'a', 0, 0, []),
+        _pl('Q1', 'Que', 'b', 1, 60, [[0, 60, 0]]),
+    ])
+    g2 = _g(2, 'Z', 'X', [
+        _pl('P1', 'One', 'b', 1, 300, [[0, 300, 0]]),
+        _pl('P2', 'Two', 'b', 0, 1230, [[1230, 2460, 0]]),
+        _pl('Z1', 'Zed', 'a', 1, 60, [[0, 60, 0]]),
+    ])
+    return [g1, g2]
+
+
+def test_team_heat_minute_zero_and_gp_gs_mpg():
+    out = team_heat(_two_games())
+    x = out['X']
+    assert x['games'] == 2
+    by = {p['name']: p for p in x['players']}
+    assert by['One']['heat'][0] == 100 and len(by['One']['heat']) == 40
+    assert by['One']['gp'] == 2 and by['One']['gs'] == 2
+    assert by['One']['mpg'] == 7.5            # (600 + 300) / 2 / 60
+    assert by['Two']['gs'] == 1 and by['Two']['heat'][0] == 50
+
+
+def test_team_heat_run_end_exclusive_start_inclusive():
+    ends = _g(1, 'X', 'Y', [_pl('PE', 'End', 'a', 1, 1230, [[0, 1230, 0]])])
+    starts = _g(2, 'X', 'Y', [_pl('PS', 'Start', 'a', 0, 1170, [[1230, 2400, 0]])])
+    by = {p['name']: p for p in team_heat([ends, starts])['X']['players']}
+    assert by['End']['heat'][19] == 50 and by['End']['heat'][20] == 0      # end exclusive
+    assert by['Start']['heat'][19] == 0 and by['Start']['heat'][20] == 50  # start inclusive
+
+
+def test_team_heat_zero_second_player_counts_in_gp_not_heat():
+    by = {p['name']: p for p in team_heat(_two_games())['X']['players']}
+    n = by['Nocode']
+    assert n['code'] is None and n['gp'] == 1 and n['gs'] == 0 and n['mpg'] == 0
+    assert max(n['heat']) == 0
+
+
+def test_team_heat_ordering_and_traded_player():
+    games = _two_games()
+    out = team_heat(games)
+    assert [p['name'] for p in out['X']['players']] == ['Two', 'One', 'Nocode']
+    # Two (mpg 13.7) > One (7.5) > Nocode (0)
+    games.append(_g(3, 'Y', 'W', [_pl('P1', 'One', 'a', 1, 600, [[0, 600, 0]])]))
+    out = team_heat(games)
+    assert out['Y']['games'] == 2 and out['W']['games'] == 1
+    assert [p['gp'] for p in out['Y']['players'] if p['name'] == 'One'] == [1]
+    assert [p['gp'] for p in out['X']['players'] if p['name'] == 'One'] == [2]

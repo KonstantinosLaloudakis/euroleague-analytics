@@ -4,11 +4,14 @@ Rotation files: who was on court when, one JSON per game (Replay rotation card).
 Reads:  data_cache/pbp_lineups_{season}.csv, data_cache/games_{season}.csv
 Writes: docs/data/rotations/{season}/{gamecode}.json for seasons whose CSV exists (stale and
         low-coverage game files in those seasons are removed), and docs/data/rotations/index.json
-        over every season directory on disk with at least one game file
+        over every season directory on disk with at least one game file, and
+        docs/data/rotations/teams/{season}.json (per-team rotation heat) from the game files on disk
+        for every such season directory (stale summaries are removed)
 """
 
 import argparse
 import glob
+import json
 import os
 import re
 
@@ -20,7 +23,7 @@ from build_onoff import (_season_name_codes, load_home_map, load_name_fallback,
                          write_if_changed)
 from lineup_utils import extract_stints_detailed, order_lineup_cols
 from onoff import resolve_codes
-from rotation import game_length, game_rotation
+from rotation import game_length, game_rotation, team_heat
 
 
 def build_season(season, cache_dir, out_dir, fallback, wp=None):
@@ -67,12 +70,44 @@ def build_season(season, cache_dir, out_dir, fallback, wp=None):
     return written, unchanged, skipped, removed
 
 
-def build(cache_dir, out_dir, player_index, wp):
+def _season_dirs(out_dir):
+    """Season directories on disk with at least one game file, as sorted ints."""
+    return sorted(int(n) for n in os.listdir(out_dir)
+                  if re.fullmatch(r'\d{4}', n) and os.path.isdir(os.path.join(out_dir, n))
+                  and any(f.endswith('.json') for f in os.listdir(os.path.join(out_dir, n))))
+
+
+def build_teams(out_dir, seasons):
+    """Write teams/{season}.json from the game files on disk; remove summaries of other seasons.
+    Returns (written, unchanged)."""
+    teams_dir = os.path.join(out_dir, 'teams')
+    os.makedirs(teams_dir, exist_ok=True)
+    written = unchanged = 0
+    for season in seasons:
+        season_dir = os.path.join(out_dir, str(season))
+        games = []
+        for name in sorted(os.listdir(season_dir)):
+            if re.fullmatch(r'\d+\.json', name):
+                with open(os.path.join(season_dir, name), encoding='utf-8') as f:
+                    games.append(json.load(f))
+        if write_if_changed(os.path.join(teams_dir, f'{season}.json'),
+                            {'season': season, 'teams': team_heat(games)}):
+            written += 1
+        else:
+            unchanged += 1
+    keep = {f'{s}.json' for s in seasons}
+    for name in os.listdir(teams_dir):
+        if re.fullmatch(r'\d{4}\.json', name) and name not in keep:
+            os.remove(os.path.join(teams_dir, name))
+    return written, unchanged
+
+
+def build(cache_dir, out_dir, player_index, wp, teams_only=False):
     report = {'seasons': {}, 'games_written': 0, 'games_unchanged': 0,
-              'games_skipped': 0, 'removed': 0}
-    fallback = load_name_fallback(player_index)
+              'games_skipped': 0, 'removed': 0, 'teams_written': 0, 'teams_unchanged': 0}
+    fallback = None if teams_only else load_name_fallback(player_index)
     os.makedirs(out_dir, exist_ok=True)
-    for path in sorted(glob.glob(os.path.join(cache_dir, 'pbp_lineups_*.csv'))):
+    for path in [] if teams_only else sorted(glob.glob(os.path.join(cache_dir, 'pbp_lineups_*.csv'))):
         m = re.search(r'pbp_lineups_(\d+)\.csv$', path)
         if not m:
             continue
@@ -83,10 +118,9 @@ def build(cache_dir, out_dir, player_index, wp):
         report['games_unchanged'] += u
         report['games_skipped'] += s
         report['removed'] += r
-    seasons = sorted(int(n) for n in os.listdir(out_dir)
-                     if re.fullmatch(r'\d{4}', n) and os.path.isdir(os.path.join(out_dir, n))
-                     and any(f.endswith('.json') for f in os.listdir(os.path.join(out_dir, n))))
+    seasons = _season_dirs(out_dir)
     write_if_changed(os.path.join(out_dir, 'index.json'), {'seasons': seasons})
+    report['teams_written'], report['teams_unchanged'] = build_teams(out_dir, seasons)
     return report
 
 
@@ -95,15 +129,20 @@ def main():
     ap.add_argument('--cache-dir', default='data_cache')
     ap.add_argument('--out-dir', default=os.path.join('docs', 'data', 'rotations'))
     ap.add_argument('--player-index', default=os.path.join('docs', 'data', 'current', 'player_index.json'))
+    ap.add_argument('--teams-only', action='store_true',
+                    help='only rewrite teams/{season}.json from the game files on disk')
     a = ap.parse_args()
-    if not glob.glob(os.path.join(a.cache_dir, 'pbp_lineups_*.csv')):
-        print(f"No pbp_lineups_*.csv files found in {a.cache_dir}/")
-        return
-    wp = garbage_time.model_wp()   # raises before anything is written when the model is missing
-    report = build(a.cache_dir, a.out_dir, a.player_index, wp)
+    has_csv = bool(glob.glob(os.path.join(a.cache_dir, 'pbp_lineups_*.csv')))
+    if not has_csv:
+        print(f"No pbp_lineups_*.csv files found in {a.cache_dir}/; rebuilding team summaries only")
+    teams_only = a.teams_only or not has_csv
+    # raises before anything is written when the model is missing
+    wp = None if teams_only else garbage_time.model_wp()
+    report = build(a.cache_dir, a.out_dir, a.player_index, wp, teams_only)
     for season, r in report['seasons'].items():
         print(f"  {season}: {r['written']} written, {r['unchanged']} unchanged, "
               f"{r['skipped']} skipped, {r['removed']} removed")
+    print(f"  teams: {report['teams_written']} written, {report['teams_unchanged']} unchanged")
 
 
 if __name__ == '__main__':
