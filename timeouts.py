@@ -1,7 +1,8 @@
 """Timeouts: run decision points, season summaries and the all-seasons index (pure helpers).
 
-A decision point is a scoring play that leaves a run at RUN_MIN points or more. Each one is judged
-with and without a timeout by the victim; see superpowers/specs/2026-12-20-timeouts-design.md.
+A decision point is the end of a scoring trip (a basket with its and-one, or a trip of free throws) that leaves a
+run at RUN_MIN points or more. Each one is judged with and without a timeout by the victim; see
+superpowers/specs/2026-12-20-timeouts-design.md.
 """
 from collections import Counter
 
@@ -9,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 import coaches
+from big_moments import _is_minute_only
 from lineup_utils import _clock_step
 
 RUN_MIN = 8
@@ -17,6 +19,11 @@ MIN_LEFT = 120          # decision points with less than this left in the period
 Q4_END = 180            # ... and the last this-many seconds of the 4th quarter
 BUCKETS = ['8-9', '10-11', '12-13', '14+']
 PRIOR_K = 30
+NO_PRIOR_K = 20         # a coach's own no-timeout mean per bucket is shrunk toward the league's with this weight
+FT_TYPES = {'FTM', 'FTA'}
+# Dead-ball rows that can sit between a basket and the scorer's free throws of the same trip: fouls, foul drawn,
+# substitutions, timeouts, assists, coach's challenges.
+TRIP_GAP = {'', 'AS', 'RV', 'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'IN', 'OUT', 'TOUT', 'TOUT_TV', 'CCH'}
 COACH_FIRST_SEASON = coaches.COACH_FIRST_SEASON
 
 
@@ -67,8 +74,27 @@ def detect_teams(game_df):
     return a, b
 
 
+def _trip_tail(i, team, ptype, codes, per, rem, minute_only):
+    """Index of the last free throw by `team` that belongs to the same trip as scoring row `i` (the basket's
+    and-one, the rest of a free-throw trip), or `i` when none follows. The scan crosses only dead-ball rows
+    (TRIP_GAP, or the scorer's rebound of its own missed free throw) and needs the same clock unless the game's
+    clocks are minute-only."""
+    last = i
+    for j in range(i + 1, len(ptype)):
+        if ptype[j] in FT_TYPES and codes[j] == team:
+            if not minute_only and (per[j] != per[i] or rem[j] != rem[i]):
+                break
+            last = j
+        elif ptype[j] not in TRIP_GAP and not (ptype[j] == 'O' and codes[j] == team):
+            break               # (the scorer's own rebound row after a missed free throw keeps the trip)
+    return last
+
+
 def decision_points(game_df, gt=None):
-    """Counted decision points of one game (rows in file order, `gt` = garbage flag per row)."""
+    """Counted decision points of one game (rows in file order, `gt` = garbage flag per row).
+
+    A scoring trip (a basket and its and-one, or a trip of free throws) is one scoring play, judged from the
+    trip's last row, with the run size after the whole trip."""
     teams = detect_teams(game_df)
     if teams is None:
         return []
@@ -79,6 +105,7 @@ def decision_points(game_df, gt=None):
     ptype = [str(t).strip() for t in g['PLAYTYPE'].fillna('').to_numpy()]
     codes = [str(c).strip() if isinstance(c, str) else '' for c in g['CODETEAM'].to_numpy()]
     periods, markers = g['PERIOD'].to_numpy(), g['MARKERTIME'].to_numpy()
+    minute_only = _is_minute_only(markers)
     state = (None, None, 0)
     per, rem, clk = [0] * n, [0] * n, [0] * n
     for i in range(n):
@@ -87,9 +114,10 @@ def decision_points(game_df, gt=None):
     scoring = [i for i in range(n) if da[i] or db[i]]
     out = []
     run_team, run_pts, run_id = None, 0, 0
+    trip_first = None
     for k, i in enumerate(scoring):
         if da[i] and db[i]:
-            run_team, run_pts = None, 0
+            run_team, run_pts, trip_first = None, 0, None
             continue
         scorer, pts = (team_a, da[i]) if da[i] else (team_b, db[i])
         if scorer == run_team:
@@ -97,22 +125,28 @@ def decision_points(game_df, gt=None):
         else:
             run_team, run_pts = scorer, pts
             run_id += 1
+            trip_first = None
+        if trip_first is None:
+            trip_first = i
+        tail = _trip_tail(i, scorer, ptype, codes, per, rem, minute_only)
+        nxt = scoring[k + 1] if k + 1 < len(scoring) else n
+        if nxt <= tail and (da[nxt] if scorer == team_a else db[nxt]) and not (da[nxt] and db[nxt]):
+            continue                    # mid-trip: the runner's own free throw comes next
+        first, trip_first = trip_first, None
         if run_pts < RUN_MIN:
             continue
-        if rem[i] < MIN_LEFT or per[i] >= 5 or (per[i] == 4 and rem[i] <= Q4_END):
+        if rem[tail] < MIN_LEFT or per[tail] >= 5 or (per[tail] == 4 and rem[tail] <= Q4_END):
             continue
-        if gt is not None and bool(gt[i]):
+        if gt is not None and bool(gt[tail]):
             continue
         victim = team_b if scorer == team_a else team_a
-        nxt = scoring[k + 1] if k + 1 < len(scoring) else n
-        called = any(ptype[j] == 'TOUT' and codes[j] == victim for j in range(i + 1, nxt))
+        called = any(ptype[j] == 'TOUT' and codes[j] == victim for j in range(first + 1, nxt))
         stop = False
         if k + 1 < len(scoring):
-            j = scoring[k + 1]
-            stop = bool(da[j] if victim == team_a else db[j]) and not (da[j] and db[j])
+            stop = bool(da[nxt] if victim == team_a else db[nxt]) and not (da[nxt] and db[nxt])
         net = 0
         for j in scoring[k + 1:]:
-            if per[j] != per[i] or clk[j] - clk[i] > WINDOW:
+            if per[j] != per[tail] or clk[j] - clk[tail] > WINDOW:
                 break
             vic, run = (da[j], db[j]) if victim == team_a else (db[j], da[j])
             net += int(vic) - int(run)
@@ -123,7 +157,8 @@ def decision_points(game_df, gt=None):
 
 def _blank_row(team, key, name):
     return {'team': team, 'coach': key, 'name': name, 'games': 0, '_runs': set(), 'runs_to': 0, 'trig_sum': 0,
-            'to_n': [0] * len(BUCKETS), 'to_stop': 0, 'to_net': 0, 'no_n': 0, 'no_stop': 0, 'no_net': 0}
+            'to_n': [0] * len(BUCKETS), 'to_stop': 0, 'to_net': 0, 'no_n': 0, 'no_stop': 0, 'no_net': 0,
+            'no_b': [[0, 0, 0] for _ in BUCKETS]}
 
 
 def season_summary(season, games, coach_games, approx, keys=None, names=None):
@@ -175,12 +210,16 @@ def season_summary(season, games, coach_games, approx, keys=None, names=None):
                 row['no_n'] += 1
                 row['no_stop'] += int(p['stop'])
                 row['no_net'] += p['net']
+                nb = row['no_b'][idx]
+                nb[0] += 1
+                nb[1] += int(p['stop'])
+                nb[2] += p['net']
     out = []
     for (t, key), row in sorted(rows.items(), key=lambda kv: (kv[0][0], kv[0][1] is None, kv[0][1] or '')):
         row = dict(row)
         row['runs'] = len(row.pop('_runs'))
         out.append({k: row[k] for k in ('team', 'coach', 'name', 'games', 'runs', 'runs_to', 'trig_sum', 'to_n',
-                                        'to_stop', 'to_net', 'no_n', 'no_stop', 'no_net')})
+                                        'to_stop', 'to_net', 'no_n', 'no_stop', 'no_net', 'no_b')})
     return {'season': season, 'approx': bool(approx), 'league': league, 'rows': out}
 
 
@@ -213,7 +252,7 @@ def index_payload(season_files):
             c = coach.setdefault(r['coach'], {
                 'coach': r['coach'], 'name': r['name'], 'teams': [], 'seasons': [], 'games': 0, 'runs': 0,
                 'runs_to': 0, 'trig_sum': 0, 'to_n': [0] * len(BUCKETS), 'to_stop': 0, 'to_net': 0,
-                'no_n': 0, 'no_stop': 0, 'no_net': 0})
+                'no_n': 0, 'no_stop': 0, 'no_net': 0, 'no_b': [[0, 0, 0] for _ in BUCKETS]})
             if r['team'] not in c['teams']:
                 c['teams'].append(r['team'])
             if f['season'] not in c['seasons']:
@@ -221,11 +260,12 @@ def index_payload(season_files):
             for k in ('games', 'runs', 'runs_to', 'trig_sum', 'to_stop', 'to_net', 'no_n', 'no_stop', 'no_net'):
                 c[k] += r[k]
             c['to_n'] = [x + y for x, y in zip(c['to_n'], r['to_n'])]
+            c['no_b'] = [[x + y for x, y in zip(cb, rb)] for cb, rb in zip(c['no_b'], r['no_b'])]
     for c in coach.values():
         c['seasons'].sort()
         c['teams'].sort()
     coach_list = sorted(coach.values(), key=lambda c: (-c['runs'], c['name'] or ''))
     return {'seasons': [f['season'] for f in files],
             'constants': {'run_min': RUN_MIN, 'window': WINDOW, 'buckets': BUCKETS, 'prior_k': PRIOR_K,
-                          'coach_first_season': COACH_FIRST_SEASON},
+                          'no_prior_k': NO_PRIOR_K, 'coach_first_season': COACH_FIRST_SEASON},
             'league_all': league_all, 'trend': trend, 'coaches': coach_list}

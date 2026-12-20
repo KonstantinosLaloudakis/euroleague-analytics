@@ -39,14 +39,23 @@
       + ' of the time; teams that didn\u2019t, ' + pct(all.no.stop) + '.';
   }
 
-  function coachRows(rows, leagueAll, priorK) {
+  /* Timeout edge: net points after each of the row's timeouts minus what the same coach's team got without one
+     at the same run size (its own no-timeout mean per bucket, shrunk toward the league's all-seasons mean with
+     weight noPriorK), per timeout, shrunk toward zero by n / (n + priorK). */
+  function coachRows(rows, leagueAll, priorK, noPriorK) {
+    const k0 = noPriorK || 0;
     const noMean = BUCKETS.map(k => {
       const a = leagueAll[k] && leagueAll[k].no;
       return a && a[0] ? a[2] / a[0] : 0;
     });
     return rows.map(r => {
       const n = r.to_n.reduce((s, x) => s + x, 0);
-      const expected = r.to_n.reduce((s, x, i) => s + x * noMean[i], 0);
+      const own = r.no_b || BUCKETS.map(() => [0, 0, 0]);
+      const expected = r.to_n.reduce((s, x, i) => {
+        const b = own[i] || [0, 0, 0];
+        const den = b[0] + k0;
+        return s + x * (den ? (b[2] + k0 * noMean[i]) / den : noMean[i]);
+      }, 0);
       return {
         key: r.coach || null,
         name: r.coach ? (r.name || r.coach) : NOT_RECORDED,
@@ -56,7 +65,7 @@
         calledPct: r.runs ? r.runs_to / r.runs : null,
         trigger: r.runs_to ? r.trig_sum / r.runs_to : null,
         stopPct: n ? r.to_stop / n : null,
-        vsExp: n ? ((r.to_net - expected) / n) * (n / (n + priorK)) : null,
+        edge: n ? ((r.to_net - expected) / n) * (n / (n + priorK)) : null,
         n,
       };
     });

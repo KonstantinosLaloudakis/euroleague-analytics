@@ -10,9 +10,10 @@ const to = {
   index: null,
   files: {},        // season -> Promise of the file
   coachSeason: 'all',
-  sort: { col: 'vsExp', dir: 'desc' },
+  sort: { col: 'edge', dir: 'desc' },
   showAll: false,
-  token: 0,
+  token: 0,         // verdict requests
+  coachToken: 0,    // coaches requests
 };
 
 const $ = id => document.getElementById(id);
@@ -65,7 +66,7 @@ function renderVerdict(league) {
     + '<p class="to-why">Runs often end by themselves, because the trailing team usually scores next anyway. So a timeout is judged against'
     + ' the same situation without one (same run size), never against &ldquo;did the run stop&rdquo;. Net points are the trailing'
     + ' team&rsquo;s points minus the runner&rsquo;s over the next 2 minutes.</p>'
-    + '<p class="to-note">Decision points: the moment a run reaches 8+ points. Excludes the last 2 minutes of a period, the last 3 minutes of the 4th quarter, overtime and garbage time.</p>';
+    + '<p class="to-note">Decision points: the moment a run reaches 8+ points, counted after the free throws of that trip (an and-one, say). Excludes the last 2 minutes of a period, the last 3 minutes of the 4th quarter, overtime and garbage time.</p>';
 }
 
 async function showVerdict(season) {
@@ -88,7 +89,7 @@ const COLS = [
   { col: 'calledPct', label: 'Called timeout' },
   { col: 'trigger', label: 'Avg run when called' },
   { col: 'stopPct', label: 'Scored next after timeout' },
-  { col: 'vsExp', label: 'vs expected' },
+  { col: 'edge', label: 'Timeout edge' },
 ];
 
 function coachCell(r) {
@@ -99,9 +100,9 @@ function coachCell(r) {
 
 function renderCoaches(season) {
   const rows = season === 'all' ? to.index.coaches : season.rows;
-  const priorK = to.index.constants.prior_k;
+  const c = to.index.constants;
   const min = season === 'all' ? TO_MIN_RUNS_ALL : TO_MIN_RUNS_SEASON;
-  const all = TimeoutsCore.coachRows(rows, to.index.league_all, priorK);
+  const all = TimeoutsCore.coachRows(rows, to.index.league_all, c.prior_k, c.no_prior_k);
   const shown = TimeoutsCore.sortRows(TimeoutsCore.filterRows(all, min, to.showAll), to.sort.col, to.sort.dir);
   const hidden = all.length - TimeoutsCore.filterRows(all, min, false).length;
   if (!shown.length) {
@@ -115,12 +116,12 @@ function renderCoaches(season) {
     return '<th class="' + (c.cls || '') + '"' + aria + '><button type="button" data-col="' + c.col + '">' + c.label + arrow + '</button></th>';
   }).join('');
   const body = shown.map(r => {
-    const cls = r.vsExp == null ? '' : r.vsExp > 0 ? ' to-pos' : r.vsExp < 0 ? ' to-neg' : '';
+    const cls = r.edge == null ? '' : r.edge > 0 ? ' to-pos' : r.edge < 0 ? ' to-neg' : '';
     return '<tr><td class="l">' + coachCell(r) + '</td><td>' + r.games + '</td><td>' + r.runs + '</td>'
       + '<td>' + (r.calledPct == null ? '–' : (r.calledPct * 100).toFixed(0) + '%') + '</td>'
       + '<td>' + (r.trigger == null ? '–' : r.trigger.toFixed(1)) + '</td>'
       + '<td>' + fmtPct(r.stopPct) + '</td>'
-      + '<td class="' + cls.trim() + '">' + fmtNet(r.vsExp) + '<small>n = ' + r.n + '</small></td></tr>';
+      + '<td class="' + cls.trim() + '">' + fmtNet(r.edge) + '<small>n = ' + r.n + '</small></td></tr>';
   }).join('');
   const note = to.showAll
     ? 'Showing every coach. Small samples are shrunk toward zero, but treat rows with few timeouts as noise.'
@@ -129,18 +130,22 @@ function renderCoaches(season) {
     ? '<p class="to-note">Coach names are recorded from 2015-16; earlier seasons list teams only.</p>' : '';
   $('to-coaches').innerHTML = '<div class="to-scroll"><table class="to-table"><thead><tr>' + head + '</tr></thead><tbody>'
     + body + '</tbody></table></div>'
-    + '<p class="to-note"><b>vs expected</b>: net points over the next 2 minutes after one of his timeouts, minus what teams scored'
-    + ' with no timeout in the same run sizes, per timeout, shrunk toward zero for small samples. ' + note + '</p>' + nr;
+    + '<p class="to-note"><b>Timeout edge</b>: net points over the next 2 minutes after the coach&rsquo;s timeouts, minus what the'
+    + ' same coach&rsquo;s team got at the same run sizes without one, per timeout. Comparing with the same team, not the league,'
+    + ' keeps team strength out of it. Small samples are shrunk toward zero. ' + note + '</p>' + nr;
 }
 
 let toCoachFile = null;
 async function showCoaches() {
+  const my = ++to.coachToken;
   try {
     const s = to.coachSeason;
-    toCoachFile = s === 'all' ? 'all' : await loadSeason(s);
+    const file = s === 'all' ? 'all' : await loadSeason(s);
+    if (my !== to.coachToken) return;
+    toCoachFile = file;
     renderCoaches(toCoachFile);
   } catch (e) {
-    $('to-coaches').innerHTML = ErrorState.loadFailed();
+    if (my === to.coachToken) $('to-coaches').innerHTML = ErrorState.loadFailed();
   }
 }
 

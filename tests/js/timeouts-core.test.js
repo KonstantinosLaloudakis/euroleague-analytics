@@ -43,20 +43,36 @@ const LEAGUE_ALL = {
   '14+': { to: [0, 0, 0], no: [10, 5, 0] },
 };
 
-test('coachRows: vs expected is shrunk net above the no-timeout mean', () => {
+test('coachRows: timeout edge with no own no-timeout data falls back to the league mean', () => {
   const row = {
     team: 'MAD', coach: 'LASO|P', name: 'Pablo Laso', games: 30, runs: 40, runs_to: 10, trig_sum: 90,
-    to_n: [6, 4, 0, 0], to_stop: 7, to_net: 8, no_n: 30, no_stop: 15, no_net: 10,
+    to_n: [6, 4, 0, 0], to_stop: 7, to_net: 8, no_n: 0, no_stop: 0, no_net: 0,
+    no_b: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]],
   };
-  const [r] = C.coachRows([row], LEAGUE_ALL, 30);
+  const [r] = C.coachRows([row], LEAGUE_ALL, 30, 20);
   // expected = 6*1 + 4*(-1) = 2; (8-2)/10 = 0.6; shrink 10/40
   assert.equal(r.n, 10);
-  assert.ok(Math.abs(r.vsExp - 0.6 * 10 / 40) < 1e-12);
+  assert.ok(Math.abs(r.edge - 0.6 * 10 / 40) < 1e-12);
   assert.equal(r.calledPct, 0.25);
   assert.equal(r.trigger, 9);
   assert.equal(r.stopPct, 0.7);
   assert.deepEqual(r.teams, ['MAD']);
   assert.equal(r.name, 'Pablo Laso');
+});
+
+test('coachRows: expected per bucket is the coach\'s own no-timeout mean shrunk toward the league', () => {
+  const row = {
+    team: 'MAD', coach: 'LASO|P', name: 'Pablo Laso', games: 30, runs: 40, runs_to: 10, trig_sum: 90,
+    to_n: [6, 4, 0, 0], to_stop: 7, to_net: 8, no_n: 50, no_stop: 30, no_net: 70,
+    no_b: [[20, 12, 60], [30, 18, 10], [0, 0, 0], [0, 0, 0]],
+  };
+  const [r] = C.coachRows([row], LEAGUE_ALL, 30, 20);
+  // 8-9: (60 + 20*1) / (20 + 20) = 2; 10-11: (10 + 20*(-1)) / (30 + 20) = -0.2
+  const expected = 6 * 2 + 4 * -0.2;
+  assert.ok(Math.abs(r.edge - ((8 - expected) / 10) * (10 / 40)) < 1e-12);
+  // a strong team (own no-timeout mean above the league) gets a lower edge than against the league mean
+  const [lg] = C.coachRows([Object.assign({}, row, { no_b: undefined })], LEAGUE_ALL, 30, 20);
+  assert.ok(r.edge < lg.edge);
 });
 
 test('coachRows: trigger null with no timeouts; uses teams list when given', () => {
@@ -66,7 +82,7 @@ test('coachRows: trigger null with no timeouts; uses teams list when given', () 
   assert.equal(r.trigger, null);
   assert.equal(r.calledPct, null);
   assert.equal(r.stopPct, null);
-  assert.equal(r.vsExp, null);
+  assert.equal(r.edge, null);
   assert.deepEqual(r.teams, ['A', 'B']);
 });
 
@@ -86,9 +102,9 @@ test('filterRows keeps rows with enough runs unless showAll', () => {
 });
 
 test('sortRows sorts numbers and names, nulls last, without mutating', () => {
-  const rows = [{ name: 'B', vsExp: 0.1 }, { name: 'A', vsExp: null }, { name: 'C', vsExp: 0.5 }];
-  assert.deepEqual(C.sortRows(rows, 'vsExp', 'desc').map(r => r.name), ['C', 'B', 'A']);
-  assert.deepEqual(C.sortRows(rows, 'vsExp', 'asc').map(r => r.name), ['B', 'C', 'A']);
+  const rows = [{ name: 'B', edge: 0.1 }, { name: 'A', edge: null }, { name: 'C', edge: 0.5 }];
+  assert.deepEqual(C.sortRows(rows, 'edge', 'desc').map(r => r.name), ['C', 'B', 'A']);
+  assert.deepEqual(C.sortRows(rows, 'edge', 'asc').map(r => r.name), ['B', 'C', 'A']);
   assert.deepEqual(C.sortRows(rows, 'name', 'asc').map(r => r.name), ['A', 'B', 'C']);
   assert.equal(rows[0].name, 'B');
 });

@@ -14,18 +14,42 @@ anyway), so a timeout is judged against the same situation without one, never ag
 
 ## Prototype result (all seasons, the rules below)
 
-About 16,000 decision points. The trailing team scored next 60.1% after a timeout at an 8–9 run vs 58.7% without;
-net points over the next 2 minutes +0.51 vs +0.43. Larger runs: no consistent edge either way. The page's headline
-is that timeouts make little measurable difference.
+The first prototype judged every scoring play, including a basket whose and-one free throw was still to come and the
+first of two free throws. Those mid-trip points (about 700) almost never had a timeout (the timeout row comes after
+the free throws) and their "next score" was the runner's own free throw, so they dragged the no-timeout group down
+(scored next 0.0%, net −0.60). Judged only at the end of the scoring trip (final review ruling):
+
+13,885 decision points (2007-08 to 2026-27 so far). Trailing team scored next / net points over the next 2 minutes:
+
+| Run | Timeout (n) | No timeout (n) |
+|---|---|---|
+| 8-9 | 61.3%, +0.51 (1,957) | 65.4%, +0.54 (6,526) |
+| 10-11 | 60.5%, +0.45 (729) | 63.7%, +0.56 (2,562) |
+| 12-13 | 58.7%, +0.46 (252) | 64.3%, +0.71 (1,058) |
+| 14+ | 67.5%, +0.78 (120) | 65.2%, +0.64 (681) |
+| All | 61.1%, +0.50 (3,058) | 64.9%, +0.57 (10,827) |
+
+Teams that call timeout score next a little less often and come out about even on net points; the season-by-season
+net gap ranges from −0.6 to +0.8. Part of the scored-next gap is selection: about one timeout in ten comes only
+after the trailing team has used and lost a possession (scored next about 34% in that group, measured without the
+garbage-time filter), while timeouts called straight after the trip match no timeout (64.1% vs 64.8%). The page's
+headline is that timeouts make little measurable difference.
 
 ## Definitions (exact)
 
 - **Run:** consecutive points by one team with none by the other (free throws count). The **victim** is the other team.
-- **Decision point:** the moment a runner's scoring play leaves the run at `RUN_MIN = 8` points or more. Every such
-  scoring play is a decision point (8-0, then 10-0, …). The victim normally has the ball next.
+- **Scoring trip:** a scoring play and the runner's free throws of the same dead ball (an and-one, the rest of a
+  free-throw trip). A scoring play is mid-trip when the runner's next scoring row is its own free throw (PLAYTYPE
+  `FTM`, CODETEAM = runner) reached across only dead-ball rows (`TRIP_GAP`: fouls, foul drawn, substitutions,
+  timeouts, assists, coach's challenges, the runner's rebound of its own missed free throw, and the runner's `FTM`/
+  `FTA` rows) at the same clock. Minute-only clocks (2007-08 to 2011-12) skip the clock test and rely on the play
+  sequence alone. The trip's last row is its last runner free-throw row (made or missed), or the scoring play.
+- **Decision point:** the end of a runner's scoring trip that leaves the run at `RUN_MIN = 8` points or more, judged
+  from the trip's last row with the run size after the whole trip. Every such trip is a decision point (8-0, then
+  10-0, …). Mid-trip scoring plays are never decision points. The victim normally has the ball next.
 - **Timeout group:** the victim calls a team timeout (PLAYTYPE `TOUT`, CODETEAM = victim; PLAYTYPE values are
-  stripped of spaces) after the decision point and before the next scoring play by either team. TV timeouts
-  (`TOUT_TV`) never count as the victim's timeout.
+  stripped of spaces) anywhere from the trip's first scoring row to the next scoring play by either team after the
+  trip. TV timeouts (`TOUT_TV`) never count as the victim's timeout.
 - **Outcomes,** measured from the decision point for both groups:
   - `stop`: the victim makes the next scoring play (no next score in the game = not stopped);
   - `net`: victim points minus runner points over the next `WINDOW = 120` seconds of game clock, same period only.
@@ -33,7 +57,7 @@ is that timeouts make little measurable difference.
   time (the site's rule, `lineup_utils._garbage_rows` with `garbage_time.model_wp()`; if the model file is missing,
   the build fails, as elsewhere).
 - **Run buckets:** `8-9`, `10-11`, `12-13`, `14+`, by run size at the decision point.
-- **Clock:** `lineup_utils._clock_step`; 2007-08 to 2010-11 have minute-only clocks (`approx`), as on Big Moments.
+- **Clock:** `lineup_utils._clock_step`; 2007-08 to 2011-12 have minute-only clocks (`approx`), as on Big Moments.
 - **Teams A/B:** A = home. Team codes come from the scoring rows (the team whose `POINTS_A` rises is A).
 
 ## Coaches
@@ -45,9 +69,21 @@ is that timeouts make little measurable difference.
   "PASCUAL, XAVI"). Identity key = (first surname token, first-name initial): with a comma, surname = text before
   it and first name = first token after; without, surname = first token and first name = last token. Display name =
   the most common comma-form spelling for that key, as "First Last" in title case (fallback: the most common
-  spelling, title case). A name without a comma may be surname-first or first-name-first ("VELJKO MRSIC" next to
-  "MRSIC, VELJKO"): it takes the first candidate key (first token, second token, last token as the surname) that is
-  the key of a comma-form name in the cached data, else the first-token rule; one mapping is built over all seasons.
+  spelling, title case, with a leading surname moved last; `coaches.DISPLAY_NAMES` overrides both). A name without a comma may be surname-first or first-name-first ("VELJKO MRSIC" next to
+  "MRSIC, VELJKO"): it takes the first candidate key (surname = first token with the last or the second token as
+  first name, then surname = second or last token with the first token as first name) that is the key of a
+  comma-form name in the cached data, else the first-token rule; one mapping is built over all seasons.
+- After that mapping, keys that coach the same team in the same season merge (union-find) when their surnames share a
+  token of 4+ letters or are within Levenshtein distance 2 (1 when either surname is under 6 letters): "ATAMAN,
+  HALIL ERGIN" with "ATAMAN, ERGIN", "TINCHIERI"/"TRINCHERIE"/"TRINCHERI" with "TRINCHIERI", "IVANOV" with
+  "IVANOVIC". The key with the most games names the group. Two coaches of one team in one season with unrelated
+  surnames stay apart (interim coaches). `coaches.resolve` applies all of this.
+- `coaches.ALIASES` (raw name or key → canonical key, reviewed) joins what the rules cannot see ("ZELIMIR,
+  OBRADOVIC", "PHILIPPE HERVE"); `coaches.DISPLAY_NAMES` (key → name) sets the name a coach is known by ("Ergin
+  Ataman", "David Blatt", "Xavi Pascual", "Zeljko Obradovic").
+- `build_timeouts.py --coach-report` prints every merge, the aliases, keys with under 3 games that share a
+  team-season with another key, and similar surnames with the same initial that never share one; run it after new
+  coach seasons are seeded and extend the two dicts.
 - A coach row is per (season, team, coach): mid-season changes split naturally because the coach is per game.
 
 ## Data
@@ -56,17 +92,24 @@ is that timeouts make little measurable difference.
   net_sum]`), `rows` (one per team-coach: `team`, `coach` key or null, `name` or null, `games`, `runs` = distinct
   runs that reached a counted decision point, `runs_to` = those with at least one victim timeout at a counted
   decision point, `trig_sum` = Σ run size at the first such timeout per run, `to_n` per bucket (list of 4),
-  `to_stop`, `to_net` (sums over its timeout decision points), `no_n`, `no_stop`, `no_net` (its no-timeout ones)).
+  `to_stop`, `to_net` (sums over its timeout decision points), `no_n`, `no_stop`, `no_net` (its no-timeout ones),
+  `no_b` (its no-timeout ones per bucket, list of 4 `[n, stop_sum, net_sum]`)).
 - `docs/data/timeouts/index.json`: `seasons` (newest first), `constants` (`run_min`, `window`, buckets, `prior_k`,
-  `coach_first_season`), `league_all` (bucket sums over all seasons), `trend` (per season: decision points, timeout
-  share, stop and net with and without timeout), `coaches` (all-time per coach key over seasons with names: name,
-  teams, seasons, games, runs, runs_to, trig_sum, timeout count, stop and net sums, expected stop and net sums).
-- **Expected** for a coach = Σ over buckets of (his timeout count in bucket × league all-seasons no-timeout mean in
-  that bucket). The table shows **vs expected** = (observed − expected) / timeouts, shrunk by n / (n + `prior_k`),
-  `prior_k = 30`.
-- `build_timeouts.py`: default run rebuilds the current season file and the index (past season files are read from
-  disk, like the heatmaps); `--all` rebuilds every season with play-by-play. Files are rewritten only when bytes change.
-- `fetch_coaches.py`: incremental (fetch only games missing from the cache, gamecodes from the season's PBP),
+  `no_prior_k`, `coach_first_season`), `league_all` (bucket sums over all seasons), `trend` (per season: decision
+  points, timeout share, stop and net with and without timeout), `coaches` (all-time per coach key over seasons with
+  names, with the season-row fields summed: name, teams, seasons, games, runs, runs_to, trig_sum, `to_n`, stop and net
+  sums, `no_b`).
+- **Timeout edge** (final review ruling; replaces "vs expected", which compared a coach with the league and so mostly
+  measured team strength): expected per bucket = (row `no_b` net sum + `NO_PRIOR_K` × league all-seasons no-timeout
+  mean in that bucket) / (row `no_b` count + `NO_PRIOR_K`), `NO_PRIOR_K = 20`; edge = (to_net − Σ_b to_n[b] ×
+  expected_b) / n, shrunk by n / (n + `prior_k`), `prior_k = 30`. Net points per timeout against the same coach's
+  own results without one, computed in the browser for season rows and the all-time coaches alike.
+- `build_timeouts.py`: default run rebuilds every season from `COACH_FIRST_SEASON` to the current one and the index
+  (so one coach key map holds across those files; earlier season files are read from disk); `--all` rebuilds every
+  season with play-by-play; `--coach-report` prints the coach merges and keys to check, then exits. Files are
+  rewritten only when bytes change.
+- `fetch_coaches.py`: incremental (fetch only games missing from the cache, gamecodes from the season's PBP; for the
+  current season, also games whose cached names are both blank),
   `--season S`, `--all` (2015 to current). Polite 0.15 s between requests, 3 tries. Runs in Phase 1 after
   `fetch_pbp.py`; `refresh_data.yml` commits `data_cache/coaches_*.json`.
 - Phase 2: `build_timeouts.py` after `build_twins.py`.
@@ -77,9 +120,11 @@ is that timeouts make little measurable difference.
    built from the numbers ("After an opponent run of 8+, teams that called timeout scored next 59.7% of the time;
    teams that didn't, 58.6%."). Per bucket, two horizontal bars each for "Scored next" and "Net points, next 2 min":
    Timeout vs No timeout, values labelled, legend, n shown. Below: one line on why the comparison is to no timeout.
+   Current all-seasons sentence: "After an opponent run of 8+, teams that called timeout scored next 61.1% of the
+   time; teams that didn't, 64.9%."
 2. **Coaches card** — picker: "All seasons (2015-16 on)" default, then each season. Sortable table: Coach (team
-   logos), Games, Runs faced, Called timeout %, Avg run when called, Scored next after timeout %, vs expected (net
-   points per timeout, signed, one decimal). Minimum runs faced: 40 all-time, 8 in a season, with a "Show all" toggle.
+   logos), Games, Runs faced, Called timeout %, Avg run when called, Scored next after timeout %, Timeout edge (net
+   points per timeout vs the same coach's own results without one, signed, two decimals). Minimum runs faced: 40 all-time, 8 in a season, with a "Show all" toggle.
    Seasons before 2015-16 list teams with "Coach not recorded".
 3. Phones: 390 px with no sideways page scroll (the table scrolls inside its card).
 - About page entry; CLAUDE.md data-file entry; nav entry (tests enforce the placeholder).

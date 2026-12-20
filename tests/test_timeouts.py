@@ -98,6 +98,72 @@ def test_no_next_score_is_not_a_stop():
     assert pts[0]['stop'] is False and pts[0]['net'] == 0
 
 
+def run6(tail):
+    """A leads 2-0, then B runs 6-0 by 07:30; `tail` continues the game."""
+    return game([(1, '09:59', '2FGM', A, 2, None), (1, '09:00', '3FGM', B, 2, 3), (1, '08:30', '3FGM', B, 2, 6)]
+                + tail)
+
+
+def test_and_one_is_one_decision_point_after_the_free_throw():
+    pts = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:30', 'AS', B, None, None),
+                                  (1, '07:30', 'CM', A, None, None), (1, '07:30', 'RV', B, None, None),
+                                  (1, '07:30', 'FTM', B, 2, 9), (1, '07:10', '2FGM', A, 4, 9)]))
+    assert len(pts) == 1
+    p = pts[0]
+    assert p['run'] == 9 and p['bucket'] == '8-9' and p['stop'] is True and p['net'] == 2 and p['to'] is False
+
+
+def test_two_free_throws_first_reaches_8():
+    pts = T.decision_points(run6([(1, '07:30', 'CM', A, None, None), (1, '07:30', 'RV', B, None, None),
+                                  (1, '07:30', 'FTM', B, 2, 7), (1, '07:30', 'FTM', B, 2, 8),
+                                  (1, '07:30', 'FTM', B, 2, 9), (1, '07:00', '2FGM', A, 4, 9)]))
+    assert [(p['run'], p['stop']) for p in pts] == [(9, True)]
+
+
+def test_missed_last_free_throw_still_one_point():
+    pts = T.decision_points(run6([(1, '07:30', 'FTM', B, 2, 7), (1, '07:30', 'FTM', B, 2, 8),
+                                  (1, '07:30', 'FTA', B, None, None), (1, '07:28', 'D', A, None, None),
+                                  (1, '07:10', '2FGM', A, 4, 8)]))
+    assert [(p['run'], p['stop']) for p in pts] == [(8, True)]
+
+
+def test_team_rebound_between_free_throws_keeps_the_trip():
+    pts = T.decision_points(run6([(1, '07:30', 'FTM', B, 2, 7), (1, '07:30', 'FTM', B, 2, 8),
+                                  (1, '07:30', 'FTA', B, None, None), (1, '07:30', 'O', B, None, None),
+                                  (1, '07:30', 'FTM', B, 2, 9), (1, '07:00', '2FGM', A, 4, 9)]))
+    assert [(p['run'], p['stop']) for p in pts] == [(9, True)]
+
+
+def test_victim_timeout_between_free_throws_counts():
+    pts = T.decision_points(run6([(1, '07:30', 'FTM', B, 2, 7), (1, '07:30', 'FTM', B, 2, 8),
+                                  (1, '07:30', 'TOUT', A, None, None), (1, '07:30', 'FTM', B, 2, 9),
+                                  (1, '07:10', '2FGM', A, 4, 9)]))
+    assert len(pts) == 1 and pts[0]['to'] is True and pts[0]['run'] == 9
+
+
+def test_free_throw_after_live_play_is_a_new_trip():
+    # basket to 8, then a victim miss and a foul on the rebound: the free throws are a second trip
+    pts = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:10', '2FGA', A, None, None),
+                                  (1, '07:08', 'D', B, None, None), (1, '07:05', 'CM', A, None, None),
+                                  (1, '07:05', 'FTM', B, 2, 9), (1, '07:05', 'FTM', B, 2, 10)]))
+    assert [p['run'] for p in pts] == [8, 10]
+    assert pts[0]['stop'] is False
+
+
+def test_free_throw_at_a_later_clock_is_a_new_trip():
+    pts = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:20', 'CM', A, None, None),
+                                  (1, '07:20', 'FTM', B, 2, 9)]))
+    assert [p['run'] for p in pts] == [8, 9]
+
+
+def test_minute_only_clock_uses_the_play_sequence():
+    g = game([(1, '10:00', '2FGM', A, 2, None), (1, '09:00', '3FGM', B, 2, 3), (1, '09:00', '3FGM', B, 2, 6),
+              (1, '08:00', '2FGM', B, 2, 8), (1, '08:00', 'CM', A, None, None), (1, '07:00', 'FTM', B, 2, 9),
+              (1, '07:00', '2FGM', A, 4, 9), (1, '06:00', '2FGA', A, None, None)])
+    pts = T.decision_points(g)
+    assert [(p['run'], p['stop']) for p in pts] == [(9, True)]
+
+
 def pt(victim, runner, bucket='8-9', to=False, stop=True, net=2, run=8, run_id=1):
     return {'victim': victim, 'runner': runner, 'run': run, 'bucket': bucket, 'to': to, 'stop': stop,
             'net': net, 'run_id': run_id}
@@ -120,6 +186,9 @@ def test_season_summary_coach_split_and_league_sums():
     assert ob['no_n'] == 0
     blank = rows[(A, None)]
     assert blank['name'] is None and blank['games'] == 1 and blank['no_n'] == 1 and blank['no_stop'] == 0
+    assert blank['no_b'] == [[1, 0, -1], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    assert ob['no_b'] == [[0, 0, 0]] * 4
+    assert rows[(B, 'XXX|Y')]['no_b'] == [[1, 0, -3], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
     assert rows[(B, 'XXX|Y')]['games'] == 3
     lg = s['league']
     assert lg['8-9']['to'] == [1, 1, 2] and lg['10-11']['to'] == [1, 1, 1]
@@ -141,7 +210,8 @@ def _file(season, rows, league=None):
 
 def _row(team, coach, name, runs, to_n=(1, 0, 0, 0)):
     return {'team': team, 'coach': coach, 'name': name, 'games': 10, 'runs': runs, 'runs_to': 1, 'trig_sum': 8,
-            'to_n': list(to_n), 'to_stop': 1, 'to_net': 2, 'no_n': 3, 'no_stop': 1, 'no_net': -1}
+            'to_n': list(to_n), 'to_stop': 1, 'to_net': 2, 'no_n': 3, 'no_stop': 1, 'no_net': -1,
+            'no_b': [[2, 1, -2], [1, 0, 1], [0, 0, 0], [0, 0, 0]]}
 
 
 def test_index_payload():
@@ -153,7 +223,7 @@ def test_index_payload():
     idx = T.index_payload([old, s1, s2])
     assert idx['seasons'] == [2021, 2020, 2010]
     assert idx['constants'] == {'run_min': 8, 'window': 120, 'buckets': T.BUCKETS, 'prior_k': 30,
-                                'coach_first_season': 2015}
+                                'no_prior_k': 20, 'coach_first_season': 2015}
     assert idx['league_all']['8-9'] == {'to': [6, 3, 9], 'no': [12, 9, 6]}
     assert [t['season'] for t in idx['trend']] == [2021, 2020, 2010]
     t = idx['trend'][0]
@@ -162,6 +232,7 @@ def test_index_payload():
     c = idx['coaches'][0]
     assert c['coach'] == 'OB|Z' and c['teams'] == [A, B] and c['seasons'] == [2020, 2021]
     assert c['runs'] == 12 and c['games'] == 20 and c['to_n'] == [2, 0, 0, 0] and c['no_n'] == 6
+    assert c['no_b'] == [[4, 2, -4], [2, 0, 2], [0, 0, 0], [0, 0, 0]]
     assert not any(k.startswith('exp') for k in c)
 
 
