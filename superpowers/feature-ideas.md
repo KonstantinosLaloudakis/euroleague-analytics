@@ -165,4 +165,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   timeout before the trailing team's next live ball: 64.1% vs 64.0% scored next over 13,885 moments since 2007-08,
   so no measurable difference. Coaches table from 2015-16 (names from the game header, `data_cache/coaches_{S}.json`,
   spelling variants merged in `coaches.py`) with a Timeout edge against the coach's own no-timeout results.
-  Follow-up: after-timeout play execution (points on the first possession after a timeout).
+- **After-timeout plays and icing** (2026-12-20, merge `18c78a8e`): two more Timeouts cards. After-timeout
+  possessions score 1.06 points vs 1.09 on other dead-ball possessions and 1.15 on live-ball ones (all seasons,
+  `possessions.py`); coaches table gains After-timeout pts/poss and a shrunk ATO edge. Icing: first free throw after
+  an opponent timeout 73.5% vs 74.0% expected from the shooter's other first free throws (not iced 74.0% vs 74.3%).
+  Follow-up: process play-by-play in file order rather than NUMBEROFPLAY order (`timeouts.prepare_game`; ~3% of
+  after-timeout possessions lost; also moves the run decision points slightly).
