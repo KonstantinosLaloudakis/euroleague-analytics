@@ -126,6 +126,9 @@ function renderDeepDive(team) {
     // Pace card
     renderPaceCard(team.team);
 
+    // Rotation heatmap
+    renderRotationHeat(team.team);
+
     // Top contributors
     renderContributors(team.team);
 
@@ -423,3 +426,120 @@ function renderPlayoffOdds(team, color) {
         </p>`;
     }
 }
+
+// ── Rotation heatmap card ─────────────────────────────────────────────────
+const _rotSeasonCache = new Map();   // season -> Promise<summary|null>
+let _rotIndex = null;   // teams/index.json: {CODE: [seasons]}
+let _rotState = { team: null, season: null, summary: null, all: false };
+
+function loadRotSeason(s) {
+    if (!_rotSeasonCache.has(s)) {
+        _rotSeasonCache.set(s, fetchJSON(`data/rotations/teams/${s}.json`).catch(() => null));
+    }
+    return _rotSeasonCache.get(s);
+}
+
+async function renderRotationHeat(teamCode) {
+    const card = document.getElementById('rotation-heat-card');
+    card.hidden = true;
+    card.dataset.team = teamCode;   // sequence guard: stale async results are dropped
+    delete card.dataset.season;
+    try {
+        if (!_rotIndex) _rotIndex = await fetchJSON('data/rotations/teams/index.json');
+        const seasons = RotationHeat.seasonsFor(_rotIndex, teamCode);
+        if (!seasons.length) return;
+        const first = seasons[0];
+        const summary = await loadRotSeason(first);
+        if (card.dataset.team !== teamCode) return;
+        try { await PlayerLinks.ready; } catch (e) { /* plain names */ }
+        if (card.dataset.team !== teamCode) return;
+        const sel = document.getElementById('rh-season');
+        sel.innerHTML = seasons.map(s => `<option value="${s}">${seasonLabel(s)}</option>`).join('');
+        sel.value = String(first);
+        card.hidden = false;
+        drawRotationHeat(teamCode, first, summary);
+    } catch (err) {
+        console.warn('rotation card failed:', err);
+    }
+}
+
+function drawRotationHeat(teamCode, season, summary) {
+    const card = document.getElementById('rotation-heat-card');
+    _rotState = { team: teamCode, season, summary, all: false };
+    card.dataset.season = String(season);
+    document.getElementById('rh-approx').hidden = !(summary && summary.approx);
+    document.getElementById('rh-readout').textContent = 'Tap a cell to read it.';
+    paintRotationGrid();
+}
+
+function paintRotationGrid() {
+    const { team, season, summary, all } = _rotState;
+    const grid = document.getElementById('rh-grid');
+    const toggle = document.getElementById('rh-toggle');
+    const list = RotationHeat.rows(summary, team, { all });
+    if (!list.length) {
+        grid.innerHTML = `<p class="rh-note">Rotation data for ${escapeHtmlRH(TEAM_NAMES[team] || team)} in ${seasonLabel(season)} is unavailable right now.</p>`;
+        toggle.hidden = true;
+        return;
+    }
+    const ink = teamInk(team);
+    const hidden = RotationHeat.hiddenCount(summary, team);
+    let html = '<div class="rh-row rh-hdr"><span></span><div class="rh-q"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>'
+        + '<div class="rh-stats"><span>GP</span><span>GS</span><span>MPG</span></div></div>';
+    list.forEach((p, i) => {
+        let cells = '';
+        for (let m = 0; m < 40; m++) {
+            const v = p.heat[m] || 0;
+            const title = RotationHeat.cellText(PlayerNames.short(p.name), m + 1, v);
+            cells += v > 0
+                ? `<rect data-m="${m}" x="${m * 10}" y="0" width="10" height="12" fill="${ink}" fill-opacity="${(0.08 + 0.92 * v / 100).toFixed(2)}"><title>${escapeHtmlRH(title)}</title></rect>`
+                : `<rect data-m="${m}" x="${m * 10}" y="0" width="10" height="12" fill="var(--border)" fill-opacity="0.25"><title>${escapeHtmlRH(title)}</title></rect>`;
+        }
+        const seps = [100, 200, 300].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="12" stroke="var(--bg-card)" stroke-width="1.5" pointer-events="none"/>`).join('');
+        const name = PlayerLinks.link(p.name, undefined, { code: p.code });
+        html += `<div class="rh-row" data-i="${i}"><span class="rh-name">${name}</span>`
+            + `<svg viewBox="0 0 400 12" preserveAspectRatio="none" role="img" aria-label="${escapeHtmlRH(PlayerNames.full(p.name))} minutes on court">${cells}${seps}</svg>`
+            + `<div class="rh-stats"><span>${p.gp}</span><span>${p.gs}</span><span>${p.mpg.toFixed(1)}</span></div></div>`;
+    });
+    grid.innerHTML = html;
+    if (hidden > 0) {
+        toggle.hidden = false;
+        toggle.textContent = all ? 'Hide players under 3 games' : `Show all (${hidden} more)`;
+    } else {
+        toggle.hidden = true;
+    }
+}
+
+function escapeHtmlRH(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+(function bindRotationHeat() {
+    const card = document.getElementById('rotation-heat-card');
+    if (!card) return;
+    const readout = document.getElementById('rh-readout');
+    function show(e, live) {
+        const rect = e.target.closest && e.target.closest('rect[data-m]');
+        if (!rect) return;
+        const row = rect.closest('.rh-row');
+        const list = RotationHeat.rows(_rotState.summary, _rotState.team, { all: _rotState.all });
+        const p = list[Number(row.dataset.i)];
+        if (!p) return;
+        const m = Number(rect.dataset.m);
+        readout.setAttribute('aria-live', live ? 'polite' : 'off');
+        readout.textContent = RotationHeat.cellText(PlayerNames.short(p.name), m + 1, p.heat[m] || 0);
+    }
+    const grid = document.getElementById('rh-grid');
+    grid.addEventListener('click', e => show(e, true));
+    grid.addEventListener('mouseover', e => show(e, false));
+    document.getElementById('rh-toggle').addEventListener('click', () => {
+        _rotState.all = !_rotState.all;
+        paintRotationGrid();
+    });
+    document.getElementById('rh-season').addEventListener('change', async e => {
+        const team = card.dataset.team, season = Number(e.target.value);
+        const sum = await loadRotSeason(season);
+        if (card.dataset.team !== team || document.getElementById('rh-season').value !== String(season)) return;   // stale
+        drawRotationHeat(team, season, sum || { teams: {} });
+    });
+})();

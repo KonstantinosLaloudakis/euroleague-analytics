@@ -291,6 +291,20 @@
             }
             .team-selector-grid .team-chip span { margin: 0; }
         }
+        .rh-head { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
+        .rh-head h3 { margin:0; }
+        .rh-note { color:var(--text-secondary); font-size:0.8rem; margin:0.4rem 0 0; }
+        .rh-row { display:grid; grid-template-columns: 7rem minmax(0,1fr) 6.2rem; align-items:center; gap:0.4rem; min-height:1.15rem; font-size:0.8rem; }
+        .rh-row .rh-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rh-row svg { display:block; width:100%; height:0.95rem; }
+        .rh-stats { display:grid; grid-template-columns:1fr 1fr 1.7fr; column-gap:0.2rem; text-align:right; color:var(--text-secondary); font-size:0.72rem; font-variant-numeric:tabular-nums; }
+        .rh-hdr { color:var(--text-secondary); font-size:0.72rem; margin-top:0.6rem; }
+        .rh-hdr .rh-q { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; }
+        .rh-toggle { align-self:flex-start; width:auto; display:inline-block; margin-top:0.5rem; background:none; border:1px solid var(--border); color:var(--text-secondary); border-radius:6px; padding:0.25rem 0.6rem; font-size:0.78rem; cursor:pointer; }
+        .rh-toggle[hidden] { display:none; }
+        .rh-readout { margin:0.5rem 0 0; min-height:1.2rem; font-size:0.82rem; color:var(--text-primary); }
+        #rh-season { width:auto; background:var(--bg-card, transparent); color:inherit; border:1px solid var(--border); border-radius:6px; padding:0.2rem 0.4rem; font-size:0.8rem; }
+        @media (max-width: 600px) { .rh-toggle { min-height:44px; } #rh-season { font-size:16px; } .rh-row { grid-template-columns: 4.2rem minmax(0,1fr) 5.8rem; gap:0.25rem; } }
     </style>
 </head>
 
@@ -377,6 +391,19 @@
                 <div id="pace-chart"></div>
             </div>
 
+            <!-- Rotation -->
+            <div class="stat-card" id="rotation-heat-card" style="margin-bottom:1rem" hidden>
+                <div class="rh-head">
+                    <h3>Rotation</h3>
+                    <select id="rh-season" aria-label="Season"></select>
+                </div>
+                <p class="rh-note">Share of games each player was on court, minute by minute (regulation only, all phases). Brighter colour means more games.</p>
+                <p class="rh-note" id="rh-approx" hidden>Approximate times: this season's feed recorded only whole minutes.</p>
+                <div id="rh-grid"></div>
+                <button type="button" id="rh-toggle" class="rh-toggle" hidden></button>
+                <p id="rh-readout" class="rh-readout" aria-live="polite">Tap a cell to read it.</p>
+            </div>
+
             <!-- Lower: contributors + fixtures + playoff odds -->
             <div class="dd-lower">
                 <div class="stat-card">
@@ -411,6 +438,8 @@
     <script src="constants.js"></script>
     <script src="team-logos.js"></script>
     <script src="chip-row.js"></script>
+<script src="player-links.js"></script>
+<script src="rotation-heat-core.js"></script>
 <script src="pace-core.js"></script>
 <script src="error-state.js"></script>
 <script src="team.js"></script>
