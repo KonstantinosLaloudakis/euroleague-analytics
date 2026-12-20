@@ -175,3 +175,30 @@ def test_current_season_refetches_blank_names(tmp_path, monkeypatch):
     assert len(cur.calls) == 1 and "gamecode=1" in cur.calls[0]
     data = json.loads((tmp_path / "coaches_2020.json").read_text())
     assert data["1"]["cb"] == "ATAMAN, ERGIN" and data["2"]["ca"] == "X, Y"
+
+
+def test_no_merge_keeps_reviewed_pairs_apart(monkeypatch):
+    rows = recs((2022, "RED", "JOVANOVIC, VLADIMIR", 7), (2022, "RED", "IVANOVIC, DUSKO", 20))
+    keys, names, merges = coaches.resolve(rows)
+    assert keys["JOVANOVIC, VLADIMIR"] == "JOVANOVIC|V" and keys["IVANOVIC, DUSKO"] == "IVANOVIC|D"
+    assert merges == [] and names["JOVANOVIC|V"] == "Vladimir Jovanovic"
+    # blocked through a third key too: neither may reach the other's group
+    monkeypatch.setattr(coaches, "NO_MERGE", {frozenset({"IVANOV|D", "IVANOVIC|D"})})
+    keys, _, merges = coaches.resolve(recs((2015, "KHI", "IVANOVIC, DUSKO", 2), (2015, "KHI", "IVANOV DUSKO", 1),
+                                           (2015, "KHI", "IVANOVC, DUSKO", 1)))
+    assert keys["IVANOV DUSKO"] != keys["IVANOVIC, DUSKO"]
+    monkeypatch.setattr(coaches, "NO_MERGE", set())
+    keys, _, _ = coaches.resolve(rows)
+    assert keys["JOVANOVIC, VLADIMIR"] == "IVANOVIC|D"     # what the rule alone would do
+
+
+def test_round3_aliases_and_display_names():
+    keys, names, _ = coaches.resolve(recs(
+        (2016, "BAS", "ALONSO, ALFONSO", 30), (2017, "BAR", "ALONSO, SITO", 21), (2020, "MAD", "JESUS, MATEO", 1),
+        (2021, "MAD", "MATEO, CHUS", 30), (2023, "PAN", "PITINO, RICHARD ANDREW", 30), (2020, "ASV", "PARKER, TJ", 30),
+        (2018, "DAR", "ERNAK, BURAK SELCUK", 20), (2022, "IST", "CAKI, AHMET ARIF", 10),
+        (2021, "ULK", "DJORDJEVIC, ALEKSANDAR", 10), (2021, "ULK", "DJORDJEVIC, SASA", 20)))
+    assert keys["ALONSO, ALFONSO"] == keys["ALONSO, SITO"] == "ALONSO|S"
+    assert keys["JESUS, MATEO"] == keys["MATEO, CHUS"] == "MATEO|C"
+    assert {names[k] for k in ("PITINO|R", "PARKER|T", "ERNAK|B", "ALONSO|S", "CAKI|A", "DJORDJEVIC|S")} == {
+        "Rick Pitino", "TJ Parker", "Selcuk Ernak", "Sito Alonso", "Ahmet Caki", "Sasa Djordjevic"}

@@ -81,7 +81,8 @@ net gap ranges from −0.3 to +0.6. The page's headline is that timeouts make li
   token of 4+ letters or are within Levenshtein distance 2 (1 when either surname is under 6 letters): "ATAMAN,
   HALIL ERGIN" with "ATAMAN, ERGIN", "TINCHIERI"/"TRINCHERIE"/"TRINCHERI" with "TRINCHIERI", "IVANOV" with
   "IVANOVIC". The key with the most games names the group. Two coaches of one team in one season with unrelated
-  surnames stay apart (interim coaches). `coaches.resolve` applies all of this.
+  surnames stay apart (interim coaches). `coaches.NO_MERGE` (reviewed key pairs, e.g. Vladimir Jovanovic and Dusko
+  Ivanovic at RED 2022-23) is never joined, directly or through a third key. `coaches.resolve` applies all of this.
 - `coaches.ALIASES` (raw name or key → canonical key, reviewed) joins what the rules cannot see ("ZELIMIR,
   OBRADOVIC", "PHILIPPE HERVE"); `coaches.DISPLAY_NAMES` (key → name) sets the name a coach is known by ("Ergin
   Ataman", "David Blatt", "Xavi Pascual", "Zeljko Obradovic").

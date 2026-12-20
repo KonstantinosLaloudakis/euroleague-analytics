@@ -6,7 +6,7 @@ The league's game header spells a coach many ways ("OBRADOVIC, ZELIMIR", "ZELIMI
      comma-form spelling also has (either name order), else the surname-first rule;
   2. keys that coach the same team in the same season merge when their surnames share a token or are within a
      small edit distance (typos), the key with the most games naming the group;
-  3. `ALIASES` (reviewed by hand) for what the rules cannot see. `coach_report` lists every merge for review.
+  3. `ALIASES` (reviewed by hand) for what the rules cannot see, `NO_MERGE` for pairs step 2 must not join. `coach_report` lists every merge for review.
 """
 import json
 import os
@@ -19,6 +19,13 @@ COACH_FIRST_SEASON = 2015
 ALIASES = {
     'ZELIMIR|O': 'OBRADOVIC|Z',     # "ZELIMIR, OBRADOVIC" and "ZELIMIR OBRADOVIC" (ULK 2015-16)
     'PHILIPPE|H': 'HERVE|P',        # "PHILIPPE HERVE" next to "HERVE PHILIPPE" (LMG 2015-16), no comma form
+    'ALONSO|A': 'ALONSO|S',         # Alfonso "Sito" Alonso (BAS 2016-17 as "ALONSO, ALFONSO", BAR 2017-18 as "SITO")
+    'JESUS|M': 'MATEO|C',           # "JESUS, MATEO" (MAD 2020-21) is Chus Mateo
+}
+
+# Reviewed: key pairs the same-team-season rule must never join (different coaches with similar surnames).
+NO_MERGE = {
+    frozenset({'JOVANOVIC|V', 'IVANOVIC|D'}),   # Vladimir Jovanovic and Dusko Ivanovic (RED 2022-23)
 }
 
 # Reviewed: key -> display name, where the most common spelling is not the name the coach is known by.
@@ -27,6 +34,12 @@ DISPLAY_NAMES = {
     'BLATT|D': 'David Blatt',       # "BLATT, DAVID MICHAEL"
     'PASCUAL|X': 'Xavi Pascual',    # "PASCUAL VIVES, XAVIER"
     'OBRADOVIC|Z': 'Zeljko Obradovic',  # mostly "OBRADOVIC, ZELIMIR" (his given name), known as Zeljko
+    'PITINO|R': 'Rick Pitino',      # "PITINO, RICHARD ANDREW"
+    'PARKER|T': 'TJ Parker',        # "PARKER, TJ" / "PARKER, TERENCE JONATHAN"
+    'ERNAK|B': 'Selcuk Ernak',      # "ERNAK, BURAK SELCUK"
+    'ALONSO|S': 'Sito Alonso',      # "ALONSO, ALFONSO" / "ALONSO, SITO"
+    'CAKI|A': 'Ahmet Caki',         # "CAKI, AHMET ARIF"
+    'DJORDJEVIC|S': 'Sasa Djordjevic',  # Aleksandar "Sasa" Djordjevic
 }
 
 SHARED_TOKEN_MIN = 4    # surname tokens shorter than this ("DE", "LA") never join two keys on their own
@@ -167,6 +180,7 @@ def resolve(records):
     for s, t, r in recs:
         by_ts.setdefault((s, t), set()).add(base[r])
     parent = {k: k for k in games}
+    members = {k: {k} for k in games}
 
     def find(k):
         while parent[k] != k:
@@ -176,10 +190,16 @@ def resolve(records):
     met = {}
     for ts in sorted(by_ts):
         for a, b in combinations(sorted(by_ts[ts]), 2):
-            if same_coach(a, b, tokens):
-                parent[find(a)] = find(b)
-                met.setdefault(a, []).append((ts, b))
-                met.setdefault(b, []).append((ts, a))
+            if not same_coach(a, b, tokens):
+                continue
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                if any(frozenset({x, y}) in NO_MERGE for x in members[ra] for y in members[rb]):
+                    continue    # reviewed: two different coaches
+                parent[ra] = rb
+                members[rb] |= members.pop(ra)
+            met.setdefault(a, []).append((ts, b))
+            met.setdefault(b, []).append((ts, a))
     groups = {}
     for k in games:
         groups.setdefault(find(k), []).append(k)
