@@ -48,8 +48,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
   Idea: distrust such stamps. Also left: 2026-27 games 34, 75, 125 (misstamped shot, ~48 interleaved late subs,
   late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
-- **Coach minute heatmaps.** Per team-season, share of each minute each player is on court (Team page). The per-game
-  rotation files (`docs/data/rotations/`) already hold the runs.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
@@ -158,3 +156,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   garbage-time band, per-run clock times and +/- on hover or tap, minutes and +/- per player; approximate for
   2007-08 to 2010-11. `rotation.py`, `build_rotations.py` (Phase 2, after `build_onoff.py`) write
   `docs/data/rotations/{S}/{gc}.json`; `docs/rotation-core.js`. Spec: `superpowers/specs/2026-12-19-rotation-charts-design.md`.
+- **Coach minute heatmaps** (2026-12-20, merge `793ced2c`): a Rotation card on the Team page for every team-season
+  since 2007-08: per player, the share of the team's charted games he was on court at each regulation minute (40
+  cells, quarter lines), GP/GS/MPG, readout on hover or tap, under-3-game players behind "Show all". Season picker
+  lists only seasons with data (`docs/data/rotations/teams/index.json`); summaries in `teams/{S}.json` (with
+  `approx`), written by `build_rotations.py` from the per-game files, so CI rebuilds every season.
