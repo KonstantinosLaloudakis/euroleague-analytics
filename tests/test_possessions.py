@@ -124,3 +124,16 @@ def test_and_one_trip_shooter_and_not_iced():
 def test_missing_player_id_column():
     df = game([('BP', None), ('FTM', B)]).drop(columns='PLAYER_ID')
     assert P.ft_trips(df)[0]['player'] == ''
+
+
+def test_counted_possessions_minute_only_drops_last_minute():
+    rows = [{'PERIOD': 1, 'MARKERTIME': m, 'PLAYTYPE': t, 'CODETEAM': c, 'PLAYER_ID': None}
+            for m, t, c in [('10:00', 'BP', None), ('09:00', '2FGM', A), ('08:00', '2FGM', B),
+                            ('02:00', '2FGM', A), ('01:00', '2FGM', B), ('00:00', '2FGM', A)]]
+    df = pd.DataFrame(rows)
+    df['NUMBEROFPLAY'] = range(len(df))
+    df['POINTS_A'] = None
+    df['POINTS_B'] = None
+    g = T.prepare_game(df)
+    marks = [g['MARKERTIME'].iloc[q['row']] for q in P.counted_possessions(g)]
+    assert '01:00' not in marks and '00:00' not in marks and '02:00' in marks

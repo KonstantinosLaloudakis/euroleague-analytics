@@ -177,3 +177,10 @@ test('coachRows: no after-timeout plays gives null ATO fields; options optional'
   const [r2] = C.coachRows([row], LEAGUE_ALL, 30);
   assert.equal(r2.atoEdge, null);
 });
+
+test('gapTxt rounds before choosing the sign', () => {
+  assert.equal(C.gapTxt(-0.04), '0.0');
+  assert.equal(C.gapTxt(0.04), '0.0');
+  assert.equal(C.gapTxt(-0.4), '\u22120.4');
+  assert.equal(C.gapTxt(1.26), '+1.3');
+});

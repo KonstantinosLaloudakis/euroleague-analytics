@@ -123,7 +123,10 @@
     return { all: g('all'), late: g('late') };
   }
 
-  const gapTxt = x => (x > 0 ? '+' : x < 0 ? '\u2212' : '') + Math.abs(x).toFixed(1);
+  const gapTxt = x => {
+    const r = Math.round(Math.abs(x) * 10) / 10;
+    return (r === 0 ? '' : x > 0 ? '+' : '\u2212') + r.toFixed(1);
+  };
 
   function iceSentence(sum) {
     const i = sum.all.iced, o = sum.all.not;
@@ -133,7 +136,7 @@
       + ' (' + gapTxt(o.gap) + ').';
   }
 
-  const api = { atoSummary, atoSentence, iceSummary, iceSentence, BUCKETS, NOT_RECORDED, verdict, sentence, coachRows, sortRows, filterRows };
+  const api = { atoSummary, atoSentence, iceSummary, iceSentence, gapTxt, BUCKETS, NOT_RECORDED, verdict, sentence, coachRows, sortRows, filterRows };
   if (typeof window !== 'undefined') window.TimeoutsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

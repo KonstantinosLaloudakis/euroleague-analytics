@@ -133,11 +133,9 @@ function iceGroup(title, g) {
     + '<div class="to-bars">'
     + '<div class="to-bar"><span class="to-tag">Made</span>' + iceBar(cls, c.pct, fmtPct(c.pct)) + '</div>'
     + '<div class="to-bar"><span class="to-tag">Expected</span>' + iceBar(cls + ' exp', c.exp, fmtPct(c.exp)) + '</div>'
-    + '<div class="to-gap">' + (c.gap == null ? 'no data' : 'Gap ' + fmtNet1(c.gap) + ' points') + '</div></div></div>';
+    + '<div class="to-gap">' + (c.gap == null ? 'no data' : 'Gap ' + TimeoutsCore.gapTxt(c.gap) + ' points') + '</div></div></div>';
   return '<div class="to-metric"><h3>' + title + '</h3>' + row('Iced', 'ato', g.iced) + row('Not iced', 'dead', g.not) + '</div>';
 }
-
-const fmtNet1 = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
 
 function renderIce(ice) {
   const s = TimeoutsCore.iceSummary(ice);
@@ -145,7 +143,7 @@ function renderIce(ice) {
     + '<div class="to-legend"><span><i class="to-sw-to"></i>Iced</span><span><i class="to-sw-no"></i>Not iced</span></div>'
     + iceGroup('Whole game', s.all) + iceGroup('Last 2 minutes', s.late)
     + '<p class="to-why">Iced = the other team called a timeout just before the first free throw of a trip. Each shooter is judged against their own'
-    + ' free-throw rate in that season on his other free throws (shrunk toward the league rate), so good and poor shooters are not mixed up.'
+    + ' rate in that season on their other first free throws of a trip (shrunk toward the league first-free-throw rate with a weight of 20), so good and poor shooters are not mixed up.'
     + ' Gap = made minus expected, in percentage points; the paler bar is the expected rate.</p>'
     + '<p class="to-note">Only the first free throw of a trip is judged. Last 2 minutes = the last 2 minutes of the 4th quarter and overtime. Garbage time is excluded.</p>';
 }
