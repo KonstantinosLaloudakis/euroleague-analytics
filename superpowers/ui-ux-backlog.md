@@ -37,23 +37,7 @@ targets, text size, console errors, failed requests, alt text, page weight) plus
 console errors, no failed requests, no page scrolls sideways, one h1 per page, no images without alt text.
 Ordered by impact.
 
-### Phones
-
-25. **Playmaking chord diagram on phones:** player names around the circle are tiny rotated text. Show the
-    top-combo list first on phones, or label arcs with surnames at a readable size.
-    Measured 2026-12-12: the labels are 11px in viewBox units but render at about 6.6px on a 390px phone (the
-    540-unit viewBox is scaled down); raising the font clips labels, so it needs a phone layout for the chart.
-
-### Follow-ups
-
-35. **Playoff bracket play-in boxes on desktop:** the record line ("9-6 · Elo 1493") wraps to two lines, and
-    names show as codes (PAR next to PRS) because the name box is about 55px wide. This predates item 28.
-    Keeping the record on one line needs the box laid out again (the % column, the empty check column and the
-    Series Hub "→" link all compete for the width). Phones are fine.
-37. **Team picker row in narrow desktop windows** shows the browser's white scrollbar under the chips. Style it
-    thin and dark (phones overlay their own).
-38. **Game Finder on phones:** the form stays open while seasons load, then folds; fold first, or show the
-    summary as soon as the search starts.
+*(Items 25, 35, 37 and 38 done — see "Done" below.)*
 
 ## Data gaps seen on the site (not UI, but visible)
 
@@ -61,6 +45,13 @@ Ordered by impact.
 
 ## Done
 
+- **Phone and layout polish, items 25, 35, 37, 38** (2026-12-20, `b8cc3724`):
+  - #25 Playmaking chord diagram: on phones a smaller circle with horizontal names, viewBox fitted to the drawing;
+    names render at 11–14px (was ~6.6px), checked for all 20 teams (no overlaps or clipping). Desktop unchanged.
+  - #35 Playoff bracket: on desktop the check mark overlays the box corner and padding/gaps are tighter; the
+    name box grew ~52px -> ~102px, so full names and "W-L · Elo" fit on one line.
+  - #37 Team picker: thin dark scrollbar when the chip row scrolls (Team, Playmaking, Game Control).
+  - #38 Game Finder on phones: the form folds as soon as a search starts.
 - **Season Hub load time** (2026-12-19, `d8b54a76`): the full Plotly build (1.09 MB compressed) blocked the
   page head; the hub now loads the basic build (335 KB) async, renders tables first and charts once Plotly is ready,
   and fetches `dashboard.json` once. On throttled 4G: first paint 6.1 s -> 0.65 s, all charts 8.6 s -> 4.3 s.
