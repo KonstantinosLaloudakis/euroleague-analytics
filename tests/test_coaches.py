@@ -68,3 +68,16 @@ def test_fetch_season_incremental(tmp_path, monkeypatch):
 
 def test_old_season_skipped(tmp_path):
     assert fetch_coaches.fetch_season(coaches.COACH_FIRST_SEASON - 1, str(tmp_path), session=_Session()) == 0
+
+
+def test_key_map_both_name_orders():
+    assert coaches.key_map(["MRSIC, VELJKO", "VELJKO MRSIC"]) == {"MRSIC, VELJKO": "MRSIC|V", "VELJKO MRSIC": "MRSIC|V"}
+    km = coaches.key_map(["PASCUAL VIVES, XAVIER", "PASCUAL VIVES XAVIER", "XAVIER PASCUAL VIVES"])
+    assert set(km.values()) == {"PASCUAL|X"} and len(km) == 3
+    assert coaches.key_map(["TRINCHIERI ANDREA"]) == {"TRINCHIERI ANDREA": "TRINCHIERI|A"}
+    km = coaches.key_map(["OBRADOVIC, SASA", "OBRADOVIC, ZELJKO"])
+    assert km["OBRADOVIC, SASA"] == "OBRADOVIC|S" and km["OBRADOVIC, ZELJKO"] == "OBRADOVIC|Z"
+
+
+def test_display_names_groups_by_key_map():
+    assert coaches.display_names(["MRSIC, VELJKO", "VELJKO MRSIC", "VELJKO MRSIC"]) == {"MRSIC|V": "Veljko Mrsic"}

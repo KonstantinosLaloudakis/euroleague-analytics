@@ -45,7 +45,9 @@ is that timeouts make little measurable difference.
   "PASCUAL, XAVI"). Identity key = (first surname token, first-name initial): with a comma, surname = text before
   it and first name = first token after; without, surname = first token and first name = last token. Display name =
   the most common comma-form spelling for that key, as "First Last" in title case (fallback: the most common
-  spelling, title case).
+  spelling, title case). A name without a comma may be surname-first or first-name-first ("VELJKO MRSIC" next to
+  "MRSIC, VELJKO"): it takes the first candidate key (first token, second token, last token as the surname) that is
+  the key of a comma-form name in the cached data, else the first-token rule; one mapping is built over all seasons.
 - A coach row is per (season, team, coach): mid-season changes split naturally because the coach is per game.
 
 ## Data

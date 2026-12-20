@@ -28,13 +28,36 @@ def coach_key(raw):
     return f'{p[0]}|{p[1][:1]}'
 
 
-def display_names(raws):
+def _norm(raw):
+    return ' '.join((raw or '').strip().upper().split())
+
+
+def key_map(raws):
+    """normalised raw name -> key. Comma forms use `coach_key`; a no-comma name may be surname-first or
+    first-name-first, so it takes the first candidate that is the key of a comma-form name in `raws`
+    (else the first candidate, `coach_key`'s rule)."""
+    names = {_norm(r) for r in raws if _norm(r)}
+    known = {coach_key(n) for n in names if ',' in n}
+    out = {}
+    for n in names:
+        if ',' in n:
+            out[n] = coach_key(n)
+            continue
+        t = n.split()
+        cands = [f'{t[0]}|{t[-1][:1]}' if len(t) > 1 else f'{t[0]}|']
+        if len(t) > 1:
+            cands += [f'{t[1]}|{t[0][:1]}', f'{t[-1]}|{t[0][:1]}']
+        out[n] = next((k for k in cands if k in known), cands[0])
+    return out
+
+
+def display_names(raws, keys=None):
     """key -> display name: most common comma-form spelling as 'First Last', else most common spelling."""
+    raws = [_norm(r) for r in raws if _norm(r)]
+    keys = keys or key_map(raws)
     by_key = {}
     for raw in raws:
-        k = coach_key(raw)
-        if k:
-            by_key.setdefault(k, Counter())[' '.join(raw.strip().upper().split())] += 1
+        by_key.setdefault(keys.get(raw) or coach_key(raw), Counter())[raw] += 1
     out = {}
     for k, cnt in by_key.items():
         commas = Counter({r: n for r, n in cnt.items() if ',' in r})

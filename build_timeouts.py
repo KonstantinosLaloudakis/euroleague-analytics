@@ -9,6 +9,7 @@ Writes: docs/data/timeouts/{S}.json and docs/data/timeouts/index.json
 Files are rewritten only when their bytes change.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -38,7 +39,19 @@ def _game_coaches(entry, team_a, team_b):
     return {'a': team_a, 'b': team_b, 'ca': entry.get('ca'), 'cb': entry.get('cb')}
 
 
-def build_season(season, wp, cache_dir='data_cache'):
+def all_coach_names(cache_dir='data_cache'):
+    """(key_map, display names) over the raw names of every data_cache/coaches_*.json present."""
+    raws = []
+    for path in sorted(glob.glob(os.path.join(cache_dir, 'coaches_*.json'))):
+        m = re.search(r'coaches_(\d+)\.json$', path)
+        for entry in coaches.load_season(int(m.group(1)), cache_dir).values():
+            raws += [entry.get('ca'), entry.get('cb')]
+    raws = [r for r in raws if r]
+    keys = coaches.key_map(raws)
+    return keys, coaches.display_names(raws, keys)
+
+
+def build_season(season, wp, cache_dir='data_cache', keys=None, names=None):
     path = pbp_source(season)
     if not os.path.exists(path):
         return None
@@ -54,7 +67,7 @@ def build_season(season, wp, cache_dir='data_cache'):
         gt = _garbage_rows(g, wp)
         games.append((int(gc), timeouts.decision_points(g, gt)))
         coach_games[int(gc)] = _game_coaches(cached.get(int(gc)), *teams)
-    return timeouts.season_summary(season, games, coach_games, approx)
+    return timeouts.season_summary(season, games, coach_games, approx, keys, names)
 
 
 def main(argv=None):
@@ -65,8 +78,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     wp = garbage_time.model_wp()   # raises before anything is written when the model is missing
     os.makedirs(args.out, exist_ok=True)
+    keys, names = all_coach_names(args.cache_dir)
     for season in (ALL_SEASONS if args.all else [CURRENT_SEASON]):
-        payload = build_season(season, wp, args.cache_dir)
+        payload = build_season(season, wp, args.cache_dir, keys, names)
         if payload is None:
             print(f'{season}: no play-by-play, skipped')
             continue

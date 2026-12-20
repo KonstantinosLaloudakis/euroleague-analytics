@@ -163,3 +163,11 @@ def test_index_payload():
     assert c['coach'] == 'OB|Z' and c['teams'] == [A, B] and c['seasons'] == [2020, 2021]
     assert c['runs'] == 12 and c['games'] == 20 and c['to_n'] == [2, 0, 0, 0] and c['no_n'] == 6
     assert not any(k.startswith('exp') for k in c)
+
+
+def test_season_summary_uses_shared_key_map():
+    import coaches
+    cg = {1: {'a': A, 'b': B, 'ca': 'VELJKO MRSIC', 'cb': ''}}
+    keys = coaches.key_map(['MRSIC, VELJKO', 'VELJKO MRSIC'])
+    s = T.season_summary(2016, [(1, [pt(A, B)])], cg, False, keys, {'MRSIC|V': 'Veljko Mrsic'})
+    assert {(r['team'], r['coach'], r['name']) for r in s['rows']} == {(A, 'MRSIC|V', 'Veljko Mrsic'), (B, None, None)}

@@ -126,12 +126,15 @@ def _blank_row(team, key, name):
             'to_n': [0] * len(BUCKETS), 'to_stop': 0, 'to_net': 0, 'no_n': 0, 'no_stop': 0, 'no_net': 0}
 
 
-def season_summary(season, games, coach_games, approx):
+def season_summary(season, games, coach_games, approx, keys=None, names=None):
     """Per-team-coach rows and the league sums of one season.
 
     games = [(gamecode, decision points)]; coach_games = coaches.load_season shape (a, b, ca, cb); a game
-    absent from it takes its teams from the points and has no coach."""
-    names = coaches.display_names([r for cg in coach_games.values() for r in (cg.get('ca'), cg.get('cb')) if r])
+    absent from it takes its teams from the points and has no coach.
+    `keys`/`names` (coaches.key_map / display_names over every season) keep keys consistent across seasons."""
+    raws = [r for cg in coach_games.values() for r in (cg.get('ca'), cg.get('cb')) if r]
+    keys = keys if keys is not None else coaches.key_map(raws)
+    names = names if names is not None else coaches.display_names(raws, keys)
     league = {b: {'to': [0, 0, 0], 'no': [0, 0, 0]} for b in BUCKETS}
     rows = {}
     for gc, points in games:
@@ -143,16 +146,16 @@ def season_summary(season, games, coach_games, approx):
             for t in (p['victim'], p['runner']):
                 if t not in teams:
                     teams.append(t)
-        keys = {}
+        tkeys = {}
         for t in teams:
             raw = coaches.coach_for(cg, t) if cg else None
-            key = coaches.coach_key(raw)
-            keys[t] = key
+            key = keys.get(coaches._norm(raw)) if raw else None
+            tkeys[t] = key
             row = rows.setdefault((t, key), _blank_row(t, key, names.get(key) if key else None))
             row['games'] += 1
         seen_to = set()
         for p in points:
-            row = rows[(p['victim'], keys[p['victim']])]
+            row = rows[(p['victim'], tkeys[p['victim']])]
             row['_runs'].add((gc, p['run_id']))
             idx = BUCKETS.index(p['bucket'])
             side = 'to' if p['to'] else 'no'
