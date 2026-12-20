@@ -48,7 +48,8 @@ game since 2007, but exports only the top lines. A full player-game table is the
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
   Idea: distrust such stamps. Also left: 2026-27 games 34, 75, 125 (misstamped shot, ~48 interleaved late subs,
   late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
-- **Rotation charts and coach minute heatmaps.** Small; stints now exist for every season since 2007-08. Good for Recap and Replay.
+- **Coach minute heatmaps.** Per team-season, share of each minute each player is on court (Team page). The per-game
+  rotation files (`docs/data/rotations/`) already hold the runs.
 - **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
@@ -152,3 +153,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   distance. `twins.py`, `build_twins.py` (Phase 2) write `docs/data/twins/`; a card on Careers pages
   (`docs/twins-core.js`). Career paths (ages) left out: birth dates cover 71% of players.
   Spec: `superpowers/specs/2026-12-19-historical-twins-design.md`.
+- **Rotation charts** (2026-12-20, merge `2db1b694`): a Rotation card on Replay for every game since 2007-08 with
+  lineup data covering 90%+ of the game (5,098 games): bars when each player was on court, quarter/OT ticks,
+  garbage-time band, per-run clock times and +/- on hover or tap, minutes and +/- per player; approximate for
+  2007-08 to 2010-11. `rotation.py`, `build_rotations.py` (Phase 2, after `build_onoff.py`) write
+  `docs/data/rotations/{S}/{gc}.json`; `docs/rotation-core.js`. Spec: `superpowers/specs/2026-12-19-rotation-charts-design.md`.
