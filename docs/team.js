@@ -429,7 +429,7 @@ function renderPlayoffOdds(team, color) {
 
 // ── Rotation heatmap card ─────────────────────────────────────────────────
 const _rotSeasonCache = new Map();   // season -> Promise<summary|null>
-let _rotIndex = null;
+let _rotIndex = null;   // teams/index.json: {CODE: [seasons]}
 let _rotState = { team: null, season: null, summary: null, all: false };
 
 function loadRotSeason(s) {
@@ -445,15 +445,12 @@ async function renderRotationHeat(teamCode) {
     card.dataset.team = teamCode;   // sequence guard: stale async results are dropped
     delete card.dataset.season;
     try {
-        if (!_rotIndex) _rotIndex = await fetchJSON('data/rotations/index.json');
-        const seasons = (_rotIndex.seasons || []).slice().sort((a, b) => b - a);
-        let first = null, summary = null;
-        for (const s of seasons) {   // newest season in which the team appears
-            const sum = await loadRotSeason(s);
-            if (card.dataset.team !== teamCode) return;
-            if (sum && sum.teams && sum.teams[teamCode]) { first = s; summary = sum; break; }
-        }
-        if (first === null) return;
+        if (!_rotIndex) _rotIndex = await fetchJSON('data/rotations/teams/index.json');
+        const seasons = RotationHeat.seasonsFor(_rotIndex, teamCode);
+        if (!seasons.length) return;
+        const first = seasons[0];
+        const summary = await loadRotSeason(first);
+        if (card.dataset.team !== teamCode) return;
         try { await PlayerLinks.ready; } catch (e) { /* plain names */ }
         if (card.dataset.team !== teamCode) return;
         const sel = document.getElementById('rh-season');
@@ -470,7 +467,7 @@ function drawRotationHeat(teamCode, season, summary) {
     const card = document.getElementById('rotation-heat-card');
     _rotState = { team: teamCode, season, summary, all: false };
     card.dataset.season = String(season);
-    document.getElementById('rh-approx').hidden = !(season <= 2010);
+    document.getElementById('rh-approx').hidden = !(summary && summary.approx);
     document.getElementById('rh-readout').textContent = 'Tap a cell to read it.';
     paintRotationGrid();
 }
@@ -481,7 +478,7 @@ function paintRotationGrid() {
     const toggle = document.getElementById('rh-toggle');
     const list = RotationHeat.rows(summary, team, { all });
     if (!list.length) {
-        grid.innerHTML = `<p class="rh-note">No rotation data for ${escapeHtmlRH(TEAM_NAMES[team] || team)} in ${seasonLabel(season)}.</p>`;
+        grid.innerHTML = `<p class="rh-note">Rotation data for ${escapeHtmlRH(TEAM_NAMES[team] || team)} in ${seasonLabel(season)} is unavailable right now.</p>`;
         toggle.hidden = true;
         return;
     }
@@ -495,7 +492,7 @@ function paintRotationGrid() {
             const v = p.heat[m] || 0;
             const title = RotationHeat.cellText(PlayerNames.short(p.name), m + 1, v);
             cells += v > 0
-                ? `<rect data-m="${m}" x="${m * 10}" y="0" width="10" height="12" fill="${ink}" fill-opacity="${(v / 100).toFixed(2)}"><title>${escapeHtmlRH(title)}</title></rect>`
+                ? `<rect data-m="${m}" x="${m * 10}" y="0" width="10" height="12" fill="${ink}" fill-opacity="${(0.08 + 0.92 * v / 100).toFixed(2)}"><title>${escapeHtmlRH(title)}</title></rect>`
                 : `<rect data-m="${m}" x="${m * 10}" y="0" width="10" height="12" fill="var(--border)" fill-opacity="0.25"><title>${escapeHtmlRH(title)}</title></rect>`;
         }
         const seps = [100, 200, 300].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="12" stroke="var(--bg-card)" stroke-width="1.5" pointer-events="none"/>`).join('');
@@ -521,7 +518,7 @@ function escapeHtmlRH(s) {
     const card = document.getElementById('rotation-heat-card');
     if (!card) return;
     const readout = document.getElementById('rh-readout');
-    function show(e) {
+    function show(e, live) {
         const rect = e.target.closest && e.target.closest('rect[data-m]');
         if (!rect) return;
         const row = rect.closest('.rh-row');
@@ -529,11 +526,12 @@ function escapeHtmlRH(s) {
         const p = list[Number(row.dataset.i)];
         if (!p) return;
         const m = Number(rect.dataset.m);
+        readout.setAttribute('aria-live', live ? 'polite' : 'off');
         readout.textContent = RotationHeat.cellText(PlayerNames.short(p.name), m + 1, p.heat[m] || 0);
     }
     const grid = document.getElementById('rh-grid');
-    grid.addEventListener('click', show);
-    grid.addEventListener('mouseover', show);
+    grid.addEventListener('click', e => show(e, true));
+    grid.addEventListener('mouseover', e => show(e, false));
     document.getElementById('rh-toggle').addEventListener('click', () => {
         _rotState.all = !_rotState.all;
         paintRotationGrid();

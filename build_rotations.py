@@ -83,6 +83,7 @@ def build_teams(out_dir, seasons):
     teams_dir = os.path.join(out_dir, 'teams')
     os.makedirs(teams_dir, exist_ok=True)
     written = unchanged = 0
+    team_seasons = {}
     for season in seasons:
         season_dir = os.path.join(out_dir, str(season))
         games = []
@@ -90,11 +91,16 @@ def build_teams(out_dir, seasons):
             if re.fullmatch(r'\d+\.json', name):
                 with open(os.path.join(season_dir, name), encoding='utf-8') as f:
                     games.append(json.load(f))
+        heat = team_heat(games)
+        for code in heat:
+            team_seasons.setdefault(code, []).append(season)
         if write_if_changed(os.path.join(teams_dir, f'{season}.json'),
-                            {'season': season, 'teams': team_heat(games)}):
+                            {'season': season, 'approx': any(g.get('approx') for g in games), 'teams': heat}):
             written += 1
         else:
             unchanged += 1
+    write_if_changed(os.path.join(teams_dir, 'index.json'),
+                     {c: sorted(v) for c, v in sorted(team_seasons.items())})
     keep = {f'{s}.json' for s in seasons}
     for name in os.listdir(teams_dir):
         if re.fullmatch(r'\d{4}\.json', name) and name not in keep:

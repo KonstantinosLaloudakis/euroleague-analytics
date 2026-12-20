@@ -105,5 +105,37 @@ def test_stale_summary_removed(tmp_path):
         with open(os.path.join(out, 'teams', n), 'w') as f:
             f.write('{}')
     build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
-    assert sorted(os.listdir(os.path.join(out, 'teams'))) == ['2019.json']
+    assert sorted(os.listdir(os.path.join(out, 'teams'))) == ['2019.json', 'index.json']
     assert json.load(open(os.path.join(out, 'index.json')))['seasons'] == [2019]
+
+
+def test_team_index_lists_seasons_per_team(tmp_path):
+    out = str(tmp_path / 'out')
+    cache = tmp_path / 'cache'
+    cache.mkdir()
+    _game_file(out, 2018, 1, 'AAA', 'BBB')
+    _game_file(out, 2019, 2, 'AAA', 'CCC')   # BBB absent in 2019, CCC new
+    _game_file(out, 2020, 3, 'AAA', 'BBB')
+    build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
+    path = os.path.join(out, 'teams', 'index.json')
+    idx = json.load(open(path, encoding='utf-8'))
+    assert idx == {'AAA': [2018, 2019, 2020], 'BBB': [2018, 2020], 'CCC': [2019]}
+    assert json.load(open(os.path.join(out, 'index.json'))) == {'seasons': [2018, 2019, 2020]}
+    before = open(path, 'rb').read()
+    build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
+    assert open(path, 'rb').read() == before
+    assert os.path.exists(os.path.join(out, 'teams', '2019.json'))
+
+
+def test_team_summary_approx_from_game_files(tmp_path):
+    out = str(tmp_path / 'out')
+    cache = tmp_path / 'cache'
+    cache.mkdir()
+    _game_file(out, 2018, 1, 'AAA', 'BBB')
+    _game_file(out, 2019, 2, 'AAA', 'BBB')
+    p = os.path.join(out, '2018', '1.json')
+    g = json.load(open(p)); g['approx'] = True
+    json.dump(g, open(p, 'w'))
+    build_rotations.build(str(cache), out, str(tmp_path / 'pi.json'), None)
+    t = lambda s: json.load(open(os.path.join(out, 'teams', f'{s}.json')))
+    assert t(2018)['approx'] is True and t(2019)['approx'] is False
