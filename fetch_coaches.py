@@ -1,6 +1,7 @@
 """Cache each game's coach names from the league's game header into data_cache/coaches_{season}.json.
 
-Incremental: only games (from the season's play-by-play) missing from the cache are fetched.
+Incremental: only games (from the season's play-by-play) missing from the cache are fetched, plus, for the
+current season, cached games whose two names are both blank (the header can fill them in later).
 
 Usage: python fetch_coaches.py [--season S] [--all]
 """
@@ -57,15 +58,19 @@ def fetch_season(season, cache_dir=CACHE_DIR, session=None):
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
-    todo = [g for g in pbp_gamecodes(season) if str(g) not in data]
-    got = 0
+    def blank(e):
+        return not (e.get('ca') or '').strip() and not (e.get('cb') or '').strip()
+    todo = [g for g in pbp_gamecodes(season)
+            if str(g) not in data or (season == CURRENT_SEASON and blank(data[str(g)]))]
+    got = changed = 0
     for gc in todo:
         entry = _fetch_header(session, season, gc)
         if entry is not None:
+            changed += data.get(str(gc)) != entry
             data[str(gc)] = entry
             got += 1
         time.sleep(PAUSE)
-    if got:
+    if changed:
         os.makedirs(cache_dir, exist_ok=True)
         tmp = path + '.tmp'
         with open(tmp, 'w', encoding='utf-8') as f:
