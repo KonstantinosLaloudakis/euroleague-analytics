@@ -216,6 +216,8 @@
     const id = ++runId;
     if (!quiet) {
       $('results').innerHTML = '<p class="result-status" id="status"></p>';
+      // Fold now, not after the seasons load, so the form doesn't sit open and then jump.
+      if (fold) setCollapsed(search);
     }
     const progress = (n, m) => {
       if (id === runId && !quiet) { const el = $('status'); if (el) el.textContent = 'Loading ' + n + ' of ' + m + ' seasons'; }

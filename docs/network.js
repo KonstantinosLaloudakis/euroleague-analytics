@@ -104,8 +104,15 @@ function selectTeam(code, { explicit = true } = {}) {
 function renderChord(teamData, teamCode) {
     const svg = document.getElementById('chord-svg');
     svg.innerHTML = '';
+    svg.setAttribute('viewBox', '0 0 540 540');
+    _lastChord = { teamData, teamCode };
 
-    const cx = 270, cy = 270, outerR = 240, innerR = 220;
+    // Phones: a smaller circle with larger, horizontal names, then the viewBox is fitted to the
+    // drawing, so names render at a readable size instead of ~6.6px.
+    const phone = chordPhoneMq.matches;
+    svg.classList.toggle('chord-phone', phone);
+    const cx = 270, cy = 270;
+    const outerR = phone ? 130 : 240, innerR = phone ? 117 : 220;
     const teamColor = getTeamColor(teamCode);
 
     // Top 8 by assist involvement
@@ -215,25 +222,27 @@ function renderChord(teamData, teamCode) {
     const labelGroup = svgEl('g', { class: 'chord-labels' });
     const chordLabels = PlayerNames.chartLabels(arcs.map(a => a.name));
     arcs.forEach((a, idx) => {
-        const labelR = outerR + 14;
+        const labelR = outerR + (phone ? 8 : 14);
         const midRad = degToRad(a.midDeg);
         const x = cx + labelR * Math.cos(midRad);
         const y = cy + labelR * Math.sin(midRad);
-        const anchor = (a.midDeg > 90 && a.midDeg < 270) ? 'end' : 'start';
 
         // Surname, or short form when two of the 8 share a surname
         const display = chordLabels[idx];
-        const rot = (a.midDeg > 90 && a.midDeg < 270) ? a.midDeg + 180 : a.midDeg;
 
-        const label = svgEl('text', {
-            x: x, y: y,
-            'text-anchor': anchor,
-            'dominant-baseline': 'central',
-            transform: `rotate(${rot},${x},${y})`,
-            class: 'chord-label',
-            'data-player': a.id,
-            fill: a.color,
-        });
+        const attrs = { x: x, y: y, 'dominant-baseline': 'central', class: 'chord-label', 'data-player': a.id, fill: a.color };
+        if (phone) {
+            // Horizontal: left half anchors at the end, right half at the start, top and bottom centred
+            const d = ((a.midDeg % 360) + 360) % 360;
+            attrs['text-anchor'] = (d < 20 || d > 340 || (d > 160 && d < 200)) ? 'middle' : (d > 180 ? 'end' : 'start');
+            if (d < 20 || d > 340) attrs['dominant-baseline'] = 'auto';
+            if (d > 160 && d < 200) attrs['dominant-baseline'] = 'hanging';
+        } else {
+            attrs['text-anchor'] = (a.midDeg > 90 && a.midDeg < 270) ? 'end' : 'start';
+            const rot = (a.midDeg > 90 && a.midDeg < 270) ? a.midDeg + 180 : a.midDeg;
+            attrs.transform = `rotate(${rot},${x},${y})`;
+        }
+        const label = svgEl('text', attrs);
         label.textContent = display;
         label.addEventListener('mouseenter', () => highlightPlayer(a.id, false));
         label.addEventListener('mouseleave', () => { if (_pinned !== a.id) clearHighlight(); });
@@ -241,7 +250,20 @@ function renderChord(teamData, teamCode) {
         labelGroup.appendChild(label);
     });
     svg.appendChild(labelGroup);
+
+    if (phone) {
+        const b = svg.getBBox();
+        const pad = 6;
+        if (b.width > 0) svg.setAttribute('viewBox', [b.x - pad, b.y - pad, b.width + 2 * pad, b.height + 2 * pad].join(' '));
+    }
 }
+
+// Redraw when crossing the phone breakpoint (rotation, resizing a desktop window)
+const chordPhoneMq = window.matchMedia('(max-width: 600px)');
+let _lastChord = null;
+chordPhoneMq.addEventListener('change', () => {
+    if (_lastChord) renderChord(_lastChord.teamData, _lastChord.teamCode);
+});
 
 // ── SVG geometry helpers ─────────────────────────────────────────────────────
 

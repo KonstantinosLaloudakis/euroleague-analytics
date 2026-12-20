@@ -2317,3 +2317,9 @@ th.sticky-col { z-index: 2; }
   .player-link--cta { display: inline-flex; align-items: center; min-height: 44px; }
   .series-hub-link::after { content: ''; position: absolute; top: -4px; right: -10px; bottom: -17px; left: -14px; }
 }
+
+/* Team picker row: when it scrolls sideways (narrow windows), a thin dark scrollbar instead of the browser's white one */
+.team-selector-grid { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; }
+.team-selector-grid::-webkit-scrollbar { height: 6px; }
+.team-selector-grid::-webkit-scrollbar-track { background: transparent; }
+.team-selector-grid::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }

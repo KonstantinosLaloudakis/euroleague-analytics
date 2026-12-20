@@ -167,6 +167,9 @@
         .seed-record {
             font-size: 0.7rem;
             color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .seed-prob {
@@ -174,7 +177,7 @@
             font-size: 0.82rem;
             font-weight: 700;
             flex-shrink: 0;
-            min-width: 42px;
+            min-width: 34px;
             text-align: right;
         }
 
@@ -392,6 +395,14 @@
 
         .matchup-seed.winner.upset .seed-check {
             color: var(--accent-orange) !important;
+        }
+
+        /* Desktop: give team names and records room in every box (about 52px -> 108px). The check mark
+           overlays the top-right corner instead of taking a column, and the padding and gaps are tighter. */
+        @media (min-width: 769px) {
+            .bracket { gap: 1.25rem; }
+            .matchup-seed { padding: 0.6rem 0.6rem; gap: 0.35rem; }
+            .seed-check { position: absolute; top: 1px; right: 2px; width: auto; font-size: 0.7rem; line-height: 1; }
         }
 
         @media (max-width: 768px) {
