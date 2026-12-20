@@ -1,0 +1,1082 @@
+{
+"1": {
+"a": "RED",
+"b": "ZAL",
+"ca": "NAVARRO, IBON",
+"cb": "MASIULIS, TOMAS"
+},
+"10": {
+"a": "PAR",
+"b": "MIL",
+"ca": "PENARROYA, JOAN",
+"cb": "POETA, GIUSEPPE"
+},
+"100": {
+"a": "OLY",
+"b": "RED",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "NAVARRO, IBON"
+},
+"101": {
+"a": "PRS",
+"b": "ULK",
+"ca": "LEFEVRE, MAXIME",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"102": {
+"a": "PAR",
+"b": "BAS",
+"ca": "PENARROYA, JOAN",
+"cb": "PERASOVIC, VELIMIR"
+},
+"103": {
+"a": "TEL",
+"b": "HTA",
+"ca": "KATTASH, ODED",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"104": {
+"a": "MIL",
+"b": "ZAL",
+"ca": "BANCHI, LUCA",
+"cb": "MASIULIS, TOMAS"
+},
+"105": {
+"a": "PAM",
+"b": "MUN",
+"ca": "ALBERT, XAVIER",
+"cb": "GAVEL, ANTON"
+},
+"106": {
+"a": "MAD",
+"b": "RED",
+"ca": "MARTINEZ, PEDRO",
+"cb": "NAVARRO, IBON"
+},
+"107": {
+"a": "OLY",
+"b": "DUB",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "PASCUAL, XAVI"
+},
+"108": {
+"a": "ASV",
+"b": "BES",
+"ca": "PARKER, TONY",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"109": {
+"a": "IST",
+"b": "VIR",
+"ca": "LASO, PABLO",
+"cb": "MUMBRU, ALEX"
+},
+"11": {
+"a": "IST",
+"b": "MAD",
+"ca": "LASO, PABLO",
+"cb": "MARTINEZ, PEDRO"
+},
+"110": {
+"a": "PAN",
+"b": "BAR",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"111": {
+"a": "DUB",
+"b": "IST",
+"ca": "PASCUAL, XAVI",
+"cb": "LASO, PABLO"
+},
+"112": {
+"a": "ZAL",
+"b": "MUN",
+"ca": "MASIULIS, TOMAS",
+"cb": "GAVEL, ANTON"
+},
+"113": {
+"a": "TEL",
+"b": "OLY",
+"ca": "KATTASH, ODED",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"114": {
+"a": "BAS",
+"b": "HTA",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"115": {
+"a": "MIL",
+"b": "RED",
+"ca": "BANCHI, LUCA",
+"cb": "NAVARRO, IBON"
+},
+"116": {
+"a": "BAR",
+"b": "PRS",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "LEFEVRE, MAXIME"
+},
+"117": {
+"a": "ULK",
+"b": "ASV",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "PARKER, TONY"
+},
+"118": {
+"a": "PAR",
+"b": "PAM",
+"ca": "PENARROYA, JOAN",
+"cb": "ALBERT, XAVIER"
+},
+"119": {
+"a": "VIR",
+"b": "PAN",
+"ca": "MUMBRU, ALEX",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"12": {
+"a": "RED",
+"b": "HTA",
+"ca": "NAVARRO, IBON",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"120": {
+"a": "BES",
+"b": "MAD",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "MARTINEZ, PEDRO"
+},
+"121": {
+"a": "ZAL",
+"b": "PAN",
+"ca": "MASIULIS, TOMAS",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"122": {
+"a": "TEL",
+"b": "DUB",
+"ca": "KATTASH, ODED",
+"cb": "PASCUAL, XAVI"
+},
+"123": {
+"a": "MIL",
+"b": "ULK",
+"ca": "BANCHI, LUCA",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"124": {
+"a": "MUN",
+"b": "BAS",
+"ca": "GAVEL, ANTON",
+"cb": "PERASOVIC, VELIMIR"
+},
+"125": {
+"a": "PAM",
+"b": "VIR",
+"ca": "ALBERT, XAVIER",
+"cb": "MUMBRU, ALEX"
+},
+"126": {
+"a": "PRS",
+"b": "HTA",
+"ca": "LEFEVRE, MAXIME",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"127": {
+"a": "IST",
+"b": "ASV",
+"ca": "LASO, PABLO",
+"cb": "PARKER, TONY"
+},
+"128": {
+"a": "BAR",
+"b": "RED",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "NAVARRO, IBON"
+},
+"129": {
+"a": "PAR",
+"b": "BES",
+"ca": "PENARROYA, JOAN",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"13": {
+"a": "DUB",
+"b": "BAR",
+"ca": "PASCUAL, XAVI",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"130": {
+"a": "OLY",
+"b": "MAD",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "MARTINEZ, PEDRO"
+},
+"131": {
+"a": "RED",
+"b": "VIR",
+"ca": "NAVARRO, IBON",
+"cb": "MUMBRU, ALEX"
+},
+"132": {
+"a": "BES",
+"b": "PRS",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "LEFEVRE, MAXIME"
+},
+"133": {
+"a": "BAR",
+"b": "ULK",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"134": {
+"a": "MUN",
+"b": "TEL",
+"ca": "GAVEL, ANTON",
+"cb": "KATTASH, ODED"
+},
+"135": {
+"a": "PAM",
+"b": "PAN",
+"ca": "ALBERT, XAVIER",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"136": {
+"a": "ASV",
+"b": "MIL",
+"ca": "PARKER, TONY",
+"cb": "RAMONDINO, MARCO"
+},
+"137": {
+"a": "DUB",
+"b": "PAR",
+"ca": "PASCUAL, XAVI",
+"cb": "PENARROYA, JOAN"
+},
+"138": {
+"a": "BAS",
+"b": "IST",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "LASO, PABLO"
+},
+"139": {
+"a": "MAD",
+"b": "ZAL",
+"ca": "MARTINEZ, PEDRO",
+"cb": "MASIULIS, TOMAS"
+},
+"14": {
+"a": "ZAL",
+"b": "OLY",
+"ca": "MASIULIS, TOMAS",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"140": {
+"a": "OLY",
+"b": "HTA",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"141": {
+"a": "HTA",
+"b": "MIL",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "BANCHI, LUCA"
+},
+"142": {
+"a": "IST",
+"b": "PAM",
+"ca": "LASO, PABLO",
+"cb": "ALBERT, XAVIER"
+},
+"143": {
+"a": "MUN",
+"b": "PRS",
+"ca": "GAVEL, ANTON",
+"cb": "LEFEVRE, MAXIME"
+},
+"144": {
+"a": "ULK",
+"b": "RED",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "NAVARRO, IBON"
+},
+"145": {
+"a": "MAD",
+"b": "BAR",
+"ca": "MARTINEZ, PEDRO",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"146": {
+"a": "BES",
+"b": "PAN",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"147": {
+"a": "ZAL",
+"b": "DUB",
+"ca": "MASIULIS, TOMAS",
+"cb": "PASCUAL, XAVI"
+},
+"148": {
+"a": "BAS",
+"b": "TEL",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "KATTASH, ODED"
+},
+"149": {
+"a": "VIR",
+"b": "PAR",
+"ca": "MUMBRU, ALEX",
+"cb": "PENARROYA, JOAN"
+},
+"15": {
+"a": "PAM",
+"b": "BAS",
+"ca": "ALBERT, XAVIER",
+"cb": "GALBIATI, PAOLO"
+},
+"150": {
+"a": "OLY",
+"b": "ASV",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "PARKER, TONY"
+},
+"151": {
+"a": "HTA",
+"b": "ASV",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "PARKER, TONY"
+},
+"152": {
+"a": "ZAL",
+"b": "BAS",
+"ca": "MASIULIS, TOMAS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"153": {
+"a": "MIL",
+"b": "MUN",
+"ca": "BANCHI, LUCA",
+"cb": "GAVEL, ANTON"
+},
+"154": {
+"a": "PRS",
+"b": "MAD",
+"ca": "LEFEVRE, MAXIME",
+"cb": "MARTINEZ, PEDRO"
+},
+"155": {
+"a": "ULK",
+"b": "IST",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "LASO, PABLO"
+},
+"156": {
+"a": "DUB",
+"b": "BES",
+"ca": "PASCUAL, XAVI",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"157": {
+"a": "PAM",
+"b": "RED",
+"ca": "ALBERT, XAVIER",
+"cb": "NAVARRO, IBON"
+},
+"158": {
+"a": "VIR",
+"b": "TEL",
+"ca": "MUMBRU, ALEX",
+"cb": "KATTASH, ODED"
+},
+"159": {
+"a": "PAR",
+"b": "BAR",
+"ca": "PENARROYA, JOAN",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"16": {
+"a": "MIL",
+"b": "VIR",
+"ca": "POETA, GIUSEPPE",
+"cb": "MUMBRU, ALEX"
+},
+"160": {
+"a": "PAN",
+"b": "OLY",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"161": {
+"a": "TEL",
+"b": "ZAL",
+"ca": "KATTASH, ODED",
+"cb": "SERNIUS, MANTAS"
+},
+"162": {
+"a": "PAM",
+"b": "DUB",
+"ca": "ALBERT, XAVIER",
+"cb": "PASCUAL, XAVI"
+},
+"163": {
+"a": "VIR",
+"b": "ASV",
+"ca": "MUMBRU, ALEX",
+"cb": "PARKER, TONY"
+},
+"164": {
+"a": "ULK",
+"b": "HTA",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"165": {
+"a": "PRS",
+"b": "OLY",
+"ca": "LEFEVRE, MAXIME",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"166": {
+"a": "MAD",
+"b": "MUN",
+"ca": "MARTINEZ, PEDRO",
+"cb": "GAVEL, ANTON"
+},
+"167": {
+"a": "BES",
+"b": "MIL",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "BANCHI, LUCA"
+},
+"168": {
+"a": "BAS",
+"b": "BAR",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"169": {
+"a": "IST",
+"b": "PAR",
+"ca": "LASO, PABLO",
+"cb": "PENARROYA, JOAN"
+},
+"17": {
+"a": "ULK",
+"b": "MUN",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "GAVEL, ANTON"
+},
+"170": {
+"a": "PAN",
+"b": "RED",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "NAVARRO, IBON"
+},
+"171": {
+"a": "HTA",
+"b": "ZAL",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "SERNIUS, MANTAS"
+},
+"172": {
+"a": "ASV",
+"b": "DUB",
+"ca": "PARKER, TONY",
+"cb": "PASCUAL, XAVI"
+},
+"173": {
+"a": "ULK",
+"b": "TEL",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "KATTASH, ODED"
+},
+"174": {
+"a": "MAD",
+"b": "PAM",
+"ca": "MARTINEZ, PEDRO",
+"cb": "ALBERT, XAVIER"
+},
+"175": {
+"a": "RED",
+"b": "BES",
+"ca": "NAVARRO, IBON",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"176": {
+"a": "IST",
+"b": "MIL",
+"ca": "LASO, PABLO",
+"cb": "BANCHI, LUCA"
+},
+"177": {
+"a": "BAS",
+"b": "PRS",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "LEFEVRE, MAXIME"
+},
+"178": {
+"a": "BAR",
+"b": "VIR",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "MUMBRU, ALEX"
+},
+"179": {
+"a": "MUN",
+"b": "PAN",
+"ca": "GAVEL, ANTON",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"18": {
+"a": "PRS",
+"b": "PAR",
+"ca": "LEFEVRE, MAXIME",
+"cb": "PENARROYA, JOAN"
+},
+"180": {
+"a": "OLY",
+"b": "PAR",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "PENARROYA, JOAN"
+},
+"19": {
+"a": "TEL",
+"b": "BES",
+"ca": "KATTASH, ODED",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"2": {
+"a": "DUB",
+"b": "MAD",
+"ca": "PASCUAL, XAVI",
+"cb": "MARTINEZ, PEDRO"
+},
+"20": {
+"a": "PAN",
+"b": "ASV",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "PARKER, TONY"
+},
+"21": {
+"a": "RED",
+"b": "IST",
+"ca": "NAVARRO, IBON",
+"cb": "LASO, PABLO"
+},
+"22": {
+"a": "HTA",
+"b": "MAD",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "MARTINEZ, PEDRO"
+},
+"23": {
+"a": "VIR",
+"b": "OLY",
+"ca": "MUMBRU, ALEX",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"24": {
+"a": "PRS",
+"b": "ZAL",
+"ca": "LEFEVRE, MAXIME",
+"cb": "MASIULIS, TOMAS"
+},
+"25": {
+"a": "BES",
+"b": "BAR",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"26": {
+"a": "ASV",
+"b": "PAM",
+"ca": "PARKER, TONY",
+"cb": "ALBERT, XAVIER"
+},
+"27": {
+"a": "BAS",
+"b": "MIL",
+"ca": "GALBIATI, PAOLO",
+"cb": "POETA, GIUSEPPE"
+},
+"28": {
+"a": "MUN",
+"b": "PAR",
+"ca": "GAVEL, ANTON",
+"cb": "PENARROYA, JOAN"
+},
+"29": {
+"a": "ULK",
+"b": "DUB",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "PASCUAL, XAVI"
+},
+"3": {
+"a": "HTA",
+"b": "MUN",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "GAVEL, ANTON"
+},
+"30": {
+"a": "PAN",
+"b": "TEL",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "KATTASH, ODED"
+},
+"31": {
+"a": "PRS",
+"b": "ASV",
+"ca": "LEFEVRE, MAXIME",
+"cb": "PARKER, TONY"
+},
+"32": {
+"a": "TEL",
+"b": "MIL",
+"ca": "KATTASH, ODED",
+"cb": "POETA, GIUSEPPE"
+},
+"33": {
+"a": "MUN",
+"b": "VIR",
+"ca": "GAVEL, ANTON",
+"cb": "MUMBRU, ALEX"
+},
+"34": {
+"a": "PAM",
+"b": "HTA",
+"ca": "ALBERT, XAVIER",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"35": {
+"a": "MAD",
+"b": "PAR",
+"ca": "MARTINEZ, PEDRO",
+"cb": "PENARROYA, JOAN"
+},
+"36": {
+"a": "PAN",
+"b": "ULK",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"37": {
+"a": "DUB",
+"b": "RED",
+"ca": "PASCUAL, XAVI",
+"cb": "NAVARRO, IBON"
+},
+"38": {
+"a": "BAS",
+"b": "BES",
+"ca": "GALBIATI, PAOLO",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"39": {
+"a": "BAR",
+"b": "ZAL",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "MASIULIS, TOMAS"
+},
+"4": {
+"a": "BAR",
+"b": "IST",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "LASO, PABLO"
+},
+"40": {
+"a": "OLY",
+"b": "IST",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "LASO, PABLO"
+},
+"41": {
+"a": "ASV",
+"b": "RED",
+"ca": "PARKER, TONY",
+"cb": "NAVARRO, IBON"
+},
+"42": {
+"a": "BAS",
+"b": "DUB",
+"ca": "GALBIATI, PAOLO",
+"cb": "PASCUAL, XAVI"
+},
+"43": {
+"a": "MIL",
+"b": "MAD",
+"ca": "POETA, GIUSEPPE",
+"cb": "MARTINEZ, PEDRO"
+},
+"44": {
+"a": "BAR",
+"b": "TEL",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "KATTASH, ODED"
+},
+"45": {
+"a": "PAM",
+"b": "OLY",
+"ca": "ALBERT, XAVIER",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"46": {
+"a": "ULK",
+"b": "ZAL",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "MASIULIS, TOMAS"
+},
+"47": {
+"a": "PAR",
+"b": "PAN",
+"ca": "PENARROYA, JOAN",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"48": {
+"a": "HTA",
+"b": "BES",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"49": {
+"a": "IST",
+"b": "MUN",
+"ca": "LASO, PABLO",
+"cb": "GAVEL, ANTON"
+},
+"5": {
+"a": "BAS",
+"b": "OLY",
+"ca": "GALBIATI, PAOLO",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"50": {
+"a": "PRS",
+"b": "VIR",
+"ca": "LEFEVRE, MAXIME",
+"cb": "MUMBRU, ALEX"
+},
+"51": {
+"a": "MIL",
+"b": "DUB",
+"ca": "POETA, GIUSEPPE",
+"cb": "PASCUAL, XAVI"
+},
+"52": {
+"a": "PAM",
+"b": "TEL",
+"ca": "ALBERT, XAVIER",
+"cb": "KATTASH, ODED"
+},
+"53": {
+"a": "MAD",
+"b": "ASV",
+"ca": "MARTINEZ, PEDRO",
+"cb": "PARKER, TONY"
+},
+"54": {
+"a": "ULK",
+"b": "PAR",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "PENARROYA, JOAN"
+},
+"55": {
+"a": "BES",
+"b": "MUN",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "GAVEL, ANTON"
+},
+"56": {
+"a": "RED",
+"b": "PRS",
+"ca": "NAVARRO, IBON",
+"cb": "LEFEVRE, MAXIME"
+},
+"57": {
+"a": "ZAL",
+"b": "IST",
+"ca": "MASIULIS, TOMAS",
+"cb": "LASO, PABLO"
+},
+"58": {
+"a": "BAR",
+"b": "OLY",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"59": {
+"a": "VIR",
+"b": "BAS",
+"ca": "MUMBRU, ALEX",
+"cb": "PERASOVIC, VELIMIR"
+},
+"6": {
+"a": "ASV",
+"b": "TEL",
+"ca": "PARKER, TONY",
+"cb": "KATTASH, ODED"
+},
+"60": {
+"a": "PAN",
+"b": "HTA",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"61": {
+"a": "HTA",
+"b": "VIR",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "MUMBRU, ALEX"
+},
+"62": {
+"a": "TEL",
+"b": "MAD",
+"ca": "KATTASH, ODED",
+"cb": "MARTINEZ, PEDRO"
+},
+"63": {
+"a": "MIL",
+"b": "BAR",
+"ca": "POETA, GIUSEPPE",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"64": {
+"a": "IST",
+"b": "BES",
+"ca": "LASO, PABLO",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"65": {
+"a": "MUN",
+"b": "DUB",
+"ca": "GAVEL, ANTON",
+"cb": "PASCUAL, XAVI"
+},
+"66": {
+"a": "PAR",
+"b": "RED",
+"ca": "PENARROYA, JOAN",
+"cb": "NAVARRO, IBON"
+},
+"67": {
+"a": "PAN",
+"b": "BAS",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "PERASOVIC, VELIMIR"
+},
+"68": {
+"a": "ZAL",
+"b": "ASV",
+"ca": "MASIULIS, TOMAS",
+"cb": "PARKER, TONY"
+},
+"69": {
+"a": "PRS",
+"b": "PAM",
+"ca": "LEFEVRE, MAXIME",
+"cb": "ALBERT, XAVIER"
+},
+"7": {
+"a": "PAN",
+"b": "PRS",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "LEFEVRE, MAXIME"
+},
+"70": {
+"a": "OLY",
+"b": "ULK",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"71": {
+"a": "RED",
+"b": "TEL",
+"ca": "NAVARRO, IBON",
+"cb": "KATTASH, ODED"
+},
+"72": {
+"a": "DUB",
+"b": "PRS",
+"ca": "PASCUAL, XAVI",
+"cb": "LEFEVRE, MAXIME"
+},
+"73": {
+"a": "BAS",
+"b": "MAD",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "MARTINEZ, PEDRO"
+},
+"74": {
+"a": "MUN",
+"b": "BAR",
+"ca": "GAVEL, ANTON",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"75": {
+"a": "PAM",
+"b": "ULK",
+"ca": "ALBERT, XAVIER",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"76": {
+"a": "PAN",
+"b": "MIL",
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "POETA, GIUSEPPE"
+},
+"77": {
+"a": "HTA",
+"b": "IST",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "LASO, PABLO"
+},
+"78": {
+"a": "ASV",
+"b": "PAR",
+"ca": "PARKER, TONY",
+"cb": "PENARROYA, JOAN"
+},
+"79": {
+"a": "BES",
+"b": "OLY",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"8": {
+"a": "BES",
+"b": "PAM",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "ALBERT, XAVIER"
+},
+"80": {
+"a": "VIR",
+"b": "ZAL",
+"ca": "MUMBRU, ALEX",
+"cb": "MASIULIS, TOMAS"
+},
+"81": {
+"a": "RED",
+"b": "MUN",
+"ca": "NAVARRO, IBON",
+"cb": "GAVEL, ANTON"
+},
+"82": {
+"a": "TEL",
+"b": "PRS",
+"ca": "KATTASH, ODED",
+"cb": "LEFEVRE, MAXIME"
+},
+"83": {
+"a": "MAD",
+"b": "ULK",
+"ca": "MARTINEZ, PEDRO",
+"cb": "JASIKEVICIUS, SARAS"
+},
+"84": {
+"a": "DUB",
+"b": "HTA",
+"ca": "PASCUAL, XAVI",
+"cb": "ITOUDIS, DIMITRIS"
+},
+"85": {
+"a": "ASV",
+"b": "BAS",
+"ca": "PARKER, TONY",
+"cb": "PERASOVIC, VELIMIR"
+},
+"86": {
+"a": "ZAL",
+"b": "PAR",
+"ca": "MASIULIS, TOMAS",
+"cb": "PENARROYA, JOAN"
+},
+"87": {
+"a": "BAR",
+"b": "PAM",
+"ca": "SEKULIC, ALEKSANDER",
+"cb": "ALBERT, XAVIER"
+},
+"88": {
+"a": "IST",
+"b": "PAN",
+"ca": "LASO, PABLO",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"89": {
+"a": "VIR",
+"b": "BES",
+"ca": "MUMBRU, ALEX",
+"cb": "ALIMPIJEVIC, DUSAN"
+},
+"9": {
+"a": "ULK",
+"b": "VIR",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "MUMBRU, ALEX"
+},
+"90": {
+"a": "OLY",
+"b": "MIL",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "POETA, GIUSEPPE"
+},
+"91": {
+"a": "MAD",
+"b": "PAN",
+"ca": "MARTINEZ, PEDRO",
+"cb": "OBRADOVIC, ZELJKO"
+},
+"92": {
+"a": "ULK",
+"b": "BAS",
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"93": {
+"a": "HTA",
+"b": "BAR",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "SEKULIC, ALEKSANDER"
+},
+"94": {
+"a": "ASV",
+"b": "MUN",
+"ca": "PARKER, TONY",
+"cb": "GAVEL, ANTON"
+},
+"95": {
+"a": "IST",
+"b": "PRS",
+"ca": "LASO, PABLO",
+"cb": "LEFEVRE, MAXIME"
+},
+"96": {
+"a": "MIL",
+"b": "PAM",
+"ca": "POETA, GIUSEPPE",
+"cb": "ALBERT, XAVIER"
+},
+"97": {
+"a": "BES",
+"b": "ZAL",
+"ca": "ALIMPIJEVIC, DUSAN",
+"cb": "MASIULIS, TOMAS"
+},
+"98": {
+"a": "VIR",
+"b": "DUB",
+"ca": "MUMBRU, ALEX",
+"cb": "PASCUAL, XAVI"
+},
+"99": {
+"a": "PAR",
+"b": "TEL",
+"ca": "PENARROYA, JOAN",
+"cb": "KATTASH, ODED"
+}
+}

@@ -22,6 +22,7 @@
       { href: 'pace.html', text: 'Pace' },
       { href: 'h2h.html', text: 'Head-to-Head' },
       { href: 'game-control.html', text: 'Game Control' },
+      { href: 'timeouts.html', text: 'Timeouts' },
       { href: 'lineups.html', text: 'Lineups' },
       { href: 'network.html', text: 'Playmaking' },
     ] },

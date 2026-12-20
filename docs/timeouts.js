@@ -1,0 +1,195 @@
+'use strict';
+
+/* Timeouts page: wiring only. Numbers and sorting come from TimeoutsCore (timeouts-core.js). */
+
+const TO_DIR = 'data/timeouts/';
+const TO_MIN_RUNS_ALL = 40;
+const TO_MIN_RUNS_SEASON = 8;
+
+const to = {
+  index: null,
+  files: {},        // season -> Promise of the file
+  coachSeason: 'all',
+  sort: { col: 'edge', dir: 'desc' },
+  showAll: false,
+  token: 0,         // verdict requests
+  coachToken: 0,    // coaches requests
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => PlayerNames.escape(s);
+const fmtInt = n => n.toLocaleString('en-GB');
+const fmtPct = x => (x == null ? '–' : (x * 100).toFixed(1) + '%');
+const fmtNet = x => (x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2));
+
+function loadSeason(s) {
+  if (!to.files[s]) to.files[s] = fetchJSON(TO_DIR + s + '.json').catch(e => { delete to.files[s]; throw e; });
+  return to.files[s];
+}
+
+/* ── Verdict card ─────────────────────────────────────────────── */
+
+function barRow(cells, valueOf, fmt, lo, hi) {
+  const span = hi - lo || 1;
+  return ['to', 'no'].map(side => {
+    const v = valueOf(cells[side]);
+    if (v == null) {
+      return '<div class="to-bar"><div class="to-track"></div><span class="to-val none">n/a</span></div>';
+    }
+    const left = (Math.min(v, 0) - lo) / span * 100;
+    const width = Math.abs(v) / span * 100;
+    return '<div class="to-bar"><div class="to-track"><i class="to-fill ' + side + '" style="left:' + left.toFixed(2)
+      + '%;width:' + width.toFixed(2) + '%"></i></div><span class="to-val">' + fmt(v) + '</span></div>';
+  }).join('');
+}
+
+function metricBlock(title, rows, valueOf, fmt, lo, hi) {
+  return '<div class="to-metric"><h3>' + title + '</h3>' + rows.map(r => {
+    return '<div class="to-bucket"><div class="to-blabel">' + esc(r.label) + '<small>n = '
+      + fmtInt(r.cells.to.n) + ' timeout · ' + fmtInt(r.cells.no.n) + ' none</small></div>'
+      + '<div class="to-bars">' + barRow(r.cells, valueOf, fmt, lo, hi) + '</div></div>';
+  }).join('') + '</div>';
+}
+
+function renderVerdict(league) {
+  const v = TimeoutsCore.verdict(league);
+  const rows = [{ label: 'All runs of 8+', cells: v.all }]
+    .concat(v.buckets.map(b => ({ label: b.key === '14+' ? '14+ run' : b.key + ' run', cells: b })));
+  const nets = rows.flatMap(r => [r.cells.to.net, r.cells.no.net]).filter(x => x != null);
+  const netLo = Math.min(0, ...nets), netHi = Math.max(0, ...nets);
+  const stops = rows.flatMap(r => [r.cells.to.stop, r.cells.no.stop]).filter(x => x != null);
+  const stopHi = Math.max(0.8, ...stops);
+  $('to-verdict').innerHTML = '<p class="to-sentence">' + esc(TimeoutsCore.sentence(v.all)) + '</p>'
+    + '<div class="to-legend"><span><i class="to-sw-to"></i>Timeout</span><span><i class="to-sw-no"></i>No timeout</span></div>'
+    + metricBlock('Scored next', rows, c => c.stop, fmtPct, 0, stopHi)
+    + metricBlock('Net points, next 2 min', rows, c => c.net, fmtNet, netLo, netHi)
+    + '<p class="to-why">Runs often end by themselves, because the trailing team usually scores next anyway. So a timeout is judged against'
+    + ' the same situation without one (same run size), never against &ldquo;did the run stop&rdquo;. Net points are the trailing'
+    + ' team&rsquo;s points minus the runner&rsquo;s over the next 2 minutes.</p>'
+    + '<p class="to-note">Decision points: the moment a run reaches 8+ points, counted after the free throws of that trip (an and-one, say). A timeout counts when the trailing team calls it before the ball is live again; one called after it has used a possession counts as no timeout. Excludes the last 2 minutes of a period, the last 3 minutes of the 4th quarter, overtime and garbage time.</p>';
+}
+
+async function showVerdict(season) {
+  const my = ++to.token;
+  try {
+    const league = season === 'all' ? to.index.league_all : (await loadSeason(season)).league;
+    if (my !== to.token) return;
+    renderVerdict(league);
+  } catch (e) {
+    if (my === to.token) $('to-verdict').innerHTML = ErrorState.loadFailed();
+  }
+}
+
+/* ── Coaches card ─────────────────────────────────────────────── */
+
+const COLS = [
+  { col: 'name', label: 'Coach', cls: 'l', asc: 'asc' },
+  { col: 'games', label: 'Games' },
+  { col: 'runs', label: 'Runs faced' },
+  { col: 'calledPct', label: 'Called timeout' },
+  { col: 'trigger', label: 'Avg run when called' },
+  { col: 'stopPct', label: 'Scored next after timeout' },
+  { col: 'edge', label: 'Timeout edge' },
+];
+
+function coachCell(r) {
+  const logos = '<span class="to-logos">' + r.teams.map(t => TeamLogos.html(t, { size: 22 })).join('') + '</span>';
+  const name = r.key ? '<b>' + esc(r.name) + '</b>' : '<span class="nr">' + esc(r.name) + '</span><small>' + esc(r.teams.join(', ')) + '</small>';
+  return '<div class="to-coach">' + logos + '<span>' + name + '</span></div>';
+}
+
+function renderCoaches(season) {
+  const rows = season === 'all' ? to.index.coaches : season.rows;
+  const c = to.index.constants;
+  const min = season === 'all' ? TO_MIN_RUNS_ALL : TO_MIN_RUNS_SEASON;
+  const all = TimeoutsCore.coachRows(rows, to.index.league_all, c.prior_k, c.no_prior_k);
+  const shown = TimeoutsCore.sortRows(TimeoutsCore.filterRows(all, min, to.showAll), to.sort.col, to.sort.dir);
+  const hidden = all.length - TimeoutsCore.filterRows(all, min, false).length;
+  if (!shown.length) {
+    $('to-coaches').innerHTML = '<div class="to-empty">No coaches with ' + min + '+ runs faced. Use &ldquo;Show all&rdquo; to list everyone.</div>';
+    return;
+  }
+  const head = COLS.map(c => {
+    const active = to.sort.col === c.col;
+    const aria = active ? ' aria-sort="' + (to.sort.dir === 'asc' ? 'ascending' : 'descending') + '"' : '';
+    const arrow = active ? (to.sort.dir === 'asc' ? ' ▲' : ' ▼') : '';
+    return '<th class="' + (c.cls || '') + '"' + aria + '><button type="button" data-col="' + c.col + '">' + c.label + arrow + '</button></th>';
+  }).join('');
+  const body = shown.map(r => {
+    const cls = r.edge == null ? '' : r.edge > 0 ? ' to-pos' : r.edge < 0 ? ' to-neg' : '';
+    return '<tr><td class="l">' + coachCell(r) + '</td><td>' + r.games + '</td><td>' + r.runs + '</td>'
+      + '<td>' + (r.calledPct == null ? '–' : (r.calledPct * 100).toFixed(0) + '%') + '</td>'
+      + '<td>' + (r.trigger == null ? '–' : r.trigger.toFixed(1)) + '</td>'
+      + '<td>' + fmtPct(r.stopPct) + '</td>'
+      + '<td class="' + cls.trim() + '">' + fmtNet(r.edge) + '<small>n = ' + r.n + '</small></td></tr>';
+  }).join('');
+  const note = to.showAll
+    ? 'Showing every coach. Small samples are shrunk toward zero, but treat rows with few timeouts as noise.'
+    : hidden + ' more with fewer than ' + min + ' runs faced hidden; use &ldquo;Show all&rdquo; to list them.';
+  const nr = season !== 'all' && !rows.some(r => r.coach)
+    ? '<p class="to-note">Coach names are recorded from 2015-16; earlier seasons list teams only.</p>' : '';
+  $('to-coaches').innerHTML = '<div class="to-scroll"><table class="to-table"><thead><tr>' + head + '</tr></thead><tbody>'
+    + body + '</tbody></table></div>'
+    + '<p class="to-note"><b>Timeout edge</b>: net points over the next 2 minutes after the coach&rsquo;s timeouts, minus what the'
+    + ' same coach&rsquo;s team got at the same run sizes without one, per timeout. Comparing with the same team, not the league,'
+    + ' keeps team strength out of it. Small samples are shrunk toward zero. ' + note + '</p>' + nr;
+}
+
+let toCoachFile = null;
+async function showCoaches() {
+  const my = ++to.coachToken;
+  try {
+    const s = to.coachSeason;
+    const file = s === 'all' ? 'all' : await loadSeason(s);
+    if (my !== to.coachToken) return;
+    toCoachFile = file;
+    renderCoaches(toCoachFile);
+  } catch (e) {
+    if (my === to.coachToken) $('to-coaches').innerHTML = ErrorState.loadFailed();
+  }
+}
+
+/* ── Wiring ───────────────────────────────────────────────────── */
+
+function options(allLabel, seasons) {
+  return '<option value="all">' + allLabel + '</option>'
+    + seasons.map(s => '<option value="' + s + '">' + seasonLabel(s) + '</option>').join('');
+}
+
+function bind() {
+  $('to-vseason').addEventListener('change', e => showVerdict(e.target.value === 'all' ? 'all' : +e.target.value));
+  $('to-cseason').addEventListener('change', e => {
+    to.coachSeason = e.target.value === 'all' ? 'all' : +e.target.value;
+    showCoaches();
+  });
+  $('to-showall').addEventListener('click', e => {
+    to.showAll = !to.showAll;
+    e.currentTarget.setAttribute('aria-pressed', String(to.showAll));
+    if (toCoachFile) renderCoaches(toCoachFile);
+  });
+  $('to-coaches').addEventListener('click', e => {
+    const b = e.target.closest('button[data-col]');
+    if (!b || !toCoachFile) return;
+    const col = b.dataset.col;
+    to.sort = { col, dir: to.sort.col === col ? (to.sort.dir === 'asc' ? 'desc' : 'asc') : (col === 'name' ? 'asc' : 'desc') };
+    renderCoaches(toCoachFile);
+  });
+}
+
+async function init() {
+  try {
+    to.index = await fetchJSON(TO_DIR + 'index.json');
+  } catch (e) {
+    $('to-verdict').innerHTML = ErrorState.loadFailed();
+    $('to-coaches').innerHTML = ErrorState.loadFailed();
+    return;
+  }
+  const first = to.index.constants.coach_first_season;
+  $('to-vseason').innerHTML = options('All seasons', to.index.seasons);
+  $('to-cseason').innerHTML = options('All seasons (' + seasonLabel(first) + ' on)', to.index.seasons);
+  bind();
+  showVerdict('all');
+  showCoaches();
+}
+
+init();

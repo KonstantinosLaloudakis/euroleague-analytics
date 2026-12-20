@@ -1,0 +1,1556 @@
+{
+"1": {
+"a": "RED",
+"b": "DAR",
+"ca": "RADONJIC, DEJAN",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"10": {
+"a": "DAR",
+"b": "MIL",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "REPESA, JASMIN"
+},
+"100": {
+"a": "UNK",
+"b": "GAL",
+"ca": "PASHUTIN EVGENIY",
+"cb": "ATAMAN ERGIN"
+},
+"101": {
+"a": "MIL",
+"b": "PAN",
+"ca": "REPESA, JASMIN",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"102": {
+"a": "ULK",
+"b": "DAR",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"103": {
+"a": "BAS",
+"b": "BAR",
+"ca": "ALONSO, ALFONSO",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"104": {
+"a": "TEL",
+"b": "CSK",
+"ca": "LUBIN LIOR",
+"cb": "ITOUDIS DIMITRIOUS"
+},
+"105": {
+"a": "BAM",
+"b": "OLY",
+"ca": "TRINCHIERI ANDREA",
+"cb": "SFAIROPOULOS IOANNIS"
+},
+"106": {
+"a": "RED",
+"b": "MAD",
+"ca": "RADONJIC, DEJAN",
+"cb": "LASO, PABLO"
+},
+"107": {
+"a": "GAL",
+"b": "IST",
+"ca": "ATAMAN, ERGIN",
+"cb": "PERASOVIC, VELIMIR"
+},
+"108": {
+"a": "ZAL",
+"b": "UNK",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "PASHUTIN, EVGENY"
+},
+"109": {
+"a": "CSK",
+"b": "ULK",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"11": {
+"a": "TEL",
+"b": "MAD",
+"ca": "EREZ EDELSTEIN",
+"cb": "PABLO LASO"
+},
+"110": {
+"a": "DAR",
+"b": "TEL",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "LUBIN, LIOR"
+},
+"111": {
+"a": "BAR",
+"b": "MIL",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "REPESA, JASMIN"
+},
+"112": {
+"a": "PAN",
+"b": "BAS",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "ALONSO, ALFONSO"
+},
+"113": {
+"a": "IST",
+"b": "MAD",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "LASO, PABLO"
+},
+"114": {
+"a": "RED",
+"b": "CSK",
+"ca": "RADONJIC, DEJAN",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"115": {
+"a": "MIL",
+"b": "ZAL",
+"ca": "REPESA, JASMIN",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"116": {
+"a": "BAS",
+"b": "TEL",
+"ca": "ALONSO, ALFONSO",
+"cb": "BAGATSKIS, AINARS"
+},
+"117": {
+"a": "OLY",
+"b": "ULK",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"118": {
+"a": "BAR",
+"b": "DAR",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"119": {
+"a": "GAL",
+"b": "BAM",
+"ca": "ATAMAN, ERGIN",
+"cb": "TRINCHIERI, ANDREA"
+},
+"12": {
+"a": "OLY",
+"b": "IST",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"120": {
+"a": "UNK",
+"b": "PAN",
+"ca": "PASHUTIN EVGENY",
+"cb": "PASCUAL VIVES XAVIER"
+},
+"121": {
+"a": "IST",
+"b": "GAL",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "ATAMAN, ERGIN"
+},
+"122": {
+"a": "BAM",
+"b": "BAR",
+"ca": "TRINCHERIE ANDREA",
+"cb": "BARTZOKAS GEORGIOS"
+},
+"123": {
+"a": "BAS",
+"b": "UNK",
+"ca": "ALONSO, ALFONSO",
+"cb": "PASHUTIN, EVGENY"
+},
+"124": {
+"a": "TEL",
+"b": "DAR",
+"ca": "BAGATSKIS AINARS",
+"cb": "BLATT DAVID"
+},
+"125": {
+"a": "ULK",
+"b": "MIL",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "REPESA, JASMIN"
+},
+"126": {
+"a": "OLY",
+"b": "PAN",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"127": {
+"a": "MAD",
+"b": "CSK",
+"ca": "LASO, PABLO",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"128": {
+"a": "ZAL",
+"b": "RED",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "RADONJIC, DEJAN"
+},
+"129": {
+"a": "RED",
+"b": "ULK",
+"ca": "RADONJIC, DEJAN",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"13": {
+"a": "CSK",
+"b": "PAN",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "VOVORAS, GEORGIOS"
+},
+"130": {
+"a": "DAR",
+"b": "BAS",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "ALONSO, ALFONSO"
+},
+"131": {
+"a": "BAR",
+"b": "OLY",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"132": {
+"a": "UNK",
+"b": "BAM",
+"ca": "PASHUTIN EVGENY",
+"cb": "TRINCHIERI ANDREA"
+},
+"133": {
+"a": "CSK",
+"b": "MIL",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "REPESA, JASMIN"
+},
+"134": {
+"a": "GAL",
+"b": "ZAL",
+"ca": "ATAMAN, ERGIN",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"135": {
+"a": "PAN",
+"b": "IST",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "PERASOVIC, VELIMIR"
+},
+"136": {
+"a": "MAD",
+"b": "TEL",
+"ca": "LASO, PABLO",
+"cb": "BAGATSKIS, AINARS"
+},
+"137": {
+"a": "BAR",
+"b": "IST",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"138": {
+"a": "ULK",
+"b": "PAN",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"139": {
+"a": "TEL",
+"b": "RED",
+"ca": "BAGATSKIS AINARS",
+"cb": "RADONJIC DEJAN"
+},
+"14": {
+"a": "BAR",
+"b": "ULK",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"140": {
+"a": "CSK",
+"b": "BAM",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "TRINCHIERI, ANDREA"
+},
+"141": {
+"a": "DAR",
+"b": "UNK",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "PASHUTIN, EVGENY"
+},
+"142": {
+"a": "MIL",
+"b": "GAL",
+"ca": "REPESA, JASMIN",
+"cb": "ATAMAN, ERGIN"
+},
+"143": {
+"a": "OLY",
+"b": "BAS",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "ALONSO, ALFONSO"
+},
+"144": {
+"a": "ZAL",
+"b": "MAD",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "LASO, PABLO"
+},
+"145": {
+"a": "GAL",
+"b": "TEL",
+"ca": "ATAMAN, ERGIN",
+"cb": "BAGATSKIS, AINARS"
+},
+"146": {
+"a": "BAS",
+"b": "RED",
+"ca": "ALONSO, ALFONSO",
+"cb": "RADONJIC, DEJAN"
+},
+"147": {
+"a": "PAN",
+"b": "BAR",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"148": {
+"a": "UNK",
+"b": "ULK",
+"ca": "PASHUTIN EVGENY",
+"cb": "OBRADOVIC ZELIMIR"
+},
+"149": {
+"a": "IST",
+"b": "DAR",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"15": {
+"a": "GAL",
+"b": "RED",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "RADONJIC, DEJAN"
+},
+"150": {
+"a": "BAM",
+"b": "MAD",
+"ca": "TRINCHIERI ANDREA",
+"cb": "LASO PABLO"
+},
+"151": {
+"a": "MIL",
+"b": "OLY",
+"ca": "REPESA, JASMIN",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"152": {
+"a": "ZAL",
+"b": "CSK",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"153": {
+"a": "RED",
+"b": "PAN",
+"ca": "RADONJIC, DEJAN",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"154": {
+"a": "BAR",
+"b": "BAS",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "ALONSO, ALFONSO"
+},
+"155": {
+"a": "ULK",
+"b": "GAL",
+"ca": "OBRAOVIC, ZELIMIR",
+"cb": "ATAMAN, ERGIN"
+},
+"156": {
+"a": "TEL",
+"b": "UNK",
+"ca": "BAGATZKIS AINARS",
+"cb": "PASHUTIN EVGENY"
+},
+"157": {
+"a": "CSK",
+"b": "IST",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"158": {
+"a": "DAR",
+"b": "ZAL",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"159": {
+"a": "OLY",
+"b": "BAM",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "TRINCHIERI, ANDREA"
+},
+"16": {
+"a": "ZAL",
+"b": "BAS",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "ALONSO, ALFONSO"
+},
+"160": {
+"a": "MAD",
+"b": "MIL",
+"ca": "LASO, PABLO",
+"cb": "REPESA, JASMIN"
+},
+"161": {
+"a": "BAM",
+"b": "TEL",
+"ca": "TINCHIERI ANDREA",
+"cb": "BAGATSKIS AINARS"
+},
+"162": {
+"a": "MIL",
+"b": "DAR",
+"ca": "REPESA, JASMIN",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"163": {
+"a": "ULK",
+"b": "CSK",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"164": {
+"a": "UNK",
+"b": "OLY",
+"ca": "PASHUTIN EVGENY",
+"cb": "SFAIROPOULOS IOANNIS"
+},
+"165": {
+"a": "ZAL",
+"b": "BAR",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"166": {
+"a": "RED",
+"b": "IST",
+"ca": "RADONJIC, DEJAN",
+"cb": "PERASOVIC, VELIMIR"
+},
+"167": {
+"a": "GAL",
+"b": "PAN",
+"ca": "ATAMAN, ERGIN",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"168": {
+"a": "BAS",
+"b": "MAD",
+"ca": "ALONSO, ALFONSO",
+"cb": "LASO, PABLO"
+},
+"169": {
+"a": "IST",
+"b": "MIL",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "REPESA, JASMIN"
+},
+"17": {
+"a": "IST",
+"b": "CSK",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"170": {
+"a": "TEL",
+"b": "BAS",
+"ca": "BAGATSKIS AINARS",
+"cb": "ALONSO ALFONSO"
+},
+"171": {
+"a": "PAN",
+"b": "BAM",
+"ca": "PASCUAL, VIVES XAVIER",
+"cb": "TRINCHIERI, ANDREA"
+},
+"172": {
+"a": "UNK",
+"b": "MAD",
+"ca": "PASHUTIN EVGENY",
+"cb": "LASO PABLO"
+},
+"173": {
+"a": "CSK",
+"b": "RED",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "RADONJIC, DEJAN"
+},
+"174": {
+"a": "DAR",
+"b": "ULK",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"175": {
+"a": "BAR",
+"b": "GAL",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "ATAMAN, ERGIN"
+},
+"176": {
+"a": "OLY",
+"b": "ZAL",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"177": {
+"a": "RED",
+"b": "GAL",
+"ca": "RADONJIC, DEJAN",
+"cb": "ATAMAN, ERGIN"
+},
+"178": {
+"a": "CSK",
+"b": "TEL",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "BAGATSKIS, AINARS"
+},
+"179": {
+"a": "MIL",
+"b": "BAR",
+"ca": "REPESA, JASMIN",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"18": {
+"a": "OLY",
+"b": "MIL",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "REPESA, JASMIN"
+},
+"180": {
+"a": "ULK",
+"b": "OLY",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"181": {
+"a": "IST",
+"b": "BAS",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "ALONSO, ALFONSO"
+},
+"182": {
+"a": "BAM",
+"b": "ZAL",
+"ca": "TRINCHIERI ANDREA",
+"cb": "JASIKEVICIUS SARUNAS"
+},
+"183": {
+"a": "PAN",
+"b": "UNK",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "PASHUTIN, EVGENY"
+},
+"184": {
+"a": "MAD",
+"b": "DAR",
+"ca": "LASO, PABLO",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"185": {
+"a": "GAL",
+"b": "MAD",
+"ca": "ATAMAN, ERGIN",
+"cb": "LASO, PABLO"
+},
+"186": {
+"a": "BAS",
+"b": "MIL",
+"ca": "ALONSO, ALFONSO",
+"cb": "REPESA, JASMIN"
+},
+"187": {
+"a": "TEL",
+"b": "OLY",
+"ca": "BAGATSKIS AINARS",
+"cb": "SFAIROPOULOS IOANNIS"
+},
+"188": {
+"a": "ZAL",
+"b": "ULK",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"189": {
+"a": "RED",
+"b": "BAM",
+"ca": "RADONJIC, DEJAN",
+"cb": "TRINCHIERI, ANDREA"
+},
+"19": {
+"a": "MAD",
+"b": "BAS",
+"ca": "PABLO LASO",
+"cb": "ALFONSO  ALONSO"
+},
+"190": {
+"a": "DAR",
+"b": "PAN",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"191": {
+"a": "BAR",
+"b": "CSK",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"192": {
+"a": "UNK",
+"b": "IST",
+"ca": "PASHUTIN EVGENY",
+"cb": "PERASOVIC VELIMIR"
+},
+"193": {
+"a": "CSK",
+"b": "GAL",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "ATAMAN, ERGIN"
+},
+"194": {
+"a": "ULK",
+"b": "BAS",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "ALONSO, ALFONSO"
+},
+"195": {
+"a": "TEL",
+"b": "MIL",
+"ca": "BAGATSKIS AINARS",
+"cb": "CANCELLIERI MASSIMO"
+},
+"196": {
+"a": "MAD",
+"b": "RED",
+"ca": "LASO,  PABLO",
+"cb": "RADONJIC, DEJAN"
+},
+"197": {
+"a": "ZAL",
+"b": "PAN",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"198": {
+"a": "IST",
+"b": "BAM",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "TRINCHIERI, ANDREA"
+},
+"199": {
+"a": "BAR",
+"b": "UNK",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "PASHUTIN, EVGENY"
+},
+"2": {
+"a": "MIL",
+"b": "TEL",
+"ca": "REPESA, JASMINE",
+"cb": "EDELSTEIN, EREZ"
+},
+"20": {
+"a": "UNK",
+"b": "DAR",
+"ca": "PASHUTIN EVGENNY",
+"cb": "BLATT DAVID MICHAEL"
+},
+"200": {
+"a": "OLY",
+"b": "DAR",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"201": {
+"a": "IST",
+"b": "TEL",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "BAGATSKIS, AINARS"
+},
+"202": {
+"a": "BAM",
+"b": "ULK",
+"ca": "TRINCHIERI ANDREA",
+"cb": "OBRADOVIC ZELIMIR"
+},
+"203": {
+"a": "MIL",
+"b": "RED",
+"ca": "REPESA, JASMIN",
+"cb": "RADONJIC, DEJAN"
+},
+"204": {
+"a": "PAN",
+"b": "MAD",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "LASO, PABLO"
+},
+"205": {
+"a": "DAR",
+"b": "BAR",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"206": {
+"a": "BAS",
+"b": "CSK",
+"ca": "ALONSO, ALFONSO",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"207": {
+"a": "OLY",
+"b": "GAL",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "ATAMAN, ERGIN"
+},
+"208": {
+"a": "UNK",
+"b": "ZAL",
+"ca": "PASHUTIN EVGENY",
+"cb": "JASIKEVICIUS SARUNAS"
+},
+"209": {
+"a": "BAM",
+"b": "BAS",
+"ca": "TRINCHIERI ANDREA",
+"cb": "ALONSO ALFONSO"
+},
+"21": {
+"a": "BAM",
+"b": "PAN",
+"ca": "TRINCHIERI ANDREA",
+"cb": "PASCUAL VIVES XAVIER"
+},
+"210": {
+"a": "ULK",
+"b": "TEL",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "BAGATSKIS, AINARS"
+},
+"211": {
+"a": "PAN",
+"b": "MIL",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "REPESA, JASMIN"
+},
+"212": {
+"a": "ZAL",
+"b": "IST",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"213": {
+"a": "RED",
+"b": "OLY",
+"ca": "RADONJIC, DEJAN",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"214": {
+"a": "CSK",
+"b": "DAR",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"215": {
+"a": "GAL",
+"b": "UNK",
+"ca": "ATAMAN, ERGIN",
+"cb": "PASHUTIN, EVGENY"
+},
+"216": {
+"a": "MAD",
+"b": "BAR",
+"ca": "LASO ,  PABLO",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"217": {
+"a": "IST",
+"b": "ULK",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"218": {
+"a": "MIL",
+"b": "BAM",
+"ca": "REPESA, JASMIN",
+"cb": "TRINCHIERI, ANDREA"
+},
+"219": {
+"a": "BAS",
+"b": "PAN",
+"ca": "ALONSO, ALFONSO",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"22": {
+"a": "RED",
+"b": "BAR",
+"ca": "RADONJIC, DEJAN",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"220": {
+"a": "TEL",
+"b": "ZAL",
+"ca": "BAGATSKIS AINARS",
+"cb": "JASIKEVICIUS SARUNAS"
+},
+"221": {
+"a": "DAR",
+"b": "GAL",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "ATAMAN, ERGIN"
+},
+"222": {
+"a": "BAR",
+"b": "RED",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "RADONJIC, DEJAN"
+},
+"223": {
+"a": "OLY",
+"b": "MAD",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "LASO, PABLO"
+},
+"224": {
+"a": "UNK",
+"b": "CSK",
+"ca": "PASHUTIN EVGENY",
+"cb": "ITOUDIS DIMITRIOS"
+},
+"225": {
+"a": "IST",
+"b": "OLY",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"226": {
+"a": "BAM",
+"b": "DAR",
+"ca": "TRINCHIERI ANDREA",
+"cb": "BLATT DAVID MICHAEL"
+},
+"227": {
+"a": "BAR",
+"b": "TEL",
+"ca": "BARTZOKAS, GEORGIOS",
+"cb": "BAGATSKIS, AINARS"
+},
+"228": {
+"a": "RED",
+"b": "UNK",
+"ca": "RADONJIC, DEJAN",
+"cb": "PASHUTIN, EVGENY"
+},
+"229": {
+"a": "GAL",
+"b": "BAS",
+"ca": "ATAMAN, ERGIN",
+"cb": "ALONSO, ALFONSO"
+},
+"23": {
+"a": "ULK",
+"b": "ZAL",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"230": {
+"a": "PAN",
+"b": "CSK",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"231": {
+"a": "MAD",
+"b": "ULK",
+"ca": "LASO, PABLO",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"232": {
+"a": "ZAL",
+"b": "MIL",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "REPESA, JASMIN"
+},
+"233": {
+"a": "BAM",
+"b": "GAL",
+"ca": "TRINCHIERI ANDREA",
+"cb": "ATAMAN ERGIN"
+},
+"234": {
+"a": "ULK",
+"b": "BAR",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"235": {
+"a": "BAS",
+"b": "ZAL",
+"ca": "ALONSO, ALFONSO",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"236": {
+"a": "TEL",
+"b": "PAN",
+"ca": "BAGATSKIS AINARS",
+"cb": "PASCUAL VIVES XAVIER"
+},
+"237": {
+"a": "CSK",
+"b": "OLY",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"238": {
+"a": "DAR",
+"b": "RED",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "RADONJIC, DEJAN"
+},
+"239": {
+"a": "MIL",
+"b": "UNK",
+"ca": "REPESA, JASMIN",
+"cb": "PASHUTIN, EVGENY"
+},
+"24": {
+"a": "TEL",
+"b": "GAL",
+"ca": "RAMI HADAR",
+"cb": "HALIL ERGIN ATAMAN"
+},
+"240": {
+"a": "MAD",
+"b": "IST",
+"ca": "LASO, PABLO",
+"cb": "PERASOVIC, VELIMIR"
+},
+"241": {
+"a": "MAD",
+"b": "DAR",
+"ca": "LASO, PABLO",
+"cb": "BLATT, DAVIS MICHAEL"
+},
+"242": {
+"a": "PAN",
+"b": "ULK",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"243": {
+"a": "OLY",
+"b": "IST",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"244": {
+"a": "CSK",
+"b": "BAS",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "ALONSO, ALFONSO"
+},
+"245": {
+"a": "MAD",
+"b": "DAR",
+"ca": "LASO, PABLO",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"246": {
+"a": "PAN",
+"b": "ULK",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"247": {
+"a": "OLY",
+"b": "IST",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"248": {
+"a": "CSK",
+"b": "BAS",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "ALONSO, ALFONSO"
+},
+"249": {
+"a": "DAR",
+"b": "MAD",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "LASO, PABLO"
+},
+"25": {
+"a": "CSK",
+"b": "UNK",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "PASHUTIN, EVGENY"
+},
+"250": {
+"a": "ULK",
+"b": "PAN",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"251": {
+"a": "IST",
+"b": "OLY",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"252": {
+"a": "BAS",
+"b": "CSK",
+"ca": "ALONSO, ALFONSO",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"253": {
+"a": "DAR",
+"b": "MAD",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "LASO, PABLO"
+},
+"255": {
+"a": "IST",
+"b": "OLY",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"259": {
+"a": "OLY",
+"b": "IST",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "PERASOVIC, VELIMIR"
+},
+"26": {
+"a": "DAR",
+"b": "IST",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "PERASOVIC, VELIMIR"
+},
+"260": {
+"a": "ULK",
+"b": "MAD",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "LASO, PABLO"
+},
+"261": {
+"a": "CSK",
+"b": "OLY",
+"ca": "ITOUDIS, DIMITRIOS",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"262": {
+"a": "MAD",
+"b": "CSK",
+"ca": "LASO, PABLO",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"263": {
+"a": "ULK",
+"b": "OLY",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"27": {
+"a": "MIL",
+"b": "MAD",
+"ca": "REPESA, JASMIN",
+"cb": "LASO, PABLO"
+},
+"28": {
+"a": "BAS",
+"b": "OLY",
+"ca": "ALONSO, ALFONSO",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"29": {
+"a": "BAR",
+"b": "BAM",
+"ca": "BARTZOKAS, G.",
+"cb": "TRINCHIERI, A."
+},
+"3": {
+"a": "GAL",
+"b": "CSK",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"30": {
+"a": "GAL",
+"b": "ULK",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"31": {
+"a": "PAN",
+"b": "RED",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "RADONJIC, DEJAN"
+},
+"32": {
+"a": "ZAL",
+"b": "TEL",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "HADAR, RAMI"
+},
+"33": {
+"a": "ULK",
+"b": "UNK",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "PASHUTIN, EVGENY"
+},
+"34": {
+"a": "TEL",
+"b": "BAR",
+"ca": "HADAR RAMI",
+"cb": "BARTZOKAS GEORGIOS"
+},
+"35": {
+"a": "OLY",
+"b": "CSK",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"36": {
+"a": "MAD",
+"b": "GAL",
+"ca": "LASO, PABLO",
+"cb": "ATAMAN, HALIL ERGIN"
+},
+"37": {
+"a": "IST",
+"b": "PAN",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "PASCUAL VIVES, XAVIER"
+},
+"38": {
+"a": "BAM",
+"b": "MIL",
+"ca": "TRINCHIERI ANDREA",
+"cb": "REPESA JASMIN"
+},
+"39": {
+"a": "RED",
+"b": "BAS",
+"ca": "RADONJIC, DEJAN",
+"cb": "ALONSO, ALFONSO"
+},
+"4": {
+"a": "MAD",
+"b": "OLY",
+"ca": "PABLO LASO",
+"cb": "IOANNIS SFAIROPOULOS"
+},
+"40": {
+"a": "ZAL",
+"b": "DAR",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"41": {
+"a": "DAR",
+"b": "BAM",
+"ca": "BLATT, DAVID",
+"cb": "TRINCHIERI, ANDREA"
+},
+"42": {
+"a": "MIL",
+"b": "IST",
+"ca": "REPESA, JASMIN",
+"cb": "PERASOVIC, VELIMIR"
+},
+"43": {
+"a": "BAR",
+"b": "ZAL",
+"ca": "BARTZOKAS, G.",
+"cb": "JASIKEVICIUS, S."
+},
+"44": {
+"a": "PAN",
+"b": "TEL",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "HADAR, RAMI"
+},
+"45": {
+"a": "UNK",
+"b": "RED",
+"ca": "PASHUTIN EVGENY",
+"cb": "RADONJIC DEJAN"
+},
+"46": {
+"a": "CSK",
+"b": "MAD",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "LASO, PABLO"
+},
+"47": {
+"a": "GAL",
+"b": "OLY",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"48": {
+"a": "BAS",
+"b": "ULK",
+"ca": "ALONSO, ALFONSO",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"49": {
+"a": "IST",
+"b": "UNK",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "PASHUTIN, EVGENY"
+},
+"5": {
+"a": "ULK",
+"b": "BAM",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "TRINCHIERI, ANDREA"
+},
+"50": {
+"a": "BAM",
+"b": "RED",
+"ca": "TRINCHIERI, ANDREA",
+"cb": "RADONJIC, DEJAN"
+},
+"51": {
+"a": "MIL",
+"b": "BAS",
+"ca": "REPESA, JASMIN",
+"cb": "ALONSO, ALFONSO"
+},
+"52": {
+"a": "TEL",
+"b": "ULK",
+"ca": "HADAR RAMI",
+"cb": "OBRADOVIC ZELJKO"
+},
+"53": {
+"a": "DAR",
+"b": "CSK",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"54": {
+"a": "OLY",
+"b": "BAR",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"55": {
+"a": "MAD",
+"b": "PAN",
+"ca": "LASO, PABLO",
+"cb": "PASCUAL, XAVIER"
+},
+"56": {
+"a": "ZAL",
+"b": "GAL",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "ATAMAN, HALIL ERGIN"
+},
+"57": {
+"a": "RED",
+"b": "MIL",
+"ca": "RADONJIC, DEJAN",
+"cb": "REPESA, JASMIN"
+},
+"58": {
+"a": "ULK",
+"b": "IST",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "PERASOVIC, VELIMIR"
+},
+"59": {
+"a": "BAS",
+"b": "BAM",
+"ca": "ALONSO, ALFONSO",
+"cb": "TRINCHIERI, ANDREA"
+},
+"6": {
+"a": "BAS",
+"b": "IST",
+"ca": "ALONSO, ALFONSO",
+"cb": "PERASOVIC, VELIMIR"
+},
+"60": {
+"a": "UNK",
+"b": "TEL",
+"ca": "PASHUTIN EVGENY",
+"cb": "HADAR RAMI"
+},
+"61": {
+"a": "CSK",
+"b": "ZAL",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"62": {
+"a": "BAR",
+"b": "MAD",
+"ca": "BARTZOKAS, G.",
+"cb": "LASO, P."
+},
+"63": {
+"a": "GAL",
+"b": "DAR",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"64": {
+"a": "PAN",
+"b": "OLY",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"65": {
+"a": "IST",
+"b": "RED",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "RADONJIC, DEJAN"
+},
+"66": {
+"a": "MIL",
+"b": "ULK",
+"ca": "REPESA, JASMIN",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"67": {
+"a": "OLY",
+"b": "TEL",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "HADAR, RAMI"
+},
+"68": {
+"a": "MAD",
+"b": "UNK",
+"ca": "LASO, PABLO",
+"cb": "PASHUTIN, EVGENY"
+},
+"69": {
+"a": "ZAL",
+"b": "BAM",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "TRINCHIERI, ANDREA"
+},
+"7": {
+"a": "PAN",
+"b": "ZAL",
+"ca": "PEDOULAKIS, ARGYRIOS",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"70": {
+"a": "CSK",
+"b": "BAS",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "ALONSO, ALFONSO"
+},
+"71": {
+"a": "GAL",
+"b": "BAR",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"72": {
+"a": "PAN",
+"b": "DAR",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"73": {
+"a": "BAM",
+"b": "CSK",
+"ca": "TRINCHIERI ANDREA",
+"cb": "ITOUDIS DIMITRIOS"
+},
+"74": {
+"a": "ULK",
+"b": "MAD",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "LASO, PABLO"
+},
+"75": {
+"a": "TEL",
+"b": "IST",
+"ca": "HADAR RAMI",
+"cb": "PERASOVIC VELIMIR"
+},
+"76": {
+"a": "RED",
+"b": "ZAL",
+"ca": "RADONJIC, DEJAN",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"77": {
+"a": "DAR",
+"b": "OLY",
+"ca": "BLATT, DAVID MICHAEL",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"78": {
+"a": "BAR",
+"b": "PAN",
+"ca": "BARTZOKAS, G.",
+"cb": "PASCUAL,X."
+},
+"79": {
+"a": "BAS",
+"b": "GAL",
+"ca": "ALONSO, ALFONSO",
+"cb": "ATAMAN, HALIL ERGIN"
+},
+"8": {
+"a": "UNK",
+"b": "BAR",
+"ca": "PASHUTIN EVGENY",
+"cb": "BARTZOKAS GEORGIOS"
+},
+"80": {
+"a": "UNK",
+"b": "MIL",
+"ca": "PASHUTIN EVGENY",
+"cb": "REPESA JASMIN"
+},
+"81": {
+"a": "MIL",
+"b": "CSK",
+"ca": "REPESA, JASMIN",
+"cb": "ITOUDIS, DIMITRIOS"
+},
+"82": {
+"a": "ULK",
+"b": "RED",
+"ca": "OBRADOVIC, ZELIMIR",
+"cb": "RADONJIC, DEJAN"
+},
+"83": {
+"a": "TEL",
+"b": "BAM",
+"ca": "HADAR RAMI",
+"cb": "TRINCHIERI ANDREA"
+},
+"84": {
+"a": "PAN",
+"b": "GAL",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "ATAMAN, HALIL ERGIN"
+},
+"85": {
+"a": "MAD",
+"b": "ZAL",
+"ca": "LASO, PABLO",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"86": {
+"a": "IST",
+"b": "BAR",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"87": {
+"a": "BAS",
+"b": "DAR",
+"ca": "ALONSO, ALFONSO",
+"cb": "BLATT, DAVID MICHAEL"
+},
+"88": {
+"a": "OLY",
+"b": "UNK",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "PASHUTIN, EVGENY"
+},
+"89": {
+"a": "BAM",
+"b": "IST",
+"ca": "TRINCHIERI ANDREA",
+"cb": "PERASOVIC VELIMIR"
+},
+"9": {
+"a": "BAM",
+"b": "UNK",
+"ca": "TRINCHIERI ANDREA",
+"cb": "PASHUTIN EVGENY"
+},
+"90": {
+"a": "RED",
+"b": "TEL",
+"ca": "RADONJIC, DEJAN",
+"cb": "HADAR, RAMI"
+},
+"91": {
+"a": "DAR",
+"b": "MAD",
+"ca": "BLATT, DAVIC MICHAEL",
+"cb": "LASO, PABLO"
+},
+"92": {
+"a": "UNK",
+"b": "BAS",
+"ca": "PASHUTIN EVGENY",
+"cb": "ALONSO ALFONSO"
+},
+"93": {
+"a": "ZAL",
+"b": "OLY",
+"ca": "JASIKEVICIUS, SARUNAS",
+"cb": "SFAIROPOULOS, IOANNIS"
+},
+"94": {
+"a": "CSK",
+"b": "BAR",
+"ca": "ITOUDIS, DIMITRIS",
+"cb": "BARTZOKAS, GEORGIOS"
+},
+"95": {
+"a": "GAL",
+"b": "MIL",
+"ca": "ATAMAN, HALIL ERGIN",
+"cb": "REPESA, JASMIN"
+},
+"96": {
+"a": "PAN",
+"b": "ULK",
+"ca": "PASCUAL VIVES, XAVIER",
+"cb": "OBRADOVIC, ZELIMIR"
+},
+"97": {
+"a": "IST",
+"b": "ZAL",
+"ca": "PERASOVIC, VELIMIR",
+"cb": "JASIKEVICIUS, SARUNAS"
+},
+"98": {
+"a": "OLY",
+"b": "RED",
+"ca": "SFAIROPOULOS, IOANNIS",
+"cb": "RADONJIC, DEJAN"
+},
+"99": {
+"a": "MAD",
+"b": "BAM",
+"ca": "LASO, PABLO",
+"cb": "TRINCHIERI, ANDREA"
+}
+}
