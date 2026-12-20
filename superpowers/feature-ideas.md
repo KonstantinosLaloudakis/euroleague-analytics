@@ -48,7 +48,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
   Idea: distrust such stamps. Also left: 2026-27 games 34, 75, 125 (misstamped shot, ~48 interleaved late subs,
   late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
-- **Runs and timeout lab.** Some run detection exists in `analyze_game.py`. Sits next to Game Control.
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 
@@ -161,3 +160,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   cells, quarter lines), GP/GS/MPG, readout on hover or tap, under-3-game players behind "Show all". Season picker
   lists only seasons with data (`docs/data/rotations/teams/index.json`); summaries in `teams/{S}.json` (with
   `approx`), written by `build_rotations.py` from the per-game files, so CI rebuilds every season.
+- **Runs and timeout lab** (2026-12-20, merge `262b1d21`): a Timeouts page (Teams menu). "Do timeouts stop runs?"
+  compares every moment an opponent's run reached 8+ (judged after the whole scoring trip) with and without a
+  timeout before the trailing team's next live ball: 64.1% vs 64.0% scored next over 13,885 moments since 2007-08,
+  so no measurable difference. Coaches table from 2015-16 (names from the game header, `data_cache/coaches_{S}.json`,
+  spelling variants merged in `coaches.py`) with a Timeout edge against the coach's own no-timeout results.
+  Follow-up: after-timeout play execution (points on the first possession after a timeout).
