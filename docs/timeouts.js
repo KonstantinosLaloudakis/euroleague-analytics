@@ -13,6 +13,8 @@ const to = {
   sort: { col: 'edge', dir: 'desc' },
   showAll: false,
   token: 0,         // verdict requests
+  atoToken: 0,
+  iceToken: 0,
   coachToken: 0,    // coaches requests
 };
 
@@ -80,6 +82,85 @@ async function showVerdict(season) {
   }
 }
 
+/* ── After-timeout card ───────────────────────────────────────── */
+
+const fmtPpp = x => (x == null ? '–' : x.toFixed(2));
+
+function renderAto(ato) {
+  const s = TimeoutsCore.atoSummary(ato);
+  const rows = [
+    { key: 'ato', label: 'After timeout', c: s.ato },
+    { key: 'dead', label: 'Other dead-ball', c: s.dead },
+    { key: 'live', label: 'Live-ball', c: s.live },
+  ];
+  const hi = Math.max(1.5, ...rows.map(r => r.c.ppp || 0));
+  const bars = rows.map(r => {
+    const bar = r.c.ppp == null
+      ? '<div class="to-bar"><div class="to-track"></div><span class="to-val none">n/a</span></div>'
+      : '<div class="to-bar"><div class="to-track"><i class="to-fill ' + r.key + '" style="left:0;width:' + (r.c.ppp / hi * 100).toFixed(2)
+        + '%"></i></div><span class="to-val">' + fmtPpp(r.c.ppp) + '</span></div>';
+    return '<div class="to-bucket"><div class="to-blabel">' + r.label + '<small>n = ' + fmtInt(r.c.n) + '</small></div>'
+      + '<div class="to-bars">' + bar + '</div></div>';
+  }).join('');
+  $('to-ato').innerHTML = '<p class="to-sentence">' + esc(TimeoutsCore.atoSentence(s)) + '</p>'
+    + '<div class="to-metric"><h3>Points per possession</h3>' + bars + '</div>'
+    + '<p class="to-why">Live-ball possessions (after a defensive rebound or a steal) are shown separately because fast breaks'
+    + ' score more. The fair comparison for a play drawn up in a timeout is another dead-ball possession, such as one after a made basket, a made last free throw or a turnover without a steal.</p>'
+    + '<p class="to-note">A possession counts if it is not in garbage time, has more than 24 seconds left in the period, and is not in the last 2 minutes of the 4th quarter or in overtime. After timeout = the team that called the timeout, in the possession that follows.</p>';
+}
+
+async function showAto(season) {
+  const my = ++to.atoToken;
+  try {
+    const ato = season === 'all' ? to.index.ato_all : (await loadSeason(season)).ato;
+    if (my !== to.atoToken) return;
+    renderAto(ato);
+  } catch (e) {
+    if (my === to.atoToken) $('to-ato').innerHTML = ErrorState.loadFailed();
+  }
+}
+
+/* ── Icing card ───────────────────────────────────────────────── */
+
+function iceBar(cls, v, text) {
+  return v == null ? '<div class="to-track"></div><span class="to-val wide none">n/a</span>'
+    : '<div class="to-track"><i class="to-fill ' + cls + '" style="left:0;width:' + (v * 100).toFixed(2)
+      + '%"></i></div><span class="to-val wide">' + text + '</span>';
+}
+
+function iceGroup(title, g) {
+  const row = (label, cls, c) => '<div class="to-bucket"><div class="to-blabel">' + label + '<small>n = ' + fmtInt(c.n) + '</small></div>'
+    + '<div class="to-bars">'
+    + '<div class="to-bar"><span class="to-tag">Made</span>' + iceBar(cls, c.pct, fmtPct(c.pct)) + '</div>'
+    + '<div class="to-bar"><span class="to-tag">Expected</span>' + iceBar(cls + ' exp', c.exp, fmtPct(c.exp)) + '</div>'
+    + '<div class="to-gap">' + (c.gap == null ? 'no data' : 'Gap ' + fmtNet1(c.gap) + ' points') + '</div></div></div>';
+  return '<div class="to-metric"><h3>' + title + '</h3>' + row('Iced', 'ato', g.iced) + row('Not iced', 'dead', g.not) + '</div>';
+}
+
+const fmtNet1 = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+
+function renderIce(ice) {
+  const s = TimeoutsCore.iceSummary(ice);
+  $('to-ice').innerHTML = '<p class="to-sentence">' + esc(TimeoutsCore.iceSentence(s)) + '</p>'
+    + '<div class="to-legend"><span><i class="to-sw-to"></i>Iced</span><span><i class="to-sw-no"></i>Not iced</span></div>'
+    + iceGroup('Whole game', s.all) + iceGroup('Last 2 minutes', s.late)
+    + '<p class="to-why">Iced = the other team called a timeout just before the first free throw of a trip. Each shooter is judged against their own'
+    + ' free-throw rate in that season on his other free throws (shrunk toward the league rate), so good and poor shooters are not mixed up.'
+    + ' Gap = made minus expected, in percentage points; the paler bar is the expected rate.</p>'
+    + '<p class="to-note">Only the first free throw of a trip is judged. Last 2 minutes = the last 2 minutes of the 4th quarter and overtime. Garbage time is excluded.</p>';
+}
+
+async function showIce(season) {
+  const my = ++to.iceToken;
+  try {
+    const ice = season === 'all' ? to.index.ice_all : (await loadSeason(season)).ice;
+    if (my !== to.iceToken) return;
+    renderIce(ice);
+  } catch (e) {
+    if (my === to.iceToken) $('to-ice').innerHTML = ErrorState.loadFailed();
+  }
+}
+
 /* ── Coaches card ─────────────────────────────────────────────── */
 
 const COLS = [
@@ -90,6 +171,8 @@ const COLS = [
   { col: 'trigger', label: 'Avg run when called' },
   { col: 'stopPct', label: 'Scored next after timeout' },
   { col: 'edge', label: 'Timeout edge' },
+  { col: 'atoPpp', label: 'After-timeout pts/poss' },
+  { col: 'atoEdge', label: 'ATO edge' },
 ];
 
 function coachCell(r) {
@@ -102,7 +185,9 @@ function renderCoaches(season) {
   const rows = season === 'all' ? to.index.coaches : season.rows;
   const c = to.index.constants;
   const min = season === 'all' ? TO_MIN_RUNS_ALL : TO_MIN_RUNS_SEASON;
-  const all = TimeoutsCore.coachRows(rows, to.index.league_all, c.prior_k, c.no_prior_k);
+  const dead = season === 'all' ? to.index.ato_all.dead : (season.ato && season.ato.dead) || [0, 0];
+  const atoOpts = { leagueDeadPpp: dead[0] ? dead[1] / dead[0] : 0, atoPriorK: c.ato_prior_k, deadPrior: c.dead_prior };
+  const all = TimeoutsCore.coachRows(rows, to.index.league_all, c.prior_k, c.no_prior_k, atoOpts);
   const shown = TimeoutsCore.sortRows(TimeoutsCore.filterRows(all, min, to.showAll), to.sort.col, to.sort.dir);
   const hidden = all.length - TimeoutsCore.filterRows(all, min, false).length;
   if (!shown.length) {
@@ -117,11 +202,14 @@ function renderCoaches(season) {
   }).join('');
   const body = shown.map(r => {
     const cls = r.edge == null ? '' : r.edge > 0 ? ' to-pos' : r.edge < 0 ? ' to-neg' : '';
+    const atoCls = r.atoEdge == null ? '' : r.atoEdge > 0 ? 'to-pos' : r.atoEdge < 0 ? 'to-neg' : '';
     return '<tr><td class="l">' + coachCell(r) + '</td><td>' + r.games + '</td><td>' + r.runs + '</td>'
       + '<td>' + (r.calledPct == null ? '–' : (r.calledPct * 100).toFixed(0) + '%') + '</td>'
       + '<td>' + (r.trigger == null ? '–' : r.trigger.toFixed(1)) + '</td>'
       + '<td>' + fmtPct(r.stopPct) + '</td>'
-      + '<td class="' + cls.trim() + '">' + fmtNet(r.edge) + '<small>n = ' + r.n + '</small></td></tr>';
+      + '<td class="' + cls.trim() + '">' + fmtNet(r.edge) + '<small>n = ' + r.n + '</small></td>'
+      + '<td>' + fmtPpp(r.atoPpp) + '</td>'
+      + '<td class="' + atoCls + '">' + fmtNet(r.atoEdge) + '<small>n = ' + r.atoN + '</small></td></tr>';
   }).join('');
   const note = to.showAll
     ? 'Showing every coach. Small samples are shrunk toward zero, but treat rows with few timeouts as noise.'
@@ -132,7 +220,9 @@ function renderCoaches(season) {
     + body + '</tbody></table></div>'
     + '<p class="to-note"><b>Timeout edge</b>: net points over the next 2 minutes after the coach&rsquo;s timeouts, minus what the'
     + ' same coach&rsquo;s team got at the same run sizes without one, per timeout. Comparing with the same team, not the league,'
-    + ' keeps team strength out of it. Small samples are shrunk toward zero. ' + note + '</p>' + nr;
+    + ' keeps team strength out of it. Small samples are shrunk toward zero. ' + note + '</p>'
+    + '<p class="to-note"><b>ATO edge</b>: points per possession after the coach&rsquo;s timeouts minus what the same coach&rsquo;s team scored on'
+    + ' other dead-ball possessions (shrunk toward the league rate), per after-timeout possession, shrunk toward zero by n / (n + ' + c.ato_prior_k + ').</p>' + nr;
 }
 
 let toCoachFile = null;
@@ -158,6 +248,8 @@ function options(allLabel, seasons) {
 
 function bind() {
   $('to-vseason').addEventListener('change', e => showVerdict(e.target.value === 'all' ? 'all' : +e.target.value));
+  $('to-aseason').addEventListener('change', e => showAto(e.target.value === 'all' ? 'all' : +e.target.value));
+  $('to-iseason').addEventListener('change', e => showIce(e.target.value === 'all' ? 'all' : +e.target.value));
   $('to-cseason').addEventListener('change', e => {
     to.coachSeason = e.target.value === 'all' ? 'all' : +e.target.value;
     showCoaches();
@@ -182,13 +274,19 @@ async function init() {
   } catch (e) {
     $('to-verdict').innerHTML = ErrorState.loadFailed();
     $('to-coaches').innerHTML = ErrorState.loadFailed();
+    $('to-ato').innerHTML = ErrorState.loadFailed();
+    $('to-ice').innerHTML = ErrorState.loadFailed();
     return;
   }
   const first = to.index.constants.coach_first_season;
   $('to-vseason').innerHTML = options('All seasons', to.index.seasons);
   $('to-cseason').innerHTML = options('All seasons (' + seasonLabel(first) + ' on)', to.index.seasons);
+  $('to-aseason').innerHTML = options('All seasons', to.index.seasons);
+  $('to-iseason').innerHTML = options('All seasons', to.index.seasons);
   bind();
   showVerdict('all');
+  showAto('all');
+  showIce('all');
   showCoaches();
 }
 

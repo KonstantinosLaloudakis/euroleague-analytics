@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .to-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; --to-c: #3b82f6; --no-c: #ee6c14; }
+    .to-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; --to-c: #3b82f6; --no-c: #ee6c14; --live-c: #8b7fd6; }
     .to-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; min-width: 0; }
     .to-card h2 { font-family: 'Outfit', sans-serif; font-size: 20px; margin: 0 0 12px; }
     .to-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
@@ -52,6 +52,14 @@
     .to-fill.no { background: var(--no-c); }
     .to-val { width: 54px; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .to-val.none { color: var(--text-muted); font-weight: 400; }
+    .to-sw-live { background: var(--live-c); }
+    .to-fill.ato { background: var(--to-c); }
+    .to-fill.dead { background: var(--no-c); }
+    .to-fill.live { background: var(--live-c); }
+    .to-fill.exp { opacity: .4; }
+    .to-bar .to-tag { width: 62px; font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .to-val.wide { width: 110px; }
+    .to-gap { font-size: 12px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
     .to-why { font-size: 13px; color: var(--text-secondary); margin: 4px 0 0; }
     .to-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
 
@@ -80,6 +88,8 @@
       .to-card { padding: 14px 12px; }
       .to-bucket { grid-template-columns: 1fr; row-gap: 4px; }
       .to-blabel small { display: inline; margin-left: 8px; }
+      .to-bar .to-tag { width: 54px; }
+      .to-val.wide { width: 96px; }
       .to-field { flex: 1 1 140px; }
       .to-field select { width: 100%; }
       .to-table th button, .to-table td { padding-left: 5px; padding-right: 5px; }
@@ -107,6 +117,22 @@
         <label class="to-field"><span>Season</span><select id="to-vseason"></select></label>
       </div>
       <div id="to-verdict" aria-live="polite"></div>
+    </section>
+
+    <section class="to-card" aria-labelledby="to-ato-h">
+      <div class="to-head">
+        <h2 id="to-ato-h">Do after-timeout plays work?</h2>
+        <label class="to-field"><span>Season</span><select id="to-aseason"></select></label>
+      </div>
+      <div id="to-ato" aria-live="polite"></div>
+    </section>
+
+    <section class="to-card" aria-labelledby="to-ice-h">
+      <div class="to-head">
+        <h2 id="to-ice-h">Does icing the shooter work?</h2>
+        <label class="to-field"><span>Season</span><select id="to-iseason"></select></label>
+      </div>
+      <div id="to-ice" aria-live="polite"></div>
     </section>
 
     <section class="to-card" aria-labelledby="to-coaches-h">
