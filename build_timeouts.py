@@ -22,6 +22,7 @@ import pandas as pd
 import big_moments
 import coaches
 import garbage_time
+import possessions
 import timeouts
 from build_lineups import pbp_source
 from build_onoff import write_if_changed
@@ -29,7 +30,7 @@ from lineup_utils import _garbage_rows
 from season_config import ALL_SEASONS
 
 OUT_DIR = os.path.join('docs', 'data', 'timeouts')
-PBP_COLUMNS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYTYPE', 'MARKERTIME', 'POINTS_A', 'POINTS_B', 'PERIOD']
+PBP_COLUMNS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYTYPE', 'MARKERTIME', 'POINTS_A', 'POINTS_B', 'PERIOD', 'PLAYER_ID']
 
 
 def _game_coaches(entry, team_a, team_b):
@@ -63,7 +64,7 @@ def build_season(season, wp, cache_dir='data_cache', keys=None, names=None):
         return None
     pbp = pd.read_csv(path, low_memory=False, usecols=lambda c: c in PBP_COLUMNS)
     cached = coaches.load_season(season, cache_dir) if season >= coaches.COACH_FIRST_SEASON else {}
-    games, coach_games, approx = [], {}, False
+    games, coach_games, approx, extras = [], {}, False, {}
     for gc, g in pbp.groupby('Gamecode', sort=True):
         teams = timeouts.detect_teams(g)
         if teams is None:
@@ -72,8 +73,9 @@ def build_season(season, wp, cache_dir='data_cache', keys=None, names=None):
         approx = approx or big_moments._is_minute_only(g['MARKERTIME'].to_numpy())
         gt = _garbage_rows(g, wp)
         games.append((int(gc), timeouts.decision_points(g, gt)))
+        extras[int(gc)] = (possessions.counted_possessions(g, gt), possessions.counted_trips(g, gt))
         coach_games[int(gc)] = _game_coaches(cached.get(int(gc)), *teams)
-    return timeouts.season_summary(season, games, coach_games, approx, keys, names)
+    return timeouts.season_summary(season, games, coach_games, approx, keys, names, extras)
 
 
 def main(argv=None):

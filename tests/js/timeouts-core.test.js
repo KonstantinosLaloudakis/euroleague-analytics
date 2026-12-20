@@ -108,3 +108,79 @@ test('sortRows sorts numbers and names, nulls last, without mutating', () => {
   assert.deepEqual(C.sortRows(rows, 'name', 'asc').map(r => r.name), ['A', 'B', 'C']);
   assert.equal(rows[0].name, 'B');
 });
+
+const ATO = { ato: [100, 106], dead: [1000, 1090], live: [800, 920] };
+
+test('atoSummary gives n and points per possession, null when empty', () => {
+  const s = C.atoSummary(ATO);
+  assert.deepEqual(s.ato, { n: 100, ppp: 1.06 });
+  assert.deepEqual(s.dead, { n: 1000, ppp: 1.09 });
+  assert.equal(s.live.ppp, 1.15);
+  const e = C.atoSummary({ ato: [0, 0], dead: [5, 5], live: [0, 0] });
+  assert.deepEqual(e.ato, { n: 0, ppp: null });
+  assert.equal(C.atoSummary(undefined).dead.ppp, null);
+});
+
+test('atoSentence quotes both rates with two decimals', () => {
+  const s = C.atoSentence(C.atoSummary(ATO));
+  assert.match(s, /1\.06 points per possession/);
+  assert.match(s, /1\.09/);
+  assert.equal(typeof C.atoSentence(C.atoSummary(undefined)), 'string');
+  assert.doesNotMatch(C.atoSentence(C.atoSummary(undefined)), /null|NaN/);
+});
+
+const ICE = {
+  all: { iced: [200, 150, 154], not: [1000, 740, 745] },
+  late: { iced: [0, 0, 0], not: [100, 70, 74] },
+};
+
+test('iceSummary: made and expected as fractions, gap in points, null when empty', () => {
+  const s = C.iceSummary(ICE);
+  assert.equal(s.all.iced.n, 200);
+  assert.ok(Math.abs(s.all.iced.pct - 0.75) < 1e-12);
+  assert.ok(Math.abs(s.all.iced.exp - 0.77) < 1e-12);
+  assert.ok(Math.abs(s.all.iced.gap - -2) < 1e-9);
+  assert.ok(Math.abs(s.late.not.gap - -4) < 1e-9);
+  assert.deepEqual(s.late.iced, { n: 0, pct: null, exp: null, gap: null });
+  assert.equal(C.iceSummary(undefined).all.not.n, 0);
+});
+
+test('iceSentence names made, expected and the gap', () => {
+  const s = C.iceSentence(C.iceSummary(ICE));
+  assert.match(s, /75\.0%/);
+  assert.match(s, /77\.0%/);
+  assert.match(s, /\u22122\.0/);
+  assert.doesNotMatch(C.iceSentence(C.iceSummary(undefined)), /null|NaN/);
+});
+
+test('coachRows: ATO edge shrinks the own dead-ball rate toward the league and the edge toward zero', () => {
+  const row = {
+    team: 'MAD', coach: 'LASO|P', name: 'Pablo Laso', games: 30, runs: 40, runs_to: 10, trig_sum: 90,
+    to_n: [6, 4, 0, 0], to_stop: 7, to_net: 8, no_n: 0, no_stop: 0, no_net: 0,
+    ato_n: 50, ato_pts: 60, dead_n: 450, dead_pts: 500,
+  };
+  const opts = { leagueDeadPpp: 1.0, atoPriorK: 100, deadPrior: 50 };
+  const [r] = C.coachRows([row], LEAGUE_ALL, 30, 20, opts);
+  const ownDead = (500 + 50 * 1.0) / (450 + 50); // 1.1
+  const edge = ((60 - 50 * ownDead) / 50) * (50 / 150);
+  assert.ok(Math.abs(r.atoEdge - edge) < 1e-12);
+  assert.equal(r.atoPpp, 1.2);
+  assert.equal(r.atoN, 50);
+});
+
+test('coachRows: no after-timeout plays gives null ATO fields; options optional', () => {
+  const row = { team: 'MAD', coach: 'X|Y', name: 'X Y', games: 5, runs: 0, runs_to: 0, trig_sum: 0,
+    to_n: [0, 0, 0, 0], to_stop: 0, to_net: 0, no_n: 0, no_stop: 0, no_net: 0, ato_n: 0, ato_pts: 0, dead_n: 10, dead_pts: 10 };
+  const [r] = C.coachRows([row], LEAGUE_ALL, 30, 20, { leagueDeadPpp: 1.0, atoPriorK: 100, deadPrior: 50 });
+  assert.equal(r.atoPpp, null);
+  assert.equal(r.atoEdge, null);
+  const [r2] = C.coachRows([row], LEAGUE_ALL, 30);
+  assert.equal(r2.atoEdge, null);
+});
+
+test('gapTxt rounds before choosing the sign', () => {
+  assert.equal(C.gapTxt(-0.04), '0.0');
+  assert.equal(C.gapTxt(0.04), '0.0');
+  assert.equal(C.gapTxt(-0.4), '\u22120.4');
+  assert.equal(C.gapTxt(1.26), '+1.3');
+});
