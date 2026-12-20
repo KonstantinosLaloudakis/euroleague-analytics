@@ -3,7 +3,7 @@
   "season": 2026,
   "season_label": "2026-27",
   "regular_season_complete": false,
-  "updated": "2026-12-19T06:01:50Z",
+  "updated": "2026-12-20T12:19:08Z",
   "teams": [
     {
       "team": "OLY",
@@ -377,7 +377,7 @@
         "6": false,
         "10": false
       },
-      "gci": 67.4,
+      "gci": 69.6,
       "drama_avg": 4.1,
       "comeback_count": 2
     },
@@ -753,7 +753,7 @@
         "6": false,
         "10": false
       },
-      "gci": 79.3,
+      "gci": 78.2,
       "drama_avg": 3.41,
       "comeback_count": 2
     },
@@ -1129,8 +1129,8 @@
         "6": false,
         "10": false
       },
-      "gci": 70.0,
-      "drama_avg": 3.62,
+      "gci": 71.1,
+      "drama_avg": 3.58,
       "comeback_count": 1
     },
     {
@@ -1505,7 +1505,7 @@
         "6": false,
         "10": false
       },
-      "gci": 66.6,
+      "gci": 65.9,
       "drama_avg": 4.16,
       "comeback_count": 4
     },
@@ -1881,7 +1881,7 @@
         "6": false,
         "10": false
       },
-      "gci": 73.0,
+      "gci": 72.1,
       "drama_avg": 3.21,
       "comeback_count": 3
     },
@@ -2257,8 +2257,8 @@
         "6": false,
         "10": false
       },
-      "gci": 58.4,
-      "drama_avg": 3.66,
+      "gci": 61.9,
+      "drama_avg": 3.54,
       "comeback_count": 2
     },
     {
@@ -2633,7 +2633,7 @@
         "6": false,
         "10": false
       },
-      "gci": 59.4,
+      "gci": 58.9,
       "drama_avg": 3.77,
       "comeback_count": 1
     },
@@ -3009,8 +3009,8 @@
         "6": false,
         "10": false
       },
-      "gci": 56.6,
-      "drama_avg": 3.58,
+      "gci": 53.1,
+      "drama_avg": 3.61,
       "comeback_count": 2
     },
     {
@@ -3385,7 +3385,7 @@
         "6": false,
         "10": false
       },
-      "gci": 37.3,
+      "gci": 37.5,
       "drama_avg": 3.84,
       "comeback_count": 3
     },
@@ -3761,8 +3761,8 @@
         "6": false,
         "10": false
       },
-      "gci": 50.6,
-      "drama_avg": 4.54,
+      "gci": 47.2,
+      "drama_avg": 4.39,
       "comeback_count": 1
     },
     {
@@ -4137,8 +4137,8 @@
         "6": false,
         "10": false
       },
-      "gci": 48.3,
-      "drama_avg": 4.02,
+      "gci": 50.4,
+      "drama_avg": 4.08,
       "comeback_count": 0
     },
     {
@@ -4513,7 +4513,7 @@
         "6": false,
         "10": false
       },
-      "gci": 50.9,
+      "gci": 50.6,
       "drama_avg": 3.63,
       "comeback_count": 1
     },
@@ -4889,8 +4889,8 @@
         "6": false,
         "10": false
       },
-      "gci": 37.3,
-      "drama_avg": 4.63,
+      "gci": 35.1,
+      "drama_avg": 4.66,
       "comeback_count": 2
     },
     {
@@ -5265,7 +5265,7 @@
         "6": false,
         "10": false
       },
-      "gci": 45.2,
+      "gci": 47.5,
       "drama_avg": 3.55,
       "comeback_count": 0
     },
@@ -5641,8 +5641,8 @@
         "6": false,
         "10": false
       },
-      "gci": 52.7,
-      "drama_avg": 3.42,
+      "gci": 50.0,
+      "drama_avg": 3.43,
       "comeback_count": 0
     },
     {
@@ -6017,8 +6017,8 @@
         "6": false,
         "10": false
       },
-      "gci": 36.8,
-      "drama_avg": 3.18,
+      "gci": 41.9,
+      "drama_avg": 3.11,
       "comeback_count": 1
     },
     {
@@ -6393,8 +6393,8 @@
         "6": false,
         "10": false
       },
-      "gci": 34.3,
-      "drama_avg": 3.95,
+      "gci": 32.1,
+      "drama_avg": 3.82,
       "comeback_count": 2
     },
     {
@@ -6769,8 +6769,8 @@
         "6": false,
         "10": false
       },
-      "gci": 16.8,
-      "drama_avg": 4.23,
+      "gci": 17.0,
+      "drama_avg": 4.15,
       "comeback_count": 1
     },
     {
@@ -7145,7 +7145,7 @@
         "6": false,
         "10": false
       },
-      "gci": 28.9,
+      "gci": 29.3,
       "drama_avg": 3.67,
       "comeback_count": 0
     },
@@ -7521,7 +7521,7 @@
         "6": false,
         "10": false
       },
-      "gci": 30.1,
+      "gci": 30.4,
       "drama_avg": 3.38,
       "comeback_count": 2
     }
@@ -14954,12 +14954,12 @@
       "player": "SHORTS, TJ",
       "team": "PAM",
       "RAPM": 3.81,
-      "ORAPM": 3.24,
-      "DRAPM": 0.57,
-      "RAPM_basic": 3.11,
+      "ORAPM": 3.25,
+      "DRAPM": 0.55,
+      "RAPM_basic": 3.12,
       "prior": 1.6,
       "est_minutes": 416.0,
-      "possessions": 647.0,
+      "possessions": 646.0,
       "RAPM_Rank": 1
     },
     {
@@ -14968,7 +14968,7 @@
       "team": "MAD",
       "RAPM": 3.62,
       "ORAPM": 2.76,
-      "DRAPM": 0.86,
+      "DRAPM": 0.85,
       "RAPM_basic": 2.61,
       "prior": 1.91,
       "est_minutes": 344.0,
@@ -15006,9 +15006,9 @@
       "player": "BROOKS, ARMONI",
       "team": "PAM",
       "RAPM": 3.03,
-      "ORAPM": 2.55,
-      "DRAPM": 0.48,
-      "RAPM_basic": 2.44,
+      "ORAPM": 2.57,
+      "DRAPM": 0.46,
+      "RAPM_basic": 2.45,
       "prior": 1.33,
       "est_minutes": 389.0,
       "possessions": 612.0,
@@ -15032,10 +15032,10 @@
       "player": "FOURNIER, EVAN",
       "team": "OLY",
       "RAPM": 2.74,
-      "ORAPM": 1.46,
+      "ORAPM": 1.47,
       "DRAPM": 1.28,
       "RAPM_basic": 2.61,
-      "prior": 0.85,
+      "prior": 0.84,
       "est_minutes": 417.0,
       "possessions": 654.0,
       "RAPM_Rank": 7
@@ -15045,12 +15045,12 @@
       "player": "TAYLOR, KAMERON",
       "team": "PAM",
       "RAPM": 2.71,
-      "ORAPM": 1.61,
-      "DRAPM": 1.1,
+      "ORAPM": 1.62,
+      "DRAPM": 1.09,
       "RAPM_basic": 2.87,
       "prior": 0.53,
       "est_minutes": 431.0,
-      "possessions": 670.0,
+      "possessions": 669.0,
       "RAPM_Rank": 8
     },
     {
@@ -15058,10 +15058,10 @@
       "player": "DIARRA, ALIOU",
       "team": "VIR",
       "RAPM": 2.67,
-      "ORAPM": 3.09,
+      "ORAPM": 3.1,
       "DRAPM": -0.42,
       "RAPM_basic": 2.25,
-      "prior": 1.23,
+      "prior": 1.22,
       "est_minutes": 351.0,
       "possessions": 640.0,
       "RAPM_Rank": 9
@@ -15097,8 +15097,8 @@
       "player": "FRANCISCO, SYLVAIN",
       "team": "PAN",
       "RAPM": 2.38,
-      "ORAPM": 0.92,
-      "DRAPM": 1.46,
+      "ORAPM": 0.94,
+      "DRAPM": 1.45,
       "RAPM_basic": 1.95,
       "prior": 0.89,
       "est_minutes": 418.0,
@@ -15122,9 +15122,9 @@
       "code": "012774",
       "player": "NUNN, KENDRICK",
       "team": "PAN",
-      "RAPM": 2.23,
-      "ORAPM": 2.27,
-      "DRAPM": -0.05,
+      "RAPM": 2.22,
+      "ORAPM": 2.29,
+      "DRAPM": -0.07,
       "RAPM_basic": 1.18,
       "prior": 1.5,
       "est_minutes": 282.0,
@@ -15188,12 +15188,12 @@
       "player": "ROGKAVOPOULOS, NIKOLAOS",
       "team": "PAN",
       "RAPM": 1.85,
-      "ORAPM": 1.58,
-      "DRAPM": 0.27,
+      "ORAPM": 1.6,
+      "DRAPM": 0.25,
       "RAPM_basic": 1.55,
       "prior": 0.8,
       "est_minutes": 102.0,
-      "possessions": 163.0,
+      "possessions": 162.0,
       "RAPM_Rank": 19
     },
     {
@@ -15214,8 +15214,8 @@
       "player": "OSETKOWSKI, DYLAN",
       "team": "PAM",
       "RAPM": 1.83,
-      "ORAPM": 0.46,
-      "DRAPM": 1.37,
+      "ORAPM": 0.48,
+      "DRAPM": 1.36,
       "RAPM_basic": 3.58,
       "prior": -0.91,
       "est_minutes": 370.0,
@@ -15227,7 +15227,7 @@
       "player": "FELIZ, ANDRES",
       "team": "MAD",
       "RAPM": 1.83,
-      "ORAPM": 1.33,
+      "ORAPM": 1.34,
       "DRAPM": 0.49,
       "RAPM_basic": 1.33,
       "prior": 0.94,
@@ -15279,7 +15279,7 @@
       "player": "TAVARES, WALTER",
       "team": "MAD",
       "RAPM": 1.78,
-      "ORAPM": -0.52,
+      "ORAPM": -0.53,
       "DRAPM": 2.31,
       "RAPM_basic": 2.04,
       "prior": 0.36,
@@ -15305,8 +15305,8 @@
       "player": "LESSORT, MATHIAS",
       "team": "PAN",
       "RAPM": 1.72,
-      "ORAPM": 0.72,
-      "DRAPM": 1.0,
+      "ORAPM": 0.71,
+      "DRAPM": 1.01,
       "RAPM_basic": 1.78,
       "prior": 0.4,
       "est_minutes": 405.0,
@@ -15384,7 +15384,7 @@
       "team": "BAR",
       "RAPM": 1.54,
       "ORAPM": 1.94,
-      "DRAPM": -0.4,
+      "DRAPM": -0.41,
       "RAPM_basic": 0.97,
       "prior": 1.01,
       "est_minutes": 259.0,
@@ -15397,7 +15397,7 @@
       "team": "BAS",
       "RAPM": 1.5,
       "ORAPM": 1.22,
-      "DRAPM": 0.28,
+      "DRAPM": 0.27,
       "RAPM_basic": 1.19,
       "prior": 0.79,
       "est_minutes": 305.0,
@@ -15422,7 +15422,7 @@
       "player": "BLAKENEY, ANTONIO",
       "team": "HTA",
       "RAPM": 1.49,
-      "ORAPM": 1.38,
+      "ORAPM": 1.39,
       "DRAPM": 0.1,
       "RAPM_basic": 0.87,
       "prior": 1.04,
@@ -15487,8 +15487,8 @@
       "player": "EDWARDS, CARSEN",
       "team": "ZAL",
       "RAPM": 1.39,
-      "ORAPM": 1.62,
-      "DRAPM": -0.23,
+      "ORAPM": 1.63,
+      "DRAPM": -0.24,
       "RAPM_basic": 0.27,
       "prior": 1.33,
       "est_minutes": 409.0,
@@ -15527,7 +15527,7 @@
       "team": "BAR",
       "RAPM": 1.32,
       "ORAPM": 0.88,
-      "DRAPM": 0.45,
+      "DRAPM": 0.44,
       "RAPM_basic": 0.51,
       "prior": 1.02,
       "est_minutes": 197.0,
@@ -15566,7 +15566,7 @@
       "team": "MAD",
       "RAPM": 1.24,
       "ORAPM": 1.47,
-      "DRAPM": -0.23,
+      "DRAPM": -0.22,
       "RAPM_basic": 1.55,
       "prior": 0.14,
       "est_minutes": 295.0,
@@ -15591,8 +15591,8 @@
       "player": "CARR, MARCUS",
       "team": "VIR",
       "RAPM": 1.23,
-      "ORAPM": 1.33,
-      "DRAPM": -0.1,
+      "ORAPM": 1.34,
+      "DRAPM": -0.11,
       "RAPM_basic": 0.64,
       "prior": 0.9,
       "est_minutes": 357.0,
@@ -15604,8 +15604,8 @@
       "player": "BUTLER, JARED",
       "team": "RED",
       "RAPM": 1.23,
-      "ORAPM": 0.86,
-      "DRAPM": 0.37,
+      "ORAPM": 0.87,
+      "DRAPM": 0.36,
       "RAPM_basic": 0.09,
       "prior": 1.18,
       "est_minutes": 234.0,
@@ -15630,7 +15630,7 @@
       "player": "BONGA, ISAAC",
       "team": "PAN",
       "RAPM": 1.16,
-      "ORAPM": 0.64,
+      "ORAPM": 0.63,
       "DRAPM": 0.52,
       "RAPM_basic": 1.65,
       "prior": -0.1,
@@ -15695,8 +15695,8 @@
       "player": "RHODEN, JARED",
       "team": "PRS",
       "RAPM": 1.01,
-      "ORAPM": 0.7,
-      "DRAPM": 0.31,
+      "ORAPM": 0.71,
+      "DRAPM": 0.3,
       "RAPM_basic": 0.1,
       "prior": 1.11,
       "est_minutes": 290.0,
@@ -15799,9 +15799,9 @@
       "player": "MIROTIC, NIKOLA",
       "team": "PAM",
       "RAPM": 0.9,
-      "ORAPM": 1.8,
-      "DRAPM": -0.91,
-      "RAPM_basic": -0.37,
+      "ORAPM": 1.82,
+      "DRAPM": -0.93,
+      "RAPM_basic": -0.36,
       "prior": 1.21,
       "est_minutes": 242.0,
       "possessions": 365.0,
@@ -15891,7 +15891,7 @@
       "team": "PAN",
       "RAPM": 0.81,
       "ORAPM": -0.43,
-      "DRAPM": 1.24,
+      "DRAPM": 1.25,
       "RAPM_basic": 1.81,
       "prior": -0.56,
       "est_minutes": 237.0,
@@ -15904,7 +15904,7 @@
       "team": "MUN",
       "RAPM": 0.78,
       "ORAPM": 0.91,
-      "DRAPM": -0.12,
+      "DRAPM": -0.13,
       "RAPM_basic": -0.94,
       "prior": 1.78,
       "est_minutes": 342.0,
@@ -15916,7 +15916,7 @@
       "player": "WALKER IV, LONNIE",
       "team": "BES",
       "RAPM": 0.73,
-      "ORAPM": 0.75,
+      "ORAPM": 0.76,
       "DRAPM": -0.03,
       "RAPM_basic": -0.37,
       "prior": 1.13,
@@ -15955,7 +15955,7 @@
       "player": "GRANT, JERIAN",
       "team": "PAN",
       "RAPM": 0.68,
-      "ORAPM": -0.34,
+      "ORAPM": -0.35,
       "DRAPM": 1.02,
       "RAPM_basic": 0.96,
       "prior": -0.12,
@@ -16046,7 +16046,7 @@
       "player": "JOKSIMOVIC, STEFAN",
       "team": "BAS",
       "RAPM": 0.62,
-      "ORAPM": 0.37,
+      "ORAPM": 0.38,
       "DRAPM": 0.24,
       "RAPM_basic": 0.73,
       "prior": 0.17,
@@ -16059,8 +16059,8 @@
       "player": "ETIENNE, TYSON",
       "team": "PRS",
       "RAPM": 0.6,
-      "ORAPM": 1.17,
-      "DRAPM": -0.57,
+      "ORAPM": 1.18,
+      "DRAPM": -0.58,
       "RAPM_basic": -0.74,
       "prior": 1.21,
       "est_minutes": 236.0,
@@ -16086,7 +16086,7 @@
       "team": "PAN",
       "RAPM": 0.57,
       "ORAPM": -0.84,
-      "DRAPM": 1.41,
+      "DRAPM": 1.42,
       "RAPM_basic": 1.62,
       "prior": -0.78,
       "est_minutes": 265.0,
@@ -16138,7 +16138,7 @@
       "team": "OLY",
       "RAPM": 0.55,
       "ORAPM": -0.35,
-      "DRAPM": 0.89,
+      "DRAPM": 0.9,
       "RAPM_basic": 1.02,
       "prior": -0.33,
       "est_minutes": 451.0,
@@ -16176,7 +16176,7 @@
       "player": "PAYNE, CAMERON",
       "team": "IST",
       "RAPM": 0.53,
-      "ORAPM": 0.55,
+      "ORAPM": 0.56,
       "DRAPM": -0.03,
       "RAPM_basic": -0.79,
       "prior": 1.11,
@@ -16189,7 +16189,7 @@
       "player": "DOTSON, DEVON",
       "team": "BES",
       "RAPM": 0.51,
-      "ORAPM": -0.39,
+      "ORAPM": -0.4,
       "DRAPM": 0.9,
       "RAPM_basic": 0.99,
       "prior": -0.16,
@@ -16216,7 +16216,7 @@
       "team": "PAR",
       "RAPM": 0.45,
       "ORAPM": 0.13,
-      "DRAPM": 0.33,
+      "DRAPM": 0.32,
       "RAPM_basic": 0.45,
       "prior": 0.07,
       "est_minutes": 289.0,
@@ -16294,7 +16294,7 @@
       "team": "HTA",
       "RAPM": 0.37,
       "ORAPM": 0.21,
-      "DRAPM": 0.17,
+      "DRAPM": 0.16,
       "RAPM_basic": -0.09,
       "prior": 0.52,
       "est_minutes": 381.0,
@@ -16307,7 +16307,7 @@
       "team": "ULK",
       "RAPM": 0.37,
       "ORAPM": -0.36,
-      "DRAPM": 0.72,
+      "DRAPM": 0.73,
       "RAPM_basic": 1.6,
       "prior": -0.82,
       "est_minutes": 202.0,
@@ -16410,8 +16410,8 @@
       "player": "SMITS, ROLANDS",
       "team": "BAS",
       "RAPM": 0.32,
-      "ORAPM": -0.41,
-      "DRAPM": 0.73,
+      "ORAPM": -0.42,
+      "DRAPM": 0.74,
       "RAPM_basic": 1.44,
       "prior": -0.67,
       "est_minutes": 104.0,
@@ -16449,7 +16449,7 @@
       "player": "BROWN, STERLING",
       "team": "ZAL",
       "RAPM": 0.21,
-      "ORAPM": 1.37,
+      "ORAPM": 1.38,
       "DRAPM": -1.16,
       "RAPM_basic": -0.37,
       "prior": 0.5,
@@ -16540,7 +16540,7 @@
       "player": "LLULL, SERGIO",
       "team": "MAD",
       "RAPM": 0.08,
-      "ORAPM": 0.04,
+      "ORAPM": 0.03,
       "DRAPM": 0.04,
       "RAPM_basic": 0.48,
       "prior": -0.27,
@@ -16554,7 +16554,7 @@
       "team": "PAM",
       "RAPM": 0.04,
       "ORAPM": -0.03,
-      "DRAPM": 0.06,
+      "DRAPM": 0.07,
       "RAPM_basic": 0.91,
       "prior": -0.72,
       "est_minutes": 217.0,
@@ -16619,7 +16619,7 @@
       "team": "BAR",
       "RAPM": -0.05,
       "ORAPM": 0.9,
-      "DRAPM": -0.95,
+      "DRAPM": -0.96,
       "RAPM_basic": -1.36,
       "prior": 1.04,
       "est_minutes": 408.0,
@@ -16683,7 +16683,7 @@
       "player": "JESSUP, JUSTINIAN",
       "team": "MUN",
       "RAPM": -0.08,
-      "ORAPM": 0.6,
+      "ORAPM": 0.61,
       "DRAPM": -0.68,
       "RAPM_basic": -0.43,
       "prior": 0.41,
@@ -16801,7 +16801,7 @@
       "team": "PAM",
       "RAPM": -0.18,
       "ORAPM": 0.5,
-      "DRAPM": -0.68,
+      "DRAPM": -0.67,
       "RAPM_basic": -0.53,
       "prior": 0.16,
       "est_minutes": 271.0,
@@ -16827,7 +16827,7 @@
       "team": "ASV",
       "RAPM": -0.2,
       "ORAPM": 1.01,
-      "DRAPM": -1.2,
+      "DRAPM": -1.21,
       "RAPM_basic": -1.11,
       "prior": 0.88,
       "est_minutes": 322.0,
@@ -16852,8 +16852,8 @@
       "player": "HAYES-DAVIS, NIGEL",
       "team": "PAN",
       "RAPM": -0.23,
-      "ORAPM": -1.17,
-      "DRAPM": 0.94,
+      "ORAPM": -1.16,
+      "DRAPM": 0.93,
       "RAPM_basic": -0.43,
       "prior": -0.1,
       "est_minutes": 416.0,
@@ -16865,8 +16865,8 @@
       "player": "KOKILA, KEVIN",
       "team": "VIR",
       "RAPM": -0.24,
-      "ORAPM": -1.05,
-      "DRAPM": 0.81,
+      "ORAPM": -1.06,
+      "DRAPM": 0.82,
       "RAPM_basic": 0.28,
       "prior": -0.46,
       "est_minutes": 162.0,
@@ -16879,7 +16879,7 @@
       "team": "MAD",
       "RAPM": -0.27,
       "ORAPM": 0.23,
-      "DRAPM": -0.5,
+      "DRAPM": -0.49,
       "RAPM_basic": 0.16,
       "prior": -0.35,
       "est_minutes": 281.0,
@@ -16944,7 +16944,7 @@
       "team": "PAN",
       "RAPM": -0.38,
       "ORAPM": -0.99,
-      "DRAPM": 0.6,
+      "DRAPM": 0.61,
       "RAPM_basic": 0.29,
       "prior": -0.65,
       "est_minutes": 101.0,
@@ -17030,29 +17030,29 @@
       "RAPM_Rank": 160
     },
     {
-      "code": "010357",
-      "player": "YABUSELE, GUERSCHON",
-      "team": "PAN",
-      "RAPM": -0.43,
-      "ORAPM": -1.12,
-      "DRAPM": 0.68,
-      "RAPM_basic": -0.55,
-      "prior": -0.21,
-      "est_minutes": 402.0,
-      "possessions": 700.0,
-      "RAPM_Rank": 161
-    },
-    {
       "code": "015160",
       "player": "JOHNSON, ALIZE",
       "team": "PRS",
       "RAPM": -0.43,
       "ORAPM": -0.55,
-      "DRAPM": 0.12,
+      "DRAPM": 0.13,
       "RAPM_basic": -0.16,
       "prior": -0.34,
       "est_minutes": 237.0,
       "possessions": 415.0,
+      "RAPM_Rank": 161
+    },
+    {
+      "code": "010357",
+      "player": "YABUSELE, GUERSCHON",
+      "team": "PAN",
+      "RAPM": -0.44,
+      "ORAPM": -1.11,
+      "DRAPM": 0.67,
+      "RAPM_basic": -0.55,
+      "prior": -0.21,
+      "est_minutes": 402.0,
+      "possessions": 699.0,
       "RAPM_Rank": 162
     },
     {
@@ -17072,7 +17072,7 @@
       "code": "014741",
       "player": "CARDENAS, ALVARO",
       "team": "PAM",
-      "RAPM": -0.49,
+      "RAPM": -0.5,
       "ORAPM": -0.65,
       "DRAPM": 0.16,
       "RAPM_basic": -0.17,
@@ -17113,7 +17113,7 @@
       "team": "TEL",
       "RAPM": -0.56,
       "ORAPM": 0.36,
-      "DRAPM": -0.92,
+      "DRAPM": -0.93,
       "RAPM_basic": -1.65,
       "prior": 0.82,
       "est_minutes": 399.0,
@@ -17126,7 +17126,7 @@
       "team": "PAR",
       "RAPM": -0.57,
       "ORAPM": -0.89,
-      "DRAPM": 0.31,
+      "DRAPM": 0.32,
       "RAPM_basic": -0.53,
       "prior": -0.36,
       "est_minutes": 234.0,
@@ -17229,8 +17229,8 @@
       "player": "MINAYA, JUSTIN",
       "team": "BAR",
       "RAPM": -0.64,
-      "ORAPM": -1.06,
-      "DRAPM": 0.42,
+      "ORAPM": -1.07,
+      "DRAPM": 0.43,
       "RAPM_basic": 0.15,
       "prior": -0.72,
       "est_minutes": 208.0,
@@ -17282,7 +17282,7 @@
       "team": "PAR",
       "RAPM": -0.68,
       "ORAPM": -0.32,
-      "DRAPM": -0.37,
+      "DRAPM": -0.36,
       "RAPM_basic": -0.42,
       "prior": -0.51,
       "est_minutes": 149.0,
@@ -17308,7 +17308,7 @@
       "team": "HTA",
       "RAPM": -0.68,
       "ORAPM": -0.2,
-      "DRAPM": -0.49,
+      "DRAPM": -0.48,
       "RAPM_basic": -0.14,
       "prior": -0.64,
       "est_minutes": 128.0,
@@ -17346,8 +17346,8 @@
       "player": "KURUCS, RODIONS",
       "team": "BAS",
       "RAPM": -0.72,
-      "ORAPM": -1.02,
-      "DRAPM": 0.3,
+      "ORAPM": -1.03,
+      "DRAPM": 0.31,
       "RAPM_basic": 0.02,
       "prior": -0.68,
       "est_minutes": 240.0,
@@ -17386,7 +17386,7 @@
       "team": "BAS",
       "RAPM": -0.88,
       "ORAPM": -0.21,
-      "DRAPM": -0.68,
+      "DRAPM": -0.67,
       "RAPM_basic": -0.92,
       "prior": -0.17,
       "est_minutes": 228.0,
@@ -17411,7 +17411,7 @@
       "player": "LIGHTY, DAVID",
       "team": "ASV",
       "RAPM": -0.94,
-      "ORAPM": -0.85,
+      "ORAPM": -0.86,
       "DRAPM": -0.08,
       "RAPM_basic": -0.51,
       "prior": -0.56,
@@ -17438,7 +17438,7 @@
       "team": "OLY",
       "RAPM": -0.97,
       "ORAPM": -1.74,
-      "DRAPM": 0.76,
+      "DRAPM": 0.77,
       "RAPM_basic": -0.37,
       "prior": -0.87,
       "est_minutes": 177.0,
@@ -17567,7 +17567,7 @@
       "player": "DOKOSSI, ALLAN",
       "team": "PRS",
       "RAPM": -1.19,
-      "ORAPM": -0.92,
+      "ORAPM": -0.93,
       "DRAPM": -0.27,
       "RAPM_basic": -1.57,
       "prior": -0.02,
@@ -17607,7 +17607,7 @@
       "team": "MUN",
       "RAPM": -1.27,
       "ORAPM": -1.64,
-      "DRAPM": 0.36,
+      "DRAPM": 0.37,
       "RAPM_basic": 0.07,
       "prior": -1.31,
       "est_minutes": 108.0,
@@ -17658,7 +17658,7 @@
       "player": "MORGAN, CONOR",
       "team": "BES",
       "RAPM": -1.36,
-      "ORAPM": -0.07,
+      "ORAPM": -0.08,
       "DRAPM": -1.28,
       "RAPM_basic": -1.56,
       "prior": -0.15,
@@ -17672,7 +17672,7 @@
       "team": "VIR",
       "RAPM": -1.37,
       "ORAPM": -0.89,
-      "DRAPM": -0.48,
+      "DRAPM": -0.47,
       "RAPM_basic": -0.99,
       "prior": -0.72,
       "est_minutes": 380.0,
@@ -17684,7 +17684,7 @@
       "player": "PUERTO, JOSEP",
       "team": "PAM",
       "RAPM": -1.38,
-      "ORAPM": 0.38,
+      "ORAPM": 0.37,
       "DRAPM": -1.75,
       "RAPM_basic": -1.91,
       "prior": -0.09,
@@ -17723,7 +17723,7 @@
       "player": "DEJULIUS, DAVID",
       "team": "BES",
       "RAPM": -1.44,
-      "ORAPM": -0.62,
+      "ORAPM": -0.63,
       "DRAPM": -0.81,
       "RAPM_basic": -1.87,
       "prior": 0.01,
@@ -17749,8 +17749,8 @@
       "player": "WALKUP, THOMAS",
       "team": "DUB",
       "RAPM": -1.49,
-      "ORAPM": -1.31,
-      "DRAPM": -0.18,
+      "ORAPM": -1.32,
+      "DRAPM": -0.17,
       "RAPM_basic": -0.8,
       "prior": -1.05,
       "est_minutes": 155.0,
@@ -17801,7 +17801,7 @@
       "player": "PAPANIKOLAOU, KOSTAS",
       "team": "OLY",
       "RAPM": -1.56,
-      "ORAPM": -1.82,
+      "ORAPM": -1.83,
       "DRAPM": 0.26,
       "RAPM_basic": -0.76,
       "prior": -1.21,
@@ -17814,7 +17814,7 @@
       "player": "BACOT JR., ARMANDO",
       "team": "TEL",
       "RAPM": -1.56,
-      "ORAPM": -1.3,
+      "ORAPM": -1.31,
       "DRAPM": -0.26,
       "RAPM_basic": -1.12,
       "prior": -0.75,
@@ -17918,7 +17918,7 @@
       "player": "CORBALAN, GONZALO",
       "team": "PAM",
       "RAPM": -1.78,
-      "ORAPM": -0.87,
+      "ORAPM": -0.88,
       "DRAPM": -0.9,
       "RAPM_basic": -2.04,
       "prior": -0.43,
@@ -17957,7 +17957,7 @@
       "player": "BINGHAM, MARCUS",
       "team": "ULK",
       "RAPM": -1.93,
-      "ORAPM": -1.14,
+      "ORAPM": -1.15,
       "DRAPM": -0.78,
       "RAPM_basic": -2.87,
       "prior": -0.01,
@@ -18022,7 +18022,7 @@
       "player": "LAKIC, ARIJAN",
       "team": "PAR",
       "RAPM": -2.19,
-      "ORAPM": -2.35,
+      "ORAPM": -2.36,
       "DRAPM": 0.16,
       "RAPM_basic": -1.49,
       "prior": -1.32,
@@ -18061,7 +18061,7 @@
       "player": "MORGAN, JEREMY",
       "team": "PRS",
       "RAPM": -2.3,
-      "ORAPM": -1.35,
+      "ORAPM": -1.36,
       "DRAPM": -0.95,
       "RAPM_basic": -1.55,
       "prior": -1.31,
@@ -18088,7 +18088,7 @@
       "team": "VIR",
       "RAPM": -2.38,
       "ORAPM": -1.24,
-      "DRAPM": -1.15,
+      "DRAPM": -1.14,
       "RAPM_basic": -2.68,
       "prior": -0.58,
       "est_minutes": 215.0,
@@ -18127,7 +18127,7 @@
       "team": "ZAL",
       "RAPM": -2.83,
       "ORAPM": -2.43,
-      "DRAPM": -0.4,
+      "DRAPM": -0.39,
       "RAPM_basic": -2.66,
       "prior": -1.06,
       "est_minutes": 320.0,
@@ -28783,7 +28783,7 @@
   "game_control": {
     "teams": {
       "ASV": {
-        "gci": 30.1,
+        "gci": 30.4,
         "dominance_avg": -0.1381,
         "control_pct": 0.2791,
         "crunch_swing_avg": -0.0198,
@@ -28791,8 +28791,8 @@
         "drama_avg": 3.3838,
         "comeback_rating": 0.6586,
         "comeback_count": 2,
-        "home_gci": 59.1,
-        "away_gci": 1.2,
+        "home_gci": 58.6,
+        "away_gci": 2.3,
         "win_quality_hist": [
           0,
           2,
@@ -28991,16 +28991,16 @@
         ]
       },
       "BAR": {
-        "gci": 37.3,
-        "dominance_avg": -0.0203,
-        "control_pct": 0.312,
-        "crunch_swing_avg": 0.0011,
-        "killer_instinct": -0.19,
-        "drama_avg": 4.6328,
+        "gci": 35.1,
+        "dominance_avg": -0.0253,
+        "control_pct": 0.2952,
+        "crunch_swing_avg": -0.0244,
+        "killer_instinct": -0.1806,
+        "drama_avg": 4.6558,
         "comeback_rating": 0.6794,
         "comeback_count": 2,
-        "home_gci": 41.3,
-        "away_gci": 33.8,
+        "home_gci": 36.2,
+        "away_gci": 34.0,
         "win_quality_hist": [
           4,
           3,
@@ -29010,7 +29010,7 @@
         ],
         "loss_quality_hist": [
           3,
-          4,
+          5,
           0,
           2,
           0
@@ -29185,25 +29185,35 @@
             "drama": 4.198,
             "home_score": 78,
             "away_score": 72
+          },
+          {
+            "gamecode": 178,
+            "opponent": "VIR",
+            "is_home": true,
+            "is_win": false,
+            "dominance": -0.11,
+            "drama": 5.046,
+            "home_score": 97,
+            "away_score": 106
           }
         ]
       },
       "BAS": {
-        "gci": 36.8,
-        "dominance_avg": -0.0859,
-        "control_pct": 0.2905,
-        "crunch_swing_avg": -0.0556,
-        "killer_instinct": -0.0024,
-        "drama_avg": 3.1793,
-        "comeback_rating": 0.5609,
+        "gci": 41.9,
+        "dominance_avg": -0.0594,
+        "control_pct": 0.3287,
+        "crunch_swing_avg": -0.0524,
+        "killer_instinct": -0.0022,
+        "drama_avg": 3.1058,
+        "comeback_rating": 0.5365,
         "comeback_count": 1,
-        "home_gci": 67.7,
-        "away_gci": 2.0,
+        "home_gci": 72.9,
+        "away_gci": 3.1,
         "win_quality_hist": [
           0,
           2,
           1,
-          2,
+          3,
           0
         ],
         "loss_quality_hist": [
@@ -29383,20 +29393,30 @@
             "drama": 4.198,
             "home_score": 78,
             "away_score": 72
+          },
+          {
+            "gamecode": 177,
+            "opponent": "PRS",
+            "is_home": true,
+            "is_win": true,
+            "dominance": 0.39,
+            "drama": 1.857,
+            "home_score": 100,
+            "away_score": 83
           }
         ]
       },
       "BES": {
-        "gci": 34.3,
-        "dominance_avg": -0.0702,
-        "control_pct": 0.245,
-        "crunch_swing_avg": -0.0353,
-        "killer_instinct": -0.0399,
-        "drama_avg": 3.9542,
+        "gci": 32.1,
+        "dominance_avg": -0.09,
+        "control_pct": 0.2314,
+        "crunch_swing_avg": -0.0334,
+        "killer_instinct": -0.0377,
+        "drama_avg": 3.82,
         "comeback_rating": 0.6567,
         "comeback_count": 2,
-        "home_gci": 38.8,
-        "away_gci": 29.3,
+        "home_gci": 38.9,
+        "away_gci": 25.3,
         "win_quality_hist": [
           1,
           1,
@@ -29409,7 +29429,7 @@
           3,
           1,
           3,
-          0
+          1
         ],
         "game_log": [
           {
@@ -29581,11 +29601,21 @@
             "drama": 4.661,
             "home_score": 77,
             "away_score": 84
+          },
+          {
+            "gamecode": 175,
+            "opponent": "RED",
+            "is_home": false,
+            "is_win": false,
+            "dominance": -0.427,
+            "drama": 1.538,
+            "home_score": 113,
+            "away_score": 73
           }
         ]
       },
       "DUB": {
-        "gci": 73.0,
+        "gci": 72.1,
         "dominance_avg": 0.0811,
         "control_pct": 0.5023,
         "crunch_swing_avg": 0.0118,
@@ -29593,8 +29623,8 @@
         "drama_avg": 3.2144,
         "comeback_rating": 0.6553,
         "comeback_count": 3,
-        "home_gci": 86.3,
-        "away_gci": 62.4,
+        "home_gci": 85.1,
+        "away_gci": 61.8,
         "win_quality_hist": [
           2,
           3,
@@ -29793,7 +29823,7 @@
         ]
       },
       "HTA": {
-        "gci": 50.9,
+        "gci": 50.6,
         "dominance_avg": -0.005,
         "control_pct": 0.359,
         "crunch_swing_avg": -0.0253,
@@ -29801,8 +29831,8 @@
         "drama_avg": 3.6335,
         "comeback_rating": 0.566,
         "comeback_count": 1,
-        "home_gci": 82.0,
-        "away_gci": 19.7,
+        "home_gci": 80.9,
+        "away_gci": 20.3,
         "win_quality_hist": [
           1,
           3,
@@ -30001,16 +30031,16 @@
         ]
       },
       "IST": {
-        "gci": 52.7,
-        "dominance_avg": 0.032,
-        "control_pct": 0.4393,
-        "crunch_swing_avg": -0.1061,
-        "killer_instinct": -0.042,
-        "drama_avg": 3.4185,
+        "gci": 50.0,
+        "dominance_avg": 0.024,
+        "control_pct": 0.4222,
+        "crunch_swing_avg": -0.1188,
+        "killer_instinct": -0.0396,
+        "drama_avg": 3.4292,
         "comeback_rating": 0.4267,
         "comeback_count": 0,
-        "home_gci": 90.0,
-        "away_gci": 10.7,
+        "home_gci": 80.8,
+        "away_gci": 11.5,
         "win_quality_hist": [
           0,
           0,
@@ -30020,7 +30050,7 @@
         ],
         "loss_quality_hist": [
           3,
-          3,
+          4,
           1,
           3,
           0
@@ -30195,11 +30225,21 @@
             "drama": 3.18,
             "home_score": 89,
             "away_score": 76
+          },
+          {
+            "gamecode": 176,
+            "opponent": "MIL",
+            "is_home": true,
+            "is_win": false,
+            "dominance": -0.113,
+            "drama": 3.611,
+            "home_score": 72,
+            "away_score": 77
           }
         ]
       },
       "MAD": {
-        "gci": 59.4,
+        "gci": 58.9,
         "dominance_avg": 0.0651,
         "control_pct": 0.4891,
         "crunch_swing_avg": -0.1066,
@@ -30207,8 +30247,8 @@
         "drama_avg": 3.7747,
         "comeback_rating": 0.5086,
         "comeback_count": 1,
-        "home_gci": 94.0,
-        "away_gci": 24.8,
+        "home_gci": 92.5,
+        "away_gci": 25.3,
         "win_quality_hist": [
           1,
           1,
@@ -30407,19 +30447,19 @@
         ]
       },
       "MIL": {
-        "gci": 45.2,
-        "dominance_avg": -0.0423,
-        "control_pct": 0.2942,
-        "crunch_swing_avg": -0.0103,
-        "killer_instinct": 0.032,
-        "drama_avg": 3.5504,
-        "comeback_rating": 0.6235,
+        "gci": 47.5,
+        "dominance_avg": -0.0337,
+        "control_pct": 0.3013,
+        "crunch_swing_avg": 0.0089,
+        "killer_instinct": 0.0346,
+        "drama_avg": 3.5538,
+        "comeback_rating": 0.6319,
         "comeback_count": 0,
-        "home_gci": 60.2,
-        "away_gci": 28.3,
+        "home_gci": 59.7,
+        "away_gci": 35.2,
         "win_quality_hist": [
           3,
-          0,
+          1,
           3,
           1,
           0
@@ -30601,20 +30641,30 @@
             "drama": 4.661,
             "home_score": 77,
             "away_score": 84
+          },
+          {
+            "gamecode": 176,
+            "opponent": "IST",
+            "is_home": false,
+            "is_win": true,
+            "dominance": 0.113,
+            "drama": 3.611,
+            "home_score": 72,
+            "away_score": 77
           }
         ]
       },
       "MUN": {
-        "gci": 16.8,
-        "dominance_avg": -0.1045,
-        "control_pct": 0.2232,
-        "crunch_swing_avg": -0.0952,
-        "killer_instinct": -0.2263,
-        "drama_avg": 4.2344,
+        "gci": 17.0,
+        "dominance_avg": -0.1107,
+        "control_pct": 0.2123,
+        "crunch_swing_avg": -0.0923,
+        "killer_instinct": -0.2137,
+        "drama_avg": 4.1537,
         "comeback_rating": 0.6859,
         "comeback_count": 1,
-        "home_gci": 27.7,
-        "away_gci": 9.2,
+        "home_gci": 25.7,
+        "away_gci": 10.1,
         "win_quality_hist": [
           3,
           1,
@@ -30625,7 +30675,7 @@
         "loss_quality_hist": [
           4,
           2,
-          0,
+          1,
           4,
           2
         ],
@@ -30799,23 +30849,33 @@
             "drama": 6.303,
             "home_score": 99,
             "away_score": 100
+          },
+          {
+            "gamecode": 179,
+            "opponent": "PAN",
+            "is_home": true,
+            "is_win": false,
+            "dominance": -0.217,
+            "drama": 2.783,
+            "home_score": 70,
+            "away_score": 85
           }
         ]
       },
       "OLY": {
-        "gci": 67.4,
-        "dominance_avg": 0.1033,
-        "control_pct": 0.5156,
-        "crunch_swing_avg": 0.0779,
-        "killer_instinct": -0.1653,
-        "drama_avg": 4.0991,
-        "comeback_rating": 0.6184,
+        "gci": 69.6,
+        "dominance_avg": 0.1066,
+        "control_pct": 0.5224,
+        "crunch_swing_avg": 0.0907,
+        "killer_instinct": -0.1362,
+        "drama_avg": 4.0994,
+        "comeback_rating": 0.6176,
         "comeback_count": 2,
         "home_gci": 100.0,
-        "away_gci": 37.2,
+        "away_gci": 37.3,
         "win_quality_hist": [
           4,
-          2,
+          3,
           3,
           3,
           1
@@ -30997,11 +31057,21 @@
             "drama": 2.629,
             "home_score": 64,
             "away_score": 71
+          },
+          {
+            "gamecode": 180,
+            "opponent": "PAR",
+            "is_home": true,
+            "is_win": true,
+            "dominance": 0.163,
+            "drama": 4.106,
+            "home_score": 80,
+            "away_score": 71
           }
         ]
       },
       "PAM": {
-        "gci": 66.6,
+        "gci": 65.9,
         "dominance_avg": 0.1018,
         "control_pct": 0.4872,
         "crunch_swing_avg": 0.0265,
@@ -31009,8 +31079,8 @@
         "drama_avg": 4.1558,
         "comeback_rating": 0.6303,
         "comeback_count": 4,
-        "home_gci": 82.2,
-        "away_gci": 47.1,
+        "home_gci": 81.1,
+        "away_gci": 47.0,
         "win_quality_hist": [
           4,
           3,
@@ -31209,20 +31279,20 @@
         ]
       },
       "PAN": {
-        "gci": 70.0,
-        "dominance_avg": 0.1296,
-        "control_pct": 0.5241,
-        "crunch_swing_avg": 0.0002,
-        "killer_instinct": -0.095,
-        "drama_avg": 3.6246,
-        "comeback_rating": 0.5674,
+        "gci": 71.1,
+        "dominance_avg": 0.1344,
+        "control_pct": 0.532,
+        "crunch_swing_avg": 0.0025,
+        "killer_instinct": -0.078,
+        "drama_avg": 3.5778,
+        "comeback_rating": 0.5706,
         "comeback_count": 1,
-        "home_gci": 90.1,
-        "away_gci": 41.2,
+        "home_gci": 88.8,
+        "away_gci": 49.0,
         "win_quality_hist": [
           3,
           3,
-          3,
+          4,
           0,
           3
         ],
@@ -31403,20 +31473,30 @@
             "drama": 5.224,
             "home_score": 91,
             "away_score": 103
+          },
+          {
+            "gamecode": 179,
+            "opponent": "MUN",
+            "is_home": false,
+            "is_win": true,
+            "dominance": 0.217,
+            "drama": 2.783,
+            "home_score": 70,
+            "away_score": 85
           }
         ]
       },
       "PAR": {
-        "gci": 56.6,
-        "dominance_avg": -0.0123,
-        "control_pct": 0.3607,
-        "crunch_swing_avg": 0.0618,
-        "killer_instinct": 0.0416,
-        "drama_avg": 3.5775,
+        "gci": 53.1,
+        "dominance_avg": -0.0207,
+        "control_pct": 0.3413,
+        "crunch_swing_avg": 0.0412,
+        "killer_instinct": 0.0393,
+        "drama_avg": 3.6068,
         "comeback_rating": 0.6255,
         "comeback_count": 2,
-        "home_gci": 87.4,
-        "away_gci": 29.3,
+        "home_gci": 86.1,
+        "away_gci": 26.6,
         "win_quality_hist": [
           3,
           3,
@@ -31426,7 +31506,7 @@
         ],
         "loss_quality_hist": [
           1,
-          2,
+          3,
           1,
           3,
           0
@@ -31601,20 +31681,30 @@
             "drama": 3.18,
             "home_score": 89,
             "away_score": 76
+          },
+          {
+            "gamecode": 180,
+            "opponent": "OLY",
+            "is_home": false,
+            "is_win": false,
+            "dominance": -0.163,
+            "drama": 4.106,
+            "home_score": 80,
+            "away_score": 71
           }
         ]
       },
       "PRS": {
-        "gci": 50.6,
-        "dominance_avg": -0.0043,
-        "control_pct": 0.3502,
-        "crunch_swing_avg": 0.1372,
-        "killer_instinct": -0.1495,
-        "drama_avg": 4.5429,
+        "gci": 47.2,
+        "dominance_avg": -0.0257,
+        "control_pct": 0.3307,
+        "crunch_swing_avg": 0.1295,
+        "killer_instinct": -0.1412,
+        "drama_avg": 4.3937,
         "comeback_rating": 0.7163,
         "comeback_count": 1,
-        "home_gci": 49.4,
-        "away_gci": 52.0,
+        "home_gci": 49.2,
+        "away_gci": 45.3,
         "win_quality_hist": [
           4,
           5,
@@ -31626,7 +31716,7 @@
           2,
           3,
           0,
-          1,
+          2,
           1
         ],
         "game_log": [
@@ -31799,26 +31889,36 @@
             "drama": 2.629,
             "home_score": 64,
             "away_score": 71
+          },
+          {
+            "gamecode": 177,
+            "opponent": "BAS",
+            "is_home": false,
+            "is_win": false,
+            "dominance": -0.39,
+            "drama": 1.857,
+            "home_score": 100,
+            "away_score": 83
           }
         ]
       },
       "RED": {
-        "gci": 58.4,
-        "dominance_avg": 0.0046,
-        "control_pct": 0.3492,
-        "crunch_swing_avg": 0.1035,
-        "killer_instinct": 0.0178,
-        "drama_avg": 3.656,
-        "comeback_rating": 0.6055,
+        "gci": 61.9,
+        "dominance_avg": 0.0281,
+        "control_pct": 0.3847,
+        "crunch_swing_avg": 0.0978,
+        "killer_instinct": 0.0168,
+        "drama_avg": 3.5383,
+        "comeback_rating": 0.5882,
         "comeback_count": 2,
-        "home_gci": 81.3,
+        "home_gci": 86.5,
         "away_gci": 42.3,
         "win_quality_hist": [
           3,
           4,
           0,
           1,
-          2
+          3
         ],
         "loss_quality_hist": [
           1,
@@ -31997,11 +32097,21 @@
             "drama": 5.224,
             "home_score": 91,
             "away_score": 103
+          },
+          {
+            "gamecode": 175,
+            "opponent": "BES",
+            "is_home": true,
+            "is_win": true,
+            "dominance": 0.427,
+            "drama": 1.538,
+            "home_score": 113,
+            "away_score": 73
           }
         ]
       },
       "TEL": {
-        "gci": 28.9,
+        "gci": 29.3,
         "dominance_avg": -0.1221,
         "control_pct": 0.2326,
         "crunch_swing_avg": -0.0321,
@@ -32009,8 +32119,8 @@
         "drama_avg": 3.668,
         "comeback_rating": 0.6047,
         "comeback_count": 0,
-        "home_gci": 48.4,
-        "away_gci": 13.4,
+        "home_gci": 48.2,
+        "away_gci": 14.2,
         "win_quality_hist": [
           2,
           0,
@@ -32209,7 +32319,7 @@
         ]
       },
       "ULK": {
-        "gci": 79.3,
+        "gci": 78.2,
         "dominance_avg": 0.1079,
         "control_pct": 0.5825,
         "crunch_swing_avg": 0.0599,
@@ -32218,7 +32328,7 @@
         "comeback_rating": 0.5085,
         "comeback_count": 2,
         "home_gci": 100.0,
-        "away_gci": 3.1,
+        "away_gci": 4.1,
         "win_quality_hist": [
           1,
           1,
@@ -32417,19 +32527,19 @@
         ]
       },
       "VIR": {
-        "gci": 48.3,
-        "dominance_avg": 0.0128,
+        "gci": 50.4,
+        "dominance_avg": 0.0182,
         "control_pct": 0.378,
-        "crunch_swing_avg": -0.0547,
-        "killer_instinct": -0.0663,
-        "drama_avg": 4.0209,
-        "comeback_rating": 0.5683,
+        "crunch_swing_avg": -0.0263,
+        "killer_instinct": -0.0594,
+        "drama_avg": 4.0778,
+        "comeback_rating": 0.5729,
         "comeback_count": 0,
-        "home_gci": 69.4,
-        "away_gci": 24.5,
+        "home_gci": 68.7,
+        "away_gci": 32.1,
         "win_quality_hist": [
           1,
-          3,
+          4,
           2,
           2,
           0
@@ -32611,11 +32721,21 @@
             "drama": 3.123,
             "home_score": 96,
             "away_score": 83
+          },
+          {
+            "gamecode": 178,
+            "opponent": "BAR",
+            "is_home": false,
+            "is_win": true,
+            "dominance": 0.11,
+            "drama": 5.046,
+            "home_score": 97,
+            "away_score": 106
           }
         ]
       },
       "ZAL": {
-        "gci": 37.3,
+        "gci": 37.5,
         "dominance_avg": -0.0364,
         "control_pct": 0.2922,
         "crunch_swing_avg": 0.0625,
@@ -32623,8 +32743,8 @@
         "drama_avg": 3.8374,
         "comeback_rating": 0.7126,
         "comeback_count": 3,
-        "home_gci": 27.9,
-        "away_gci": 44.9,
+        "home_gci": 28.3,
+        "away_gci": 44.8,
         "win_quality_hist": [
           5,
           2,
@@ -35433,6 +35553,96 @@
         "control_away": 0.0,
         "crunch_home": 0.2543,
         "crunch_away": -0.2543
+      },
+      {
+        "gamecode": 175,
+        "home": "RED",
+        "away": "BES",
+        "home_score": 113,
+        "away_score": 73,
+        "winner": "RED",
+        "dominance": 0.4273,
+        "drama": 1.5377,
+        "comeback": 0.4149,
+        "control_home": 0.9886,
+        "control_away": 0.0,
+        "crunch_home": 0.001,
+        "crunch_away": -0.001
+      },
+      {
+        "gamecode": 176,
+        "home": "IST",
+        "away": "MIL",
+        "home_score": 72,
+        "away_score": 77,
+        "winner": "MIL",
+        "dominance": -0.1131,
+        "drama": 3.6113,
+        "comeback": 0.6906,
+        "control_home": 0.1316,
+        "control_away": 0.4211,
+        "crunch_home": -0.3351,
+        "crunch_away": 0.3351
+      },
+      {
+        "gamecode": 177,
+        "home": "BAS",
+        "away": "PRS",
+        "home_score": 100,
+        "away_score": 83,
+        "winner": "BAS",
+        "dominance": 0.39,
+        "drama": 1.8571,
+        "comeback": 0.4149,
+        "control_home": 0.9773,
+        "control_away": 0.0,
+        "crunch_home": 0.001,
+        "crunch_away": -0.001
+      },
+      {
+        "gamecode": 178,
+        "home": "BAR",
+        "away": "VIR",
+        "home_score": 97,
+        "away_score": 106,
+        "winner": "VIR",
+        "dominance": -0.1098,
+        "drama": 5.0457,
+        "comeback": 0.6097,
+        "control_home": 0.0097,
+        "control_away": 0.3786,
+        "crunch_home": -0.4571,
+        "crunch_away": 0.4571
+      },
+      {
+        "gamecode": 179,
+        "home": "MUN",
+        "away": "PAN",
+        "home_score": 70,
+        "away_score": 85,
+        "winner": "PAN",
+        "dominance": -0.2168,
+        "drama": 2.7827,
+        "comeback": 0.6097,
+        "control_home": 0.0267,
+        "control_away": 0.6667,
+        "crunch_home": -0.043,
+        "crunch_away": 0.043
+      },
+      {
+        "gamecode": 180,
+        "home": "OLY",
+        "away": "PAR",
+        "home_score": 80,
+        "away_score": 71,
+        "winner": "OLY",
+        "dominance": 0.1627,
+        "drama": 4.1059,
+        "comeback": 0.6077,
+        "control_home": 0.6395,
+        "control_away": 0.0116,
+        "crunch_home": 0.3094,
+        "crunch_away": -0.3094
       }
     ],
     "storylines": [
@@ -35441,15 +35651,15 @@
         "team": "ULK",
         "color": "#4ecdc4",
         "text": "Controlled 58% of game time on average. 11 dominant wins this season.",
-        "stat_label": "GCI 79.3",
+        "stat_label": "GCI 78.2",
         "stat_sub": "#1 Overall"
       },
       {
         "label": "Drama Magnets",
         "team": "BAR",
         "color": "#ff6b6b",
-        "text": "Highest drama index in the league. 15 high-drama games this season.",
-        "stat_label": "Drama 4.63",
+        "text": "Highest drama index in the league. 16 high-drama games this season.",
+        "stat_label": "Drama 4.66",
         "stat_sub": "#1 Volatility"
       },
       {
@@ -35478,181 +35688,181 @@
       }
     ],
     "game_of_round": {
-      "gamecode": 166,
+      "gamecode": 174,
       "round": 18,
       "home": "MAD",
-      "away": "MUN",
-      "home_score": 99,
-      "away_score": 100,
-      "winner": "MUN",
-      "drama": 6.3029,
-      "comeback": 0.8333,
-      "crunch_home": -0.4743,
-      "dominance": -0.0145,
+      "away": "PAM",
+      "home_score": 107,
+      "away_score": 101,
+      "winner": "MAD",
+      "drama": 5.1515,
+      "comeback": 0.3903,
+      "crunch_home": 0.2543,
+      "dominance": 0.2838,
       "wp_curve": [
         [
           0.0,
           0.6097
         ],
         [
-          0.0406,
-          0.5236
-        ],
-        [
-          0.079,
-          0.5851
-        ],
-        [
-          0.0993,
-          0.5309
-        ],
-        [
-          0.1364,
-          0.5851
-        ],
-        [
-          0.1934,
-          0.5309
-        ],
-        [
-          0.1994,
-          0.5851
-        ],
-        [
-          0.2486,
-          0.5046
-        ],
-        [
-          0.2676,
-          0.5793
-        ],
-        [
-          0.2676,
-          0.6001
-        ],
-        [
-          0.3185,
-          0.5046
-        ],
-        [
-          0.3388,
-          0.4743
-        ],
-        [
-          0.3673,
-          0.4044
-        ],
-        [
-          0.3893,
-          0.5046
-        ],
-        [
-          0.4079,
-          0.5056
-        ],
-        [
-          0.4238,
-          0.5851
-        ],
-        [
-          0.467,
+          0.0267,
           0.6423
         ],
         [
-          0.4886,
-          0.751
+          0.0577,
+          0.6097
         ],
         [
-          0.5555,
-          0.7994
+          0.074,
+          0.6097
         ],
         [
-          0.5667,
-          0.8105
+          0.1114,
+          0.6097
         ],
         [
-          0.5865,
+          0.1338,
+          0.6097
+        ],
+        [
+          0.1536,
           0.6906
         ],
         [
-          0.6159,
+          0.1648,
+          0.6906
+        ],
+        [
+          0.1966,
           0.664
         ],
         [
-          0.6323,
-          0.5968
+          0.2319,
+          0.6906
         ],
         [
-          0.6478,
-          0.5851
+          0.262,
+          0.8105
         ],
         [
-          0.6832,
-          0.5046
+          0.2737,
+          0.8217
         ],
         [
-          0.6884,
-          0.5236
+          0.3193,
+          0.8625
         ],
         [
-          0.7082,
-          0.5056
+          0.3417,
+          0.751
         ],
         [
-          0.7173,
-          0.5543
+          0.3632,
+          0.7779
         ],
         [
-          0.738,
-          0.407
+          0.3649,
+          0.8333
         ],
         [
-          0.7691,
-          0.4743
+          0.3752,
+          0.7994
         ],
         [
-          0.7911,
-          0.5046
+          0.3993,
+          0.8333
         ],
         [
-          0.8382,
-          0.2438
+          0.4118,
+          0.8625
         ],
         [
-          0.8917,
-          0.5046
+          0.4273,
+          0.7779
         ],
         [
-          0.9292,
-          0.3351
+          0.4432,
+          0.751
         ],
         [
-          0.9521,
-          0.5323
+          0.454,
+          0.751
         ],
         [
-          0.965,
-          0.3351
+          0.4707,
+          0.664
         ],
         [
-          0.9823,
-          0.043
+          0.5413,
+          0.7225
         ],
         [
-          0.994,
-          0.0099
+          0.5736,
+          0.7225
         ],
         [
-          0.994,
-          0.0099
+          0.5835,
+          0.751
         ],
         [
-          0.9974,
-          0.1369
+          0.6282,
+          0.9361
+        ],
+        [
+          0.6519,
+          0.9194
+        ],
+        [
+          0.6799,
+          0.9102
+        ],
+        [
+          0.7061,
+          0.9773
+        ],
+        [
+          0.7199,
+          0.9663
+        ],
+        [
+          0.762,
+          0.9663
+        ],
+        [
+          0.7784,
+          0.9587
+        ],
+        [
+          0.8051,
+          0.8897
+        ],
+        [
+          0.8533,
+          0.6906
+        ],
+        [
+          0.8855,
+          0.6906
+        ],
+        [
+          0.901,
+          0.8217
+        ],
+        [
+          0.9144,
+          0.8333
+        ],
+        [
+          0.9269,
+          0.8625
+        ],
+        [
+          0.969,
+          0.999
         ],
         [
           1.0,
-          0.0
+          1.0
         ]
       ]
     },
