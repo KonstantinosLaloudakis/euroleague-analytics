@@ -7,7 +7,7 @@ exclusions are left to the caller. Rules: superpowers/specs/2026-12-20-ato-icing
 """
 import pandas as pd
 
-from timeouts import FT_TYPES, TRIP_GAP
+from timeouts import ATO_MIN_LEFT, FT_TYPES, TRIP_GAP, _is_late, row_clock
 
 MAKE_POINTS = {'2FGM': 2, '3FGM': 3, 'LAYUPMD': 2, 'DUNK': 2}
 SHOTS = {'2FGA', '2FGM', '3FGA', '3FGM', '2FGAB', '3FGAB', 'LAYUPATT', 'LAYUPMD', 'DUNK'}
@@ -128,3 +128,23 @@ def ft_trips(g):
             last = nxt
         i = last + 1
     return out
+
+
+def counted_possessions(g, gt=None):
+    """`game_possessions` kept where counted: not garbage time at its first event, more than ATO_MIN_LEFT seconds
+    left in the period, not in the last 120 s of period 4, not in overtime."""
+    per, rem = row_clock(g)
+    out = []
+    for q in game_possessions(g):
+        r = q['row']
+        if (gt is not None and bool(gt[r])) or rem[r] <= ATO_MIN_LEFT or per[r] >= 5 or _is_late(per[r], rem[r]):
+            continue
+        out.append(q)
+    return out
+
+
+def counted_trips(g, gt=None):
+    """`ft_trips` outside garbage time, each with `late` (last 120 s of period 4, or overtime)."""
+    per, rem = row_clock(g)
+    return [dict(t, late=_is_late(per[t['row']], rem[t['row']])) for t in ft_trips(g)
+            if not (gt is not None and bool(gt[t['row']]))]

@@ -253,7 +253,8 @@ def test_index_payload():
     idx = T.index_payload([old, s1, s2])
     assert idx['seasons'] == [2021, 2020, 2010]
     assert idx['constants'] == {'run_min': 8, 'window': 120, 'buckets': T.BUCKETS, 'prior_k': 30,
-                                'no_prior_k': 20, 'coach_first_season': 2015}
+                                'no_prior_k': 20, 'coach_first_season': 2015, 'ft_prior': 20,
+                                'ato_prior_k': 100, 'dead_prior': 50}
     assert idx['league_all']['8-9'] == {'to': [6, 3, 9], 'no': [12, 9, 6]}
     assert [t['season'] for t in idx['trend']] == [2021, 2020, 2010]
     t = idx['trend'][0]
