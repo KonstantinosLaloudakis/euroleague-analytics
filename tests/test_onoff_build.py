@@ -41,7 +41,7 @@ def make_game():
 
 
 def strip(s):
-    return {k: v for k, v in s.items() if k not in ('sec', 'events')}
+    return {k: v for k, v in s.items() if k not in ('sec', 'events', 'start')}
 
 
 def test_wrapper_output_unchanged():

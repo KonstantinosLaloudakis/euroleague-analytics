@@ -25,6 +25,27 @@
         .sb-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
         .sb-table th, .sb-table td { padding: 0.35rem 0.4rem; text-align: right; border-bottom: 1px solid var(--border); }
         .sb-table th:first-child, .sb-table td:first-child { text-align: left; color: var(--text-secondary); }
+        .rot-explain { margin: 0 0 0.6rem; font-size: 0.8rem; color: var(--text-secondary); }
+        .rot-approx { margin: 0 0 0.6rem; font-size: 0.75rem; color: var(--text-muted); }
+        .rot-team { margin-bottom: 1rem; }
+        .rot-team h4 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.3rem; font-size: 0.9rem; }
+        .rot-grid { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 5.5rem; align-items: start; font-size: 0.8rem; }
+        .rot-names > div, .rot-stats > div { height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rot-stats > div { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+        .rot-stats .rot-pm { display: inline-block; min-width: 2.2rem; }
+        .rot-axis { position: relative; height: 16px; font-size: 0.7rem; color: var(--text-muted); }
+        .rot-axis span { position: absolute; top: 0; }
+        .rot-plot { display: block; width: 100%; }
+        .rot-plot .rot-grid-line { stroke: var(--border); stroke-width: 1; }
+        .rot-plot .rot-gt { fill: var(--text-muted); opacity: 0.18; }
+        .rot-plot .rot-bar { opacity: 0.9; }
+        .rot-plot .rot-bar:hover { opacity: 1; }
+        .rot-plot .rot-bar.sel { stroke: var(--text-primary); }
+        .rot-readout { margin: 0.3rem 0 0; min-height: 1.2em; font-size: 0.8rem; color: var(--text-secondary); }
+        @media (max-width: 600px) {
+            .rot-grid { grid-template-columns: 4.6rem minmax(0, 1fr) 4.3rem; font-size: 0.72rem; }
+            .rot-stats .rot-pm { min-width: 1.6rem; }
+        }
         .sb-note { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--text-muted); }
     </style>
 </head>
@@ -91,6 +112,11 @@
             <h2>📊 Advanced Game Analytics</h2>
 
             <div class="stats-grid">
+                <div class="stat-card full-width" id="rotation-card" hidden>
+                    <h3>Rotation</h3>
+                    <div id="rotation-body"></div>
+                </div>
+
                 <div class="stat-card">
                     <h3>Quarter-by-Quarter Margin</h3>
                     <div id="q-margin-chart" style="height: 250px;"></div>
@@ -167,6 +193,10 @@
 
     <script src="error-state.js"></script>
     <script src="shot-battle.js"></script>
+    <script src="constants.js"></script>
+    <script src="team-logos.js"></script>
+    <script src="player-links.js"></script>
+    <script src="rotation-core.js"></script>
     <script src="app.js"></script>
 <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->

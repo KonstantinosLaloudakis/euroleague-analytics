@@ -147,7 +147,7 @@ def extract_stints(game_df, lineup_col_a, lineup_col_b, wp=None):
     A stint = contiguous stretch where the same 10 players are on court.
     Returns list of stint dicts with lineup, points, possession info and `gt`.
     """
-    return [{k: v for k, v in s.items() if k not in ('sec', 'events')}
+    return [{k: v for k, v in s.items() if k not in ('sec', 'events', 'start')}
             for s in extract_stints_detailed(game_df, lineup_col_a, lineup_col_b, wp=wp)]
 
 
@@ -210,6 +210,7 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b, wp=None):
             'pts_a': last_a - start_score_a,
             'pts_b': last_b - start_score_b,
             'poss': poss,
+            'start': int(stint_start),
             'sec': max(int(end_clock - stint_start), 0),
             'events': stint_events,
             'gt': int(cur_gt),
