@@ -224,6 +224,10 @@ def main():
             'Finding historical twins (most similar seasons)',
             'build_twins.py'
         )))
+        results.append(('Timeouts', run_step(
+            'Building the Timeouts page (runs and timeouts)',
+            'build_timeouts.py'
+        )))
         results.append(('GCI Ratings', run_step(
             'Computing Game Control Index (GCI)',
             'calculate_gci.py'
