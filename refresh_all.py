@@ -100,6 +100,7 @@ def main():
             'fetch_pbp.py',
             ['--force']
         )))
+        results.append(('Fetch Coaches', run_step('Fetching coach names per game', 'fetch_coaches.py')))
         results.append(('Fetch Shot Data', run_step(
             'Fetching spatial shot data coordinates',
             'fetch_shot_data.py',
