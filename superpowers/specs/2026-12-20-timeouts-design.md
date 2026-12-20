@@ -19,21 +19,21 @@ first of two free throws. Those mid-trip points (about 700) almost never had a t
 the free throws) and their "next score" was the runner's own free throw, so they dragged the no-timeout group down
 (scored next 0.0%, net −0.60). Judged only at the end of the scoring trip (final review ruling):
 
-13,885 decision points (2007-08 to 2026-27 so far). Trailing team scored next / net points over the next 2 minutes:
+13,885 decision points (2007-08 to 2026-27 so far). A later review ruling (below, Timeout group) also closed the
+timeout window at the first live-ball row after the trip: a timeout called after the victim has used a possession
+had scored next only about 34%, which had pulled the timeout group down (61.1% vs 64.9% before that ruling).
+Trailing team scored next / net points over the next 2 minutes:
 
 | Run | Timeout (n) | No timeout (n) |
 |---|---|---|
-| 8-9 | 61.3%, +0.51 (1,957) | 65.4%, +0.54 (6,526) |
-| 10-11 | 60.5%, +0.45 (729) | 63.7%, +0.56 (2,562) |
-| 12-13 | 58.7%, +0.46 (252) | 64.3%, +0.71 (1,058) |
-| 14+ | 67.5%, +0.78 (120) | 65.2%, +0.64 (681) |
-| All | 61.1%, +0.50 (3,058) | 64.9%, +0.57 (10,827) |
+| 8-9 | 64.6%, +0.62 (1,765) | 64.4%, +0.51 (6,718) |
+| 10-11 | 62.3%, +0.52 (665) | 63.2%, +0.54 (2,626) |
+| 12-13 | 62.3%, +0.55 (231) | 63.4%, +0.68 (1,079) |
+| 14+ | 71.8%, +0.87 (103) | 64.6%, +0.63 (698) |
+| All | 64.1%, +0.60 (2,764) | 64.0%, +0.54 (11,121) |
 
-Teams that call timeout score next a little less often and come out about even on net points; the season-by-season
-net gap ranges from −0.6 to +0.8. Part of the scored-next gap is selection: about one timeout in ten comes only
-after the trailing team has used and lost a possession (scored next about 34% in that group, measured without the
-garbage-time filter), while timeouts called straight after the trip match no timeout (64.1% vs 64.8%). The page's
-headline is that timeouts make little measurable difference.
+Calling timeout makes no measurable difference: scored next 64.1% vs 64.0%, net +0.60 vs +0.54; the season-by-season
+net gap ranges from −0.3 to +0.6. The page's headline is that timeouts make little measurable difference.
 
 ## Definitions (exact)
 
@@ -48,8 +48,12 @@ headline is that timeouts make little measurable difference.
   from the trip's last row with the run size after the whole trip. Every such trip is a decision point (8-0, then
   10-0, …). Mid-trip scoring plays are never decision points. The victim normally has the ball next.
 - **Timeout group:** the victim calls a team timeout (PLAYTYPE `TOUT`, CODETEAM = victim; PLAYTYPE values are
-  stripped of spaces) anywhere from the trip's first scoring row to the next scoring play by either team after the
-  trip. TV timeouts (`TOUT_TV`) never count as the victim's timeout.
+  stripped of spaces) from the trip's first scoring row until the first live-ball row after the trip (`LIVE_BALL`,
+  either team: `2FGA`, `2FGM`, `3FGA`, `3FGM`, `2FGAB`, `3FGAB`, `LAYUPATT`, `LAYUPMD`, `DUNK`, `TO`, `ST`, `O`, `D`;
+  or a victim `FTA`/`FTM`) and before the next scoring play by either team. Dead-ball rows (fouls, substitutions, TV
+  timeouts) do not close the window. A victim timeout after that point leaves the decision point in the no-timeout
+  group: it is judged as it stood when the run reached 8+. TV timeouts (`TOUT_TV`) never count as the victim's
+  timeout.
 - **Outcomes,** measured from the decision point for both groups:
   - `stop`: the victim makes the next scoring play (no next score in the game = not stopped);
   - `net`: victim points minus runner points over the next `WINDOW = 120` seconds of game clock, same period only.
@@ -120,8 +124,8 @@ headline is that timeouts make little measurable difference.
    built from the numbers ("After an opponent run of 8+, teams that called timeout scored next 59.7% of the time;
    teams that didn't, 58.6%."). Per bucket, two horizontal bars each for "Scored next" and "Net points, next 2 min":
    Timeout vs No timeout, values labelled, legend, n shown. Below: one line on why the comparison is to no timeout.
-   Current all-seasons sentence: "After an opponent run of 8+, teams that called timeout scored next 61.1% of the
-   time; teams that didn't, 64.9%."
+   Current all-seasons sentence: "After an opponent run of 8+, teams that called timeout scored next 64.1% of the
+   time; teams that didn't, 64.0%."
 2. **Coaches card** — picker: "All seasons (2015-16 on)" default, then each season. Sortable table: Coach (team
    logos), Games, Runs faced, Called timeout %, Avg run when called, Scored next after timeout %, Timeout edge (net
    points per timeout vs the same coach's own results without one, signed, two decimals). Minimum runs faced: 40 all-time, 8 in a season, with a "Show all" toggle.

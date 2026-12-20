@@ -164,6 +164,36 @@ def test_minute_only_clock_uses_the_play_sequence():
     assert [(p['run'], p['stop']) for p in pts] == [(9, True)]
 
 
+def test_victim_timeout_right_after_the_trip_counts():
+    pts = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:30', 'TOUT', A, None, None),
+                                  (1, '07:10', '2FGM', A, 4, 8)]))
+    assert pts[0]['to'] is True
+
+
+def test_victim_timeout_after_a_used_possession_is_no_timeout():
+    pts = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:15', '2FGA', A, None, None),
+                                  (1, '07:13', 'D', B, None, None), (1, '07:10', 'TOUT', A, None, None),
+                                  (1, '06:50', '2FGM', A, 4, 8)]))
+    assert len(pts) == 1 and pts[0]['to'] is False and pts[0]['stop'] is True
+
+
+def test_victim_timeout_after_a_turnover_or_its_free_throws_is_no_timeout():
+    to = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:20', 'TO', A, None, None),
+                                 (1, '07:20', 'TOUT', A, None, None), (1, '07:00', '2FGM', A, 4, 8)]))
+    ft = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:20', 'CM', B, None, None),
+                                 (1, '07:20', 'FTA', A, None, None), (1, '07:20', 'TOUT', A, None, None),
+                                 (1, '07:20', 'FTM', A, 3, 8)]))
+    assert to[0]['to'] is False and ft[0]['to'] is False
+
+
+def test_substitution_and_foul_before_the_timeout_keep_it():
+    pts = T.decision_points(run6([(1, '07:30', '2FGM', B, 2, 8), (1, '07:30', 'IN', A, None, None),
+                                  (1, '07:30', 'OUT', A, None, None), (1, '07:25', 'CM', B, None, None),
+                                  (1, '07:25', 'RV', A, None, None), (1, '07:25', 'TOUT_TV', None, None, None),
+                                  (1, '07:25', 'TOUT', A, None, None), (1, '07:10', '2FGM', A, 4, 8)]))
+    assert pts[0]['to'] is True
+
+
 def pt(victim, runner, bucket='8-9', to=False, stop=True, net=2, run=8, run_id=1):
     return {'victim': victim, 'runner': runner, 'run': run, 'bucket': bucket, 'to': to, 'stop': stop,
             'net': net, 'run_id': run_id}

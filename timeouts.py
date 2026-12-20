@@ -24,6 +24,9 @@ FT_TYPES = {'FTM', 'FTA'}
 # Dead-ball rows that can sit between a basket and the scorer's free throws of the same trip: fouls, foul drawn,
 # substitutions, timeouts, assists, coach's challenges.
 TRIP_GAP = {'', 'AS', 'RV', 'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'IN', 'OUT', 'TOUT', 'TOUT_TV', 'CCH'}
+# Live-ball rows by either team: after the trip, the first one ends the victim's timeout window (a later timeout
+# comes after the victim has used a possession, so the point counts as no timeout). The victim's free throws too.
+LIVE_BALL = {'2FGA', '2FGM', '3FGA', '3FGM', '2FGAB', '3FGAB', 'LAYUPATT', 'LAYUPMD', 'DUNK', 'TO', 'ST', 'O', 'D'}
 COACH_FIRST_SEASON = coaches.COACH_FIRST_SEASON
 
 
@@ -94,7 +97,8 @@ def decision_points(game_df, gt=None):
     """Counted decision points of one game (rows in file order, `gt` = garbage flag per row).
 
     A scoring trip (a basket and its and-one, or a trip of free throws) is one scoring play, judged from the
-    trip's last row, with the run size after the whole trip."""
+    trip's last row, with the run size after the whole trip. The victim's timeout counts from the trip's first row
+    until the first live-ball row after the trip (LIVE_BALL, or a victim free throw) or the next score."""
     teams = detect_teams(game_df)
     if teams is None:
         return []
@@ -140,7 +144,13 @@ def decision_points(game_df, gt=None):
         if gt is not None and bool(gt[tail]):
             continue
         victim = team_b if scorer == team_a else team_a
-        called = any(ptype[j] == 'TOUT' and codes[j] == victim for j in range(first + 1, nxt))
+        called = False
+        for j in range(first + 1, nxt):
+            if ptype[j] == 'TOUT' and codes[j] == victim:
+                called = True
+                break
+            if j > tail and (ptype[j] in LIVE_BALL or (ptype[j] in FT_TYPES and codes[j] == victim)):
+                break           # the victim's timeout window closes at the first live-ball row after the trip
         stop = False
         if k + 1 < len(scoring):
             stop = bool(da[nxt] if victim == team_a else db[nxt]) and not (da[nxt] and db[nxt])

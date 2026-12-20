@@ -66,7 +66,7 @@ function renderVerdict(league) {
     + '<p class="to-why">Runs often end by themselves, because the trailing team usually scores next anyway. So a timeout is judged against'
     + ' the same situation without one (same run size), never against &ldquo;did the run stop&rdquo;. Net points are the trailing'
     + ' team&rsquo;s points minus the runner&rsquo;s over the next 2 minutes.</p>'
-    + '<p class="to-note">Decision points: the moment a run reaches 8+ points, counted after the free throws of that trip (an and-one, say). Excludes the last 2 minutes of a period, the last 3 minutes of the 4th quarter, overtime and garbage time.</p>';
+    + '<p class="to-note">Decision points: the moment a run reaches 8+ points, counted after the free throws of that trip (an and-one, say). A timeout counts when the trailing team calls it before the ball is live again; one called after it has used a possession counts as no timeout. Excludes the last 2 minutes of a period, the last 3 minutes of the 4th quarter, overtime and garbage time.</p>';
 }
 
 async function showVerdict(season) {
