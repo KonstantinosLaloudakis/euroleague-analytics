@@ -1691,6 +1691,25 @@
         "Rank_Diff":25
     },
     {
+        "player.code":"007947",
+        "player.name":"VILDOZA, LUCA",
+        "player.team.name":"PAR",
+        "player.team.code":"PAR",
+        "gamesPlayed":13,
+        "mins_played":18.0346153846,
+        "pointsScored":6.0769230769,
+        "assists":2.3846153846,
+        "totalRebounds":1.4615384615,
+        "TS%":50.0253292806,
+        "pir":6.5384615385,
+        "PIR_40":14.5020260183,
+        "WIR":8.9,
+        "WIR_40":19.739816592,
+        "WIR_Rank":90,
+        "PIR_Rank":156,
+        "Rank_Diff":66
+    },
+    {
         "player.code":"013363",
         "player.name":"NWORA, JORDAN",
         "player.team.name":"RED",
@@ -1705,9 +1724,9 @@
         "PIR_40":25.1692815855,
         "WIR":11.7,
         "WIR_40":19.7093311313,
-        "WIR_Rank":90,
+        "WIR_Rank":91,
         "PIR_Rank":33,
-        "Rank_Diff":-57
+        "Rank_Diff":-58
     },
     {
         "player.code":"011286",
@@ -1724,9 +1743,9 @@
         "PIR_40":24.0437940535,
         "WIR":12.7444444444,
         "WIR_40":19.6987369852,
-        "WIR_Rank":91,
+        "WIR_Rank":92,
         "PIR_Rank":39,
-        "Rank_Diff":-52
+        "Rank_Diff":-53
     },
     {
         "player.code":"013250",
@@ -1743,9 +1762,9 @@
         "PIR_40":15.9607980399,
         "WIR":9.34,
         "WIR_40":19.614980749,
-        "WIR_Rank":92,
+        "WIR_Rank":93,
         "PIR_Rank":130,
-        "Rank_Diff":38
+        "Rank_Diff":37
     },
     {
         "player.code":"006591",
@@ -1762,28 +1781,9 @@
         "PIR_40":13.070115725,
         "WIR":8.4,
         "WIR_40":19.6051735875,
-        "WIR_Rank":93,
-        "PIR_Rank":187,
-        "Rank_Diff":94
-    },
-    {
-        "player.code":"007947",
-        "player.name":"VILDOZA, LUCA",
-        "player.team.name":"PAR",
-        "player.team.code":"PAR",
-        "gamesPlayed":13,
-        "mins_played":18.0346153846,
-        "pointsScored":6.0769230769,
-        "assists":2.3846153846,
-        "totalRebounds":1.4615384615,
-        "TS%":50.6670087224,
-        "pir":6.5384615385,
-        "PIR_40":14.5020260183,
-        "WIR":8.8230769231,
-        "WIR_40":19.5692045212,
         "WIR_Rank":94,
-        "PIR_Rank":156,
-        "Rank_Diff":62
+        "PIR_Rank":187,
+        "Rank_Diff":93
     },
     {
         "player.code":"015143",

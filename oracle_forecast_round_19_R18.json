@@ -502,7 +502,7 @@
       "FormFactor": 1.01,
       "DefFactor": 0.951,
       "WinProb": 66.6,
-      "PredictedPIR": 15.2,
+      "PredictedPIR": 15.1,
       "PredictedPTS": 11.0
     },
     {
@@ -2573,7 +2573,7 @@
       "DefFactor": 0.965,
       "WinProb": 42.1,
       "PredictedPIR": 5.6,
-      "PredictedPTS": 5.7
+      "PredictedPTS": 5.6
     },
     {
       "Player": "SESTINA, NATHAN",

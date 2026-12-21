@@ -2158,19 +2158,6 @@
     "KnownGames": 160
   },
   {
-    "GameCode": 169,
-    "Round": 17,
-    "Home": "IST",
-    "Away": "PAR",
-    "HomeWinProb": 58.3,
-    "PredictedMargin": 2.14,
-    "PredictedWinner": "IST",
-    "ActualWinner": "IST",
-    "Correct": true,
-    "ProbCorrect": 0.583,
-    "KnownGames": 160
-  },
-  {
     "GameCode": 167,
     "Round": 17,
     "Home": "BES",
@@ -2194,6 +2181,19 @@
     "ActualWinner": "BAS",
     "Correct": false,
     "ProbCorrect": 0.447,
+    "KnownGames": 160
+  },
+  {
+    "GameCode": 169,
+    "Round": 17,
+    "Home": "IST",
+    "Away": "PAR",
+    "HomeWinProb": 58.3,
+    "PredictedMargin": 2.14,
+    "PredictedWinner": "IST",
+    "ActualWinner": "IST",
+    "Correct": true,
+    "ProbCorrect": 0.583,
     "KnownGames": 160
   },
   {
@@ -2262,45 +2262,6 @@
     "KnownGames": 170
   },
   {
-    "GameCode": 176,
-    "Round": 18,
-    "Home": "IST",
-    "Away": "MIL",
-    "HomeWinProb": 63.3,
-    "PredictedMargin": 3.48,
-    "PredictedWinner": "IST",
-    "ActualWinner": "MIL",
-    "Correct": false,
-    "ProbCorrect": 0.367,
-    "KnownGames": 170
-  },
-  {
-    "GameCode": 180,
-    "Round": 18,
-    "Home": "OLY",
-    "Away": "PAR",
-    "HomeWinProb": 82.5,
-    "PredictedMargin": 9.87,
-    "PredictedWinner": "OLY",
-    "ActualWinner": "OLY",
-    "Correct": true,
-    "ProbCorrect": 0.825,
-    "KnownGames": 170
-  },
-  {
-    "GameCode": 179,
-    "Round": 18,
-    "Home": "MUN",
-    "Away": "PAN",
-    "HomeWinProb": 39.8,
-    "PredictedMargin": -2.65,
-    "PredictedWinner": "PAN",
-    "ActualWinner": "PAN",
-    "Correct": true,
-    "ProbCorrect": 0.602,
-    "KnownGames": 170
-  },
-  {
     "GameCode": 175,
     "Round": 18,
     "Home": "RED",
@@ -2311,6 +2272,19 @@
     "ActualWinner": "RED",
     "Correct": true,
     "ProbCorrect": 0.774,
+    "KnownGames": 170
+  },
+  {
+    "GameCode": 176,
+    "Round": 18,
+    "Home": "IST",
+    "Away": "MIL",
+    "HomeWinProb": 63.3,
+    "PredictedMargin": 3.48,
+    "PredictedWinner": "IST",
+    "ActualWinner": "MIL",
+    "Correct": false,
+    "ProbCorrect": 0.367,
     "KnownGames": 170
   },
   {
@@ -2337,6 +2311,32 @@
     "ActualWinner": "VIR",
     "Correct": false,
     "ProbCorrect": 0.279,
+    "KnownGames": 170
+  },
+  {
+    "GameCode": 179,
+    "Round": 18,
+    "Home": "MUN",
+    "Away": "PAN",
+    "HomeWinProb": 39.8,
+    "PredictedMargin": -2.65,
+    "PredictedWinner": "PAN",
+    "ActualWinner": "PAN",
+    "Correct": true,
+    "ProbCorrect": 0.602,
+    "KnownGames": 170
+  },
+  {
+    "GameCode": 180,
+    "Round": 18,
+    "Home": "OLY",
+    "Away": "PAR",
+    "HomeWinProb": 82.5,
+    "PredictedMargin": 9.87,
+    "PredictedWinner": "OLY",
+    "ActualWinner": "OLY",
+    "Correct": true,
+    "ProbCorrect": 0.825,
     "KnownGames": 170
   }
 ]
