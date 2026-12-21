@@ -12,6 +12,7 @@ import pandas as pd
 import coaches
 from big_moments import _is_minute_only
 from lineup_utils import _clock_step
+from pbp_order import in_play_order
 
 RUN_MIN = 8
 WINDOW = 120            # seconds of game clock for the net-points outcome
@@ -45,9 +46,9 @@ def bucket(run):
 
 
 def prepare_game(game_df):
-    """One game in event order with POINTS_A/POINTS_B as forward-filled numbers (the side that has not
-    scored yet reads 0)."""
-    g = game_df.sort_values('NUMBEROFPLAY', kind='mergesort').copy() if 'NUMBEROFPLAY' in game_df else game_df.copy()
+    """One game in play (file) order with POINTS_A/POINTS_B as forward-filled numbers (the side that has
+    not scored yet reads 0)."""
+    g = in_play_order(game_df).copy()
     for col in ('POINTS_A', 'POINTS_B'):
         g[col] = pd.to_numeric(g[col], errors='coerce')
     for col, other in (('POINTS_A', 'POINTS_B'), ('POINTS_B', 'POINTS_A')):

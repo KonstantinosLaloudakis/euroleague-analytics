@@ -15,6 +15,7 @@ import plotly.graph_objects as go
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
+from pbp_order import in_play_order
 from wp_model_utils import predict_wp, get_elo_diff
 
 
@@ -52,7 +53,7 @@ def parse_marker_time(marker_str, period):
 def replay_game(pbp_file, gamecode, home_team=None, season=None):
     """Build the WP curve for a specific game."""
     df = pd.read_csv(pbp_file, low_memory=False)
-    game = df[df['Gamecode'] == gamecode].sort_values('NUMBEROFPLAY').copy()
+    game = in_play_order(df[df['Gamecode'] == gamecode]).copy()   # file order is play order (pbp_order.py)
 
     if game.empty:
         print(f"  ERROR: No data for gamecode {gamecode}")

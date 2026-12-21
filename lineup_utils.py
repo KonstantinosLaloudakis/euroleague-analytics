@@ -5,6 +5,7 @@ import pandas as pd
 import numpy as np
 
 from garbage_time import flags as garbage_flags
+from pbp_order import in_play_order
 
 # 2008-2014 feeds record 2-pt shots as LAYUPMD/LAYUPATT/DUNK; blocked attempts
 # (2FGAB/3FGAB) appear in every season.
@@ -39,8 +40,7 @@ def infer_team_a(game_df, teams):
     teams = list(teams)
     if len(teams) != 2 or 'POINTS_A' not in game_df or 'POINTS_B' not in game_df:
         return None
-    if 'NUMBEROFPLAY' in game_df:
-        game_df = game_df.sort_values('NUMBEROFPLAY')
+    game_df = in_play_order(game_df)
     pa = pd.to_numeric(game_df['POINTS_A'], errors='coerce')
     pb = pd.to_numeric(game_df['POINTS_B'], errors='coerce')
     votes = Counter()
@@ -164,7 +164,7 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b, wp=None):
     team_a = lineup_col_a.replace('Lineup_', '')
     team_b = lineup_col_b.replace('Lineup_', '')
 
-    game_df = game_df.sort_values('NUMBEROFPLAY').copy()
+    game_df = in_play_order(game_df).copy()                 # file order is play order (pbp_order.py)
 
     # Forward-fill and clean scores. A score never goes down: a row written late with a stale
     # (lower) score must not take points back from one stint and hand them to the next.

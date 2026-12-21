@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from lineup_rebuild import player_key
+from pbp_order import in_play_order
 from preprocess_wp_data import detect_team_a, parse_marker_time
 from wp_model_utils import get_elo_diff, predict_wp_batch
 
@@ -114,7 +115,7 @@ def _raw_game(game_df, season):
     and which side scored."""
     counts = dict.fromkeys(_COUNT_KEYS, 0)
     gamecode = int(game_df['Gamecode'].iloc[0]) if 'Gamecode' in game_df.columns and len(game_df) else 0
-    g = _fill_opening_blanks(game_df.sort_values('NUMBEROFPLAY', kind='mergesort'))
+    g = _fill_opening_blanks(in_play_order(game_df))
     seen = g.loc[g['PLAYER_ID'].notna() & g['CODETEAM'].notna(), 'CODETEAM'].value_counts()
     if len(seen) < 2:
         return [], counts, gamecode

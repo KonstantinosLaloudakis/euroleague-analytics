@@ -29,6 +29,7 @@ import time
 import json
 from collections import defaultdict
 
+from pbp_order import in_play_order
 from wp_model_utils import CalibratedModel
 
 
@@ -178,7 +179,7 @@ def build_dataset():
     for fpath in pbp_files:
         season = int(os.path.basename(fpath).replace('pbp_', '').replace('.csv', ''))
         df = pd.read_csv(fpath, low_memory=False)
-        df = df.sort_values(['Gamecode', 'NUMBEROFPLAY']).reset_index(drop=True)
+        df = in_play_order(df, by_game=True).reset_index(drop=True)   # file order (pbp_order.py)
 
         for gc, gdf in df.groupby('Gamecode'):
             teams = [t for t in gdf['CODETEAM'].dropna().unique() if t and str(t).strip()]
@@ -217,7 +218,7 @@ def build_dataset():
     for fpath in pbp_files:
         season = int(os.path.basename(fpath).replace('pbp_', '').replace('.csv', ''))
         df = pd.read_csv(fpath, low_memory=False)
-        df = df.sort_values(['Gamecode', 'NUMBEROFPLAY']).reset_index(drop=True)
+        df = in_play_order(df, by_game=True).reset_index(drop=True)   # file order (pbp_order.py)
 
         game_count = 0
         for gc, gdf in df.groupby('Gamecode'):

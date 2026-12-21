@@ -2,6 +2,8 @@ import pandas as pd
 from euroleague_api import play_by_play_data
 import json
 
+from pbp_order import in_play_order
+
 def get_seconds_from_time(time_str):
     """Converts MM:SS time string to total seconds."""
     try:
@@ -30,14 +32,8 @@ def analyze_clutch_stats(start_season=2023, end_season=2024, full_df=None,
 
     print(f"Total rows fetched: {len(full_df)}")
     
-    # Ensure correct sorting for forward fill: Gamecode -> Period -> Time (desc) or PlayNumber
-    if 'NUMBEROFPLAY' in full_df.columns:
-        full_df = full_df.sort_values(['Gamecode', 'NUMBEROFPLAY'])
-    else:
-        # Fallback: assume loosely sorted or sort by Period/Time
-        # Note: Time string sort might be wrong ("10:00" vs "2:00"). 
-        # But usually API returns chronological.
-        pass
+    # Game by game in play (file) order for the forward fill; NUMBEROFPLAY is no order (pbp_order.py)
+    full_df = in_play_order(full_df, by_game=True)
 
     # Forward fill scores for each game to handle NaNs in non-scoring plays
     if 'POINTS_A' in full_df.columns and 'POINTS_B' in full_df.columns:

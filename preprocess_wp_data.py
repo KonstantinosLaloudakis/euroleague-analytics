@@ -14,6 +14,7 @@ import math
 import glob
 import argparse
 
+from pbp_order import in_play_order
 from season_config import ALL_SEASONS, season_label
 
 from wp_model_utils import get_elo_diff
@@ -181,7 +182,7 @@ def extract_advanced_stats(game_df, team_a, team_b):
         run_start = None
         last_a, last_b = 0, 0
         
-        for _, row in game_df.sort_values('NUMBEROFPLAY').iterrows():
+        for _, row in in_play_order(game_df).iterrows():
             pa, pb = row.get('POINTS_A'), row.get('POINTS_B')
             if pd.isna(pa) or pd.isna(pb): continue
             try: pa, pb = int(float(pa)), int(float(pb))
@@ -398,7 +399,7 @@ def process_season(year):
     os.makedirs(out_dir, exist_ok=True)
 
     for gc in gamecodes:
-        game = df[df['Gamecode'] == gc].sort_values('NUMBEROFPLAY')
+        game = in_play_order(df[df['Gamecode'] == gc])      # file order is play order (pbp_order.py)
         teams = [t for t in game['CODETEAM'].dropna().unique() if t and str(t).strip()]
         if len(teams) < 2:
             continue

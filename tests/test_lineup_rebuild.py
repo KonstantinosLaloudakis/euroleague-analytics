@@ -177,6 +177,24 @@ def test_late_inserted_sub_pair_is_applied_at_its_own_time():
     assert out['Lineup_T1'].iloc[4:].isna().all()                      # moved rows themselves stay blank
 
 
+def test_event_filed_inside_a_sub_batch_waits_for_the_batch():
+    # a correction (the foul) sits at its stamp in the file, between T1's OUT and IN at 08:00
+    rows = [('T1', '2FGM', 'B', 1, '09:00'),
+            ('T1', 'OUT', 'A', 1, '08:00'), ('T2', 'CM', 'V', 1, '08:00'), ('T1', 'IN', 'Z1', 1, '08:00'),
+            ('T1', '2FGM', 'Z1', 1, '07:00')]
+    out, st = rebuild_game(*make_game(rows))
+    assert st['valid_all_game'] and st['events_held'] == 1
+    assert nm('Z1') in lineup(out['Lineup_T1'].iloc[2])                # the foul gets the lineup after the batch
+    assert list(out['PLAYTYPE']) == ['2FGM', 'OUT', 'CM', 'IN', '2FGM']   # output rows stay in file order
+
+
+def test_event_inside_a_sub_batch_that_never_completes_still_breaks():
+    rows = [('T1', 'OUT', 'A', 1, '08:00'), ('T2', 'CM', 'V', 1, '08:00'),
+            ('T1', 'IN', 'Z1', 1, '07:00')]                               # the IN comes at another stamp
+    out, st = rebuild_game(*make_game(rows))
+    assert not st['valid_all_game'] and st['events_held'] == 0
+
+
 def test_bogus_high_period_does_not_make_the_rest_late():
     rows = [('T1', '2FGM', 'A', 1, '09:00'), ('T1', '2FGM', 'A', 9, '09:00'),   # stray period 9
             ('T2', '2FGM', 'V', 1, '08:00'), ('T2', '2FGM', 'V', 1, '07:00'),

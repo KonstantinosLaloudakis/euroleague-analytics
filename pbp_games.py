@@ -1,7 +1,7 @@
 """
 Shared play-by-play cleaning for the game-records engine.
 
-clean_game() turns one game's raw PBP rows into a CleanGame (sorted rows,
+clean_game() turns one game's raw PBP rows into a CleanGame (rows in play order,
 numeric scores, team codes, final score) or None when the log is unusable.
 iter_games() yields a CleanGame for every usable cached game. The ranking,
 row-finishing and JSON-writing helpers are shared by every record board.
@@ -11,8 +11,10 @@ import os
 from collections import Counter
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 
+from pbp_order import in_play_order
 from season_config import ALL_SEASONS, season_label
 
 CACHE_DIR = 'data_cache'
@@ -30,7 +32,7 @@ class CleanGame:
     phase: object            # str | None
     round: object            # int | None
     gamecode: int
-    rows: pd.DataFrame       # every row, sorted, with PT and PID columns
+    rows: pd.DataFrame       # every row in play order, with PT and PID columns
     sc: pd.DataFrame         # scoring rows only, index reset
     a: list
     b: list
@@ -96,17 +98,19 @@ def clean_game(g):
     key = ('TRUE_NUMBEROFPLAY'
            if 'TRUE_NUMBEROFPLAY' in g and g['TRUE_NUMBEROFPLAY'].notna().all()
            else 'NUMBEROFPLAY')
-    g = g.drop_duplicates([key, 'PLAYTYPE', 'CODETEAM']).copy()
+    g = in_play_order(g).drop_duplicates([key, 'PLAYTYPE', 'CODETEAM']).copy()   # key: a row id only
     for col in ('POINTS_A', 'POINTS_B', 'PERIOD'):
         g[col] = pd.to_numeric(g[col], errors='coerce')
     g['PT'] = g['PLAYTYPE'].astype(str).str.strip()
     g['PID'] = g['PLAYER_ID'].map(_pid) if 'PLAYER_ID' in g else None
-    g = g.sort_values(['PERIOD', key], kind='stable')
-    scoring = g['POINTS_A'].notna() | g['POINTS_B'].notna()
-    eg_keys = pd.to_numeric(g.loc[g['PT'] == 'EG', key], errors='coerce').dropna()
-    if not eg_keys.empty:
-        # some feeds log a stale score correction after End Game; it is not the final
-        scoring &= pd.to_numeric(g[key], errors='coerce') <= eg_keys.max()
+    # some feeds log a stale score correction after End Game; it is not the final
+    is_eg = (g['PT'] == 'EG').to_numpy()
+    after_eg = np.arange(len(g)) > np.flatnonzero(is_eg).max() if is_eg.any() else np.zeros(len(g), bool)
+    # file order is play order; the stable PERIOD sort only moves a stray row filed in a later
+    # period's place (none in the cached seasons)
+    order = np.argsort(g['PERIOD'].ffill().fillna(0).to_numpy(), kind='stable')   # a blank period stays put
+    g, after_eg = g.iloc[order], after_eg[order]
+    scoring = (g['POINTS_A'].notna() | g['POINTS_B'].notna()).to_numpy() & ~after_eg
     sc = g[scoring].reset_index(drop=True)
     # forward-fill first, so a dropped row's score never leaks into the next one
     a_all = sc['POINTS_A'].ffill().fillna(0).astype(int).tolist()

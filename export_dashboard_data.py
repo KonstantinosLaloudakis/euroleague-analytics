@@ -812,6 +812,33 @@ def build_paint_profiles():
     return output
 
 
+def link_assists(rows):
+    """(passer_id, passer_name, scorer_id, scorer_name, team, shot_type, gamecode) per assist linked to its
+    basket: an AS row right after its own team's 2FGM/3FGM row of the same game, in play (file) order.
+
+    `rows` are csv.DictReader rows of one season's play-by-play, each game's rows in file order
+    (NUMBEROFPLAY is only an id: a corrected play gets a new, high one at its real place, pbp_order.py).
+    """
+    edges_raw = []
+    for i, row in enumerate(rows):
+        if row.get('PLAYTYPE') != 'AS' or i == 0:
+            continue
+        prev = rows[i - 1]
+        if prev.get('Gamecode') != row.get('Gamecode'):
+            continue
+        if prev.get('PLAYTYPE') not in ('2FGM', '3FGM'):
+            continue
+        if prev.get('CODETEAM', '').strip() != row.get('CODETEAM', '').strip():
+            continue
+        passer_id = row.get('PLAYER_ID', '').strip()
+        scorer_id = prev.get('PLAYER_ID', '').strip()
+        team = row.get('CODETEAM', '').strip()
+        if passer_id and scorer_id and team:
+            edges_raw.append((passer_id, row.get('PLAYER', '').strip(), scorer_id, prev.get('PLAYER', '').strip(),
+                              team, prev.get('PLAYTYPE'), row.get('Gamecode', '').strip()))
+    return edges_raw
+
+
 def build_assist_network():
     """Build passer→scorer assist network from play-by-play data."""
     import csv
@@ -830,8 +857,9 @@ def build_assist_network():
         for row in csv.DictReader(f):
             rows.append(row)
 
-    # Sort by Gamecode, NUMBEROFPLAY to ensure correct linking order
-    rows.sort(key=lambda r: (r.get('Gamecode', ''), int(r.get('NUMBEROFPLAY', 0)) if r.get('NUMBEROFPLAY', '').isdigit() else 0))
+    # File order is play order (pbp_order.py): group by game with a stable sort, so each game's rows
+    # keep their own order; NUMBEROFPLAY is only an id (corrections carry a new, high one)
+    rows.sort(key=lambda r: r.get('Gamecode', ''))
 
     # Track GP per player (unique gamecodes where they appear)
     player_games = defaultdict(set)
@@ -841,38 +869,7 @@ def build_assist_network():
         if pid and gc:
             player_games[pid].add(gc)
 
-    # Link assists: AS row follows a 2FGM/3FGM row with consecutive NUMBEROFPLAY
-    edges_raw = []  # list of (passer_id, passer_name, scorer_id, scorer_name, team, shot_type, gamecode)
-    for i, row in enumerate(rows):
-        if row.get('PLAYTYPE') != 'AS':
-            continue
-        if i == 0:
-            continue
-        prev = rows[i - 1]
-        if prev.get('Gamecode') != row.get('Gamecode'):
-            continue
-        if prev.get('PLAYTYPE') not in ('2FGM', '3FGM'):
-            continue
-        # Verify consecutive NUMBEROFPLAY
-        try:
-            nop_cur = int(row.get('NUMBEROFPLAY', 0))
-            nop_prev = int(prev.get('NUMBEROFPLAY', 0))
-        except (ValueError, TypeError):
-            continue
-        if nop_cur != nop_prev + 1:
-            continue
-
-        passer_id = row.get('PLAYER_ID', '').strip()
-        passer_name = row.get('PLAYER', '').strip()
-        scorer_id = prev.get('PLAYER_ID', '').strip()
-        scorer_name = prev.get('PLAYER', '').strip()
-        team = row.get('CODETEAM', '').strip()
-        shot_type = prev.get('PLAYTYPE')  # '2FGM' or '3FGM'
-        gamecode = row.get('Gamecode', '').strip()
-
-        if passer_id and scorer_id and team:
-            edges_raw.append((passer_id, passer_name, scorer_id, scorer_name, team, shot_type, gamecode))
-
+    edges_raw = link_assists(rows)  # (passer_id, passer_name, scorer_id, scorer_name, team, shot_type, gamecode)
     print(f"  Linked assists: {len(edges_raw)}")
 
     # ── Phase 2: Aggregate edges ─────────────────────────────────────────────

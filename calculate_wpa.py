@@ -12,6 +12,7 @@ import numpy as np
 import math
 import os
 
+from pbp_order import in_play_order
 from season_config import CURRENT_SEASON, season_label
 from wp_model_utils import predict_wp, get_elo_diff
 
@@ -34,8 +35,8 @@ def play_wpa(df):
     CODETEAM and WPA (percentage points, from that player's team's side),
     in chronological order.
     """
-    # Sort chronologically
-    df = df.sort_values(['Gamecode', 'NUMBEROFPLAY']).reset_index(drop=True)
+    # Play (file) order, game by game; NUMBEROFPLAY is no order (see pbp_order.py)
+    df = in_play_order(df, by_game=True).reset_index(drop=True)
     
     # Forward fill points
     df['POINTS_A'] = df.groupby('Gamecode')['POINTS_A'].ffill().fillna(0)

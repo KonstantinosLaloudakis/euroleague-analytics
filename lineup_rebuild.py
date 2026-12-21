@@ -3,7 +3,7 @@
 Pure functions; `build_lineups.py` is the script around them.
 
 Per game: start from the five box-score starters per team, apply every IN/OUT
-row in NUMBEROFPLAY order, and write each team's court as a sorted list of
+row in play (file) order, and write each team's court as a sorted list of
 canonical player names. A game "breaks" at the first non-substitution row where
 a side does not hold exactly five players; from there on the lineup cells are
 blank (consumers drop rows whose lineup does not parse). A minutes guard blanks
@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from lineup_utils import _elapsed, _parse_clock, _period_length
+from pbp_order import in_play_order
 
 GUARD_SECONDS = 120
 MIN_COVERAGE_MINUTES = 100
@@ -139,9 +140,10 @@ def _late_sub_runs(periods, markers, ptypes):
 def _chronological_order(periods, markers, ptypes=None, accepts=None):
     """Row order with late-inserted rows moved to where they belong.
 
-    The feed sometimes appends a correction (usually an IN/OUT pair) at the end of
-    the game with a high NUMBEROFPLAY but an earlier PERIOD. Walking those in file
-    order leaves a player on court for the rest of the game, so such rows (PERIOD
+    Rows come in play (file) order, where the league's corrections already sit at their
+    real place (pbp_order.py). Should a row still be filed after a later period (a
+    correction appended at the end of the game: none in the cached seasons), walking it
+    there would leave a player on court for the rest of the game, so such rows (PERIOD
     below the highest seen so far) are placed by their own period and clock, after
     the rows already at that time. Substitution runs written late within their own
     period (see `_late_sub_runs`) get the same treatment when `ptypes` is given and
@@ -177,6 +179,57 @@ def _chronological_order(periods, markers, ptypes=None, accepts=None):
                     late[i] = True
                 placed += 1
     return sorted(range(len(keys)), key=keys.__getitem__), late, placed
+
+
+def _hold_for_sub_batches(order, file_rows, stamps, starters):
+    """`order` with events filed inside an unfinished substitution batch moved to just after it.
+
+    In file order a correction can sit between a batch's OUT and IN rows at the same stamp
+    (period, clock), where a side briefly holds four or six players. Walking an event there would
+    break the game, so a non-substitution row met while a side is not at five waits until the next
+    substitution row of the same stamp brings every side back to five; if none does, the order
+    stays as it is (and the walk breaks there, as before). Games that never break are untouched.
+    Returns (order, held): `held` counts the moved rows.
+    """
+    on = {t: set(s) for t, s in starters.items()}
+
+    def apply(state, i):
+        team, ptype, key = file_rows[i]
+        if ptype in ('IN', 'OUT') and key and team in state:
+            state[team].add(key) if ptype == 'IN' else state[team].discard(key)
+
+    out, held, pos, n = [], 0, 0, len(order)
+    while pos < n:
+        i = order[pos]
+        if file_rows[i][1] in ('IN', 'OUT') or all(len(v) == 5 for v in on.values()):
+            apply(on, i)
+            out.append(i)
+            pos += 1
+            continue
+        trial = {t: set(v) for t, v in on.items()}
+        end = None
+        for k in range(pos, n):
+            j = order[k]
+            if stamps[j] != stamps[i]:
+                break
+            if file_rows[j][1] in ('IN', 'OUT'):
+                apply(trial, j)
+                if all(len(v) == 5 for v in trial.values()):
+                    end = k
+                    break
+        if end is None:
+            out.append(i)
+            pos += 1
+            continue
+        span = order[pos:end + 1]
+        subs = [j for j in span if file_rows[j][1] in ('IN', 'OUT')]
+        rest = [j for j in span if file_rows[j][1] not in ('IN', 'OUT')]
+        for j in subs:
+            apply(on, j)
+        out += subs + rest
+        held += len(rest)
+        pos = end + 1
+    return out, held
 
 
 def _walk(rows, clocks, starters, names, cutoff):
@@ -233,7 +286,7 @@ def _walk(rows, clocks, starters, names, cutoff):
 def rebuild_game(game_pbp, game_box, names):
     """One game's rows with Lineup_{TEAM} columns, plus its stats dict."""
     stats = {'skipped': False, 'valid_all_game': False, 'broken_at': None, 'guard_hits': 0,
-             'guard_remaining': 0, 'seconds': {}, 'late_subs_placed': 0}
+             'guard_remaining': 0, 'seconds': {}, 'late_subs_placed': 0, 'events_held': 0}
     teams = sorted(set(game_box['team'])) if len(game_box) else []
     starters = {}
     for team in teams:
@@ -244,7 +297,7 @@ def rebuild_game(game_pbp, game_box, names):
         stats['skipped'] = True
         return pd.DataFrame(columns=OUT_COLUMNS), stats
 
-    g = game_pbp.sort_values('NUMBEROFPLAY', kind='stable').reset_index(drop=True)
+    g = in_play_order(game_pbp).reset_index(drop=True)
     keys = [player_key(p) for p in g['PLAYER_ID']]
     file_rows = list(zip(g['CODETEAM'], g['PLAYTYPE'], keys))
 
@@ -268,6 +321,8 @@ def rebuild_game(game_pbp, game_box, names):
 
     order, late, placed = _chronological_order(g['PERIOD'], g['MARKERTIME'], g['PLAYTYPE'], run_fits)
     stats['late_subs_placed'] = placed
+    order, stats['events_held'] = _hold_for_sub_batches(order, file_rows, list(zip(g['PERIOD'], g['MARKERTIME'])),
+                                                        starters)
     chrono = g.iloc[order].reset_index(drop=True)
     names = dict(names)
     for k, n in zip(keys, g['PLAYER']):                # in-game players the caller knew nothing about
@@ -328,7 +383,7 @@ def rebuild_season(pbp, box):
     box_games = {gc: b for gc, b in box.groupby('gamecode')}
     frames = []
     games = len(box_games)                              # every game with a box score; none without PBP is valid
-    skipped = valid = broken = guard_hits = guard_left = placed = 0
+    skipped = valid = broken = guard_hits = guard_left = placed = held = 0
     covered = Counter()
     for gc, game_pbp in pbp.groupby('Gamecode'):
         game_box = box_games.get(gc)
@@ -343,6 +398,7 @@ def rebuild_season(pbp, box):
         guard_left += st['guard_remaining']
         valid += st['valid_all_game']
         placed += st['late_subs_placed']
+        held += st['events_held']
         broken += not st['valid_all_game']
         for pid, team, m in zip(game_box['player_id'], game_box['team'], game_box['minutes']):
             key = player_key(pid)
@@ -357,7 +413,7 @@ def rebuild_season(pbp, box):
     ratios = [covered[k] / s for k, s in off.items() if s >= MIN_COVERAGE_MINUTES * 60]
     summary = {
         'games': games, 'no_pbp': len(set(box_games) - set(pbp['Gamecode'])), 'skipped': skipped, 'valid_all_game': int(valid), 'broken': int(broken),
-        'guard_hits': guard_hits, 'guard_remaining': guard_left, 'late_subs_placed': placed,
+        'guard_hits': guard_hits, 'guard_remaining': guard_left, 'late_subs_placed': placed, 'events_held': held,
         'median_coverage': float(np.median(ratios)) if ratios else 0.0,
     }
     if frames:
