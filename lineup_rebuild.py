@@ -181,14 +181,20 @@ def _chronological_order(periods, markers, ptypes=None, accepts=None):
     return sorted(range(len(keys)), key=keys.__getitem__), late, placed
 
 
+MAX_OFF_STAMP_HELD = 3   # rows with another clock that may wait inside one substitution batch
+
+
 def _hold_for_sub_batches(order, file_rows, stamps, starters):
     """`order` with events filed inside an unfinished substitution batch moved to just after it.
 
-    In file order a correction can sit between a batch's OUT and IN rows at the same stamp
-    (period, clock), where a side briefly holds four or six players. Walking an event there would
-    break the game, so a non-substitution row met while a side is not at five waits until the next
-    substitution row of the same stamp brings every side back to five; if none does, the order
-    stays as it is (and the walk breaks there, as before). Games that never break are untouched.
+    In file order a correction can sit between a batch's OUT and IN rows, where a side briefly
+    holds four or six players; its own clock may be the batch's stamp (period, clock) or another
+    one (2014 game 93: a rebound stamped 01:00 between substitutions at 00:50). Walking an event
+    there would break the game, so a non-substitution row met while a side is not at five waits
+    until a later substitution row with the batch's stamp (that of the last substitution walked, or
+    the waiting row's own) brings every side back to five. Up to MAX_OFF_STAMP_HELD of the waiting
+    rows may carry yet another clock; a substitution at any other stamp ends the search. If no row completes the batch, the
+    order stays as it is (and the walk breaks there, as before). Games that never break are untouched.
     Returns (order, held): `held` counts the moved rows.
     """
     on = {t: set(s) for t, s in starters.items()}
@@ -199,23 +205,30 @@ def _hold_for_sub_batches(order, file_rows, stamps, starters):
             state[team].add(key) if ptype == 'IN' else state[team].discard(key)
 
     out, held, pos, n = [], 0, 0, len(order)
+    batch = None                                       # stamp of the last substitution walked
     while pos < n:
         i = order[pos]
         if file_rows[i][1] in ('IN', 'OUT') or all(len(v) == 5 for v in on.values()):
             apply(on, i)
+            if file_rows[i][1] in ('IN', 'OUT'):
+                batch = stamps[i]
             out.append(i)
             pos += 1
             continue
         trial = {t: set(v) for t, v in on.items()}
-        end = None
+        end, off, ok = None, 0, (batch, stamps[i])
         for k in range(pos, n):
             j = order[k]
-            if stamps[j] != stamps[i]:
-                break
             if file_rows[j][1] in ('IN', 'OUT'):
+                if stamps[j] not in ok:
+                    break
                 apply(trial, j)
                 if all(len(v) == 5 for v in trial.values()):
                     end = k
+                    break
+            elif stamps[j] not in ok:
+                off += 1
+                if off > MAX_OFF_STAMP_HELD:
                     break
         if end is None:
             out.append(i)

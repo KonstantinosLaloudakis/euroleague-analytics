@@ -188,6 +188,23 @@ def test_event_filed_inside_a_sub_batch_waits_for_the_batch():
     assert list(out['PLAYTYPE']) == ['2FGM', 'OUT', 'CM', 'IN', '2FGM']   # output rows stay in file order
 
 
+def test_correction_with_its_own_clock_inside_a_sub_batch_waits_for_the_batch():
+    # 2014 game 93: a rebound stamped 01:00 is filed between the 00:50 IN and OUT rows
+    rows = [('T1', '2FGM', 'B', 1, '02:00'),
+            ('T1', 'IN', 'Z1', 1, '00:50'), ('T2', 'D', 'V', 1, '01:00'), ('T1', 'OUT', 'A', 1, '00:50'),
+            ('T1', '2FGM', 'Z1', 1, '00:30')]
+    out, st = rebuild_game(*make_game(rows))
+    assert st['valid_all_game'] and st['events_held'] == 1
+    assert nm('Z1') in lineup(out['Lineup_T1'].iloc[2])
+
+
+def test_sub_batch_is_not_completed_by_a_sub_at_another_clock():
+    rows = [('T1', 'IN', 'Z1', 1, '00:50'), ('T2', 'D', 'V', 1, '01:00'),
+            ('T1', 'OUT', 'A', 1, '00:40')]                               # the OUT comes at another stamp
+    out, st = rebuild_game(*make_game(rows))
+    assert not st['valid_all_game'] and st['events_held'] == 0
+
+
 def test_event_inside_a_sub_batch_that_never_completes_still_breaks():
     rows = [('T1', 'OUT', 'A', 1, '08:00'), ('T2', 'CM', 'V', 1, '08:00'),
             ('T1', 'IN', 'Z1', 1, '07:00')]                               # the IN comes at another stamp
@@ -373,3 +390,11 @@ def test_placed_run_that_breaks_the_minutes_guard_is_blanked():
     assert st['guard_hits'] == 1 and st['guard_remaining'] == 0
     assert not st['valid_all_game']
     assert out['Lineup_T1'].isna().any()
+
+
+@pytest.mark.parametrize('season, gc', [(2014, 93), (2013, 170), (2012, 253)])
+def test_real_games_with_corrections_inside_sub_batches_walk_all_game(season, gc):
+    # in file order each has a correction (own clock) filed between a batch's IN and OUT rows
+    pbp, box = _real(season)
+    out, st = rebuild_game(pbp[pbp['Gamecode'] == gc], box[box['gamecode'] == gc], canonical_names(pbp, box))
+    assert st['valid_all_game'] and st['events_held'] >= 1
