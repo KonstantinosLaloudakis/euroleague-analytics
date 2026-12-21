@@ -19,6 +19,9 @@
     --accent-green: #22c55e;
     --accent-blue: #3b82f6;
     --accent-purple: #a855f7;
+    --text-red: #f87171;
+    --text-blue: #60a5fa;
+    --text-purple: #c084fc;
     --accent-gold: #f59e0b;
     --accent-orange: #f97316;
     --border: #2d2e3a;
@@ -26,6 +29,8 @@
     --radius: 12px;
     --transition: 0.2s ease;
 }
+
+a { color: var(--text-blue); }
 
 body {
     font-family: 'Inter', -apple-system, sans-serif;
@@ -220,7 +225,7 @@ button:focus-visible,
 }
 
 .chart-mode-toggle button.active {
-    background: var(--accent-purple);
+    background: #9333ea;
     border-color: var(--accent-purple);
     color: white;
 }
@@ -351,7 +356,7 @@ button:focus-visible,
 }
 
 .key-play-shift.negative {
-    color: var(--accent-red);
+    color: var(--text-red);
 }
 
 /* ── Game Summary ────────────────────────────────────── */
@@ -452,11 +457,11 @@ button:focus-visible,
 }
 
 .run-score.team-a {
-    color: var(--accent-red);
+    color: var(--text-red);
 }
 
 .run-score.team-b {
-    color: var(--accent-blue);
+    color: var(--text-blue);
 }
 
 .run-meta {
@@ -513,7 +518,7 @@ button:focus-visible,
 }
 
 .lineup-score.negative {
-    color: var(--accent-red);
+    color: var(--text-red);
 }
 
 .shot-toggle {
@@ -534,7 +539,7 @@ button:focus-visible,
 }
 
 .shot-toggle button.active {
-    background: var(--accent-purple);
+    background: #9333ea;
     border-color: var(--accent-purple);
     color: white;
 }
@@ -712,7 +717,7 @@ footer {
 }
 
 .nav-link.active {
-    color: var(--accent-purple);
+    color: var(--text-purple);
     background: rgba(168, 85, 247, 0.12);
 }
 
@@ -822,7 +827,7 @@ footer {
 
 .nav-search-option:hover,
 .nav-search-option[aria-selected="true"] { background: var(--bg-card); }
-.nav-search-option[aria-selected="true"] .nav-search-label { color: var(--accent-purple); }
+.nav-search-option[aria-selected="true"] .nav-search-label { color: var(--text-purple); }
 
 .nav-search-label {
     color: var(--text-primary);
@@ -1021,7 +1026,7 @@ footer {
 }
 
 .tab-btn.active {
-    color: var(--accent-purple);
+    color: var(--text-purple);
     border-bottom-color: var(--accent-purple);
 }
 
@@ -1039,7 +1044,7 @@ footer {
     color: var(--text-primary);
 }
 .sort-active {
-    color: var(--accent-purple);
+    color: var(--text-purple);
 }
 
 /* ── Season grid (2-col layout) ──────────────────────────── */
@@ -1094,7 +1099,7 @@ footer {
 }
 
 .standings-tbl th.sort-active {
-    color: var(--accent-purple);
+    color: var(--text-purple);
 }
 
 .standings-tbl td {
@@ -1154,7 +1159,7 @@ footer {
 
 .form-l {
     background: rgba(239, 68, 68, 0.15);
-    color: var(--accent-red);
+    color: var(--text-red);
     border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
@@ -1308,7 +1313,7 @@ footer {
 
 .oracle-acc-badge {
     background: rgba(168, 85, 247, 0.15);
-    color: var(--accent-purple);
+    color: var(--text-purple);
     border: 1px solid rgba(168, 85, 247, 0.3);
     padding: 0.3rem 0.8rem;
     border-radius: 20px;
@@ -1414,7 +1419,7 @@ footer {
 
 .ha-away {
     background: rgba(59, 130, 246, 0.18);
-    color: var(--accent-blue);
+    color: var(--text-blue);
     border: 1px solid rgba(59, 130, 246, 0.3);
 }
 
@@ -1595,7 +1600,7 @@ footer {
 .forecast-toggle-btn {
     background: rgba(168, 85, 247, 0.15);
     border: 1px solid rgba(168, 85, 247, 0.35);
-    color: var(--accent-purple);
+    color: var(--text-purple);
     border-radius: 6px;
     padding: 0.3rem 0.75rem;
     font-size: 0.8rem;
@@ -1625,7 +1630,7 @@ footer {
 }
 
 .fc-sort-active {
-    color: var(--accent-purple) !important;
+    color: var(--text-purple) !important;
 }
 
 /* Inline team name next to badge */
@@ -1826,7 +1831,7 @@ footer {
 }
 
 .site-footer a:hover {
-    color: var(--accent-purple);
+    color: var(--text-purple);
 }
 
 .footer-links {
@@ -2254,10 +2259,10 @@ footer {
 /* Player names that link to the career page */
 .season-banner a { color: #c084fc; /* lighter accent purple: 6.1:1 on the card, var(--accent-purple) is 4.1:1 */ text-decoration: underline; }
 .player-link { color: inherit; text-decoration: none; }
-.player-link--cta { color: var(--accent-purple); text-decoration: underline; }
+.player-link--cta { color: var(--text-purple); text-decoration: underline; }
 .compare-hero-cta { margin: 6px 0 0; }
 .player-link:hover,
-.player-link:focus-visible { color: var(--accent-purple); text-decoration: underline; }
+.player-link:focus-visible { color: var(--text-purple); text-decoration: underline; }
 
 .topical-label { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--text-muted); }
 
@@ -2283,7 +2288,7 @@ footer {
 .error-state h2 { margin: 0 0 8px; font-size: 18px; color: var(--text-primary); }
 .error-state p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
 .error-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.error-state-actions a, .error-state-actions button { background: var(--accent-blue); color: #fff;
+.error-state-actions a, .error-state-actions button { background: #2563eb; color: #fff;
   border: none; border-radius: 8px; padding: 8px 22px; font-size: 13px; font-weight: 700;
   cursor: pointer; font-family: inherit; text-decoration: none; }
 .error-state-actions a:hover, .error-state-actions button:hover { filter: brightness(1.1); }

@@ -17,13 +17,13 @@
   <style>
     .gp-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
     .gp-explain { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 16px; }
-    .gp-explain a { color: var(--accent-blue); }
+    .gp-explain a { color: var(--text-blue); }
     .gp-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .gp-tab {
       min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
       border-radius: var(--radius); color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .gp-tab[aria-selected=true] { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .gp-tab[aria-selected=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
     .gp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
     .gp-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .gp-field[hidden] { display: none; }
@@ -37,7 +37,7 @@
       min-height: 44px; padding: 0 14px; background: var(--bg-primary); border: 0;
       color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .gp-toggle button[aria-pressed=true] { background: var(--accent-blue); color: #fff; }
+    .gp-toggle button[aria-pressed=true] { background: #2563eb; color: #fff; }
     .gp-more { display: none; }
 
     .gp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -56,7 +56,7 @@
     .gp-table th.l, .gp-table td.l { text-align: left; }
     .gp-table td.rk { color: var(--text-muted); width: 28px; padding-right: 0; }
     .gp-table td.l a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
-    .gp-table td.l a:hover { color: var(--accent-blue); }
+    .gp-table td.l a:hover { color: var(--text-blue); }
     .gp-table td.sorted { color: var(--accent-green); font-weight: 700; }
     .gp-table small { display: block; color: var(--text-muted); font-size: 11px; }
     .gp-logos { display: inline-flex; flex-wrap: wrap; gap: 4px; }

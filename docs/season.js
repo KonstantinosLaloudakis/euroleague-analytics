@@ -111,7 +111,7 @@ function renderStandings(teams) {
         sorted.forEach((t, i) => {
             const rank = i + 1;
             const badge = TeamLogos.html(t.team, { size: 20 });
-            const netColor = t.adj_net >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+            const netColor = t.adj_net >= 0 ? 'var(--accent-green)' : 'var(--text-red)';
             const netStr = (t.adj_net >= 0 ? '+' : '') + t.adj_net.toFixed(2);
 
             // Last 5 form dots
@@ -667,7 +667,7 @@ function _renderForecastTable() {
         const haColor = p.IsHome ? 'var(--accent-green)' : 'var(--accent-blue)';
         const shortName = PlayerNames.escape(PlayerNames.short(p.Player || ''));
         const formPct = p.FormFactor ? ((p.FormFactor - 1) * 100).toFixed(0) : '0';
-        const formColor = p.FormFactor >= 1 ? 'var(--accent-green)' : 'var(--accent-red)';
+        const formColor = p.FormFactor >= 1 ? 'var(--accent-green)' : 'var(--text-red)';
         const formStr = (p.FormFactor >= 1 ? '+' : '') + formPct + '%';
         const globalRank = _forecastsAll.indexOf(p) + 1;
 

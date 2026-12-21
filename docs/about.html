@@ -51,7 +51,7 @@
             display: flex;
             align-items: center;
             min-height: 36px;
-            color: var(--accent-blue);
+            color: var(--text-blue);
             text-decoration: none;
             font-size: 0.9rem;
         }
@@ -73,7 +73,7 @@
             display: inline-flex;
             align-items: center;
             min-height: 36px;
-            color: var(--accent-blue);
+            color: var(--text-blue);
             text-decoration: none;
             font-size: 0.82rem;
         }
@@ -162,13 +162,13 @@
         }
 
         .metric-tag.player {
-            color: var(--accent-blue);
+            color: var(--text-blue);
             background: rgba(59, 130, 246, 0.12);
             border: 1px solid rgba(59, 130, 246, 0.25);
         }
 
         .metric-tag.team {
-            color: var(--accent-purple);
+            color: var(--text-purple);
             background: rgba(168, 85, 247, 0.12);
             border: 1px solid rgba(168, 85, 247, 0.25);
         }
@@ -268,7 +268,7 @@
         }
 
         .about-footer a {
-            color: var(--accent-blue);
+            color: var(--text-blue);
             text-decoration: none;
         }
 
@@ -323,7 +323,7 @@
             <h3>Data Sources</h3>
             <p>
                 All data is sourced from the official <strong style="color:var(--text-primary)">Euroleague Basketball API</strong>
-                via the <code style="color:var(--accent-blue)">euroleague-api</code> Python package. No scraping is involved
+                via the <code style="color:var(--text-blue)">euroleague-api</code> Python package. No scraping is involved
                 — every data point comes from Euroleague's official endpoints.
             </p>
 
@@ -662,7 +662,7 @@
             <h3>Player Career Pages</h3>
             <p>
                 Every player who has appeared in the Euroleague since the 2007-08 season has a dedicated career profile page.
-                Season-by-season statistics are sourced from the official Euroleague API via <code style="color:var(--accent-blue)">PlayerStats.get_player_stats_all_seasons</code>,
+                Season-by-season statistics are sourced from the official Euroleague API via <code style="color:var(--text-blue)">PlayerStats.get_player_stats_all_seasons</code>,
                 covering traditional stats in PerGame mode across all phases.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Metrics shown</h4>
@@ -698,7 +698,7 @@
             </p>
             <p>
                 Player data is refreshed as part of the weekly pipeline. Historical season data is cached and only
-                re-fetched with the <code style="color:var(--accent-blue)">--force</code> flag.
+                re-fetched with the <code style="color:var(--text-blue)">--force</code> flag.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Historical twins</h4>
             <p>
@@ -719,7 +719,7 @@
         <div class="about-section" id="all-time-records">
             <h3>All-Time Records</h3>
             <p>
-                The All-Time Records page ranks every player across all 20 Euroleague seasons (2007–08 to 2026–27) for career leaders and single-season bests. Data comes from <code style="color:var(--accent-blue)">player_career_stats.json</code>, which is refreshed weekly; the top-25 lists are worked out once per refresh, so the page loads only the lists it shows.
+                The All-Time Records page ranks every player across all 20 Euroleague seasons (2007–08 to 2026–27) for career leaders and single-season bests. Data comes from <code style="color:var(--text-blue)">player_career_stats.json</code>, which is refreshed weekly; the top-25 lists are worked out once per refresh, so the page loads only the lists it shows.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Career Leaders</h4>
             <p>
@@ -731,18 +731,18 @@
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Biggest Comebacks</h4>
             <p>
-                The Comebacks tab ranks wins by the largest deficit the eventual winner faced at any point, rebuilt from every play-by-play log since 2007–08 (<code style="color:var(--accent-blue)">calculate_game_records.py</code> → <code style="color:var(--accent-blue)">comebacks.json</code>, refreshed daily). The 4th-Quarter card counts only deficits faced in the 4th quarter or overtime; the Playoffs &amp; Final Four card covers Playoffs, Play-In and Final Four games. Click any game to open its win-probability replay.
+                The Comebacks tab ranks wins by the largest deficit the eventual winner faced at any point, rebuilt from every play-by-play log since 2007–08 (<code style="color:var(--text-blue)">calculate_game_records.py</code> → <code style="color:var(--text-blue)">comebacks.json</code>, refreshed daily). The 4th-Quarter card counts only deficits faced in the 4th quarter or overtime; the Playoffs &amp; Final Four card covers Playoffs, Play-In and Final Four games. Click any game to open its win-probability replay.
             </p>
             <p>
                 Play-by-play logs occasionally contain a mistyped score. Since no single play moves the margin by more than 3 points, a deficit only counts if a neighbouring play agrees with it to within 3, so one bad row cannot create a phantom lead. Games with fewer than 30 scoring plays, a final score under 45, or a play-by-play log that ends before the 4th quarter are skipped as incomplete. Equal deficits share a rank (T-1) and are listed newest first.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Game Highs</h4>
             <p>
-                The Game Highs tab ranks the best single-game lines for points, rebounds, assists, threes and PIR. Box scores are rebuilt per player from the play-by-play log of every game since 2007–08 (<code style="color:var(--accent-blue)">calculate_game_records.py</code> → <code style="color:var(--accent-blue)">game_highs.json</code>, refreshed daily), including older logs that record made dunks and layups and blocked or missed layup attempts as separate play types. PIR = points + rebounds + assists + steals + blocks + fouls drawn − missed shots − turnovers − shots blocked − fouls committed. For 2024–25 and 2025–26 the rebuilt lines match the official box scores for more than 99.9% of player-games. Equal values share a rank (T-1) and are listed newest first.
+                The Game Highs tab ranks the best single-game lines for points, rebounds, assists, threes and PIR. Box scores are rebuilt per player from the play-by-play log of every game since 2007–08 (<code style="color:var(--text-blue)">calculate_game_records.py</code> → <code style="color:var(--text-blue)">game_highs.json</code>, refreshed daily), including older logs that record made dunks and layups and blocked or missed layup attempts as separate play types. PIR = points + rebounds + assists + steals + blocks + fouls drawn − missed shots − turnovers − shots blocked − fouls committed. For 2024–25 and 2025–26 the rebuilt lines match the official box scores for more than 99.9% of player-games. Equal values share a rank (T-1) and are listed newest first.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Game-Winners</h4>
             <p>
-                A game-winner is a made field goal in the last 10 seconds of the 4th quarter or overtime that gave the eventual winner the lead for good (<code style="color:var(--accent-blue)">game_winners.json</code>). Free throws are not counted. Shots with 0:01 or less on the clock are marked as buzzer-beaters; game-winners are tracked from 2011–12 on, because earlier play-by-play logs only record the minute of each play. The career leaderboard counts each player's game-winners and buzzer-beaters.
+                A game-winner is a made field goal in the last 10 seconds of the 4th quarter or overtime that gave the eventual winner the lead for good (<code style="color:var(--text-blue)">game_winners.json</code>). Free throws are not counted. Shots with 0:01 or less on the clock are marked as buzzer-beaters; game-winners are tracked from 2011–12 on, because earlier play-by-play logs only record the minute of each play. The career leaderboard counts each player's game-winners and buzzer-beaters.
             </p>
             <p>
                 Coverage: the Comebacks, Game Highs and Game-Winners boards only include games with a play-by-play log. A few 2012–13 and 2018–19 games are missing from the source, and a game whose log ends before the 4th quarter is skipped.
@@ -754,7 +754,7 @@
         <div class="about-section" id="game-finder">
             <h3>Game Finder</h3>
             <p>
-                The Game Finder answers "has anyone ever...?" It searches every player box score since 2007&ndash;08 (about 110,000 player-games), taken from the official Euroleague box scores (<code style="color:var(--accent-blue)">data_cache/player_games_{S}.csv</code> &rarr; <code style="color:var(--accent-blue)">docs/data/finder/</code>, rebuilt by <code style="color:var(--accent-blue)">build_player_pages.py</code> with each data refresh).
+                The Game Finder answers "has anyone ever...?" It searches every player box score since 2007&ndash;08 (about 110,000 player-games), taken from the official Euroleague box scores (<code style="color:var(--text-blue)">data_cache/player_games_{S}.csv</code> &rarr; <code style="color:var(--text-blue)">docs/data/finder/</code>, rebuilt by <code style="color:var(--text-blue)">build_player_pages.py</code> with each data refresh).
             </p>
             <p>
                 Filters: a season range; phase (Regular season, Top 16, Play-in, Playoffs, Final Four; none checked means any phase); team and opponent; home or away; win or loss; starter or bench; a single player; and up to six stat conditions, each &ge; or &le; a value on points, rebounds, offensive and defensive rebounds, assists, steals, blocks, turnovers, fouls, PIR, 2- and 3-point and free-throw makes and attempts, minutes or plus/minus. Double-double and triple-double switches count points, rebounds, assists, steals and blocks at 10 or more.
@@ -772,7 +772,7 @@
         <div class="about-section" id="pace-and-possessions">
             <h3>Pace &amp; Possessions</h3>
             <p>
-                Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--accent-blue)">pace.json</code>, written by <code style="color:var(--accent-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the All-Time Records boards (updated with each data refresh).
+                Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--text-blue)">pace.json</code>, written by <code style="color:var(--text-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the All-Time Records boards (updated with each data refresh).
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Possessions and Pace</h4>
             <p>
@@ -797,7 +797,7 @@
         <div class="about-section" id="data-pipeline">
             <h3>Data Pipeline</h3>
             <p>
-                The entire analytics suite updates via a single command (<code style="color:var(--accent-blue)">python refresh_all.py</code>)
+                The entire analytics suite updates via a single command (<code style="color:var(--text-blue)">python refresh_all.py</code>)
                 that orchestrates the full pipeline:
             </p>
 

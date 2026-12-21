@@ -56,8 +56,8 @@
         }
 
         .pos-btn.active {
-            background: var(--accent-blue);
-            border-color: var(--accent-blue);
+            background: #2563eb;
+            border-color: #2563eb;
             color: #fff;
         }
 
@@ -85,8 +85,8 @@
 
         .leaderboard-tbl th:hover { color: var(--text-primary); }
 
-        .leaderboard-tbl th.lb-sort-asc::after  { content: ' ↑'; color: var(--accent-blue); }
-        .leaderboard-tbl th.lb-sort-desc::after { content: ' ↓'; color: var(--accent-blue); }
+        .leaderboard-tbl th.lb-sort-asc::after  { content: ' ↑'; color: var(--text-blue); }
+        .leaderboard-tbl th.lb-sort-desc::after { content: ' ↓'; color: var(--text-blue); }
 
         .leaderboard-tbl td {
             text-align: right;
@@ -578,7 +578,7 @@
                     using machine learning to separate each player's true contribution from their teammates' and opponents' strength.
                 </p>
                 <details style="margin-bottom:1rem;">
-                    <summary style="color:var(--accent-blue);cursor:pointer;font-size:0.82rem;font-weight:600;">What do the columns mean?</summary>
+                    <summary style="color:var(--text-blue);cursor:pointer;font-size:0.82rem;font-weight:600;">What do the columns mean?</summary>
                     <div class="help-text" style="margin-top:0.5rem;">
                         <strong style="color:var(--text-secondary)">RAPM</strong> — Overall impact: points per 100 possessions the team gains/loses with this player on court. <span style="color:#39d353">+2.0</span> means the team scores 2 more points per 100 possessions than it concedes.<br>
                         <strong style="color:var(--text-secondary)">O-RAPM</strong> — Offensive impact only: how much better the team scores with this player on court.<br>
@@ -588,7 +588,7 @@
                         <strong style="color:var(--text-secondary)">Boost badge</strong> — The colored badge next to a player's name shows how much the informed prior shifted their rating vs. basic RAPM. A <span style="color:#39d353">green boost</span> means box-score stats suggest they're better than raw lineups show (often good players on weak teams).
                     </div>
                 </details>
-                <p class="help-text" style="margin-bottom:1rem;"><a href="greatest.html" style="color:var(--accent-blue);font-weight:600;">Other seasons and all-time leaders: Greatest Players →</a></p>
+                <p class="help-text" style="margin-bottom:1rem;"><a href="greatest.html" style="color:var(--text-blue);font-weight:600;">Other seasons and all-time leaders: Greatest Players →</a></p>
 
                 <div class="players-filters" id="rapm-filters">
                     <input type="text" id="rapm-search" placeholder="Search player…"

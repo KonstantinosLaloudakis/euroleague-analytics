@@ -400,7 +400,7 @@ function renderSuperlatives() {
         {
             icon: '\u26A1',
             label: 'Most Dramatic Game',
-            color: '#e74c3c',
+            color: '#ef5b4d',
             buildContent: () => {
                 const d = s.most_dramatic;
                 if (!d) return null;
@@ -442,7 +442,7 @@ function renderSuperlatives() {
         {
             icon: '\uD83D\uDC51',
             label: 'Most Dominant Game',
-            color: '#a855f7',
+            color: '#c084fc',
             buildContent: () => {
                 const d = s.most_dominant;
                 if (!d) return null;

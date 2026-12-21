@@ -1002,7 +1002,7 @@ function renderChart(data, taName, tbName) {
                     const pir = p.pts + p.reb + p.ast + p.stl + p.blk - p.to
                         - (p.fga - p.fgm) - Math.round((p.fta - p.ftm) * 0.5);
                     const pirCls = pir >= 15 ? ' style="color:var(--accent-green);font-weight:700"'
-                        : pir < 0 ? ' style="color:var(--accent-red)"' : '';
+                        : pir < 0 ? ' style="color:var(--text-red)"' : '';
                     html += `<tr>
                         <td>${p.n}</td>
                         <td${ptsCls}>${p.pts}</td>

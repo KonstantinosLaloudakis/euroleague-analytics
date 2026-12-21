@@ -104,17 +104,17 @@ function renderDeepDive(team) {
     // KPIs — fix 1: add league rank sub-label
     document.getElementById('kpi-adjoff').textContent  = team.adj_off;
     document.getElementById('kpi-adjoff').style.color  = offRank <= 5 ? 'var(--accent-green)' : offRank >= 15 ? 'var(--accent-red)' : 'var(--text-primary)';
-    document.getElementById('kpi-adjoff').nextElementSibling.innerHTML = `Adj Offensive Rating<br><span style="color:var(--accent-blue);font-size:0.7rem">#${offRank} in league</span>`;
+    document.getElementById('kpi-adjoff').nextElementSibling.innerHTML = `Adj Offensive Rating<br><span style="color:var(--text-blue);font-size:0.7rem">#${offRank} in league</span>`;
 
     document.getElementById('kpi-adjdef').textContent  = team.adj_def;
     document.getElementById('kpi-adjdef').style.color  = defRank <= 5 ? 'var(--accent-green)' : defRank >= 15 ? 'var(--accent-red)' : 'var(--text-primary)';
-    document.getElementById('kpi-adjdef').nextElementSibling.innerHTML = `Adj Defensive Rating<br><span style="color:var(--accent-blue);font-size:0.7rem">#${defRank} in league</span>`;
+    document.getElementById('kpi-adjdef').nextElementSibling.innerHTML = `Adj Defensive Rating<br><span style="color:var(--text-blue);font-size:0.7rem">#${defRank} in league</span>`;
 
     document.getElementById('kpi-elo').textContent     = Math.round(team.elo);
-    document.getElementById('kpi-elo').nextElementSibling.innerHTML = `Elo Rating<br><span style="color:var(--accent-blue);font-size:0.7rem">#${eloRank} in league</span>`;
+    document.getElementById('kpi-elo').nextElementSibling.innerHTML = `Elo Rating<br><span style="color:var(--text-blue);font-size:0.7rem">#${eloRank} in league</span>`;
 
     document.getElementById('kpi-winpct').textContent  = `${team.win_pct}%`;
-    document.getElementById('kpi-winpct').nextElementSibling.innerHTML = `Win %<br><span style="color:var(--accent-blue);font-size:0.7rem">#${wpRank} in league</span>`;
+    document.getElementById('kpi-winpct').nextElementSibling.innerHTML = `Win %<br><span style="color:var(--text-blue);font-size:0.7rem">#${wpRank} in league</span>`;
 
     // Splits
     renderSplit('dd-home-rec', 'dd-home-bar', team.home_record || {W:0,L:0}, color);
@@ -276,10 +276,10 @@ function renderPaceCard(teamCode) {
             const adjTxt = adjAbs === '0.0' ? '0.0' : `${adj < 0 ? '−' : '+'}${adjAbs}`;
             kpi.innerHTML = `${row.pace.toFixed(1)} possessions per 40 · ${ordinal(row.rank)} of ${row.teams}`
                 + ` · opponent-adjusted ${adjTxt} (${ordinal(row.adj_rank)}) · ${seasonLabel(latest)}`
-                + ` · <a href="pace.html" style="color:var(--accent-blue)">Pace page →</a>`;
+                + ` · <a href="pace.html" style="color:var(--text-blue)">Pace page →</a>`;
         } else {
             kpi.innerHTML = `No games in ${seasonLabel(latest)}. `
-                + `<a href="pace.html" style="color:var(--accent-blue)">Pace page →</a>`;
+                + `<a href="pace.html" style="color:var(--text-blue)">Pace page →</a>`;
         }
 
         const bySeason = new Map(history.map(h => [h.season, h]));
@@ -377,7 +377,7 @@ function renderFixtures(team, allTeams) {
         const barW     = Math.round((wp / max) * 100);
         const oppColor = getTeamColor(oppCode);
         const locBadge = loc === 'home' ? '<span style="font-size:0.6875rem;color:var(--accent-green);margin-left:0.35rem;font-weight:600" title="Home game">H</span>'
-                       : loc === 'away' ? '<span style="font-size:0.6875rem;color:var(--accent-red);margin-left:0.35rem;font-weight:600" title="Away game">A</span>'
+                       : loc === 'away' ? '<span style="font-size:0.6875rem;color:var(--text-red);margin-left:0.35rem;font-weight:600" title="Away game">A</span>'
                        : '';
         return `<div class="fixture-row">
             <div>
