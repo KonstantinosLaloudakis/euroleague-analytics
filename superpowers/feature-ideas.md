@@ -171,3 +171,6 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   an opponent timeout 73.5% vs 74.0% expected from the shooter's other first free throws (not iced 74.0% vs 74.3%).
   Follow-up: process play-by-play in file order rather than NUMBEROFPLAY order (`timeouts.prepare_game`; ~3% of
   after-timeout possessions lost; also moves the run decision points slightly).
+  Done (`0f87f1ab`, `f17c3cea`, data `c33a6f22`): the whole pipeline walks play-by-play in file order
+  (`pbp_order.in_play_order`); every season rebuilt. After-timeout possessions 17,881 -> 18,327; 60 Replay games that
+  ended below an earlier score now end on the official result.
