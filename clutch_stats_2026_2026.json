@@ -171,13 +171,13 @@
             "Season": 2026,
             "ClutchPoints": 19,
             "ClutchFGM": 7,
-            "ClutchFGA": 20,
+            "ClutchFGA": 19,
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 5,
             "ClutchFoulsDrawn": 1,
             "ClutchTurnovers": 2,
-            "FG%": "35.0%",
+            "FG%": "36.8%",
             "FT%": "N/A"
         },
         {
@@ -766,6 +766,21 @@
             "FT%": "83.3%"
         },
         {
+            "Player": "CARR, MARCUS",
+            "Team": "VIR",
+            "Season": 2026,
+            "ClutchPoints": 11,
+            "ClutchFGM": 3,
+            "ClutchFGA": 15,
+            "ClutchFTM": 3,
+            "ClutchFTA": 4,
+            "Clutch3PM": 2,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 3,
+            "FG%": "20.0%",
+            "FT%": "75.0%"
+        },
+        {
             "Player": "HAYES, KEVARRIUS",
             "Team": "PAR",
             "Season": 2026,
@@ -823,21 +838,6 @@
             "ClutchFoulsDrawn": 3,
             "ClutchTurnovers": 0,
             "FG%": "100.0%",
-            "FT%": "66.7%"
-        },
-        {
-            "Player": "CARR, MARCUS",
-            "Team": "VIR",
-            "Season": 2026,
-            "ClutchPoints": 10,
-            "ClutchFGM": 3,
-            "ClutchFGA": 15,
-            "ClutchFTM": 2,
-            "ClutchFTA": 3,
-            "Clutch3PM": 2,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 3,
-            "FG%": "20.0%",
             "FT%": "66.7%"
         },
         {
@@ -931,21 +931,6 @@
             "FT%": "100.0%"
         },
         {
-            "Player": "MILLS, PATTY",
-            "Team": "ASV",
-            "Season": 2026,
-            "ClutchPoints": 9,
-            "ClutchFGM": 2,
-            "ClutchFGA": 7,
-            "ClutchFTM": 5,
-            "ClutchFTA": 5,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 4,
-            "ClutchTurnovers": 0,
-            "FG%": "28.6%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "CROWDER, JAE",
             "Team": "ASV",
             "Season": 2026,
@@ -959,6 +944,21 @@
             "ClutchTurnovers": 0,
             "FG%": "50.0%",
             "FT%": "40.0%"
+        },
+        {
+            "Player": "MILLS, PATTY",
+            "Team": "ASV",
+            "Season": 2026,
+            "ClutchPoints": 9,
+            "ClutchFGM": 2,
+            "ClutchFGA": 7,
+            "ClutchFTM": 5,
+            "ClutchFTA": 5,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 4,
+            "ClutchTurnovers": 0,
+            "FG%": "28.6%",
+            "FT%": "100.0%"
         },
         {
             "Player": "BOLOMBOY, JOEL",
@@ -1090,7 +1090,7 @@
             "ClutchFTM": 1,
             "ClutchFTA": 1,
             "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 0,
+            "ClutchFoulsDrawn": 1,
             "ClutchTurnovers": 2,
             "FG%": "42.9%",
             "FT%": "100.0%"
@@ -2196,13 +2196,13 @@
             "Season": 2026,
             "ClutchPoints": 3,
             "ClutchFGM": 1,
-            "ClutchFGA": 3,
+            "ClutchFGA": 4,
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 1,
             "ClutchFoulsDrawn": 0,
             "ClutchTurnovers": 0,
-            "FG%": "33.3%",
+            "FG%": "25.0%",
             "FT%": "N/A"
         },
         {
@@ -2451,13 +2451,13 @@
             "Season": 2026,
             "ClutchPoints": 2,
             "ClutchFGM": 1,
-            "ClutchFGA": 2,
+            "ClutchFGA": 3,
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 0,
             "ClutchFoulsDrawn": 1,
             "ClutchTurnovers": 0,
-            "FG%": "50.0%",
+            "FG%": "33.3%",
             "FT%": "N/A"
         },
         {
@@ -2666,7 +2666,7 @@
             "ClutchFTA": 2,
             "Clutch3PM": 0,
             "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 2,
+            "ClutchTurnovers": 1,
             "FG%": "N/A",
             "FT%": "100.0%"
         },

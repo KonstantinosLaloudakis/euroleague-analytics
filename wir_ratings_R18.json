@@ -129,8 +129,8 @@
         "WIR":13.7666666667,
         "WIR_40":26.280623608,
         "WIR_Rank":7,
-        "PIR_Rank":77,
-        "Rank_Diff":70
+        "PIR_Rank":78,
+        "Rank_Diff":71
     },
     {
         "player.code":"000796",
@@ -1212,8 +1212,8 @@
         "WIR":11.9277777778,
         "WIR_40":21.0009781545,
         "WIR_Rank":64,
-        "PIR_Rank":75,
-        "Rank_Diff":11
+        "PIR_Rank":76,
+        "Rank_Diff":12
     },
     {
         "player.code":"011244",
@@ -1440,8 +1440,8 @@
         "WIR":12.1555555556,
         "WIR_40":20.2968460111,
         "WIR_Rank":76,
-        "PIR_Rank":76,
-        "Rank_Diff":0
+        "PIR_Rank":77,
+        "Rank_Diff":1
     },
     {
         "player.code":"007831",
@@ -1976,6 +1976,25 @@
         "Rank_Diff":8
     },
     {
+        "player.code":"011823",
+        "player.name":"ODIASE, TAI",
+        "player.team.name":"HTA",
+        "player.team.code":"HTA",
+        "gamesPlayed":17,
+        "mins_played":13.7401960784,
+        "pointsScored":6.8235294118,
+        "assists":0.1176470588,
+        "totalRebounds":1.6470588235,
+        "TS%":67.0985654789,
+        "pir":7.0,
+        "PIR_40":20.3781662504,
+        "WIR":6.5705882353,
+        "WIR_40":19.1280770603,
+        "WIR_Rank":105,
+        "PIR_Rank":74,
+        "Rank_Diff":-31
+    },
+    {
         "player.code":"013285",
         "player.name":"DOTSON, DEVON",
         "player.team.name":"BES",
@@ -1990,9 +2009,9 @@
         "PIR_40":16.8674698795,
         "WIR":8.9666666667,
         "WIR_40":19.0644932672,
-        "WIR_Rank":105,
+        "WIR_Rank":106,
         "PIR_Rank":116,
-        "Rank_Diff":11
+        "Rank_Diff":10
     },
     {
         "player.code":"013389",
@@ -2009,9 +2028,9 @@
         "PIR_40":16.1577694662,
         "WIR":8.3285714286,
         "WIR_40":19.0302618157,
-        "WIR_Rank":106,
+        "WIR_Rank":107,
         "PIR_Rank":128,
-        "Rank_Diff":22
+        "Rank_Diff":21
     },
     {
         "player.code":"007200",
@@ -2028,9 +2047,9 @@
         "PIR_40":19.045379732,
         "WIR":9.6142857143,
         "WIR_40":18.9889489772,
-        "WIR_Rank":107,
+        "WIR_Rank":108,
         "PIR_Rank":90,
-        "Rank_Diff":-17
+        "Rank_Diff":-18
     },
     {
         "player.code":"008384",
@@ -2047,9 +2066,9 @@
         "PIR_40":20.9289909237,
         "WIR":6.8230769231,
         "WIR_40":18.9428723972,
-        "WIR_Rank":108,
+        "WIR_Rank":109,
         "PIR_Rank":73,
-        "Rank_Diff":-35
+        "Rank_Diff":-36
     },
     {
         "player.code":"015140",
@@ -2066,9 +2085,9 @@
         "PIR_40":18.4525262387,
         "WIR":7.1777777778,
         "WIR_40":18.9211618257,
-        "WIR_Rank":109,
+        "WIR_Rank":110,
         "PIR_Rank":98,
-        "Rank_Diff":-11
+        "Rank_Diff":-12
     },
     {
         "player.code":"013290",
@@ -2085,9 +2104,9 @@
         "PIR_40":15.737704918,
         "WIR":8.0529411765,
         "WIR_40":18.899050906,
-        "WIR_Rank":110,
+        "WIR_Rank":111,
         "PIR_Rank":133,
-        "Rank_Diff":23
+        "Rank_Diff":22
     },
     {
         "player.code":"011980",
@@ -2104,28 +2123,9 @@
         "PIR_40":13.5569531796,
         "WIR":7.4944444444,
         "WIR_40":18.8539482879,
-        "WIR_Rank":111,
-        "PIR_Rank":173,
-        "Rank_Diff":62
-    },
-    {
-        "player.code":"011823",
-        "player.name":"ODIASE, TAI",
-        "player.team.name":"HTA",
-        "player.team.code":"HTA",
-        "gamesPlayed":17,
-        "mins_played":13.7401960784,
-        "pointsScored":6.8235294118,
-        "assists":0.1176470588,
-        "totalRebounds":1.6470588235,
-        "TS%":67.0985654789,
-        "pir":6.9411764706,
-        "PIR_40":20.2069211559,
-        "WIR":6.4647058824,
-        "WIR_40":18.8198358901,
         "WIR_Rank":112,
-        "PIR_Rank":78,
-        "Rank_Diff":-34
+        "PIR_Rank":173,
+        "Rank_Diff":61
     },
     {
         "player.code":"014802",
@@ -2409,8 +2409,8 @@
         "WIR":10.2777777778,
         "WIR_40":18.0326537243,
         "WIR_Rank":127,
-        "PIR_Rank":74,
-        "Rank_Diff":-53
+        "PIR_Rank":75,
+        "Rank_Diff":-52
     },
     {
         "player.code":"014168",

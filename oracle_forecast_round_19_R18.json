@@ -51,7 +51,7 @@
       "WinnerName": "Barcelona",
       "HomeWinProb": 38.4,
       "Conf": 61.6,
-      "Insight": "\u2744\ufe0f ASVEL Lost 9 Straight\nAdj Net: -10.4 v -0.8  |  Elo: 1401 v 1515\nL5: 0-5 v 0-5  |  H: 3-6 v A: 5-4\nKey players \u2014 H: Mills  |  A: Robinson"
+      "Insight": "\u2744\ufe0f ASVEL Lost 9 Straight\nAdj Net: -10.4 v -0.8  |  Elo: 1401 v 1515\nL5: 0-5 v 0-5  |  H: 3-6 v A: 5-4\nKey players \u2014 H: Besson  |  A: Robinson"
     },
     {
       "Round": 19,
@@ -77,7 +77,7 @@
       "WinnerName": "Real Madrid",
       "HomeWinProb": 48.1,
       "Conf": 51.9,
-      "Insight": "\ud83d\udcc8 Real Madrid +5.1 Adj Net advantage\nAdj Net: +0.2 v +5.3  |  Elo: 1475 v 1554\nL5: 4-1 v 3-2  |  H: 5-4 v A: 3-6\nKey players \u2014 H: Moore  |  A: Feliz"
+      "Insight": "\ud83d\udcc8 Real Madrid +5.1 Adj Net advantage\nAdj Net: +0.2 v +5.3  |  Elo: 1475 v 1554\nL5: 4-1 v 3-2  |  H: 5-4 v A: 3-6\nKey players \u2014 H: Diarra  |  A: Feliz"
     },
     {
       "Round": 19,
@@ -335,7 +335,7 @@
       "MaxPIR": 33.0,
       "AvgPTS": 16.6,
       "FormFactor": 0.966,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 18.2,
       "PredictedPTS": 16.1
@@ -397,7 +397,7 @@
       "FormFactor": 1.086,
       "DefFactor": 1.019,
       "WinProb": 81.2,
-      "PredictedPIR": 17.3,
+      "PredictedPIR": 17.2,
       "PredictedPTS": 11.8
     },
     {
@@ -755,7 +755,7 @@
       "MaxPIR": 36.0,
       "AvgPTS": 14.8,
       "FormFactor": 0.982,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 12.6,
       "PredictedPTS": 14.6
@@ -815,7 +815,7 @@
       "MaxPIR": 24.0,
       "AvgPTS": 12.1,
       "FormFactor": 1.006,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 12.2,
       "PredictedPTS": 12.2
@@ -890,7 +890,7 @@
       "MaxPIR": 24.0,
       "AvgPTS": 11.6,
       "FormFactor": 0.934,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 11.8,
       "PredictedPTS": 10.9
@@ -1160,7 +1160,7 @@
       "MaxPIR": 26.0,
       "AvgPTS": 6.6,
       "FormFactor": 0.984,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 10.9,
       "PredictedPTS": 6.5
@@ -1985,7 +1985,7 @@
       "MaxPIR": 20.0,
       "AvgPTS": 7.1,
       "FormFactor": 0.962,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 7.2,
       "PredictedPTS": 6.9
@@ -2506,10 +2506,10 @@
       "Opponent": "PAR",
       "IsHome": true,
       "GP": 17,
-      "AvgPIR": 6.9,
+      "AvgPIR": 7.0,
       "MaxPIR": 19.0,
       "AvgPTS": 6.8,
-      "FormFactor": 0.925,
+      "FormFactor": 0.923,
       "DefFactor": 0.951,
       "WinProb": 66.6,
       "PredictedPIR": 5.9,
@@ -2840,7 +2840,7 @@
       "MaxPIR": 21.0,
       "AvgPTS": 4.6,
       "FormFactor": 1.043,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 4.8,
       "PredictedPTS": 4.8
@@ -2930,7 +2930,7 @@
       "MaxPIR": 11.0,
       "AvgPTS": 3.9,
       "FormFactor": 1.033,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 4.3,
       "PredictedPTS": 4.1
@@ -3005,7 +3005,7 @@
       "MaxPIR": 13.0,
       "AvgPTS": 5.3,
       "FormFactor": 0.898,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 4.0,
       "PredictedPTS": 4.8
@@ -3050,7 +3050,7 @@
       "MaxPIR": 20.0,
       "AvgPTS": 5.3,
       "FormFactor": 0.916,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 3.6,
       "PredictedPTS": 4.9
@@ -3065,7 +3065,7 @@
       "MaxPIR": 10.0,
       "AvgPTS": 4.3,
       "FormFactor": 1.188,
-      "DefFactor": 1.011,
+      "DefFactor": 1.01,
       "WinProb": 45.9,
       "PredictedPIR": 3.6,
       "PredictedPTS": 5.1
@@ -3143,7 +3143,7 @@
       "DefFactor": 1.005,
       "WinProb": 54.1,
       "PredictedPIR": 3.5,
-      "PredictedPTS": 4.4
+      "PredictedPTS": 4.5
     },
     {
       "Player": "CAVALIERE, LEOPOLD",
