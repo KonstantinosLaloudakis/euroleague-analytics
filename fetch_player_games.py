@@ -14,7 +14,7 @@ import pandas as pd
 from euroleague_api.boxscore_data import BoxScoreData
 
 from fetch_schedule import fetch_and_cache_schedule
-from incremental_fetch import fetch_missing_games, played_gamecodes
+from incremental_fetch import fetch_log_path, fetch_missing_games, played_game_dates, played_gamecodes
 from player_games import COLUMNS, DTYPES, game_rows, schedule_context
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
@@ -63,8 +63,10 @@ def fetch_season(season, box=None, sleep=None, rebuild=False):
 
     rebuild=True deletes the season's CSV first (e.g. to refetch games cached mid-game).
     """
-    if rebuild and os.path.exists(cache_path(season)):
-        os.remove(cache_path(season))
+    if rebuild:
+        for p in (cache_path(season), fetch_log_path(cache_path(season))):
+            if os.path.exists(p):
+                os.remove(p)
     path = _ensure_schedule(season)
     gamecodes = played_gamecodes(path)
     with open(path, encoding='utf-8') as f:
@@ -80,6 +82,9 @@ def fetch_season(season, box=None, sleep=None, rebuild=False):
 
     os.makedirs(CACHE_DIR, exist_ok=True)
     kwargs = {} if sleep is None else {'sleep': sleep}
+    if season == CURRENT_SEASON:
+        # the league corrects box scores after the game: also refetch recent and longest-unfetched games
+        kwargs['refresh_dates'] = played_game_dates(path)
     df, failed = fetch_missing_games(cache_path(season), gamecodes, fetch_one, gamecode_col='gamecode',
                                     dtype=DTYPES, **kwargs)
     return df, failed

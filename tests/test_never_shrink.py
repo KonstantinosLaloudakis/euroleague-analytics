@@ -160,3 +160,37 @@ def test_metadata_no_cache_all_empty_does_not_crash(tmp_path, monkeypatch):
                               gamecodes=[1, 2], sleep=NO_SLEEP)
     assert df.empty
     assert not (tmp_path / 'games_2026.csv').exists()
+
+
+def test_box_scores_refresh_replaces_recent_game_and_logs(tmp_path):
+    from datetime import date
+    from incremental_fetch import fetch_log_path, load_fetch_log
+    path = tmp_path / 'mvp_all_game_stats_2026.json'
+    _write_existing(path, [1, 2])
+    calls = []
+
+    def fetch_one(gc):
+        calls.append(gc)
+        return _game(gc)
+
+    dates = {1: date(2026, 12, 17), 2: date(2026, 9, 1), 3: date(2026, 12, 18)}
+    recs, failed = update_game_stats(str(path), [1, 2, 3], fetch_one, sleep=NO_SLEEP,
+                                     refresh_dates=dates, today=date(2026, 12, 18), stale_per_run=0)
+    assert sorted(calls) == [1, 3] and failed == []     # 1 recent, 3 missing; 2 left alone
+    saved = json.loads(path.read_text())
+    names = {r['GameCode']: r['local.players'][0]['player']['person']['name'] for r in saved}
+    assert names == {1: 'P1', 2: 'OLD2', 3: 'P3'}        # one record per game, game 1 replaced
+    assert len(saved) == 3
+    assert load_fetch_log(fetch_log_path(str(path))) == {1: '2026-12-18', 3: '2026-12-18'}
+
+
+def test_box_scores_failed_refresh_keeps_cached_record(tmp_path):
+    from datetime import date
+    path = tmp_path / 'stats.json'
+    _write_existing(path, [1])
+    before = path.read_text()
+    recs, failed = update_game_stats(str(path), [1], lambda gc: pd.DataFrame(), max_retries=0,
+                                     sleep=NO_SLEEP, refresh_dates={1: date(2026, 12, 18)},
+                                     today=date(2026, 12, 18))
+    assert failed == []                                   # a cached game is never reported failed
+    assert path.read_text() == before

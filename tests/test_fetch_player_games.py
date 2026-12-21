@@ -123,3 +123,23 @@ def test_rebuild_deletes_csv_then_refetches(season_dir):
     df, failed = fetch_season(PAST, box=fake, sleep=no_sleep, rebuild=True)
     assert fake.calls == calls + 2 and failed == []
     assert df['gamecode'].nunique() == 2
+
+
+def test_current_season_refetches_recent_games(tmp_path, monkeypatch):
+    from datetime import date
+    from incremental_fetch import fetch_log_path, load_fetch_log
+    monkeypatch.chdir(tmp_path)
+    os.makedirs('data_cache')
+    today = date.today().strftime('%b %d, %Y')
+    rows = [{'gamecode': f'E{CURRENT_SEASON}_{n}', 'date': today, 'round': 'RS', 'gameday': '1', 'played': 'true'}
+            for n in (1, 2)]
+    with open(schedule_path(CURRENT_SEASON), 'w', encoding='utf-8') as f:
+        json.dump(rows, f)
+    fake = FakeBox()
+    fetch_season(CURRENT_SEASON, box=fake, sleep=no_sleep)
+    assert fake.calls == 2
+    fetch_season(CURRENT_SEASON, box=fake, sleep=no_sleep)
+    assert fake.calls == 4                       # both played this week: fetched again
+    log = load_fetch_log(fetch_log_path(os.path.join('data_cache', f'player_games_{CURRENT_SEASON}.csv')))
+    assert set(log) == {1, 2}
+    assert set(pd.read_csv(os.path.join('data_cache', f'player_games_{CURRENT_SEASON}.csv'))['gamecode']) == {1, 2}

@@ -63,7 +63,7 @@ def load_fetch_log(path):
         return {}
 
 
-def _save_fetch_log(path, log):
+def save_fetch_log(path, log):
     tmp = path + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump({str(k): log[k] for k in sorted(log)}, f, indent=0)
@@ -157,7 +157,7 @@ def fetch_missing_games(cache_path, gamecodes, fetch_one, gamecode_col='Gamecode
         existing = pd.concat([existing, *(df for _, df in frames)], ignore_index=True)
         _write_atomic(existing, cache_path)       # survive CI kill mid-backfill
         if log_path:
-            _save_fetch_log(log_path, log)
+            save_fetch_log(log_path, log)
 
     new_frames, failed = [], []
     for gc in missing + refetch:
