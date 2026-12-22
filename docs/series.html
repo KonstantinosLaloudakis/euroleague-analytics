@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f1117">
-    <title>Series Hub — Euroleague Analytics</title>
+    <title>Playoff Series — Euroleague Analytics</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <meta name="description" content="Dedicated Euroleague playoff series page: game-by-game timeline, regular-season H2H, recap cards.">
-    <meta property="og:title" content="Series Hub — Euroleague Analytics">
-    <meta property="og:description" content="Drill into a single Euroleague playoff series: matchup context, timeline, head-to-head, and game recaps.">
+    <meta name="description" content="Every Euroleague playoff series since 2007-08: champions, scores of every game, best players and earlier meetings.">
+    <meta property="og:title" content="Playoff Series — Euroleague Analytics">
+    <meta property="og:description" content="Every Euroleague playoffs since 2007-08, from the quarterfinals to the final.">
     <meta property="og:image" content="og-image.png">
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +17,54 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
     <style>
+        /* ── List ───────────────────────────────────────────────── */
+        .sr-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; margin-bottom: 24px; }
+        .sr-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .sr-field > span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+        .sr-field select {
+            min-height: 44px; padding: 8px 12px; max-width: 100%; background: var(--bg-secondary); border: 1px solid var(--border);
+            border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 16px;
+        }
+        .sr-champion { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 17px; font-weight: 600; color: var(--text-primary); }
+        .sr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .sr-card {
+            display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; text-decoration: none; color: var(--text-primary);
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color 0.2s ease;
+        }
+        .sr-card:hover, .sr-card:focus-visible { border-color: var(--text-blue); }
+        .sr-team { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 28px; font-size: 16px; color: var(--text-primary); }
+        .sr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sr-value { margin-left: auto; font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .sr-won .sr-name { font-weight: 700; }
+        .sr-check { color: var(--accent-green); font-weight: 700; }
+        .sr-lost, .sr-tbd { color: var(--text-muted); }
+        .sr-lost .sr-value { font-weight: 400; }
+        .sr-note { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; border-top: 1px solid var(--border); padding-top: 8px; }
+
+        /* ── Hero score, best players, meetings ─────────────────── */
+        .series-score { font-family: 'Outfit', sans-serif; font-size: 34px; font-weight: 800; color: #fff; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+        .sr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        .sr-players { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+        .sr-players h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+        .sr-players table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .sr-players th { padding: 6px; color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; text-align: right; }
+        .sr-players td { padding: 9px 6px; border-top: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .sr-players th:first-child, .sr-players td:first-child { text-align: left; padding-left: 0; }
+        .sr-players th:last-child, .sr-players td:last-child { padding-right: 0; font-weight: 700; }
+        .sr-foot { font-size: 12px; color: var(--text-muted); margin: 10px 0 0; }
+        a.series-h2h-card { display: block; text-decoration: none; }
+        a.series-h2h-card:hover { background: #2a4a70; }
+
+        @media (max-width: 760px) { .sr-two, .sr-grid { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 640px) {
+            .sr-field { flex: 1 1 100%; }
+            .sr-field select { width: 100%; }
+            .sr-players { padding: 12px; }
+            .sr-players th, .sr-players td { padding-left: 3px; padding-right: 3px; }
+            .sr-players td:first-child { white-space: normal; }
+            .sr-players table { font-size: 13px; }
+        }
+
         /* ── Tale of the Tape ───────────────────────────────────── */
         .tot-rows {
             display: flex;
@@ -247,14 +295,17 @@
         <h1>Playoff Series</h1>
         <p id="last-updated" class="last-updated" hidden></p>
       </div>
-      <p class="subtitle">Game-by-game results and win probability for every playoff series</p>
+      <p class="subtitle">Every Euroleague playoff series since 2007-08</p>
     </header>
-        <a class="back-link" href="playoffs.html">← Back to Playoffs</a>
-        <div id="series-root">Loading…</div>
+        <a class="back-link" id="sr-back" href="playoffs.html">← Playoff bracket</a>
+        <div id="series-root" aria-busy="true">Loading…</div>
     </main>
 
     <script src="constants.js"></script>
     <script src="error-state.js"></script>
+    <script src="team-logos.js"></script>
+    <script src="player-links.js"></script>
+    <script src="series-core.js"></script>
     <script src="series.js"></script>
 <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->

@@ -266,6 +266,10 @@
         }
 
         /* ── Series format badge ───────────────────────────── */
+        .playoffs-history { margin: 0 0 0.75rem; }
+        .playoffs-history a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-blue); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+        .playoffs-history a:hover { text-decoration: underline; }
+
         .series-badge {
             font-size: 0.6875rem;
             font-weight: 700;
@@ -900,6 +904,7 @@
         <p class="subtitle" id="playoffs-subtitle">Build your bracket — click a team to advance, click a winner to undo. Probabilities update in real-time.</p>
         </header>
 
+        <p class="playoffs-history"><a href="series.html">Every playoff series since 2007-08 &rarr;</a></p>
         <div id="whatif-banner" class="season-banner" style="display:none"></div>
         <div class="stat-card">
             <div class="bracket-controls">

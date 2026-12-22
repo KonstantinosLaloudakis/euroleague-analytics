@@ -37,6 +37,7 @@
     ] },
     { label: 'History', links: [
       { href: 'records.html', text: 'All-Time Records' },
+      { href: 'series.html', text: 'Playoff Series' },
       { href: 'moments.html', text: 'Big Moments' },
       { href: 'greatest.html', text: 'Greatest Players' },
       { href: 'finder.html', text: 'Game Finder' },
@@ -51,7 +52,7 @@
     let last = String(pathname).split('/').pop();
     if (last === '') return 'index.html';
     if (!last.includes('.')) last += '.html'; // GitHub Pages serves /team for team.html
-    return last === 'series.html' ? 'playoffs.html' : last;
+    return last;
   }
 
   const FOLD = { 'đ': 'dj', 'Đ': 'dj', 'ł': 'l', 'Ł': 'l', 'ø': 'o', 'Ø': 'o',

@@ -1928,7 +1928,7 @@ footer {
     }
 }
 
-/* ── Series Hub ────────────────────────────────────────────────────────── */
+/* ── Playoff Series ────────────────────────────────────────────────────────── */
 
 .series-page {
   max-width: 1100px;
@@ -2033,11 +2033,6 @@ footer {
   background: rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   padding: 4px;
-}
-.series-team-logo {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
 }
 .series-team-logo-placeholder {
   font-size: 28px;
@@ -2155,11 +2150,6 @@ footer {
   color: #fff;
   font-size: 18px;
 }
-.series-h2h-logo {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
 .series-h2h-team { font-weight: 600; }
 .series-h2h-score-val { font-size: 16px; font-weight: 700; }
 .series-h2h-dash { color: #9fb7d9; }
@@ -2190,13 +2180,6 @@ footer {
 }
 
 .series-empty { color: #9fb7d9; font-size: 14px; }
-.series-error { text-align: center; padding: 40px 16px; }
-.series-error h2 { color: #fff; }
-.series-error p { color: #9fb7d9; }
-.series-index { list-style: none; padding: 0; }
-.series-index li { padding: 8px 0; border-bottom: 1px solid #2a4a70; }
-.series-index a { color: #60a5fa; text-decoration: none; }
-.series-index a:hover { color: #fff; }
 
 .series-hub-link {
   position: absolute;
@@ -2211,16 +2194,6 @@ footer {
 }
 .series-hub-link:hover { color: #fff; background: #2a4a70; }
 .matchup { position: relative; }
-
-.recap-card-link {
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
-.recap-card-link .recap-card:hover {
-  background: #2a4a70;
-  cursor: pointer;
-}
 
 .recap-replay-link {
   color: #9fb7d9;

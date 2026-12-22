@@ -25,7 +25,7 @@ function _seriesSlotId(round, idx) {
 }
 
 function _slotIdForRecapRound(recap) {
-    const label = (recap.series_label || recap.round || '').toLowerCase();
+    const label = (recap.round || '').toLowerCase();
     if (!label) return null;
     if (label.includes('semi-final 1') || label.includes('semifinal 1') || label === 'sf1') return 'sf1';
     if (label.includes('semi-final 2') || label.includes('semifinal 2') || label === 'sf2') return 'sf2';
@@ -208,7 +208,7 @@ async function init() {
             if (md) md.textContent = 'Plays this what-if bracket 10,000 times from the current standings. Not a title forecast — the seeds will change.';
         }
 
-        // Extract per-slot series win probabilities from series hub data.
+        // Extract per-slot series win probabilities from the series data.
         // These are computed by the backend accounting for games already played.
         _seriesWinProbs = {};
         const seriesData = data.series || {};
@@ -412,7 +412,7 @@ function renderMatchup(round, idx, seriesLen, neutral, label) {
 
     const slotId = _seriesSlotId(round, idx);
     const hubLink = (slotId && teamA && teamB)
-        ? `<a class="series-hub-link" href="series.html?id=${slotId}" title="Open Series Hub" onclick="event.stopPropagation()">→</a>`
+        ? `<a class="series-hub-link" href="series.html?id=${slotId}" title="Open the series page" onclick="event.stopPropagation()">→</a>`
         : '';
 
     return `<div class="matchup" data-round="${round}" data-idx="${idx}">${sideA}${sideB}${badgeHTML}${hubLink}</div>`;
@@ -1256,7 +1256,8 @@ function renderPlayoffRecaps(recaps) {
         const replayHTML = r.gamecode
             ? `<a class="recap-replay-link" href="replay.html?season=${_dashSeason}&gamecode=${r.gamecode}" onclick="event.stopPropagation()">▶ Replay</a>`
             : '';
-        const cardInner = `<div class="recap-card${upsetClass}">
+        const seriesHTML = slotId ? `<a class="recap-replay-link" href="series.html?id=${slotId}">Series page</a>` : '';
+        html += `<div class="recap-card${upsetClass}">
             <div class="recap-team${isHomeWinner ? '' : ' loser'}">
                 <div class="recap-team-color" style="width:4px;height:28px;border-radius:2px;background:${homeColor}"></div>
                 <div>
@@ -1279,12 +1280,10 @@ function renderPlayoffRecaps(recaps) {
                 ${r.pre_game_win_prob != null ? `<span>Win prob: ${r.pre_game_win_prob.toFixed(0)}%</span>` : ''}
                 ${r.date ? `<span>${r.date}</span>` : ''}
                 ${replayHTML}
+                ${seriesHTML}
                 ${oddsHTML ? `<span style="margin-left:auto">${oddsHTML}</span>` : ''}
             </div>
         </div>`;
-        html += slotId
-            ? `<a class="recap-card-link" href="series.html?id=${slotId}">${cardInner}</a>`
-            : cardInner;
     }
 
     html += '</div>';

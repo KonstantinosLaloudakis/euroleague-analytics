@@ -24,8 +24,8 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 ## Small things
 
-15. **Series page** is a bare list of links ("Quarterfinal 1 — OLY vs MCO") with no header. Show each series
-    as a card with logos and the series score.
+*(Item 15 done — see "Done" below.)*
+
 16. **Spelling:** the brand says "Euroleague"; the competition's own spelling is "EuroLeague". Pick one.
 
 *(Items 17–18 done — see "Done" below.)*
@@ -45,6 +45,11 @@ Ordered by impact.
 
 ## Done
 
+- **Playoff Series page, item 15** (2026-12-22, `feat/series-page`): the bare list of links is now every playoffs since
+  2007-08 with a season picker, the champion and a card per series (logos, series score, game scores). Each series has
+  its page: games with dates and replays, best five players per team, earlier meetings. In the History menu. Also fixed:
+  the live bracket did not know the league's round names (PO, FF), recaps were sorted by date text, and quarterfinal
+  recap cards had no link to their series.
 - **Third review, contrast** (2026-12-21, `6a5f90ca`, `9917c733`): all 26 pages at 390 and 1280 px: no sideways
   scroll, failed requests or console errors (Cloudflare beacon aside), one h1, alt text everywhere. Fixed: links with
   no colour (browser default blue, 1.7:1) now `--text-blue`; accent colours used as text switched to `--text-red`

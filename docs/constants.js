@@ -47,7 +47,7 @@ const TEAM_NAMES = {
 
 // ── Team home-arena timezones (IANA) ────────────────────────────────────
 // Used to convert Schedule API tip-off times (CET/CEST) into arena-local
-// time on the Series Hub. HTA is mapped to Europe/Sofia for the 2025
+// time on the Playoff Series page. HTA is mapped to Europe/Sofia for the 2025
 // season because their home games are being played in Botevgrad, Bulgaria.
 const TEAM_TIMEZONES = {
     BER:'Europe/Berlin', IST:'Europe/Istanbul', MCO:'Europe/Monaco', BAS:'Europe/Madrid',

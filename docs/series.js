@@ -1,100 +1,197 @@
+'use strict';
+
+/* Playoff Series page: the list of one season, or one series with ?id=. Wording, URL state and the merging of the two
+   data sources come from SeriesCore (series-core.js). Seasons with a dashboard (2025-26 on) also have the tale of the
+   tape, momentum, simulation and recaps; older ones come from data/series/{S}.json. */
+
+const S = SeriesCore;
+const SR_DIR = 'data/series/';
+const TITLE = 'Playoff Series — Euroleague Analytics';
+
 let _dashSeason = 2025;
-const VALID_SLOTS = ['qf1', 'qf2', 'qf3', 'qf4', 'sf1', 'sf2', 'final'];
+let _run = 0;                   // the latest route() call; an older one still loading must not draw
+const _json = new Map();
 
-function getSlotId() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('id');
+const esc = s => PlayerNames.escape(s == null ? '' : s);
+const nameOf = code => (Object.prototype.hasOwnProperty.call(TEAM_NAMES, code) ? TEAM_NAMES[code] : String(code));
+
+/* Fetch once per page view; a failed load is tried again next time. */
+function load(url) {
+  if (!_json.has(url)) _json.set(url, fetchJSON(url).catch(e => { _json.delete(url); throw e; }));
+  return _json.get(url);
 }
 
-function teamName(code) {
-  return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || code;
+const orNull = (promise, what) => promise.catch(e => { console.warn(what + ' unavailable:', e); return null; });
+
+let _default = null;
+function loadDefault() {
+  if (!_default) _default = loadPlayoffDashboard().catch(e => { _default = null; throw e; });
+  return _default;
 }
 
-function renderError(root, msg) {
-  root.innerHTML = ErrorState.html({
-    title: 'Series not found', text: msg,
-    actions: [{ label: 'All playoffs', href: 'playoffs.html' }],
-  });
+const indexRows = () => orNull(load(SR_DIR + 'index.json').then(x => x.seasons), 'series index');
+const seasonFile = s => load(SR_DIR + s + '.json').then(x => x.series);
+
+async function fromDashboard(dash, banner) {
+  const season = dashboardSeason(dash);
+  return { season, dash, banner: banner || '', series: S.mergeSeason(dash.series, await orNull(seasonFile(season), 'series data')) };
 }
 
-function renderIndex(root, series) {
-  const items = VALID_SLOTS.map(id => {
-    const s = series[id] || {};
-    const teams = s.high_seed && s.low_seed
-      ? `${s.high_seed.team} vs ${s.low_seed.team}`
-      : 'TBD';
-    return `<li><a href="series.html?id=${id}">${s.label || id} — ${teams}</a></li>`;
-  }).join('');
-  root.innerHTML = `<h2>All series</h2><ul class="series-index">${items}</ul>`;
+/* {season, series, dash, banner}, or {none: season} without playoffs, or {unknown: true}. */
+async function pick(state, rows) {
+  const source = S.sourceOf(state, rows);
+  if (source === 'unknown') return { unknown: true };
+  if (source === 'none') return { none: state.season };
+  if (source === 'archive') return fromDashboard(await load('data/archive/' + state.season + '/dashboard.json'));
+  if (source === 'default') {
+    let r = null;
+    try {
+      r = await loadDefault();
+    } catch (e) {
+      if (!rows) throw e;
+      console.warn('dashboard unavailable:', e);
+    }
+    const usable = r && S.hasSeries(r.dash.series);
+    if (usable && (state.season === null || dashboardSeason(r.dash) === state.season)) {
+      return fromDashboard(r.dash, state.season === null ? seasonBannerHTML(r) : '');
+    }
+    if (state.season === null) {
+      const latest = rows && rows.find(x => x.played !== false);
+      if (!latest) throw new Error('no playoffs to show');
+      return { season: latest.season, series: await seasonFile(latest.season) };
+    }
+    if (rows && !rows.some(x => x.season === state.season)) return { unknown: true };
+  }
+  return { season: state.season, series: await seasonFile(state.season) };
 }
 
-async function main() {
+/* ── List ─────────────────────────────────────────────────────── */
+
+function cardHTML(c, season) {
+  const team = t => {
+    if (!t.code) return '<span class="sr-team sr-tbd"><span class="sr-name">TBD</span></span>';
+    const value = t.value != null ? String(t.value) : t.chance != null ? fmtOdds(t.chance, false, false, 0) : '';
+    return '<span class="sr-team' + (t.won ? ' sr-won' : t.lost ? ' sr-lost' : '') + '">' + TeamLogos.html(t.code, { size: 26 })
+      + '<span class="sr-name">' + esc(nameOf(t.code)) + '</span>'
+      + (t.won ? '<span class="sr-check" role="img" aria-label="Winner">✓</span>' : '')
+      + '<span class="sr-value">' + esc(value) + '</span></span>';
+  };
+  const note = c.status === 'in_progress' ? 'In progress: ' + c.line
+    : c.status === 'not_started' && c.teams[0].chance != null ? 'Chance to win'
+      : c.status === 'awaiting_teams' ? 'Teams not known yet'
+        : c.line || S.dateTxt(c.date, { year: true });
+  return '<a class="sr-card" href="' + esc(S.url(season, c.id)) + '">' + c.teams.map(team).join('')
+    + (note ? '<span class="sr-note">' + esc(note) + '</span>' : '') + '</a>';
+}
+
+function pickerHTML(rows, season, champ) {
+  if (!rows) return '';
+  const options = S.pickerOptions(rows, season == null ? null : { season, champion: champ && champ.winner }, nameOf);
+  return '<label class="sr-field"><span>Season</span><select id="sr-season">' + options.map(o => '<option value="' + o.value + '"'
+    + (o.selected ? ' selected' : '') + (o.disabled ? ' disabled' : '') + '>' + esc(o.text) + '</option>').join('') + '</select></label>';
+}
+
+function renderList(root, view, rows) {
+  const champ = S.champion(view.series, nameOf);
+  root.innerHTML = (view.banner || '') + '<div class="sr-top">' + pickerHTML(rows, view.season, champ)
+    + (champ ? '<p class="sr-champion">' + TeamLogos.html(champ.winner, { size: 32 }) + '<span>' + esc(champ.text) + '</span></p>' : '') + '</div>'
+    + S.groups(view.series).map(g => '<section class="series-section"><h2 class="series-section-title">' + g.title + '</h2><div class="sr-grid">'
+      + g.cards.map(c => cardHTML(c, view.season)).join('') + '</div></section>').join('');
+  document.title = S.seasonTxt(view.season) + ' ' + TITLE;
+}
+
+function renderNone(root, season, rows) {
+  root.innerHTML = '<div class="sr-top">' + pickerHTML(rows, season, null) + '</div><p class="series-empty">' + esc(S.noPlayoffsTxt(season)) + '</p>';
+  document.title = TITLE;
+}
+
+/* ── Routing ──────────────────────────────────────────────────── */
+
+function setBack(href, text) {
+  const a = document.getElementById('sr-back');
+  a.setAttribute('href', href);
+  a.textContent = '← ' + text;
+}
+
+function renderNotFound(root, title, text, href, label) {
+  document.title = TITLE;
+  root.innerHTML = ErrorState.html({ title, text, actions: [{ label, href }] });
+}
+
+async function route() {
+  const run = ++_run;
   const root = document.getElementById('series-root');
-  const slotId = getSlotId();
-
-  let dashboard, banner = '';
+  const state = S.parseState(location.search);
+  root.setAttribute('aria-busy', 'true');
+  let rows, view;
   try {
-    const r = await loadPlayoffDashboard();
-    dashboard = r.dash;
-    banner = seasonBannerHTML(r);
-    _dashSeason = dashboardSeason(dashboard);
-  } catch (err) {
-    console.error('dashboard load failed', err);
+    rows = await indexRows();
+    view = await pick(state, rows);
+  } catch (e) {
+    if (run !== _run) return;
+    console.error('Series failed to load:', e);
+    root.removeAttribute('aria-busy');
     root.innerHTML = ErrorState.loadFailed();
     return;
   }
-
-  const series = dashboard.series || {};
-  if (!slotId) {
-    renderIndex(root, series);
-    root.insertAdjacentHTML('afterbegin', banner);
-    return;
+  if (run !== _run) return;
+  root.removeAttribute('aria-busy');
+  setBack('playoffs.html', 'Playoff bracket');
+  if (view.unknown) {
+    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every Euroleague playoffs since 2007-08.',
+      S.url(null, null), 'See all playoff series');
+  } else if (view.none != null) {
+    renderNone(root, view.none, rows);
+  } else if (state.id === null) {
+    renderList(root, view, rows);
+  } else {
+    const list = S.url(state.season === null ? null : view.season, null);
+    const entry = state.id && view.series[state.id];
+    setBack(list, 'All ' + S.seasonTxt(view.season) + ' series');
+    if (entry) renderSeries(root, entry, view);
+    else renderNotFound(root, 'Series not found', 'There is no such series in the ' + S.seasonTxt(view.season) + ' playoffs.', list, 'See all ' + S.seasonTxt(view.season) + ' series');
   }
-  if (!VALID_SLOTS.includes(slotId)) {
-    renderError(root, "This series doesn't exist or hasn't been drawn yet.");
-    return;
-  }
-
-  const entry = series[slotId];
-  if (!entry) {
-    renderError(root, "This series doesn't exist or hasn't been drawn yet.");
-    return;
-  }
-
-  renderSeries(root, entry, dashboard);
-  root.insertAdjacentHTML('afterbegin', banner);
 }
 
-function renderSeries(root, entry, dashboard) {
-  root.innerHTML = `
-    <section id="series-hero" class="series-section"></section>
-    <section id="series-tale" class="series-section"></section>
-    <section id="series-momentum" class="series-section"></section>
-    <section id="series-simulate" class="series-section"></section>
-    <section id="series-timeline" class="series-section"></section>
-    <section id="series-h2h" class="series-section"></section>
-    <section id="series-recaps" class="series-section"></section>
-  `;
-  renderHero(document.getElementById('series-hero'), entry);
-  renderTaleOfTheTape(document.getElementById('series-tale'), entry);
-  renderMomentum(document.getElementById('series-momentum'), entry);
-  renderSimulate(document.getElementById('series-simulate'), entry, dashboard);
-  renderTimeline(document.getElementById('series-timeline'), entry);
-  renderH2H(document.getElementById('series-h2h'), entry);
-  renderRecaps(document.getElementById('series-recaps'), entry, dashboard);
+document.addEventListener('change', e => {
+  if (e.target.id !== 'sr-season') return;
+  history.pushState(null, '', S.url(e.target.value, null));
+  route().then(() => { const s = document.getElementById('sr-season'); if (s) s.focus({ preventScroll: true }); });
+});
+window.addEventListener('popstate', route);
+
+/* ── One series ───────────────────────────────────────────────── */
+
+function renderSeries(root, entry, view) {
+  _dashSeason = view.season;
+  const [high, low] = S.teamsOf(entry);
+  document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + S.seasonTxt(view.season) + ' playoffs — Euroleague Analytics';
+  const ids = ['hero', 'timeline', 'players', 'tale', 'momentum', 'simulate', 'h2h', 'recaps'];
+  root.innerHTML = (view.banner || '') + ids.map(id => `<section id="series-${id}" class="series-section"></section>`).join('');
+  const box = id => document.getElementById('series-' + id);
+  renderHero(box('hero'), entry, view.season);
+  renderTimeline(box('timeline'), entry);
+  renderPlayers(box('players'), entry);
+  renderTaleOfTheTape(box('tale'), entry);
+  renderMomentum(box('momentum'), entry);
+  renderSimulate(box('simulate'), entry, view.dash);
+  renderH2H(box('h2h'), entry, view.season);
+  renderRecaps(box('recaps'), entry, view.dash);
+  ids.forEach(id => { if (!box(id).innerHTML) box(id).remove(); });
+  // names become links once the player index is in
+  PlayerLinks.ready.then(() => { const p = box('players'); if (p && p.dataset.series === seriesKey(entry)) renderPlayers(p, entry); });
 }
 
-// ── Hero ────────────────────────────────────────────────────────────────
+const seriesKey = e => _dashSeason + '/' + e.id;
 
 function teamColor(code) {
   return (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[code] && typeof teamInk === 'function' && teamInk(code)) || '#6b7280';
 }
 
-function renderHero(container, entry) {
-  const { high_seed, low_seed, wins, status, winner, series_win_prob, label, format } = entry;
+function renderHero(container, entry, season) {
+  const { high_seed, low_seed, status, winner, series_win_prob } = entry;
   const isAwaiting = status === 'awaiting_teams';
   const isCompleted = status === 'completed';
-  const isNotStarted = status === 'not_started';
 
   const teamPanel = (s, side) => {
     if (!s) {
@@ -106,69 +203,71 @@ function renderHero(container, entry) {
         </div>
       </div>`;
     }
-    const color = teamColor(s.team);
-    const seed = s.seed != null ? `Seed #${s.seed}` : '';
+    const seed = S.seedTxt(entry, side);
     const prob = series_win_prob && series_win_prob[side] != null ? series_win_prob[side] : null;
     const showProb = !isAwaiting && !isCompleted && prob != null;
     const isWinner = isCompleted && winner === s.team;
-    return `<div class="series-team-panel${isWinner ? ' series-team-panel-winner' : ''}" style="--team-color:${color}">
-      <div class="series-team-logo-wrap">
-        <img class="series-team-logo" src="logos/${s.team}.png" alt="${s.team}" onerror="this.style.display='none'">
-      </div>
+    return `<div class="series-team-panel${isWinner ? ' series-team-panel-winner' : ''}" style="--team-color:${teamColor(s.team)}">
+      <div class="series-team-logo-wrap">${TeamLogos.html(s.team, { size: 48 })}</div>
       <div class="series-team-info">
-        <div class="series-team-seed">${seed}</div>
-        <div class="series-team-name">${teamName(s.team)}</div>
-        ${showProb ? `<div class="series-team-prob">${prob.toFixed(1)}%</div>` : ''}
-        ${isWinner ? '<div class="series-team-winner-tag">🏆 Winner</div>' : ''}
+        ${seed ? `<div class="series-team-seed">${esc(seed)}</div>` : ''}
+        <div class="series-team-name">${esc(nameOf(s.team))}</div>
+        ${showProb ? `<div class="series-team-prob">${fmtOdds(prob)}</div>` : ''}
+        ${isWinner ? '<div class="series-team-winner-tag">✓ Winner</div>' : ''}
       </div>
     </div>`;
   };
 
-  const statusChip = () => {
-    if (isAwaiting) return '<span class="series-status-chip awaiting">Matchup pending</span>';
-    if (isNotStarted) return '<span class="series-status-chip not-started">Series not started</span>';
-    if (isCompleted) return `<span class="series-status-chip completed">Final · ${teamName(winner)}</span>`;
-    const leaderCode = wins.high > wins.low ? (high_seed && high_seed.team) : (low_seed && low_seed.team);
-    return `<span class="series-status-chip live">Live · ${Math.max(wins.high, wins.low)}-${Math.min(wins.high, wins.low)} ${leaderCode || ''}</span>`;
-  };
-
-  const fmtLine = () => {
-    if (format === 'best_of_5') return 'Best-of-5 · 2-2-1 home pattern';
-    if (format === 'single_game') return 'Final Four · Single game, neutral venue';
-    return format;
-  };
+  const chip = isAwaiting ? ['awaiting', 'Matchup pending']
+    : status === 'not_started' ? ['not-started', entry.format === 'single_game' ? 'Not played yet' : 'Series not started']
+      : isCompleted ? ['completed', (entry.round === 'final' ? 'Champion: ' : 'Winner: ') + nameOf(winner)]
+        : ['live', S.leadTxt(entry, nameOf)];
 
   const probBar = () => {
-    if (isCompleted || isAwaiting) return '';
-    const h = (series_win_prob && series_win_prob.high) || 0;
-    const l = (series_win_prob && series_win_prob.low) || 0;
-    const hColor = teamColor(high_seed && high_seed.team);
-    const lColor = teamColor(low_seed && low_seed.team);
-    return `
-      <div class="series-prob-bar">
-        <div class="series-prob-fill" style="width:${h}%;background:${hColor}"></div>
-        <div class="series-prob-fill" style="width:${l}%;background:${lColor}"></div>
-      </div>
-    `;
+    if (isCompleted || isAwaiting || !series_win_prob) return '';
+    const part = (s, pct) => `<div class="series-prob-fill" style="width:${Number(pct) || 0}%;background:${teamColor(s && s.team)}"></div>`;
+    return `<div class="series-prob-bar">${part(high_seed, series_win_prob.high)}${part(low_seed, series_win_prob.low)}</div>`;
   };
 
+  const score = S.finalScore(entry);
   container.innerHTML = `
     <div class="series-hero">
       <div class="series-hero-top">
-        <h2 class="series-title">${label}</h2>
+        <h2 class="series-title">${esc(S.roundTitle(entry))} · ${S.seasonTxt(season)}</h2>
         <div class="series-hero-meta">
-          ${statusChip()}
-          <span class="series-format-chip">${fmtLine()}</span>
+          <span class="series-status-chip ${chip[0]}">${esc(chip[1])}</span>
+          <span class="series-format-chip">${S.formatTxt(entry)}</span>
         </div>
       </div>
       <div class="series-teams">
         ${teamPanel(high_seed, 'high')}
-        <div class="series-vs">VS</div>
+        ${score ? `<div class="series-score">${score.map(esc).join('-')}</div>` : '<div class="series-vs">VS</div>'}
         ${teamPanel(low_seed, 'low')}
       </div>
       ${probBar()}
     </div>
   `;
+}
+
+// ── Best players ────────────────────────────────────────────────────────
+
+function renderPlayers(container, entry) {
+  const teams = S.teamsOf(entry).filter(t => t && entry.players && entry.players[t] && entry.players[t].length);
+  if (!teams.length) {
+    container.innerHTML = '';
+    return;
+  }
+  const one = S.single(entry);
+  const cols = [['gp', 'GP'], ['min', 'Min'], ['pts', 'Pts'], ['reb', 'Reb'], ['ast', 'Ast'], ['pir', 'PIR']].filter(c => !(one && c[0] === 'gp'));
+  const val = (p, k) => (p[k] == null ? '–' : k === 'gp' ? String(p[k]) : Number(p[k]).toFixed(one && k !== 'min' ? 0 : 1));
+  const table = t => `<div class="sr-players"><h3>${TeamLogos.html(t, { size: 22 })}${esc(nameOf(t))}</h3>
+    <div class="scroll-x"><table><thead><tr><th scope="col">Player</th>${cols.map(c => `<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>
+    ${entry.players[t].map(p => `<tr><td>${PlayerLinks.link(p.name, null, { code: p.code })}</td>${cols.map(c => `<td>${val(p, c[0])}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div></div>`;
+  container.dataset.series = seriesKey(entry);
+  container.innerHTML = `<h2 class="series-section-title">Best players</h2><div class="sr-two">${teams.map(table).join('')}</div>
+    <p class="sr-foot">${one ? 'The five players of each team with the highest PIR (Performance Index Rating) in this game.'
+      : 'Averages per game in this series. The best five of each team by PIR (Performance Index Rating), among players who played in at least half of its games.'}</p>`;
 }
 
 // ── Timeline ────────────────────────────────────────────────────────────
@@ -180,7 +279,7 @@ function renderTimeline(container, entry) {
     container.innerHTML = '';
     return;
   }
-  const title = entry.format === 'single_game' ? 'Game' : 'Game-by-game';
+  const title = S.single(entry) ? 'Game' : 'Games';
   const boxes = visible.map(g => renderGameBox(g, entry)).join('');
   container.innerHTML = `
     <h2 class="series-section-title">${title}</h2>
@@ -191,7 +290,7 @@ function renderTimeline(container, entry) {
 
 function renderGameBox(g, entry) {
   const isSingle = entry && entry.format === 'single_game';
-  const num = isSingle ? 'Final Four' : `G${g.game_num}`;
+  const num = isSingle ? S.roundTitle(entry) : `Game ${g.game_num}`;
   const homeColor = g.home ? teamColor(g.home) : '#6b7280';
   const neutralStyle = 'style="--home-color:#9fb7d9"';
   const homeStyle = `style="--home-color:${homeColor}"`;
@@ -204,11 +303,11 @@ function renderGameBox(g, entry) {
     const inner = `
       <div class="series-game-num">${num}</div>
       <div class="series-game-score ${winnerCls}">
-        <span class="${g.winner === g.home ? 'winner' : ''}">${g.home} ${g.home_score}</span>
-        <span class="${g.winner === g.away ? 'winner' : ''}">${g.away} ${g.away_score}</span>
+        <span class="${g.winner === g.home ? 'winner' : ''}">${esc(g.home)} ${g.home_score}</span>
+        <span class="${g.winner === g.away ? 'winner' : ''}">${esc(g.away)} ${g.away_score}</span>
       </div>
-      <div class="series-game-date">${formatDate(g.date)}</div>
-      <div class="series-game-status">Final</div>
+      <div class="series-game-date">${esc(S.dateTxt(g.date, { year: true }))}</div>
+      <div class="series-game-status">${link ? 'Watch replay' : 'Final'}</div>
     `;
     return link
       ? `<a class="series-game-box completed" ${homeStyle} href="${link}">${inner}</a>`
@@ -248,23 +347,11 @@ function renderGameBox(g, entry) {
   `;
 }
 
-function formatDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
 // Schedule API serves CET/CEST. Playoffs run late Apr–May, always in CEST (UTC+2).
-const _MONTHS_3 = { Jan:'01', Feb:'02', Mar:'03', Apr:'04', May:'05', Jun:'06',
-                    Jul:'07', Aug:'08', Sep:'09', Oct:'10', Nov:'11', Dec:'12' };
-
-function _parseScheduleDate(str) {
-  const m = str && str.match(/^(\w{3})\s+(\d{1,2}),\s+(\d{4})$/);
-  if (!m) return null;
-  const mm = _MONTHS_3[m[1]];
-  if (!mm) return null;
-  return { yyyy: m[3], mm, dd: m[2].padStart(2, '0') };
+function _tipoffISO(date, tipoff) {
+  const p = S.parseDate(date);
+  const two = n => String(n).padStart(2, '0');
+  return p && /^\d{1,2}:\d{2}$/.test(tipoff) ? `${p.y}-${two(p.m)}-${two(p.d)}T${tipoff.padStart(5, '0')}:00+02:00` : null;
 }
 
 // Build an ISO-8601 instant from a game's date + tipoff, treating it as CEST (+02:00).
@@ -274,9 +361,7 @@ function buildTipoffISO(g) {
   const confirmed = g.tipoff_confirmed !== false;
   const tipoff = g.tipoff;
   if (!confirmed || !tipoff || tipoff === '00:00') return null;
-  const parts = _parseScheduleDate(g.date);
-  if (!parts) return null;
-  return `${parts.yyyy}-${parts.mm}-${parts.dd}T${tipoff}:00+02:00`;
+  return _tipoffISO(g.date, tipoff);
 }
 
 // ── Countdown timers ────────────────────────────────────────────────────────
@@ -317,18 +402,13 @@ function formatUpcoming(g) {
 
   // Date-only fallback: no usable tip-off, render in CET (no TZ shift needed for date).
   if (!hasUsableTime) {
-    const d = new Date(g.date);
-    return isNaN(d.getTime())
-      ? g.date
-      : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return S.dateTxt(g.date, { weekday: true }) || esc(g.date);
   }
 
   // Build a real instant by treating "MMM DD, YYYY" + "HH:MM" as CEST (+02:00).
-  const parts = _parseScheduleDate(g.date);
-  if (!parts) return `${g.date} · ${tipoff}`;
-  const iso = `${parts.yyyy}-${parts.mm}-${parts.dd}T${tipoff}:00+02:00`;
+  const iso = _tipoffISO(g.date, tipoff);
+  if (!iso) return esc(`${g.date} · ${tipoff}`);
   const dt = new Date(iso);
-  if (isNaN(dt.getTime())) return `${g.date} · ${tipoff}`;
 
   // 2025 Final Four venue: Barclays Arena, Hamburg — UTC+2 (CEST)
   // Update this constant each season to reflect the host city's timezone.
@@ -346,51 +426,40 @@ function formatUpcoming(g) {
   return `${dateLabel} · ${timeLabel}`;
 }
 
-// ── Regular-Season H2H ──────────────────────────────────────────────────
+// ── Earlier meetings ────────────────────────────────────────────────────
 
-function renderH2H(container, entry) {
+function renderH2H(container, entry, season) {
   const meetings = entry.rs_h2h || [];
-  const highTeam = entry.high_seed && entry.high_seed.team;
-  const lowTeam = entry.low_seed && entry.low_seed.team;
-
-  if (!highTeam || !lowTeam) {
-    container.innerHTML = `
-      <h2 class="series-section-title">Regular-season H2H</h2>
-      <p class="series-empty">Waiting for both teams to be determined.</p>
-    `;
-    return;
-  }
-
-  if (meetings.length === 0) {
-    container.innerHTML = `
-      <h2 class="series-section-title">Regular-season H2H</h2>
-      <p class="series-empty">No regular-season meetings.</p>
-    `;
+  const [highTeam, lowTeam] = S.teamsOf(entry);
+  const title = `<h2 class="series-section-title">${S.meetingsTitle(season)}</h2>`;
+  if (!highTeam || !lowTeam || !meetings.length) {
+    container.innerHTML = title + `<p class="series-empty">${highTeam && lowTeam ? S.meetingsNone(season) : 'Waiting for both teams to be determined.'}</p>`;
     return;
   }
 
   const cards = meetings.map(m => {
-    const winnerColor = teamColor(m.winner);
     const homeIsWinner = m.winner === m.home;
     const awayIsWinner = m.winner === m.away;
-    return `
-      <div class="series-h2h-card" style="--winner-color:${winnerColor}">
-        <div class="series-h2h-round">Round ${m.round} · ${m.home} home</div>
+    const date = S.dateTxt(m.date, { year: true });
+    const inner = `
+        <div class="series-h2h-round">${esc(S.meetingStage(m))} · ${esc(m.home)} home${date ? ' · ' + date : ''}</div>
         <div class="series-h2h-teams">
           <div class="series-h2h-side${homeIsWinner ? ' winner' : ''}">
-            <img class="series-h2h-logo" src="logos/${m.home}.png" alt="${m.home}" onerror="this.style.display='none'">
-            <span class="series-h2h-team">${m.home}</span>
+            ${TeamLogos.html(m.home, { size: 24 })}
+            <span class="series-h2h-team">${esc(m.home)}</span>
             <span class="series-h2h-score-val">${m.home_score}</span>
           </div>
           <div class="series-h2h-dash">–</div>
           <div class="series-h2h-side${awayIsWinner ? ' winner' : ''}">
             <span class="series-h2h-score-val">${m.away_score}</span>
-            <span class="series-h2h-team">${m.away}</span>
-            <img class="series-h2h-logo" src="logos/${m.away}.png" alt="${m.away}" onerror="this.style.display='none'">
+            <span class="series-h2h-team">${esc(m.away)}</span>
+            ${TeamLogos.html(m.away, { size: 24 })}
           </div>
-        </div>
-      </div>
-    `;
+        </div>`;
+    const attrs = `class="series-h2h-card" style="--winner-color:${teamColor(m.winner)}"`;
+    return m.gamecode != null
+      ? `<a ${attrs} href="replay.html?season=${season}&gamecode=${encodeURIComponent(m.gamecode)}">${inner}</a>`
+      : `<div ${attrs}>${inner}</div>`;
   }).join('');
 
   let highWins = 0, lowWins = 0, highPts = 0, lowPts = 0;
@@ -405,31 +474,19 @@ function renderH2H(container, entry) {
   });
   const margin = highPts - lowPts;
   const marginLeader = margin > 0 ? highTeam : (margin < 0 ? lowTeam : 'even');
-  const marginStr = margin === 0 ? 'Combined margin: even' : `Combined margin: ${marginLeader} +${Math.abs(margin)}`;
+  const marginStr = margin === 0 ? 'Combined margin: even' : `Combined margin: ${esc(marginLeader)} +${Math.abs(margin)}`;
 
   container.innerHTML = `
-    <h2 class="series-section-title">Regular-season H2H</h2>
+    ${title}
     <div class="series-h2h-cards">${cards}</div>
-    <div class="series-h2h-summary">Season split: ${highTeam} ${highWins}-${lowWins} ${lowTeam} · ${marginStr}</div>
+    <div class="series-h2h-summary">Season split: ${esc(highTeam)} ${highWins}-${lowWins} ${esc(lowTeam)} · ${marginStr}</div>
   `;
 }
 
 // ── Recaps ──────────────────────────────────────────────────────────────
 
 function renderRecaps(container, entry, dashboard) {
-  const highTeam = entry.high_seed && entry.high_seed.team;
-  const lowTeam = entry.low_seed && entry.low_seed.team;
-  if (!highTeam || !lowTeam) {
-    container.innerHTML = '';
-    return;
-  }
-
-  const allRecaps = (dashboard && dashboard.playoff_recaps) || [];
-  const pair = new Set([highTeam, lowTeam]);
-  const matching = allRecaps.filter(r =>
-    pair.has(r.home) && pair.has(r.away)
-  );
-
+  const matching = S.recapsOf(entry, dashboard && dashboard.playoff_recaps);
   if (matching.length === 0) {
     container.innerHTML = '';
     return;
@@ -449,7 +506,7 @@ function renderRecapCard(r) {
   const title = r.series_label || r.round || '';
   return `
     <div class="series-recap-card">
-      <div class="recap-title">${title} ${upset}</div>
+      <div class="recap-title">${esc(title)} ${upset}</div>
       <div class="recap-score ${r.winner === r.home ? 'home-win' : 'away-win'}">${score}</div>
       <div class="recap-pre">${pre}</div>
     </div>
@@ -694,8 +751,8 @@ function renderSimulate(container, entry, dashboard) {
   const low     = entry.low_seed  && entry.low_seed.team;
   const colorH  = teamColor(high);
   const colorL  = teamColor(low);
-  const nameH   = teamName(high);
-  const nameL   = teamName(low);
+  const nameH   = nameOf(high);
+  const nameL   = nameOf(low);
   const matchupProbs = (dashboard && dashboard.playoff_matchup_probs) || {};
   const outcomes = computeOutcomeProbs(entry, matchupProbs);
   if (!outcomes || Object.keys(outcomes).length === 0) return;
@@ -732,7 +789,7 @@ function renderSimulate(container, entry, dashboard) {
       </div>`;
   }).join('');
 
-  const currentScore = `${nameH} leads ${wH}–${wL}`;
+  const currentScore = S.leadTxt(entry, nameOf);
   const highPctStr   = (probHighTotal * 100).toFixed(1);
   const lowPctStr    = ((1 - probHighTotal) * 100).toFixed(1);
 
@@ -755,4 +812,4 @@ function renderSimulate(container, entry, dashboard) {
   `;
 }
 
-main();
+route();
