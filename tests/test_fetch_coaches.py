@@ -1,5 +1,7 @@
 import json
+from datetime import datetime, timezone
 
+import pandas as pd
 import pytest
 
 import fetch_coaches as fc
@@ -40,7 +42,7 @@ ENTRY = {'ka': 'WBC', 'kb': 'WAF', 'ca': 'OBRADOVIC, ZELJKO', 'cb': 'MESSINA, ET
 def quick(monkeypatch):
     slept = []
     monkeypatch.setattr(fc.time, 'sleep', slept.append)
-    monkeypatch.setattr(fc, 'pbp_gamecodes', lambda s: [1, 2])
+    monkeypatch.setattr(fc, 'season_gamecodes', lambda s, d: [1, 2])
     monkeypatch.setattr(fc, 'CURRENT_SEASON', 2020)
     return slept
 
@@ -90,6 +92,66 @@ def test_failed_game_is_left_for_the_next_run(tmp_path):
     s = Session(GAME, [Resp(None, 500)] * fc.TRIES)
     assert fc.fetch_season(2019, str(tmp_path), session=s) == 1
     assert list(read(tmp_path, 2019)) == ['2']
+
+
+def test_season_gamecodes_join_play_by_play_and_box_scores(tmp_path, monkeypatch):
+    monkeypatch.undo()
+    monkeypatch.setattr(fc, 'pbp_source', lambda s: str(tmp_path / f'pbp_{s}.csv'))
+    assert fc.season_gamecodes(2019, str(tmp_path)) == []
+    pd.DataFrame({'Gamecode': [3, 1, 1]}).to_csv(tmp_path / 'pbp_2019.csv', index=False)
+    assert fc.season_gamecodes(2019, str(tmp_path)) == [1, 3]
+    pd.DataFrame({'gamecode': [2, 3]}).to_csv(tmp_path / 'player_games_2019.csv', index=False)
+    assert fc.season_gamecodes(2019, str(tmp_path)) == [1, 2, 3]
+
+
+def test_retry_after_seconds_date_or_junk():
+    now = datetime(2026, 12, 22, 10, 0, 0, tzinfo=timezone.utc)
+    assert fc.retry_after('290', now) == 290 and fc.retry_after('99999', now) == fc.MAX_WAIT
+    assert fc.retry_after('Tue, 22 Dec 2026 10:02:00 GMT', now) == 120
+    assert fc.retry_after('Tue, 22 Dec 2026 09:00:00 GMT', now) == 0
+    for junk in (None, '', 'soon', 'nan'):
+        assert fc.retry_after(junk, now) == fc.DEFAULT_WAIT
+
+
+LIMITED = {'status': 429, 'headers': {'Retry-After': '290'}}
+
+
+def test_default_run_stops_within_the_budget_and_keeps_what_it_has(tmp_path, monkeypatch, quick, capsys):
+    monkeypatch.setattr(fc, 'season_gamecodes', lambda s, d: list(range(1, 11)))
+    s = Session(None, [Resp(GAME)] + [Resp(None, **LIMITED)] * 100)
+    fc.main([], str(tmp_path), s)       # returns: exit code 0
+    assert sum(quick) <= fc.WAIT_BUDGET + 5
+    assert len(s.calls) == 3            # one game, one wait, stopped at the second limit; no people request
+    assert read(tmp_path, 2020) == {'1': ENTRY}
+    assert 'stopped early' in capsys.readouterr().out
+
+
+def test_default_run_recovers_from_one_wait(tmp_path, quick):
+    s = Session({'data': []}, [Resp(None, **LIMITED), Resp(GAME), Resp(GAME)])
+    fc.main([], str(tmp_path), s)
+    assert list(read(tmp_path, 2020)) == ['1', '2'] and 291 in quick
+
+
+def test_a_wait_over_the_budget_is_not_started(tmp_path, quick):
+    fc.main([], str(tmp_path), Session(None, [Resp(None, 429, {'Retry-After': '600'})]))
+    assert quick == []
+
+
+def test_slow_failures_spend_the_budget_too(tmp_path, monkeypatch):
+    clock = iter(range(0, 100000, 20))          # every look at the clock is 20 s later
+    monkeypatch.setattr(fc.time, 'monotonic', lambda: next(clock))
+    monkeypatch.setattr(fc, 'season_gamecodes', lambda s, d: list(range(1, 200)))
+    s = Session(None, [Resp(None, 500)] * 1000)
+    fc.main([], str(tmp_path), s)
+    assert len(s.calls) <= fc.WAIT_BUDGET / 20 + 1
+
+
+@pytest.mark.parametrize('args', [['--season', '2020'], ['--all']])
+def test_season_and_all_wait_as_long_as_it_takes(tmp_path, monkeypatch, quick, args):
+    monkeypatch.setattr(fc, 'ALL_SEASONS', [2020])
+    s = Session({'data': []}, [Resp(None, **LIMITED), Resp(None, **LIMITED), Resp(GAME)] * 2)
+    fc.main(args, str(tmp_path), s)
+    assert list(read(tmp_path, 2020)) == ['1', '2'] and quick.count(291) == 4
 
 
 def test_people_merge(tmp_path):

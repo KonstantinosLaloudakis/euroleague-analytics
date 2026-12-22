@@ -100,7 +100,6 @@ def main():
             'fetch_pbp.py',
             ['--force']
         )))
-        results.append(('Fetch Coaches', run_step('Fetching coach names per game', 'fetch_coaches.py')))
         results.append(('Fetch Shot Data', run_step(
             'Fetching spatial shot data coordinates',
             'fetch_shot_data.py',
@@ -127,6 +126,8 @@ def main():
             'Fetching per-game player box scores',
             'fetch_player_games.py'
         )))
+        # after the box scores: its games are those in the play-by-play or the box scores
+        results.append(('Fetch Coaches', run_step('Fetching coach names per game', 'fetch_coaches.py')))
         results.append(('Build Player Pages', run_step(
             'Building per-player game files and filling career-data gaps',
             'build_player_pages.py'

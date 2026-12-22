@@ -4,9 +4,11 @@ biographies (country, birth date) into data_cache/coach_people.json.
 Source: the league's v2 game stats, which name both coaches of every game since 2007-08.
 Entry per gamecode: ka/kb = coach code of the home (A) and away (B) team, ca/cb = the names; '' = unknown.
 
-Incremental: only games (from the season's play-by-play) missing from the cache are fetched, plus, for the current
-season, cached games with an unknown coach. The API allows a few hundred quick requests before answering 429 with a
-Retry-After of about five minutes, which is honoured.
+Incremental: only games (in the season's play-by-play or box scores) missing from the cache are fetched, plus, for the
+current season, cached games with an unknown coach. The API allows a few hundred quick requests before answering 429
+with a Retry-After of about five minutes. With --season or --all it is honoured every time. The default run (the nightly
+refresh) loses at most WAIT_BUDGET seconds to rate limits and failed requests, then stops with what it has: the next run
+fetches the rest.
 
 Usage: python fetch_coaches.py [--season S] [--all]
 """
@@ -14,6 +16,8 @@ import argparse
 import json
 import os
 import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 import pandas as pd
 import requests
@@ -28,34 +32,75 @@ HEADERS = {'Accept': 'application/json'}
 PAUSE = 0.5
 TRIES = 3
 MAX_WAIT = 600       # longest Retry-After honoured, seconds
+DEFAULT_WAIT = 60    # when a 429 has no readable Retry-After
+WAIT_BUDGET = 360    # default run: seconds in total that rate limits and failed requests may cost
 FLUSH_EVERY = 25
 
 
-def pbp_gamecodes(season):
-    path = pbp_source(season)
-    if not path or not os.path.exists(path):
-        return []
-    df = pd.read_csv(path, usecols=['Gamecode'], low_memory=False)
-    return sorted(int(g) for g in df['Gamecode'].dropna().unique())
+class BudgetSpent(Exception):
+    """The wait budget is used up: stop fetching."""
 
 
-def _get_json(session, url, params=None):
-    """Parsed JSON, or None after TRIES failures. A 429 waits for Retry-After."""
+class Budget:
+    """Seconds that waiting and failed requests may cost in total; None = no limit."""
+
+    def __init__(self, seconds=None):
+        self.left = seconds
+
+    def spend(self, seconds):
+        """Book `seconds`; raises BudgetSpent instead when they are more than what is left."""
+        if self.left is None:
+            return
+        if seconds > self.left:
+            raise BudgetSpent(f'{seconds:.0f}s more is over the {max(self.left, 0):.0f}s left')
+        self.left -= seconds
+
+
+def season_gamecodes(season, cache_dir=CACHE_DIR):
+    """Gamecodes in the season's play-by-play or box scores: a game can be missing from one of them."""
+    out = set()
+    for path, col in ((pbp_source(season), 'Gamecode'),
+                      (os.path.join(cache_dir, f'player_games_{season}.csv'), 'gamecode')):
+        if path and os.path.exists(path):
+            out.update(int(g) for g in pd.read_csv(path, usecols=[col], low_memory=False)[col].dropna().unique())
+    return sorted(out)
+
+
+def retry_after(value, now=None):
+    """Seconds to wait from a Retry-After header (seconds or an HTTP date), 0 to MAX_WAIT."""
+    try:
+        wait = float(value)
+    except (TypeError, ValueError):
+        try:
+            until = parsedate_to_datetime(value)
+            if until.tzinfo is None:
+                until = until.replace(tzinfo=timezone.utc)
+            wait = (until - (now or datetime.now(timezone.utc))).total_seconds()
+        except (TypeError, ValueError):
+            wait = DEFAULT_WAIT
+    return int(min(max(wait, 0), MAX_WAIT)) if wait == wait else DEFAULT_WAIT
+
+
+def _get_json(session, url, params=None, budget=None):
+    """Parsed JSON, or None after TRIES failures. A 429 waits for Retry-After. Raises BudgetSpent when waits and
+    failed requests cost more than `budget` allows."""
+    budget = budget or Budget()
     last = None
     for attempt in range(TRIES):
+        start = time.monotonic()
         try:
             r = session.get(url, params=params, headers=HEADERS, timeout=20)
-            if r.status_code == 429:
-                wait = min(int(r.headers.get('Retry-After') or 60), MAX_WAIT)
-                print(f'  rate limited, waiting {wait}s', flush=True)
-                time.sleep(wait + 1)
-                last = 'rate limited'
-                continue
-            r.raise_for_status()
-            return r.json()
+            limited = r.status_code == 429
+            if not limited:
+                r.raise_for_status()
+                return r.json()
+            last, wait = 'rate limited', retry_after(r.headers.get('Retry-After')) + 1
         except Exception as e:  # noqa: BLE001 - network/JSON errors alike
-            last = e
-            time.sleep(PAUSE * (attempt + 1))
+            limited, last, wait = False, e, PAUSE * (attempt + 1)
+        budget.spend(time.monotonic() - start + wait)
+        if limited:
+            print(f'  rate limited, waiting {wait}s', flush=True)
+        time.sleep(wait)
     print(f'  {url}: giving up ({last})')
     return None
 
@@ -84,8 +129,9 @@ def _save(path, data):
     os.replace(tmp, path)
 
 
-def fetch_season(season, cache_dir=CACHE_DIR, session=None):
-    """Fetch the coaches of games not yet cached; returns how many were newly fetched."""
+def fetch_season(season, cache_dir=CACHE_DIR, session=None, budget=None):
+    """Fetch the coaches of games not yet cached; returns how many were newly fetched. What was fetched is saved even
+    when the budget runs out (BudgetSpent)."""
     session = session or requests.Session()
     path = os.path.join(cache_dir, f'coaches_{season}.json')
     data = _load(path)
@@ -96,31 +142,34 @@ def fetch_season(season, cache_dir=CACHE_DIR, session=None):
             return True
         return season == CURRENT_SEASON and not (e['ka'] and e['kb'])
     got = unsaved = 0
-    for gc in [g for g in pbp_gamecodes(season) if needed(g)]:
-        payload = _get_json(session, f'{BASE.format(season=season)}/games/{gc}/stats')
-        if payload is not None:
-            entry = parse_game(payload)
-            unsaved += data.get(str(gc)) != entry
-            data[str(gc)] = entry
-            got += 1
-            if unsaved >= FLUSH_EVERY:
-                _save(path, data)
-                unsaved = 0
-        time.sleep(PAUSE)
-    if unsaved:
-        _save(path, data)
-    print(f'{season}: {got} game(s) fetched, {len(data)} cached', flush=True)
+    try:
+        for gc in [g for g in season_gamecodes(season, cache_dir) if needed(g)]:
+            payload = _get_json(session, f'{BASE.format(season=season)}/games/{gc}/stats', budget=budget)
+            if payload is not None:
+                entry = parse_game(payload)
+                unsaved += data.get(str(gc)) != entry
+                data[str(gc)] = entry
+                got += 1
+                if unsaved >= FLUSH_EVERY:
+                    _save(path, data)
+                    unsaved = 0
+            time.sleep(PAUSE)
+    finally:
+        if unsaved:
+            _save(path, data)
+        print(f'{season}: {got} game(s) fetched, {len(data)} cached', flush=True)
     return got
 
 
-def fetch_people(seasons, cache_dir=CACHE_DIR, session=None):
+def fetch_people(seasons, cache_dir=CACHE_DIR, session=None, budget=None):
     """Country and birth date of every coach listed in `seasons`, merged into coach_people.json."""
     session = session or requests.Session()
     path = os.path.join(cache_dir, PEOPLE_FILE)
     people = _load(path)
     before = json.dumps(people, sort_keys=True)
     for season in seasons:
-        d = _get_json(session, f'{BASE.format(season=season)}/people', {'personType': 'E', 'limit': 500})
+        d = _get_json(session, f'{BASE.format(season=season)}/people', {'personType': 'E', 'limit': 500},
+                      budget)
         rows = d.get('data', []) if isinstance(d, dict) else d or []
         for row in rows:
             p = row.get('person') or {}
@@ -136,15 +185,20 @@ def fetch_people(seasons, cache_dir=CACHE_DIR, session=None):
     return people
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--season', type=int, default=CURRENT_SEASON)
+def main(argv=None, cache_dir=CACHE_DIR, session=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--season', type=int, help='one season (default: the current one, with a limit on waiting)')
     ap.add_argument('--all', action='store_true', help='every season')
-    args = ap.parse_args()
-    seasons = ALL_SEASONS if args.all else [args.season]
-    fetch_people(seasons)
-    for s in seasons:
-        fetch_season(s)
+    args = ap.parse_args(argv)
+    seasons = ALL_SEASONS if args.all else [args.season or CURRENT_SEASON]
+    budget = Budget(None if args.all or args.season else WAIT_BUDGET)
+    try:
+        for s in seasons:       # games first: a coach missing from the people file still has a name
+            fetch_season(s, cache_dir, session, budget)
+        fetch_people(seasons, cache_dir, session, budget)
+    except BudgetSpent as e:
+        print(f'fetch_coaches: stopped early, the league API is limiting or failing requests ({e}). '
+              'What was fetched is saved; the next run gets the rest.', flush=True)
 
 
 if __name__ == '__main__':

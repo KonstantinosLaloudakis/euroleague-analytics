@@ -26,6 +26,7 @@ def test_coach_pages_run_after_their_inputs():
     order = _step_order()
     for step in ('fetch_player_games.py', 'fetch_coaches.py', 'build_timeouts.py'):
         assert order.index(step) < order.index('build_coaches.py')
+    assert order.index('fetch_player_games.py') < order.index('fetch_coaches.py')
 
 
 def test_refresh_workflow_commits_the_coach_caches():
