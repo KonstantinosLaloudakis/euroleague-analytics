@@ -50,6 +50,12 @@ FOLDS = 5
 REPEATS = 8              # independent splits of each season's games while the box weights are learned
 FOLD_SEED = 99
 
+# Every rating on the site must come from the same settings: they are stored with the ratings, and a change means a
+# full rebuild (build_impact.stored_constants).
+SETTINGS = {'alpha_player': ALPHA_PLAYER, 'alpha_team': ALPHA_TEAM, 'prior_weight': PRIOR_WEIGHT,
+            'rate_prior_min': RATE_PRIOR_MIN, 'games_prior': GAMES_PRIOR}
+
+BASIC_FOLDS = 5
 BASIC_ALPHAS = [0.01, 0.1, 1, 10, 50, 100, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000]
 FALLBACK_REPLACEMENT = -2.0
 
@@ -209,10 +215,12 @@ def basic_rapm(stints):
             row.append(i)
             col.append(j)
             val.append(v)
+    if len(stints) < BASIC_FOLDS:       # too few to cross-validate: no evidence, average players
+        return dict.fromkeys(codes, 0.0)
     X = csr_matrix((val, (row, col)), shape=(len(stints), n + 1))
     w = np.array([s['poss'] / 2 for s in stints])
     y = np.array([s['pa'] - s['pb'] for s in stints]) / w * 100
-    return dict(zip(codes, RidgeCV(alphas=BASIC_ALPHAS, cv=5).fit(X, y, sample_weight=w).coef_))
+    return dict(zip(codes, RidgeCV(alphas=BASIC_ALPHAS, cv=BASIC_FOLDS).fit(X, y, sample_weight=w).coef_))
 
 
 def fit_rapm(stints, box, model=None):

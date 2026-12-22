@@ -188,8 +188,7 @@ def compute_constants(singles, metas, boxes, gp_max, box_model):
         'ppw_r2': round(ppw['r2'], 4), 'ppw_n': ppw['n'],
         'min_poss_season': MIN_POSS_SEASON, 'min_poss_current': min_poss_current(gp_max),
         'min_poss_3': MIN_POSS_3, 'min_seasons_career': MIN_SEASONS_CAREER, 'current_season': CURRENT_SEASON,
-        'alpha_player': impact.ALPHA_PLAYER, 'alpha_team': impact.ALPHA_TEAM, 'prior_weight': impact.PRIOR_WEIGHT,
-        'box_model': box_model,
+        **impact.SETTINGS, 'box_model': box_model,
     }
 
 
@@ -363,14 +362,15 @@ def build_current(onoff_dir, cache_dir, out_dir, constants):
 
 
 def stored_constants(out_dir=OUT_DIR):
-    """constants from index.json, or None when the file is missing or has no box model for today's features."""
+    """constants from index.json, or None when it is missing or was built with other features or settings."""
     try:
         with open(os.path.join(out_dir, 'index.json'), encoding='utf-8') as f:
             constants = json.load(f)['constants']
     except (OSError, ValueError, KeyError):
         return None
     model = constants.get('box_model') or {}
-    return constants if model.get('features') == impact.FEATURES else None
+    same = all(constants.get(k) == v for k, v in impact.SETTINGS.items())
+    return constants if same and model.get('features') == impact.FEATURES else None
 
 
 def main(argv=None, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir=OUT_DIR):

@@ -369,3 +369,8 @@ def test_resolve_replacement_bounds():
 def test_wins_added_formula():
     assert abs(impact.wins_added(2.0, 1000, -2.0, 30.0) - 40 / 30) < 1e-12
     assert impact.wins_added(-3.0, 500, -2.0, 30.0) < 0
+
+
+def test_basic_rapm_with_too_few_stints_to_cross_validate_is_zero():
+    stints = [dict(g=1, a=list('ABCDE'), b=list('FGHIJ'), pa=10.0, pb=5.0, poss=10.0, home=1)] * 3
+    assert impact.basic_rapm(stints) == dict.fromkeys('ABCDEFGHIJ', 0.0)

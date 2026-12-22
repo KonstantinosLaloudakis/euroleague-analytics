@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 import build_impact as bi
+import impact
 from season_config import ALL_SEASONS
 
 S1, S2 = ALL_SEASONS[-2], ALL_SEASONS[-1]
@@ -316,3 +317,19 @@ def test_current_season_without_stints_writes_nothing(tmp_path):
     before = {n: _load(d, n) for n in os.listdir(d['out_dir'])}
     assert bi.main([], **d) == 0
     assert {n: _load(d, n) for n in os.listdir(d['out_dir'])} == before
+
+
+def test_committed_index_was_built_with_the_current_features_and_settings():
+    # None means someone changed impact.py without `build_impact.py --all`: CI would rebuild every season.
+    constants = bi.stored_constants(os.path.join(os.path.dirname(__file__), '..', 'docs', 'data', 'impact'))
+    assert constants is not None and constants['box_model'] is not None
+
+
+def test_changed_settings_make_the_stored_constants_unusable(tmp_path, monkeypatch):
+    constants = {**impact.SETTINGS, 'box_model': {'features': impact.FEATURES}}
+    (tmp_path / 'index.json').write_text(json.dumps({'constants': constants}), encoding='utf-8')
+    assert bi.stored_constants(str(tmp_path)) == constants
+    for key in impact.SETTINGS:
+        with monkeypatch.context() as m:
+            m.setitem(impact.SETTINGS, key, -1)
+            assert bi.stored_constants(str(tmp_path)) is None

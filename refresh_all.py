@@ -205,13 +205,14 @@ def main():
             'Building per-game rotation files',
             'build_rotations.py'
         )))
-        results.append(('RAPM Ratings', run_step(
-            'Computing Regularized Adjusted Plus-Minus (RAPM)',
-            'calculate_rapm.py'
-        )))
+        # Impact first: it stores the box-score weights that RAPM uses.
         results.append(('Impact Ratings', run_step(
             'Computing all-time impact ratings',
             'build_impact.py'
+        )))
+        results.append(('RAPM Ratings', run_step(
+            'Computing Regularized Adjusted Plus-Minus (RAPM)',
+            'calculate_rapm.py'
         )))
         results.append(('Shot Quality', run_step(
             'Building shot-location quality (expected points)',

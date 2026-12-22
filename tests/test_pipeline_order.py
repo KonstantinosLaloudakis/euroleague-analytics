@@ -33,3 +33,9 @@ def test_refresh_workflow_commits_the_coach_caches():
     src = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
     assert 'data_cache/coaches_*.json' in add and 'data_cache/coach_people.json' in add
+
+
+def test_impact_ratings_run_before_rapm():
+    # build_impact.py stores the box-score weights calculate_rapm.py reads.
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert src.index("'build_impact.py'") < src.index("'calculate_rapm.py'")
