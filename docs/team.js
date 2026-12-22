@@ -101,6 +101,8 @@ function renderDeepDive(team) {
     document.getElementById('dd-net').textContent     = `Net Rtg ${netSign}${team.adj_net}`;
     document.getElementById('dd-net').style.color     = team.adj_net >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
 
+    renderCoach(team.team);
+
     // KPIs — fix 1: add league rank sub-label
     document.getElementById('kpi-adjoff').textContent  = team.adj_off;
     document.getElementById('kpi-adjoff').style.color  = offRank <= 5 ? 'var(--accent-green)' : offRank >= 15 ? 'var(--accent-red)' : 'var(--text-primary)';
@@ -137,6 +139,30 @@ function renderDeepDive(team) {
 
     // Playoff odds
     renderPlayoffOdds(team, color);
+}
+
+// ── Coach line in the header (coach of the team's latest game) ─────────────
+let _coachesPromise = null;
+function loadCoaches() {
+    if (!_coachesPromise) {
+        _coachesPromise = fetchJSON('data/coaches/index.json').catch(err => {
+            console.warn('coaches/index.json unavailable:', err);
+            return null;
+        });
+    }
+    return _coachesPromise;
+}
+
+function renderCoach(teamCode) {
+    const el = document.getElementById('dd-coach');
+    el.hidden = true;
+    loadCoaches().then(index => {
+        const code = index && index.current && index.current[teamCode];
+        const coach = code && index.coaches.find(c => c.c === code);
+        if (!coach || _selected !== teamCode) return;   // unknown, or another team was picked meanwhile
+        el.innerHTML = `Coach:&nbsp;<a href="coaches.html?code=${encodeURIComponent(code)}">${PlayerNames.escape(coach.n)}</a>`;
+        el.hidden = false;
+    });
 }
 
 function renderSplit(recId, barId, rec, color) {

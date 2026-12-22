@@ -1,5 +1,5 @@
 /* Site navigation: menu data, pure search helpers, and (in a browser) the
-   rendering of <nav id="site-nav"> plus the player/team search box.
+   rendering of <nav id="site-nav"> plus the player/team/coach search box.
    Every page includes it right after its empty <nav> placeholder, so the bar is
    built synchronously before the rest of the page renders.
    Wrapped in an IIFE so it defines no browser globals (it reads PlayerNames from
@@ -19,6 +19,7 @@
     ] },
     { label: 'Teams', links: [
       { href: 'team.html', text: 'Team Deep-Dive' },
+      { href: 'coaches.html', text: 'Coaches' },
       { href: 'pace.html', text: 'Pace' },
       { href: 'h2h.html', text: 'Head-to-Head' },
       { href: 'game-control.html', text: 'Game Control' },
@@ -88,6 +89,13 @@
     return queryTokens.every(q => nameTokens.some(t => t.startsWith(q)));
   }
 
+  // Index row of docs/data/coaches/index.json: n = "First Last", t = team codes, f/l = first and last season.
+  function coachDetail(c) {
+    const teams = c.t.length > 3 ? c.t.length + ' teams' : c.t.join('/');
+    return 'Coach · ' + teams + ' · ' + (c.f === c.l ? c.f : c.f + '–' + c.l);
+  }
+
+  // index.coaches is optional: the search works without it.
   function search(index, query, limit = 8) {
     const q = tokens(query);
     if (!q.length) return [];
@@ -102,24 +110,39 @@
       scored.push({
         surnameHit: surname.some(t => t.startsWith(q[0])),
         active: p.l === index.season,
-        p,
+        coach: false,
+        seasons: p.s,
+        name: p.n,
+        item: {
+          type: 'player',
+          href: 'player.html?code=' + encodeURIComponent(p.c),
+          label: playerLabel(p.n),
+          detail: p.t + ' · ' + (p.f === p.l ? p.f : p.f + '–' + p.l),
+        },
+      });
+    }
+    for (const c of index.coaches || []) {
+      const name = tokens(c.n);
+      if (!matchesAll(q, name)) continue;
+      scored.push({
+        surnameHit: name.slice(1).some(t => t.startsWith(q[0])),
+        active: !!c.a,
+        coach: true,
+        seasons: c.gp,
+        name: c.n,
+        item: { type: 'coach', href: 'coaches.html?code=' + encodeURIComponent(c.c), label: c.n, detail: coachDetail(c) },
       });
     }
     scored.sort((a, b) =>
-      (b.surnameHit - a.surnameHit) || (b.active - a.active) ||
-      (b.p.s - a.p.s) || a.p.n.localeCompare(b.p.n));
-    const players = scored.map(({ p }) => ({
-      type: 'player',
-      href: 'player.html?code=' + encodeURIComponent(p.c),
-      label: playerLabel(p.n),
-      detail: p.t + ' · ' + (p.f === p.l ? p.f : p.f + '–' + p.l),
-    }));
-    return teams.concat(players).slice(0, limit);
+      (b.surnameHit - a.surnameHit) || (b.active - a.active) || (a.coach - b.coach) ||
+      (b.seasons - a.seasons) || a.name.localeCompare(b.name));
+    return teams.concat(scored.map(s => s.item)).slice(0, limit);
   }
 
   /* ── DOM: rendering ─────────────────────────────────────────────── */
 
   const SEARCH_INDEX_URL = 'data/current/search_index.json';
+  const COACH_INDEX_URL = 'data/coaches/index.json';
   const SEARCH_ICON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" ' +
     'stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>' +
     '<path d="m20 20-4-4"/></svg>';
@@ -156,7 +179,7 @@
   function renderSearchBox() {
     const input = h('input', {
       type: 'search', id: 'nav-search-input', class: 'nav-search-input',
-      placeholder: 'Search players, teams', 'aria-label': 'Search players and teams',
+      placeholder: 'Player, team or coach', 'aria-label': 'Search players, teams and coaches',
       role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
       'aria-controls': 'nav-search-listbox', autocomplete: 'off', spellcheck: 'false',
     });
@@ -255,6 +278,8 @@
   function setupSearch(ui, bar) {
     const { input, list, status, message, panel } = ui;
     let index = null;
+    let coaches = null;       // optional: without it the search covers players and teams
+    let coachesAsked = false;
     let failed = false;
     let pending = null;
     let results = [];
@@ -262,7 +287,21 @@
 
     // Fetched on first use only; if the user typed meanwhile, their current
     // query runs when the index lands.
+    function loadCoaches() {
+      if (coachesAsked) return;
+      coachesAsked = true;
+      fetch(COACH_INDEX_URL)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(data => {
+          coaches = Array.isArray(data.coaches) ? data.coaches : null;
+          // Refresh open results, unless the user is already moving through them.
+          if (index && !panel.hidden && active <= 0) update();
+        })
+        .catch(() => { coachesAsked = false; });
+    }
+
     function loadIndex() {
+      loadCoaches();
       if (index || pending) return;
       pending = fetch(SEARCH_INDEX_URL)
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -316,8 +355,8 @@
       if (!q) return close();
       if (failed) return showMessage('Search is unavailable right now.');
       if (!index) { loadIndex(); return showMessage('Loading…'); }
-      const items = search(index, q);
-      if (!items.length) return showMessage('No players or teams match "' + q + '"');
+      const items = search(Object.assign({}, index, { coaches }), q);
+      if (!items.length) return showMessage('No players, teams or coaches match "' + q + '"');
       showResults(items);
     }
 

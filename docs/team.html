@@ -80,6 +80,10 @@
             color: var(--text-secondary);
         }
 
+        .dd-coach { font-size: 0.9rem; color: var(--text-secondary); }
+        .dd-coach a { display: inline-flex; align-items: center; min-height: 44px; }
+        .dd-coach[hidden] { display: none; }
+
         .dd-rank-badge {
             background: var(--bg-input);
             border: 1px solid var(--border);
@@ -339,6 +343,7 @@
                 <div>
                     <div class="dd-team-name" id="dd-name"></div>
                     <span class="dd-record" id="dd-record"></span>
+                    <p class="dd-coach" id="dd-coach" hidden></p>
                 </div>
                 <span class="dd-rank-badge" id="dd-rank"></span>
                 <span class="dd-rank-badge" id="dd-net"></span>

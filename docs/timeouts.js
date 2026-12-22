@@ -175,7 +175,10 @@ const COLS = [
 
 function coachCell(r) {
   const logos = '<span class="to-logos">' + r.teams.map(t => TeamLogos.html(t, { size: 22 })).join('') + '</span>';
-  const name = r.key ? '<b>' + esc(r.name) + '</b>' : '<span class="nr">' + esc(r.name) + '</span><small>' + esc(r.teams.join(', ')) + '</small>';
+  // A league code opens the coach page (keys with other characters come from older data files).
+  const link = /^[A-Z0-9]+$/.test(r.key || '');
+  const name = link ? '<a class="to-coach-link" href="coaches.html?code=' + encodeURIComponent(r.key) + '">' + esc(r.name) + '</a>'
+    : r.key ? '<b>' + esc(r.name) + '</b>' : '<span class="nr">' + esc(r.name) + '</span><small>' + esc(r.teams.join(', ')) + '</small>';
   return '<div class="to-coach">' + logos + '<span>' + name + '</span></div>';
 }
 
@@ -212,15 +215,13 @@ function renderCoaches(season) {
   const note = to.showAll
     ? 'Showing every coach. Small samples are shrunk toward zero, but treat rows with few timeouts as noise.'
     : hidden + ' more with fewer than ' + min + ' runs faced hidden; use &ldquo;Show all&rdquo; to list them.';
-  const nr = season !== 'all' && !rows.some(r => r.coach)
-    ? '<p class="to-note">Coach names are recorded from 2015-16; earlier seasons list teams only.</p>' : '';
   $('to-coaches').innerHTML = '<div class="to-scroll"><table class="to-table"><thead><tr>' + head + '</tr></thead><tbody>'
     + body + '</tbody></table></div>'
     + '<p class="to-note"><b>Timeout edge</b>: net points over the next 2 minutes after the coach&rsquo;s timeouts, minus what the'
     + ' same coach&rsquo;s team got at the same run sizes without one, per timeout. Comparing with the same team, not the league,'
     + ' keeps team strength out of it. Small samples are shrunk toward zero. ' + note + '</p>'
     + '<p class="to-note"><b>ATO edge</b>: points per possession after the coach&rsquo;s timeouts minus what the same coach&rsquo;s team scored on'
-    + ' other dead-ball possessions (shrunk toward the league rate), per after-timeout possession, shrunk toward zero by n / (n + ' + c.ato_prior_k + ').</p>' + nr;
+    + ' other dead-ball possessions (shrunk toward the league rate), per after-timeout possession, shrunk toward zero by n / (n + ' + c.ato_prior_k + ').</p>';
 }
 
 let toCoachFile = null;
@@ -276,9 +277,8 @@ async function init() {
     $('to-ice').innerHTML = ErrorState.loadFailed();
     return;
   }
-  const first = to.index.constants.coach_first_season;
   $('to-vseason').innerHTML = options('All seasons', to.index.seasons);
-  $('to-cseason').innerHTML = options('All seasons (' + seasonLabel(first) + ' on)', to.index.seasons);
+  $('to-cseason').innerHTML = options('All seasons', to.index.seasons);
   $('to-aseason').innerHTML = options('All seasons', to.index.seasons);
   $('to-iseason').innerHTML = options('All seasons', to.index.seasons);
   bind();

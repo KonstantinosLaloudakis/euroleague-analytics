@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Coaches — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Every Euroleague head coach since 2007-08: wins and losses, playoffs, titles, head-to-head records, style of play, and whether changing coach helps.">
+  <meta property="og:title" content="Coaches — Euroleague Analytics">
+  <meta property="og:description" content="Career records and style of play for every Euroleague head coach since 2007-08.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .co-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; --bar: #3b82f6; }
+    .co-page [hidden] { display: none; }
+    .co-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; min-width: 0; }
+    .co-card h2 { font-family: 'Outfit', sans-serif; font-size: 20px; margin: 0 0 6px; scroll-margin-top: 5rem; }
+    .co-card h3 { font-size: 14px; font-weight: 700; margin: 18px 0 4px; }
+    .co-lead { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; }
+    .co-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+    .co-sentence { font-size: 16px; line-height: 1.5; margin: 0 0 14px; }
+    .co-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+
+    .co-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+    .co-head h2 { margin: 0; }
+    .co-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .co-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .co-field > span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .co-field select {
+      min-height: 44px; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 16px; max-width: 100%;
+    }
+    .co-btn {
+      min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .co-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+    .co-btn[aria-pressed=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .co-more { margin-top: 12px; }
+
+    .co-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .co-table th { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text-muted);
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    .co-table th.sortable { padding: 0; }
+    .co-table th button { min-height: 44px; padding: 8px; width: 100%; background: none; border: 0; color: inherit; font: inherit;
+      text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: inherit; }
+    .co-table th[aria-sort] { color: var(--accent-green); }
+    .co-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle;
+      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .co-table th.l, .co-table td.l { text-align: left; }
+    .co-table small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+    .co-table td.wrap { white-space: normal; min-width: 150px; }
+    .co-table tr.grp td { padding-top: 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .co-link { color: var(--text-primary); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
+    .co-link:hover, .co-link:focus-visible { color: var(--text-purple); text-decoration: underline; }
+    .co-logos { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .co-who { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .co-change { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+    .co-change > span { display: inline-flex; align-items: center; white-space: nowrap; }
+    .co-table small.co-team { display: flex; gap: 6px; }
+    .co-team { display: flex; align-items: center; gap: 8px; }
+    .co-tcode { display: none; }
+    .co-champ { color: var(--accent-gold); font-weight: 700; }
+    .co-pos { color: var(--accent-green); }
+    .co-neg { color: var(--text-red); }
+
+    .co-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+    .co-back:hover { text-decoration: underline; }
+    .co-teams { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; font-size: 14px; list-style: none; padding: 0; }
+    .co-teams li { display: flex; align-items: center; gap: 8px; }
+    .co-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .co-tile { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
+    .co-tile b { display: block; font-family: 'Outfit', sans-serif; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .co-tile span { display: block; font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .co-tile small { display: block; font-size: 12px; color: var(--text-muted); }
+
+    .co-style { border-top: 1px solid var(--border); padding: 10px 0; display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 128px; gap: 4px 16px; align-items: center; }
+    .co-style-what b { display: block; font-size: 14px; }
+    .co-style-what small, .co-style-val small { display: block; font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+    .co-track { position: relative; height: 14px; background: var(--bg-secondary); border-radius: 3px; }
+    .co-track i { position: absolute; top: 0; bottom: 0; background: var(--bar); border-radius: 2px; }
+    .co-track i.good { background: var(--accent-green); }
+    .co-track i.bad { background: var(--accent-red); }
+    .co-track::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-secondary); }
+    .co-rank { font-size: 13px; color: var(--text-primary); margin-top: 6px; }
+    .co-style-val { text-align: right; font-variant-numeric: tabular-nums; }
+    .co-style-val b { font-size: 16px; }
+    .co-axis { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 128px; gap: 16px; font-size: 12px; color: var(--text-muted); padding-bottom: 6px; }
+    .co-axis div { grid-column: 2; display: flex; justify-content: space-between; }
+
+    @media (max-width: 760px) { .co-two { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+    @media (max-width: 640px) {
+      .co-page { padding: 14px 12px; }
+      .co-card { padding: 14px 12px; }
+      .co-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .co-controls { width: 100%; }
+      .co-field { flex: 1 1 130px; }
+      .co-tname { display: none; }
+      .co-tcode { display: inline; }
+      .co-table td.wrap { min-width: 124px; }
+      .co-field select { width: 100%; }
+      .co-table td, .co-table th:not(.sortable), .co-table th button { padding-left: 6px; padding-right: 6px; }
+      .co-list td.l { max-width: 150px; white-space: normal; }
+      .co-link { min-height: 44px; min-width: 44px; line-height: 1.25; }
+      .co-style { grid-template-columns: minmax(0, 1fr) auto; }
+      .co-style-bar { grid-column: 1 / -1; grid-row: 2; }
+      .co-axis { grid-template-columns: minmax(0, 1fr); }
+      .co-axis div { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="co-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="co-title">Coaches</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle" id="co-sub">Every Euroleague head coach since 2007-08</p>
+    </header>
+
+    <div id="co-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="timeouts-core.js"></script>
+  <script src="coaches-core.js"></script>
+  <script src="coaches.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

@@ -39,6 +39,9 @@ const TEAM_NAMES = {
     KLA:'Neptunas Klaipeda', LEM:'Le Mans', LMG:'Limoges', NAN:'SLUC Nancy',
     NIK:'Budivelnik Kyiv', NOV:'Nizhny Novgorod', NTR:'Nanterre', ROA:'Roanne',
     STR:'Strasbourg', TIV:'Lokomotiv Kuban',
+    ARI:'Aris', AVE:'Avellino', CHA:'Charleroi', CHO:'Cholet', CTU:'Cantu',
+    JOV:'Joventut', KSK:'Karsiyaka', MAR:'Maroussi', NIO:'Panionios', OLD:'Oldenburg',
+    ORL:'Orleans', SAS:'Dinamo Sassari', ZAG:'KK Zagreb',
 };
 
 // ── Team home-arena timezones (IANA) ────────────────────────────────────

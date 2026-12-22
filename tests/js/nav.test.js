@@ -36,7 +36,8 @@ test('currentPage', () => {
 test('NAV_GROUPS', () => {
   assert.deepEqual(nav.NAV_GROUPS.map(g => g.label), ['Season', 'Teams', 'Players', 'History']);
   const links = nav.NAV_GROUPS.flatMap(g => g.links);
-  assert.equal(links.length, 24);
+  assert.equal(links.length, 25);
+  assert.ok(nav.NAV_GROUPS.find(g => g.label === 'Teams').links.some(l => l.href === 'coaches.html' && l.text === 'Coaches'));
   assert.ok(!links.some(l => l.href === 'series.html'));
   assert.deepEqual(nav.NAV_ABOUT, { href: 'about.html', text: 'About' });
 });
@@ -86,6 +87,30 @@ test('search ranking and detail', () => {
   assert.ok(r.find(x => x.label === 'Tyrique Jones').detail.startsWith('OLY/PAR'));
   assert.equal(r.find(x => x.label === 'Old Jones').detail, 'BAR · 2010–2012');
   assert.equal(nav.search(INDEX, 'doncic')[0].detail, 'RMB · 2018');
+});
+
+const COACHES = [
+  { c: 'WBC', n: 'Zeljko Obradovic', t: ['PAN', 'ULK', 'PAR'], f: 2007, l: 2026, gp: 380, a: true },
+  { c: 'JUO', n: 'Vassilis Spanoulis', t: ['MCO'], f: 2024, l: 2024, gp: 30, a: false },
+  { c: '001869', n: 'Georgios Bartzokas', t: ['MAR', 'TIV', 'BAR', 'OLY'], f: 2009, l: 2026, gp: 380, a: true },
+];
+
+test('search finds coaches by any part of the name, with link and detail', () => {
+  const index = { ...INDEX, coaches: COACHES };
+  const [r] = nav.search(index, 'obradovic zel');
+  assert.deepEqual(r, { type: 'coach', href: 'coaches.html?code=WBC', label: 'Zeljko Obradovic', detail: 'Coach · PAN/ULK/PAR · 2007–2026' });
+  assert.equal(nav.search(index, 'bartz')[0].detail, 'Coach · 4 teams · 2009–2026');
+  assert.equal(nav.search(index, 'spanoulis')[0].detail, 'Coach · MCO · 2024');
+});
+
+test('a coach who also played is listed under both, the player first', () => {
+  const index = { ...INDEX, coaches: COACHES, players: INDEX.players.concat([P('JUO', 'SPANOULIS, VASSILIS', 'OLY', 2007, 2020, 14)]) };
+  assert.deepEqual(nav.search(index, 'spanoulis').map(r => r.href), ['player.html?code=JUO', 'coaches.html?code=JUO']);
+});
+
+test('search works when the coach index did not load', () => {
+  assert.equal(nav.search({ ...INDEX, coaches: null }, 'vez').length, 1);
+  assert.deepEqual(nav.search(INDEX, 'obradovic'), []);
 });
 
 test('search limit', () => {
