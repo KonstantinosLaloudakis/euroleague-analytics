@@ -38,11 +38,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
   30 cm bins. Adopt only what beats the current model on held-out shots and on first-half → second-half prediction.
 - **Stronger box prior for impact ratings.** The prior (Ridge alpha 10 on unscaled per-minute stats) explains 1–6% of RAPM. A standardized-feature prior raised that to 9–30% and widened rating spread, but moved current-season RAPM to r 0.81 vs the old one and dropped Spanoulis from #10 to #24 (on the old, pre-fix units; see superpowers/reports/2026-12-12-impact-validation.md). Revisit with a validation pass.
 
-- **Rebuild Replay files with the ML model.** The `docs/data/{S}/*.json` files for 2007–2024 were built with the
-  analytic fallback formula (no joblib at the time); only 2025 on use the ML model that Big Moments uses. Rebuild with
-  `preprocess_wp_data.py --seasons 2007 … 2024`. Ripple: GCI history and every other replay-derived number (comebacks,
-  game-winner and game-record lists built from replay WP) will shift, so check them before and after.
-
 - **Late substitution stamps about a minute off.** Lineup repairs place late substitution rows at their own
   stamp; in 7 already-valid games (e.g. 2025-26 game 116) that stamp is ~60 s off (round-minute stamps, or after an
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
@@ -174,3 +169,5 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   Done (`0f87f1ab`, `f17c3cea`, data `c33a6f22`): the whole pipeline walks play-by-play in file order
   (`pbp_order.in_play_order`); every season rebuilt. After-timeout possessions 17,881 -> 18,327; 60 Replay games that
   ended below an earlier score now end on the official result.
+  The same rebuild put every season's Replay files on the ML win-probability model (2007-2024 had used the analytic
+  formula); GCI History (`calculate_gci_historical.py`) was rebuilt from them afterwards.
