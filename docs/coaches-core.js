@@ -83,24 +83,27 @@
   };
   const CANCELLED = 2019;   // stopped in March 2020, no champion
 
-  function finishTxt(row, currentSeason) {
-    if (row.finish === 'rs' && !row.left) {
-      if (row.season === currentSeason) return 'In progress';
-      if (row.season === CANCELLED) return 'Season cancelled';
+  /* index = data/coaches/index.json: `season` is the latest one with games, `playing` the teams whose season is not over. */
+  function finishTxt(row, index) {
+    if (row.season === index.season && !row.left && (index.playing || []).includes(row.team)) {
+      return row.finish === 'rs' ? 'In progress' : FINISH[row.finish] + ', in progress';
     }
+    if (row.finish === 'rs' && !row.left && row.season === CANCELLED) return 'Season cancelled';
     return FINISH[row.finish] || row.finish;
   }
 
-  /* took_over / left are literal: another coach had the team's first / last game (so far). */
+  /* took_over / left are literal: another coach had the team's first / last game (so far). `before` = the team's games
+     before this coach's first: with only one, the coach may just have missed the opening game. */
   function seasonNote(row, currentSeason) {
     const now = row.season === currentSeason;
+    const came = row.before === 1 ? 'In charge from the second game' : 'Took over during the season';
     if (row.took_over && row.left) {
       return row.gp <= 3 ? 'Stand-in, ' + games(row.gp)
-        : 'Took over during the season, not in charge ' + (now ? 'of the latest game' : 'at the end');
+        : came + ', not in charge ' + (now ? 'of the latest game' : 'at the end');
     }
     if (row.took_over) {
       if (row.gp <= 3) return 'Came in for the ' + (now ? 'latest' : 'last') + (row.gp === 1 ? ' game' : ' games');
-      return 'Took over during the season';
+      return came;
     }
     if (row.left) return 'Not in charge ' + (now ? 'of the latest game' : 'at the end');
     return '';
@@ -163,6 +166,8 @@
 
   /* ── Coaching changes ───────────────────────────────────────── */
 
+  const SIMILAR = 'similar teams that didn\u2019t change coach at that point';
+
   /* 'none' = the difference is under two standard errors (or cannot be judged). */
   function bounceVerdict(b) {
     if (!b || !b.n || b.diff == null) return 'nodata';
@@ -175,14 +180,14 @@
     if (v === 'nodata') return 'Not enough coaching changes yet to say.';
     const x = Math.abs(b.diff).toFixed(1);
     if (v === 'better') {
-      return 'It seems to: teams that changed coach did ' + x + ' points a game better than similar teams that kept theirs.';
+      return 'It seems to: teams that changed coach did ' + x + ' points a game better than ' + SIMILAR + '.';
     }
     if (v === 'worse') {
-      return 'It does not look like it: teams that changed coach did ' + x + ' points a game worse than similar teams that kept theirs.';
+      return 'It does not look like it: teams that changed coach did ' + x + ' points a game worse than ' + SIMILAR + '.';
     }
     return b.post > b.pre && b.expected > b.pre
-      ? 'No measurable difference. Teams do play better after changing coach, but similar teams that kept their coach recover about as much.'
-      : 'No measurable difference between teams that changed coach and similar teams that kept theirs.';
+      ? 'No measurable difference. Teams do play better after changing coach, but ' + SIMILAR + ' recover about as much.'
+      : 'No measurable difference between teams that changed coach and ' + SIMILAR + '.';
   }
 
   const gain = c => (c.expected == null ? null : c.post - c.expected);

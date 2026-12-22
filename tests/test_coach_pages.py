@@ -158,6 +158,11 @@ def test_took_over_and_left():
                      'BB': (False, False)}      # an unknown coach in the first game is not "another coach"
 
 
+def test_before_counts_the_teams_earlier_games():
+    out = rec(games([('AAA', 'BBB', 1, 'AA', 'BB'), ('AAA', 'CCC', 1, 'CC', None), ('AAA', 'BBB', 1, 'AA', 'DD')]))
+    assert {c: p['seasons'][0]['before'] for c, p in out.items()} == {'AA': 0, 'BB': 0, 'CC': 1, 'DD': 1}
+
+
 def test_splits():
     s = rec(games([('AAA', 'BBB', 5, 'AA', 'BB'), ('BBB', 'AAA', 6, 'BB', 'AA'), ('AAA', 'BBB', 12, 'AA', 'BB', 'TS', 1),
                    ('AAA', 'BBB', -1, 'AA', 'BB', 'FF')]))['AA']['splits']
@@ -251,7 +256,7 @@ def test_change_pre_and_post_skip_stand_ins(monkeypatch):
     assert b['expected'] is None and b['diff'] is None and b['se'] is None      # no team kept its coach
 
 
-def test_expected_is_the_kernel_mean_of_teams_that_kept_their_coach(monkeypatch):
+def test_expected_is_the_kernel_mean_of_similar_teams(monkeypatch):
     monkeypatch.setattr(cp, 'adjusted_margins', lambda tg: tg['margin'])
     changed = one_team([-4] * 8 + [6] * 8, ['AA'] * 8 + ['BB'] * 8)
     changed2 = one_team([-4] * 8 + [2] * 8, ['BB'] * 8 + ['AA'] * 8, team='BBB', season=2018)
@@ -262,11 +267,58 @@ def test_expected_is_the_kernel_mean_of_teams_that_kept_their_coach(monkeypatch)
     expected = (1 - 3 * w) / (1 + w)
     assert b['expected'] == round(expected, 2) and b['w_expected'] == round(1 / (1 + w), 4)
     assert b['diff'] == round(4 - expected, 2)
-    assert b['se'] == round(np.std([6 - expected, 2 - expected], ddof=1) / math.sqrt(2), 2) == 2.0
+    assert 0 < b['se'] < 5 and b['se'] == cp.bounce(join(changed, changed2, near, far), NAMES)['se']     # fixed seed
     assert [c['season'] for c in b['changes']] == [2020, 2018]
     # a team far from every comparison still gets a finite expectation (its nearest one)
     lost = one_team([-400] * 8 + [6] * 8, ['AA'] * 8 + ['BB'] * 8)
     assert cp.bounce(join(lost, near, far), NAMES)['expected'] == 1.0
+
+
+def test_teams_that_change_later_count_until_then(monkeypatch):
+    monkeypatch.setattr(cp, 'adjusted_margins', lambda tg: tg['margin'])
+    seen = []
+    real = cp._expected
+    monkeypatch.setattr(cp, '_expected', lambda t, tt, c, ct, n: seen.append(c) or real(t, tt, c, ct, n))
+    # changes after game 10: cuts at 8 and 9 count, the change point and later cuts do not
+    tg = one_team(list(range(26)), ['AA'] * 10 + ['BB'] * 16)
+    cp.bounce(tg, NAMES)
+    c = seen.pop()
+    assert list(c[:, 2]) == [8, 9]
+    assert c[0, 3] == np.mean(range(8, 16))         # six of these eight games are the new coach's
+    # a change too late to be studied still leaves the cuts before it
+    late = one_team([1] * 20, ['AA'] * 15 + ['BB'] * 5, team='BBB', season=2019)
+    cp.bounce(join(tg, late), NAMES)
+    cuts = sorted(seen.pop()[:, 2])
+    assert cuts == [8, 8, 9, 9, 10, 11, 12]
+    # an unknown first coach: we cannot say whether the team had changed
+    unknown = one_team([1] * 20, [None] * 20, team='CCC', season=2018)
+    cp.bounce(join(tg, unknown), NAMES)
+    assert len(seen.pop()) == 2
+
+
+def test_a_changed_team_is_not_compared_with_itself(monkeypatch):
+    monkeypatch.setattr(cp, 'adjusted_margins', lambda tg: tg['margin'])
+    changed = one_team([-4] * 12 + [9] * 8, ['AA'] * 12 + ['BB'] * 8)
+    assert cp.bounce(changed, NAMES)['expected'] is None        # its own earlier cuts are the only windows
+    other = one_team([-4] * 12 + [1] * 4, ['CC'] * 16, team='CCC', season=2017)
+    assert cp.bounce(join(changed, other), NAMES)['expected'] == -1.5       # its one cut: 4 x -4, 4 x 1
+
+
+def test_standard_error_covers_both_groups(monkeypatch):
+    monkeypatch.setattr(cp, 'adjusted_margins', lambda tg: tg['margin'])
+    rng = np.random.default_rng(1)
+    changed = [one_team([-4] * 8 + [v] * 8, ['AA'] * 8 + ['BB'] * 8, season=1900 + i)
+               for i, v in enumerate(rng.normal(0, 3, 40).round(1))]
+    kept = [one_team([-4] * 8 + [v] * 8, ['CC'] * 16, team='CCC', season=1950 + i)
+            for i, v in enumerate(rng.normal(0, 3, 10).round(1))]
+    a = [t['margin'].iloc[-1] * (1 if t['team'].iloc[-1] != 'ZZZ' else -1) for t in changed]
+    c = [t['margin'].iloc[-1] * (1 if t['team'].iloc[-1] != 'ZZZ' else -1) for t in kept]
+    b = cp.bounce(join(*changed, *kept), NAMES)
+    assert b['diff'] == pytest.approx(np.mean(a) - np.mean(c), abs=0.01)
+    theory = math.sqrt(np.var(a) / 40 + np.var(c) / 10)      # all windows equally similar: a plain two-sample difference
+    assert b['se'] == pytest.approx(theory, rel=0.15)
+    one = cp.bounce(join(changed[0], *kept), NAMES)
+    assert one['n'] == 1 and one['se'] is None
 
 
 def test_no_changes():
@@ -286,7 +338,7 @@ def test_build():
     assert [r['c'] for r in index['coaches']] == ['AA', 'CC', 'BB']
     assert index['coaches'][0] == {'c': 'AA', 'n': 'Ann A', 't': ['AAA'], 'f': 2019, 'l': 2020, 'gp': 25, 'w': 25,
                                    'l_': 0, 'm': 2.68, 'pw': 0, 'pl': 0, 'ff': 0, 'fi': 0, 'ti': 0, 'a': True}
-    assert index['current'] == {'AAA': 'CC'}
+    assert index['current'] == {'AAA': 'CC'} and index['playing'] == ['AAA', 'ZZZ']
     assert pages['AA']['changes'] == pages['CC']['changes'] == index['bounce']['changes'] and pages['BB']['changes'] == []
     assert pages['AA']['style'] is None and pages['CC']['name'] == 'CC'     # no name known: the code
     assert list(pages['AA']) == ['code', 'name', 'country', 'born', 'first', 'last', 'active', 'teams', 'career',
@@ -297,6 +349,49 @@ def test_build():
 def test_current_coach_is_the_latest_known():
     tg = games([('AAA', 'BBB', 1, 'AA', 'BB'), ('AAA', 'BBB', 1, 'CC', None)])
     assert cp.current_coaches(tg, 2020) == {'AAA': 'CC', 'BBB': 'BB'} and cp.current_coaches(tg, 2021) == {}
+
+
+# ── who is still playing ──
+
+def fx(gc, home, away, phase, played='false'):
+    return {'gamecode': f'E2020_{gc}', 'homecode': home, 'awaycode': away, 'round': phase, 'played': played}
+
+
+RS = [(h, a, 1, None, None) for h, a in (('AAA', 'BBB'), ('AAA', 'CCC'), ('BBB', 'CCC'), ('BBB', 'DDD'), ('CCC', 'EEE'))]
+ALL5 = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE']        # wins: AAA 2, BBB 2, CCC 1, DDD 0, EEE 0
+
+
+def playing(rows, schedule=None, season=2020):
+    return cp.still_playing(games(rows), season, schedule)
+
+
+def test_everyone_plays_until_the_postseason_is_known():
+    assert playing(RS) == ALL5
+    assert playing(RS, [fx(1, 'AAA', 'BBB', 'RS', 'true')]) == ALL5             # played out, no pairings yet
+    assert playing(RS, [fx(99, 'AAA', 'BBB', 'RS'), fx(100, 'AAA', 'BBB', 'PO')]) == ALL5
+    assert playing(RS, [fx(100, 'AAA', 'BBB', 'PO')]) == ['AAA', 'BBB']
+    assert playing(RS, [fx(5, 'CCC', 'EEE', 'RS'), fx(100, 'AAA', 'BBB', 'PO')]) == ['AAA', 'BBB']     # stale "played"
+
+
+def test_play_in_teams_and_the_teams_above_them():
+    pi = [('CCC', 'DDD', 1, None, None, 'PI')]
+    assert playing(RS, [fx(6, 'CCC', 'DDD', 'PI')]) == ['AAA', 'BBB', 'CCC', 'DDD']     # AAA and BBB wait for an opponent
+    assert playing(RS + pi) == ['AAA', 'BBB', 'CCC']
+    assert playing(RS + pi, [fx(7, 'DDD', 'EEE', 'PI')]) == ALL5
+
+
+def test_playoff_series():
+    win, loss = ('AAA', 'BBB', 5, None, None, 'PO'), ('AAA', 'BBB', -5, None, None, 'PO')
+    assert playing(RS + [win, win], [fx(8, 'BBB', 'AAA', 'PO')]) == ['AAA', 'BBB']
+    assert playing(RS + [win, loss, win]) == ['AAA', 'BBB']                                 # 2-1, next game not listed
+    assert playing(RS + [win, loss, win, win]) == ['AAA']                                   # through, waiting
+    assert playing(RS + [win, loss, win, win], [fx(10, 'AAA', 'BBB', 'PO')]) == ['AAA']     # a fifth game nobody needs
+    assert playing(RS + [win, win, win, ('AAA', 'CCC', -1, None, None, 'FF')]) == ['CCC']
+
+
+def test_nobody_plays_after_the_final():
+    done = games(SEMIS + [('DDD', 'AAA', 2, 'DD', 'AA', 'FF')])
+    assert cp.still_playing(done, 2020, [fx(9, 'BBB', 'CCC', 'FF')]) == []
 
 
 # ── real data ──

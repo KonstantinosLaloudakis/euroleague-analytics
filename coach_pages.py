@@ -18,9 +18,12 @@ ROTATION_MINUTES = 10
 WINDOW = 8              # games before and after a coaching change
 STAND_IN = 4            # a spell shorter than this is a stand-in for the bounce
 SD_PRE, SD_SEASON, SD_GAMES = 2.0, 2.0, 6.0     # kernel widths of the "similar teams" comparison
+BOOTSTRAP, SEED = 2000, 20261222        # resamples for the standard error; a fixed seed keeps the files stable
 
 PHASES = ['RS', 'TS', 'PI', 'PO', 'FF']
 PLAYOFFS = ('PO', 'FF')
+POSTSEASON = ('PI', 'PO', 'FF')
+PO_LOSSES = 3           # play-off defeats that end a season (best of five)
 STAGES = ['rs', 'ts', 'pi', 'po', 'ff', 'final', 'title']      # `finish`, lowest first
 BOX = ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'ast', 'tov', 'pf']
 USECOLS = ['season', 'gamecode', 'date', 'phase', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts', 'starter',
@@ -28,6 +31,14 @@ USECOLS = ['season', 'gamecode', 'date', 'phase', 'team', 'opp', 'home', 'won', 
 # metric -> decimals of the shown values
 METRICS = {'pace': 1, 'ortg': 1, 'drtg': 1, 'fg3_rate': 4, 'ast_rate': 4, 'tov_rate': 4, 'oreb_rate': 4,
            'fta_rate': 4, 'pf_rate': 4, 'rotation': 2, 'bench': 4}
+
+
+class UnknownPhase(ValueError):
+    """Games with a phase outside PHASES; `seasons` = where they are."""
+
+    def __init__(self, phases, seasons):
+        super().__init__(f"unknown game phase(s) {', '.join(phases)} in {', '.join(map(str, seasons))}")
+        self.seasons = seasons
 
 
 def _r(x, nd):
@@ -98,7 +109,8 @@ def _stages(tg):
     """Index into STAGES per row; the final is `title` for its winner."""
     stage = tg['phase'].str.lower().map({s: i for i, s in enumerate(STAGES)})
     if stage.isna().any():
-        raise ValueError(f"unknown game phase(s): {sorted(set(tg['phase'][stage.isna()].astype(str)))}")
+        bad = tg[stage.isna()]
+        raise UnknownPhase(sorted(set(bad['phase'].astype(str))), sorted({int(s) for s in bad['season']}))
     for season, ff in tg[tg['phase'] == 'FF'].groupby('season'):
         gc = final_game(ff)
         if gc is not None:
@@ -135,18 +147,20 @@ def _gw(rows):
 
 
 def _season_rows(g, ends):
-    """The coach's season table, newest first. ends = {(season, team): (first game's coach, last game's coach)}."""
+    """The coach's season table, newest first. ends = {(season, team): (first game's coach, last game's coach, row
+    labels of the team's games)}; `before` = the team's games before his first."""
     out = []
     code = g['coach'].iloc[0]
     for (season, team), s in g.groupby(['season', 'team'], sort=False):
         po = s[s['phase'].isin(PLAYOFFS)]
-        first, last = ends[(season, team)]
+        first, last, rows = ends[(season, team)]
         w = int(s['won'].sum())
         out.append((s.index[-1], {
             'season': int(season), 'team': team, 'gp': len(s), 'w': w, 'l': len(s) - w,
             'margin': _r(s['margin'].mean(), 2), 'po_w': int(po['won'].sum()), 'po_l': int((~po['won']).sum()),
             'finish': STAGES[s['stage'].max()],
-            'took_over': first is not None and first != code, 'left': last is not None and last != code}))
+            'took_over': first is not None and first != code, 'left': last is not None and last != code,
+            'before': int((rows < s.index[0]).sum())}))
     return [r for _, r in sorted(out, key=lambda x: -x[0])]
 
 
@@ -173,9 +187,9 @@ def _rank(values):
     return {k: order.index(v) + 1 for k, v in values.items()}
 
 
-def records(tg, names, people, current_season):
-    """code -> the page payload without `style` and `changes`."""
-    ends = {k: (s['coach'].iloc[0], s['coach'].iloc[-1]) for k, s in tg.groupby(['season', 'team'])}
+def records(tg, names, people, season):
+    """code -> the page payload without `style` and `changes`; `active` = coached in `season`."""
+    ends = {k: (s['coach'].iloc[0], s['coach'].iloc[-1], s.index) for k, s in tg.groupby(['season', 'team'])}
     out = {}
     for code, g in tg.dropna(subset=['coach']).groupby('coach'):
         seasons = _season_rows(g, ends)
@@ -185,7 +199,7 @@ def records(tg, names, people, current_season):
         out[code] = {
             'code': code, 'name': names.get(code), 'country': p.get('country') or None,
             'born': p.get('born') or None, 'first': int(g['season'].min()), 'last': int(g['season'].max()),
-            'active': bool((g['season'] == current_season).any()), 'teams': list(dict.fromkeys(g['team'])),
+            'active': bool((g['season'] == season).any()), 'teams': list(dict.fromkeys(g['team'])),
             'career': {
                 'gp': len(g), 'w': w, 'l': len(g) - w, 'margin': _r(g['margin'].mean(), 2), 'rank_w': None,
                 'rank_pct': None, 'po_w': sum(s['po_w'] for s in seasons), 'po_l': sum(s['po_l'] for s in seasons),
@@ -258,45 +272,85 @@ def spells(seq):
     return out
 
 
-def _splits_at(adj, won, cuts):
+def _windows(adj, won, cuts):
     """Rows (pre, season to date, games played, post, win share before, after) for each cut: WINDOW games each side."""
     return [(adj[k - WINDOW:k].mean(), adj[:k].mean(), k, adj[k:k + WINDOW].mean(), won[k - WINDOW:k].mean(),
              won[k:k + WINDOW].mean()) for k in cuts]
 
 
+def _expected(t, t_team, c, c_team, n_teams):
+    """(similarity, similarity x post, similarity x wins) summed per comparison team-season: changed teams x
+    team-seasons. A team-season is never compared with itself."""
+    d2 = (((t[:, None, :3] - c[None, :, :3]) / np.array([SD_PRE, SD_SEASON, SD_GAMES])) ** 2).sum(axis=2)
+    d2[t_team[:, None] == c_team[None, :]] = np.inf
+    near = d2.min(axis=1, keepdims=True)
+    # relative to the nearest window, so a team unlike any other still gets its nearest ones
+    k = np.exp(-(d2 - np.where(np.isfinite(near), near, 0)) / 2)
+    team = np.zeros((len(c), n_teams))
+    team[np.arange(len(c)), c_team] = 1
+    return k @ team, (k * c[:, 3]) @ team, (k * c[:, 5]) @ team
+
+
+def _bootstrap_se(t, t_team, k, ky, n_teams):
+    """Standard error of mean(post - expected): team-seasons are drawn again with replacement, changed and unchanged
+    ones together, so it covers both groups and the overlap of windows within a team."""
+    if len(set(t_team)) < 2:
+        return None
+    draws = (np.random.default_rng(SEED).random((BOOTSTRAP, n_teams)) * n_teams).astype(int)
+    times = np.zeros((BOOTSTRAP, n_teams))
+    np.add.at(times, (np.arange(BOOTSTRAP)[:, None], draws), 1)
+    with np.errstate(invalid='ignore', divide='ignore'):
+        exp = (times @ ky.T) / (times @ k.T)        # resample x change
+        w = times[:, t_team] * np.isfinite(exp)
+        means = (w * np.where(np.isfinite(exp), t[:, 3] - exp, 0)).sum(axis=1) / w.sum(axis=1)
+    return float(np.nanstd(means, ddof=1))
+
+
 def bounce(tg, names):
-    """What happened after coaching changes, against similar teams that kept their coach (see `index.json`)."""
+    """What happened after coaching changes, against similar teams that did not change coach at that point.
+
+    The comparison windows are every cut before a team-season's first change with WINDOW games on each side (all cuts
+    when it never changed). The games after a cut count whoever coached them: leaving out teams that changed later
+    would keep only the ones that recovered."""
     adj = adjusted_margins(tg)
-    changes, treated, control = [], [], []
+    changes, treated, control, t_team, c_team = [], [], [], [], []
+    n_teams = 0
     for (season, team), g in tg.groupby(['season', 'team']):
         sp = spells([c if isinstance(c, str) else None for c in g['coach']])
         keep = [i for _, pos in sp for i in pos]
         a, w = adj[g.index].to_numpy()[keep], g['won'].to_numpy(dtype=float)[keep]
-        if len(sp) == 1 and sp[0][0] is not None:
-            control += _splits_at(a, w, range(WINDOW, len(a) - WINDOW + 1))
+        if sp and sp[0][0] is not None:
+            last = len(a) - WINDOW if len(sp) == 1 else min(len(a) - WINDOW, len(sp[0][1]) - 1)
+            cuts = _windows(a, w, range(WINDOW, last + 1))
+            control += cuts
+            c_team += [n_teams] * len(cuts)
         start = 0
         for (old, before), (new, after) in zip(sp, sp[1:]):
             start += len(before)
             if old is None or new is None or len(before) < WINDOW or len(after) < WINDOW:
                 continue
-            treated += _splits_at(a, w, [start])
+            treated += _windows(a, w, [start])
+            t_team.append(n_teams)
             changes.append({'season': int(season), 'team': team, 'old': old, 'new': new,
                             'old_name': names.get(old), 'new_name': names.get(new)})
+        n_teams += 1
     out = {'n': len(changes), 'window': WINDOW, 'pre': None, 'post': None, 'expected': None, 'diff': None, 'se': None,
            'w_pre': None, 'w_post': None, 'w_expected': None, 'changes': []}
     if not changes:
         return out
     t, c = np.array(treated), np.array(control).reshape(-1, 6)
-    exp = np.full((len(t), 2), np.nan)
+    t_team, c_team = np.array(t_team), np.array(c_team, dtype=int)
+    exp, w_exp, se = np.full(len(t), np.nan), np.full(len(t), np.nan), None
     if len(c):
-        d2 = (((t[:, None, :3] - c[None, :, :3]) / np.array([SD_PRE, SD_SEASON, SD_GAMES])) ** 2).sum(axis=2)
-        k = np.exp(-(d2 - d2.min(axis=1, keepdims=True)) / 2)      # shifted: an extreme team still finds its nearest
-        exp = (k @ c[:, [3, 5]]) / k.sum(axis=1, keepdims=True)
-    diff = t[:, 3] - exp[:, 0]
-    out.update(pre=_r(t[:, 0].mean(), 2), post=_r(t[:, 3].mean(), 2), expected=_r(exp[:, 0].mean(), 2),
-               diff=_r(diff.mean(), 2), se=_r(diff.std(ddof=1) / math.sqrt(len(t)), 2) if len(t) > 1 else None,
-               w_pre=_r(t[:, 4].mean(), 4), w_post=_r(t[:, 5].mean(), 4), w_expected=_r(exp[:, 1].mean(), 4))
-    for ch, row, e in zip(changes, t, exp[:, 0]):
+        k, ky, kw = _expected(t, t_team, c, c_team, n_teams)
+        total = k.sum(axis=1)
+        total[total == 0] = np.nan
+        exp, w_exp = ky.sum(axis=1) / total, kw.sum(axis=1) / total
+        se = _bootstrap_se(t, t_team, k, ky, n_teams)
+    out.update(pre=_r(t[:, 0].mean(), 2), post=_r(t[:, 3].mean(), 2), expected=_r(exp.mean(), 2),
+               diff=_r((t[:, 3] - exp).mean(), 2), se=_r(se, 2), w_pre=_r(t[:, 4].mean(), 4),
+               w_post=_r(t[:, 5].mean(), 4), w_expected=_r(w_exp.mean(), 4))
+    for ch, row, e in zip(changes, t, exp):
         ch.update(pre=_r(row[0], 2), post=_r(row[3], 2), w_pre=_r(row[4], 4), w_post=_r(row[5], 4), expected=_r(e, 2))
     out['changes'] = sorted(changes, key=lambda x: (-x['season'], x['team']))
     return out
@@ -310,10 +364,44 @@ def current_coaches(tg, season):
     return {t: c for t, c in sorted(g.groupby('team')['coach'].last().items())}
 
 
-def build(tg, names, people, current_season):
-    """(index payload, {code: page payload}) from `add_coaches` output."""
+def still_playing(tg, season, schedule=None):
+    """Teams whose `season` is not over. schedule = rows of schedule_{S}.json (round, played, homecode, awaycode,
+    gamecode), or None.
+
+    Everyone until the regular season is complete and the postseason has fixtures or games. After that a team is still
+    in when it has a fixture left, won its latest postseason game (the next round may not be scheduled yet), is in a
+    play-off series nobody has won yet, or finished above the play-in places and waits for an opponent. Nobody once there is a champion."""
+    g = tg[tg['season'] == season]
+    teams = set(g['team'])
+    seen = set(g['gamecode'])
+    left = [r for r in schedule or [] if str(r.get('played')).lower() != 'true'
+            and int(str(r['gamecode']).split('_')[-1]) not in seen]
+    fixtures = [r for r in left if r.get('round') in POSTSEASON]
+    post = g[g['phase'].isin(POSTSEASON)]
+    if post.empty and (not fixtures or len(fixtures) < len(left)):
+        return sorted(teams)
+    if (g['stage'] == STAGES.index('title')).any():
+        return []
+    alive = {r[side] for r in fixtures for side in ('homecode', 'awaycode') if r.get(side)}
+    latest = post.groupby('team')['won'].last()
+    alive |= set(latest[latest].index)
+    if not (g['phase'] == 'FF').any():
+        alive |= set(g[g['phase'] == 'PO']['team'])     # without the eliminated ones, below
+    if not g['phase'].isin(PLAYOFFS).any():
+        play_in = set(post['team']) | {r[side] for r in fixtures if r['round'] == 'PI' for side in ('homecode', 'awaycode')}
+        wins = g[~g['phase'].isin(POSTSEASON)].groupby('team')['won'].sum()
+        best = max((wins.get(t, 0) for t in play_in), default=math.inf)
+        alive |= set(wins[wins >= best].index) - play_in
+    losses = post[(post['phase'] == 'PO') & ~post['won']]['team'].value_counts()
+    return sorted((alive & teams) - set(losses[losses >= PO_LOSSES].index))
+
+
+def build(tg, names, people, current_season, schedule=None):
+    """(index payload, {code: page payload}) from `add_coaches` output. `season` in the index is the latest season with
+    games, which is last season between the rollover and the first game; `current` is empty then."""
+    season = int(tg['season'].max())
     names = {c: names.get(c) or c for c in tg['coach'].dropna().unique()}
-    pages = records(tg, names, people, current_season)
+    pages = records(tg, names, people, season)
     style, b = styles(tg), bounce(tg, names)
     for code, p in pages.items():
         p['style'] = style.get(code)
@@ -324,6 +412,7 @@ def build(tg, names, people, current_season):
         rows.append({'c': p['code'], 'n': p['name'], 't': p['teams'], 'f': p['first'], 'l': p['last'], 'gp': c['gp'],
                      'w': c['w'], 'l_': c['l'], 'm': c['margin'], 'pw': c['po_w'], 'pl': c['po_l'], 'ff': c['ff'],
                      'fi': c['finals'], 'ti': c['titles'], 'a': p['active']})
-    index = {'season': current_season, 'seasons': sorted(int(s) for s in tg['season'].unique()), 'min_rank': MIN_RANK,
-             'min_style': MIN_STYLE, 'coaches': rows, 'current': current_coaches(tg, current_season), 'bounce': b}
+    index = {'season': season, 'seasons': sorted(int(s) for s in tg['season'].unique()), 'min_rank': MIN_RANK,
+             'min_style': MIN_STYLE, 'coaches': rows, 'current': current_coaches(tg, current_season),
+             'playing': still_playing(tg, season, schedule), 'bounce': b}
     return index, pages

@@ -1,14 +1,18 @@
 """Build the coach pages: one file per head coach since the first season, plus the index.
 
-Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache/coach_people.json
+Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache/coach_people.json,
+        schedule_{S}.json (optional: which teams still have games left)
 Writes: docs/data/coaches/{code}.json and docs/data/coaches/index.json
 
   python build_coaches.py [--cache-dir D] [--out D]
 
 Every season is read on each run (a few seconds). Files are rewritten only when their bytes change, and files of
-codes that no longer exist are removed. Nothing is written when a season has games but no coach data.
+codes that no longer exist are removed. A completed season without box scores or coach codes is an error (exit 1,
+nothing written). The current season never stops the nightly refresh: without coach codes its games have unknown
+coaches, and with an unknown game phase the old files stay (both print a warning, exit 0).
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -26,7 +30,7 @@ OUT_DIR = os.path.join('docs', 'data', 'coaches')
 
 def load(cache_dir, seasons, current):
     """(player-games of every season, {(season, gamecode): (home coach, away coach)}). Raises ValueError when a
-    completed season has no box scores or a season with games has no coach codes."""
+    completed season has no box scores or no coach codes."""
     frames, codes = [], {}
     for s in seasons:
         path = os.path.join(cache_dir, f'player_games_{s}.csv')
@@ -44,12 +48,26 @@ def load(cache_dir, seasons, current):
                 print(f"  {s} game {gc}: {e['ca']} is listed for both teams, counted as unknown (coaches.CORRECTIONS)")
         season = {(s, gc): coaches.game_codes(e) for gc, e in entries.items()}
         if not any(a or b for a, b in season.values()):
-            raise ValueError(f'{s}: no coach codes in {cache_dir}/coaches_{s}.json; run fetch_coaches.py --season {s}')
+            problem = f'{s}: no coach codes in {cache_dir}/coaches_{s}.json; run fetch_coaches.py --season {s}'
+            if s != current:
+                raise ValueError(problem)
+            print(f'WARNING {problem}. Its games count for no coach until then')
         frames.append(pg)
         codes.update(season)
     if not frames:
         raise ValueError(f'no player_games files in {cache_dir}')
     return pd.concat(frames, ignore_index=True), codes
+
+
+def load_schedule(season, cache_dir):
+    """Rows of the season's schedule, None when there is no readable file."""
+    for path in (f'schedule_{season}.json', os.path.join(cache_dir, f'schedule_{season}.json')):
+        try:
+            with open(path, encoding='utf-8') as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            continue
+    return None
 
 
 def report(tg, pages, people):
@@ -79,12 +97,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         pg, codes = load(args.cache_dir, ALL_SEASONS, CURRENT_SEASON)
+        tg = coach_pages.add_coaches(coach_pages.team_games(pg), codes)
     except ValueError as e:
         print(f'build_coaches: {e}; nothing written', file=sys.stderr)
-        return 1
-    tg = coach_pages.add_coaches(coach_pages.team_games(pg), codes)
+        return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1
     people = coaches.load_people(args.cache_dir)
-    index, pages = coach_pages.build(tg, coaches.coach_names(args.cache_dir), people, CURRENT_SEASON)
+    index, pages = coach_pages.build(tg, coaches.coach_names(args.cache_dir), people, CURRENT_SEASON,
+                                     load_schedule(int(tg['season'].max()), args.cache_dir))
     report(tg, pages, people)
     os.makedirs(args.out, exist_ok=True)
     changed = sum(write_if_changed(os.path.join(args.out, f'{c}.json'), p) for c, p in pages.items())

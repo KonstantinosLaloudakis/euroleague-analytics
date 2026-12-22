@@ -1,6 +1,9 @@
 """Coaches page: shell, links from the other pages, and its documentation."""
+import json
 import re
 from pathlib import Path
+
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -68,17 +71,30 @@ def test_about_numbers_match_the_code():
     sec = html[html.index('id="coaches"'):]
     sec = sec[:sec.index("about-back")]
     assert f"{coach_pages.MIN_STYLE} or more games" in sec
+    assert f"{coach_pages.BOOTSTRAP:,} times" in sec
+    assert "similar teams that didn&rsquo;t change coach at that point" in sec
     assert f"{coach_pages.WINDOW} games" in sec
     assert f"{coach_pages.MIN_RANK} or more games" in sec
     assert f"{coach_pages.MIN_MEETINGS} or more times" in sec
 
 
+def coached_teams():
+    """Team codes in the built coach index, or in the box scores it is built from."""
+    index = DOCS / "data" / "coaches" / "index.json"
+    if index.exists():
+        return {t for c in json.loads(_read(index))["coaches"] for t in c["t"]}
+    files = sorted((ROOT / "data_cache").glob("player_games_*.csv"))
+    return {t for f in files for t in pd.read_csv(f, usecols=["team"])["team"].unique()}
+
+
 def test_every_coached_team_has_a_name():
-    """Seasons since 2007-08 list clubs that no other page shows."""
+    """Seasons since 2007-08 list clubs that no other page shows; a new club needs a name too."""
     js = _read(DOCS / "constants.js")
     block = js.split("const TEAM_NAMES", 1)[1].split("};", 1)[0]
-    known = set(re.findall(r"\b([A-Z]{3}):'", block))
-    assert {"ARI", "AVE", "CHA", "CHO", "CTU", "JOV", "KSK", "MAR", "NIO", "OLD", "ORL", "SAS", "ZAG"} <= known
+    known = set(re.findall(r"\b([A-Z]{3}):\s*['\"]", block))
+    teams = coached_teams()
+    assert len(teams) > 50
+    assert sorted(teams - known) == []
 
 
 def test_claude_md_documents_coaches():

@@ -69,6 +69,33 @@ def test_season_without_coach_codes_is_an_error(cache, capsys, entries):
     assert '2019: no coach codes' in capsys.readouterr().err
 
 
+def test_current_season_without_coach_codes_is_a_warning(cache, capsys):
+    (cache / 'coaches_2020.json').unlink()
+    assert run(cache) == 0
+    assert 'WARNING 2020: no coach codes' in capsys.readouterr().out
+    index = json.loads((cache / 'out' / 'index.json').read_text())
+    assert index['season'] == 2020 and index['current'] == {} and index['playing'] == ['AAA', 'BBB']
+    assert not any(c['a'] for c in index['coaches']) and index['coaches'][0]['gp'] == 2
+
+
+@pytest.mark.parametrize('season, code', [(2020, 0), (2019, 1)])
+def test_unknown_phase_keeps_the_old_files(cache, capsys, season, code):
+    assert run(cache) == 0
+    before = (cache / 'out' / 'index.json').read_text()
+    path = cache / f'player_games_{season}.csv'
+    path.write_text(path.read_text().replace(',RS,', ',XX,'))
+    assert run(cache) == code       # only a completed season may fail the refresh
+    assert f'unknown game phase(s) XX in {season}; nothing written' in capsys.readouterr().err
+    assert (cache / 'out' / 'index.json').read_text() == before
+
+
+def test_between_seasons_the_latest_season_with_games_is_shown(cache):
+    (cache / 'player_games_2020.csv').unlink()
+    assert run(cache) == 0
+    index = json.loads((cache / 'out' / 'index.json').read_text())
+    assert index['season'] == 2019 and all(c['a'] for c in index['coaches']) and index['current'] == {}
+
+
 def test_missing_box_scores(cache, capsys):
     (cache / 'player_games_2020.csv').unlink()
     assert run(cache) == 0      # the current season has not started

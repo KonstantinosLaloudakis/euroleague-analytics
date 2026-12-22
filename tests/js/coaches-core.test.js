@@ -63,15 +63,24 @@ test('age counts whole years; only active coaches show it', () => {
   assert.equal(C.bornTxt({ born: null, active: true }, day), null);
 });
 
-const S = o => ({ season: 2020, gp: 20, finish: 'rs', took_over: false, left: false, ...o });
+const S = o => ({ team: 'OLY', season: 2020, gp: 20, finish: 'rs', took_over: false, left: false, ...o });
 
 test('finish in words', () => {
-  assert.equal(C.finishTxt(S({ finish: 'title' }), 2026), 'Champion');
-  assert.equal(C.finishTxt(S({ finish: 'final' }), 2026), 'Lost the final');
-  assert.equal(C.finishTxt(S({ season: 2026 }), 2026), 'In progress');
-  assert.equal(C.finishTxt(S({ season: 2026, left: true }), 2026), 'Regular season');
-  assert.equal(C.finishTxt(S({ season: 2026, finish: 'pi' }), 2026), 'Play-in');
-  assert.equal(C.finishTxt(S({ season: 2019 }), 2026), 'Season cancelled');
+  const fin = o => C.finishTxt(S(o), { season: 2026, playing: ['PAN'] });
+  assert.equal(fin({ finish: 'title' }), 'Champion');
+  assert.equal(fin({ finish: 'final' }), 'Lost the final');
+  assert.equal(fin({ season: 2019 }), 'Season cancelled');
+  assert.equal(fin({ team: 'PAN' }), 'Regular season');     // an earlier season is over for everyone
+});
+
+test('in progress only while the team still has games to play', () => {
+  const fin = o => C.finishTxt(S({ season: 2026, ...o }), { season: 2026, playing: ['PAN'] });
+  assert.equal(fin({ team: 'PAN' }), 'In progress');
+  assert.equal(fin({ team: 'PAN', finish: 'po' }), 'Playoffs, in progress');
+  assert.equal(fin({ team: 'PAN', left: true }), 'Regular season');
+  assert.equal(fin({}), 'Regular season');                  // knocked out, though the season is still the latest one
+  assert.equal(fin({ finish: 'pi' }), 'Play-in');
+  assert.equal(C.finishTxt(S({ season: 2026, finish: 'title' }), { season: 2026, playing: [] }), 'Champion');
 });
 
 test('season note reads the two flags with the games coached', () => {
@@ -81,6 +90,9 @@ test('season note reads the two flags with the games coached', () => {
   assert.equal(note({ took_over: true, left: true, gp: 3 }), 'Stand-in, 3 games');
   assert.equal(note({ took_over: true, left: true, gp: 10 }), 'Took over during the season, not in charge at the end');
   assert.equal(note({ took_over: true }), 'Took over during the season');
+  assert.equal(note({ took_over: true, before: 2 }), 'Took over during the season');
+  assert.equal(note({ took_over: true, before: 1 }), 'In charge from the second game');
+  assert.equal(note({ took_over: true, before: 1, left: true }), 'In charge from the second game, not in charge at the end');
   assert.equal(note({ took_over: true, gp: 1 }), 'Came in for the last game');
   assert.equal(note({ took_over: true, gp: 2, season: 2026 }), 'Came in for the latest games');
   assert.equal(note({ left: true }), 'Not in charge at the end');
@@ -124,6 +136,9 @@ test('bounce sentence follows the data', () => {
   assert.match(C.bounceSentence(b({ post: -5 })), /^No measurable difference between/);
   assert.match(C.bounceSentence(b({ diff: 2, se: 0.8 })), /2\.0 points a game better/);
   assert.match(C.bounceSentence(b({ diff: -2, se: 0.8 })), /2\.0 points a game worse/);
+  for (const o of [{}, { post: -5 }, { diff: 2 }, { diff: -2 }]) {
+    assert.match(C.bounceSentence(b(o)), /similar teams that didn’t change coach at that point/);
+  }
   assert.equal(C.bounceVerdict(b({ diff: 5, se: null })), 'none');
   assert.equal(C.bounceVerdict({ n: 0, diff: null }), 'nodata');
 });

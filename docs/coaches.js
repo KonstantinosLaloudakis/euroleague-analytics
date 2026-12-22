@@ -89,9 +89,9 @@ function bounceCard(b) {
     '<p class="co-sentence">' + esc(C.bounceSentence(b)) + '</p><div class="co-tiles">'
     + tile(C.signed(b.pre), 'Before the change', 'last ' + n + ' games, ' + wins(b.w_pre))
     + tile(C.signed(b.post), 'After the change', 'first ' + n + ' games, ' + wins(b.w_post))
-    + tile(C.signed(b.expected), 'Similar teams, same coach', 'their next ' + n + ' games, ' + wins(b.w_expected)) + '</div>'
+    + tile(C.signed(b.expected), 'Similar teams, no change', 'their next ' + n + ' games, ' + wins(b.w_expected)) + '</div>'
     + '<p class="co-note">Points per game, adjusted for the opponent and home court. Average of ' + b.n + ' changes during a season with at least ' + n
-    + ' games on each side. Similar teams were playing about as well at the same point of their season and kept their coach. '
+    + ' games on each side. Similar teams were playing about as well at the same point of their season and didn&rsquo;t change coach then; some did later. '
     + 'After minus similar teams: ' + C.signed(b.diff) + ' points a game' + (b.se == null ? '' : ', give or take ' + (2 * b.se).toFixed(1)) + '.</p>'
     + '<h3>Change by change</h3><p class="co-lead">Gain = after the change minus what similar teams did. ' + n
     + ' games can swing a lot by luck, so one change proves little about a coach.</p><div id="co-changes"></div>');
@@ -102,7 +102,7 @@ function showList() {
   $('co-body').innerHTML = '<section class="co-card" aria-labelledby="co-list-h"><div class="co-head"><h2 id="co-list-h">Career records</h2>'
     + '<div class="co-controls"><label class="co-field"><span>Games coached</span><select id="co-min">'
     + mins.map(m => '<option value="' + m + '"' + (m === co.minGames ? ' selected' : '') + '>' + (m ? m + ' or more' : 'Any number') + '</option>').join('') + '</select></label>'
-    + '<button type="button" class="co-btn" id="co-current" aria-pressed="false">Coached this season</button></div></div>'
+    + '<button type="button" class="co-btn" id="co-current" aria-pressed="false">Coached in ' + C.season(co.index.season) + '</button></div></div>'
     + '<div id="co-list" aria-live="polite"></div></section>' + bounceCard(co.index.bounce);
   renderTable();
   if ($('co-changes')) renderChanges();
@@ -153,7 +153,7 @@ function headerCard(p) {
 function seasonCard(p) {
   const cur = co.index.season;
   const body = p.seasons.map(s => {
-    const note = C.seasonNote(s, cur), fin = C.finishTxt(s, cur);
+    const note = C.seasonNote(s, cur), fin = C.finishTxt(s, co.index);
     return '<tr><td class="l">' + C.season(s.season) + '</td><td class="l"><div class="co-team">' + logo(s.team) + '<span class="co-tname">' + esc(teamName(s.team)) + '</span><span class="co-tcode">' + esc(s.team) + '</span></div></td>'
       + '<td>' + s.w + '–' + s.l + '</td><td class="l' + (note ? ' wrap' : '') + '">'
       + (s.finish === 'title' ? '<span class="co-champ">' + fin + '</span>' : fin) + (note ? '<small>' + note + '</small>' : '') + '</td><td>' + C.pctTxt(C.pct(s.w, s.gp)) + '</td>' + signedCell(s.margin)
@@ -202,7 +202,7 @@ function changesCard(p) {
   return card('co-chg-h', 'Coaching changes', '<p class="co-lead">Changes during a season that this coach was part of, with at least ' + n + ' games on each side.</p>'
     + plainTable(CHANGE_HEAD, C.changeRows(p.changes).map(changeRow).join(''), true)
     + '<p class="co-note">Points per game, adjusted for the opponent and home court, in the last ' + n + ' games before and the first ' + n
-    + ' after. Similar teams = teams playing about as well at that point that kept their coach. Gain = after minus similar teams. ' + n
+    + ' after. Similar teams = teams playing about as well at that point of a season that didn&rsquo;t change coach then. Gain = after minus similar teams. ' + n
     + ' games can swing a lot by luck.</p><a class="co-back" href="coaches.html#co-bounce-h">Does changing coach help?</a>');
 }
 

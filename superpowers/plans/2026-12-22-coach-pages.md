@@ -52,19 +52,19 @@ output `docs/data/coaches/`). Raise a clear error if a season has no coach data;
 ```
 {code, name, country, born, first, last, active, teams: [codes, first to last],
  career: {gp, w, l, margin, rank_w, rank_pct, po_w, po_l, ff, finals, titles},
- seasons: [{season, team, gp, w, l, margin, po_w, po_l, finish, took_over, left}],   newest first
+ seasons: [{season, team, gp, w, l, margin, po_w, po_l, finish, took_over, left, before}],   newest first
  splits: {home: [gp, w], away: [gp, w], close: [gp, w], RS/TS/PI/PO/FF: [gp, w]},
  rivals: [{code, name, gp, w}],     4+ meetings, most meetings first, at most 15
  style: null | {gp, metrics: {key: {v, lg, z, pct}}},
  changes: [entries of bounce.changes where he is `new` or `old`]}
 ```
-- `active` = coached in the current season. `margin` = average points margin. Playoffs (`po_*`) = phases PO and FF; play-in is separate.
+- `active` = coached in the latest season with games. `margin` = average points margin. Playoffs (`po_*`) = phases PO and FF; play-in is separate.
 - `rank_w` among all coaches; `rank_pct` among coaches with 100+ games, else null.
 - `close` = decided by 5 points or fewer, or in overtime.
 - `finish` = the furthest stage of games he himself coached that season: `title`, `final`, `ff`, `po`, `pi`, `ts`, `rs`.
   The final is the FF game between the winners of the first two FF games (by date, gamecode); `ff`/`finals`/`titles` in career count these.
   Known champions to test against: 2007 CSK, 2011 OLY, 2013 TEL, 2015 CSK, 2020 IST, 2023 PAN, 2024 ULK; no champion in 2019.
-- `took_over` = the team's first game that season had another coach; `left` = its last game so far had another coach.
+- `took_over` = the team's first game that season had another coach; `left` = its last game so far had another coach; `before` = the team's games before his first.
 
 Style, from team-game totals (possessions = FGA + 0.44 FTA − OREB + TOV, averaged over the two teams; game minutes =
 team player minutes / 5): `pace` (possessions per 40 min), `ortg`, `drtg`, `fg3_rate` (3PA/FGA), `ast_rate` (AST/FGM),
@@ -79,13 +79,14 @@ New-coach bounce (`bounce` in the index), window N = 8:
   that season (home edge = mean home margin).
 - A change: consecutive spells of different coaches at a team in one season, after dropping stand-in spells under 4 games;
   8+ games by the old coach's last spell and 8+ by the new one's. `pre` = old coach's last 8, `post` = new coach's first 8.
-- Expected `post`: teams with one coach all season (stand-ins under 4 games ignored), every split with 8 games each side, weighted by a
-  Gaussian kernel on `pre` (sd 2), season-to-date adjusted margin (sd 2) and games played (sd 6). Same for win share.
+- Expected `post`: similar teams that did not change coach at that point. Every split with 8 games each side before a team-season's first
+  change (all splits when it never changed; stand-ins under 4 games ignored; never the changed team-season itself), whoever coaches the 8
+  games after it: keeping only teams that kept their coach all season would leave out those that did not recover. Weighted by a Gaussian kernel on `pre` (sd 2), season-to-date adjusted margin (sd 2) and games played (sd 6). Same for win share.
 - `bounce`: `{n, window, pre, post, expected, diff, se, w_pre, w_post, w_expected, changes: [{season, team, old, new (codes),
-  old_name, new_name, pre, post, w_pre, w_post, expected}]}`, `diff` = mean(post − expected), `se` = its sample sd / √n.
+  old_name, new_name, pre, post, w_pre, w_post, expected}]}`, `diff` = mean(post − expected), `se` = bootstrap over team-seasons of both groups (2,000 draws, fixed seed).
 
 `index.json`: `{season, seasons, min_rank: 100, min_style: 30, coaches: [{c, n, t: teams, f, l, gp, w, l_, m, pw, pl, ff,
-fi, ti, a}], current: {TEAM: code of the coach of its latest game this season}, bounce}`, coaches by wins. (`l` = last season, `l_` = losses.)
+fi, ti, a}], current: {TEAM: code of the coach of its latest game this season}, playing: [teams of `season` with games left], bounce}`, coaches by wins. (`l` = last season, `l_` = losses.)
 
 Remove files of codes that no longer exist. Add tests for every rule above on small made-up frames, plus real-data tests for
 champions. Wire `refresh_all.py`; make `refresh_data.yml` commit `data_cache/coach_people.json`. `fetch_coaches.py` is already

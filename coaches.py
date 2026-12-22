@@ -14,7 +14,9 @@ PEOPLE_FILE = 'coach_people.json'
 
 # Reviewed: code -> code, for a person the league lists under two codes. `duplicate_names` lists candidates.
 # After a change here run build_timeouts.py --all: its past-season files hold the codes.
-ALIASES = {}
+ALIASES = {
+    'DDT': 'KXA',       # Vlada Jovanovic, Partizan 2010-11 (KXA) and 2011-12 (DDT)
+}
 
 # Reviewed: (season, gamecode) -> fields replaced in the cached entry, where the league's record is wrong. '' = unknown.
 # build_coaches.py prints candidates.
