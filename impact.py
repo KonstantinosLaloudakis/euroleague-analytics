@@ -43,15 +43,19 @@ ALPHA_TEAM = 700
 FIT_ALPHA_PLAYER = 6000  # the same two while the box weights are learned
 FIT_ALPHA_TEAM = 1000
 ALPHA_FREE = 1e-6        # intercept and home court: only there to keep the system solvable
-WEIGHT_RIDGE = 1e-4      # tiny ridge on the box weights, relative to the mean diagonal (several features overlap)
+# Ridge on the box weights, relative to the mean diagonal. Firm on purpose: points, shots and efficiency say nearly the
+# same thing, and without it they get large weights that cancel out, so single ratings depend on how games were split.
+WEIGHT_RIDGE = 0.1
 FOLDS = 5
+REPEATS = 8              # independent splits of each season's games while the box weights are learned
 FOLD_SEED = 99
 
 BASIC_ALPHAS = [0.01, 0.1, 1, 10, 50, 100, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000]
 FALLBACK_REPLACEMENT = -2.0
 
-# X has the columns intercept, home court, O of each code, D of each code.
-Design = namedtuple('Design', 'codes X y w poss')
+# Two rows per stint. X has the columns intercept, home court, O of each code, D of each code; game is each row's
+# gamecode (0 when the stints have none).
+Design = namedtuple('Design', 'codes X y w game')
 
 
 # ── Box features ─────────────────────────────────────────────────────────────
@@ -153,7 +157,11 @@ def _design(stints):
     w = np.repeat([s['poss'] / 2 for s in stints], 2)        # combined -> team possessions
     y = np.array([p for s in stints for p in (s['pa'], s['pb'])], dtype=float) / w * 100
     X = hstack([csr_matrix(np.column_stack([np.ones(rows), home])), players], format='csr')
-    return Design(codes, X, y, w, np.asarray(players.T @ w)[:n])
+    return Design(codes, X, y, w, np.repeat([s.get('g', 0) for s in stints], 2))
+
+
+def _rows(design, mask):
+    return Design(design.codes, design.X[mask], design.y[mask], design.w[mask], design.game[mask])
 
 
 def _by_side(block):
@@ -225,26 +233,26 @@ def fit_rapm(stints, box, model=None):
     orapm, drapm = rating[:n], -rating[n:]
     df = pd.DataFrame({
         'code': codes, 'rapm': orapm + drapm, 'orapm': orapm, 'drapm': drapm,
-        'rapm_basic': [basic[c] for c in codes], 'prior': box_part[:n] - box_part[n:], 'poss': design.poss,
+        'rapm_basic': [basic[c] for c in codes], 'prior': box_part[:n] - box_part[n:],
+        'poss': design.X[:, 2:2 + n].T @ design.w,
     })
     return df, {'hca': home, 'n_stints': len(stints), 'n_players': n}
 
 
 # ── Learning the box weights ─────────────────────────────────────────────────
 
-def _game_folds(stints, season):
-    """gamecode -> fold, drawn from the season's sorted games so it is the same on every run."""
-    games = np.random.default_rng(FOLD_SEED + season).permutation(sorted({s['g'] for s in stints}))
-    return {int(g): i % FOLDS for i, g in enumerate(games)}
+def _game_folds(games, season, draw):
+    """gamecode -> fold for one random split of a season's games; the same on every run, different for every draw."""
+    order = np.random.default_rng([FOLD_SEED, season, draw]).permutation(sorted(games))
+    return {int(g): i % FOLDS for i, g in enumerate(order)}
 
 
-def _weight_equations(stints, box, sd):
-    """(A, r) such that A @ weights = r is what these stints say about the box weights, given features from `box`.
+def _weight_equations(design, box, sd):
+    """(A, r) such that A @ weights = r is what these rows say about the box weights, given features from `box`.
 
     Each player's own deviation and the team effects are random effects: they are integrated out, so the weights
     are not credited with what is really one player's or one team's surplus. Intercept and home court are solved out.
     """
-    design = _design(stints)
     shares = team_shares(box, design.codes)
     feats = box_features(box, design.codes, sd)
     fixed = np.column_stack([design.X[:, :2].toarray(), design.X[:, 2:] @ _by_side(feats)])
@@ -265,14 +273,17 @@ def _held_out_equations(stints, box, sd):
     """One season's equations: features from four fifths of its games, outcomes from the other fifth, five times.
 
     Learning from the games the features describe would reward a stat for being part of the score it explains.
+    One split is one accident of which games go together, so the equations are summed over REPEATS splits.
     """
-    stints = _rated(stints)
-    folds = _game_folds(stints, int(box['season'].iloc[0]))
-    box_fold = box['gamecode'].map(folds)
+    design = _design(_rated(stints))
+    games, season = set(design.game.tolist()), int(box['season'].iloc[0])
     parts = []
-    for fold in sorted(set(folds.values())):
-        held_out = [s for s in stints if folds[s['g']] == fold]
-        parts.append(_weight_equations(held_out, box[box_fold != fold], sd))
+    for draw in range(REPEATS):
+        folds = _game_folds(games, season, draw)
+        row_fold = np.array([folds[g] for g in design.game.tolist()])
+        box_fold = box['gamecode'].map(folds)        # NaN for a game without stints: in the features of every fold
+        for fold in range(min(FOLDS, len(games))):
+            parts.append(_weight_equations(_rows(design, row_fold == fold), box[box_fold != fold], sd))
     return sum(A for A, _ in parts), sum(r for _, r in parts)
 
 

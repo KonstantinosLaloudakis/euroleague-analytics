@@ -290,15 +290,45 @@ def test_fold_outcomes_never_meet_features_from_the_same_games(planted_seasons, 
     seen = []
     real = impact._weight_equations
 
-    def spy(stints, box, sd):
-        seen.append(({s['g'] for s in stints}, set(box['gamecode'])))
-        return real(stints, box, sd)
+    def spy(design, box, sd):
+        seen.append((frozenset(design.game.tolist()), set(box['gamecode'])))
+        return real(design, box, sd)
     monkeypatch.setattr(impact, '_weight_equations', spy)
     stints, box = planted_seasons[0]
     impact.fit_box_model([(stints, box)])
-    assert len(seen) == impact.FOLDS
+    games = {s['g'] for s in stints}
+    assert len(seen) == impact.FOLDS * impact.REPEATS
     assert all(not (held & used) for held, used in seen)
-    assert set().union(*(held for held, _ in seen)) == {s['g'] for s in stints}
+    for i in range(0, len(seen), impact.FOLDS):
+        draw = [held for held, _ in seen[i:i + impact.FOLDS]]
+        assert set().union(*draw) == games and sum(map(len, draw)) == len(games)
+    assert len({held for held, _ in seen}) == len(seen)       # every draw splits the games its own way
+
+
+def test_no_two_seasons_or_draws_share_a_split():
+    games = range(1, 101)
+    splits = [tuple(sorted(impact._game_folds(games, season, draw).items()))
+              for season in range(SEASON, SEASON + 5) for draw in range(impact.REPEATS)]
+    assert len(set(splits)) == len(splits)
+    assert impact._game_folds(games, SEASON, 3) == impact._game_folds(reversed(games), SEASON, 3)
+
+
+def test_box_weights_hardly_depend_on_the_fold_seed(monkeypatch):
+    """Points, shots and true shooting overlap: a single split with hardly any ridge moves their weights around."""
+    seasons = [_league(seed=s, season=SEASON + s, games=60, stints_per_game=20)[2:] for s in range(2)]
+
+    def moved(repeats, ridge):
+        monkeypatch.setattr(impact, 'REPEATS', repeats)
+        monkeypatch.setattr(impact, 'WEIGHT_RIDGE', ridge)
+        weights = []
+        for seed in (99, 7):
+            monkeypatch.setattr(impact, 'FOLD_SEED', seed)
+            m = impact.fit_box_model(seasons)
+            weights.append(np.array(m['o'] + m['d']))
+        return np.abs(weights[0] - weights[1]).max()
+    now = moved(impact.REPEATS, impact.WEIGHT_RIDGE)
+    assert now > 0                                            # the seeds do draw different splits
+    assert now < 0.15 and now < 0.2 * moved(1, 1e-4)
 
 
 def test_fit_box_model_without_information_is_none():
