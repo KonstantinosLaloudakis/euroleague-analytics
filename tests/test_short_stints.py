@@ -87,8 +87,10 @@ def test_fit_rapm_skips_nonpositive_poss():
                 pa=3.0, pb=0.0, poss=0.0, home=1),
            dict(a=['A0', 'A1', 'A2', 'A3', 'A4'], b=['B0', 'B1', 'B2', 'B3', 'B4'],
                 pa=2.0, pb=0.0, poss=-1.0, home=1)]
-    ref, _ = impact.fit_rapm(_fit_stints(), feats={}, alpha=500)
-    got, _ = impact.fit_rapm(_fit_stints(bad), feats={}, alpha=500)
+    box = pd.DataFrame([dict(season=2020, gamecode=1, team=c[0], player_id=c, minutes=20.0,
+                             **dict.fromkeys(impact.COUNTS, 1)) for c in ['%s%d' % (t, i) for t in 'AB' for i in range(8)]])
+    ref, _ = impact.fit_rapm(_fit_stints(), box)
+    got, _ = impact.fit_rapm(_fit_stints(bad), box)
     assert got[['rapm', 'orapm', 'drapm']].apply(lambda c: c.map(math.isfinite)).all().all()
     pd.testing.assert_frame_equal(ref.reset_index(drop=True), got.reset_index(drop=True))
 

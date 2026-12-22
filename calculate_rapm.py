@@ -50,14 +50,15 @@ def main(onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir='.', impact_dir=OUT_D
         print(f'{CURRENT_SEASON}: no stints yet, skipping RAPM')
         return 0
     constants = stored_constants(impact_dir)
-    alpha = constants['alpha'] if constants else None   # the one alpha every season uses
-    df, info = impact.fit_rapm(stints, impact.box_features(box), alpha=alpha)
+    box_model = constants['box_model'] if constants else None   # the same weights build_impact.py uses
+    df, info = impact.fit_rapm(stints, box, box_model)
     rows = rapm_rows(df, box)
     suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
     outfile = os.path.join(out_dir, f'rapm_ratings{suffix}.json')
     with open(outfile, 'w', encoding='utf-8') as f:
         json.dump(rows, f, indent=4, ensure_ascii=False)
-    print(f"{info['n_stints']} stints, {info['n_players']} players, alpha {info['alpha']}; "
+    print(f"{info['n_stints']} stints, {info['n_players']} players, "
+          f"{'stored box weights' if box_model else 'no box weights (run build_impact.py)'}; "
           f'saved {len(rows)} player ratings to {outfile}')
     for r in rows[:10]:
         print(f"  {r['RAPM_Rank']:<3} {r['player']:<28} {r['team']:<4} {r['RAPM']:>+6.2f} "

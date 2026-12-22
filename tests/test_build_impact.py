@@ -178,59 +178,118 @@ def test_gp_max_counts_regular_season_only_and_threshold_is_capped():
 
 
 def _spy_fit(monkeypatch):
+    """The box model of every fit_rapm call, in order."""
     import impact
     calls = []
     real = impact.fit_rapm
 
-    def spy(stints, feats, alpha=None):
-        calls.append(alpha)
-        return real(stints, feats, alpha=alpha)
+    def spy(stints, box, model=None):
+        calls.append(model)
+        return real(stints, box, model)
     monkeypatch.setattr(impact, 'fit_rapm', spy)
     return calls
 
 
-def test_modal_alpha_ties_go_to_the_larger():
-    assert bi.modal_alpha([1000, 5000, 5000, 1000, 100]) == 5000
-    assert bi.modal_alpha([1000, 1000, 5000]) == 1000
+def _bytes(d):
+    out = {}
+    for name in os.listdir(d['out_dir']):
+        with open(os.path.join(d['out_dir'], name), 'rb') as f:
+            out[name] = f.read()
+    return out
 
 
-def test_all_stores_one_alpha_and_default_run_uses_it(tmp_path, monkeypatch):
+def test_all_stores_the_model_and_every_fit_uses_it(tmp_path, monkeypatch):
+    import impact
     calls = _spy_fit(monkeypatch)
     d = _run_all(tmp_path)
-    alpha = _load(d, 'index.json')['constants']['alpha']
-    n = 2
-    assert calls[:n] == [None] * n and all(a == alpha for a in calls[n:]) and len(calls) > n
+    constants = _load(d, 'index.json')['constants']
+    model = constants['box_model']
+    assert model['features'] == impact.FEATURES and any(model['o']) and any(model['d'])
+    assert constants['alpha_player'] == impact.ALPHA_PLAYER and constants['alpha_team'] == impact.ALPHA_TEAM
+    assert constants['prior_weight'] == impact.PRIOR_WEIGHT and 'alpha' not in constants
+    assert len(calls) == 3 and all(m == model for m in calls)      # two seasons and one window
     for r in _load(d, f'{S2}.json')['rows']:
         assert abs(r['rapm'] - r['orapm'] - r['drapm']) < 0.02
+    assert any(r['prior'] for r in _load(d, f'{S2}.json')['rows'])
     calls.clear()
     assert bi.main([], **d) == 0
-    assert calls and all(a == alpha for a in calls)
+    assert len(calls) == 2 and all(m == model for m in calls)
 
 
-def test_default_run_without_stored_alpha_runs_all(tmp_path, monkeypatch):
+def test_default_run_after_all_and_a_second_all_change_no_file(tmp_path):
     d = _run_all(tmp_path)
-    idx = _load(d, 'index.json')
-    del idx['constants']['alpha']
-    with open(os.path.join(d['out_dir'], 'index.json'), 'w') as f:
-        json.dump(idx, f)
-    calls = _spy_fit(monkeypatch)
+    before = _bytes(d)
     assert bi.main([], **d) == 0
-    assert None in calls and _load(d, 'index.json')['constants']['alpha'] is not None
+    assert _bytes(d) == before
+    assert bi.main(['--all'], **d) == 0
+    assert _bytes(d) == before
 
 
-def test_calculate_rapm_uses_stored_alpha_and_falls_back_to_none(tmp_path, monkeypatch):
-    import calculate_rapm
+def test_current_season_never_enters_the_weights(tmp_path):
     d = _run_all(tmp_path)
-    alpha = _load(d, 'index.json')['constants']['alpha']
+    before, rows = _load(d, 'index.json')['constants']['box_model'], _load(d, f'{S2}.json')['rows']
+    _write_season(str(tmp_path), S2, 'BBB', 99, games=30)
+    assert bi.main(['--all'], **d) == 0
+    assert _load(d, 'index.json')['constants']['box_model'] == before
+    assert _load(d, f'{S2}.json')['rows'] != rows
+
+
+def test_default_run_without_a_usable_box_model_runs_all(tmp_path, monkeypatch):
+    d = _run_all(tmp_path)
+    before = _bytes(d)
+    for damage in ('missing', 'other features'):
+        idx = _load(d, 'index.json')
+        if damage == 'missing':
+            del idx['constants']['box_model']
+        else:
+            idx['constants']['box_model']['features'] = ['pts']
+        with open(os.path.join(d['out_dir'], 'index.json'), 'w') as f:
+            json.dump(idx, f)
+        assert bi.stored_constants(d['out_dir']) is None
+        assert bi.main([], **d) == 0
+        assert _bytes(d) == before
+
+
+def test_calculate_rapm_gives_the_ratings_of_the_season_file(tmp_path, monkeypatch):
+    import calculate_rapm
+    monkeypatch.setenv('EUROLEAGUE_ROUND_SUFFIX', '')
+    d = _run_all(tmp_path)
+    assert bi.main([], **d) == 0
     out = tmp_path / 'out'
     out.mkdir()
-    calls = _spy_fit(monkeypatch)
     kw = dict(onoff_dir=d['onoff_dir'], cache_dir=d['cache_dir'], out_dir=str(out))
     assert calculate_rapm.main(impact_dir=d['out_dir'], **kw) == 0
-    assert calls == [alpha]
-    calls.clear()
+    got = {r['code']: r for r in json.loads((out / 'rapm_ratings.json').read_text(encoding='utf-8'))}
+    want = {r['code']: r for r in _load(d, f'{S2}.json')['rows']}
+    assert len(got) == 40
+    for code, r in got.items():
+        w = want[code]
+        assert [r['RAPM'], r['ORAPM'], r['DRAPM'], r['RAPM_basic'], r['prior']] == \
+            [w['rapm'], w['orapm'], w['drapm'], w['basic'], w['prior']]
+    calls = _spy_fit(monkeypatch)
     assert calculate_rapm.main(impact_dir=str(tmp_path / 'nope'), **kw) == 0
     assert calls == [None]
+    rows = json.loads((out / 'rapm_ratings.json').read_text(encoding='utf-8'))
+    assert rows and all(r['prior'] == 0 for r in rows)
+
+
+def test_first_game_of_a_season_is_rated(tmp_path):
+    _write_season(str(tmp_path), S1, 'AAA', 1)
+    _write_season(str(tmp_path), S2, 'BBB', 2, games=1)
+    d = _dirs(tmp_path)
+    assert bi.main(['--all'], **d) == 0
+    before = _bytes(d)
+    assert bi.main([], **d) == 0
+    assert _bytes(d) == before
+    rows = _load(d, f'{S2}.json')['rows']
+    assert len(rows) == 20 and all(np.isfinite(r['rapm']) and np.isfinite(r['rapm3']) for r in rows)
+
+
+def test_stints_carry_their_gamecode(tmp_path):
+    _write_season(str(tmp_path), S1, 'AAA', 1)
+    d = _dirs(tmp_path)
+    stints, box = bi.load_season(S1, d['onoff_dir'], d['cache_dir'])
+    assert {s['g'] for s in stints} == set(box['gamecode']) == set(range(1, 25))
 
 
 def test_window_start_is_the_players_first_season_in_the_window(tmp_path):

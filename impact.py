@@ -1,169 +1,308 @@
 """
-Impact core: box-score-informed RAPM by player code, and wins added.
+Impact core: RAPM informed by box scores and by the team, per player code, and wins added.
 
-Pure functions only (no file I/O); build_impact.py and calculate_rapm.py feed
-them stints and box-score rows.
+Pure functions only (no file I/O); build_impact.py and calculate_rapm.py feed them stints and box-score rows.
 
-Method (two-pass, ported from the original calculate_rapm.py):
-  1. Pass 1: Ridge(alpha=100) on overall margin per 100 and on the O/D split.
-  2. A box-score model (Ridge alpha=10, trained on pass-1 estimates for players
-     with >= 50 box minutes) predicts a prior per player (0 if no box row, or
-     for everyone when fewer than 30 players match).
-  3. Pass 2: RidgeCV regularises toward that prior (fit on y - X @ prior).
+Method. Every stint gives two rows, one per attacking side, in points per 100 team possessions:
+    points = intercept + home court + sum(O of the 5 attackers) - sum(D of the 5 defenders)
+    a player's O (and D) = PRIOR_WEIGHT * box features . box weights + team effect / 5 + own deviation
+  - The box features are rates per 100 possessions pulled towards the league average for players with few minutes,
+    plus minutes per game (box_features). Their weights are learned once from the completed seasons (fit_box_model)
+    and stored, so a rating never depends on weights learned from the current season.
+  - The team effect is one O and one D per season-team, shared equally by the five on court. Without it the credit
+    for a good team lands on whichever teammates the box score likes.
+  - The own deviation is what the player's stints say beyond the two above, held back by a ridge penalty.
 
-Stint shape: dict(a, b, pa, pb, poss, home) where `poss` is COMBINED possessions
-(both teams, as written by lineup_utils.extract_stints). fit_rapm halves it to
-team possessions, so ratings are net points per 100 team possessions and the
-reported `poss` is team possessions on court.
+Stint shape: dict(g, a, b, pa, pb, poss, home) where `poss` is COMBINED possessions (both teams, as written by
+lineup_utils.extract_stints). The fits halve it to team possessions, so ratings are points per 100 team possessions
+and the reported `poss` is team possessions on court. `g` (gamecode) is only needed by fit_box_model.
+Box shape: a player_games DataFrame with a `season` column; a pool of seasons is one concatenated frame.
+
+Inside the fits D is in points allowed (negative = good); everything returned or stored has "+ = good".
 
 Wins added (units: rapm in points per 100 possessions, poss in possessions):
     wins_added = (rapm - replacement) * poss / 100 / points_per_win
 """
+from collections import namedtuple
 
 import numpy as np
 import pandas as pd
-from scipy.sparse import csr_matrix
-from sklearn.linear_model import Ridge, RidgeCV
+from scipy.linalg import cho_factor, cho_solve
+from scipy.sparse import csr_matrix, hstack
+from sklearn.linear_model import RidgeCV
 
-BOX_FEATURES = [
-    'pts_per_min', 'ast_per_min', 'orb_per_min', 'drb_per_min',
-    'stl_per_min', 'blk_per_min', 'tov_per_min',
-    'fga_per_min', 'ts_pct',
-]
-# Denser between 1000 and 10000 (tuning step 2, 2026-12-12): with only 1000 and 5000 the modal pick was 5000,
-# which dropped Diamantidis out of the career top 30; the seasons' CV picks spread over 1500-7500 here.
-ALPHAS = [0.01, 0.1, 1, 10, 50, 100, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000]
-ALPHA_PASS1 = 100
-ALPHA_PRIOR = 10
-PRIOR_MIN_PLAYERS = 30
+FEATURES = ['pts', 'ast', 'orb', 'drb', 'stl', 'blk', 'tov', 'fga', 'ts', 'fg3a', 'fta', 'pf', 'fd', 'blka',
+            'useeff', 'astxdrb', 'usexast', 'mpg']
+COUNTS = ['pts', 'fg2a', 'fg3a', 'fta', 'oreb', 'dreb', 'ast', 'stl', 'tov', 'blk', 'blk_against', 'pf', 'fd']
+
+RATE_PRIOR_MIN = 1200    # league-average minutes added to every player's rates
+GAMES_PRIOR = 3          # games at zero minutes added to minutes per game
+PRIOR_WEIGHT = 0.7       # share of the box-score estimate used as the centre of a rating
+ALPHA_PLAYER = 8000      # ridge penalties of the ratings
+ALPHA_TEAM = 700
+FIT_ALPHA_PLAYER = 6000  # the same two while the box weights are learned
+FIT_ALPHA_TEAM = 1000
+ALPHA_FREE = 1e-6        # intercept and home court: only there to keep the system solvable
+WEIGHT_RIDGE = 1e-4      # tiny ridge on the box weights, relative to the mean diagonal (several features overlap)
+FOLDS = 5
+FOLD_SEED = 99
+
+BASIC_ALPHAS = [0.01, 0.1, 1, 10, 50, 100, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000]
 FALLBACK_REPLACEMENT = -2.0
 
-
-def box_features(box, min_minutes=50):
-    """Per-minute box rates keyed by player_id, summed over all rows given."""
-    cols = ['minutes', 'pts', 'fg2a', 'fg3a', 'fta', 'oreb', 'dreb', 'ast', 'stl', 'tov', 'blk']
-    tot = box.groupby('player_id')[cols].sum()
-    tot = tot[tot['minutes'] >= min_minutes]
-    out = {}
-    for pid, r in tot.iterrows():
-        m = float(r['minutes'])
-        fga = float(r['fg2a'] + r['fg3a'])
-        tsa = fga + 0.44 * float(r['fta'])
-        out[pid] = {
-            'pts_per_min': r['pts'] / m,
-            'ast_per_min': r['ast'] / m,
-            'orb_per_min': r['oreb'] / m,
-            'drb_per_min': r['dreb'] / m,
-            'stl_per_min': r['stl'] / m,
-            'blk_per_min': r['blk'] / m,
-            'tov_per_min': r['tov'] / m,
-            'fga_per_min': fga / m,
-            'ts_pct': float(r['pts']) / (2 * tsa) if tsa > 0 else 0.0,
-        }
-    return out
+# X has the columns intercept, home court, O of each code, D of each code.
+Design = namedtuple('Design', 'codes X y w poss')
 
 
-def _build_prior(codes, target, feats):
-    """Fit box features -> pass-1 rating; return (prior per code, R^2 or None)."""
-    idx = [i for i, c in enumerate(codes) if c in feats]
-    if len(idx) < PRIOR_MIN_PLAYERS:
-        return np.zeros(len(codes)), None
-    X = np.array([[feats[codes[i]][f] for f in BOX_FEATURES] for i in idx])
-    model = Ridge(alpha=ALPHA_PRIOR, fit_intercept=True).fit(X, target[idx])
-    r2 = float(model.score(X, target[idx]))
-    prior = np.zeros(len(codes))
-    prior[idx] = model.predict(X)
-    return prior, r2
+# ── Box features ─────────────────────────────────────────────────────────────
+
+def _played(box):
+    """Box rows with minutes, in a fixed order so that float sums don't depend on the order of the file."""
+    return box[box['minutes'].fillna(0) > 0].sort_values(['season', 'gamecode', 'team', 'player_id'])
 
 
-def _informed_ridge(X, y, w, prior_players, n_players, alpha=None):
-    """Ridge centred on the prior. alpha None: RidgeCV picks it; a number: plain Ridge at that alpha."""
-    prior_vec = np.concatenate([prior_players, np.zeros(X.shape[1] - n_players)])
-    if alpha is None:
-        ridge = RidgeCV(alphas=ALPHAS, cv=5, fit_intercept=True)
-    else:
-        ridge = Ridge(alpha=alpha, fit_intercept=True)
-    ridge.fit(X, y - X.dot(prior_vec), sample_weight=w)
-    used = float(ridge.alpha_) if alpha is None else float(alpha)
-    return prior_vec + ridge.coef_, used
+def _raw_features(box):
+    """(features, minutes) per player_id, before centring. League rates come from every row given."""
+    played = _played(box)
+    by_player = played.groupby('player_id')
+    minutes, games = by_player['minutes'].sum(), by_player.size()
+    counts = by_player[COUNTS].sum().astype(float)
+    league = counts.sum()
+
+    league_shots = league['fg2a'] + league['fg3a'] + 0.44 * league['fta']
+    league_poss = league_shots - league['oreb'] + league['tov']
+    if not (league_shots > 0 and league_poss > 0):
+        return pd.DataFrame(0.0, index=minutes.index, columns=FEATURES), minutes
+    per_minute = league_poss / (minutes.sum() / 5) / 100     # hundreds of team possessions per minute
+    poss = minutes * per_minute
+    prior_poss = RATE_PRIOR_MIN * per_minute
+    rate = (counts + prior_poss * league / poss.sum()).div(poss + prior_poss, axis=0)
+
+    shots = rate['fg2a'] + rate['fg3a'] + 0.44 * rate['fta']
+    ts = rate['pts'] / (2 * shots)
+    use = shots + rate['tov']
+    return pd.DataFrame({
+        'pts': rate['pts'], 'ast': rate['ast'], 'orb': rate['oreb'], 'drb': rate['dreb'], 'stl': rate['stl'],
+        'blk': rate['blk'], 'tov': rate['tov'], 'fga': rate['fg2a'] + rate['fg3a'], 'ts': ts,
+        'fg3a': rate['fg3a'], 'fta': rate['fta'], 'pf': rate['pf'], 'fd': rate['fd'], 'blka': rate['blk_against'],
+        'useeff': use * (ts - league['pts'] / (2 * league_shots)),
+        'astxdrb': rate['ast'] * rate['dreb'], 'usexast': use * rate['ast'],
+        'mpg': minutes / (games + GAMES_PRIOR),
+    })[FEATURES], minutes
 
 
-def fit_rapm(stints, feats, alpha=None):
-    """Two-pass box-informed RAPM. Returns (per-player DataFrame, info dict).
+def _centred_features(box):
+    """(features minus the pool's minute-weighted mean, share of the pool's minutes per player)."""
+    raw, minutes = _raw_features(box)
+    share = minutes / minutes.sum()
+    return raw - raw.mul(share, axis=0).sum(), share
 
-    The pass-2 fit is the O/D one: orapm and drapm come from it and rapm = orapm + drapm exactly. alpha None
-    cross-validates it (RidgeCV over ALPHAS); a number fixes it so seasons are comparable. info['alpha'] is the
-    alpha used (info['alpha_od'] is kept equal to it). The `prior` column is the overall box prior (pass-1
-    overall rating predicted from box features); the O/D fit is centred on the O and D priors.
+
+def feature_sd(box):
+    """Minute-weighted standard deviation of each feature over the players of a pool."""
+    centred, share = _centred_features(box)
+    return np.sqrt((centred ** 2).mul(share, axis=0).sum()).to_numpy()
+
+
+def box_features(box, codes, sd):
+    """Standardised feature matrix, one row per code; zeros (an average player) for a code without minutes.
+
+    `sd` is the fixed one stored with the model. Dividing by the pool's own sd instead makes the first rounds of a
+    season overreact: every rate still sits near the league average, so the spread is tiny.
     """
-    # Stints keep raw possessions (zero or negative for rebound-only stretches): no weight, no rate.
-    stints = [s for s in stints if s['poss'] > 0]
+    centred, _ = _centred_features(box)
+    return centred.reindex(codes).fillna(0.0).to_numpy() / np.asarray(sd, dtype=float)
+
+
+def team_shares(box, codes):
+    """codes x season-teams: a fifth of each player's minutes share with the team, so a line-up sums to one team.
+
+    Teams are keyed by season: in a pool of seasons the same club counts as a new team every year.
+    """
+    played = _played(box)
+    minutes = played.groupby(['player_id', 'season', 'team'])['minutes'].sum().unstack(['season', 'team'])
+    minutes = minutes.sort_index(axis=1).reindex(codes).fillna(0.0).to_numpy()
+    total = minutes.sum(axis=1, keepdims=True)
+    return np.divide(minutes, 5 * total, out=np.zeros_like(minutes), where=total > 0)
+
+
+# ── Stints and the linear model ──────────────────────────────────────────────
+
+def _rated(stints):
+    """Stints keep raw possessions (zero or negative for rebound-only stretches): no weight, no rate."""
+    return [s for s in stints if s['poss'] > 0]
+
+
+def _in_fixed_order(stints):
+    return sorted(stints, key=lambda s: (s.get('g', 0), s['a'], s['b'], s['poss'], s['pa'], s['pb'], s['home']))
+
+
+def _design(stints):
+    """Two rows per stint: side A attacking, then side B attacking."""
+    stints = _in_fixed_order(stints)
     codes = sorted({p for s in stints for p in s['a'] + s['b']})
-    p2i = {c: i for i, c in enumerate(codes)}
-    n, ns = len(codes), len(stints)
-
-    # Overall matrix: +1 side A, -1 side B, last column = home court.
-    r, c, v = [], [], []
-    y, w = np.zeros(ns), np.zeros(ns)
-    poss_on = np.zeros(n)
-    # O/D matrix: row 1 = A's offence (A off cols, B def cols), row 2 = B's.
-    ro, co, vo = [], [], []
-    y_od, w_od = np.zeros(2 * ns), np.zeros(2 * ns)
+    index = {c: i for i, c in enumerate(codes)}
+    n, rows = len(codes), 2 * len(stints)
+    row, col = [], []
     for i, s in enumerate(stints):
-        poss = s['poss'] / 2  # combined -> team possessions
-        y[i] = (s['pa'] - s['pb']) / poss * 100
-        w[i] = poss
-        ia = [p2i[p] for p in s['a']]
-        ib = [p2i[p] for p in s['b']]
-        for j in ia:
-            r.append(i); c.append(j); v.append(1.0)
-            poss_on[j] += poss
-            ro.append(2 * i); co.append(j); vo.append(1.0)
-            ro.append(2 * i + 1); co.append(n + j); vo.append(1.0)
-        for j in ib:
-            r.append(i); c.append(j); v.append(-1.0)
-            poss_on[j] += poss
-            ro.append(2 * i + 1); co.append(j); vo.append(1.0)
-            ro.append(2 * i); co.append(n + j); vo.append(1.0)
-        h = s['home']
-        if h:
-            r.append(i); c.append(n); v.append(float(h))
-            ro.append(2 * i); co.append(2 * n); vo.append(float(h))
-            ro.append(2 * i + 1); co.append(2 * n); vo.append(float(-h))
-        y_od[2 * i] = s['pa'] / poss * 100
-        y_od[2 * i + 1] = s['pb'] / poss * 100
-        w_od[2 * i] = w_od[2 * i + 1] = poss
+        for attack, side, other in ((2 * i, s['a'], s['b']), (2 * i + 1, s['b'], s['a'])):
+            row += [attack] * (len(side) + len(other))
+            col += [index[p] for p in side] + [n + index[p] for p in other]
+    players = csr_matrix((np.ones(len(row)), (row, col)), shape=(rows, 2 * n))
+    home = np.array([h for s in stints for h in (s['home'], -s['home'])], dtype=float)
+    w = np.repeat([s['poss'] / 2 for s in stints], 2)        # combined -> team possessions
+    y = np.array([p for s in stints for p in (s['pa'], s['pb'])], dtype=float) / w * 100
+    X = hstack([csr_matrix(np.column_stack([np.ones(rows), home])), players], format='csr')
+    return Design(codes, X, y, w, np.asarray(players.T @ w)[:n])
 
-    X = csr_matrix((v, (r, c)), shape=(ns, n + 1))
-    X_od = csr_matrix((vo, (ro, co)), shape=(2 * ns, 2 * n + 1))
 
-    # Pass 1: noisy, low-regularisation estimates to train the box prior.
-    p1 = Ridge(alpha=ALPHA_PASS1).fit(X, y, sample_weight=w).coef_[:n]
-    p1_od = Ridge(alpha=ALPHA_PASS1).fit(X_od, y_od, sample_weight=w_od).coef_
-    p1_o, p1_d = p1_od[:n], -p1_od[n:2 * n]
+def _by_side(block):
+    """The same block for O and for D: [[block, 0], [0, block]]."""
+    zero = np.zeros_like(block)
+    return np.block([[block, zero], [zero, block]])
 
-    basic = RidgeCV(alphas=ALPHAS, cv=5).fit(X, y, sample_weight=w).coef_[:n]
 
-    prior, r2 = _build_prior(codes, p1, feats)
-    prior_o, _ = _build_prior(codes, p1_o, feats)
-    prior_d, _ = _build_prior(codes, p1_d, feats)
+def _with_teams(design, shares):
+    """The design with one O and one D column per season-team appended."""
+    return hstack([design.X, design.X[:, 2:] @ csr_matrix(_by_side(shares))], format='csr')
 
-    # Pass 2: regularise toward the prior (D prior negated to points-allowed scale).
-    coef_od, alpha_used = _informed_ridge(X_od, y_od, w_od, np.concatenate([prior_o, -prior_d]), 2 * n, alpha)
 
+def _penalties(n, teams, alpha_player, alpha_team):
+    return np.concatenate([np.full(2, ALPHA_FREE), np.full(2 * n, float(alpha_player)),
+                           np.full(2 * teams, float(alpha_team))])
+
+
+def _weighted(X, w):
+    return csr_matrix(X.multiply(w[:, None]))
+
+
+def _solve_ratings(design, shares, box_part):
+    """(home court, O + D vector) given each player's box part; exact, by Cholesky on the normal equations."""
+    n = len(design.codes)
+    X = _with_teams(design, shares)
+    residual = design.y - design.X[:, 2:] @ box_part
+    XtW = _weighted(X, design.w).T
+    gram = (XtW @ X).toarray() + np.diag(_penalties(n, shares.shape[1], ALPHA_PLAYER, ALPHA_TEAM))
+    coef = cho_solve(cho_factor(gram), XtW @ residual)
+    return float(coef[1]), box_part + coef[2:2 + 2 * n] + _by_side(shares) @ coef[2 + 2 * n:]
+
+
+def basic_rapm(stints):
+    """Plain RAPM for comparison: code -> cross-validated ridge on the margin, no box score, no team."""
+    codes = sorted({p for s in stints for p in s['a'] + s['b']})
+    index = {c: i for i, c in enumerate(codes)}
+    n = len(codes)
+    row, col, val = [], [], []
+    for i, s in enumerate(stints):
+        entries = [(index[p], 1.0) for p in s['a']] + [(index[p], -1.0) for p in s['b']]
+        if s['home']:
+            entries.append((n, float(s['home'])))
+        for j, v in entries:
+            row.append(i)
+            col.append(j)
+            val.append(v)
+    X = csr_matrix((val, (row, col)), shape=(len(stints), n + 1))
+    w = np.array([s['poss'] / 2 for s in stints])
+    y = np.array([s['pa'] - s['pb'] for s in stints]) / w * 100
+    return dict(zip(codes, RidgeCV(alphas=BASIC_ALPHAS, cv=5).fit(X, y, sample_weight=w).coef_))
+
+
+def fit_rapm(stints, box, model=None):
+    """Ratings of every player in the stints. Returns (per-player DataFrame, info dict).
+
+    model: the dict of fit_box_model; None leaves the box part out (prior 0), so players are rated from their team
+    and their own stints only. `prior` is the box part of the rating, O + D; rapm = orapm + drapm exactly.
+    """
+    stints = _rated(stints)
+    design = _design(stints)
+    codes, n = design.codes, len(design.codes)
+    box_part = np.zeros(2 * n)
+    if model is not None:
+        feats = PRIOR_WEIGHT * box_features(box, codes, model['sd'])
+        box_part = np.concatenate([feats @ np.array(model['o']), -(feats @ np.array(model['d']))])
+    home, rating = _solve_ratings(design, team_shares(box, codes), box_part)
+    basic = basic_rapm(stints)
+    orapm, drapm = rating[:n], -rating[n:]
     df = pd.DataFrame({
-        'code': codes,
-        'rapm': coef_od[:n] - coef_od[n:2 * n],
-        'orapm': coef_od[:n],
-        'drapm': -coef_od[n:2 * n],
-        'rapm_basic': basic,
-        'prior': prior,
-        'poss': poss_on,
+        'code': codes, 'rapm': orapm + drapm, 'orapm': orapm, 'drapm': drapm,
+        'rapm_basic': [basic[c] for c in codes], 'prior': box_part[:n] - box_part[n:], 'poss': design.poss,
     })
-    info = {'hca': float(coef_od[2 * n]), 'alpha': alpha_used, 'alpha_od': alpha_used,
-            'prior_r2': r2, 'n_stints': ns, 'n_players': n}
-    return df, info
+    return df, {'hca': home, 'n_stints': len(stints), 'n_players': n}
 
+
+# ── Learning the box weights ─────────────────────────────────────────────────
+
+def _game_folds(stints, season):
+    """gamecode -> fold, drawn from the season's sorted games so it is the same on every run."""
+    games = np.random.default_rng(FOLD_SEED + season).permutation(sorted({s['g'] for s in stints}))
+    return {int(g): i % FOLDS for i, g in enumerate(games)}
+
+
+def _weight_equations(stints, box, sd):
+    """(A, r) such that A @ weights = r is what these stints say about the box weights, given features from `box`.
+
+    Each player's own deviation and the team effects are random effects: they are integrated out, so the weights
+    are not credited with what is really one player's or one team's surplus. Intercept and home court are solved out.
+    """
+    design = _design(stints)
+    shares = team_shares(box, design.codes)
+    feats = box_features(box, design.codes, sd)
+    fixed = np.column_stack([design.X[:, :2].toarray(), design.X[:, 2:] @ _by_side(feats)])
+    effects = _with_teams(design, shares)[:, 2:]
+    penalty = _penalties(len(design.codes), shares.shape[1], FIT_ALPHA_PLAYER, FIT_ALPHA_TEAM)[2:]
+
+    target = np.column_stack([fixed, design.y])
+    weighted_effects = _weighted(effects, design.w).T
+    cross = weighted_effects @ target
+    system = fixed.T @ (design.w[:, None] * target) - cross[:, :-1].T @ cho_solve(
+        cho_factor((weighted_effects @ effects).toarray() + np.diag(penalty)), cross)
+    A, r = system[:, :-1], system[:, -1]
+    free = np.linalg.solve(A[:2, :2] + ALPHA_FREE * np.eye(2), np.column_stack([A[:2, 2:], r[:2]]))
+    return A[2:, 2:] - A[2:, :2] @ free[:, :-1], r[2:] - A[2:, :2] @ free[:, -1]
+
+
+def _held_out_equations(stints, box, sd):
+    """One season's equations: features from four fifths of its games, outcomes from the other fifth, five times.
+
+    Learning from the games the features describe would reward a stat for being part of the score it explains.
+    """
+    stints = _rated(stints)
+    folds = _game_folds(stints, int(box['season'].iloc[0]))
+    box_fold = box['gamecode'].map(folds)
+    parts = []
+    for fold in sorted(set(folds.values())):
+        held_out = [s for s in stints if folds[s['g']] == fold]
+        parts.append(_weight_equations(held_out, box[box_fold != fold], sd))
+    return sum(A for A, _ in parts), sum(r for _, r in parts)
+
+
+def _rounded(values):
+    return [float(f'{v:.6g}') for v in values]
+
+
+def fit_box_model(seasons):
+    """Box weights learned from seasons = [(stints, box), ...], one season each; None when they hold no information.
+
+    Returns a JSON-ready dict: features (names), sd (fixed scale per feature), o and d (weights, both "+ = good").
+    Values are rounded here, so the ratings use exactly the numbers that are stored.
+    """
+    seasons = [(stints, box) for stints, box in seasons if _rated(stints) and len(_played(box))]
+    if not seasons:
+        return None
+    seasons = sorted(seasons, key=lambda x: int(x[1]['season'].iloc[0]))
+    sd = np.mean([feature_sd(box) for _, box in seasons], axis=0)
+    sd = _rounded(np.where(sd > 1e-9, sd, 1.0))      # a feature that never varies stays 0
+    parts = [_held_out_equations(stints, box, sd) for stints, box in seasons]
+    A, r = sum(a for a, _ in parts), sum(b for _, b in parts)
+    ridge = WEIGHT_RIDGE * np.trace(A) / len(A)
+    if not ridge > 0:
+        return None
+    weights = np.linalg.solve(A + ridge * np.eye(len(A)), r)
+    k = len(FEATURES)
+    return {'features': list(FEATURES), 'sd': sd, 'o': _rounded(weights[:k]), 'd': _rounded(-weights[k:])}
+
+
+# ── Wins ─────────────────────────────────────────────────────────────────────
 
 def points_per_win(team_seasons):
     """No-intercept fit of (wins - games/2) on total point differential."""

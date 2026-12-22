@@ -1,4 +1,4 @@
-"""Build the all-time impact ratings: box-informed RAPM and wins added, per player-season.
+"""Build the all-time impact ratings: RAPM informed by box scores and teams, and wins added, per player-season.
 
 Reads:  docs/data/onoff/{S}.json (stints), data_cache/player_games_{S}.csv (box scores, home teams, results)
 Writes: docs/data/impact/{S}.json (one row per player: single-season and 3-season ratings, wins added),
@@ -6,7 +6,8 @@ Writes: docs/data/impact/{S}.json (one row per player: single-season and 3-seaso
         docs/data/impact/players.json (per career code, for the Careers chart)
 
   python build_impact.py          # rebuild the current season and its 3-season window, then the index
-  python build_impact.py --all    # every season, recomputing replacement level and points per win (local, slow)
+  python build_impact.py --all    # every season; relearns the box weights (completed seasons only), the
+                                  # replacement level and points per win (local, slow)
 
 Method lives in impact.py (pure). This script only reads, pools and writes.
 """
@@ -25,7 +26,7 @@ import pandas as pd
 import impact
 from build_onoff import write_if_changed
 from player_games import DTYPES
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
 
 ONOFF_DIR = os.path.join('docs', 'data', 'onoff')
 CACHE_DIR = 'data_cache'
@@ -59,8 +60,9 @@ def home_by_game(box):
 def load_season(season, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR):
     """(stints, box DataFrame) for a season, or None when either file is missing.
 
-    Stints have the impact.fit_rapm shape: a/b career codes, pa/pb points, poss, home = +1 when side A is the
-    home team, -1 when side B is, 0 when unknown. Stints without possessions and garbage-time stints (gt == 1) are dropped.
+    Stints have the impact.fit_rapm shape: g gamecode, a/b career codes, pa/pb points, poss, home = +1 when side A
+    is the home team, -1 when side B is, 0 when unknown. Stints without possessions and garbage-time stints
+    (gt == 1) are dropped.
     """
     onoff_path = os.path.join(onoff_dir, f'{season}.json')
     box_path = os.path.join(cache_dir, f'player_games_{season}.csv')
@@ -85,7 +87,7 @@ def load_season(season, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR):
             continue
         home_team = homes.get((season, int(g)))
         home = 1 if ta == home_team else -1 if tb == home_team else 0
-        stints.append(dict(a=la, b=lb, pa=float(pa), pb=float(pb), poss=float(poss), home=home))
+        stints.append(dict(g=int(g), a=la, b=lb, pa=float(pa), pb=float(pb), poss=float(poss), home=home))
     names = {p['code']: p['name'] for p in payload['players'] if p['code']}
     box.attrs['onoff_names'] = names
     return stints, box
@@ -157,18 +159,6 @@ def season_rows(season, single_df, window_df, window_seasons, box, constants, na
     return rows
 
 
-def _fit(stints, box, alpha=None):
-    return impact.fit_rapm(stints, impact.box_features(box), alpha=alpha)
-
-
-def modal_alpha(alphas):
-    """The most common cross-validated alpha; ties go to the larger (more regularised)."""
-    counts = {}
-    for a in alphas:
-        counts[a] = counts.get(a, 0) + 1
-    return max(counts, key=lambda a: (counts[a], a))
-
-
 def _replacement(frames):
     """Possession-weighted bench rating over all single-season rows; NaN when it cannot be measured."""
     df = pd.concat(frames, ignore_index=True)
@@ -181,7 +171,7 @@ def _replacement(frames):
         return float('nan')
 
 
-def compute_constants(singles, metas, boxes, gp_max, alpha):
+def compute_constants(singles, metas, boxes, gp_max, box_model):
     frames = []
     for s, df in singles.items():
         meta = metas[s]
@@ -193,11 +183,13 @@ def compute_constants(singles, metas, boxes, gp_max, alpha):
     ppw = impact.points_per_win(team_seasons(boxes))
     return {
         'replacement': round(repl, 3), 'replacement_measured': None if math.isnan(measured) else round(measured, 3),
-        'replacement_source': source, 'alpha': alpha,
+        'replacement_source': source,
         'points_per_win': round(ppw['points_per_win'], 3), 'wins_per_point': round(ppw['wins_per_point'], 6),
         'ppw_r2': round(ppw['r2'], 4), 'ppw_n': ppw['n'],
         'min_poss_season': MIN_POSS_SEASON, 'min_poss_current': min_poss_current(gp_max),
         'min_poss_3': MIN_POSS_3, 'min_seasons_career': MIN_SEASONS_CAREER, 'current_season': CURRENT_SEASON,
+        'alpha_player': impact.ALPHA_PLAYER, 'alpha_team': impact.ALPHA_TEAM, 'prior_weight': impact.PRIOR_WEIGHT,
+        'box_model': box_model,
     }
 
 
@@ -300,23 +292,22 @@ def build_all(onoff_dir, cache_dir, out_dir):
         print('no seasons built')
         return 1
     seasons = sorted(loaded)
-    # Phase 1: cross-validate every season; the modal alpha becomes the one alpha for all fits.
-    chosen = []
-    for s in seasons:
-        t = time.time()
-        _, info = _fit(*loaded[s])
-        chosen.append(info['alpha'])
-        print(f"{s}: {info['n_stints']} stints, {info['n_players']} players, cv alpha {info['alpha']}, "
-              f"prior R2 {info['prior_r2']} [{time.time() - t:.0f}s]")
-    alpha = modal_alpha(chosen)
-    print(f'alpha {alpha} (cross-validated: {sorted(chosen)})')
-    # Phase 2: refit every season at that alpha.
+    t = time.time()
+    # The season being played never enters its own weights: they would move with every round.
+    learned_from = [s for s in seasons if s in COMPLETED_SEASONS]
+    box_model = impact.fit_box_model([loaded[s] for s in learned_from])
+    if box_model is None:
+        print('no completed season to learn box weights from: ratings use teams and stints only')
+    else:
+        print(f'box weights learned from {len(learned_from)} seasons [{time.time() - t:.0f}s]')
     singles, metas = {}, {}
     for s in seasons:
-        singles[s], _ = _fit(*loaded[s], alpha=alpha)
+        t = time.time()
+        singles[s], info = impact.fit_rapm(*loaded[s], box_model)
         metas[s] = player_meta(loaded[s][1], loaded[s][1].attrs.get('onoff_names'))
+        print(f"{s}: {info['n_stints']} stints, {info['n_players']} players [{time.time() - t:.0f}s]")
     gp_max = _gp_max(loaded[CURRENT_SEASON][1]) if CURRENT_SEASON in loaded else 38
-    constants = compute_constants(singles, metas, [loaded[s][1] for s in seasons], gp_max, alpha)
+    constants = compute_constants(singles, metas, [loaded[s][1] for s in seasons], gp_max, box_model)
     if not np.isfinite(constants['points_per_win']):
         print('points per win could not be fitted')
         return 1
@@ -331,7 +322,7 @@ def build_all(onoff_dir, cache_dir, out_dir):
         if wseasons == [s]:
             window_df = singles[s]
         else:
-            window_df, _ = _fit(*_pool(loaded, wseasons), alpha=alpha)
+            window_df, _ = impact.fit_rapm(*_pool(loaded, wseasons), box_model)
         rows = season_rows(s, singles[s], window_df, {y: wins_by_season[y] for y in wseasons if y != s},
                            loaded[s][1], constants, loaded[s][1].attrs.get('onoff_names'))
         wins_by_season[s] = {r['code']: r['wins'] for r in rows}
@@ -361,9 +352,9 @@ def build_current(onoff_dir, cache_dir, out_dir, constants):
         loaded[y] = data
         wseasons.append(y)
     wseasons.sort()
-    alpha = constants['alpha']
-    single_df, _ = _fit(*cur, alpha=alpha)
-    window_df = single_df if wseasons == [s] else _fit(*_pool(loaded, wseasons), alpha=alpha)[0]
+    box_model = constants['box_model']
+    single_df, _ = impact.fit_rapm(*cur, box_model)
+    window_df = single_df if wseasons == [s] else impact.fit_rapm(*_pool(loaded, wseasons), box_model)[0]
     rows = season_rows(s, single_df, window_df, past_wins, cur[1], constants, cur[1].attrs.get('onoff_names'))
     write_if_changed(os.path.join(out_dir, f'{s}.json'), _payload(s, [wseasons[0], s], rows))
     print(f'{s}: {len(rows)} rows, window {wseasons[0]}-{s}')
@@ -372,13 +363,14 @@ def build_current(onoff_dir, cache_dir, out_dir, constants):
 
 
 def stored_constants(out_dir=OUT_DIR):
-    """constants from index.json, or None when the file or its alpha is missing."""
+    """constants from index.json, or None when the file is missing or has no box model for today's features."""
     try:
         with open(os.path.join(out_dir, 'index.json'), encoding='utf-8') as f:
             constants = json.load(f)['constants']
     except (OSError, ValueError, KeyError):
         return None
-    return constants if constants.get('alpha') is not None else None
+    model = constants.get('box_model') or {}
+    return constants if model.get('features') == impact.FEATURES else None
 
 
 def main(argv=None, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir=OUT_DIR):
@@ -394,7 +386,7 @@ def main(argv=None, onoff_dir=ONOFF_DIR, cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     else:
         constants = stored_constants(out_dir)
         if constants is None:
-            print('no index.json with an alpha, computing constants for every season')
+            print('no index.json with a box model, computing constants for every season')
             code = build_all(onoff_dir, cache_dir, out_dir)
         else:
             code = build_current(onoff_dir, cache_dir, out_dir, constants)
