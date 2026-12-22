@@ -1,1982 +1,1982 @@
 {
 "1": {
-"a": "BER",
-"b": "PAN",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "001961",
+"kb": "WCL"
 },
 "10": {
-"a": "MCO",
-"b": "TEL",
 "ca": "OBRADOVIC, SASA",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "AEY",
+"kb": "TFT"
 },
 "100": {
-"a": "ZAL",
-"b": "BAS",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "CYP",
+"kb": "BSS"
 },
 "101": {
-"a": "BER",
-"b": "TEL",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "001961",
+"kb": "TFT"
 },
 "102": {
-"a": "PRS",
-"b": "VIR",
 "ca": "SPLITTER, TIAGO",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "CBY",
+"kb": "LMQ"
 },
 "103": {
-"a": "PAR",
-"b": "OLY",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "WBC",
+"kb": "001869"
 },
 "104": {
-"a": "ULK",
-"b": "MIL",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "ADG",
+"kb": "WAF"
 },
 "105": {
-"a": "RED",
-"b": "MUN",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "KBM",
+"kb": "WBR"
 },
 "106": {
-"a": "PAN",
-"b": "MCO",
 "ca": "ATAMAN, ERGIN",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "WCL",
+"kb": "JUO"
 },
 "107": {
-"a": "BAR",
-"b": "MAD",
 "ca": "PENARROYA, JOAN",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "007973",
+"kb": "DAS"
 },
 "108": {
-"a": "ASV",
-"b": "IST",
 "ca": "POUPET, PIERRIC",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "TFC",
+"kb": "BYQ"
 },
 "109": {
-"a": "IST",
-"b": "MUN",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "BYQ",
+"kb": "WBR"
 },
 "11": {
-"a": "RED",
-"b": "BAS",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "KBM",
+"kb": "BSS"
 },
 "110": {
-"a": "ASV",
-"b": "MAD",
 "ca": "POUPET, PIERRIC",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "TFC",
+"kb": "DAS"
 },
 "111": {
-"a": "PAN",
-"b": "BAR",
 "ca": "ATAMAN, ERGIN",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "WCL",
+"kb": "007973"
 },
 "112": {
-"a": "BAS",
-"b": "ULK",
 "ca": "LASO, PABLO",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "BSS",
+"kb": "ADG"
 },
 "113": {
-"a": "PAR",
-"b": "ZAL",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "WBC",
+"kb": "CYP"
 },
 "114": {
-"a": "TEL",
-"b": "PRS",
 "ca": "KATTASH, ODED",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "TFT",
+"kb": "CBY"
 },
 "115": {
-"a": "MCO",
-"b": "OLY",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "JUO",
+"kb": "001869"
 },
 "116": {
-"a": "MIL",
-"b": "RED",
 "ca": "MESSINA, ETTORE",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "WAF",
+"kb": "KBM"
 },
 "117": {
-"a": "VIR",
-"b": "BER",
 "ca": "BANCHI, LUCA",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "LMQ",
+"kb": "001961"
 },
 "118": {
-"a": "ZAL",
-"b": "IST",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "CYP",
+"kb": "BYQ"
 },
 "119": {
-"a": "MUN",
-"b": "BAS",
 "ca": "HERBERT, GORDON",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "WBR",
+"kb": "BSS"
 },
 "12": {
-"a": "IST",
-"b": "ULK",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "BYQ",
+"kb": "ADG"
 },
 "120": {
-"a": "PAR",
-"b": "PAN",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "WBC",
+"kb": "WCL"
 },
 "121": {
-"a": "MAD",
-"b": "ULK",
 "ca": "MATEO, CHUS",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "DAS",
+"kb": "ADG"
 },
 "122": {
-"a": "TEL",
-"b": "BAR",
 "ca": "KATTASH, ODED",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "TFT",
+"kb": "007973"
 },
 "123": {
-"a": "MCO",
-"b": "BER",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "JUO",
+"kb": "001961"
 },
 "124": {
-"a": "OLY",
-"b": "PRS",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "001869",
+"kb": "CBY"
 },
 "125": {
-"a": "VIR",
-"b": "RED",
 "ca": "JAKOVLJEVIC, NENAD",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "007843",
+"kb": "KBM"
 },
 "126": {
-"a": "MIL",
-"b": "ASV",
 "ca": "MESSINA, ETTORE",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "WAF",
+"kb": "TFC"
 },
 "127": {
-"a": "ULK",
-"b": "MCO",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "ADG",
+"kb": "JUO"
 },
 "128": {
-"a": "BER",
-"b": "PAR",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "001961",
+"kb": "WBC"
 },
 "129": {
-"a": "BAS",
-"b": "VIR",
 "ca": "LASO, PABLO",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "BSS",
+"kb": "WAW"
 },
 "13": {
-"a": "ASV",
-"b": "VIR",
 "ca": "POUPET, PIERRIC",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "TFC",
+"kb": "LMQ"
 },
 "130": {
-"a": "MUN",
-"b": "TEL",
 "ca": "HERBERT, GORDON",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "WBR",
+"kb": "TFT"
 },
 "131": {
-"a": "MAD",
-"b": "ZAL",
 "ca": "MATEO, CHUS",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "DAS",
+"kb": "CYP"
 },
 "132": {
-"a": "IST",
-"b": "PAN",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "BYQ",
+"kb": "WCL"
 },
 "133": {
-"a": "RED",
-"b": "OLY",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "KBM",
+"kb": "001869"
 },
 "134": {
-"a": "BAR",
-"b": "MIL",
 "ca": "PENARROYA, JOAN",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "007973",
+"kb": "WAF"
 },
 "135": {
-"a": "ASV",
-"b": "PRS",
 "ca": "POUPET, PIERRIC",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "TFC",
+"kb": "CBY"
 },
 "136": {
-"a": "MCO",
-"b": "MUN",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "JUO",
+"kb": "WBR"
 },
 "137": {
-"a": "PAN",
-"b": "MIL",
 "ca": "ATAMAN, ERGIN",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "WCL",
+"kb": "WAF"
 },
 "138": {
-"a": "BAR",
-"b": "ULK",
 "ca": "PENARROYA, JOAN",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "007973",
+"kb": "ADG"
 },
 "139": {
-"a": "PRS",
-"b": "MAD",
 "ca": "SPLITTER, TIAGO",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "CBY",
+"kb": "DAS"
 },
 "14": {
-"a": "PAN",
-"b": "MUN",
 "ca": "ATAMAN, ERGIN",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "WCL",
+"kb": "WBR"
 },
 "140": {
-"a": "BER",
-"b": "ZAL",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "001961",
+"kb": "CYP"
 },
 "141": {
-"a": "TEL",
-"b": "BAS",
 "ca": "KATTASH, ODED",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "TFT",
+"kb": "BSS"
 },
 "142": {
-"a": "IST",
-"b": "RED",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "BYQ",
+"kb": "KBM"
 },
 "143": {
-"a": "OLY",
-"b": "VIR",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "001869",
+"kb": "WAW"
 },
 "144": {
-"a": "PAR",
-"b": "ASV",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "WBC",
+"kb": "TFC"
 },
 "145": {
-"a": "PAN",
-"b": "BAS",
 "ca": "ATAMAN, ERGIN",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "WCL",
+"kb": "BSS"
 },
 "146": {
-"a": "PRS",
-"b": "ULK",
 "ca": "SPLITTER, TIAGO",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "CBY",
+"kb": "ADG"
 },
 "147": {
-"a": "MAD",
-"b": "MCO",
 "ca": "MATEO, CHUS",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "DAS",
+"kb": "JUO"
 },
 "148": {
-"a": "IST",
-"b": "PAR",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "BYQ",
+"kb": "WBC"
 },
 "149": {
-"a": "ZAL",
-"b": "ASV",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "CYP",
+"kb": "TFC"
 },
 "15": {
-"a": "MAD",
-"b": "PAR",
 "ca": "MATEO, CHUS",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "DAS",
+"kb": "WBC"
 },
 "150": {
-"a": "VIR",
-"b": "BAR",
 "ca": "IVANOVIC, DUSKO",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "WAW",
+"kb": "007973"
 },
 "151": {
-"a": "OLY",
-"b": "BER",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "001869",
+"kb": "001961"
 },
 "152": {
-"a": "RED",
-"b": "TEL",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "KBM",
+"kb": "TFT"
 },
 "153": {
-"a": "MIL",
-"b": "MUN",
 "ca": "MESSINA, ETTORE",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "WAF",
+"kb": "WBR"
 },
 "154": {
-"a": "MCO",
-"b": "IST",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "JUO",
+"kb": "BYQ"
 },
 "155": {
-"a": "BER",
-"b": "MAD",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "001961",
+"kb": "DAS"
 },
 "156": {
-"a": "MIL",
-"b": "OLY",
 "ca": "MESSINA, ETTORE",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "WAF",
+"kb": "001869"
 },
 "157": {
-"a": "TEL",
-"b": "ZAL",
 "ca": "KATTASH, ODED",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "TFT",
+"kb": "CYP"
 },
 "158": {
-"a": "BAR",
-"b": "RED",
 "ca": "PENARROYA, JOAN",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "007973",
+"kb": "KBM"
 },
 "159": {
-"a": "PAR",
-"b": "ULK",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "WBC",
+"kb": "ADG"
 },
 "16": {
-"a": "MIL",
-"b": "PRS",
 "ca": "MESSINA, ETTORE",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "WAF",
+"kb": "CBY"
 },
 "160": {
-"a": "BAS",
-"b": "PRS",
 "ca": "LASO, PABLO",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "BSS",
+"kb": "CBY"
 },
 "161": {
-"a": "MUN",
-"b": "PAN",
 "ca": "HERBERT, GORDON",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "WBR",
+"kb": "WCL"
 },
 "162": {
-"a": "VIR",
-"b": "ASV",
 "ca": "IVANOVIC, DUSKO",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "WAW",
+"kb": "TFC"
 },
 "163": {
-"a": "ZAL",
-"b": "OLY",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "CYP",
+"kb": "001869"
 },
 "164": {
-"a": "BER",
-"b": "MCO",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "001961",
+"kb": "JUO"
 },
 "165": {
-"a": "ASV",
-"b": "MIL",
 "ca": "POUPET, PIERRIC",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "TFC",
+"kb": "WAF"
 },
 "166": {
-"a": "BAS",
-"b": "RED",
 "ca": "LASO, PABLO",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "BSS",
+"kb": "KBM"
 },
 "167": {
-"a": "ULK",
-"b": "IST",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "ADG",
+"kb": "BYQ"
 },
 "168": {
-"a": "PAN",
-"b": "VIR",
 "ca": "ATAMAN, ERGIN",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "WCL",
+"kb": "WAW"
 },
 "169": {
-"a": "PRS",
-"b": "BAR",
 "ca": "SPLITTER, TIAGO",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "CBY",
+"kb": "007973"
 },
 "17": {
-"a": "BAR",
-"b": "BER",
 "ca": "PENARROYA, JOAN",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "007973",
+"kb": "001961"
 },
 "170": {
-"a": "PAR",
-"b": "TEL",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "WBC",
+"kb": "TFT"
 },
 "171": {
-"a": "MAD",
-"b": "MUN",
 "ca": "MATEO, CHUS",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "DAS",
+"kb": "WBR"
 },
 "172": {
-"a": "ULK",
-"b": "BER",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "ADG",
+"kb": "001961"
 },
 "173": {
-"a": "MCO",
-"b": "BAR",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "JUO",
+"kb": "007973"
 },
 "174": {
-"a": "PAN",
-"b": "PAR",
 "ca": "ATAMAN, ERGIN",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCL",
+"kb": "WBC"
 },
 "175": {
-"a": "TEL",
-"b": "MIL",
 "ca": "KATTASH, ODED",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "TFT",
+"kb": "WAF"
 },
 "176": {
-"a": "IST",
-"b": "ASV",
 "ca": "BANCHI, LUCA",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "LMQ",
+"kb": "TFC"
 },
 "177": {
-"a": "ZAL",
-"b": "MAD",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "CYP",
+"kb": "DAS"
 },
 "178": {
-"a": "RED",
-"b": "PRS",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "KBM",
+"kb": "CBY"
 },
 "179": {
-"a": "OLY",
-"b": "MUN",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "001869",
+"kb": "WBR"
 },
 "18": {
-"a": "OLY",
-"b": "ZAL",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "001869",
+"kb": "CYP"
 },
 "180": {
-"a": "VIR",
-"b": "BAS",
 "ca": "IVANOVIC, DUSKO",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "WAW",
+"kb": "BSS"
 },
 "181": {
-"a": "ASV",
-"b": "PAR",
 "ca": "POUPET, PIERRIC",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "TFC",
+"kb": "WBC"
 },
 "182": {
-"a": "BAS",
-"b": "OLY",
 "ca": "LASO, PABLO",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "BSS",
+"kb": "001869"
 },
 "183": {
-"a": "MIL",
-"b": "BER",
 "ca": "MESSINA, ETTORE",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "WAF",
+"kb": "001961"
 },
 "184": {
-"a": "PRS",
-"b": "IST",
 "ca": "SPLITTER, TIAGO",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "CBY",
+"kb": "LMQ"
 },
 "185": {
-"a": "MAD",
-"b": "TEL",
 "ca": "MATEO, CHUS",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "DAS",
+"kb": "TFT"
 },
 "186": {
-"a": "ZAL",
-"b": "VIR",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "CYP",
+"kb": "WAW"
 },
 "187": {
-"a": "RED",
-"b": "ULK",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "KBM",
+"kb": "ADG"
 },
 "188": {
-"a": "BAR",
-"b": "PAN",
 "ca": "PENARROYA, JOAN",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "007973",
+"kb": "WCL"
 },
 "189": {
-"a": "MUN",
-"b": "MCO",
 "ca": "HERBERT, GORDON",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "WBR",
+"kb": "JUO"
 },
 "19": {
-"a": "BER",
-"b": "ASV",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "001961",
+"kb": "TFC"
 },
 "190": {
-"a": "ASV",
-"b": "BER",
 "ca": "POUPET, PIERRIC",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "TFC",
+"kb": "001961"
 },
 "191": {
-"a": "MIL",
-"b": "PAR",
 "ca": "MESSINA, ETTORE",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WAF",
+"kb": "WBC"
 },
 "192": {
-"a": "PRS",
-"b": "TEL",
 "ca": "SPLITTER, TIAGO",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "CBY",
+"kb": "TFT"
 },
 "193": {
-"a": "MAD",
-"b": "OLY",
 "ca": "MATEO, CHUS",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "DAS",
+"kb": "001869"
 },
 "194": {
-"a": "ULK",
-"b": "ZAL",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "ADG",
+"kb": "CYP"
 },
 "195": {
-"a": "RED",
-"b": "MCO",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "KBM",
+"kb": "JUO"
 },
 "196": {
-"a": "BAS",
-"b": "PAN",
 "ca": "LASO, PABLO",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "BSS",
+"kb": "WCL"
 },
 "197": {
-"a": "MUN",
-"b": "VIR",
 "ca": "HERBERT, GORDON",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "WBR",
+"kb": "WAW"
 },
 "198": {
-"a": "BAR",
-"b": "IST",
 "ca": "PENARROYA, JOAN",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "007973",
+"kb": "LMQ"
 },
 "199": {
-"a": "IST",
-"b": "MIL",
 "ca": "BANCHI, LUCA",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "LMQ",
+"kb": "WAF"
 },
 "2": {
-"a": "MCO",
-"b": "MIL",
 "ca": "OBRADOVIC, SASA",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "AEY",
+"kb": "WAF"
 },
 "20": {
-"a": "ULK",
-"b": "RED",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "ADG",
+"kb": "KBM"
 },
 "200": {
-"a": "PAN",
-"b": "ZAL",
 "ca": "ATAMAN, ERGIN",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "WCL",
+"kb": "CYP"
 },
 "201": {
-"a": "VIR",
-"b": "MCO",
 "ca": "IVANOVIC, DUSKO",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "WAW",
+"kb": "JUO"
 },
 "202": {
-"a": "MAD",
-"b": "BAS",
 "ca": "MATEO, CHUS",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "DAS",
+"kb": "BSS"
 },
 "203": {
-"a": "TEL",
-"b": "RED",
 "ca": "KATTASH, ODED",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "TFT",
+"kb": "KBM"
 },
 "204": {
-"a": "BER",
-"b": "MUN",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "001961",
+"kb": "WBR"
 },
 "205": {
-"a": "ASV",
-"b": "BAR",
 "ca": "POUPET, PIERRIC",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "TFC",
+"kb": "007973"
 },
 "206": {
-"a": "OLY",
-"b": "ULK",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "001869",
+"kb": "ADG"
 },
 "207": {
-"a": "PAR",
-"b": "PRS",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "WBC",
+"kb": "CBY"
 },
 "208": {
-"a": "ZAL",
-"b": "MUN",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "CYP",
+"kb": "WBR"
 },
 "209": {
-"a": "BAS",
-"b": "BAR",
 "ca": "LASO, PABLO",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "BSS",
+"kb": "007973"
 },
 "21": {
-"a": "OLY",
-"b": "MIL",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "001869",
+"kb": "WAF"
 },
 "210": {
-"a": "MIL",
-"b": "PAN",
 "ca": "MESSINA, ETTORE",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "WAF",
+"kb": "WCL"
 },
 "211": {
-"a": "PRS",
-"b": "ASV",
 "ca": "SPLITTER, TIAGO",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "CBY",
+"kb": "TFC"
 },
 "212": {
-"a": "TEL",
-"b": "BER",
 "ca": "KATTASH, ODED",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "TFT",
+"kb": "001961"
 },
 "213": {
-"a": "ULK",
-"b": "VIR",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "ADG",
+"kb": "WAW"
 },
 "214": {
-"a": "MCO",
-"b": "MAD",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "JUO",
+"kb": "DAS"
 },
 "215": {
-"a": "OLY",
-"b": "IST",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "001869",
+"kb": "LMQ"
 },
 "216": {
-"a": "PAR",
-"b": "RED",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "WBC",
+"kb": "KBM"
 },
 "217": {
-"a": "IST",
-"b": "MAD",
 "ca": "BANCHI, LUCA",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "LMQ",
+"kb": "DAS"
 },
 "218": {
-"a": "ZAL",
-"b": "BER",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "CYP",
+"kb": "001961"
 },
 "219": {
-"a": "RED",
-"b": "ASV",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "KBM",
+"kb": "TFC"
 },
 "22": {
-"a": "BAS",
-"b": "MAD",
 "ca": "LASO, PABLO",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "BSS",
+"kb": "DAS"
 },
 "220": {
-"a": "PAN",
-"b": "ULK",
 "ca": "ATAMAN, ERGIN",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "WCL",
+"kb": "ADG"
 },
 "221": {
-"a": "MUN",
-"b": "MIL",
 "ca": "HERBERT, GORDON",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "WBR",
+"kb": "WAF"
 },
 "222": {
-"a": "MCO",
-"b": "BAS",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "JUO",
+"kb": "BSS"
 },
 "223": {
-"a": "BAR",
-"b": "TEL",
 "ca": "PENARROYA, JOAN",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "007973",
+"kb": "TFT"
 },
 "224": {
-"a": "PRS",
-"b": "OLY",
 "ca": "SPLITTER, TIAGO",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "CBY",
+"kb": "001869"
 },
 "225": {
-"a": "VIR",
-"b": "PAR",
 "ca": "IVANOVIC, DUSKO",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WAW",
+"kb": "WBC"
 },
 "226": {
-"a": "ULK",
-"b": "MAD",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "ADG",
+"kb": "DAS"
 },
 "227": {
-"a": "BER",
-"b": "RED",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "001961",
+"kb": "KBM"
 },
 "228": {
-"a": "ZAL",
-"b": "MIL",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "CYP",
+"kb": "WAF"
 },
 "229": {
-"a": "PAN",
-"b": "IST",
 "ca": "ATAMAN, ERGIN",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WCL",
+"kb": "LMQ"
 },
 "23": {
-"a": "PRS",
-"b": "PAN",
 "ca": "SPLITTER, TIAGO",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "CBY",
+"kb": "WCL"
 },
 "230": {
-"a": "MUN",
-"b": "ASV",
 "ca": "HERBERT, GORDON",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "WBR",
+"kb": "TFC"
 },
 "231": {
-"a": "MCO",
-"b": "PAR",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "JUO",
+"kb": "WBC"
 },
 "232": {
-"a": "BAS",
-"b": "TEL",
 "ca": "LASO, PABLO",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "BSS",
+"kb": "TFT"
 },
 "233": {
-"a": "BAR",
-"b": "OLY",
 "ca": "PENARROYA, JOAN",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "007973",
+"kb": "001869"
 },
 "234": {
-"a": "VIR",
-"b": "PRS",
 "ca": "IVANOVIC, DUSKO",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "WAW",
+"kb": "CBY"
 },
 "235": {
-"a": "RED",
-"b": "ZAL",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "KBM",
+"kb": "CYP"
 },
 "236": {
-"a": "MIL",
-"b": "MCO",
 "ca": "MESSINA, ETTORE",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "WAF",
+"kb": "JUO"
 },
 "237": {
-"a": "PRS",
-"b": "MUN",
 "ca": "SPLITTER, TIAGO",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "CBY",
+"kb": "WBR"
 },
 "238": {
-"a": "MAD",
-"b": "BAR",
 "ca": "MATEO, CHUS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "DAS",
+"kb": "007973"
 },
 "239": {
-"a": "TEL",
-"b": "ULK",
 "ca": "KATTASH, ODED",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "TFT",
+"kb": "ADG"
 },
 "24": {
-"a": "VIR",
-"b": "ZAL",
 "ca": "BANCHI, LUCA",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "LMQ",
+"kb": "CYP"
 },
 "240": {
-"a": "IST",
-"b": "BER",
 "ca": "BANCHI, LUCA",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "LMQ",
+"kb": "001961"
 },
 "241": {
-"a": "VIR",
-"b": "OLY",
 "ca": "IVANOVIC, DUSKO",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "WAW",
+"kb": "001869"
 },
 "242": {
-"a": "PAR",
-"b": "BAS",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "WBC",
+"kb": "BSS"
 },
 "243": {
-"a": "ASV",
-"b": "PAN",
 "ca": "POUPET, PIERRIC",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "TFC",
+"kb": "WCL"
 },
 "244": {
-"a": "PRS",
-"b": "MCO",
 "ca": "SPLITTER, TIAGO",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "CBY",
+"kb": "JUO"
 },
 "245": {
-"a": "PAN",
-"b": "MAD",
 "ca": "ATAMAN, ERGIN",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "WCL",
+"kb": "DAS"
 },
 "246": {
-"a": "BAS",
-"b": "ZAL",
 "ca": "LASO, PABLO",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "BSS",
+"kb": "CYP"
 },
 "247": {
-"a": "MIL",
-"b": "ULK",
 "ca": "MESSINA, ETTORE",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "WAF",
+"kb": "ADG"
 },
 "248": {
-"a": "MUN",
-"b": "RED",
 "ca": "HERBERT, GORDON",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "WBR",
+"kb": "KBM"
 },
 "249": {
-"a": "IST",
-"b": "VIR",
 "ca": "BANCHI, LUCA",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "LMQ",
+"kb": "WAW"
 },
 "25": {
-"a": "BAR",
-"b": "MCO",
 "ca": "PENARROYA, JOAN",
-"cb": "OBRADOVIC, SASA"
+"cb": "OBRADOVIC, SASA",
+"ka": "007973",
+"kb": "AEY"
 },
 "250": {
-"a": "ASV",
-"b": "TEL",
 "ca": "POUPET, PIERRIC",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "TFC",
+"kb": "TFT"
 },
 "251": {
-"a": "OLY",
-"b": "PAR",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "001869",
+"kb": "WBC"
 },
 "252": {
-"a": "BER",
-"b": "BAR",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "001961",
+"kb": "007973"
 },
 "253": {
-"a": "ULK",
-"b": "ASV",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "ADG",
+"kb": "TFC"
 },
 "254": {
-"a": "ZAL",
-"b": "PRS",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "CYP",
+"kb": "CBY"
 },
 "255": {
-"a": "BER",
-"b": "BAS",
 "ca": "CALLES, PEDRO",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "011190",
+"kb": "BSS"
 },
 "256": {
-"a": "VIR",
-"b": "MAD",
 "ca": "IVANOVIC, DUSKO",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "WAW",
+"kb": "DAS"
 },
 "257": {
-"a": "TEL",
-"b": "MCO",
 "ca": "KATTASH, ODED",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "TFT",
+"kb": "JUO"
 },
 "258": {
-"a": "RED",
-"b": "MIL",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "KBM",
+"kb": "WAF"
 },
 "259": {
-"a": "OLY",
-"b": "PAN",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "001869",
+"kb": "WCL"
 },
 "26": {
-"a": "PAR",
-"b": "MUN",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "WBC",
+"kb": "WBR"
 },
 "260": {
-"a": "MUN",
-"b": "IST",
 "ca": "HERBERT, GORDON",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WBR",
+"kb": "LMQ"
 },
 "261": {
-"a": "BAR",
-"b": "PAR",
 "ca": "PENARROYA, JOAN",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "007973",
+"kb": "WBC"
 },
 "262": {
-"a": "PRS",
-"b": "MIL",
 "ca": "SPLITTER, TIAGO",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "CBY",
+"kb": "WAF"
 },
 "263": {
-"a": "MCO",
-"b": "ULK",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "JUO",
+"kb": "ADG"
 },
 "264": {
-"a": "OLY",
-"b": "RED",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "001869",
+"kb": "KBM"
 },
 "265": {
-"a": "BAS",
-"b": "MUN",
 "ca": "LASO, PABLO",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "BSS",
+"kb": "WBR"
 },
 "266": {
-"a": "MAD",
-"b": "ASV",
 "ca": "MATEO, CHUS",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "DAS",
+"kb": "TFC"
 },
 "267": {
-"a": "TEL",
-"b": "VIR",
 "ca": "KATTASH, ODED",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "TFT",
+"kb": "WAW"
 },
 "268": {
-"a": "PAN",
-"b": "BER",
 "ca": "ATAMAN, ERGIN",
-"cb": "CALLES, PEDRO"
+"cb": "CALLES, PEDRO",
+"ka": "WCL",
+"kb": "011190"
 },
 "269": {
-"a": "BAR",
-"b": "ZAL",
 "ca": "PENARROYA, JOAN",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "007973",
+"kb": "CYP"
 },
 "27": {
-"a": "TEL",
-"b": "IST",
 "ca": "KATTASH, ODED",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "TFT",
+"kb": "BYQ"
 },
 "270": {
-"a": "PAR",
-"b": "IST",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WBC",
+"kb": "LMQ"
 },
 "271": {
-"a": "ULK",
-"b": "PRS",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "ADG",
+"kb": "CBY"
 },
 "272": {
-"a": "MCO",
-"b": "ZAL",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "JUO",
+"kb": "CYP"
 },
 "273": {
-"a": "BAR",
-"b": "MUN",
 "ca": "PENARROYA, JOAN",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "007973",
+"kb": "WBR"
 },
 "274": {
-"a": "ASV",
-"b": "OLY",
 "ca": "POUPET, PIERRIC",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "TFC",
+"kb": "001869"
 },
 "275": {
-"a": "PAR",
-"b": "BER",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "CALLES, PEDRO"
+"cb": "CALLES, PEDRO",
+"ka": "WBC",
+"kb": "011190"
 },
 "276": {
-"a": "MAD",
-"b": "MIL",
 "ca": "MATEO, CHUS",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "DAS",
+"kb": "WAF"
 },
 "277": {
-"a": "IST",
-"b": "BAS",
 "ca": "BANCHI, LUCA",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "LMQ",
+"kb": "BSS"
 },
 "278": {
-"a": "RED",
-"b": "VIR",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "KBM",
+"kb": "WAW"
 },
 "279": {
-"a": "TEL",
-"b": "PAN",
 "ca": "KATTASH, ODED",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "TFT",
+"kb": "WCL"
 },
 "28": {
-"a": "BER",
-"b": "ULK",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "001961",
+"kb": "ADG"
 },
 "280": {
-"a": "ASV",
-"b": "ZAL",
 "ca": "POUPET, PIERRIC",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "TFC",
+"kb": "CYP"
 },
 "281": {
-"a": "OLY",
-"b": "MCO",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "001869",
+"kb": "JUO"
 },
 "282": {
-"a": "MIL",
-"b": "BAR",
 "ca": "MESSINA, ETTORE",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "WAF",
+"kb": "007973"
 },
 "283": {
-"a": "MUN",
-"b": "PAR",
 "ca": "HERBERT, GORDON",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WBR",
+"kb": "WBC"
 },
 "284": {
-"a": "IST",
-"b": "TEL",
 "ca": "BANCHI, LUCA",
-"cb": "KATTACHE, DAVID ODED"
+"cb": "KATTASH, ODED",
+"ka": "LMQ",
+"kb": "TFT"
 },
 "285": {
-"a": "ULK",
-"b": "BAS",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "ADG",
+"kb": "BSS"
 },
 "286": {
-"a": "BER",
-"b": "VIR",
 "ca": "CALLES, PEDRO",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "011190",
+"kb": "WAW"
 },
 "287": {
-"a": "RED",
-"b": "MAD",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "KBM",
+"kb": "DAS"
 },
 "288": {
-"a": "PAN",
-"b": "PRS",
 "ca": "ATAMAN, ERGIN",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "WCL",
+"kb": "CBY"
 },
 "289": {
-"a": "MCO",
-"b": "PAN",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "JUO",
+"kb": "WCL"
 },
 "29": {
-"a": "MIL",
-"b": "ZAL",
 "ca": "MESSINA, ETTORE",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "WAF",
+"kb": "CYP"
 },
 "290": {
-"a": "ULK",
-"b": "BAR",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "ADG",
+"kb": "007973"
 },
 "291": {
-"a": "ZAL",
-"b": "PAR",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "CYP",
+"kb": "WBC"
 },
 "292": {
-"a": "MAD",
-"b": "PRS",
 "ca": "MATEO, CHUS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "DAS",
+"kb": "CBY"
 },
 "293": {
-"a": "TEL",
-"b": "MUN",
 "ca": "KATTASH, ODED",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "TFT",
+"kb": "WBR"
 },
 "294": {
-"a": "BER",
-"b": "OLY",
 "ca": "CALLES, PEDRO",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "011190",
+"kb": "001869"
 },
 "295": {
-"a": "RED",
-"b": "IST",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "KBM",
+"kb": "LMQ"
 },
 "296": {
-"a": "BAS",
-"b": "ASV",
 "ca": "LASO, PABLO",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "BSS",
+"kb": "TFC"
 },
 "297": {
-"a": "VIR",
-"b": "MIL",
 "ca": "IVANOVIC, DUSKO",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "WAW",
+"kb": "WAF"
 },
 "298": {
-"a": "MUN",
-"b": "ULK",
 "ca": "HERBERT, GORDON",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "WBR",
+"kb": "ADG"
 },
 "299": {
-"a": "OLY",
-"b": "TEL",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "001869",
+"kb": "TFT"
 },
 "3": {
-"a": "ZAL",
-"b": "BAR",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "CYP",
+"kb": "007973"
 },
 "30": {
-"a": "MUN",
-"b": "PRS",
 "ca": "HERBERT, GORDON",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "WBR",
+"kb": "CBY"
 },
 "300": {
-"a": "MIL",
-"b": "BAS",
 "ca": "MESSINA, ETTORE",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "WAF",
+"kb": "BSS"
 },
 "301": {
-"a": "PAR",
-"b": "MAD",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "WBC",
+"kb": "DAS"
 },
 "302": {
-"a": "PRS",
-"b": "BER",
 "ca": "SPLITTER, TIAGO",
-"cb": "CALLES, PEDRO"
+"cb": "CALLES, PEDRO",
+"ka": "CBY",
+"kb": "011190"
 },
 "303": {
-"a": "IST",
-"b": "ZAL",
 "ca": "BANCHI, LUCA",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "LMQ",
+"kb": "CYP"
 },
 "304": {
-"a": "ASV",
-"b": "MCO",
 "ca": "POUPET, PIERRIC",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "TFC",
+"kb": "JUO"
 },
 "305": {
-"a": "PAN",
-"b": "RED",
 "ca": "ATAMAN, ERGIN",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "WCL",
+"kb": "KBM"
 },
 "306": {
-"a": "BAR",
-"b": "VIR",
 "ca": "PENARROYA, JOAN",
-"cb": "IVANOVIC, DUSKO"
+"cb": "IVANOVIC, DUSKO",
+"ka": "007973",
+"kb": "WAW"
 },
 "307": {
-"a": "MAD",
-"b": "PRS",
 "ca": "MATEO, CHUS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "DAS",
+"kb": "CBY"
 },
 "308": {
-"a": "MUN",
-"b": "RED",
 "ca": "HERBERT, GORDON",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "WBR",
+"kb": "KBM"
 },
 "309": {
-"a": "MAD",
-"b": "MUN",
 "ca": "MATEO, CHUS",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "DAS",
+"kb": "WBR"
 },
 "31": {
-"a": "MAD",
-"b": "PAN",
 "ca": "MATEO, CHUS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "DAS",
+"kb": "WCL"
 },
 "310": {
-"a": "OLY",
-"b": "MAD",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "001869",
+"kb": "DAS"
 },
 "311": {
-"a": "MCO",
-"b": "BAR",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "JUO",
+"kb": "007973"
 },
 "312": {
-"a": "PAN",
-"b": "IST",
 "ca": "ATAMAN, ERGIN",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WCL",
+"kb": "LMQ"
 },
 "313": {
-"a": "ULK",
-"b": "PRS",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "ADG",
+"kb": "CBY"
 },
 "314": {
-"a": "OLY",
-"b": "MAD",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "001869",
+"kb": "DAS"
 },
 "315": {
-"a": "MCO",
-"b": "BAR",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "JUO",
+"kb": "007973"
 },
 "316": {
-"a": "PAN",
-"b": "IST",
 "ca": "ATAMAN, ERGIN",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WCL",
+"kb": "LMQ"
 },
 "317": {
-"a": "ULK",
-"b": "PRS",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "ADG",
+"kb": "CBY"
 },
 "318": {
-"a": "MAD",
-"b": "OLY",
 "ca": "MATEO, CHUS",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "DAS",
+"kb": "001869"
 },
 "319": {
-"a": "BAR",
-"b": "MCO",
 "ca": "PENARROYA, JOAN",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "007973",
+"kb": "JUO"
 },
 "32": {
-"a": "TEL",
-"b": "PAR",
 "ca": "KATTASH, ODED",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "TFT",
+"kb": "WBC"
 },
 "320": {
-"a": "IST",
-"b": "PAN",
 "ca": "BANCHI, LUCA",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "LMQ",
+"kb": "WCL"
 },
 "321": {
-"a": "PRS",
-"b": "ULK",
 "ca": "SPLITTER, TIAGO",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "CBY",
+"kb": "ADG"
 },
 "322": {
-"a": "MAD",
-"b": "OLY",
 "ca": "MATEO, CHUS",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "DAS",
+"kb": "001869"
 },
 "323": {
-"a": "BAR",
-"b": "MCO",
 "ca": "PENARROYA, JOAN",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "007973",
+"kb": "JUO"
 },
 "324": {
-"a": "IST",
-"b": "PAN",
 "ca": "BANCHI, LUCA",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "LMQ",
+"kb": "WCL"
 },
 "325": {
-"a": "MCO",
-"b": "BAR",
-"ca": "SPANOULIS VASILEIOS",
-"cb": "PENNAROYA RODRIGUEZ JUAN"
+"ca": "SPANOULIS, VASSILIS",
+"cb": "PENARROYA, JOAN",
+"ka": "JUO",
+"kb": "007973"
 },
 "326": {
-"a": "PAN",
-"b": "IST",
 "ca": "ATAMAN, ERGIN",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WCL",
+"kb": "LMQ"
 },
 "327": {
-"a": "OLY",
-"b": "MCO",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "SPANOULIS, VASSILIS"
+"cb": "SPANOULIS, VASSILIS",
+"ka": "001869",
+"kb": "JUO"
 },
 "328": {
-"a": "ULK",
-"b": "PAN",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "ADG",
+"kb": "WCL"
 },
 "329": {
-"a": "OLY",
-"b": "PAN",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "001869",
+"kb": "WCL"
 },
 "33": {
-"a": "MCO",
-"b": "VIR",
 "ca": "OBRADOVIC, SASA",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "AEY",
+"kb": "LMQ"
 },
 "330": {
-"a": "MCO",
-"b": "ULK",
 "ca": "SPANOULIS, VASSILIS",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "JUO",
+"kb": "ADG"
 },
 "34": {
-"a": "IST",
-"b": "OLY",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "BYQ",
+"kb": "001869"
 },
 "35": {
-"a": "RED",
-"b": "BAR",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "KBM",
+"kb": "007973"
 },
 "36": {
-"a": "ASV",
-"b": "BAS",
 "ca": "POUPET, PIERRIC",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "TFC",
+"kb": "BSS"
 },
 "37": {
-"a": "PAR",
-"b": "VIR",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "WBC",
+"kb": "LMQ"
 },
 "38": {
-"a": "MCO",
-"b": "PRS",
 "ca": "OBRADOVIC, SASA",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "AEY",
+"kb": "CBY"
 },
 "39": {
-"a": "ZAL",
-"b": "TEL",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "CYP",
+"kb": "TFT"
 },
 "4": {
-"a": "BAS",
-"b": "PAR",
 "ca": "LASO, PABLO",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "BSS",
+"kb": "WBC"
 },
 "40": {
-"a": "MIL",
-"b": "IST",
 "ca": "MESSINA, ETTORE",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "WAF",
+"kb": "BYQ"
 },
 "41": {
-"a": "BAS",
-"b": "BER",
 "ca": "LASO, PABLO",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "BSS",
+"kb": "001961"
 },
 "42": {
-"a": "MAD",
-"b": "RED",
 "ca": "MATEO, CHUS",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "DAS",
+"kb": "KBM"
 },
 "43": {
-"a": "ULK",
-"b": "PAN",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "ADG",
+"kb": "WCL"
 },
 "44": {
-"a": "BAR",
-"b": "ASV",
 "ca": "PENARROYA, JOAN",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "007973",
+"kb": "TFC"
 },
 "45": {
-"a": "MUN",
-"b": "OLY",
 "ca": "HERBERT, GORDON",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "WBR",
+"kb": "001869"
 },
 "46": {
-"a": "IST",
-"b": "BAR",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "BYQ",
+"kb": "007973"
 },
 "47": {
-"a": "ULK",
-"b": "TEL",
-"ca": "JASIKEVICIUS, SARUNAS",
-"cb": "KATTACHE, DAVID ODED"
+"ca": "JASIKEVICIUS, SARAS",
+"cb": "KATTASH, ODED",
+"ka": "ADG",
+"kb": "TFT"
 },
 "48": {
-"a": "ZAL",
-"b": "RED",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "CYP",
+"kb": "KBM"
 },
 "49": {
-"a": "BER",
-"b": "PRS",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "001961",
+"kb": "CBY"
 },
 "5": {
-"a": "MUN",
-"b": "MAD",
 "ca": "HERBERT, GORDON",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "WBR",
+"kb": "DAS"
 },
 "50": {
-"a": "OLY",
-"b": "MAD",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "001869",
+"kb": "DAS"
 },
 "51": {
-"a": "PAN",
-"b": "ASV",
 "ca": "ATAMAN, ERGIN",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "WCL",
+"kb": "TFC"
 },
 "52": {
-"a": "BAS",
-"b": "MIL",
 "ca": "LASO, PABLO",
-"cb": "FIORETTI, MARIO"
+"cb": "FIORETTI, MARIO",
+"ka": "BSS",
+"kb": "007087"
 },
 "53": {
-"a": "PAR",
-"b": "MCO",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "OBRADOVIC, SASA"
+"cb": "OBRADOVIC, SASA",
+"ka": "WBC",
+"kb": "AEY"
 },
 "54": {
-"a": "VIR",
-"b": "MUN",
 "ca": "BANCHI, LUCA",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "LMQ",
+"kb": "WBR"
 },
 "55": {
-"a": "BER",
-"b": "IST",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "001961",
+"kb": "BYQ"
 },
 "56": {
-"a": "OLY",
-"b": "BAR",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "001869",
+"kb": "007973"
 },
 "57": {
-"a": "MIL",
-"b": "VIR",
 "ca": "FIORETTI, MARIO",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "007087",
+"kb": "LMQ"
 },
 "58": {
-"a": "TEL",
-"b": "MAD",
 "ca": "KATTASH, ODED",
-"cb": "MATEO, CHUS"
+"cb": "MATEO, CHUS",
+"ka": "TFT",
+"kb": "DAS"
 },
 "59": {
-"a": "ULK",
-"b": "PAR",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "ADG",
+"kb": "WBC"
 },
 "6": {
-"a": "TEL",
-"b": "ASV",
 "ca": "KATTASH, ODED",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "TFT",
+"kb": "TFC"
 },
 "60": {
-"a": "ZAL",
-"b": "MCO",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "OBRADOVIC, SASA"
+"cb": "OBRADOVIC, SASA",
+"ka": "CYP",
+"kb": "AEY"
 },
 "61": {
-"a": "RED",
-"b": "PAN",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "KBM",
+"kb": "WCL"
 },
 "62": {
-"a": "ASV",
-"b": "MUN",
 "ca": "POUPET, PIERRIC",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "TFC",
+"kb": "WBR"
 },
 "63": {
-"a": "PRS",
-"b": "BAS",
 "ca": "SPLITTER, TIAGO",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "CBY",
+"kb": "BSS"
 },
 "64": {
-"a": "IST",
-"b": "MCO",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "OBRADOVIC, SASA"
+"cb": "OBRADOVIC, SASA",
+"ka": "BYQ",
+"kb": "AEY"
 },
 "65": {
-"a": "RED",
-"b": "BER",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "KBM",
+"kb": "001961"
 },
 "66": {
-"a": "MIL",
-"b": "MAD",
 "ca": "MESSINA, ETTORE",
-"cb": "MATEO DIEZ, JESUS ALFONSO"
+"cb": "MATEO, CHUS",
+"ka": "WAF",
+"kb": "DAS"
 },
 "67": {
-"a": "MUN",
-"b": "ZAL",
 "ca": "HERBERT, GORDON",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "WBR",
+"kb": "CYP"
 },
 "68": {
-"a": "PRS",
-"b": "PAR",
 "ca": "SPLITTER, TIAGO",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "CBY",
+"kb": "WBC"
 },
 "69": {
-"a": "ASV",
-"b": "ULK",
 "ca": "POUPET, PIERRIC",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "TFC",
+"kb": "ADG"
 },
 "7": {
-"a": "ULK",
-"b": "OLY",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "ADG",
+"kb": "001869"
 },
 "70": {
-"a": "PAN",
-"b": "OLY",
 "ca": "ATAMAN, ERGIN",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "WCL",
+"kb": "001869"
 },
 "71": {
-"a": "BAR",
-"b": "BAS",
 "ca": "PENARROYA, JOAN",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "007973",
+"kb": "BSS"
 },
 "72": {
-"a": "VIR",
-"b": "TEL",
 "ca": "BANCHI, LUCA",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "LMQ",
+"kb": "TFT"
 },
 "73": {
-"a": "ULK",
-"b": "MUN",
 "ca": "JASIKEVICIUS, SARAS",
-"cb": "HERBERT, GORDON"
+"cb": "HERBERT, GORDON",
+"ka": "ADG",
+"kb": "WBR"
 },
 "74": {
-"a": "MCO",
-"b": "RED",
 "ca": "OBRADOVIC, SASA",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "AEY",
+"kb": "KBM"
 },
 "75": {
-"a": "BER",
-"b": "MIL",
 "ca": "GONZALEZ, ISRAEL",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "001961",
+"kb": "WAF"
 },
 "76": {
-"a": "OLY",
-"b": "ASV",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "001869",
+"kb": "TFC"
 },
 "77": {
-"a": "PAN",
-"b": "TEL",
 "ca": "ATAMAN, ERGIN",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "WCL",
+"kb": "TFT"
 },
 "78": {
-"a": "BAS",
-"b": "IST",
 "ca": "LASO, PABLO",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "BSS",
+"kb": "BYQ"
 },
 "79": {
-"a": "MAD",
-"b": "VIR",
 "ca": "MATEO, CHUS",
-"cb": "BANCHI, LUCA"
+"cb": "BANCHI, LUCA",
+"ka": "DAS",
+"kb": "LMQ"
 },
 "8": {
-"a": "PRS",
-"b": "RED",
 "ca": "SPLITTER, TIAGO",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "CBY",
+"kb": "KBM"
 },
 "80": {
-"a": "PAR",
-"b": "BAR",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "WBC",
+"kb": "007973"
 },
 "81": {
-"a": "PRS",
-"b": "ZAL",
 "ca": "SPLITTER, TIAGO",
-"cb": "TRINCHIERI, ANDREA"
+"cb": "TRINCHIERI, ANDREA",
+"ka": "CBY",
+"kb": "CYP"
 },
 "82": {
-"a": "ASV",
-"b": "RED",
 "ca": "POUPET, PIERRIC",
-"cb": "SFAIROPOULOS, IOANNIS"
+"cb": "SFAIROPOULOS, IOANNIS",
+"ka": "TFC",
+"kb": "KBM"
 },
 "83": {
-"a": "BAS",
-"b": "MCO",
 "ca": "LASO, PABLO",
-"cb": "OBRADOVIC, SASA"
+"cb": "OBRADOVIC, SASA",
+"ka": "BSS",
+"kb": "AEY"
 },
 "84": {
-"a": "MUN",
-"b": "BER",
 "ca": "HERBERT, GORDON",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "WBR",
+"kb": "001961"
 },
 "85": {
-"a": "MAD",
-"b": "IST",
 "ca": "MATEO, CHUS",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "DAS",
+"kb": "BYQ"
 },
 "86": {
-"a": "TEL",
-"b": "OLY",
 "ca": "KATTASH, ODED",
-"cb": "BARTZOKAS, GEORGIOS"
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "TFT",
+"kb": "001869"
 },
 "87": {
-"a": "ZAL",
-"b": "ULK",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "CYP",
+"kb": "ADG"
 },
 "88": {
-"a": "BAR",
-"b": "PRS",
 "ca": "PENARROYA, JOAN",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "007973",
+"kb": "CBY"
 },
 "89": {
-"a": "PAR",
-"b": "MIL",
 "ca": "OBRADOVIC, ZELJKO",
-"cb": "MESSINA, ETTORE"
+"cb": "MESSINA, ETTORE",
+"ka": "WBC",
+"kb": "WAF"
 },
 "9": {
-"a": "VIR",
-"b": "IST",
 "ca": "BANCHI, LUCA",
-"cb": "MIJATOVIC, TOMISLAV"
+"cb": "MIJATOVIC, TOMISLAV",
+"ka": "LMQ",
+"kb": "BYQ"
 },
 "90": {
-"a": "VIR",
-"b": "PAN",
 "ca": "BANCHI, LUCA",
-"cb": "ATAMAN, ERGIN"
+"cb": "ATAMAN, ERGIN",
+"ka": "LMQ",
+"kb": "WCL"
 },
 "91": {
-"a": "VIR",
-"b": "ULK",
 "ca": "BANCHI, LUCA",
-"cb": "JASIKEVICIUS, SARAS"
+"cb": "JASIKEVICIUS, SARAS",
+"ka": "LMQ",
+"kb": "ADG"
 },
 "92": {
-"a": "MCO",
-"b": "ASV",
 "ca": "MARKOISHVILI, MANUCHAR",
-"cb": "POUPET, PIERRIC"
+"cb": "POUPET, PIERRIC",
+"ka": "BED",
+"kb": "TFC"
 },
 "93": {
-"a": "RED",
-"b": "PAR",
 "ca": "SFAIROPOULOS, IOANNIS",
-"cb": "OBRADOVIC, ZELJKO"
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "KBM",
+"kb": "WBC"
 },
 "94": {
-"a": "OLY",
-"b": "BAS",
 "ca": "BARTZOKAS, GEORGIOS",
-"cb": "LASO, PABLO"
+"cb": "LASO, PABLO",
+"ka": "001869",
+"kb": "BSS"
 },
 "95": {
-"a": "MIL",
-"b": "TEL",
 "ca": "MESSINA, ETTORE",
-"cb": "KATTASH, ODED"
+"cb": "KATTASH, ODED",
+"ka": "WAF",
+"kb": "TFT"
 },
 "96": {
-"a": "MAD",
-"b": "BER",
 "ca": "MATEO, CHUS",
-"cb": "GONZALEZ, ISRAEL"
+"cb": "GONZALEZ, ISRAEL",
+"ka": "DAS",
+"kb": "001961"
 },
 "97": {
-"a": "IST",
-"b": "PRS",
 "ca": "MIJATOVIC, TOMISLAV",
-"cb": "SPLITTER, TIAGO"
+"cb": "SPLITTER, TIAGO",
+"ka": "BYQ",
+"kb": "CBY"
 },
 "98": {
-"a": "ZAL",
-"b": "PAN",
 "ca": "TRINCHIERI, ANDREA",
-"cb": "SERELIS, CHRISTOS"
+"cb": "SERELIS, CHRISTOS",
+"ka": "CYP",
+"kb": "012380"
 },
 "99": {
-"a": "MUN",
-"b": "BAR",
 "ca": "HERBERT, GORDON",
-"cb": "PENARROYA, JOAN"
+"cb": "PENARROYA, JOAN",
+"ka": "WBR",
+"kb": "007973"
 }
 }

@@ -171,3 +171,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   ended below an earlier score now end on the official result.
   The same rebuild put every season's Replay files on the ML win-probability model (2007-2024 had used the analytic
   formula); GCI History (`calculate_gci_historical.py`) was rebuilt from them afterwards.
+- **Coach pages** (2026-12-22, `feat/coach-pages`): `coaches.html`, one page per head coach since 2007-08 (180): career record,
+  seasons, splits, record against other coaches, style of play against the league of the same seasons, timeouts. The list
+  page also answers "does changing coach help?": 36 in-season changes, +0.5 points a game against similar teams that did
+  not change coach then (se 0.7), so no measurable difference. Coaches now come from the league's v2 game stats with a stable code for every game
+  (`fetch_coaches.py`), which replaced the game-header spellings and takes the Timeouts coach table back to 2007-08.
+  Follow-up idea: end-of-game timeouts.

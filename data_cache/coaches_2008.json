@@ -1,0 +1,1130 @@
+{
+"1": {
+"ca": "MARKOVSKI, ZARE",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "WAD",
+"kb": "JUV"
+},
+"10": {
+"ca": "PLAZA, JOAN",
+"cb": "TRIFUNOVIC, ALEKSANDAR",
+"ka": "CZR",
+"kb": "CXT"
+},
+"100": {
+"ca": "KRAPIKAS, GINTARAS",
+"cb": "MONSCHAU, JEAN-LUC",
+"ka": "CGT",
+"kb": "WDJ"
+},
+"101": {
+"ca": "PACESAS, TOMAS",
+"cb": "PASCUAL, XAVI",
+"ka": "BAS",
+"kb": "KOW"
+},
+"102": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "CEV",
+"kb": "WBC"
+},
+"103": {
+"ca": "GENTILE, NANDO",
+"cb": "IVANOVIC, DUSKO",
+"ka": "BSL",
+"kb": "WAW"
+},
+"104": {
+"ca": "ZDOVC, JURE",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "APU",
+"kb": "WBA"
+},
+"105": {
+"ca": "ALONSO, SITO",
+"cb": "PAVICEVIC, LUKA",
+"ka": "LJC",
+"kb": "KSY"
+},
+"106": {
+"ca": "BUCCHI, PIERO",
+"cb": "PLAZA, JOAN",
+"ka": "WAK",
+"kb": "CZR"
+},
+"107": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "TRIFUNOVIC, ALEKSANDAR",
+"ka": "WBH",
+"kb": "CXT"
+},
+"108": {
+"ca": "ATAMAN, ERGIN",
+"cb": "MESSINA, ETTORE",
+"ka": "WCL",
+"kb": "WAF"
+},
+"109": {
+"ca": "MARKOVSKI, ZARE",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "WAD",
+"kb": "LAF"
+},
+"11": {
+"ca": "MESSINA, ETTORE",
+"cb": "BUCCHI, PIERO",
+"ka": "WAF",
+"kb": "WAK"
+},
+"110": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "GERSHON, PINI",
+"ka": "WAT",
+"kb": "CAA"
+},
+"111": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "JACKSON, JD",
+"ka": "JUV",
+"kb": "COG"
+},
+"112": {
+"ca": "MONSCHAU, JEAN-LUC",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "WDJ",
+"kb": "CEV"
+},
+"113": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "DEDEK, DAVID",
+"ka": "WBC",
+"kb": "KPZ"
+},
+"114": {
+"ca": "PASCUAL, XAVI",
+"cb": "KRAPIKAS, GINTARAS",
+"ka": "KOW",
+"kb": "CGT"
+},
+"115": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "ALONSO, SITO",
+"ka": "WAW",
+"kb": "LJC"
+},
+"116": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "ZDOVC, JURE",
+"ka": "KSY",
+"kb": "APU"
+},
+"117": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "GENTILE, NANDO",
+"ka": "WBA",
+"kb": "BSL"
+},
+"118": {
+"ca": "PLAZA, JOAN",
+"cb": "ATAMAN, ERGIN",
+"ka": "CZR",
+"kb": "WCL"
+},
+"119": {
+"ca": "MESSINA, ETTORE",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WAF",
+"kb": "WBH"
+},
+"12": {
+"ca": "ATAMAN, ERGIN",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WCL",
+"kb": "WBH"
+},
+"120": {
+"ca": "TRIFUNOVIC, ALEKSANDAR",
+"cb": "BUCCHI, PIERO",
+"ka": "CXT",
+"kb": "WAK"
+},
+"121": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "PACESAS, TOMAS",
+"ka": "WAW",
+"kb": "BAS"
+},
+"122": {
+"ca": "BUCCHI, PIERO",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "WAK",
+"kb": "JUV"
+},
+"123": {
+"ca": "PLAZA, JOAN",
+"cb": "PASCUAL, XAVI",
+"ka": "CZR",
+"kb": "KOW"
+},
+"124": {
+"ca": "GERSHON, PINI",
+"cb": "PAVICEVIC, LUKA",
+"ka": "CAA",
+"kb": "KSY"
+},
+"125": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WBC",
+"kb": "WBH"
+},
+"126": {
+"ca": "GENTILE, NANDO",
+"cb": "GARCIA RENESES, AITO",
+"ka": "BSL",
+"kb": "WAT"
+},
+"127": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "LAF",
+"kb": "CEV"
+},
+"128": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "MESSINA, ETTORE",
+"ka": "WBA",
+"kb": "WAF"
+},
+"129": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "IVANOVIC, DUSKO",
+"ka": "JUV",
+"kb": "WAW"
+},
+"13": {
+"ca": "BIRENBOIM, EFY",
+"cb": "MARKOVSKI, ZARE",
+"ka": "001191",
+"kb": "WAD"
+},
+"130": {
+"ca": "PACESAS, TOMAS",
+"cb": "BUCCHI, PIERO",
+"ka": "BAS",
+"kb": "WAK"
+},
+"131": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "PLAZA, JOAN",
+"ka": "KSY",
+"kb": "CZR"
+},
+"132": {
+"ca": "PASCUAL, XAVI",
+"cb": "GERSHON, PINI",
+"ka": "KOW",
+"kb": "CAA"
+},
+"133": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WAT",
+"kb": "WBC"
+},
+"134": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "GENTILE, NANDO",
+"ka": "WBH",
+"kb": "BSL"
+},
+"135": {
+"ca": "MESSINA, ETTORE",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "WAF",
+"kb": "LAF"
+},
+"136": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "CEV",
+"kb": "WBA"
+},
+"137": {
+"ca": "PACESAS, TOMAS",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "BAS",
+"kb": "JUV"
+},
+"138": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "BUCCHI, PIERO",
+"ka": "WAW",
+"kb": "WAK"
+},
+"139": {
+"ca": "PASCUAL, XAVI",
+"cb": "PAVICEVIC, LUKA",
+"ka": "KOW",
+"kb": "KSY"
+},
+"14": {
+"ca": "JACKSON, JD",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "COG",
+"kb": "LAF"
+},
+"140": {
+"ca": "PLAZA, JOAN",
+"cb": "GERSHON, PINI",
+"ka": "CZR",
+"kb": "CAA"
+},
+"141": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "GARCIA RENESES, AITO",
+"ka": "WBH",
+"kb": "WAT"
+},
+"142": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "GENTILE, NANDO",
+"ka": "WBC",
+"kb": "BSL"
+},
+"143": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "MESSINA, ETTORE",
+"ka": "CEV",
+"kb": "WAF"
+},
+"144": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "LAF",
+"kb": "WBA"
+},
+"145": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "PACESAS, TOMAS",
+"ka": "JUV",
+"kb": "BAS"
+},
+"146": {
+"ca": "BUCCHI, PIERO",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WAK",
+"kb": "WAW"
+},
+"147": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "PASCUAL, XAVI",
+"ka": "KSY",
+"kb": "KOW"
+},
+"148": {
+"ca": "GERSHON, PINI",
+"cb": "PLAZA, JOAN",
+"ka": "CAA",
+"kb": "CZR"
+},
+"149": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WAT",
+"kb": "WBH"
+},
+"15": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "GARCIA RENESES, AITO",
+"ka": "JUV",
+"kb": "WAT"
+},
+"150": {
+"ca": "GENTILE, NANDO",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "BSL",
+"kb": "WBC"
+},
+"151": {
+"ca": "MESSINA, ETTORE",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "WAF",
+"kb": "CEV"
+},
+"152": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "WBA",
+"kb": "LAF"
+},
+"153": {
+"ca": "PACESAS, TOMAS",
+"cb": "IVANOVIC, DUSKO",
+"ka": "BAS",
+"kb": "WAW"
+},
+"154": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "BUCCHI, PIERO",
+"ka": "JUV",
+"kb": "WAK"
+},
+"155": {
+"ca": "PASCUAL, XAVI",
+"cb": "PLAZA, JOAN",
+"ka": "KOW",
+"kb": "CZR"
+},
+"156": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "GERSHON, PINI",
+"ka": "KSY",
+"kb": "CAA"
+},
+"157": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WBH",
+"kb": "WBC"
+},
+"158": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "GENTILE, NANDO",
+"ka": "WAT",
+"kb": "BSL"
+},
+"159": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "CEV",
+"kb": "LAF"
+},
+"16": {
+"ca": "PACESAS, TOMAS",
+"cb": "MONSCHAU, JEAN-LUC",
+"ka": "BAS",
+"kb": "WDJ"
+},
+"160": {
+"ca": "MESSINA, ETTORE",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WAF",
+"kb": "WBA"
+},
+"161": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "WAW",
+"kb": "JUV"
+},
+"162": {
+"ca": "BUCCHI, PIERO",
+"cb": "PACESAS, TOMAS",
+"ka": "WAK",
+"kb": "BAS"
+},
+"163": {
+"ca": "PLAZA, JOAN",
+"cb": "PAVICEVIC, LUKA",
+"ka": "CZR",
+"kb": "KSY"
+},
+"164": {
+"ca": "GERSHON, PINI",
+"cb": "PASCUAL, XAVI",
+"ka": "CAA",
+"kb": "KOW"
+},
+"165": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "GARCIA RENESES, AITO",
+"ka": "WBC",
+"kb": "WAT"
+},
+"166": {
+"ca": "GENTILE, NANDO",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "BSL",
+"kb": "WBH"
+},
+"167": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "MESSINA, ETTORE",
+"ka": "LAF",
+"kb": "WAF"
+},
+"168": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "WBA",
+"kb": "CEV"
+},
+"169": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "PLAZA, JOAN",
+"ka": "JUV",
+"kb": "CZR"
+},
+"17": {
+"ca": "KRAPIKAS, GINTARAS",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "CGT",
+"kb": "CEV"
+},
+"170": {
+"ca": "PASCUAL, XAVI",
+"cb": "IVANOVIC, DUSKO",
+"ka": "KOW",
+"kb": "WAW"
+},
+"171": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "WBC",
+"kb": "CEV"
+},
+"172": {
+"ca": "MESSINA, ETTORE",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WAF",
+"kb": "WBH"
+},
+"173": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "PLAZA, JOAN",
+"ka": "JUV",
+"kb": "CZR"
+},
+"174": {
+"ca": "PASCUAL, XAVI",
+"cb": "IVANOVIC, DUSKO",
+"ka": "KOW",
+"kb": "WAW"
+},
+"175": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "WBC",
+"kb": "CEV"
+},
+"176": {
+"ca": "MESSINA, ETTORE",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WAF",
+"kb": "WBH"
+},
+"177": {
+"ca": "PLAZA, JOAN",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "CZR",
+"kb": "JUV"
+},
+"178": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "PASCUAL, XAVI",
+"ka": "WAW",
+"kb": "KOW"
+},
+"179": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "CEV",
+"kb": "WBC"
+},
+"18": {
+"ca": "PASCUAL, XAVI",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "KOW",
+"kb": "WBC"
+},
+"180": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "MESSINA, ETTORE",
+"ka": "WBH",
+"kb": "WAF"
+},
+"181": {
+"ca": "PLAZA, JOAN",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "CZR",
+"kb": "JUV"
+},
+"182": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "PASCUAL, XAVI",
+"ka": "WAW",
+"kb": "KOW"
+},
+"183": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "CEV",
+"kb": "WBC"
+},
+"184": {
+"ca": "PASCUAL, XAVI",
+"cb": "IVANOVIC, DUSKO",
+"ka": "KOW",
+"kb": "WAW"
+},
+"185": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "JUV",
+"kb": "WBC"
+},
+"186": {
+"ca": "PASCUAL, XAVI",
+"cb": "MESSINA, ETTORE",
+"ka": "KOW",
+"kb": "WAF"
+},
+"187": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "PASCUAL, XAVI",
+"ka": "JUV",
+"kb": "KOW"
+},
+"188": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "MESSINA, ETTORE",
+"ka": "WBC",
+"kb": "WAF"
+},
+"19": {
+"ca": "DZIKIC, ALEKSANDAR",
+"cb": "IVANOVIC, DUSKO",
+"ka": "CBO",
+"kb": "WAW"
+},
+"2": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "JACKSON, JD",
+"ka": "WAT",
+"kb": "COG"
+},
+"20": {
+"ca": "REPESA, JASMIN",
+"cb": "ALONSO, SITO",
+"ka": "WCD",
+"kb": "LJC"
+},
+"21": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "PAVICEVIC, LUKA",
+"ka": "WBA",
+"kb": "KSY"
+},
+"22": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "PLAZA, JOAN",
+"ka": "WBH",
+"kb": "CZR"
+},
+"23": {
+"ca": "BUCCHI, PIERO",
+"cb": "ATAMAN, ERGIN",
+"ka": "WAK",
+"kb": "WCL"
+},
+"24": {
+"ca": "TRIFUNOVIC, ALEKSANDAR",
+"cb": "MESSINA, ETTORE",
+"ka": "CXT",
+"kb": "WAF"
+},
+"25": {
+"ca": "MARKOVSKI, ZARE",
+"cb": "GARCIA RENESES, AITO",
+"ka": "WAD",
+"kb": "WAT"
+},
+"26": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "LAF",
+"kb": "JUV"
+},
+"27": {
+"ca": "BIRENBOIM, EFY",
+"cb": "JACKSON, JD",
+"ka": "001191",
+"kb": "COG"
+},
+"28": {
+"ca": "MONSCHAU, JEAN-LUC",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WDJ",
+"kb": "WBC"
+},
+"29": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "PASCUAL, XAVI",
+"ka": "CEV",
+"kb": "KOW"
+},
+"3": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "BIRENBOIM, EFY",
+"ka": "LAF",
+"kb": "001191"
+},
+"30": {
+"ca": "PACESAS, TOMAS",
+"cb": "KRAPIKAS, GINTARAS",
+"ka": "BAS",
+"kb": "CGT"
+},
+"31": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "PAVICEVIC, LUKA",
+"ka": "WAW",
+"kb": "KSY"
+},
+"32": {
+"ca": "ALONSO, SITO",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "LJC",
+"kb": "WBA"
+},
+"33": {
+"ca": "DZIKIC, ALEKSANDAR",
+"cb": "REPESA, JASMIN",
+"ka": "CBO",
+"kb": "WCD"
+},
+"34": {
+"ca": "PLAZA, JOAN",
+"cb": "MESSINA, ETTORE",
+"ka": "CZR",
+"kb": "WAF"
+},
+"35": {
+"ca": "ATAMAN, ERGIN",
+"cb": "TRIFUNOVIC, ALEKSANDAR",
+"ka": "WCL",
+"kb": "CXT"
+},
+"36": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "BUCCHI, PIERO",
+"ka": "WBH",
+"kb": "WAK"
+},
+"37": {
+"ca": "MARKOVSKI, ZARE",
+"cb": "JACKSON, JD",
+"ka": "WAD",
+"kb": "COG"
+},
+"38": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "BIRENBOIM, EFY",
+"ka": "JUV",
+"kb": "001191"
+},
+"39": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "WAT",
+"kb": "LAF"
+},
+"4": {
+"ca": "MONSCHAU, JEAN-LUC",
+"cb": "PASCUAL, XAVI",
+"ka": "WDJ",
+"kb": "KOW"
+},
+"40": {
+"ca": "MONSCHAU, JEAN-LUC",
+"cb": "KRAPIKAS, GINTARAS",
+"ka": "WDJ",
+"kb": "CGT"
+},
+"41": {
+"ca": "PASCUAL, XAVI",
+"cb": "PACESAS, TOMAS",
+"ka": "KOW",
+"kb": "BAS"
+},
+"42": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "WBC",
+"kb": "CEV"
+},
+"43": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "REPESA, JASMIN",
+"ka": "WAW",
+"kb": "WCD"
+},
+"44": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "DZIKIC, ALEKSANDAR",
+"ka": "WBA",
+"kb": "CBO"
+},
+"45": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "ALONSO, SITO",
+"ka": "KSY",
+"kb": "LJC"
+},
+"46": {
+"ca": "PLAZA, JOAN",
+"cb": "BUCCHI, PIERO",
+"ka": "CZR",
+"kb": "WAK"
+},
+"47": {
+"ca": "TRIFUNOVIC, ALEKSANDAR",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "CXT",
+"kb": "WBH"
+},
+"48": {
+"ca": "MESSINA, ETTORE",
+"cb": "ATAMAN, ERGIN",
+"ka": "WAF",
+"kb": "WCL"
+},
+"49": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "MARKOVSKI, ZARE",
+"ka": "LAF",
+"kb": "WAD"
+},
+"5": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "KRAPIKAS, GINTARAS",
+"ka": "WBC",
+"kb": "CGT"
+},
+"50": {
+"ca": "GERSHON, PINI",
+"cb": "GARCIA RENESES, AITO",
+"ka": "CAA",
+"kb": "WAT"
+},
+"51": {
+"ca": "JACKSON, JD",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "COG",
+"kb": "JUV"
+},
+"52": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "MONSCHAU, JEAN-LUC",
+"ka": "CEV",
+"kb": "WDJ"
+},
+"53": {
+"ca": "PACESAS, TOMAS",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "BAS",
+"kb": "WBC"
+},
+"54": {
+"ca": "KRAPIKAS, GINTARAS",
+"cb": "PASCUAL, XAVI",
+"ka": "CGT",
+"kb": "KOW"
+},
+"55": {
+"ca": "ALONSO, SITO",
+"cb": "IVANOVIC, DUSKO",
+"ka": "LJC",
+"kb": "WAW"
+},
+"56": {
+"ca": "DZIKIC, ALEKSANDAR",
+"cb": "PAVICEVIC, LUKA",
+"ka": "CBO",
+"kb": "KSY"
+},
+"57": {
+"ca": "REPESA, JASMIN",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WCD",
+"kb": "WBA"
+},
+"58": {
+"ca": "ATAMAN, ERGIN",
+"cb": "PLAZA, JOAN",
+"ka": "WCL",
+"kb": "CZR"
+},
+"59": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "MESSINA, ETTORE",
+"ka": "WBH",
+"kb": "WAF"
+},
+"6": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "PACESAS, TOMAS",
+"ka": "CEV",
+"kb": "BAS"
+},
+"60": {
+"ca": "BUCCHI, PIERO",
+"cb": "TRIFUNOVIC, ALEKSANDAR",
+"ka": "WAK",
+"kb": "CXT"
+},
+"61": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "MARKOVSKI, ZARE",
+"ka": "JUV",
+"kb": "WAD"
+},
+"62": {
+"ca": "JACKSON, JD",
+"cb": "GARCIA RENESES, AITO",
+"ka": "COG",
+"kb": "WAT"
+},
+"63": {
+"ca": "GERSHON, PINI",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "CAA",
+"kb": "LAF"
+},
+"64": {
+"ca": "PASCUAL, XAVI",
+"cb": "MONSCHAU, JEAN-LUC",
+"ka": "KOW",
+"kb": "WDJ"
+},
+"65": {
+"ca": "KRAPIKAS, GINTARAS",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "CGT",
+"kb": "WBC"
+},
+"66": {
+"ca": "PACESAS, TOMAS",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "BAS",
+"kb": "CEV"
+},
+"67": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WBA",
+"kb": "WAW"
+},
+"68": {
+"ca": "REPESA, JASMIN",
+"cb": "PAVICEVIC, LUKA",
+"ka": "WCD",
+"kb": "KSY"
+},
+"69": {
+"ca": "DZIKIC, ALEKSANDAR",
+"cb": "ALONSO, SITO",
+"ka": "CBO",
+"kb": "LJC"
+},
+"7": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WAW",
+"kb": "WBA"
+},
+"70": {
+"ca": "TRIFUNOVIC, ALEKSANDAR",
+"cb": "PLAZA, JOAN",
+"ka": "CXT",
+"kb": "CZR"
+},
+"71": {
+"ca": "BUCCHI, PIERO",
+"cb": "MESSINA, ETTORE",
+"ka": "WAK",
+"kb": "WAF"
+},
+"72": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "ATAMAN, ERGIN",
+"ka": "WBH",
+"kb": "WCL"
+},
+"73": {
+"ca": "MARKOVSKI, ZARE",
+"cb": "GERSHON, PINI",
+"ka": "WAD",
+"kb": "CAA"
+},
+"74": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "JACKSON, JD",
+"ka": "LAF",
+"kb": "COG"
+},
+"75": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "WAT",
+"kb": "JUV"
+},
+"76": {
+"ca": "MONSCHAU, JEAN-LUC",
+"cb": "PACESAS, TOMAS",
+"ka": "WDJ",
+"kb": "BAS"
+},
+"77": {
+"ca": "PIANIGIANI, SIMONE",
+"cb": "KRAPIKAS, GINTARAS",
+"ka": "CEV",
+"kb": "CGT"
+},
+"78": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "PASCUAL, XAVI",
+"ka": "WBC",
+"kb": "KOW"
+},
+"79": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "POTOCNIK, GASPER",
+"ka": "WAW",
+"kb": "000193"
+},
+"8": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "REPESA, JASMIN",
+"ka": "KSY",
+"kb": "WCD"
+},
+"80": {
+"ca": "ALONSO, SITO",
+"cb": "GENTILE, NANDO",
+"ka": "LJC",
+"kb": "BSL"
+},
+"81": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "KSY",
+"kb": "WBA"
+},
+"82": {
+"ca": "PLAZA, JOAN",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "CZR",
+"kb": "WBH"
+},
+"83": {
+"ca": "ATAMAN, ERGIN",
+"cb": "BUCCHI, PIERO",
+"ka": "WCL",
+"kb": "WAK"
+},
+"84": {
+"ca": "MESSINA, ETTORE",
+"cb": "TRIFUNOVIC, ALEKSANDAR",
+"ka": "WAF",
+"kb": "CXT"
+},
+"85": {
+"ca": "GARCIA RENESES, AITO",
+"cb": "MARKOVSKI, ZARE",
+"ka": "WAT",
+"kb": "WAD"
+},
+"86": {
+"ca": "GIANNAKIS, PANAGIOTIS",
+"cb": "PERASOVIC, VELIMIR",
+"ka": "JUV",
+"kb": "LAF"
+},
+"87": {
+"ca": "JACKSON, JD",
+"cb": "GERSHON, PINI",
+"ka": "COG",
+"kb": "CAA"
+},
+"88": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "MONSCHAU, JEAN-LUC",
+"ka": "WBC",
+"kb": "WDJ"
+},
+"89": {
+"ca": "PASCUAL, XAVI",
+"cb": "PIANIGIANI, SIMONE",
+"ka": "KOW",
+"kb": "CEV"
+},
+"9": {
+"ca": "ALONSO, SITO",
+"cb": "DZIKIC, ALEKSANDAR",
+"ka": "LJC",
+"kb": "CBO"
+},
+"90": {
+"ca": "KRAPIKAS, GINTARAS",
+"cb": "PACESAS, TOMAS",
+"ka": "CGT",
+"kb": "BAS"
+},
+"91": {
+"ca": "PAVICEVIC, LUKA",
+"cb": "IVANOVIC, DUSKO",
+"ka": "KSY",
+"kb": "WAW"
+},
+"92": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "ALONSO, SITO",
+"ka": "WBA",
+"kb": "LJC"
+},
+"93": {
+"ca": "GENTILE, NANDO",
+"cb": "ZDOVC, JURE",
+"ka": "BSL",
+"kb": "APU"
+},
+"94": {
+"ca": "MESSINA, ETTORE",
+"cb": "PLAZA, JOAN",
+"ka": "WAF",
+"kb": "CZR"
+},
+"95": {
+"ca": "TRIFUNOVIC, ALEKSANDAR",
+"cb": "ATAMAN, ERGIN",
+"ka": "CXT",
+"kb": "WCL"
+},
+"96": {
+"ca": "BUCCHI, PIERO",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WAK",
+"kb": "WBH"
+},
+"97": {
+"ca": "JACKSON, JD",
+"cb": "MARKOVSKI, ZARE",
+"ka": "COG",
+"kb": "WAD"
+},
+"98": {
+"ca": "GERSHON, PINI",
+"cb": "GIANNAKIS, PANAGIOTIS",
+"ka": "CAA",
+"kb": "JUV"
+},
+"99": {
+"ca": "PERASOVIC, VELIMIR",
+"cb": "GARCIA RENESES, AITO",
+"ka": "LAF",
+"kb": "WAT"
+}
+}
