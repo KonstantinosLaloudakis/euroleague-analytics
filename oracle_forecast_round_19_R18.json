@@ -184,6 +184,16 @@
       "ExpectedPIR": 20.8
     },
     {
+      "Player": "SHORTS, TJ",
+      "Team": "PAM",
+      "GP": 18,
+      "AvgPIR": 19.2,
+      "MaxPIR": 34.0,
+      "AvgPTS": 16.6,
+      "WinProb": 45.9,
+      "ExpectedPIR": 18.3
+    },
+    {
       "Player": "JONES, CARLIK",
       "Team": "PAR",
       "GP": 18,
@@ -192,16 +202,6 @@
       "AvgPTS": 15.4,
       "WinProb": 33.4,
       "ExpectedPIR": 18.3
-    },
-    {
-      "Player": "SHORTS, TJ",
-      "Team": "PAM",
-      "GP": 18,
-      "AvgPIR": 19.2,
-      "MaxPIR": 33.0,
-      "AvgPTS": 16.6,
-      "WinProb": 45.9,
-      "ExpectedPIR": 18.2
     },
     {
       "Player": "VALANCIUNAS, JONAS",
@@ -311,6 +311,21 @@
       "PredictedPTS": 13.8
     },
     {
+      "Player": "SHORTS, TJ",
+      "Team": "PAM",
+      "Opponent": "ZAL",
+      "IsHome": false,
+      "GP": 18,
+      "AvgPIR": 19.2,
+      "MaxPIR": 34.0,
+      "AvgPTS": 16.6,
+      "FormFactor": 0.965,
+      "DefFactor": 1.01,
+      "WinProb": 45.9,
+      "PredictedPIR": 18.3,
+      "PredictedPTS": 16.0
+    },
+    {
       "Player": "JONES, CARLIK",
       "Team": "PAR",
       "Opponent": "HTA",
@@ -324,21 +339,6 @@
       "WinProb": 33.4,
       "PredictedPIR": 18.3,
       "PredictedPTS": 16.0
-    },
-    {
-      "Player": "SHORTS, TJ",
-      "Team": "PAM",
-      "Opponent": "ZAL",
-      "IsHome": false,
-      "GP": 18,
-      "AvgPIR": 19.2,
-      "MaxPIR": 33.0,
-      "AvgPTS": 16.6,
-      "FormFactor": 0.966,
-      "DefFactor": 1.01,
-      "WinProb": 45.9,
-      "PredictedPIR": 18.2,
-      "PredictedPTS": 16.1
     },
     {
       "Player": "VALANCIUNAS, JONAS",
@@ -3143,7 +3143,7 @@
       "DefFactor": 1.005,
       "WinProb": 54.1,
       "PredictedPIR": 3.5,
-      "PredictedPTS": 4.5
+      "PredictedPTS": 4.4
     },
     {
       "Player": "CAVALIERE, LEOPOLD",
@@ -3421,10 +3421,10 @@
       "Opponent": "MIL",
       "IsHome": false,
       "GP": 14,
-      "AvgPIR": 3.3,
-      "MaxPIR": 9.0,
+      "AvgPIR": 3.2,
+      "MaxPIR": 8.0,
       "AvgPTS": 3.4,
-      "FormFactor": 0.755,
+      "FormFactor": 0.756,
       "DefFactor": 0.991,
       "WinProb": 35.3,
       "PredictedPIR": 2.0,
