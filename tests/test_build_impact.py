@@ -333,3 +333,20 @@ def test_changed_settings_make_the_stored_constants_unusable(tmp_path, monkeypat
         with monkeypatch.context() as m:
             m.setitem(impact.SETTINGS, key, -1)
             assert bi.stored_constants(str(tmp_path)) is None
+
+
+def test_three_season_rating_needs_possessions_in_its_last_season():
+    constants = {**{k: 1 for k in ('replacement', 'points_per_win')}, 'current_season': S2 + 1, 'min_poss_current': 0,
+                 'min_poss_last_current': 40, 'min_poss_season': 500, 'min_poss_3': 1500, 'min_poss_last': 100}
+    def frame(poss):
+        cols = ('rapm', 'orapm', 'drapm', 'rapm_basic', 'prior')
+        return pd.DataFrame([{'code': c, 'poss': p, **{k: 0.0 for k in cols}} for c, p in poss.items()])
+    box = pd.DataFrame([dict(player_id=c, player_name=c, team='AAA', gamecode=1, minutes=5.0, date='2020-10-01')
+                        for c in ('LOW', 'EDGE')])
+    single, window = frame({'LOW': 99, 'EDGE': 100}), frame({'LOW': 2000, 'EDGE': 2000})
+    rows = {r['code']: r for r in bi.season_rows(S2, single, window, {}, box, constants)}
+    assert not rows['LOW']['q3'] and rows['EDGE']['q3']
+    # the current season's floor is scaled by games played
+    rows = {r['code']: r for r in bi.season_rows(S2 + 1, single, window, {}, box, constants)}
+    assert rows['LOW']['q3']
+    assert (bi.min_poss_last_current(0), bi.min_poss_last_current(19), bi.min_poss_last_current(40)) == (0, 50, 100)

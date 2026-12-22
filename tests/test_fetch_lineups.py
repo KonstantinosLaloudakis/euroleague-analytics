@@ -64,3 +64,20 @@ def test_normalize_games_metadata():
     out = normalize_games_metadata(df)
     assert out['gamenumber'].iloc[0] == 5 and out['homecode'].iloc[0] == 'PAN'
     assert out['awaycode'].iloc[0] == 'PRS'
+
+
+def test_old_format_games_file_gets_only_the_missing_game(tmp_path, monkeypatch):
+    import fetch_lineups as fl
+    monkeypatch.setattr(fl, 'CACHE_DIR', str(tmp_path))
+    pd.DataFrame({'gamenumber': [1, 2], 'gamecode': ['E2020_1', 'E2020_2'], 'homecode': ['PAN', 'OLY']}) \
+        .to_csv(tmp_path / 'games_2020.csv', index=False)
+    asked = []
+
+    class Meta:
+        def get_game_metadata(self, season, gc):
+            asked.append((season, gc))
+            return pd.DataFrame({'Gamecode': [gc], 'CodeTeamA': ['BAR'], 'CodeTeamB': ['MAD']})
+
+    df = fl.fetch_games_metadata(2020, meta=Meta(), gamecodes=[1, 2, 3], sleep=lambda s: None)
+    assert asked == [(2020, 3)]
+    assert list(df['gamenumber']) == [1, 2, 3] and list(df['homecode']) == ['PAN', 'OLY', 'BAR']

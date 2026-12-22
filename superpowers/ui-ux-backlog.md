@@ -50,7 +50,9 @@ Ordered by impact.
   no colour (browser default blue, 1.7:1) now `--text-blue`; accent colours used as text switched to `--text-red`
   `#f87171`, `--text-blue` `#60a5fa`, `--text-purple` `#c084fc` (fills and charts keep the accents); white-on-accent
   active buttons on `#2563eb` / `#9333ea`; Title Race eliminated rows and bracket series losers faded to 75% (3.1-3.7:1).
-  Left: a few 20-22 px tap targets (logo link, two checkboxes, bracket series links).
+  Left then: small tap targets. Done 2026-12-22 (`fix/small-fixes`): logo, footer and back links and the On/Off checkbox
+  are 44px on phones; player and date links in tables and lists get an invisible larger tap area (30-45 px, less where rows
+  are tighter). Not on Season Hub sentences or line-up lists, where areas would overlap; bracket arrows already had one.
 
 - **Phone and layout polish, items 25, 35, 37, 38** (2026-12-20, `b8cc3724`):
   - #25 Playmaking chord diagram: on phones a smaller circle with horizontal names, viewBox fitted to the drawing;

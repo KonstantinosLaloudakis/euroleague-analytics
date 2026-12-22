@@ -34,6 +34,7 @@ OUT_DIR = os.path.join('docs', 'data', 'impact')
 
 MIN_POSS_SEASON = 500
 MIN_POSS_3 = 1500
+MIN_POSS_LAST = 100      # and at least this many in the window's last season, the one it is listed under
 MIN_SEASONS_CAREER = 3
 WINDOW = 3
 TOP_N = 100
@@ -42,6 +43,11 @@ TOP_N = 100
 def min_poss_current(gp_max):
     """Qualifying possessions for the current season: scaled by games played so far, never below 150."""
     return min(MIN_POSS_SEASON, max(150, round(MIN_POSS_SEASON * gp_max / 38)))
+
+
+def min_poss_last_current(gp_max):
+    """MIN_POSS_LAST for the current season, scaled by games played so far."""
+    return min(MIN_POSS_LAST, round(MIN_POSS_LAST * gp_max / 38))
 
 
 def window_for(season, all_seasons=None):
@@ -139,6 +145,7 @@ def season_rows(season, single_df, window_df, window_seasons, box, constants, na
     win = window_df.set_index('code')
     cur = constants['current_season']
     floor = constants['min_poss_current'] if season == cur else constants['min_poss_season']
+    last = constants['min_poss_last_current'] if season == cur else constants['min_poss_last']
     rows = []
     for r in single_df.itertuples(index=False):
         m = meta.get(r.code, {'name': (names or {}).get(r.code, r.code), 'team': None, 'teams': [],
@@ -153,7 +160,8 @@ def season_rows(season, single_df, window_df, window_seasons, box, constants, na
             'basic': _r2(r.rapm_basic), 'prior': _r2(r.prior), 'wins': wins,
             'rapm3': _r2(w['rapm']), 'orapm3': _r2(w['orapm']), 'drapm3': _r2(w['drapm']),
             'poss3': int(round(w['poss'])), 'wins3': _r2(wins3),
-            'q': bool(round(r.poss) >= floor), 'q3': bool(round(w['poss']) >= constants['min_poss_3']),
+            'q': bool(round(r.poss) >= floor),
+            'q3': bool(round(w['poss']) >= constants['min_poss_3'] and round(r.poss) >= last),
         })
     rows.sort(key=lambda x: (-x['wins'], x['code']))
     return rows
@@ -187,7 +195,8 @@ def compute_constants(singles, metas, boxes, gp_max, box_model):
         'points_per_win': round(ppw['points_per_win'], 3), 'wins_per_point': round(ppw['wins_per_point'], 6),
         'ppw_r2': round(ppw['r2'], 4), 'ppw_n': ppw['n'],
         'min_poss_season': MIN_POSS_SEASON, 'min_poss_current': min_poss_current(gp_max),
-        'min_poss_3': MIN_POSS_3, 'min_seasons_career': MIN_SEASONS_CAREER, 'current_season': CURRENT_SEASON,
+        'min_poss_3': MIN_POSS_3, 'min_poss_last': MIN_POSS_LAST,
+        'min_poss_last_current': min_poss_last_current(gp_max), 'min_seasons_career': MIN_SEASONS_CAREER, 'current_season': CURRENT_SEASON,
         **impact.SETTINGS, 'box_model': box_model,
     }
 
@@ -338,7 +347,9 @@ def build_current(onoff_dir, cache_dir, out_dir, constants):
         print(f'{s}: no stints, nothing to build')
         return 0
     loaded = {s: cur}
-    constants = {**constants, 'current_season': s, 'min_poss_current': min_poss_current(_gp_max(cur[1]))}
+    gp_max = _gp_max(cur[1])
+    constants = {**constants, 'current_season': s, 'min_poss_current': min_poss_current(gp_max),
+                 'min_poss_last': MIN_POSS_LAST, 'min_poss_last_current': min_poss_last_current(gp_max)}
     wseasons = [s]
     past_wins = {}
     for y in range(window_for(s)[0], s):

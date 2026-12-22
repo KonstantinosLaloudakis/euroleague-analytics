@@ -81,7 +81,7 @@ function bestTable(sort) {
     three ? null : { label: 'Team', extra: true, cell: r => logos([r.team], 20) },
     OFF, DEF, POSS].filter(Boolean);
   return table(cols, rows, sort)
-    + '<p class="gp-note">' + (three ? 'The three seasons are pooled into one rating; a player needs ' + poss(gp.index.constants.min_poss_3) + ' possessions in the window. Top 100 shown.'
+    + '<p class="gp-note">' + (three ? 'The three seasons are pooled into one rating; a player needs ' + poss(gp.index.constants.min_poss_3) + ' possessions in the window, ' + gp.index.constants.min_poss_last + ' of them in its last season. Top 100 shown.'
       : 'Single seasons with at least ' + gp.index.constants.min_poss_season + ' possessions, ranked by wins added by default. Top 100 shown.') + '</p>';
 }
 

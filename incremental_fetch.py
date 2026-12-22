@@ -132,7 +132,10 @@ def fetch_missing_games(cache_path, gamecodes, fetch_one, gamecode_col='Gamecode
     if os.path.exists(cache_path):
         existing = pd.read_csv(cache_path, low_memory=False, dtype=dtype)
     have = set()
-    if not existing.empty and gamecode_col in existing.columns:
+    if not existing.empty and gamecode_col not in existing.columns:
+        # Without it every cached game looks missing and would be appended a second time.
+        raise ValueError(f'{cache_path} has rows but no {gamecode_col} column')
+    if not existing.empty:
         have = set(existing[gamecode_col].dropna().astype(int))
 
     missing = [gc for gc in gamecodes if gc not in have]

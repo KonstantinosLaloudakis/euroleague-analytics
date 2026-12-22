@@ -1,4 +1,4 @@
-"""Fetch current-season game metadata into data_cache/.
+"""Fetch game metadata into data_cache/ (the current season, or --season S).
 
 Output (consumed by calculate_rapm.py, calculate_lineups.py and build_onoff.py):
   data_cache/games_{season}.csv        - game metadata (gamenumber, homecode, ...)
@@ -7,12 +7,14 @@ Lineups no longer come from the upstream lineup endpoint: build_lineups.py
 rebuilds data_cache/pbp_lineups_{season}.csv from our own play-by-play
 substitutions and box scores. to_team_lineup_columns is kept for the old format.
 """
+import argparse
 import os
 import sys
 
 import pandas as pd
 from euroleague_api.game_metadata import GameMetadata
 
+from fetch_player_games import schedule_path
 from incremental_fetch import fetch_missing_games, played_gamecodes
 from season_config import CURRENT_SEASON
 
@@ -65,6 +67,17 @@ def normalize_games_metadata(df):
     return df
 
 
+def upgrade_old_cache(path):
+    """Give a games file in the older format (gamenumber, no Gamecode) the column fetch_missing_games looks up."""
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    if 'Gamecode' not in df.columns and 'gamenumber' in df.columns:
+        df['Gamecode'] = df['gamenumber']
+        df.to_csv(path, index=False)
+        print(f'  {path}: added the Gamecode column')
+
+
 def fetch_games_metadata(season=CURRENT_SEASON, meta=None, gamecodes=None, sleep=None):
     """Incrementally cache per-game metadata in data_cache/games_{season}.csv.
 
@@ -75,7 +88,7 @@ def fetch_games_metadata(season=CURRENT_SEASON, meta=None, gamecodes=None, sleep
     path = os.path.join(CACHE_DIR, f'games_{season}.csv')
     meta = meta or GameMetadata()
     if gamecodes is None:
-        gamecodes = played_gamecodes(f'schedule_{season}.json')
+        gamecodes = played_gamecodes(schedule_path(season))
 
     def fetch_one(gc):
         g = meta.get_game_metadata(season, gc)
@@ -84,6 +97,7 @@ def fetch_games_metadata(season=CURRENT_SEASON, meta=None, gamecodes=None, sleep
     os.makedirs(CACHE_DIR, exist_ok=True)
     kwargs = {} if sleep is None else {'sleep': sleep}
     try:
+        upgrade_old_cache(path)
         df, _failed = fetch_missing_games(path, gamecodes, fetch_one, **kwargs)
     except Exception as e:
         print(f"  WARNING: game metadata fetch failed ({type(e).__name__}: {e}); "
@@ -94,10 +108,13 @@ def fetch_games_metadata(season=CURRENT_SEASON, meta=None, gamecodes=None, sleep
 
 
 if __name__ == '__main__':
-    n_played = len(played_gamecodes(f'schedule_{CURRENT_SEASON}.json'))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--season', type=int, default=CURRENT_SEASON)
+    season = parser.parse_args().season
+    n_played = len(played_gamecodes(schedule_path(season)))
     if not n_played:
         print("No played games yet; nothing to fetch.")
         sys.exit(0)
-    games = fetch_games_metadata()
+    games = fetch_games_metadata(season)
     # exit 1 only if games were played but nothing could be cached
     sys.exit(1 if games.empty else 0)

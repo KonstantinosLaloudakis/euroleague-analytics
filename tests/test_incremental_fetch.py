@@ -162,3 +162,12 @@ def test_no_refresh_dates_means_no_refetch_and_no_log(tmp_path):
     calls = []
     fetch_missing_games(str(cache), [1], lambda gc: calls.append(gc), sleep=lambda s: None)
     assert calls == [] and not os.path.exists(fetch_log_path(str(cache)))
+
+
+def test_cache_without_the_gamecode_column_is_refused_not_duplicated(tmp_path):
+    import pytest
+    path = tmp_path / 'c.csv'
+    pd.DataFrame({'gamenumber': [1, 2]}).to_csv(path, index=False)
+    with pytest.raises(ValueError):
+        fetch_missing_games(str(path), [1, 2], lambda gc: pd.DataFrame({'Gamecode': [gc]}), sleep=lambda s: None)
+    assert len(pd.read_csv(path)) == 2
