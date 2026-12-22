@@ -234,6 +234,10 @@ def main():
             'Building the coach pages (records, style, coaching changes)',
             'build_coaches.py'
         )))
+        results.append(('Playoff Series', run_step(
+            'Building the playoff series of every season',
+            'build_series.py'
+        )))
         results.append(('GCI Ratings', run_step(
             'Computing Game Control Index (GCI)',
             'calculate_gci.py'

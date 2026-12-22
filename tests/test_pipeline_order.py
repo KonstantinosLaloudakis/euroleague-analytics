@@ -29,6 +29,11 @@ def test_coach_pages_run_after_their_inputs():
     assert order.index('fetch_player_games.py') < order.index('fetch_coaches.py')
 
 
+def test_playoff_series_run_after_the_box_scores_and_coach_pages():
+    order = _step_order()
+    assert order.index('fetch_player_games.py') < order.index('build_coaches.py') < order.index('build_series.py')
+
+
 def test_refresh_workflow_commits_the_coach_caches():
     src = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
