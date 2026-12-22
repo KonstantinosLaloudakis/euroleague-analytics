@@ -2252,8 +2252,8 @@
         "assists":2.125,
         "totalRebounds":3.125,
         "TS%":64.1634980989,
-        "pir":6.375,
-        "PIR_40":17.228517137,
+        "pir":6.4375,
+        "PIR_40":17.3974241678,
         "WIR":6.85,
         "WIR_40":18.5122105708,
         "WIR_Rank":119,
@@ -2309,13 +2309,13 @@
         "assists":1.0,
         "totalRebounds":2.6428571429,
         "TS%":53.2544378698,
-        "pir":5.8571428571,
-        "PIR_40":14.7426773541,
+        "pir":5.7857142857,
+        "PIR_40":14.5628886059,
         "WIR":7.2642857143,
         "WIR_40":18.2845156941,
         "WIR_Rank":122,
-        "PIR_Rank":153,
-        "Rank_Diff":31
+        "PIR_Rank":155,
+        "Rank_Diff":33
     },
     {
         "player.code":"001288",
@@ -2869,6 +2869,25 @@
         "Rank_Diff":-31
     },
     {
+        "player.code":"010391",
+        "player.name":"WEILER-BABB, NICK",
+        "player.team.name":"RED",
+        "player.team.code":"RED",
+        "gamesPlayed":18,
+        "mins_played":19.4009259259,
+        "pointsScored":3.5555555556,
+        "assists":3.8333333333,
+        "totalRebounds":3.2222222222,
+        "TS%":42.735042735,
+        "pir":5.3888888889,
+        "PIR_40":11.1105808237,
+        "WIR":8.25,
+        "WIR_40":17.0094974467,
+        "WIR_Rank":152,
+        "PIR_Rank":204,
+        "Rank_Diff":52
+    },
+    {
         "player.code":"014736",
         "player.name":"BAUGH, DAMION",
         "player.team.name":"BAS",
@@ -2883,28 +2902,9 @@
         "PIR_40":13.867884149,
         "WIR":7.6076923077,
         "WIR_40":16.9325153374,
-        "WIR_Rank":152,
-        "PIR_Rank":167,
-        "Rank_Diff":15
-    },
-    {
-        "player.code":"010391",
-        "player.name":"WEILER-BABB, NICK",
-        "player.team.name":"RED",
-        "player.team.code":"RED",
-        "gamesPlayed":18,
-        "mins_played":19.4009259259,
-        "pointsScored":3.5555555556,
-        "assists":3.8333333333,
-        "totalRebounds":3.2777777778,
-        "TS%":42.735042735,
-        "pir":5.3888888889,
-        "PIR_40":11.1105808237,
-        "WIR":8.1888888889,
-        "WIR_40":16.8835011693,
         "WIR_Rank":153,
-        "PIR_Rank":204,
-        "Rank_Diff":51
+        "PIR_Rank":167,
+        "Rank_Diff":14
     },
     {
         "player.code":"009754",
@@ -3416,8 +3416,8 @@
         "WIR":8.27,
         "WIR_40":15.5853945819,
         "WIR_Rank":180,
-        "PIR_Rank":155,
-        "Rank_Diff":-25
+        "PIR_Rank":154,
+        "Rank_Diff":-26
     },
     {
         "player.code":"013373",
@@ -3473,8 +3473,8 @@
         "WIR":7.6611111111,
         "WIR_40":15.3985018378,
         "WIR_Rank":183,
-        "PIR_Rank":154,
-        "Rank_Diff":-29
+        "PIR_Rank":153,
+        "Rank_Diff":-30
     },
     {
         "player.code":"015138",
