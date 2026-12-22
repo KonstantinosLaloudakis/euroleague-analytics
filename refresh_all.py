@@ -228,6 +228,10 @@ def main():
             'Building the Timeouts page (runs and timeouts)',
             'build_timeouts.py'
         )))
+        results.append(('Coach Pages', run_step(
+            'Building the coach pages (records, style, coaching changes)',
+            'build_coaches.py'
+        )))
         results.append(('GCI Ratings', run_step(
             'Computing Game Control Index (GCI)',
             'calculate_gci.py'

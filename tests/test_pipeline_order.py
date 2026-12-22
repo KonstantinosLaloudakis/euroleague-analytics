@@ -20,3 +20,15 @@ def test_wpa_runs_before_mvp_scores():
 def test_player_games_fetched_after_schedule():
     order = _step_order()
     assert order.index('fetch_schedule.py') < order.index('fetch_player_games.py')
+
+
+def test_coach_pages_run_after_their_inputs():
+    order = _step_order()
+    for step in ('fetch_player_games.py', 'fetch_coaches.py', 'build_timeouts.py'):
+        assert order.index(step) < order.index('build_coaches.py')
+
+
+def test_refresh_workflow_commits_the_coach_caches():
+    src = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
+    add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
+    assert 'data_cache/coaches_*.json' in add and 'data_cache/coach_people.json' in add
