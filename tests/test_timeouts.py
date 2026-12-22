@@ -204,13 +204,11 @@ def test_season_summary_coach_split_and_league_sums():
                   pt(B, A, run_id=2, to=False, stop=False, net=-3)]),
              (2, [pt(A, B, to=False, stop=False, net=-1)]),
              (3, [])]
-    cg = {1: {'a': A, 'b': B, 'ca': 'OBRADOVIC, ZELJKO', 'cb': 'XXX, YYY'},
-          2: {'a': A, 'b': B, 'ca': '', 'cb': 'XXX, YYY'},
-          3: {'a': A, 'b': B, 'ca': 'OBRADOVIC, ZELJKO', 'cb': 'XXX, YYY'}}
-    s = T.season_summary(2020, games, cg, False)
+    cg = {1: {A: 'WBC', B: 'XYZ'}, 2: {A: None, B: 'XYZ'}, 3: {A: 'WBC', B: 'XYZ'}}
+    s = T.season_summary(2020, games, cg, False, {'WBC': 'Zeljko Obradovic'})
     rows = {(r['team'], r['coach']): r for r in s['rows']}
-    assert set(rows) == {(A, 'OBRADOVIC|Z'), (A, None), (B, 'XXX|Y')}
-    ob = rows[(A, 'OBRADOVIC|Z')]
+    assert set(rows) == {(A, 'WBC'), (A, None), (B, 'XYZ')}
+    ob = rows[(A, 'WBC')]
     assert ob['name'] == 'Zeljko Obradovic' and ob['games'] == 2 and ob['runs'] == 1 and ob['runs_to'] == 1
     assert ob['trig_sum'] == 8 and ob['to_n'] == [1, 1, 0, 0] and ob['to_stop'] == 2 and ob['to_net'] == 3
     assert ob['no_n'] == 0
@@ -218,8 +216,8 @@ def test_season_summary_coach_split_and_league_sums():
     assert blank['name'] is None and blank['games'] == 1 and blank['no_n'] == 1 and blank['no_stop'] == 0
     assert blank['no_b'] == [[1, 0, -1], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
     assert ob['no_b'] == [[0, 0, 0]] * 4
-    assert rows[(B, 'XXX|Y')]['no_b'] == [[1, 0, -3], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
-    assert rows[(B, 'XXX|Y')]['games'] == 3
+    assert rows[(B, 'XYZ')]['no_b'] == [[1, 0, -3], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    assert rows[(B, 'XYZ')]['games'] == 3
     lg = s['league']
     assert lg['8-9']['to'] == [1, 1, 2] and lg['10-11']['to'] == [1, 1, 1]
     assert lg['8-9']['no'] == [2, 0, -4]
@@ -248,12 +246,12 @@ def test_index_payload():
     lg = {b: {'to': [0, 0, 0], 'no': [0, 0, 0]} for b in T.BUCKETS}
     lg['8-9'] = {'to': [2, 1, 3], 'no': [4, 3, 2]}
     old = _file(2010, [_row(A, None, None, 5)], lg)
-    s1 = _file(2020, [_row(A, 'OB|Z', 'Zeljko Obradovic', 5), _row(A, None, None, 2)], lg)
-    s2 = _file(2021, [_row(B, 'OB|Z', 'Zeljko Obradovic', 7)], lg)
+    s1 = _file(2020, [_row(A, 'WBC', 'Zeljko Obradovic', 5), _row(A, None, None, 2)], lg)
+    s2 = _file(2021, [_row(B, 'WBC', 'Zeljko Obradovic', 7)], lg)
     idx = T.index_payload([old, s1, s2])
     assert idx['seasons'] == [2021, 2020, 2010]
     assert idx['constants'] == {'run_min': 8, 'window': 120, 'buckets': T.BUCKETS, 'prior_k': 30,
-                                'no_prior_k': 20, 'coach_first_season': 2015, 'ft_prior': 20,
+                                'no_prior_k': 20, 'ft_prior': 20,
                                 'ato_prior_k': 100, 'dead_prior': 50}
     assert idx['league_all']['8-9'] == {'to': [6, 3, 9], 'no': [12, 9, 6]}
     assert [t['season'] for t in idx['trend']] == [2021, 2020, 2010]
@@ -261,15 +259,13 @@ def test_index_payload():
     assert t['n'] == 6 and t['to_share'] == round(2 / 6, 4) and t['to_stop'] == 0.5 and t['no_stop'] == 0.75
     assert len(idx['coaches']) == 1
     c = idx['coaches'][0]
-    assert c['coach'] == 'OB|Z' and c['teams'] == [A, B] and c['seasons'] == [2020, 2021]
+    assert c['coach'] == 'WBC' and c['teams'] == [A, B] and c['seasons'] == [2020, 2021]
     assert c['runs'] == 12 and c['games'] == 20 and c['to_n'] == [2, 0, 0, 0] and c['no_n'] == 6
     assert c['no_b'] == [[4, 2, -4], [2, 0, 2], [0, 0, 0], [0, 0, 0]]
     assert not any(k.startswith('exp') for k in c)
 
 
-def test_season_summary_uses_shared_key_map():
-    import coaches
-    cg = {1: {'a': A, 'b': B, 'ca': 'VELJKO MRSIC', 'cb': ''}}
-    keys = coaches.key_map(['MRSIC, VELJKO', 'VELJKO MRSIC'])
-    s = T.season_summary(2016, [(1, [pt(A, B)])], cg, False, keys, {'MRSIC|V': 'Veljko Mrsic'})
-    assert {(r['team'], r['coach'], r['name']) for r in s['rows']} == {(A, 'MRSIC|V', 'Veljko Mrsic'), (B, None, None)}
+def test_index_counts_coaches_of_every_season_and_takes_the_newest_name():
+    idx = T.index_payload([_file(2008, [_row(A, 'WBC', 'Old Name', 5)]), _file(2021, [_row(B, 'WBC', 'New Name', 7)])])
+    c = idx['coaches'][0]
+    assert c['seasons'] == [2008, 2021] and c['name'] == 'New Name'

@@ -53,18 +53,17 @@ def tr(player, made, iced=False, late=False):
 
 
 def test_ato_dead_live_sums_and_row_split_by_coach():
-    cg = {1: {'a': A, 'b': B, 'ca': 'OBRADOVIC, ZELJKO', 'cb': 'XXX, YYY'},
-          2: {'a': A, 'b': B, 'ca': '', 'cb': 'XXX, YYY'}}
+    cg = {1: {A: 'WBC', B: 'XYZ'}, 2: {A: None, B: 'XYZ'}}
     ex = {1: ([q(A, 2, True), q(A, 0, True, 'live'), q(A, 3), q(B, 1), q(B, 2, kind='live'), q(A, 2, kind='start')], []),
           2: ([q(A, 1, True), q(A, 2), q(B, 0, True)], [])}
     s = T.season_summary(2020, [(1, []), (2, [])], cg, False, extras=ex)
     assert s['ato'] == {'ato': [4, 3], 'dead': [3, 6], 'live': [1, 2]}
     rows = {(r['team'], r['coach']): r for r in s['rows']}
-    ob = rows[(A, 'OBRADOVIC|Z')]
+    ob = rows[(A, 'WBC')]
     assert (ob['ato_n'], ob['ato_pts'], ob['dead_n'], ob['dead_pts']) == (2, 2, 1, 3)
     blank = rows[(A, None)]
     assert (blank['ato_n'], blank['ato_pts'], blank['dead_n'], blank['dead_pts']) == (1, 1, 1, 2)
-    xx = rows[(B, 'XXX|Y')]
+    xx = rows[(B, 'XYZ')]
     assert (xx['ato_n'], xx['ato_pts'], xx['dead_n'], xx['dead_pts']) == (1, 0, 1, 1)
 
 

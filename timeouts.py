@@ -9,7 +9,6 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 
-import coaches
 from big_moments import _is_minute_only
 from lineup_utils import _clock_step
 from pbp_order import in_play_order
@@ -28,7 +27,6 @@ TRIP_GAP = {'', 'AS', 'RV', 'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'I
 # Live-ball rows by either team: after the trip, the first one ends the victim's timeout window (a later timeout
 # comes after the victim has used a possession, so the point counts as no timeout). The victim's free throws too.
 LIVE_BALL = {'2FGA', '2FGM', '3FGA', '3FGM', '2FGAB', '3FGAB', 'LAYUPATT', 'LAYUPMD', 'DUNK', 'TO', 'ST', 'O', 'D'}
-COACH_FIRST_SEASON = coaches.COACH_FIRST_SEASON
 FT_PRIOR = 20           # icing: a shooter's expected first-free-throw rate is shrunk toward the league's with this weight
 ATO_PRIOR_K = 100       # ATO edge shrink weight (page side)
 DEAD_PRIOR = 50         # a coach's own dead-ball points per possession is shrunk toward the league's with this weight
@@ -224,36 +222,28 @@ def _blank_row(team, key, name):
             'no_b': [[0, 0, 0] for _ in BUCKETS], 'ato_n': 0, 'ato_pts': 0, 'dead_n': 0, 'dead_pts': 0}
 
 
-def season_summary(season, games, coach_games, approx, keys=None, names=None, extras=None):
+def season_summary(season, games, coach_games, approx, names=None, extras=None):
     """Per-team-coach rows and the league sums of one season.
 
-    games = [(gamecode, decision points)]; coach_games = coaches.load_season shape (a, b, ca, cb); a game
-    absent from it takes its teams from the points and has no coach.
-    `keys`/`names` (coaches.key_map / display_names over every season) keep keys consistent across seasons.
+    games = [(gamecode, decision points)]; coach_games = {gamecode: {team: coach code or None}}; a game absent
+    from it takes its teams from the points and has no coach. names = {coach code: display name}.
     extras = {gamecode: (counted possessions, counted trips)} from `possessions.counted_*`: adds the league `ato`
     block, the per-row ato/dead sums and the league `ice` block."""
     extras = extras or {}
-    raws = [r for cg in coach_games.values() for r in (cg.get('ca'), cg.get('cb')) if r]
-    keys = keys if keys is not None else coaches.key_map(raws)
-    names = names if names is not None else coaches.display_names(raws, keys)
+    names = names or {}
     league = {b: {'to': [0, 0, 0], 'no': [0, 0, 0]} for b in BUCKETS}
     rows = {}
     ato = {'ato': [0, 0], 'dead': [0, 0], 'live': [0, 0]}
     for gc, points in games:
-        cg = coach_games.get(gc)
-        teams = []
-        if cg:
-            teams = [t for t in (cg.get('a'), cg.get('b')) if t]
+        tkeys = dict(coach_games.get(gc) or {})
+        teams = list(tkeys)
         for p in points:
             for t in (p['victim'], p['runner']):
                 if t not in teams:
                     teams.append(t)
-        tkeys = {}
         for t in teams:
-            raw = coaches.coach_for(cg, t) if cg else None
-            key = keys.get(coaches._norm(raw)) if raw else None
-            tkeys[t] = key
-            row = rows.setdefault((t, key), _blank_row(t, key, names.get(key) if key else None))
+            key = tkeys.setdefault(t, None)
+            row = rows.setdefault((t, key), _blank_row(t, key, names.get(key)))
             row['games'] += 1
         for q in extras.get(gc, ([], []))[0]:
             row = rows.get((q['team'], tkeys.get(q['team'])))
@@ -336,11 +326,10 @@ def index_payload(season_files):
                       'to_stop': _rate(ts, tn, 4), 'no_stop': _rate(ns, nn, 4),
                       'to_net': _rate(tt, tn, 3), 'no_net': _rate(nt, nn, 3),
                       'ato': fa or {'ato': [0, 0], 'dead': [0, 0], 'live': [0, 0]}, 'ice': fi})
-        if f['season'] < COACH_FIRST_SEASON:
-            continue
         for r in f['rows']:
             if not r['coach']:
                 continue
+            # files run newest first, so the name is the newest file's
             c = coach.setdefault(r['coach'], {
                 'coach': r['coach'], 'name': r['name'], 'teams': [], 'seasons': [], 'games': 0, 'runs': 0,
                 'runs_to': 0, 'trig_sum': 0, 'to_n': [0] * len(BUCKETS), 'to_stop': 0, 'to_net': 0,
@@ -361,7 +350,7 @@ def index_payload(season_files):
     coach_list = sorted(coach.values(), key=lambda c: (-c['runs'], c['name'] or ''))
     return {'seasons': [f['season'] for f in files],
             'constants': {'run_min': RUN_MIN, 'window': WINDOW, 'buckets': BUCKETS, 'prior_k': PRIOR_K,
-                          'no_prior_k': NO_PRIOR_K, 'coach_first_season': COACH_FIRST_SEASON,
-                          'ft_prior': FT_PRIOR, 'ato_prior_k': ATO_PRIOR_K, 'dead_prior': DEAD_PRIOR},
+                          'no_prior_k': NO_PRIOR_K, 'ft_prior': FT_PRIOR,
+                          'ato_prior_k': ATO_PRIOR_K, 'dead_prior': DEAD_PRIOR},
             'league_all': league_all, 'ato_all': ato_all, 'ice_all': ice_all, 'trend': trend,
             'coaches': coach_list}
