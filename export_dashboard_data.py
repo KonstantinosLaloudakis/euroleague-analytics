@@ -15,6 +15,7 @@ import re
 import numpy as np
 import pandas as pd
 
+import playoff_bracket
 from season_config import CURRENT_SEASON, COMPLETED_SEASONS, season_label
 from oracle_forecasts import display_forecast, played_pairs
 
@@ -2387,191 +2388,6 @@ def main():
 
         return 'Playoffs'
 
-    def _format_game(g):
-        """Format a playoff game dict for JSON output."""
-        return {
-            'gamecode': g.get('game_code'),
-            'home': g['home'],
-            'away': g['away'],
-            'home_score': g['home_score'],
-            'away_score': g['away_score'],
-            'winner': g['winner'],
-            'date': g.get('date', ''),
-        }
-
-    def build_playoff_results(game_results, seeded_teams):
-        """
-        Detect playoff games and build structured bracket results.
-
-        Playoff games have GameCode > 380 in the Euroleague API.
-        The schedule XML 'round' field distinguishes phases:
-          PI = Play-In, QF = Quarterfinals, SF = Semi-Finals, F = Final
-
-        Args:
-            game_results: list of dicts with GameCode, LocalTeam, RoadTeam, LocalScore, RoadScore, Winner
-            seeded_teams: list of top-10 team dicts sorted by seed (index 0 = seed 1)
-
-        Returns:
-            dict with play_in, qf, sf, final structure, or None if no playoff games exist
-        """
-        import xml.etree.ElementTree as ET
-
-        # Build game code → round-type mapping from schedule XML
-        gc_to_phase = {}
-        gc_to_date = {}
-        try:
-            tree = ET.parse(f'official_schedule_{S}.xml')
-            for item in tree.getroot().findall('item'):
-                gc_el = item.find('gamecode')
-                round_el = item.find('round')
-                date_el = item.find('date')
-                if gc_el is not None and gc_el.text:
-                    gc_text = gc_el.text
-                    gc_num = int(gc_text.split('_')[1]) if '_' in gc_text else int(gc_text)
-                    if round_el is not None and round_el.text:
-                        gc_to_phase[gc_num] = round_el.text
-                    if date_el is not None and date_el.text:
-                        gc_to_date[gc_num] = date_el.text
-        except Exception:
-            pass
-
-        def _infer_phase(gc):
-            # Fallback when the cached schedule XML predates the playoff
-            # schedule announcement. Euroleague's GameCode convention:
-            # 381-383 = Play-In, 384-403 = QF (best-of-5, 4 series),
-            # 404-405 = SF (Final Four), 406 = Final.
-            if 381 <= gc <= 383:
-                return 'PI'
-            if 384 <= gc <= 403:
-                return 'QF'
-            if gc in (404, 405):
-                return 'SF'
-            if gc == 406:
-                return 'F'
-            return ''
-
-        # Filter to playoff games with scores
-        playoff_games = []
-        for g in game_results:
-            gc = g.get('GameCode', 0)
-            if isinstance(gc, float):
-                gc = int(gc)
-            if gc > 380 and g.get('LocalScore', 0) > 0:
-                phase = gc_to_phase.get(gc) or _infer_phase(gc)
-                playoff_games.append({
-                    'game_code': gc,
-                    'home': g['LocalTeam'],
-                    'away': g['RoadTeam'],
-                    'home_score': int(g['LocalScore']),
-                    'away_score': int(g['RoadScore']),
-                    'winner': g['Winner'],
-                    'phase': phase,
-                    'date': gc_to_date.get(gc, ''),
-                })
-
-        if not playoff_games:
-            return None
-
-        # Sort by game code (chronological)
-        playoff_games.sort(key=lambda x: x['game_code'])
-
-        # Build seed lookup
-        seed_codes = [t['team'] for t in seeded_teams[:10]]
-
-        # --- Play-In ---
-        pi_games = [g for g in playoff_games if g['phase'] == 'PI']
-        play_in = {
-            'game_a': None,
-            'game_b': None,
-            'game_c': None,
-        }
-
-        s7, s8, s9, s10 = (seed_codes[6] if len(seed_codes) > 6 else None,
-                            seed_codes[7] if len(seed_codes) > 7 else None,
-                            seed_codes[8] if len(seed_codes) > 8 else None,
-                            seed_codes[9] if len(seed_codes) > 9 else None)
-
-        for g in pi_games:
-            teams_in_game = {g['home'], g['away']}
-            if s7 in teams_in_game and s8 in teams_in_game:
-                play_in['game_a'] = _format_game(g)
-            elif s9 in teams_in_game and s10 in teams_in_game:
-                play_in['game_b'] = _format_game(g)
-            else:
-                play_in['game_c'] = _format_game(g)
-
-        # --- Quarterfinals ---
-        qf_games = [g for g in playoff_games if g['phase'] == 'QF']
-
-        final_seed7 = None
-        final_seed8 = None
-        if play_in['game_a']:
-            final_seed7 = play_in['game_a']['winner']
-        if play_in['game_c']:
-            final_seed8 = play_in['game_c']['winner']
-
-        qf_matchups = {
-            '1v8': {'higher': seed_codes[0], 'lower': final_seed8},
-            '2v7': {'higher': seed_codes[1], 'lower': final_seed7},
-            '3v6': {'higher': seed_codes[2], 'lower': seed_codes[5]},
-            '4v5': {'higher': seed_codes[3], 'lower': seed_codes[4]},
-        }
-
-        qf = {}
-        for label, matchup in qf_matchups.items():
-            series_games = []
-            series_wins = [0, 0]
-            series_winner = None
-
-            for g in qf_games:
-                teams_in_game = {g['home'], g['away']}
-                if matchup['higher'] in teams_in_game and matchup['lower'] in teams_in_game:
-                    series_games.append(_format_game(g))
-                    if g['winner'] == matchup['higher']:
-                        series_wins[0] += 1
-                    else:
-                        series_wins[1] += 1
-                    if series_wins[0] >= 3:
-                        series_winner = matchup['higher']
-                    elif series_wins[1] >= 3:
-                        series_winner = matchup['lower']
-
-            qf[label] = {
-                'games': series_games,
-                'series': series_wins,
-                'higher_seed': matchup['higher'],
-                'lower_seed': matchup['lower'],
-                'winner': series_winner,
-            }
-
-        # --- Semi-Finals ---
-        sf_games = [g for g in playoff_games if g['phase'] == 'SF']
-        sf = {'sf1': None, 'sf2': None}
-
-        sf1_teams = {qf['1v8']['winner'], qf['4v5']['winner']} - {None}
-        sf2_teams = {qf['2v7']['winner'], qf['3v6']['winner']} - {None}
-
-        for g in sf_games:
-            teams_in_game = {g['home'], g['away']}
-            if sf1_teams and teams_in_game == sf1_teams:
-                sf['sf1'] = _format_game(g)
-            elif sf2_teams and teams_in_game == sf2_teams:
-                sf['sf2'] = _format_game(g)
-
-        # --- Final ---
-        final_games = [g for g in playoff_games if g['phase'] == 'F']
-        final = {'game': None, 'winner': None}
-        if final_games:
-            final['game'] = _format_game(final_games[0])
-            final['winner'] = final_games[0]['winner']
-
-        return {
-            'play_in': play_in,
-            'qf': qf,
-            'sf': sf,
-            'final': final,
-        }
-
     def compute_championship_odds(playoff_results, matchup_probs, seeded_teams, n_sims=50000):
         """
         Run Monte Carlo simulation of the remaining bracket from current state.
@@ -2818,10 +2634,7 @@ def main():
         final = playoff_results.get('final', {})
         _add_recap(final.get('game'), 'Final')
 
-        # Sort by date descending
-        recaps.sort(key=lambda r: r.get('date', ''), reverse=True)
-
-        return recaps
+        return playoff_bracket.newest_first(recaps)
 
     def compute_path_to_title(playoff_results, matchup_probs, seeded_teams, n_sims=10000):
         """
@@ -3638,7 +3451,8 @@ def main():
     game_results_raw = load_json('mvp_game_results.json')
     if game_results_raw and len(teams) >= 10:
         seeded = teams[:10]  # Already in official standings order
-        playoff_results_data = build_playoff_results(game_results_raw, seeded)
+        playoff_results_data = playoff_bracket.build_playoff_results(
+            game_results_raw, seeded, playoff_bracket.schedule_info(f'official_schedule_{S}.xml'))
 
         if playoff_results_data:
             # Compute current championship odds
