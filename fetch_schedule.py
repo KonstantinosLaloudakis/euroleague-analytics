@@ -1,7 +1,7 @@
 """Fetch and cache the Euroleague season schedule (date + tip-off time per game).
 
 Used by export_dashboard_data.py to populate scheduled dates/times for upcoming
-playoff games on the Series Hub timeline.
+playoff games on the Series page.
 """
 import argparse
 import json

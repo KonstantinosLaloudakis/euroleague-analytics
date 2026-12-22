@@ -46,6 +46,12 @@ def test_recap_cards_link_their_series_without_nested_links():
     assert {"QF 1v8 Game 1", "Semi-Final 1", "Final"} <= rounds
 
 
+def test_bracket_arrows_only_open_the_series_they_show():
+    js = _read(DOCS / "playoffs.js")
+    assert "if (playoffsStarted(data))" in js       # before that, ?id= is last season's series
+    assert "page.includes(teamA.team) && page.includes(teamB.team)" in js
+
+
 def test_about_and_claude_md():
     about = _read(DOCS / "about.html")
     entry = next(line for line in about.splitlines() if ">Playoff Series</" in line)

@@ -37,12 +37,16 @@ async function fromDashboard(dash, banner) {
   return { season, dash, banner: banner || '', series: S.mergeSeason(dash.series, await orNull(seasonFile(season), 'series data')) };
 }
 
-/* {season, series, dash, banner}, or {none: season} without playoffs, or {unknown: true}. */
+/* {season, series, dash, banner}, or {none: season} without playoffs, {early: season} before they start,
+   or {unknown: true}. */
 async function pick(state, rows) {
   const source = S.sourceOf(state, rows);
   if (source === 'unknown') return { unknown: true };
   if (source === 'none') return { none: state.season };
-  if (source === 'archive') return fromDashboard(await load('data/archive/' + state.season + '/dashboard.json'));
+  if (source === 'archive') {
+    const dash = await orNull(load('data/archive/' + state.season + '/dashboard.json'), 'dashboard');
+    return dash ? fromDashboard(dash) : { season: state.season, series: await seasonFile(state.season) };
+  }
   if (source === 'default') {
     let r = null;
     try {
@@ -60,7 +64,10 @@ async function pick(state, rows) {
       if (!latest) throw new Error('no playoffs to show');
       return { season: latest.season, series: await seasonFile(latest.season) };
     }
-    if (rows && !rows.some(x => x.season === state.season)) return { unknown: true };
+    if (rows && !rows.some(x => x.season === state.season)) {
+      const current = r && (r.archived ? r.currentSeason : dashboardSeason(r.dash));
+      return current === state.season ? { early: state.season } : { unknown: true };
+    }
   }
   return { season: state.season, series: await seasonFile(state.season) };
 }
@@ -70,7 +77,7 @@ async function pick(state, rows) {
 function cardHTML(c, season) {
   const team = t => {
     if (!t.code) return '<span class="sr-team sr-tbd"><span class="sr-name">TBD</span></span>';
-    const value = t.value != null ? String(t.value) : t.chance != null ? fmtOdds(t.chance, false, false, 0) : '';
+    const value = t.value != null ? String(t.value) : t.chance != null ? fmtOdds(t.chance) : '';
     return '<span class="sr-team' + (t.won ? ' sr-won' : t.lost ? ' sr-lost' : '') + '">' + TeamLogos.html(t.code, { size: 26 })
       + '<span class="sr-name">' + esc(nameOf(t.code)) + '</span>'
       + (t.won ? '<span class="sr-check" role="img" aria-label="Winner">✓</span>' : '')
@@ -140,6 +147,8 @@ async function route() {
   if (view.unknown) {
     renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every Euroleague playoffs since 2007-08.',
       S.url(null, null), 'See all playoff series');
+  } else if (view.early != null) {
+    renderNotFound(root, 'Not started yet', 'The ' + S.seasonTxt(view.early) + ' playoffs start in April.', S.url(null, null), 'See the latest playoffs');
   } else if (view.none != null) {
     renderNone(root, view.none, rows);
   } else if (state.id === null) {
@@ -503,7 +512,7 @@ function renderRecapCard(r) {
   const score = `${r.home} ${r.home_score} – ${r.away} ${r.away_score}`;
   const pre = r.pre_game_win_prob != null ? `Pre-game ${r.winner} win prob: ${r.pre_game_win_prob}%` : '';
   const upset = r.is_upset ? '<span class="recap-upset">Upset</span>' : '';
-  const title = r.series_label || r.round || '';
+  const title = (r.series_label || r.round || '').replace(/ leads (3-\d)$/, ' wins the series $1');    // older exports
   return `
     <div class="series-recap-card">
       <div class="recap-title">${esc(title)} ${upset}</div>

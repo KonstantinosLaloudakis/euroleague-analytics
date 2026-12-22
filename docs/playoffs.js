@@ -43,6 +43,7 @@ let _seeded = [];    // top 10 teams by seed
 let _bracket = {};   // round → matchup index → { a, b, winner }
 let _champion = null;
 let _matchupProbs = {};  // pre-computed pairwise probabilities from backend
+let _seriesPages = {};    // slot id -> [team, team], only for series that series.html?id= really shows
 let _realResults = null;  // locked playoff results from backend
 let _serverOdds = null;   // server-computed championship odds (authoritative initial view)
 let _seriesWinProbs = {}; // live series win probs from backend, keyed by slot id (qf1..qf4 etc)
@@ -212,6 +213,13 @@ async function init() {
         // These are computed by the backend accounting for games already played.
         _seriesWinProbs = {};
         const seriesData = data.series || {};
+        // Until the playoffs start, series.html?id= opens last season's series: no links from the what-if bracket.
+        _seriesPages = {};
+        if (playoffsStarted(data)) {
+            for (const [slotId, e] of Object.entries(seriesData)) {
+                if (e && e.high_seed && e.low_seed) _seriesPages[slotId] = [e.high_seed.team, e.low_seed.team];
+            }
+        }
         for (const [slotId, entry] of Object.entries(seriesData)) {
             if (entry && entry.series_win_prob) {
                 _seriesWinProbs[slotId] = entry.series_win_prob;
@@ -411,7 +419,8 @@ function renderMatchup(round, idx, seriesLen, neutral, label) {
     }
 
     const slotId = _seriesSlotId(round, idx);
-    const hubLink = (slotId && teamA && teamB)
+    const page = slotId && _seriesPages[slotId];
+    const hubLink = (page && teamA && teamB && page.includes(teamA.team) && page.includes(teamB.team))
         ? `<a class="series-hub-link" href="series.html?id=${slotId}" title="Open the series page" onclick="event.stopPropagation()">→</a>`
         : '';
 

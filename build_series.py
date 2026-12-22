@@ -46,8 +46,12 @@ def load_current(season, cache_dir, out_dir):
     try:
         with open(os.path.join(out_dir, f'{season}.json'), encoding='utf-8') as f:
             old = json.load(f)['series']
-    except (OSError, ValueError, KeyError):
+        series_history.index_row(season, old, False)
+    except FileNotFoundError:
         pass
+    except Exception as e:      # noqa: BLE001 - never block the refresh
+        print(f'WARNING {season}: old file unusable ({type(e).__name__}: {e})')
+        old = {}
     try:
         new = load_season(season, cache_dir, complete=False)
     except Exception as e:      # noqa: BLE001 - never block the refresh

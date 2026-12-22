@@ -229,6 +229,16 @@ def test_a_problem_in_the_current_season_keeps_its_old_file(small, capsys, conte
     assert (small / 'out' / '2025.json').read_bytes() == old and index(small)[0]['champion'] == 'OLY'
 
 
+@pytest.mark.parametrize('old', ['[]', '{', '{"series": {"final": {"winner": "OLY", "games": []}}}'])
+def test_a_damaged_old_file_never_stops_the_refresh(small, capsys, old):
+    assert run(small) == 0
+    (small / 'out' / '2025.json').write_text(old)
+    (small / 'player_games_2025.csv').write_text('')
+    assert run(small) == 0
+    assert 'old file unusable' in capsys.readouterr().out
+    assert [r['season'] for r in index(small)] == [2024, 2019]
+
+
 def test_committed_files_are_current():
     """docs/data/series of the completed seasons is what the box scores give."""
     out = ROOT / 'docs' / 'data' / 'series'

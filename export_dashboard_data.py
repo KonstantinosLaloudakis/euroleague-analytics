@@ -2614,12 +2614,12 @@ def main():
                 h_w = sum(1 for g2 in qf_entry['games'][:i+1] if g2['winner'] == higher)
                 l_w = (i + 1) - h_w
 
-                if h_w > l_w:
+                if max(h_w, l_w) == 3:
+                    sl = f"{higher if h_w > l_w else lower} wins the series {max(h_w, l_w)}-{min(h_w, l_w)}"
+                elif h_w > l_w:
                     sl = f"{higher} leads {h_w}-{l_w}"
                 elif l_w > h_w:
                     sl = f"{lower} leads {l_w}-{h_w}"
-                elif h_w == 3 or l_w == 3:
-                    sl = f"Series over"
                 else:
                     sl = f"Series tied {h_w}-{l_w}"
 
@@ -3070,7 +3070,7 @@ def main():
                             series_win_probs, games_df, teams_by_code,
                             box_metrics, paint_share, schedule_index=None):
         """
-        Build per-series entries for Series Hub pages.
+        Build per-series entries for the Series page.
 
         Returns dict keyed by slot_id (qf1..qf4, sf1, sf2, final). Each entry has
         id, round, label, format, home_pattern, high_seed, low_seed, status, wins,
@@ -3400,7 +3400,7 @@ def main():
     series_win_probs = {}
     series_data = {}
 
-    # Build RS games df for Series Hub H2H lookups.
+    # Build RS games df for the Series page H2H lookups.
     # Uses mvp_game_results.json (has both legs of each home/away pair);
     # data_cache/games_{S}.csv only tracks one leg per pair.
     games_df = None
@@ -3425,9 +3425,9 @@ def main():
         if rows:
             games_df = pd.DataFrame(rows)
     except Exception as e:
-        print(f"  [WARN] Could not build RS games for Series Hub: {e}")
+        print(f"  [WARN] Could not build RS games for the Series page: {e}")
 
-    # Build schedule index for Series Hub upcoming-game date/tip-off lookups.
+    # Build schedule index for the Series page upcoming-game date/tip-off lookups.
     # Keyed by frozenset({home, away}) → list of schedule rows ordered by gameday.
     # Excludes RS and PI rounds; only QF/SF/Final pairings are kept.
     schedule_index = {}
@@ -3445,7 +3445,7 @@ def main():
         for key in schedule_index:
             schedule_index[key].sort(key=lambda r: int(r.get('gameday') or 0))
     except Exception as e:
-        print(f"  [WARN] Could not build schedule index for Series Hub: {e}")
+        print(f"  [WARN] Could not build schedule index for the Series page: {e}")
 
     rs_complete = regular_season_complete(load_json(f'schedule_{S}.json'))
     game_results_raw = load_json('mvp_game_results.json')
@@ -3507,7 +3507,7 @@ def main():
                 -e['championship_odds'],
             ))
 
-            # Build Series Hub data
+            # Build the Series page data
             teams_by_code = {t['team']: t for t in teams}
             all_game_stats = load_json(f'mvp_all_game_stats_{S}.json') or []
             gamecode_to_teams = {
@@ -3545,7 +3545,7 @@ def main():
 
             if rs_complete and playoff_matchup_probs and len(teams) >= 10:
                 seeded = teams[:10]
-                # Always run the MC sim pre-playoff so the Series Hub can show
+                # Always run the MC sim pre-playoff so the Series page can show
                 # current per-series win probabilities. Only seed the history
                 # with a baseline entry on the very first run.
                 mc_result = compute_championship_odds(
