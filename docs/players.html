@@ -574,8 +574,8 @@
                 <h3>Regularized Adjusted Plus-Minus</h3>
                 <p class="help-text" style="margin-bottom:0.6rem;">
                     How much does a player actually help their team win, independent of who they play with?
-                    RAPM answers this by analyzing every lineup combination across 11,000+ game segments,
-                    using machine learning to separate each player's true contribution from their teammates' and opponents' strength.
+                    RAPM answers this with every stretch of every game: who was on court, for both teams, and what the score did.
+                    It starts from each player's box-score numbers, minutes and team, and lets those on-court results move him from there.
                 </p>
                 <details style="margin-bottom:1rem;">
                     <summary style="color:var(--text-blue);cursor:pointer;font-size:0.82rem;font-weight:600;">What do the columns mean?</summary>
@@ -583,9 +583,9 @@
                         <strong style="color:var(--text-secondary)">RAPM</strong> — Overall impact: points per 100 possessions the team gains/loses with this player on court. <span style="color:#39d353">+2.0</span> means the team scores 2 more points per 100 possessions than it concedes.<br>
                         <strong style="color:var(--text-secondary)">O-RAPM</strong> — Offensive impact only: how much better the team scores with this player on court.<br>
                         <strong style="color:var(--text-secondary)">D-RAPM</strong> — Defensive impact: how much the team limits opponents. <span style="color:#39d353">Positive = good defender</span>, <span style="color:#f85149">Negative = defensive liability</span>.<br>
-                        <strong style="color:var(--text-secondary)">Prior</strong> — The box-score expectation used as a starting point. Players with limited minutes are pulled toward this value rather than zero.<br>
-                        <strong style="color:var(--text-secondary)">Basic</strong> — RAPM without the box-score prior. Comparing Basic vs RAPM reveals which players the prior adjusts most.<br>
-                        <strong style="color:var(--text-secondary)">Boost badge</strong> — The colored badge next to a player's name shows how much the informed prior shifted their rating vs. basic RAPM. A <span style="color:#39d353">green boost</span> means box-score stats suggest they're better than raw lineups show (often good players on weak teams).
+                        <strong style="color:var(--text-secondary)">Prior</strong> — What his box-score numbers and minutes per game suggest. Players with few minutes stay closer to this and to their team's level.<br>
+                        <strong style="color:var(--text-secondary)">Basic</strong> — RAPM from on-court results alone, without box scores, minutes or team level. Compare it with RAPM to see whom they change most.<br>
+                        <strong style="color:var(--text-secondary)">Boost badge</strong> — The badge next to a name is RAPM minus Basic. <span style="color:#39d353">Green</span> means his box score, minutes and team suggest he is better than on-court results alone show; <span style="color:#f85149">red</span> means the opposite.
                     </div>
                 </details>
                 <p class="help-text" style="margin-bottom:1rem;"><a href="greatest.html" style="color:var(--text-blue);font-weight:600;">Other seasons and all-time leaders: Greatest Players →</a></p>

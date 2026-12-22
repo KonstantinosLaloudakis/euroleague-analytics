@@ -36,7 +36,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
   derived from play-by-play timing (second-level clocks from 2011-12; never the shot file's FASTBREAK /
   SECOND_CHANCE / POINTS_OFF_TURNOVER flags, which are set only on made shots); then a smooth model in place of
   30 cm bins. Adopt only what beats the current model on held-out shots and on first-half → second-half prediction.
-- **Stronger box prior for impact ratings.** The prior (Ridge alpha 10 on unscaled per-minute stats) explains 1–6% of RAPM. A standardized-feature prior raised that to 9–30% and widened rating spread, but moved current-season RAPM to r 0.81 vs the old one and dropped Spanoulis from #10 to #24 (on the old, pre-fix units; see superpowers/reports/2026-12-12-impact-validation.md). Revisit with a validation pass.
 
 - **Late substitution stamps about a minute off.** Lineup repairs place late substitution rows at their own
   stamp; in 7 already-valid games (e.g. 2025-26 game 116) that stamp is ~60 s off (round-minute stamps, or after an
@@ -96,6 +95,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   one-line summary on Careers pages. `build_big_moments.py` / `big_moments.py` write `docs/data/moments/`.
   2007-08 to 2010-11 clocks are minute-only, so their final-minute times are interpolated and marked "≈".
   Spec: `superpowers/specs/2026-12-12-big-moments-design.md`.
+- **Better impact ratings (v2)** (2026-12-22, branch `feat/impact-v2`): box scores with minutes per game, a team effect and
+  own deviation, chosen by predicting hidden games and next seasons; weights learned out of sample. Validation:
+  `superpowers/reports/2026-12-22-impact-v2-validation.md`. Plan: `superpowers/plans/2026-12-22-impact-v2.md`.
 - **All-time impact ratings** (2026-12-12, merge `58c328f4`): box-score-informed RAPM for every player-season
   since 2007-08 (single season and 3-season windows, per 100 team possessions, one ridge alpha for every season,
   rapm = O + D) and wins added (replacement −2.0 assumed, 32.8 points per win). `greatest.html` (Greatest Players)

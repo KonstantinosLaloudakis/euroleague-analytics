@@ -307,8 +307,8 @@ const RAPM_COLS = {
         { key: 'RAPM',       label: 'RAPM',    title: 'Overall impact: net points gained per 100 possessions with this player on court' },
         { key: 'ORAPM',      label: 'O-RAPM',  title: 'Offensive impact: how much better the team scores with this player on court (per 100 poss)' },
         { key: 'DRAPM',      label: 'D-RAPM',  title: 'Defensive impact: how much the team limits opponents (positive = good defender, per 100 poss)' },
-        { key: 'prior',      label: 'Prior',    title: 'Box-score expectation: what traditional stats predict this player\'s RAPM should be' },
-        { key: 'RAPM_basic', label: 'Basic',    title: 'Basic RAPM without box-score adjustment — compare with RAPM to see the prior\'s effect' },
+        { key: 'prior',      label: 'Prior',    title: 'Starting point: what his box-score numbers and minutes per game suggest his RAPM should be' },
+        { key: 'RAPM_basic', label: 'Basic',    title: 'RAPM from on-court results alone, without box scores, minutes or team level' },
     ],
     offense: [
         { key: 'ORAPM',      label: 'O-RAPM',  title: 'Offensive impact: how much better the team scores with this player on court (per 100 poss)' },
