@@ -1,0 +1,135 @@
+{
+  "n_games": 185,
+  "accuracy": 58.4,
+  "brier_score": 0.2331,
+  "log_loss": 0.6577,
+  "calibration": [
+    {
+      "Bucket": "50-60%",
+      "Count": 57,
+      "Accuracy": 43.9,
+      "AvgConfidence": 55.4
+    },
+    {
+      "Bucket": "60-70%",
+      "Count": 59,
+      "Accuracy": 52.5,
+      "AvgConfidence": 65.4
+    },
+    {
+      "Bucket": "70-80%",
+      "Count": 49,
+      "Accuracy": 71.4,
+      "AvgConfidence": 75.3
+    },
+    {
+      "Bucket": "80-90%",
+      "Count": 9,
+      "Accuracy": 77.8,
+      "AvgConfidence": 84.4
+    },
+    {
+      "Bucket": "90%+",
+      "Count": 11,
+      "Accuracy": 90.9,
+      "AvgConfidence": 92.6
+    }
+  ],
+  "per_round": [
+    {
+      "Round": 1,
+      "Games": 10,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 2,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 3,
+      "Games": 10,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 4,
+      "Games": 10,
+      "Accuracy": 50.0
+    },
+    {
+      "Round": 5,
+      "Games": 10,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 6,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 7,
+      "Games": 10,
+      "Accuracy": 80.0
+    },
+    {
+      "Round": 8,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 9,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 10,
+      "Games": 10,
+      "Accuracy": 30.0
+    },
+    {
+      "Round": 11,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 12,
+      "Games": 10,
+      "Accuracy": 50.0
+    },
+    {
+      "Round": 13,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 14,
+      "Games": 10,
+      "Accuracy": 30.0
+    },
+    {
+      "Round": 15,
+      "Games": 10,
+      "Accuracy": 50.0
+    },
+    {
+      "Round": 16,
+      "Games": 10,
+      "Accuracy": 70.0
+    },
+    {
+      "Round": 17,
+      "Games": 10,
+      "Accuracy": 50.0
+    },
+    {
+      "Round": 18,
+      "Games": 10,
+      "Accuracy": 60.0
+    },
+    {
+      "Round": 19,
+      "Games": 5,
+      "Accuracy": 80.0
+    }
+  ]
+}
