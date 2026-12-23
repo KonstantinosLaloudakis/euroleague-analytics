@@ -11,7 +11,7 @@ import os
 from datetime import date, datetime
 
 from calculate_adjusted_ratings import load_game_data
-from oracle_model import (STARTING_ELO, add_season_threes, forecast_net, game_forecast, home_advantage,
+from oracle_model import (NEUTRAL_PHASE, STARTING_ELO, add_season_threes, forecast_net, game_forecast, home_advantage,
                           team_split_stats)
 from oracle_accuracy_tracker import load_schedule
 from oracle_forecasts import round_to_forecast
@@ -217,7 +217,8 @@ def run_oracle(target_round=None):
                         'LocalTeam': home_code,
                         'RoadTeam': away_code,
                         'LocalScore': 0,
-                        'RoadScore': 0
+                        'RoadScore': 0,
+                        'Neutral': item.findtext('round') == NEUTRAL_PHASE,
                     })
                 
                 round_games = pd.DataFrame(xml_games)
@@ -317,8 +318,9 @@ def run_oracle(target_round=None):
         r_adj = adj_net_lookup.get(road, r_stat['Net'])
         l_elo = elo_lookup.get(local, STARTING_ELO)
         r_elo = elo_lookup.get(road, STARTING_ELO)
+        neutral = bool(row.get('Neutral', False))
         home_win_prob, margin = game_forecast(
-            local, road, forecast_net_lookup, elo_lookup, team_stats)
+            local, road, forecast_net_lookup, elo_lookup, team_stats, neutral=neutral)
         winner = local if home_win_prob >= 50 else road
         win_prob = home_win_prob if winner == local else 100 - home_win_prob
         
@@ -335,11 +337,11 @@ def run_oracle(target_round=None):
         elif r_form['Streak'] <= -5: insight = f"❄️ {road_name} Lost {abs(r_form['Streak'])} Straight"
         
         # 2. Venue Fortress (>85% Home)
-        elif l_home_pct >= 85:
+        elif l_home_pct >= 85 and not neutral:
              insight = f"🏟️ FORTRESS: {local_name} {l_home_pct:.0f}% at Home"
              
         # 3. Road Warriors (>55% Road)
-        elif r_road_pct >= 55:
+        elif r_road_pct >= 55 and not neutral:
              insight = f"✈️ {road_name} {r_road_pct:.0f}% Away Win Rate"
         
         # 4. SOS mismatch (one team's SOS >> other's)
@@ -396,6 +398,7 @@ def run_oracle(target_round=None):
             'HomeWinProb': round(home_win_prob, 1),
             'Conf': round(win_prob, 1),
             'Insight': final_insight,
+            **({'Neutral': True} if neutral else {}),
         })
 
     # 6. Save game predictions first so player forecaster can read win probs

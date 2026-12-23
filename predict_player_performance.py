@@ -188,6 +188,7 @@ def _load_upcoming_games(target_round, oracle_path=None):
                 'Home': p['Local'],
                 'Away': p['Road'],
                 'HomeWinProb': p.get('HomeWinProb', 50.0) / 100.0,
+                'Neutral': p.get('Neutral', False),
             })
         print(f"Loaded {len(games)} games from oracle JSON.")
         return games
@@ -259,7 +260,8 @@ def predict_round(target_round=None, oracle_path=None, top_n=15):
             opp_def  = away_def if is_home else home_def  # facing the opponent's defence
 
             # Baseline: home/away split or season average
-            baseline_pir = player['HomePIR'] if is_home else player['AwayPIR']
+            baseline_pir = (player['AvgPIR'] if game.get('Neutral')     # Final Four: nobody is at home
+                            else player['HomePIR'] if is_home else player['AwayPIR'])
             baseline_pts = player['AvgPTS']   # PTS splits not available, use season avg
 
             # Apply adjustments

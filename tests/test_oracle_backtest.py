@@ -1,10 +1,11 @@
+import json
 from datetime import datetime
 
 import pandas as pd
 
 from calculate_adjusted_ratings import adjusted_net
 from calculate_elo import STARTING_ELO, elo_ratings
-from oracle_accuracy_tracker import backtest, games_before, round_of, round_starts
+from oracle_accuracy_tracker import backtest, games_before, neutral_games, round_of, round_starts
 from oracle_model import forecast_net, game_forecast, team_split_stats
 
 TEAMS = ['AAA', 'BBB', 'CCC', 'DDD']
@@ -124,3 +125,15 @@ def test_first_round_uses_last_season_only():
     assert rec['PredictedMargin'] == round(margin, 2)
     assert rec['PredictedWinner'] == 'BBB'
 
+
+def test_final_four_games_get_no_home_edge(tmp_path):
+    path = tmp_path / 'schedule.json'
+    assert neutral_games(str(path)) == set()
+    path.write_text(json.dumps([{'gamecode': 'E2026_5', 'round': 'PO'}, {'gamecode': 'E2026_6', 'round': 'FF'}]))
+    assert neutral_games(str(path)) == {6}
+
+    results, rounds, dates = _season()
+    home = {r['GameCode']: r for r in backtest(results, rounds, dates, {})}
+    neutral = {r['GameCode']: r for r in backtest(results, rounds, dates, {}, neutral_games(str(path)))}
+    assert neutral[6]['HomeWinProb'] < home[6]['HomeWinProb']
+    assert {k: v for k, v in neutral.items() if k != 6} == {k: v for k, v in home.items() if k != 6}

@@ -31,7 +31,7 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
 from calculate_elo import _load_prior_season_elos, elo_ratings
-from oracle_model import add_season_threes, forecast_net, game_forecast, team_split_stats
+from oracle_model import NEUTRAL_PHASE, add_season_threes, forecast_net, game_forecast, team_split_stats
 
 
 def round_of(game_code, rounds):
@@ -64,6 +64,14 @@ def load_schedule(path):
     return rounds, dates
 
 
+def neutral_games(path):
+    """Codes of the Final Four games in a schedule_{S}.json: one venue, so no home advantage."""
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding='utf-8') as f:
+        return {int(str(g['gamecode']).split('_')[-1]) for g in json.load(f) if g.get('round') == NEUTRAL_PHASE}
+
+
 def round_starts(rounds, dates):
     """{round: first scheduled date} over every scheduled game with a date."""
     starts = {}
@@ -83,11 +91,12 @@ def games_before(played, rnd, start):
                   | (~dated & (played['Round'] < rnd))]
 
 
-def forecast_round(games, known, prior_elos):
+def forecast_round(games, known, prior_elos, neutral=frozenset()):
     """Backtest records for one round's games, rated from `known` games only.
 
     With no known games (round 1) the forecast rests on last season's Elo alone.
     Three-point luck is discounted when `known` has oracle_model.THREE_COLUMNS.
+    `neutral` = game codes without a home side (neutral_games).
     """
     known = known.sort_values('GameCode')
     adj = forecast_net(known.to_dict('records'))
@@ -98,7 +107,7 @@ def forecast_round(games, known, prior_elos):
     records = []
     for row in games.itertuples(index=False):
         home, away = row.LocalTeam, row.RoadTeam
-        prob, margin = game_forecast(home, away, adj, elo, stats)
+        prob, margin = game_forecast(home, away, adj, elo, stats, neutral=int(row.GameCode) in neutral)
         home_win_prob = round(prob, 1)
         predicted_winner = home if home_win_prob >= 50 else away
         actual_winner = row.Winner
@@ -119,7 +128,7 @@ def forecast_round(games, known, prior_elos):
     return records
 
 
-def backtest(results, rounds, dates, prior_elos):
+def backtest(results, rounds, dates, prior_elos, neutral=frozenset()):
     """Records for every played game, each rated from the games before its round."""
     played = results[(results['LocalScore'] > 0) & (results['RoadScore'] > 0)
                      & (results['LocalTeam'] != 'UNKNOWN')
@@ -134,7 +143,7 @@ def backtest(results, rounds, dates, prior_elos):
     for rnd in sorted(played['Round'].unique()):
         start = starts.get(rnd)
         known = games_before(played, rnd, None if start is None else pd.Timestamp(start))
-        records += forecast_round(played[played['Round'] == rnd], known, prior_elos)
+        records += forecast_round(played[played['Round'] == rnd], known, prior_elos, neutral)
     return records
 
 
@@ -146,8 +155,9 @@ def run_backtest():
     print("Running historical backtest (ratings as of each round)...")
     results = pd.read_json('mvp_game_results.json')
     results = add_season_threes(results, CURRENT_SEASON)
-    rounds, dates = load_schedule(f'schedule_{CURRENT_SEASON}.json')
-    records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON))
+    schedule = f'schedule_{CURRENT_SEASON}.json'
+    rounds, dates = load_schedule(schedule)
+    records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON), neutral_games(schedule))
 
     with open('oracle_backtest_predictions.json', 'w') as f:
         json.dump(records, f, indent=2)

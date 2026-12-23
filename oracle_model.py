@@ -23,6 +23,7 @@ from player_games import DTYPES
 from shot_games import THREE_KEEP
 
 STARTING_ELO = 1500
+NEUTRAL_PHASE = 'FF'   # the Final Four: one venue, and the listed home team has won 46% of its games since 2007-08
 COEFS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'oracle_model_coefs.json')
 
 DEFAULT_STATS = {'ORTG': 80, 'DRTG': 80, 'Net': 0, 'HomeNet': 0, 'AwayNet': 0, 'Form': 0, 'GP': 0}

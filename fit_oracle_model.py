@@ -24,7 +24,7 @@ import pandas as pd
 
 from calculate_elo import _load_prior_season_elos, elo_ratings
 from oracle_accuracy_tracker import games_before
-from oracle_model import COEFS_PATH, STARTING_ELO, THREE_KEEP, add_threes, adj_weight, forecast_net, team_split_stats
+from oracle_model import COEFS_PATH, NEUTRAL_PHASE, STARTING_ELO, THREE_KEEP, add_threes, adj_weight, forecast_net, team_split_stats
 from player_games import DTYPES
 from season_config import COMPLETED_SEASONS
 
@@ -72,6 +72,7 @@ def walk_forward_features(games, prior_elos, keep=THREE_KEEP):
                 'adj_diff': adj.get(row.LocalTeam, h['Net']) - adj.get(row.RoadTeam, a['Net']),
                 'elo_diff': elo.get(row.LocalTeam, STARTING_ELO) - elo.get(row.RoadTeam, STARTING_ELO),
                 'games': min(h['GP'], a['GP']),
+                'neutral': row.Phase == NEUTRAL_PHASE,
                 'y': int(row.LocalScore > row.RoadScore),
                 'margin': row.LocalScore - row.RoadScore,
             })
@@ -79,26 +80,28 @@ def walk_forward_features(games, prior_elos, keep=THREE_KEEP):
 
 
 def fit(features, k=K_GAMES):
-    """Coefficients of the pre-game model from a walk-forward feature table."""
+    """Coefficients of the pre-game model from a walk-forward feature table. The home edge
+    (`intercept`) is learned from, and given to, every game but the neutral ones."""
     from sklearn.linear_model import LogisticRegression
 
     w = np.array([adj_weight(g, k) for g in features['games']])
-    X = np.c_[features['adj_diff'] * w, features['elo_diff'] / 25]
-    model = LogisticRegression(C=1e4, max_iter=3000).fit(X, features['y'])
+    X = np.c_[~features['neutral'].astype(bool), features['adj_diff'] * w, features['elo_diff'] / 25]
+    model = LogisticRegression(C=1e4, max_iter=3000, fit_intercept=False).fit(X, features['y'])
+    home, adj, elo = (float(c) for c in model.coef_[0])
     z = model.decision_function(X)
     p = np.clip(1 / (1 + np.exp(-z)), 1e-6, 1 - 1e-6)
     y = features['y'].values
     return {
-        'intercept': round(float(model.intercept_[0]), 4),
-        'adj': round(float(model.coef_[0][0]), 4),
-        'elo': round(float(model.coef_[0][1]), 4),
+        'intercept': round(home, 4),
+        'adj': round(adj, 4),
+        'elo': round(elo, 4),
         'k_games': k,
         # least squares through the origin: actual margin ~ points_per_logit * z
         'points_per_logit': round(float((z * features['margin']).sum() / (z * z).sum()), 2),
         'fit': {
             'games': int(len(features)),
             'log_loss': round(float(-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()), 4),
-            'home_win_equal_teams': round(100 / (1 + math.exp(-model.intercept_[0])), 1),
+            'home_win_equal_teams': round(100 / (1 + math.exp(-home)), 1),
         },
     }
 

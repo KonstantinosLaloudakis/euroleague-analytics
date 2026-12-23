@@ -1,13 +1,13 @@
 {
-  "intercept": 0.6163,
-  "adj": 0.0641,
-  "elo": 0.1549,
+  "intercept": 0.6254,
+  "adj": 0.0642,
+  "elo": 0.1566,
   "k_games": 6,
-  "points_per_logit": 6.39,
+  "points_per_logit": 6.36,
   "fit": {
     "games": 1690,
-    "log_loss": 0.6153,
-    "home_win_equal_teams": 64.9
+    "log_loss": 0.6145,
+    "home_win_equal_teams": 65.1
   },
   "seasons": [
     2021,

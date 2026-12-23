@@ -129,7 +129,34 @@ def test_fit_recovers_signs():
     elo = rng.normal(0, 70, n)
     z = 0.5 + 0.06 * adj + 0.15 * elo / 25
     y = (rng.random(n) < 1 / (1 + np.exp(-z))).astype(int)
-    feats = pd.DataFrame({'adj_diff': adj, 'elo_diff': elo, 'games': 1000, 'y': y, 'margin': z * 6})
+    feats = pd.DataFrame({'adj_diff': adj, 'elo_diff': elo, 'games': 1000, 'y': y, 'margin': z * 6,
+                          'neutral': False})
     c = fit(feats)
     assert abs(c['adj'] - 0.06) < 0.02 and abs(c['elo'] - 0.15) < 0.05 and abs(c['intercept'] - 0.5) < 0.15
     assert abs(c['points_per_logit'] - 6) < 0.5
+
+
+def test_the_home_edge_is_not_learned_from_the_final_four():
+    import numpy as np
+    rng = np.random.default_rng(2)
+    n = 6000
+    neutral = np.arange(n) % 2 == 1
+    adj = rng.normal(0, 8, n)
+    z = 0.6 * ~neutral + 0.06 * adj
+    y = (rng.random(n) < 1 / (1 + np.exp(-z))).astype(int)
+    feats = pd.DataFrame({'adj_diff': adj, 'elo_diff': rng.normal(0, 70, n), 'games': 1000, 'y': y, 'margin': z * 6,
+                          'neutral': neutral})
+    assert abs(fit(feats)['intercept'] - 0.6) < 0.12
+    assert fit(feats.assign(neutral=False))['intercept'] < 0.42      # half the games would pull it down
+
+
+def test_walk_forward_marks_only_final_four_games_as_neutral():
+    pg = _player_games()
+    assert not walk_forward_features(season_games(pg), {})['neutral'].any()       # a playoff series has a home team
+    pg.loc[pg['gamecode'] == 5, 'phase'] = 'FF'
+    assert list(walk_forward_features(season_games(pg), {})['neutral']) == [False] * 4 + [True]
+
+
+def test_equal_teams_are_even_on_a_neutral_court():
+    prob, margin = game_forecast('H', 'A', {'H': 0, 'A': 0}, {'H': 1500, 'A': 1500}, _stats(), COEFS, neutral=True)
+    assert prob == 50 and margin == 0
