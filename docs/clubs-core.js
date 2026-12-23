@@ -324,6 +324,23 @@
       .map(l => ({ players: l.players, gp: l.gp, poss: Math.round(l.poss), ortg: fixed(l.ortg), drtg: fixed(l.drtg), net: signed(l.netrtg) }));
   }
 
+  const nameKey = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+
+  /* Lineup files have names only, and not always the roster's: name -> {code, name} of the roster, or null when nobody or more than
+     one player fits. `rotation` = the club's players in the rotation file (or null): it spells names as the lineups do and has codes. */
+  function playerFinder(roster, rotation) {
+    const names = new Map(roster.map(p => [p.code, p.name])), codes = new Map();
+    for (const p of roster.concat(rotation || [])) {
+      const key = nameKey(p.name);
+      if (!codes.has(key)) codes.set(key, new Set());
+      codes.get(key).add(p.code);
+    }
+    return name => {
+      const found = [...(codes.get(nameKey(name)) || [])];
+      return found.length === 1 && names.has(found[0]) ? { code: found[0], name: names.get(found[0]) } : null;
+    };
+  }
+
   const SERIES = { qf: 'Quarterfinal', sf: 'Semifinal', final: 'Final', third: 'Third-place game' };
 
   /* ids = the club's playoff series in playing order. A quarterfinal is all its playoff games, then come its Final Four games. */
@@ -340,7 +357,7 @@
   const api = {
     SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     finishText, headline, earlierText, penaltyText, placeText, rankText, coachSplit, mainCoach, storyHtml, mark, chart, bestFinish, tiles, bestRows,
-    leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, seriesRows,
+    leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

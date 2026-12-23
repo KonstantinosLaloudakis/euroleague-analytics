@@ -215,3 +215,42 @@ test('a failed player index leaves the card with plain names', async () => {
     assert.strictEqual(root.hidden, false);
     assert.match(grid(root), /NOW/);
 });
+
+test('names by code replace the file\'s own in the rows and the readout; other players keep theirs', async () => {
+    const root = fakeRoot();
+    await load().mount(root, { team: 'OLY', season: 2025, names: new Map([['LAST', 'Better <Name>']]) });
+    assert.match(grid(root), /Better/);
+    assert.doesNotMatch(grid(root), /LAST/);
+    const rect = { dataset: { m: '4' }, closest: q => (q === 'rect[data-m]' ? rect : q === '.rh-row' ? { dataset: { i: '0' } } : null) };
+    root.fire('mouseover', rect);
+    assert.match(root.querySelector('.rh-readout').textContent, /^Better <Name> · minute 5 /);
+    const plain = fakeRoot();
+    await load().mount(plain, { team: 'OLY', season: 2025, names: new Map() });
+    assert.match(grid(plain), /LAST/);
+});
+
+test('played: a line only when fewer games are charted, for the season shown', async () => {
+    DATA[2025].teams.OLY.games = 17;
+    const note = async opts => {
+        const root = fakeRoot();
+        await load().mount(root, Object.assign({ team: 'OLY', season: 2025, picker: false }, opts));
+        return root.querySelector('.rh-games') && root.querySelector('.rh-games').textContent;
+    };
+    assert.match(await note({ played: 22 }), /^Covers 17 of 22 games\. For the others, /);
+    assert.match(await note({ played: 18 }), /^Covers 17 of 18 games\. For the other one, /);
+    assert.strictEqual(await note({ played: 17 }), null);
+    assert.strictEqual(await note({}), null);
+    delete DATA[2025].teams.OLY.games;
+    assert.strictEqual(await note({ played: 22 }), null);
+});
+
+test('season: the summary a page shares with the card, null when it fails', async () => {
+    const api = load();
+    asked.length = 0;
+    assert.strictEqual(await api.season(2025), DATA[2025]);
+    await api.mount(fakeRoot(), { team: 'OLY', season: 2025 });
+    assert.deepStrictEqual(asked.filter(u => u === url(2025)), [url(2025)]);
+    broken.add(url(2008));
+    assert.strictEqual(await api.season(2008), null);
+    broken.clear();
+});

@@ -401,3 +401,37 @@ test('seriesRows agrees with the series files, address included', () => {
     });
   }
 });
+
+/* ── One name per player on a season page ─────────────────────── */
+
+test('playerFinder: a name of another file is matched to the roster, directly or through the rotation codes', () => {
+  const roster = [man({ code: 'M1', name: 'MANTZARIS, VANGELIS' }), man({ code: 'D1', name: 'DJORDJEVIC, ALEKSA' }), man({ code: 'S1', name: 'SMITH, JOHN' }), man({ code: 'S2', name: 'SMITH, JOHN' })];
+  const rotation = [{ code: 'M1', name: 'MANTZARIS, EVANGELOS' }, { code: 'S1', name: 'SMITH, J' }, { code: 'X9', name: 'STRANGER, A' }, { code: null, name: 'NOBODY, B' }];
+  const find = C.playerFinder(roster, rotation);
+  assert.deepEqual(find('MANTZARIS, EVANGELOS'), { code: 'M1', name: 'MANTZARIS, VANGELIS' });
+  assert.deepEqual(find('MANTZARIS, VANGELIS'), { code: 'M1', name: 'MANTZARIS, VANGELIS' });
+  assert.deepEqual(find('Djordjević, Aleksa '), { code: 'D1', name: 'DJORDJEVIC, ALEKSA' });   // accents, case and spaces do not matter
+  assert.deepEqual(find('SMITH, J'), { code: 'S1', name: 'SMITH, JOHN' });
+  for (const n of ['SMITH, JOHN', 'STRANGER, A', 'NOBODY, B', 'NEW, C']) assert.equal(find(n), null, n);   // two could match, or none in the roster
+});
+
+test('playerFinder: never chooses when the two files disagree, works without rotation', () => {
+  const roster = [man({ code: 'A', name: 'BROWN, B' }), man({ code: 'B', name: 'BROWN, C' })];
+  assert.equal(C.playerFinder(roster, [{ code: 'B', name: 'BROWN, B' }])('BROWN, B'), null);
+  assert.equal(C.playerFinder(roster, [{ code: 'A', name: 'BROWN, X' }, { code: 'B', name: 'BROWN, X' }])('BROWN, X'), null);
+  assert.equal(C.playerFinder(roster, null)('BROWN, B').code, 'A');
+  assert.equal(C.playerFinder(roster, null)('BROWN, X'), null);
+});
+
+test('every lineup player of the completed seasons gets the roster\'s name, except where two namesakes were on the team', () => {
+  const current = read('index.json').season, rot = new Map(), lin = new Map();
+  const load = (m, dir, s) => m.get(s) || m.set(s, JSON.parse(fs.readFileSync(path.join(DATA, '..', dir, s + '.json'), 'utf8'))).get(s);
+  for (const [f, d] of seasonFiles()) {
+    if (d.season === current) continue;
+    const team = load(rot, 'rotations/teams', d.season).teams[d.code];
+    const find = C.playerFinder(d.roster, team && team.players);
+    for (const l of C.lineupRows(load(lin, 'lineups', d.season), d.code)) {
+      for (const n of l.players) assert.ok(find(n) || d.roster.filter(p => p.name === n).length > 1, f + ' ' + n);
+    }
+  }
+});

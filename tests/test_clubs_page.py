@@ -102,3 +102,9 @@ def test_every_club_has_a_name_and_a_logo():
     codes = {c["c"] for c in json.loads(_read(CLUBS / "index.json"))["clubs"]}
     assert codes - known == set()
     assert [c for c in codes if not (DOCS / "logos" / "64" / f"{c}.png").exists()] == []
+
+
+def test_opponent_column_is_as_wide_as_its_longest_word():
+    """A max-width let single long words run over the next column on phones."""
+    css = re.search(r"\.cl-games td\.opp \{([^}]*)\}", _phone_css()).group(1)
+    assert "white-space: normal" in css and "max-width" not in css

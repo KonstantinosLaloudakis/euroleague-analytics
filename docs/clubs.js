@@ -332,8 +332,12 @@ function statsCard(d) {
     + (d.row.rank == null ? '' : ' Best = the better end for the club: fewest points allowed, for example. Pace and three-point share have no better end, so they are ranked from fastest and from most.') + '</p>');
 }
 
-function lineupsHtml(rows, note) {
-  const body = rows.map(l => '<tr><td class="l players-cell">' + l.players.map(n => PlayerLinks.link(n, PlayerNames.short(n))).join(', ') + '</td>'
+function lineupsHtml(rows, note, find) {
+  const player = raw => {
+    const p = find(raw);
+    return p ? PlayerLinks.link(p.name, PlayerNames.short(p.name), { code: p.code }) : esc(PlayerNames.short(raw));
+  };
+  const body = rows.map(l => '<tr><td class="l players-cell">' + l.players.map(player).join(', ') + '</td>'
     + '<td>' + l.poss + '</td><td><b>' + l.net + '</b></td><td>' + l.ortg + '</td><td>' + l.drtg + '</td><td>' + l.gp + '</td></tr>').join('');
   return '<h2 id="cl-lineups-h">Most used lineups</h2><p class="cl-lead">The five-man lineups with the most possessions together. Net = points better or worse than the opponent per 100 possessions.'
     + (note ? ' ' + note : '') + '</p>' + table([['Players', 1], ['Poss'], ['Net'], ['Scored'], ['Allowed'], ['GP']], body, 'cl-lineups')
@@ -354,9 +358,10 @@ function gamesCard(d) {
 /* Extra cards: a missing or unusable file leaves its card hidden. */
 async function fillLineups(d, note) {
   try {
-    const rows = C.lineupRows(await fetchJSON('data/lineups/' + d.season + '.json'), d.code);
+    const [file, rotation] = await Promise.all([fetchJSON('data/lineups/' + d.season + '.json'), RotationHeatCard.season(d.season)]);
+    const rows = C.lineupRows(file, d.code), team = rotation && rotation.teams && rotation.teams[d.code];
     if (!rows.length) return;
-    $('cl-lineups').innerHTML = lineupsHtml(rows, note);
+    $('cl-lineups').innerHTML = lineupsHtml(rows, note, C.playerFinder(d.roster, team && team.players));
     $('cl-lineups').hidden = false;
   } catch (e) {
     console.warn('Lineups failed to load:', e);
@@ -371,7 +376,9 @@ async function renderSeason(club, season) {
   $('cl-sub').textContent = C.finishText(d.row.finish, d.row.reached);
   $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), stepLinks(club, d)) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
     + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
-  RotationHeatCard.mount($('cl-rotation'), { team: club.code, season, picker: false, note });
+  RotationHeatCard.mount($('cl-rotation'), {
+    team: club.code, season, picker: false, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
+  });
   fillLineups(d, note);
 }
 

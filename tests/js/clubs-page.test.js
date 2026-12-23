@@ -253,6 +253,44 @@ test('names from the data are escaped', async () => {
   assert.doesNotMatch(p.body + p.el('cl-lineups').innerHTML, /<img src=x>/i);
 });
 
+test('one name per player: rotation and lineups use the roster\'s', async () => {
+  const cases = [['OLY', 2012, 'MANTZARIS', /Evangelos|E\. Mantzaris/, 'V. Mantzaris'], ['ULK', 2015, 'MUHAMMED', /Dixon/, 'A. Muhammed']];
+  for (const [team, season, surname, wrong, short] of cases) {
+    const p = await open('?team=' + team + '&season=' + season);
+    const man = json('clubs/' + team + '/' + season + '.json').roster.find(r => r.name.startsWith(surname));
+    const rot = p.el('cl-rotation').querySelector('.rh-grid').innerHTML, lin = p.el('cl-lineups').innerHTML;
+    assert.doesNotMatch(rot + lin, wrong);
+    assert.match(rot, new RegExp('player\\.html\\?code=' + man.code + '"'));
+    assert.ok(lin.includes('href="player.html?code=' + man.code + '">' + short + '</a>'), short);
+  }
+});
+
+test('lineups still show without the rotation file; a name that fits nobody stays plain', async () => {
+  const p = await open('?team=OLY&season=2012', { 'rotations/teams/2012.json': null });
+  assert.equal(p.el('cl-lineups').hidden, false);
+  assert.match(p.el('cl-lineups').innerHTML, /player\.html\?code=JUO">V\. Spanoulis<\/a>/);
+  assert.match(p.el('cl-lineups').innerHTML, /[ >]E\. Mantzaris[,<]/);
+  assert.doesNotMatch(p.el('cl-lineups').innerHTML, />E\. Mantzaris<\/a>/);
+});
+
+test('fewer charted games than played: the rotation card says how many, also next to the annulled note', async () => {
+  const games = (t, s) => [json('rotations/teams/' + s + '.json').teams[t].games, json('clubs/' + t + '/' + s + '.json').games.length];
+  const [n, of] = games('PAR', 2009);
+  assert.ok(n < of);
+  const par = (await open('?team=PAR&season=2009')).el('cl-rotation');
+  assert.match(par.querySelector('.rh-games').textContent, new RegExp('^Covers ' + n + ' of ' + of + ' games\\.'));
+  assert.equal(par.querySelector('.rh-extra'), null);
+
+  const file = json('rotations/teams/2021.json');
+  const all = (await open('?team=BAR&season=2021')).el('cl-rotation');
+  assert.deepEqual(games('BAR', 2021), [39, 39]);   // annulled games are charted too
+  assert.equal(all.querySelector('.rh-games'), null);
+  file.teams.BAR.games = 38;
+  const both = (await open('?team=BAR&season=2021', { 'rotations/teams/2021.json': file })).el('cl-rotation');
+  assert.match(both.querySelector('.rh-games').textContent, /^Covers 38 of 39 games\. For the other one, /);
+  assert.equal(both.querySelector('.rh-extra').textContent, 'Includes games that were later annulled.');
+});
+
 test('the current season opens for a current club', async () => {
   const idx = json('clubs/index.json');
   const p = await open('?team=' + idx.current[0] + '&season=' + idx.season);
