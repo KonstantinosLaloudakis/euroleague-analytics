@@ -112,6 +112,12 @@ def test_season_row():
     assert b['place'] is None and b['group'] is None        # not in the table
 
 
+def test_regular_records_leave_out_later_phases_other_seasons_and_annulled_games():
+    tg = join(games([('BAR', 'MAD', 5), ('MAD', 'BAR', 5), ('BAR', 'MAD', 5), ('BAR', 'CSK', 5), ('BAR', 'MAD', 5, 'PI'),
+                     ('BAR', 'MAD', 5, 'PO'), ('BAR', 'MAD', 5, 'FF')], 2021), games([('BAR', 'MAD', 5)], 2020))
+    assert clubs.regular_records(tg, 2021) == {'BAR': [2, 1], 'MAD': [1, 2]} and clubs.regular_records(tg, 2022) == {}
+
+
 def test_rows_newest_first_and_json_ready():
     tg = join(games([('AAA', 'BBB', 1)], 2012), games([('AAA', 'CCC', 1)], 2014))
     out = rows(tg)

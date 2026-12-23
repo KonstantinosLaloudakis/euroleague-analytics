@@ -29,3 +29,7 @@ def _count(n, word):
 
 def _and(items):
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def _wl(r):
+    return f"{r['w']}-{r['l']}"

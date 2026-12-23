@@ -55,11 +55,11 @@ def test_a_penalty_is_shown_in_the_regular_season_and_the_official_wins_stay():
 
 
 def test_expelled_clubs_are_outside_the_table():
-    tg = games([('BAR', 'MAD', 5), ('UNK', 'BAR', 5), ('BAR', 'CSK', -5), ('CSK', 'MAD', 5), ('CSK', 'UNK', -1)], 2021)
+    tg = games([('BAR', 'MAD', 5), ('UNK', 'BAR', 5), ('UNK', 'MAD', 5), ('CSK', 'MAD', 5), ('CSK', 'UNK', -1), ('DYR', 'BAR', 5)], 2021)
     tables = {'2021': {'RS': [place('BAR', 1, 1, 0), place('MAD', 2, 0, 1), place('CSK', 3, 0, 0)]}}
     out = seasons.standings(2021, tables, rows(tg, tables))
     assert [r['code'] for r in out['RS'][0]['rows']] == ['BAR', 'MAD']
-    assert out['expelled'] == [{'code': 'UNK', 'w': 2, 'l': 0}, {'code': 'CSK', 'w': 2, 'l': 1}]
+    assert out['expelled'] == [{'code': 'UNK', 'w': 3, 'l': 0}, {'code': 'DYR', 'w': 1, 'l': 0}, {'code': 'CSK', 'w': 1, 'l': 1}]
 
 
 def test_standings_without_a_table_and_with_a_club_that_has_not_played():
@@ -167,6 +167,17 @@ def test_leaders_on_a_tie_and_by_the_unrounded_average():
     assert [(r['code'], r['v']) for r in out] == [('HIGH', 8.0), ('LOW', 8.0)]
 
 
+def test_scorers_are_several_only_when_exactly_level():
+    level = appearances('A', 'AAA', range(1, 11), 8) + appearances('B', 'AAA', range(1, 6), 8) + appearances('LOW', 'AAA', range(1, 11), 7)
+    pg, tg = season_lines(level)
+    out = seasons.scorers(pg, tg, 2012)
+    assert [(r['code'], r['gp'], r['v']) for r in out] == [('A', 10, 8.0), ('B', 5, 8.0)]
+    assert out == seasons.leaders(pg, tg, [], 2012)['pts'][:2] and seasons.scorers(pg, tg, 2013) == []
+    # 8.03 and 8.0 are both shown as 8.0
+    near = appearances('LOW', 'AAA', range(1, 31), 8) + appearances('HIGH', 'AAA', range(1, 30), 8) + appearances('HIGH', 'AAA', [30], 9)
+    assert [r['code'] for r in seasons.scorers(*season_lines(near), 2012)] == ['HIGH']
+
+
 def test_leaders_are_of_one_season_with_the_latest_name():
     pg, tg = season_lines(appearances('A', 'AAA', (1, 2), 8) + appearances('A', 'AAA', (1, 2), 30, season=2013))
     pg.loc[pg['season'] == 2013, 'player_name'] = 'NEW, NAME'
@@ -261,6 +272,8 @@ def test_status():
     semis, over = games(SEMIS, 2013), games(FINAL, 2013)
     assert seasons.status(2013, semis, 2013) == 'playing' and seasons.status(2013, over, 2013) == 'done'
     assert seasons.status(2013, semis, 2014) == 'done'
+    # between the rollover and the first game, also when the season before had a champion
+    assert seasons.status(2014, semis, 2014) == 'playing' and seasons.status(2014, over, 2014) == 'playing'
     assert seasons.status(clubs.STOPPED, games([('AAA', 'BBB', 1)], clubs.STOPPED), 2026) == 'stopped'
 
 
@@ -290,6 +303,13 @@ def test_index_row_of_unfinished_seasons():
     assert (out['status'], out['champion'], out['runner_up'], out['score'], out['scorer']) == ('stopped', None, None, None, None)
     tg = games(SEMIS)
     assert seasons.index_row(2012, tg, rows(tg), None, LEAD, 2012)['status'] == 'playing'
+
+
+def test_index_row_before_the_first_game():
+    tg = games(FINAL)
+    assert seasons.index_row(2013, tg, rows(tg), None, {'pts': []}, 2013) == {
+        'season': 2013, 'status': 'playing', 'champion': None, 'runner_up': None, 'score': None, 'teams': 0, 'games': 0,
+        'scorer': None, 'top': None}
 
 
 def test_annulled_games_are_not_counted_but_the_expelled_clubs_are():

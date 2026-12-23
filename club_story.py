@@ -10,7 +10,7 @@ current (season), active (plays in it), names ({coach code: name})}
 import re
 
 from clubs import LAST_TOP16, ORDER, STOPPED
-from story_text import SINCE, _and, _count, _n, _nth, _s, _t
+from story_text import SINCE, _and, _count, _n, _nth, _s, _t, _wl
 
 MAX_FACTS = 7
 MIN_FACTS = 2
@@ -40,10 +40,6 @@ ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth']
 
 
 # ── The club's own wording ──────────────────────────────────────────────────
-
-def _wl(r):
-    return f"{r['w']}-{r['l']}"
-
 
 def _out(r):
     """How a season without playoffs ended, after "and"."""

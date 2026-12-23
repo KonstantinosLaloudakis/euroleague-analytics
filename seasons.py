@@ -75,6 +75,13 @@ def min_gp(tg, season):
     return None if most != most else int(most + 1) // 2
 
 
+def _qualified(pg, tg, season):
+    """Totals and games (`gp`) of the players with `min_gp` games."""
+    by = pg[pg['season'] == season].groupby('player_id')
+    t = by[LEADERS].sum().assign(gp=by.size())
+    return t[t['gp'] >= (min_gp(tg, season) or 0)]
+
+
 def leaders(pg, tg, impact, season, n=10):
     """{stat: top `n`, [{code, name, team, teams, gp, v}]} for LEADERS (per game) and `impact`.
 
@@ -88,9 +95,7 @@ def leaders(pg, tg, impact, season, n=10):
     for (code, team), s in g.groupby(['player_id', 'team']):
         spells.setdefault(code, []).append((-len(s), -s.index.max(), team))
     clubs_of = {code: [t for _, _, t in sorted(found)] for code, found in spells.items()}
-    t = g.groupby('player_id')[LEADERS].sum()
-    t['gp'] = g.groupby('player_id').size()
-    t = t[t['gp'] >= min_gp(tg, season)]
+    t = _qualified(pg, tg, season)
 
     top = {}
     for k in LEADERS:
@@ -101,6 +106,13 @@ def leaders(pg, tg, impact, season, n=10):
     names = clubs.player_names(pg, {c for found in top.values() for c, _, _ in found})
     return {k: [{'code': c, 'name': names[c], 'team': clubs_of[c][0], 'teams': clubs_of[c], 'gp': int(games), 'v': float(v)}
                 for c, games, v in found] for k, found in top.items()}
+
+
+def scorers(pg, tg, season):
+    """The scoring leader as in `leaders`, or all of them when several have exactly the same average."""
+    t = _qualified(pg, tg, season)
+    average = t['pts'] / t['gp']
+    return leaders(pg, tg, [], season, int((average == average.max()).sum()))['pts']
 
 
 def best_games(pg, season, n=5):
@@ -138,10 +150,11 @@ def trend(season, pace_league, pg):
 
 
 def status(season, tg, current):
-    """'stopped', 'playing' (the current season until it has a champion) or 'done'."""
+    """'stopped', 'playing' (the current season until it has a champion, also before its first game) or 'done'."""
     if season == clubs.STOPPED:
         return 'stopped'
-    return 'playing' if season == current and clubs.open_season(tg, current) == season else 'done'
+    over = ((tg['season'] == season) & (tg['stage'] == STAGES.index('title'))).any()
+    return 'playing' if season == current and not over else 'done'
 
 
 def final(season, pg, tg):

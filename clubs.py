@@ -134,6 +134,12 @@ def season_rows(tg, standings, current, playing):
     return {t: rows[::-1] for t, rows in out.items()}
 
 
+def regular_records(tg, season):
+    """{team: [wins, losses]} of the regular season alone, without annulled games."""
+    g = counted(tg[(tg['season'] == season) & (tg['phase'] == 'RS')])
+    return {t: _wl(rows) for t, rows in g.groupby('team')}
+
+
 def open_season(tg, current):
     """The current season while it has games and no champion yet, else None."""
     g = tg[tg['season'] == current]

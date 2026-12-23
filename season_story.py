@@ -4,11 +4,11 @@ Each rule turns the season's data into facts {kind, season, weight, text}. `summ
 order of RULES, which is the reading order.
 
 data = {season, status (seasons.status), teams (seasons.teams), finals ({season: seasons.final} of every season with one),
-leaders (the points list of seasons.leaders)}
+scorers (seasons.scorers), regular (clubs.regular_records; only needed while the season is in progress)}
 """
 from club_story import CLOSE_FINAL, MAX_LISTED, MIN_RATED, SHOWN_RANK
 from clubs import LAST_TOP16
-from story_text import SINCE, _and, _count, _n, _nth, _t
+from story_text import SINCE, _and, _count, _n, _nth, _t, _wl
 
 MAX_FACTS = 5
 SURPRISE_RANK = 7       # a Final Four team's rating rank is a surprise from here down
@@ -19,10 +19,6 @@ WEIGHTS = {'title': 100, 'stopped': 100, 'record': 100, 'expelled': 95, 'table':
 
 def _fact(data, kind, text):
     return {'kind': kind, 'season': data['season'], 'weight': WEIGHTS[kind], 'text': text}
-
-
-def _wl(r):
-    return f"{r['w']}-{r['l']}"
 
 
 def _margin(final):
@@ -64,13 +60,14 @@ def _the_final(data):
     margin, margins = _margin(f), [_margin(x) for x in finals]
     if f['ot']:
         n = sum(x['ot'] > 0 for x in finals)
-        text = f"It went to overtime, {'the only final' if n == 1 else f'one of {_n(n)} finals'} {SINCE} to do so."
+        text = f"It was {'the only final' if n == 1 else f'one of {_n(n)} finals'} {SINCE} that went to overtime."
     elif margin <= CLOSE_FINAL:
         n = sum(m <= margin for m in margins)
         points = 'a single point' if margin == 1 else f'{_n(margin)} points or fewer'
         text = (f'It was the closest final {SINCE}.' if n == 1 else f'It was one of {_n(n)} finals {SINCE} decided by {points}.')
     elif margin == max(margins) and len(margins) > 1:
-        text = f'No final {SINCE} has had a bigger winning margin.'
+        text = (f'It was the most one-sided final {SINCE}.' if margins.count(margin) == 1 else
+                f'No final {SINCE} has had a bigger winning margin.')
     else:
         return
     yield _fact(data, 'final', text)
@@ -115,7 +112,7 @@ def _surprise(data):
         return
     who = ('The losing finalist was the surprise of the Final Four' if low['code'] == f['loser'] else
            f"The biggest surprise of the Final Four was {_t(low['code'])}")
-    yield _fact(data, 'surprise', f"{who}, only {_nth(low['rank'])} by rating.")
+    yield _fact(data, 'surprise', f"{who}, rated only {_nth(low['rank'])} in the league.")
 
 
 def _expelled(data):
@@ -126,34 +123,44 @@ def _expelled(data):
 
 
 def _scorer(data):
-    """The scoring leader; players level at the decimal shown share it."""
-    top = [p for p in data['leaders'] if p['v'] == data['leaders'][0]['v']]
+    """The scoring leader, or those who are level."""
+    top = data['scorers']
     if not 1 <= len(top) <= MAX_LISTED:
         return
     playing = data['status'] == 'playing'
     who = _and(['{p:%s} of %s' % (p['code'], _and([_t(t) for t in p['teams']])) for p in top])
     verb = 'led' if not playing else 'leads' if len(top) == 1 else 'lead'
-    each = {1: '', 2: 'both ', 3: 'all '}[len(top)]
+    each = {1: ' ', 2: ', both ', 3: ', all '}[len(top)]
     games = f" over {_count(top[0]['gp'], 'game')}" if len(top) == 1 else ''
-    yield _fact(data, 'scorer', f"{who} {verb} the league in points per game{' so far' if playing else ''}, {each}averaging "
-                                f"{top[0]['v']:.1f}{games}.")
+    yield _fact(data, 'scorer', f"{who} {verb} the league in scoring{' so far' if playing else ''}{each}with "
+                                f"{top[0]['v']:.1f} points per game{games}.")
+
+
+def _regular_season_over(data):
+    """Somebody is out or has gone further, and no box score is missing: all have played as many games."""
+    return (any(t['finish'] != 'playing' or t['reached'] != 'rs' for t in _ranked(data))
+            and len({sum(r) for r in data['regular'].values()}) == 1)
 
 
 def _record_so_far(data):
-    """The best record of the season in progress, and the best rating with it when one team has both."""
-    teams, best = _ranked(data), _ranked(data)[0]
-    share = max(t['w'] / t['gp'] for t in teams)
-    top = [t for t in teams if t['w'] / t['gp'] == share]
-    if len(top) == 1:
-        also = ' and also the best rating' if top[0] is best else ''
-        text = f"{_t(top[0]['code'])} has the best record so far, {_wl(top[0])}{',' if also else ''}{also}."
-    else:
-        level = len({_wl(t) for t in top}) == 1
-        who = (f'{_n(len(top)).capitalize()} teams' if len(top) > MAX_LISTED else
-               _and([_t(t['code']) + ('' if level else f' ({_wl(t)})') for t in top]))
-        text = f"{who} share the best record so far{f', {_wl(top[0])}' if level else ''}."
-    yield _fact(data, 'record', text)
-    if top != [best]:
+    """The best regular-season record of the season in progress, and the best rating with it when one team has both. Teams
+    that share it are in the order of the official table."""
+    best = _ranked(data)[0]
+    teams = [{**t, 'w': w, 'l': l} for t in _ranked(data) for w, l in [data['regular'][t['code']]]]
+    share = max(t['w'] / (t['w'] + t['l']) for t in teams)
+    top = sorted((t for t in teams if t['w'] / (t['w'] + t['l']) == share), key=lambda t: (t['place'] or len(teams), t['rank']))
+    alone, over = len(top) == 1, _regular_season_over(data)
+    level = len({_wl(t) for t in top}) == 1
+    who = (f'{_n(len(top)).capitalize()} teams' if len(top) > MAX_LISTED else
+           _and([_t(t['code']) + ('' if level else f' ({_wl(t)})') for t in top]))
+    did = ('finished the regular season with the best record' if over else
+           f"{'has' if alone else 'share'} the best record so far")
+    text = f"{who} {did}{f', {_wl(top[0])}' if level else ''}"
+    both = alone and top[0]['code'] == best['code']
+    if both:
+        text += ', and has the best rating so far' if over else ', and also the best rating'
+    yield _fact(data, 'record', text + '.')
+    if not both:
         yield _fact(data, 'best', f"{_t(best['code'])} has the best rating so far.")
 
 
