@@ -337,6 +337,82 @@ def test_one_earlier_champion_a_year():
     assert [y for y in set(years) if years.count(y) > 1] == [2000] and max(years) < COMPLETED_SEASONS[0]
 
 
+# ── team-season pages ──
+
+def boxes(rows, season=2012):
+    """(player-games, team-games) with the columns of the team stats, from (team, opp, home, points, {stat: value})."""
+    out = []
+    for i, r in enumerate(rows):
+        team, opp, home, pts, stats = r
+        other = rows[i ^ 1][3]
+        out.append({**{c: 0 for c in clubs.USECOLS}, 'season': season, 'gamecode': i // 2 + 1, 'date': f'{season}-10-{i // 2 + 1:02d}',
+                    'phase': 'RS', 'team': team, 'opp': opp, 'home': home, 'won': pts > other, 'team_pts': pts,
+                    'opp_pts': other, 'starter': True, 'minutes': 200.0, 'player_id': team, 'player_name': team, **stats})
+    pg = pd.DataFrame(out)
+    return pg, cp.team_games(pg)
+
+
+def test_team_stats():
+    a = dict(fg2m=20, fg2a=40, fg3m=10, fg3a=20, fta=15, oreb=10, dreb=20, tov=10)
+    b = dict(fg2m=25, fg2a=50, fg3m=5, fg3a=10, fta=30, oreb=5, dreb=30, tov=20)
+    st = clubs.team_stats(*boxes([('AAA', 'BBB', True, 80, a), ('BBB', 'AAA', False, 70, b)]))
+    s, o = st[2012, 'AAA'], st[2012, 'BBB']
+    assert list(s) == ['ortg', 'drtg', 'pace', 'fg3_rate', 'efg', 'opp_efg', 'tov_rate', 'opp_tov_rate', 'oreb_rate',
+                       'dreb_rate', 'fta_rate', 'opp_fta_rate']
+    # possessions: (60 + 0.44 x 15 - 10 + 10 + 60 + 0.44 x 30 - 5 + 20) / 2 = 77.4
+    assert s['pace']['v'] == 77.4 and s['ortg']['v'] == 103.4 and s['drtg']['v'] == 90.4
+    assert s['fg3_rate']['v'] == 33.3 and s['efg']['v'] == 58.3 and s['opp_efg']['v'] == 54.2
+    assert s['tov_rate']['v'] == 12.9 and s['opp_tov_rate']['v'] == 25.8
+    assert s['oreb_rate']['v'] == 25.0 and s['dreb_rate']['v'] == 80.0        # 10 of 40, 20 of 25
+    assert s['fta_rate']['v'] == 25.0 and s['opp_fta_rate']['v'] == 50.0
+    assert all(v['teams'] == 2 for v in s.values())
+    assert {k for k, v in s.items() if v['rank'] == 2} == {'fta_rate', 'opp_fta_rate'}      # better at everything else
+    assert o['fta_rate']['rank'] == 1 and o['pace']['rank'] == 1 and o['drtg']['rank'] == 2
+
+
+def test_team_stats_are_means_over_counted_games_and_expelled_clubs_have_no_rank():
+    shot = dict(fg2m=20, fg2a=50)
+    pg, tg = boxes([('BAR', 'MAD', True, 80, shot), ('MAD', 'BAR', False, 70, shot),
+                    ('BAR', 'MAD', True, 60, {**shot, 'fg2m': 25}), ('MAD', 'BAR', False, 70, shot),
+                    ('BAR', 'CSK', True, 60, {**shot, 'fg2m': 50}), ('CSK', 'BAR', False, 70, shot)], 2021)
+    st = clubs.team_stats(pg, tg)
+    assert st[2021, 'BAR']['efg'] == {'v': 45.0, 'rank': 1, 'teams': 2}
+    assert st[2021, 'CSK']['opp_efg'] == {'v': 100.0, 'rank': None, 'teams': None}
+    assert st[2021, 'BAR']['fta_rate'] == {'v': 0.0, 'rank': 1, 'teams': 2} == st[2021, 'MAD']['fta_rate']      # level
+
+
+def test_team_stats_without_shots():
+    pg, tg = boxes([('AAA', 'BBB', True, 80, {}), ('BBB', 'AAA', False, 70, {})])
+    assert set(map(str, clubs.team_stats(pg, tg)[2012, 'AAA'].values())) == {str({'v': None, 'rank': None, 'teams': None})}
+
+
+def test_rosters():
+    base = {**{c: 0 for c in clubs.USECOLS + ['stl', 'blk']}, 'season': 2021, 'minutes': 10.0, 'starter': False}
+
+    def p(gc, team, opp, code, name, **kw):
+        return {**base, 'gamecode': gc, 'date': f'2021-10-{gc:02d}', 'team': team, 'opp': opp, 'player_id': code, 'player_name': name, **kw}
+    pg = pd.DataFrame([
+        p(1, 'BAR', 'CSK', '01', 'ZAITCEV, A', pts=7, minutes=20.25, starter=True, fg2m=1, fg2a=3),     # an annulled game
+        p(2, 'BAR', 'MAD', '01', 'ZAYTSEV, A', pts=5, minutes=20.0, stl=2, blk=1),
+        p(1, 'BAR', 'CSK', '02', 'B, B', minutes=30.0, pir=-3), p(3, 'MAD', 'BAR', '02', 'B, B', minutes=5.0)])
+    r = clubs.rosters(pg)
+    a, b = r[2021, 'BAR']
+    assert a == {'code': '01', 'name': 'ZAYTSEV, A', 'gp': 2, 'gs': 1, 'min': 40.2, 'pts': 12, 'reb': 0, 'ast': 0, 'stl': 2,
+                 'tov': 0, 'blk': 1, 'pir': 0, 'fg2': 33.3, 'fg3': None, 'ft': None, 'shared': False}
+    assert b['shared'] and b['gp'] == 1 and b['pir'] == -3 and r[2021, 'MAD'][0]['shared']
+
+
+def test_game_lists():
+    pg, tg = boxes([('BAR', 'MAD', True, 80, {}), ('MAD', 'BAR', False, 70, {}), ('CSK', 'BAR', True, 80, {}),
+                    ('BAR', 'CSK', False, 70, {'minutes': 225.0})], 2021)
+    g = clubs.game_lists(pg.assign(round=pd.array([1, 1, None, None], dtype='Int64')), tg)
+    assert g[2021, 'BAR'] == [
+        {'gc': 1, 'date': '2021-10-01', 'phase': 'RS', 'round': 1, 'opp': 'MAD', 'home': True, 'pf': 80, 'pa': 70, 'won': True,
+         'ot': 0, 'void': False},
+        {'gc': 2, 'date': '2021-10-02', 'phase': 'RS', 'round': None, 'opp': 'CSK', 'home': False, 'pf': 70, 'pa': 80,
+         'won': False, 'ot': 0, 'void': True}]
+
+
 # ── real data ──
 
 @pytest.fixture(scope='module')

@@ -101,3 +101,21 @@ def test_missing_box_scores(cache, capsys):
     assert run(cache) == 0      # the current season has not started
     (cache / 'player_games_2019.csv').unlink()
     assert run(cache) == 1 and 'player_games_2019.csv is missing' in capsys.readouterr().err
+
+
+def test_current_season_with_an_unreadable_file_keeps_the_old_files(cache, capsys):
+    assert run(cache) == 0
+    before = (cache / 'out' / 'index.json').read_text()
+    (cache / 'player_games_2020.csv').write_text('')
+    assert run(cache) == 0 and 'player_games_2020.csv is not readable' in capsys.readouterr().err
+    assert (cache / 'out' / 'index.json').read_text() == before
+    (cache / 'player_games_2019.csv').write_text('')
+    assert run(cache) == 1
+
+
+def test_only_the_current_season_may_be_without_games(cache, capsys):
+    for season, code in ((2020, 0), (2019, 1)):
+        path = cache / f'player_games_{season}.csv'
+        path.write_text(path.read_text().splitlines()[0] + '\n')
+        assert run(cache) == code
+    assert 'player_games_2019.csv has no games' in capsys.readouterr().err

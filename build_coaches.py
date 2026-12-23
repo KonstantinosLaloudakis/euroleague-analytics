@@ -9,7 +9,7 @@ Writes: docs/data/coaches/{code}.json and docs/data/coaches/index.json
 Every season is read on each run (a few seconds). Files are rewritten only when their bytes change, and files of
 codes that no longer exist are removed. A completed season without box scores or coach codes is an error (exit 1,
 nothing written). The current season never stops the nightly refresh: without coach codes its games have unknown
-coaches, and with an unknown game phase the old files stay (both print a warning, exit 0).
+coaches, and with an unknown game phase or an unreadable file the old files stay (a message, exit 0).
 """
 import argparse
 import json
@@ -28,32 +28,49 @@ from season_config import ALL_SEASONS, CURRENT_SEASON
 OUT_DIR = os.path.join('docs', 'data', 'coaches')
 
 
-def load(cache_dir, seasons, current):
-    """(player-games of every season, {(season, gamecode): (home coach, away coach)}). Raises ValueError when a
-    completed season has no box scores or no coach codes."""
+def load_season(s, cache_dir, current, usecols):
+    """(player-games of season `s`, {(season, gamecode): (home coach, away coach)}); (None, {}) before the current
+    season's first game. Raises ValueError when a completed season has no box scores or no coach codes."""
+    path = os.path.join(cache_dir, f'player_games_{s}.csv')
+    if not os.path.exists(path):
+        if s == current:
+            print(f'{s}: no games yet')
+            return None, {}
+        raise ValueError(f'{path} is missing')
+    try:
+        pg = pd.read_csv(path, dtype=player_games.DTYPES, usecols=usecols)
+    except ValueError as e:
+        raise ValueError(f'{path} is not readable ({e})') from e
+    if pg.empty:
+        if s == current:
+            print(f'{s}: no games yet')
+            return None, {}
+        raise ValueError(f'{path} has no games')
+    entries = coaches.load_season(s, cache_dir)
+    for gc, e in entries.items():
+        if e.get('ka') and coaches.canonical(e['ka']) == coaches.canonical(e.get('kb')):
+            print(f"  {s} game {gc}: {e['ca']} is listed for both teams, counted as unknown (coaches.CORRECTIONS)")
+    codes = {(s, gc): coaches.game_codes(e) for gc, e in entries.items()}
+    if not any(a or b for a, b in codes.values()):
+        problem = f'{s}: no coach codes in {cache_dir}/coaches_{s}.json; run fetch_coaches.py --season {s}'
+        if s != current:
+            raise ValueError(problem)
+        print(f'WARNING {problem}. Its games count for no coach until then')
+    return pg, codes
+
+
+def load(cache_dir, seasons, current, usecols=coach_pages.USECOLS):
+    """`load_season` of all `seasons` together. A ValueError about one season has it in `seasons`."""
     frames, codes = [], {}
     for s in seasons:
-        path = os.path.join(cache_dir, f'player_games_{s}.csv')
-        if not os.path.exists(path):
-            if s == current:
-                print(f'{s}: no games yet')
-                continue
-            raise ValueError(f'{path} is missing')
-        pg = pd.read_csv(path, dtype=player_games.DTYPES, usecols=coach_pages.USECOLS)
-        if pg.empty:
-            continue
-        entries = coaches.load_season(s, cache_dir)
-        for gc, e in entries.items():
-            if e.get('ka') and coaches.canonical(e['ka']) == coaches.canonical(e.get('kb')):
-                print(f"  {s} game {gc}: {e['ca']} is listed for both teams, counted as unknown (coaches.CORRECTIONS)")
-        season = {(s, gc): coaches.game_codes(e) for gc, e in entries.items()}
-        if not any(a or b for a, b in season.values()):
-            problem = f'{s}: no coach codes in {cache_dir}/coaches_{s}.json; run fetch_coaches.py --season {s}'
-            if s != current:
-                raise ValueError(problem)
-            print(f'WARNING {problem}. Its games count for no coach until then')
-        frames.append(pg)
-        codes.update(season)
+        try:
+            pg, season = load_season(s, cache_dir, current, usecols)
+        except ValueError as e:
+            e.seasons = [s]
+            raise
+        if pg is not None:
+            frames.append(pg)
+            codes.update(season)
     if not frames:
         raise ValueError(f'no player_games files in {cache_dir}')
     return pd.concat(frames, ignore_index=True), codes

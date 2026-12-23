@@ -238,6 +238,10 @@ def main():
             'Building the playoff series of every season',
             'build_series.py'
         )))
+        results.append(('Club Pages', run_step(
+            'Building the club pages (story, seasons, records)',
+            'build_clubs.py'
+        )))
         results.append(('GCI Ratings', run_step(
             'Computing Game Control Index (GCI)',
             'calculate_gci.py'

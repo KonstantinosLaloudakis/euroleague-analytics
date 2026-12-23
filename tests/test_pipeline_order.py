@@ -44,3 +44,9 @@ def test_impact_ratings_run_before_rapm():
     # build_impact.py stores the box-score weights calculate_rapm.py reads.
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     assert src.index("'build_impact.py'") < src.index("'calculate_rapm.py'")
+
+
+def test_club_pages_run_after_everything_they_read():
+    order = _step_order()
+    for step in ('fetch_standings.py', 'fetch_coaches.py', 'build_impact.py', 'build_series.py'):
+        assert order.index(step) < order.index('build_clubs.py')

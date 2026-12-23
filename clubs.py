@@ -21,7 +21,12 @@ RIDGE = 2               # shrinkage of the ratings
 MIN_RANKED = 3          # ranked seasons a club needs for a list of best seasons
 LEADERS = ['gp', 'pts', 'reb', 'ast', 'pir']
 BESTS = ['pts', 'reb', 'ast', 'fg3m', 'pir']
-USECOLS = coach_pages.USECOLS + ['player_id', 'player_name', 'pts', 'reb', 'ast', 'pir']
+USECOLS = coach_pages.USECOLS + ['player_id', 'player_name', 'pts', 'reb', 'pir']
+
+# team stat -> is the highest value ranked first? For pace that is only an order, neither end is better.
+STATS = {'ortg': True, 'drtg': False, 'pace': True, 'fg3_rate': True, 'efg': True, 'opp_efg': False, 'tov_rate': False,
+         'opp_tov_rate': True, 'oreb_rate': True, 'dreb_rate': True, 'fta_rate': True, 'opp_fta_rate': False}
+NOT_SHARES = ('ortg', 'drtg', 'pace')
 
 # `finish` values, lowest first. A stopped season ranks as a regular season.
 ORDER = {'expelled': -2, 'playing': -1, 'stopped': STAGES.index('rs'), **{s: i for i, s in enumerate(STAGES)}}
@@ -244,3 +249,78 @@ def coaches_at(tg, team, current=None, playing=()):
                     'finish': max(finishes, key=lambda f: (ORDER[f], f != 'stopped')),
                     'reached': None if valid.empty else STAGES[valid['stage'].max()]})
     return sorted(out, key=lambda c: (-c['gp'], -c['w'], c['code']))
+
+
+# ── Team-season pages ────────────────────────────────────────────────────────
+
+GAME = ['season', 'gamecode', 'team']
+
+
+def _pct(made, attempts):
+    return round(100 * float(made) / float(attempts), 1) if attempts else None
+
+
+def rosters(pg):
+    """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2, fg3
+    and ft are percentages, None without an attempt. pg also needs `stl` and `blk`. shared = the player also played for
+    another team that season."""
+    sums = ['minutes', 'pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
+    names = player_names(pg, set(pg['player_id']))
+    teams = pg.groupby(['season', 'player_id'])['team'].nunique()
+    t = pg.groupby(['season', 'team', 'player_id']).agg(gp=('gamecode', 'size'), gs=('starter', 'sum'),
+                                                        **{k: (k, 'sum') for k in sums}).reset_index()
+    out = {}
+    for r in t.sort_values(['minutes', 'player_id'], ascending=[False, True]).to_dict('records'):
+        code = r['player_id']
+        out.setdefault((r['season'], r['team']), []).append({
+            'code': code, 'name': names[code], 'gp': r['gp'], 'gs': int(r['gs']), 'min': round(r['minutes'], 1),
+            **{k: int(r[k]) for k in ('pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir')},
+            'fg2': _pct(r['fg2m'], r['fg2a']), 'fg3': _pct(r['fg3m'], r['fg3a']), 'ft': _pct(r['ftm'], r['fta']),
+            'shared': bool(teams[r['season'], code] > 1)})
+    return out
+
+
+def top_player(roster):
+    """The player with the highest total PIR, fewer games first on a tie: {code, name, pts, pir}, both per game."""
+    p = min(roster, key=lambda p: (-p['pir'], p['gp'], p['code']))
+    return {'code': p['code'], 'name': p['name'], **{k: round(p[k] / p['gp'], 1) for k in ('pts', 'pir')}}
+
+
+def team_stats(pg, tg):
+    """{(season, team): {stat: {v, rank, teams}}} for STATS: means over the games, as in `coach_pages.styles`, so they
+    differ a little from a season's totals. Ratings and pace as in `coach_pages.team_games`, all others in percent (eFG;
+    turnovers per possession; rebounds taken at that basket; free throws and three-pointers tried per shot tried).
+
+    Counted games only; an expelled club has the values of the games it played and no ranks. Equal values share a rank."""
+    box = pg.groupby(GAME)[['fg2m', 'fg2a', 'fg3m', 'fg3a']].sum()
+    fga = box['fg2a'] + box['fg3a']
+    t = tg.join(((box['fg2m'] + 1.5 * box['fg3m']) / fga.where(fga > 0)).rename('efg'), on=GAME)
+    other = t[GAME + ['efg', 'tov_rate', 'oreb_rate', 'fta_rate']].rename(columns=lambda c: c if c in GAME else f'opp_{c}')
+    t = t.merge(other.rename(columns={'team': 'opp'}), on=['season', 'gamecode', 'opp'], how='left')
+    t['dreb_rate'] = 1 - t['opp_oreb_rate']
+    v = t[~_void(t) | _expelled(t)].groupby(['season', 'team'])[list(STATS)].mean()
+    v[[k for k in STATS if k not in NOT_SHARES]] *= 100
+    valid = v[~_expelled(v.reset_index()).to_numpy()].round(9)      # equal but for floating-point noise = the same rank
+    by = valid.groupby('season')
+    ranks = pd.DataFrame({k: by[k].rank(method='min', ascending=not high) for k, high in STATS.items()}).reindex(v.index)
+    teams = by.transform('count').reindex(v.index)
+
+    def stat(key, k):
+        x, rank = v.at[key, k], ranks.at[key, k]
+        ranked = pd.notna(rank)
+        return {'v': round(float(x), 1) + 0.0 if pd.notna(x) else None, 'rank': int(rank) if ranked else None,
+                'teams': int(teams.at[key, k]) if ranked else None}
+    return {key: {k: stat(key, k) for k in STATS} for key in v.index}
+
+
+def game_lists(pg, tg):
+    """{(season, team): [game]} in playing order, annulled games marked `void`. pg also needs `round`."""
+    points = pg.drop_duplicates(GAME)[GAME + ['round', 'team_pts', 'opp_pts']]
+    t = tg.assign(void=_void(tg)).merge(points, on=GAME, how='left')
+    out = {}
+    for r in t.to_dict('records'):
+        out.setdefault((r['season'], r['team']), []).append({
+            'gc': r['gamecode'], 'date': r['date'], 'phase': r['phase'], 'round': None if pd.isna(r['round']) else int(r['round']),
+            'opp': r['opp'], 'home': r['home'], 'pf': int(r['team_pts']), 'pa': int(r['opp_pts']), 'won': r['won'],
+            'ot': r['ot'], 'void': r['void']})
+    return out
