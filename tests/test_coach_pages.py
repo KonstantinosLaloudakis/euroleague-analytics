@@ -213,7 +213,20 @@ def test_style_needs_the_minimum_games():
 def test_adjusted_margin():
     tg = games([('AAA', 'BBB', 10, 'AA', 'BB'), ('BBB', 'CCC', 2, 'BB', 'CC'), ('CCC', 'AAA', 0, 'CC', 'AA')])
     adj = cp.adjusted_margins(tg)       # averages: AAA 5, BBB -4, CCC -1; home edge 4
-    assert list(adj) == pytest.approx([10 - 4 - 2, -10 + 5 + 2, 2 - 1 - 2, -2 - 4 + 2, 0 + 5 - 2, 0 - 1 + 2])
+    assert list(adj) == pytest.approx([10 - 4 - 4, -10 + 5 + 4, 2 - 1 - 4, -2 - 4 + 4, 0 + 5 - 4, 0 - 1 + 4])
+
+
+def test_adjusted_margin_takes_out_the_whole_home_edge():
+    # equal teams, home and away once each, the home team always wins by 6: nothing is left but the venue
+    pairs = [(a, b) for a in ('AAA', 'BBB', 'CCC') for b in ('AAA', 'BBB', 'CCC') if a != b]
+    tg = games([(a, b, 6, a[:2], b[:2]) for a, b in pairs])
+    assert list(cp.adjusted_margins(tg)) == pytest.approx([0] * 12)
+
+
+def test_adjusted_margin_treats_the_final_four_as_neutral():
+    tg = games([('AAA', 'BBB', 6, 'AA', 'BB'), ('BBB', 'AAA', 6, 'BB', 'AA'), ('AAA', 'BBB', 9, 'AA', 'BB')])
+    tg['phase'] = ['RS'] * 4 + ['FF'] * 2       # averages: AAA 3, BBB -3; home edge 6 from the first two games
+    assert list(cp.adjusted_margins(tg)) == pytest.approx([-3, 3, 3, -3, 6, -6])
 
 
 def test_spells_drop_stand_ins():

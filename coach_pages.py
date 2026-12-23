@@ -244,13 +244,14 @@ def styles(tg):
 # ── New-coach bounce ─────────────────────────────────────────────────────────
 
 def adjusted_margins(tg):
-    """Margin of each team-game corrected for the opponent (its average margin that season) and for the venue (half
-    the season's mean home margin)."""
+    """Margin of each team-game corrected for the opponent (its average margin that season) and for the venue: the
+    season's mean home margin, which is the whole home edge (+edge at home, -edge away). The Final Four is played at
+    one neutral venue, as in `clubs.ratings`."""
     avg = tg.groupby(['season', 'team'])['margin'].mean()
-    edge = tg[tg['home']].groupby('season')['margin'].mean()
+    venue = tg['phase'] != 'FF'
+    edge = tg['season'].map(tg[venue & tg['home']].groupby('season')['margin'].mean()).where(venue, 0.0)
     opp = pd.Series([avg[k] for k in zip(tg['season'], tg['opp'])], index=tg.index)
-    half = tg['season'].map(edge) / 2
-    return tg['margin'] + opp - half.where(tg['home'], -half)
+    return tg['margin'] + opp - edge.where(tg['home'], -edge)
 
 
 def spells(seq):
