@@ -189,7 +189,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   a story written by rules from the data, best seasons (by finish, then rating), rating chart, leaders, records, coaches; per season
   the roster, team stats with ranks, rotation, lineups and games. Linked from Team, Careers, Coaches, Playoff Series and the search.
   Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2, a page per season, is next).
-  Follow-ups: 2017-18 game 14 (Khimki-Zalgiris, corrected to 85-77) is not yet in the 2017 lineup, on/off, rotation, impact
-  and shot files, which were not rebuilt: run locally `build_lineups.py --season 2017`, `calculate_lineups.py`, `build_onoff.py`,
+  Follow-ups: 2017-18 game 14 (Khimki-Zalgiris, corrected to 85-77) is in the shot battle files (`build_shot_quality.py --games`)
+  but not yet in the 2017 lineup, on/off, rotation and impact files, nor in what only `build_shot_quality.py --all` writes (its win
+  model was fitted with Zalgiris as the winner). Run locally `build_lineups.py --season 2017`, `calculate_lineups.py`, `build_onoff.py`,
   `build_rotations.py`, `build_impact.py --all` and `build_shot_quality.py --all`. Four rosters list one person under two league codes
   (MAD 2007 Aguilar, PAR 2008 Milosevic, SOP 2007 Shakur, ULK 2015 Yurtseven), as Careers does.
