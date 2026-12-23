@@ -73,6 +73,7 @@
     .finder-table.streak-table .streak-games > td { padding: 0; }
     /* width 0 + min-width: the games scroll inside their own box and never widen the streaks table */
     .streak-scroll { width: 0; min-width: 100%; }
+    .streak-games .result-note { width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: 8px 10px; white-space: normal; text-align: left; }
     .streak-list { width: 100%; border-collapse: collapse; }
 
     .result-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -146,10 +147,9 @@
       .streak-table > thead th, .streak-table > tbody > tr > td { padding-left: 8px; padding-right: 8px; }
       .st-dates { font-size: 11px; color: var(--text-muted); }
       .st-dates span { white-space: nowrap; }
-      /* lines of links one above the other: 44px lines in place of tap areas that would overlap */
-      .st-who a { display: inline-block; line-height: 44px; }
+      /* a 44px line of links over the dates, in place of tap areas that would overlap */
+      .st-who a { display: inline-block; line-height: 44px; white-space: nowrap; }
       .finder-table td.st-who a::after, .finder-table td.st-who a.player-link::after { content: none; }
-      .st-clubs { display: flex; margin-left: 0; }
       .streak-list td, .finder-table .streak-list thead th { padding-left: 6px; padding-right: 6px; }
     }
   </style>

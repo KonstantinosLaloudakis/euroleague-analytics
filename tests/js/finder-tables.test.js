@@ -164,14 +164,26 @@ test('no annulled note for players, other seasons or an index without the list',
   assert.strictEqual(FT.annulledNote(teamSearch(), {}, NOTE_HELPERS), '');
 });
 
-test('the note under streaks says what does not end one', () => {
-  const tail = '<p class="result-note">Streaks are counted inside the chosen seasons; the data starts in 2007-08.</p>';
-  const note = o => FT.streakNote(Object.assign({ who: 'player', one: false }, o), '2007-08', NOTE_HELPERS);
-  const p = t => '<p class="result-note">' + t + '</p>';
-  assert.strictEqual(note(), p('A game the player missed does not end a streak. Streaks carry over between seasons.') + tail);
-  assert.strictEqual(note({ one: true }), p('A game the player missed does not end a streak.') + tail);
-  assert.strictEqual(note({ who: 'team' }), p('Streaks carry over between seasons.') + tail);
-  assert.strictEqual(note({ who: 'team', one: true }), tail);
+test('an opened team streak that reaches into the annulled season says a game may be missing', () => {
+  const helpers = Object.assign({}, h, { seasonLabel: NOTE_HELPERS.seasonLabel, annulled: ANNULLED });
+  const open = (seasons, who) => {
+    const games = seasons.map((season, i) => ({ season, gc: i + 1, date: season + '-10-0' + (i + 1), ph: 'RS', team: 'MAD',
+      opp: 'BAR', home: true, won: true, tp: 80, op: 70, ot: 0, pts: 80, p: 'MAD' }));
+    return FT.streakGamesRow({ games }, 0, streaks({ who }), helpers).includes('were annulled');
+  };
+  assert.ok(open([2021, 2021], 'team') && open([2020, 2022], 'team'));
+  assert.ok(!open([2022, 2022], 'team') && !open([2021, 2021], 'player'));
+});
+
+test('the rules above streaks say what does not end one', () => {
+  const rules = o => FT.streakRules(Object.assign({ who: 'player', one: false, from: 2007, to: 2026 }, o));
+  assert.strictEqual(rules(), 'A game the player missed does not end a streak. Streaks carry over between seasons.');
+  assert.strictEqual(rules({ one: true }), 'A game the player missed does not end a streak.');
+  assert.strictEqual(rules({ from: 2026 }), 'A game the player missed does not end a streak.');
+  assert.strictEqual(rules({ who: 'team' }), 'Streaks carry over between seasons.');
+  assert.strictEqual(rules({ who: 'team', one: true }), '');
+  assert.strictEqual(FT.streakNote('2007-08', NOTE_HELPERS),
+    '<p class="result-note">Streaks are counted inside the chosen seasons; the data starts in 2007-08.</p>');
 });
 
 test('the message for no streaks', () => {

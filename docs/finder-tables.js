@@ -138,7 +138,14 @@
       '</td><td class="l">' + result(r, h) + '</td>' +
       stats.map(k => '<td>' + statText(k, r, h) + '</td>').join('') + '</tr>').join('');
     return '<tr class="streak-games"><td colspan="6" data-run="' + i + '"><div class="streak-scroll scroll-x">' +
-      '<table class="streak-list"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div></td></tr>';
+      '<table class="streak-list"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+      runNote(run, s, h) + '</td></tr>';
+  }
+
+  // Under the opened games of a team's run that reaches into a season with annulled games: a game may be missing there.
+  function runNote(run, s, h) {
+    const seasons = run.games.map(g => g.season);
+    return annulledNote({ who: s.who, from: seasons[0], to: seasons[seasons.length - 1] }, h.annulled, h);
   }
 
   // Each club of the run, linked to the last season the run played for it.
@@ -166,8 +173,7 @@
         : h.playerLink(run.p) + '<span class="st-clubs">' + clubs(run, h) + '</span>';
       const isOpen = open.has(i);
       return '<tr><td class="key st-len">' + run.len + '</td><td class="l st-who">' + who +
-        '<span class="st-narrow st-dates"><span>' + from + ' \u2013</span> <span>' + to + '</span></span>' +
-        (run.active ? '<span class="st-narrow">' + badge + '</span>' : '') + '</td>' +
+        '<span class="st-narrow st-dates"><span>' + from + ' \u2013</span> <span>' + to + '</span>' + (run.active ? ' ' + badge : '') + '</span></td>' +
         '<td class="l st-wide">' + from + '</td><td class="l st-wide">' + to + '</td>' +
         '<td class="l st-wide">' + (run.active ? badge : '') + '</td>' +
         '<td><button type="button" class="streak-toggle" data-run="' + i + '" aria-expanded="' + isOpen +
@@ -204,13 +210,17 @@
     }).join('');
   }
 
+  // Beside the number of streaks, above the table: what does not end one (plain text).
+  function streakRules(s) {
+    const rules = [];
+    if (s.who !== 'team') rules.push('A game the player missed does not end a streak.');
+    if (!s.one && s.from !== s.to) rules.push('Streaks carry over between seasons.');
+    return rules.join(' ');
+  }
+
   // Under a streaks table. `first` names the first season there is.
-  function streakNote(s, first, h) {
-    const kept = [];
-    if (s.who !== 'team') kept.push('A game the player missed does not end a streak.');
-    if (!s.one) kept.push('Streaks carry over between seasons.');
-    return (kept.length ? resultNote(kept.join(' ')) : '') +
-      resultNote('Streaks are counted inside the chosen seasons; the data starts in ' + h.esc(first) + '.');
+  function streakNote(first, h) {
+    return resultNote('Streaks are counted inside the chosen seasons; the data starts in ' + h.esc(first) + '.');
   }
 
   // What to say when a search finds no streak (plain text).
@@ -223,7 +233,7 @@
     return text;
   }
 
-  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, teamNote, annulledNote, streakNote,
+  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, teamNote, annulledNote, streakRules, streakNote,
     noStreaksText, count };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

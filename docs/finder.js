@@ -19,7 +19,6 @@
   let teams = [];
   let teamNames = {};          // code -> name for codes the site's TEAM_NAMES lacks
   let players = {};            // code -> "LAST, FIRST"
-  let annulled = {};           // season -> codes of the clubs whose games the league annulled
   const cache = new Map();     // season file -> promise of decoded rows
   let pickedCode = '';
   let who = 'player';          // the switches, as the form shows them
@@ -46,6 +45,7 @@
     teamText,
     teamLink: (code, season, html) => ClubLinks.link(code, season, html),
     seasonLabel: y => seasonLabel(y),
+    annulled: {},              // season -> codes of the clubs whose games the league annulled
   };
 
   function options(select, items, keepFirst) {
@@ -367,7 +367,7 @@
         button('games', 'Games') + button(grouped, team ? 'Teams' : 'Players') + '</div></div>';
     }
     st.failed.forEach(y => { html += '<div class="result-fails">' + esc(seasonLabel(y)) + ' could not be loaded</div>'; });
-    const annulledNote = FT.annulledNote(s, annulled, helpers);
+    const annulledNote = FT.annulledNote(s, helpers.annulled, helpers);
     if (!games) return html + annulledNote;
     if (s.view === grouped) {
       if (!st.groups) st.groups = FC.groupBySubject(st.rows, s);
@@ -394,14 +394,14 @@
       season: seasonLabel, team: teamText, player: playerText,
       first: Math.min(...seasons), last: Math.max(...seasons),
     });
-    const annulledNote = FT.annulledNote(s, annulled, helpers);
+    const annulledNote = FT.annulledNote(s, helpers.annulled, helpers);
     let html = '<div class="result-bar"><div><h2 class="streak-title">' + esc(title) + '</h2>';
     if (!st.runs.length) {
       return html + '</div></div>' + message(FT.noStreaksText(s, latestSeason(), helpers)) + annulledNote;
     }
-    html += '<div class="result-status">' + esc(plural(st.runs.length, 'streak', 'streaks')) + '</div></div></div>';
+    html += '<div class="result-status">' + esc([plural(st.runs.length, 'streak', 'streaks'), FT.streakRules(s)].filter(Boolean).join('. ')) + '</div></div></div>';
     return html + FT.streaksTable(st.runs, s, st.shown, st.open, helpers) +
-      FT.streakNote(s, seasonLabel(Math.min(...seasons)), helpers) + FT.teamNote(s) + annulledNote;
+      FT.streakNote(seasonLabel(Math.min(...seasons)), helpers) + FT.teamNote(s) + annulledNote;
   }
 
   // The button goes away while loading: keep the keyboard focus on the results, then on a new Retry button.
@@ -589,7 +589,7 @@
       current = index.current;
       teams = index.teams || [];
       teamNames = index.names || {};
-      annulled = index.annulled || {};
+      helpers.annulled = index.annulled || {};
       players = names || {};
       if (!seasons.length) throw new Error('no seasons');
     } catch (e) {
