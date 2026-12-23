@@ -1,7 +1,7 @@
 {
   "home": 6.79,
   "strength": 0.6407,
-  "sd": 17.274,
+  "sd": 17.2741,
   "c": 0.0016,
   "seasons": [
     2011,
@@ -9,7 +9,7 @@
   ],
   "fit": {
     "games": 4241,
-    "states": 336983,
+    "states": 336965,
     "log_loss": 0.4576,
     "home_win_equal_teams": 65.3
   }
