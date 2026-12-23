@@ -1,0 +1,81 @@
+/* Shared by the Clubs and Seasons pages (cl- classes; scripts: club-ui.js). Load after style.css and before the page's own styles. */
+.cl-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; --team: var(--text-secondary); }
+.cl-page [hidden] { display: none; }
+.cl-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cl-ident h1 { min-width: 0; }
+.cl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.cl-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+.cl-back:hover { text-decoration: underline; }
+.cl-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.cl-btn:hover { border-color: var(--border-hover); }
+.cl-btn[aria-pressed=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+.cl-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; min-width: 0; }
+.cl-card h2 { font-family: 'Outfit', sans-serif; font-size: 20px; line-height: 1.3; margin: 0 0 6px; scroll-margin-top: 5rem; }
+.cl-card h3 { font-size: 14px; font-weight: 700; margin: 0 0 2px; }
+.cl-lead { font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin: 0 0 14px; max-width: 80ch; }
+.cl-note { font-size: 12px; line-height: 1.55; color: var(--text-muted); margin-top: 12px; max-width: 95ch; }
+.cl-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cl-head h2 { margin: 0; }
+.cl-mark { display: inline-block; width: 14px; height: 14px; flex-shrink: 0; vertical-align: -2px; }
+.cl-finish { display: inline-flex; align-items: center; gap: 6px; }
+.cl-champ { color: var(--accent-gold); font-weight: 700; }
+/* The story: one line per fact, the finish marks in the margin tie it to the chart. */
+.cl-story { list-style: none; margin: 0; padding: 4px 0 0; max-width: 72ch; }
+.cl-story li { position: relative; padding: 0 0 14px 28px; font-size: 16px; line-height: 1.6; }
+.cl-story li:last-child { padding-bottom: 0; }
+.cl-story li::before { content: ''; position: absolute; left: 6px; top: 26px; bottom: -4px; width: 2px; background: var(--border); }
+.cl-story li:last-child::before { content: none; }
+.cl-story .cl-mark, .cl-story i { position: absolute; left: 0; top: 6px; }
+.cl-story i { left: 4px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+.cl-story a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
+.cl-story a[href*="season="], .cl-nb { white-space: nowrap; }
+.cl-story a:hover, .cl-story a:focus-visible { color: var(--text-purple); text-decoration-color: currentColor; }
+.cl-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.cl-table th { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text-muted);
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.cl-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cl-table tbody tr:last-child td { border-bottom: 0; }
+.cl-table th.l, .cl-table td.l { text-align: left; }
+.cl-table td.rk { width: 28px; color: var(--text-muted); padding-right: 0; }
+.cl-table small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.cl-link { color: var(--text-primary); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: 28px; }
+.cl-link:hover, .cl-link:focus-visible { color: var(--text-purple); text-decoration: underline; }
+.cl-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.cl-tab {
+  min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.cl-tab:hover { border-color: var(--border-hover); }
+.cl-tab[aria-selected=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.cl-steps { display: flex; gap: 8px; }
+.cl-tiles { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.cl-tiles.few { grid-template-columns: repeat(var(--n), minmax(0, 220px)); }
+.cl-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.cl-tile b { display: block; font-family: 'Outfit', sans-serif; font-size: 26px; line-height: 1.2; }
+.cl-tile b.words { font-size: 20px; line-height: 1.56; }
+.cl-tile span { display: block; font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+.cl-tile small { display: block; font-size: 12px; color: var(--text-muted); }
+
+@media (max-width: 640px) {
+  .cl-page { padding: 14px 12px; }
+  .cl-card { padding: 14px 12px; }
+  .cl-table td, .cl-table th:not(.sortable) { padding-left: 6px; padding-right: 6px; }
+  .cl-table .cl-finish.long { white-space: normal; width: 136px; line-height: 1.3; }
+  .cl-link { min-height: 44px; min-width: 44px; line-height: 1.25; }
+  .cl-table td { height: 44px; }
+  .cl-tabs { gap: 6px; }
+  .cl-tab { flex: 1 1 auto; padding: 0 4px; }
+  .cl-tiles, .cl-tiles.few { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .cl-tile { grid-column: span 2; padding: 10px 12px; }
+  .cl-tile:nth-child(-n+2) { grid-column: span 3; }
+  .cl-tile:nth-child(3):last-child { grid-column: span 6; }
+  .cl-tile b { font-size: 22px; }
+  .cl-tile b.words { font-size: 18px; line-height: 1.47; }
+  .cl-tile:nth-child(3):nth-last-child(2), .cl-tile:nth-child(4):last-child { grid-column: span 3; }
+  .cl-tile:only-child { grid-column: span 6; }
+}

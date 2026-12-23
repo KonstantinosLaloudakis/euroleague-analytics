@@ -1,44 +1,19 @@
 'use strict';
 
 /* Clubs page: the list without ?team=, one club with it, one team-season with ?team=&season=.
-   Numbers, wording and links come from ClubsCore (clubs-core.js); data from build_clubs.py. */
+   Numbers, wording and links come from ClubsCore (clubs-core.js), shared page pieces from ClubUI (club-ui.js); data from build_clubs.py. */
 
 const CL_DIR = 'data/clubs/';
 
-const cl = { index: null, rows: [], activeOnly: false, sort: Object.assign({}, ClubsCore.DEFAULT_SORT), club: null, leader: 'gp' };
+const cl = { index: null, rows: [], activeOnly: false, sort: Object.assign({}, ClubsCore.DEFAULT_SORT), club: null };
 
 const C = ClubsCore;
-const $ = id => document.getElementById(id);
-const esc = s => PlayerNames.escape(s);
-const teamName = t => TEAM_NAMES[t] || t;
-const logo = (t, size) => TeamLogos.html(t, { size: size || 22 });
-const card = (id, title, body) => '<section class="cl-card" aria-labelledby="' + id + '"><h2 id="' + id + '">' + title + '</h2>' + body + '</section>';
-const cellLink = (href, label) => '<a class="cl-link" href="' + esc(href) + '">' + label + '</a>';
+const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, topRow, steps, tabs, bindTabs, tilesHtml, RATING_NOTE } = ClubUI;
 const coachLink = c => (c.name ? cellLink('coaches.html?code=' + encodeURIComponent(c.code), esc(c.name)) : 'Unknown');
 const playerLink = p => PlayerLinks.link(p.name, null, { code: p.code });
 
 /* "2009-10 to 2026-27", breaking only around "to". */
 const spanHtml = (f, l) => C.span(f, l).replace(/\d{4}-\d{2}/g, '<span class="cl-nb">$&</span>');
-
-/* head = [label, left-aligned?]; the first column stays in place when the table scrolls sideways. */
-const table = (head, body, cls) => '<div class="scroll-x"><table class="cl-table' + (cls ? ' ' + cls : '') + '" data-sticky-cols="1"><thead><tr>'
-  + head.map(([label, left]) => '<th scope="col"' + (left ? ' class="l"' : '') + '>' + label + '</th>').join('')
-  + '</tr></thead><tbody>' + body + '</tbody></table></div>';
-
-/* ── Finish marks: one shape per finish, the same in the story, cards, chart and table ── */
-
-const SHAPES = {   // drawn around 0,0 in a 14 x 14 box
-  star: '<path d="M0.00 -6.20L1.70 -1.95L6.28 -1.64L2.76 1.30L3.88 5.74L0.00 3.30L-3.88 5.74L-2.76 1.30L-6.28 -1.64L-1.70 -1.95Z" fill="var(--accent-gold)"/>',
-  diamond: '<path d="M0-6 6 0 0 6-6 0Z" fill="var(--text-primary)"/>',
-  dot: '<circle r="4.5" fill="var(--text-primary)"/>',
-  ring: '<circle r="3.8" fill="none" stroke="var(--text-secondary)" stroke-width="1.8"/>',
-  dash: '<path d="M-5 0H5" stroke="var(--text-secondary)" stroke-width="2.4"/>',
-  cross: '<path d="M-4-4 4 4M4-4-4 4" stroke="var(--text-red)" stroke-width="2.2"/>',
-};
-const markSvg = finish => (C.mark(finish) ? '<svg class="cl-mark" viewBox="-7 -7 14 14" aria-hidden="true">' + SHAPES[C.mark(finish)] + '</svg>' : '');
-function finishHtml(row) {
-  return '<span class="cl-finish' + (row.finish === 'title' ? ' cl-champ' : row.finish === 'expelled' ? ' long' : '') + '">' + markSvg(row.finish) + C.finishText(row.finish, row.reached) + '</span>';
-}
 
 /* ── Page head ────────────────────────────────────────────────── */
 
@@ -103,14 +78,6 @@ function showList() {
 
 /* ── One club ─────────────────────────────────────────────────── */
 
-const RATING_NOTE = 'Rating = points a game better (+) or worse (−) than an average team of that season, adjusted for opponents and home court. '
-  + '<a href="about.html#clubs">How it works</a>';
-
-function tilesHtml(tiles) {
-  return '<div class="cl-tiles' + (tiles.length < 4 ? ' few' : '') + '" style="--n:' + tiles.length + '">' + tiles.map(t => '<div class="cl-tile"><b'
-    + (t.words ? ' class="words"' : '') + '>' + t.value + '</b><span>' + t.label + '</span>' + (t.small ? '<small>' + t.small + '</small>' : '') + '</div>').join('') + '</div>';
-}
-
 function storyCard(club) {
   if (club.story.length < 2) return '';
   const coaches = new Map(club.coaches.map(c => [c.code, c.name]));
@@ -118,7 +85,7 @@ function storyCard(club) {
     self: club.code, escape: esc, teamName: t => TEAM_NAMES[t], coachName: c => coaches.get(c),
     playerLink: code => (club.players[code] ? PlayerLinks.link(club.players[code], PlayerNames.full(club.players[code]), { code }) : null),
   };
-  return card('cl-story-h', 'The story', '<ol class="cl-story">' + club.story.map(s => '<li>' + (markSvg(s.kind) || '<i></i>') + C.storyHtml(s.text, deps) + '</li>').join('') + '</ol>');
+  return card('cl-story-h', 'The story', storyList(club.story, deps));
 }
 
 function bestCard(club) {
@@ -213,43 +180,16 @@ function drawChart(club) {
 
 function leadersCard(club) {
   if (!club.leaders.gp.length) return '';
-  return card('cl-leaders-h', 'Greatest players', '<p class="cl-lead">Totals for this club ' + C.SINCE + '.</p><div class="cl-tabs" role="tablist" aria-label="Ranked by">'
-    + C.LEADERS.map(([k, label]) => '<button type="button" class="cl-tab" role="tab" id="cl-tab-' + k + '" data-key="' + k + '" aria-controls="cl-leaders">' + label + '</button>').join('')
-    + '</div><div id="cl-leaders" role="tabpanel"></div>');
+  return card('cl-leaders-h', 'Greatest players', '<p class="cl-lead">Totals for this club ' + C.SINCE + '.</p>' + tabs('cl-leaders', 'cl-tab-', C.LEADERS, 'Ranked by'));
 }
 
-function renderLeaders() {
-  const key = cl.leader, club = cl.club;
-  C.LEADERS.forEach(([k]) => {
-    const b = $('cl-tab-' + k);
-    b.setAttribute('aria-selected', String(k === key));
-    b.tabIndex = k === key ? 0 : -1;
-  });
-  $('cl-leaders').setAttribute('aria-labelledby', 'cl-tab-' + key);
+function leadersTable(key) {
+  const club = cl.club;
   const label = C.LEADERS.find(([k]) => k === key)[1], games = key === 'gp';
   const body = C.leaderRows(club, key, cl.index).map((p, i) => '<tr><td class="rk">' + (i + 1) + '</td><td class="l">' + playerLink(p) + (p.now ? '<small>Played this season</small>' : '') + '</td>'
     + '<td><b>' + p.v.toLocaleString('en-US') + '</b></td>' + (games ? '' : '<td>' + p.gp + '</td><td>' + (p.v / p.gp).toFixed(1) + '</td>') + '<td class="span">' + spanHtml(p.f, p.l) + '</td></tr>').join('');
-  const head = ['#', 'Player', label].concat(games ? [] : ['Games', 'Per game'], 'Seasons');
-  $('cl-leaders').innerHTML = '<div class="scroll-x"><table class="cl-table" data-sticky-cols="2"><thead><tr>'
-    + head.map((h, i) => '<th scope="col"' + (i === 1 ? ' class="l"' : '') + '>' + h + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>';
-}
-
-function bindLeaders() {
-  const bar = document.querySelector('.cl-tabs');
-  if (!bar) return;
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('.cl-tab');
-    if (b) { cl.leader = b.dataset.key; renderLeaders(); }
-  });
-  bar.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const keys = C.LEADERS.map(([k]) => k);
-    cl.leader = keys[(keys.indexOf(cl.leader) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length];
-    renderLeaders();
-    $('cl-tab-' + cl.leader).focus();
-  });
-  renderLeaders();
+  const head = [['#'], ['Player', 1], [label]].concat(games ? [] : [['Games'], ['Per game']], [['Seasons']]);
+  return table(head, body, '', 2);
 }
 
 function recordsCard(club) {
@@ -273,16 +213,12 @@ function coachesCard(club) {
     + C.uncoachedText(club.totals.gp, club.coaches) + '</p>');
 }
 
-function topRow(back, label, button) {
-  return '<div class="cl-top"><a class="cl-back" href="' + esc(back) + '">&larr; ' + esc(label) + '</a>' + (button || '') + '</div>';
-}
-
 function showClub(club) {
   setHead({ title: teamName(club.code), sub: C.headline(club.totals), team: club.code, earlier: C.earlierText(club.earlier, club.totals.titles) });
   const now = club.active && cl.index.current.includes(club.code);
   $('cl-body').innerHTML = topRow(C.url(), 'All clubs', now ? '<a class="cl-btn" href="team.html?team=' + encodeURIComponent(club.code) + '">This season &rarr;</a>' : '')
     + tilesHtml(C.tiles(club)) + storyCard(club) + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
-  bindLeaders();
+  bindTabs('cl-leaders', 'cl-tab-', C.LEADERS.map(([k]) => k), leadersTable);
   drawChart(club);
   let width = window.innerWidth;
   window.addEventListener('resize', () => {
@@ -295,11 +231,6 @@ function showClub(club) {
 /* ── One team-season ──────────────────────────────────────────── */
 
 const ANNULLED = 'Includes games that were later annulled.';   // the lineup and rotation files were made with them
-
-function stepLinks(club, d) {
-  const step = (s, label, text) => (s == null ? '' : '<a class="cl-btn" href="' + esc(C.url(club.code, s)) + '" aria-label="' + label + ' ' + C.season(s) + '">' + text + '</a>');
-  return '<div class="cl-steps">' + step(d.prev, 'Previous season', d.prev == null ? '' : '‹ ' + C.season(d.prev)) + step(d.next, 'Next season', d.next == null ? '' : C.season(d.next) + ' ›') + '</div>';
-}
 
 /* Finish, coaches and playoff series, then whatever needs explaining about the season. */
 function factsCard(d) {
@@ -375,7 +306,7 @@ async function renderSeason(club, season) {
   const d = await fetchJSON(CL_DIR + club.code + '/' + season + '.json');
   const note = C.hasAnnulled(d.games) ? ANNULLED : '';
   $('cl-sub').textContent = C.finishText(d.row.finish, d.row.reached);
-  $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), stepLinks(club, d)) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
+  $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), steps(d.prev, d.next, s => C.url(club.code, s))) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
     + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
   RotationHeatCard.mount($('cl-rotation'), {
     team: club.code, season, picker: false, heading: 2, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,

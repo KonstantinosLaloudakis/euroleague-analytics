@@ -1,0 +1,257 @@
+/* The Seasons page as a whole (page-harness.js). The season in progress is made from a finished one, so nothing here changes with
+   the games being played. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { DOCS, json, open: openPage } = require('./page-harness.js');
+
+const open = (search, files) => openPage({ page: 'seasons.html', body: 'sn-body', title: 'sn-title', sub: 'sn-sub' }, search, files);
+const season = s => json('season_pages/' + s + '.json');
+const index = () => json('season_pages/index.json');
+const heads = html => [...html.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]);
+const cardOf = (html, id) => (html.split(/(?=<section )/).find(s => s.includes('<h2 id="' + id + '"')) || '');
+const rowsOf = html => html.split('<tr').slice(2).map(r => r.split('</tr>')[0]);
+// without the letters that stand in for a logo that does not load
+const textOf = html => html.replace(/<span class="team-badge"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const SECTIONS = ['sn-story-h', 'sn-playoffs-h', 'sn-standings-h', 'sn-ratings-h', 'sn-leaders-h', 'sn-best-h', 'sn-league-h'];
+
+/* The page of `s` as it would be while that season is the current one and unfinished. */
+function unfinished(s, change) {
+  const d = season(s), idx = index();
+  Object.assign(d, { status: 'playing', champion: null, runner_up: null, final: null, next: null, series: [], summary: [] });
+  const rows = [...d.ratings, ...['RS', 'TS'].flatMap(p => d.standings[p].flatMap(g => g.rows))];
+  rows.forEach(r => { r.finish = 'playing'; });
+  if (change) change(d);
+  idx.current = idx.season = s;
+  idx.seasons = idx.seasons.filter(r => r.season <= s);
+  Object.assign(idx.seasons[0], { status: 'playing', champion: null, runner_up: null, score: null });
+  return { ['season_pages/' + s + '.json']: d, 'season_pages/index.json': idx };
+}
+
+test('no season: the list, newest first, every season with a link', async () => {
+  const p = await open('');
+  assert.equal(p.title, 'Seasons');
+  assert.deepEqual(heads(p.body), ['sn-list-h']);
+  const want = index().seasons.map(r => r.season);
+  assert.deepEqual([...p.body.matchAll(/seasons\.html\?season=(\d{4})/g)].map(m => +m[1]), want);
+  assert.equal(rowsOf(p.body).length, want.length);
+  assert.deepEqual(p.asked.filter(f => /^season_pages\/\d/.test(f)), []);
+  assert.deepEqual(p.errors, []);
+});
+
+test('the list: champion, final, scorer and best rating; the stopped season has no champion', async () => {
+  const p = await open(''), row = s => rowsOf(p.body).find(t => t.includes('seasons.html?season=' + s + '"'));
+  const r = index().seasons.find(x => x.season === 2012);
+  assert.match(row(2012), /clubs\.html\?team=OLY&amp;season=2012/);
+  assert.match(row(2012), /series\.html\?season=2012&amp;id=final">100–88</);
+  assert.ok(row(2012).includes('player.html?code=' + r.scorer.code) && row(2012).includes('>' + r.scorer.v.toFixed(1) + ' '), 'scorer');
+  assert.ok(row(2012).includes('clubs.html?team=' + r.top.code + '&amp;season=2012') && row(2012).includes('+' + r.top.rating.toFixed(1)), 'rating');
+  assert.match(row(2019), /Stopped, no champion/);
+  assert.doesNotMatch(row(2019), /series\.html/);
+});
+
+test('the list: the current season is in progress, with no champion', async () => {
+  const p = await open('', unfinished(2012));
+  const tr = rowsOf(p.body)[0];
+  assert.match(tr, /In progress/);
+  assert.doesNotMatch(tr, /series\.html|Champion/);
+});
+
+test('2012-13: header, sections in order, links', async () => {
+  const p = await open('?season=2012'), d = season(2012);
+  assert.equal(p.title, '2012-13 season');
+  assert.equal(p.docTitle, '2012-13 season — EuroLeague Analytics');
+  assert.equal(p.sub, '24 teams, 4 groups, Top 16, best-of-five quarterfinals, Final Four');
+  assert.deepEqual(heads(p.body), SECTIONS);
+  for (const href of ['seasons.html"', 'seasons.html?season=2011"', 'seasons.html?season=2013"', 'clubs.html?team=OLY&amp;season=2012"',
+    'series.html?season=2012&amp;id=qf4"', 'series.html?season=2012&amp;id=final"', 'replay.html?season=2012&amp;game=253"', 'player.html?code=000129"']) {
+    assert.ok(p.body.includes('href="' + href), href);
+  }
+  assert.match(textOf(p.body), /Champions Olympiacos/);
+  assert.match(textOf(p.body), /won the title with only the 5th-best rating/);
+  assert.doesNotMatch(p.body, /index\.html|undefined|NaN|>null|\{[tp]:/);
+  assert.equal((cardOf(p.body, 'sn-ratings-h').match(/<li/g) || []).length, d.ratings.length);
+  const rows = d.standings.RS.concat(d.standings.TS).reduce((n, g) => n + g.rows.length, 0);
+  assert.equal((cardOf(p.body, 'sn-standings-h').match(/<tr><td/g) || []).length, rows);
+  assert.match(cardOf(p.body, 'sn-leaders-h'), /Players with at least 16 games \(half of the most any club played\)\./);
+  assert.deepEqual(p.errors, []);
+});
+
+test('the shown numbers are those of the file', async () => {
+  const p = await open('?season=2012'), d = season(2012);
+  const ratings = cardOf(p.body, 'sn-ratings-h').split('<li').slice(1);
+  d.ratings.forEach((r, i) => {
+    assert.ok(textOf('<li' + ratings[i]).includes(r.w + '–' + r.l), r.code);
+    assert.ok(ratings[i].includes('>' + (r.rating < 0 ? '−' : r.rating > 0 ? '+' : '') + Math.abs(r.rating).toFixed(1) + '<'), r.code);
+  });
+  const leaders = rowsOf(p.el('sn-leaders').innerHTML);
+  d.leaders.pts.forEach((x, i) => assert.ok(leaders[i].includes('code=' + x.code) && leaders[i].includes('>' + x.gp + '<') && leaders[i].includes('>' + x.v.toFixed(1) + '<'), x.name));
+  const best = rowsOf(p.el('sn-best').innerHTML);
+  d.best_games.pts.forEach((x, i) => assert.ok(best[i].includes('>' + x.v + '<') && best[i].includes(x.score.join('–')) && best[i].includes('game=' + x.gamecode), x.name));
+  assert.equal(best.length, d.best_games.pts.length);
+});
+
+test('tabs: arrows move along them and fill the panel', async () => {
+  const p = await open('?season=2012'), d = season(2012);
+  const key = (panel, k) => p.el(panel + '-tabs').listeners.keydown.forEach(fn => fn({ key: k, preventDefault() {} }));
+  key('sn-leaders', 'ArrowRight');
+  assert.equal(p.el('sn-tab-reb').attrs['aria-selected'], 'true');
+  assert.equal(p.el('sn-tab-pts').tabIndex, -1);
+  assert.equal(p.el('sn-tab-reb').focused, true);
+  assert.ok(p.el('sn-leaders').innerHTML.includes('code=' + d.leaders.reb[0].code));
+  key('sn-leaders', 'ArrowRight');
+  assert.equal(p.el('sn-tab-ast').attrs['aria-selected'], 'true');   // on from the tab it is on, not from the first
+  key('sn-leaders', 'ArrowLeft');
+  key('sn-leaders', 'ArrowLeft');
+  key('sn-leaders', 'ArrowLeft');
+  assert.equal(p.el('sn-tab-impact').attrs['aria-selected'], 'true');
+  assert.match(p.el('sn-leaders').innerHTML, /Impact/);
+  key('sn-best', 'ArrowLeft');
+  assert.equal(p.el('sn-btab-pir').attrs['aria-selected'], 'true');
+  assert.ok(p.el('sn-best').innerHTML.includes('game=' + d.best_games.pir[0].gamecode));
+});
+
+test('no impact file of the season: no impact tab', async () => {
+  const d = season(2012);
+  d.leaders.impact = [];
+  const p = await open('?season=2012', { 'season_pages/2012.json': d });
+  assert.doesNotMatch(p.body, /Impact/);
+});
+
+test('2007-08: three groups and the Top 16, best-of-three, no previous season', async () => {
+  const p = await open('?season=2007');
+  assert.match(p.sub, /3 groups, Top 16, best-of-three/);
+  const card = cardOf(p.body, 'sn-standings-h');
+  assert.equal((card.match(/<h3>Group [A-C]<\/h3>/g) || []).length, 3);
+  assert.equal((card.match(/<h3>Top 16, group [D-G]<\/h3>/g) || []).length, 4);
+  assert.doesNotMatch(p.body, /Previous season/);
+  assert.match(p.body, /Next season 2008-09/);
+});
+
+test('2019-20: stopped, no champion, no playoffs, nobody missed them; the rest shows', async () => {
+  const p = await open('?season=2019');
+  assert.match(p.body, /Stopped, no champion/);
+  assert.match(p.body, /stopped early and never finished/);
+  assert.deepEqual(heads(p.body), SECTIONS.filter(s => s !== 'sn-playoffs-h'));
+  assert.doesNotMatch(p.body, /Champions|[Mm]issed|cl-finish/);
+});
+
+test('2021-22: expelled clubs out of the table with their note, player and league numbers explained', async () => {
+  const p = await open('?season=2021'), d = season(2021), t = textOf(p.body);
+  assert.match(t, /expelled CSKA Moscow[ ,].*annulled all their results/);
+  assert.match(t, /Players’ numbers still count those games/);
+  assert.match(t, /[Pp]ace and points.*(Pace page).*include the annulled games/);
+  const table = cardOf(p.body, 'sn-standings-h');
+  for (const e of d.standings.expelled) {
+    assert.ok(rowsOf(table).every(r => !r.includes('team=' + e.code + '&')), e.code);
+    assert.ok(cardOf(p.body, 'sn-ratings-h').split('<li').every(r => !r.includes('team=' + e.code + '&')), e.code);
+    assert.ok(t.includes(e.w + '–' + e.l), e.code);
+  }
+});
+
+test('2022-23: the official record in the table and a note with the record as played', async () => {
+  const p = await open('?season=2022');
+  const card = cardOf(p.body, 'sn-standings-h');
+  const tr = rowsOf(card).find(r => r.includes('team=PAN&'));
+  assert.match(tr, />9–23</);
+  assert.match(textOf(card), /two wins off Panathinaikos.*officially 9–23\. The record as played was 11–23\./);
+});
+
+test('2023-24: the play-in games open in Replay', async () => {
+  const p = await open('?season=2023'), card = cardOf(p.body, 'sn-playoffs-h');
+  assert.match(card, /Play-in/);
+  assert.match(card, /replay\.html\?season=2023&amp;game=307/);
+});
+
+test('an unfinished season: so far, no champion, a link to the Season Hub', async () => {
+  const p = await open('?season=2012', unfinished(2012));
+  assert.match(p.body, /In progress/);
+  assert.match(p.body, /href="index\.html"/);
+  assert.match(p.body, /Standings so far/);
+  assert.doesNotMatch(p.body, /Champions|Final standings|Lost the final|Season stopped|cl-finish|Next season/);
+  assert.deepEqual(heads(p.body), SECTIONS.filter(s => !['sn-story-h', 'sn-playoffs-h'].includes(s)));
+  assert.match(p.body, /has played so far/);
+});
+
+test('between the semifinals and the final: results so far, still no champion', async () => {
+  const files = unfinished(2012, d => {
+    d.series = season(2012).series.filter(s => s.round === 'sf');
+    d.ratings.find(r => r.code === 'CSK').finish = 'ff';
+  });
+  const p = await open('?season=2012', files);
+  assert.match(cardOf(p.body, 'sn-playoffs-h'), /Semifinals/);
+  assert.doesNotMatch(p.body, /Champions|Final standings|<h3>Final</);
+});
+
+test('a current season without games: not in the list, and its address says so', async () => {
+  const idx = index();
+  idx.seasons = idx.seasons.filter(r => r.status !== 'playing');
+  idx.current = null;
+  idx.season = idx.seasons[0].season;
+  const files = { 'season_pages/index.json': idx };
+  const list = await open('', files);
+  assert.equal(rowsOf(list.body).length, idx.seasons.length);
+  assert.doesNotMatch(list.body, /In progress/);
+  const p = await open('?season=' + (idx.season + 1), files);
+  assert.match(p.body, /We don’t have this season/);
+});
+
+test('a bad address: a message with a way back, no request for a season file, nothing echoed', async () => {
+  for (const q of ['?season=2012-13', '?season=1999', '?season=%3Cscript%3E']) {
+    const p = await open(q);
+    assert.equal(p.title, 'Season not found', q);
+    assert.match(p.body, /We don’t have this season[\s\S]*href="seasons\.html"/);
+    assert.doesNotMatch(p.body, /<script|1999|2012-13/);
+    assert.deepEqual(p.asked.filter(f => /^season_pages\/\d/.test(f)), []);
+    assert.deepEqual(p.errors, []);
+  }
+});
+
+test('a file that does not load shows the load error', async () => {
+  for (const [q, f] of [['', 'season_pages/index.json'], ['?season=2012', 'season_pages/index.json'], ['?season=2012', 'season_pages/2012.json']]) {
+    const p = await open(q, { [f]: null });
+    assert.match(p.body, /Couldn&#39;t load the data/, q + f);
+    assert.equal(p.errors.length, 1);
+    assert.equal(p.body.includes('href="seasons.html">&larr;'), f.endsWith('2012.json'));
+  }
+});
+
+test('without the club and player indexes the page still reads, with names instead of links', async () => {
+  const p = await open('?season=2012', { 'clubs/index.json': null, 'current/player_index.json': null });
+  assert.deepEqual(heads(p.body), SECTIONS);
+  assert.doesNotMatch(p.body + p.el('sn-leaders').innerHTML, /clubs\.html|player\.html/);
+  assert.match(textOf(p.body), /Champions Olympiacos/);
+});
+
+test('every value from the data is escaped', async () => {
+  const bad = '<img src=x>', d = season(2012), idx = index();
+  d.summary = [{ kind: 'title', text: bad + ' {t:' + bad + '} {p:' + bad + '}' }];
+  d.leaders.pts[0].name = d.best_games.pts[0].name = bad;
+  d.leaders.pts[0].teams = [bad];
+  d.ratings[0].code = bad;
+  d.standings.RS[0].rows[0].code = d.standings.RS[0].rows[0].w = d.standings.RS[0].rows[0].pos = bad;
+  d.standings.RS[0].group = bad;
+  d.series[0].home = bad;
+  d.series[1].score = [bad, bad];
+  d.final.score = [bad, bad];
+  d.best_games.pts[0].opp = d.best_games.pts[0].v = bad;
+  d.format.teams = bad;
+  const row = idx.seasons.find(r => r.season === 2012);
+  row.champion = row.scorer.name = row.top.code = bad;
+  row.score = [bad, bad];
+  const files = { 'season_pages/2012.json': d, 'season_pages/index.json': idx };
+  const p = await open('?season=2012', files), list = await open('', files);
+  const all = p.body + p.el('sn-leaders').innerHTML + p.el('sn-best').innerHTML + list.body;
+  assert.doesNotMatch(all, /<img src=x/i);
+  assert.match(all, /&lt;img src=x&gt;/);
+});
+
+test('every season on disk renders without a gap', async () => {
+  for (const f of fs.readdirSync(path.join(DOCS, 'data/season_pages')).filter(f => /^\d/.test(f))) {
+    const p = await open('?season=' + f.slice(0, 4));
+    const all = p.body + p.el('sn-leaders').innerHTML + p.el('sn-best').innerHTML;
+    assert.doesNotMatch(all, /undefined|NaN|>null|\{[tp]:/, f);
+    assert.deepEqual(p.errors, [], f);
+  }
+});

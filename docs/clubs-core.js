@@ -139,14 +139,15 @@
   /* ── Story ──────────────────────────────────────────────────── */
 
   /* Fills {t:CODE} club, {p:code} player, {c:code} coach and {s:2012} season with links; everything else is escaped.
-     deps: self (this club's code, never linked), escape, teamName(code), playerLink(code) -> ready HTML, coachName(code). */
+     deps: self (this club's code, never linked), escape, teamName(code), teamUrl(code) -> address or null (default: the club's page), playerLink(code) -> ready HTML, coachName(code). */
   function storyHtml(text, deps) {
     const esc = deps.escape;
     const a = (href, label) => '<a href="' + esc(href) + '">' + esc(label) + '</a>';
     const fill = {
       t: id => {
         const name = deps.teamName(id);
-        return name && id !== deps.self ? a(url(id), name) : esc(name || id);
+        const href = name && id !== deps.self ? (deps.teamUrl ? deps.teamUrl(id) : url(id)) : null;
+        return href ? a(href, name) : esc(name || id);
       },
       p: id => deps.playerLink(id) || esc(id),
       c: id => {

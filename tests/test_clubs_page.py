@@ -21,7 +21,7 @@ def _clubs():
 def test_page_shell_and_scripts_in_order():
     html = _read(DOCS / "clubs.html")
     order = ["names.js", "nav.js", "constants.js", "team-logos.js", "player-links.js", "scroll-hint.js", "error-state.js",
-             "rotation-heat-core.js", "rotation-heat.js", "clubs-core.js", "clubs.js", "updated-stamp.js"]
+             "rotation-heat-core.js", "rotation-heat.js", "clubs-core.js", "club-ui.js", "clubs.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
     assert 'id="last-updated"' in html
@@ -43,7 +43,7 @@ def test_page_handles_bad_addresses_and_failures():
 
 
 def test_page_uses_the_shared_helpers():
-    js = _read(DOCS / "clubs.js")
+    js = _read(DOCS / "clubs.js") + _read(DOCS / "club-ui.js")
     for text in ("TeamLogos.html(", "PlayerLinks.link(", "PlayerNames.", "teamInk(", "teamName(", "ClubsCore"):
         assert text in js, text
     assert "about.html#clubs" in js
@@ -59,7 +59,7 @@ def test_club_sections_in_the_agreed_order():
 
 
 def test_phone_controls_are_44px_and_tables_scroll_inside():
-    html, js = _read(DOCS / "clubs.html"), _read(DOCS / "clubs.js")
+    html, js = _read(DOCS / "club-ui.css"), _read(DOCS / "clubs.js")
     for sel in (r"\.cl-btn", r"\.cl-tab", r"\.cl-back"):
         assert re.search(sel + r"\s*\{[^}]*min-height: 44px", html), sel
     assert js.count("data-sticky-cols") >= 1 and 'class="scroll-x"' in js
@@ -71,8 +71,8 @@ def _phone_css():
 
 
 def test_phone_details_of_the_club_page():
-    html, phone = _read(DOCS / "clubs.html"), _phone_css()
-    assert re.search(r"\.cl-tabs \{[^}]*flex-wrap: wrap", html)
+    phone = _phone_css()
+    assert re.search(r"\.cl-tabs \{[^}]*flex-wrap: wrap", _read(DOCS / "club-ui.css"))
     # one line instead of a stack of coaches
     assert re.search(r"\.cl-coach-all \{ display: none", phone) and re.search(r"\.cl-coach-main \{ display: inline", phone)
     # the player's tap area ends where the link to the game begins
@@ -160,11 +160,6 @@ def test_search_has_club_names_on_every_page():
         html = _read(page)
         if 'src="nav.js"' in html:
             assert 'src="constants.js"' in html, page.name
-
-
-def test_nothing_links_to_a_page_that_is_not_built():
-    for p in [*DOCS.glob("*.html"), *DOCS.glob("*.js")]:
-        assert "seasons.html" not in _read(p), p.name
 
 
 # ── Documentation ────────────────────────────────────────────────────────────

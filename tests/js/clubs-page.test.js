@@ -1,71 +1,12 @@
-/* The Clubs page as a whole: its real scripts, in the order of clubs.html, run in a vm context with a small stand-in for the document.
-   Files come from docs/ unless a test replaces them. No number of the current season is pinned. */
+/* The Clubs page as a whole (page-harness.js). No number of the current season is pinned. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
-const DOCS = path.join(__dirname, '../../docs');
-const HTML = fs.readFileSync(path.join(DOCS, 'clubs.html'), 'utf8');
-const SKIP = ['nav.js', 'scroll-hint.js', 'updated-stamp.js'];   // they draw outside the page's own part
-const SCRIPTS = [...HTML.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s));
-const json = f => JSON.parse(fs.readFileSync(path.join(DOCS, 'data', f), 'utf8'));
+const { DOCS, json, open: openPage } = require('./page-harness.js');
 
-function element() {
-  const parts = new Map();   // '.name' -> element, for the classes written into innerHTML
-  const el = {
-    innerHTML: '', textContent: '', hidden: false, dataset: {}, clientWidth: 0, attrs: {}, listeners: {},
-    style: { setProperty(k, v) { el.style[k] = v; } },
-    setAttribute(k, v) { el.attrs[k] = v; }, removeAttribute(k) { delete el.attrs[k]; },
-    addEventListener(t, fn) { (el.listeners[t] || (el.listeners[t] = [])).push(fn); },
-    querySelector(sel) {
-      if (!new RegExp('class="(?:[^"]* )?' + sel.slice(1) + '[ "]').test(el.innerHTML)) return null;
-      if (!parts.has(sel)) parts.set(sel, element());
-      return parts.get(sel);
-    },
-    querySelectorAll: () => [], scrollIntoView() {}, focus() {},
-  };
-  return el;
-}
-
-/* Loads the page at `search` and waits until it stops asking for files. `files`: path under data/ -> replacement, or null for a failed request. */
-async function open(search, files = {}) {
-  const els = new Map(), asked = [], errors = [];
-  const get = id => {   // an element exists once its tag is in clubs.html or in something the page wrote
-    if (els.has(id)) return els.get(id);
-    const tag = [HTML, ...[...els.values()].map(e => e.innerHTML)].map(h => new RegExp('<[^>]* id="' + id + '"[^>]*>([^<]*)').exec(h)).find(Boolean);
-    if (!tag) return null;
-    els.set(id, Object.assign(element(), { hidden: / hidden[ >]/.test(tag[0]), textContent: tag[1] }));
-    return els.get(id);
-  };
-  get('cl-body').attrs['aria-busy'] = 'true';
-  const page = element();
-  const document = {
-    title: '', readyState: 'complete', body: element(), getElementById: get, querySelector: s => (s === '.cl-page' ? page : get('cl-body').querySelector(s)),
-    querySelectorAll: () => [], addEventListener() {},
-  };
-  const sandbox = {
-    document, location: { search, hash: '' }, URLSearchParams, innerWidth: 1280, addEventListener() {},
-    setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
-    console: { error: (...a) => errors.push(a), warn() {}, log() {} },
-    fetch: async url => {
-      const f = url.replace(/^data\//, '');
-      asked.push(f);
-      if (f in files) return files[f] === null ? { ok: false, status: 404 } : { ok: true, json: async () => files[f] };
-      return fs.existsSync(path.join(DOCS, 'data', f)) ? { ok: true, json: async () => json(f) } : { ok: false, status: 404 };
-    },
-  };
-  sandbox.window = sandbox;
-  vm.createContext(sandbox);
-  for (const s of SCRIPTS) vm.runInContext(fs.readFileSync(path.join(DOCS, s), 'utf8'), sandbox, { filename: s });
-  for (let quiet = 0, n = asked.length; quiet < 5; n = asked.length) {
-    await new Promise(r => setImmediate(r));
-    quiet = asked.length === n && get('cl-body').attrs['aria-busy'] === undefined ? quiet + 1 : 0;
-  }
-  const text = id => (get(id) ? get(id).textContent : null);
-  return { body: get('cl-body').innerHTML, el: get, title: text('cl-title'), sub: text('cl-sub'), docTitle: document.title, asked, errors };
-}
+const open = (search, files) => openPage({ page: 'clubs.html', body: 'cl-body', title: 'cl-title', sub: 'cl-sub' }, search, files);
 
 const heads = html => [...html.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]);
 /* The card with this heading id, up to the next card. */

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Seasons — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Every EuroLeague season since 2007-08: champion and final, standings, playoffs, team ratings, stat leaders, best games and how the league played.">
+  <meta property="og:title" content="Seasons — EuroLeague Analytics">
+  <meta property="og:description" content="Champion, standings, playoffs, leaders and best games of every EuroLeague season since 2007-08.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .sn-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .sn-inline { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
+    .sn-inline:hover, .sn-inline:focus-visible { color: var(--text-purple); }
+
+    .sn-hero { display: flex; gap: 18px; align-items: flex-start; }
+    .sn-hero > div { min-width: 0; }
+    .sn-hero.champ { border-color: var(--accent-gold); }
+    .sn-hero p { font-size: 14px; line-height: 1.55; color: var(--text-secondary); margin: 2px 0 0; }
+    .sn-hero p b { color: var(--text-primary); }
+    .sn-champion .cl-link, .sn-status { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.25; }
+    .sn-champion .team-logo-wrap { display: none; }
+    .sn-links { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; margin-top: 8px; font-size: 13px; }
+    .sn-links .cl-link { color: var(--text-blue); min-height: 44px; }
+    .sn-notice .cl-lead:last-child { margin: 0; }
+
+    .cl-card h3 { margin: 16px 0 8px; }
+    .sn-series { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .sn-series li { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px 4px; min-width: 0; }
+    .sn-side { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--text-secondary); }
+    .sn-side .cl-link { color: inherit; font-weight: 400; min-height: 32px; }
+    .sn-side b { font-family: 'Outfit', sans-serif; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .sn-side.won, .sn-side.won .cl-link { color: var(--text-primary); font-weight: 700; }
+    .sn-foot { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; border-top: 1px solid var(--border); margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+    .sn-foot span { margin-right: auto; }
+    .sn-foot .cl-link { color: var(--text-blue); min-height: 32px; }
+
+    .sn-stand td.team .cl-link, .sn-list td.team .cl-link { line-height: 1.25; }
+    /* equal columns from group to group, where the longest name still fits */
+    @media (min-width: 800px) {
+      .sn-stand { table-layout: fixed; }
+      .sn-stand th:nth-child(1) { width: 44px; }
+      .sn-stand th:nth-child(3) { width: 90px; }
+      .sn-stand th:nth-child(4) { width: 90px; }
+      .sn-stand.has-finish th:nth-child(4) { width: 210px; }
+      .sn-stand.has-finish th:nth-child(5) { width: 90px; }
+    }
+
+    .sn-rate { list-style: none; margin: 0; padding: 0; }
+    .sn-rate li { display: grid; grid-template-columns: 24px 210px minmax(0, 1fr) 48px; gap: 0 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .sn-rate li:last-child { border-bottom: 0; }
+    .sn-rate .rk { color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .sn-rate .tm { min-width: 0; }
+    .sn-rate small { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12px; color: var(--text-muted); padding-left: 32px; }
+    .sn-rate .bar { position: relative; height: 14px; }
+    .sn-rate .bar i { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--border-hover); }
+    .sn-rate .bar b { position: absolute; top: 0; bottom: 0; }
+    .sn-rate .bar b.up { background: #3b82f6; border-radius: 0 4px 4px 0; }
+    .sn-rate .bar b.down { background: var(--accent-red); border-radius: 4px 0 0 4px; }
+    .sn-rate .val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .sn-code, .sn-stand .sn-under { display: none; }
+
+    @media (max-width: 640px) {
+      .sn-hero { gap: 12px; }
+      .sn-hero > .team-logo-wrap .team-logo { width: 44px; height: 44px; }
+      .sn-champion .cl-link, .sn-status { font-size: 22px; }
+      .sn-series { grid-template-columns: minmax(0, 1fr); }
+      .sn-side .cl-link, .sn-foot .cl-link { min-height: 44px; }
+      .sn-page .cl-tabs { gap: 4px; }
+      .sn-page .cl-tab { min-width: 44px; }
+      .sn-inline { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .sn-stand td.team, .sn-list td.team { white-space: normal; }
+      .sn-stand td.team .cl-link, .sn-list td.team .cl-link { gap: 6px; }
+      /* the finish goes under the team's name, so that the whole table fits */
+      .sn-stand .fin, .sn-stand th:has(.sn-fin-h) { display: none; }
+      .sn-stand .sn-under { display: block; padding-left: 28px; margin-top: -8px; padding-bottom: 4px; }
+      .sn-page td .player-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+      .sn-full { display: none; }
+      .sn-code { display: inline; }
+      .sn-rate li { grid-template-columns: 18px 132px minmax(0, 1fr) 40px; gap: 0 6px; }
+      .sn-rate .tm .cl-link { gap: 6px; font-size: 13px; line-height: 1.2; }
+      .sn-rate small { padding-left: 0; gap: 0 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page sn-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="sn-title">Seasons</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle" id="sn-sub">Every EuroLeague season since 2007-08</p>
+    </header>
+
+    <div id="sn-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="player-links.js"></script>
+  <script src="club-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="seasons-core.js"></script>
+  <script src="seasons.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
