@@ -75,6 +75,15 @@ test('Records: each single-game list links the season of each row, never inside 
   }
 });
 
+test('Records: the line under a name is in separate parts, so a phone can wrap it without a stray separator', async () => {
+  const p = await records(), w = p.global;
+  for (const [file, render] of [['comebacks', 'renderComebacks'], ['game_highs', 'renderHighs'], ['game_winners', 'renderWinners']]) {
+    const metas = [...w[render](json('current/' + file + '.json')).matchAll(/<span class="p-meta meta-line">(.*)<\/span>\n/g)].map(m => m[1]);
+    assert.ok(metas.some(m => m.includes('seasons.html')), file);
+    for (const m of metas) assert.ok(m.startsWith('<span>') && !m.replace(/<[^>]*>/g, '').includes('·'), m);
+  }
+});
+
 test('Records is the same without the list of seasons', async () => {
   const p = await records(without()), q = await records();
   assert.doesNotMatch(p.body, /seasons\.html/);

@@ -70,7 +70,7 @@ function annulledCard(d) {
   const note = d.notes.find(n => n.key === 'annulled');
   if (!note) return '';
   const names = note.teams.map(t => textLink(t, d.season));
-  const who = d.summary.some(s => s.kind === 'expelled') ? 'Those clubs are'
+  const who = d.summary.some(s => s.kind === 'expelled') ? 'The expelled clubs are'
     : 'The league expelled ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' : '') + names[names.length - 1]
       + ' during the season and annulled their results. They are';
   return '<section class="cl-card sn-notice" aria-label="Annulled results"><p class="cl-lead">' + who
@@ -176,9 +176,10 @@ function leagueCard(d) {
   if (!tiles.length) return '';
   const now = d.status === 'playing';
   const part = now && Object.values(d.trend).some(t => t.diff != null)
-    ? '<p class="cl-note">This season’s numbers come from the games played so far and are compared with the whole of ' + esc(C.season(d.season - 1)) + '.</p>' : '';
+    ? '<p class="cl-note">This season’s numbers come from games played so far and are compared with ' + esc(C.season(d.season - 1)) + ', counted the same way.</p>' : '';
   return card('sn-league-h', now ? 'The league so far' : 'The league that season', tilesHtml(tiles) + part
-    + '<p class="cl-note">Pace and points a game as on the <a href="pace.html">Pace page</a>.</p>');
+    + '<p class="cl-note">Pace and points a game as on the <a href="pace.html">Pace page</a>: regular season ' + (d.format.top16 ? 'and Top 16 ' : '')
+    + 'only. The three-point share counts every game.</p>');
 }
 
 function showSeason(d) {
@@ -199,13 +200,22 @@ function showUnknownSeason() {
   });
 }
 
+/* The league rows of pace.json; null when it fails or takes over 3 s, as with the link helpers. Never rejects. */
+const paceLeague = () => Promise.race([
+  fetchJSON('data/current/pace.json').then(d => d.league).catch(() => null),
+  new Promise(resolve => setTimeout(resolve, 3000, null)),
+]);
+
 async function init() {
   const season = S.parseQuery(location.search);
   try {
     sn.index = await fetchJSON(SN_DIR + 'index.json');
-    if (season !== null && !sn.index.seasons.some(r => r.season === season)) showUnknownSeason();
+    const row = sn.index.seasons.find(r => r.season === season);
+    if (season !== null && !row) showUnknownSeason();
     else {
-      const [page] = await Promise.all([season === null ? null : fetchJSON(SN_DIR + season + '.json'), PlayerLinks.ready, ClubLinks.ready]);
+      const [page, pace] = await Promise.all([row ? fetchJSON(SN_DIR + season + '.json') : null,
+        row && row.status === 'playing' ? paceLeague() : null, PlayerLinks.ready, ClubLinks.ready]);
+      if (pace) page.trend = S.liveTrend(page.trend, season, pace);
       if (page) showSeason(page);
       else showList();
     }

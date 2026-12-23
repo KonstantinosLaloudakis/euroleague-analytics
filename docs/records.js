@@ -199,6 +199,11 @@ function seasonLink(season, label) {
     return label ? SeasonLinks.link(season, esc(label)) : '';
 }
 
+/* The line under a name, one span for each part: the separators come from records.html, and a phone has none. */
+function metaParts(parts) {
+    return parts.filter(Boolean).map(p => `<span>${p}</span>`).join('');
+}
+
 function showMoreBtn(n, all) {
     if (n <= TOP_INITIAL) return '';
     return `<button class="show-more-btn">${all ? `Show all ${n}` : `Show top ${Math.min(n, TOP_EXTENDED)}`} ↓</button>`;
@@ -234,12 +239,12 @@ function renderComebackCard(rows, title, sub, titleCls, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${esc(teamName(r.winner, r.winner_name))} ${sep} ${esc(teamName(r.loser, r.loser_name))}`, esc(`${r.winner_name} ${sep} ${r.loser_name}`));
-        const meta = [seasonLink(r.season, r.season_label), stageLabel(r)].filter(Boolean).join(' · ');
+        const meta = metaParts([seasonLink(r.season, r.season_label), stageLabel(r)]);
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
             <span class="p-name">${game}${newTag(r.season, current)}</span>
-            <span class="p-meta">${meta}</span>
+            <span class="p-meta meta-line">${meta}</span>
           </td>
           <td class="val-deficit">${r.deficit}
             <span class="p-meta">trailed ${r.trailing} · ${periodLabel(r.quarter)} ${clockLabel(r.clock)}</span>
@@ -277,12 +282,12 @@ function renderHighCard(rows, c, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${sep} ${esc(teamName(r.opp))}`, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
-        const meta = [esc(teamName(r.team)), seasonLink(r.season, r.season_label), stageLabel(r)].filter(Boolean).join(' · ');
+        const meta = metaParts([esc(teamName(r.team)), seasonLink(r.season, r.season_label), stageLabel(r)]);
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
             <span class="p-name">${playerLink(r)}${newTag(r.season, current)}</span>
-            <span class="p-meta">${meta}</span>
+            <span class="p-meta meta-line">${meta}</span>
           </td>
           <td>
             <span class="p-name">${game}</span>
@@ -312,12 +317,12 @@ function renderShotCard(rows, title, sub, titleCls, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep    = r.home ? 'vs' : '@';
         const game   = replayLink(r, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`), esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
-        const meta   = [game, seasonLink(r.season, r.season_label), stageLabel(r)].filter(Boolean).join(' · ');
+        const meta   = metaParts([game, seasonLink(r.season, r.season_label), stageLabel(r)]);
         const buzzer = r.buzzer ? '<span class="gw-buzzer">BUZZER</span>' : '';
         return `<tr class="${rowCls(r, i)}">
           <td>
             <span class="p-name">${playerLink(r)}${newTag(r.season, current)}</span>
-            <span class="p-meta">${meta}</span>
+            <span class="p-meta meta-line">${meta}</span>
           </td>
           <td>
             <span class="p-name">${r.shot} · ${periodLabel(r.quarter)} ${clockLabel(r.clock)}${buzzer}</span>

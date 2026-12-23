@@ -108,3 +108,55 @@ test('trends: the change in words; a number that is missing is left out', () => 
   const gaps = { pace: { v: null, prev: null, diff: null }, pts: { v: 75, prev: null, diff: null }, fg3_rate: { v: null, prev: 30, diff: null } };
   assert.deepEqual(S.trendTiles(gaps, 2007).map(x => [x.key, x.change]), [['pts', '']]);
 });
+
+/* this season's pace and points come from pace.json, which is newer than the season's file */
+const league = () => json('current/pace.json').league;
+const oneDecimal = v => Number(v.toFixed(1));
+const gaps = () => ({ v: null, prev: null, diff: null });
+const empty = () => ({ pace: gaps(), pts: gaps(), fg3_rate: { v: 34.5, prev: 32.8, diff: 1.7 } });
+
+test('liveTrend: on the same pace.json it gives what Python wrote for every completed season', () => {
+  const rows = json('season_pages/index.json').seasons.filter(r => r.status !== 'playing');
+  assert.ok(rows.length > 0);
+  for (const r of rows) {
+    const t = season(r.season).trend;
+    assert.deepEqual(S.liveTrend(Object.assign({}, t, { pace: gaps(), pts: gaps() }), r.season, league()), t, String(r.season));
+  }
+});
+
+test('liveTrend: the latest season takes the numbers of pace.json, however old its own are', () => {
+  const s = json('season_pages/index.json').season, t = season(s).trend, rows = league();
+  const got = S.liveTrend(t, s, rows);
+  for (const [key, field] of [['pace', 'pace'], ['pts', 'pts_per_game']]) {
+    const [v, prev] = [s, s - 1].map(y => rows.find(r => r.season === y)[field]);
+    assert.deepEqual(got[key], { v, prev, diff: oneDecimal(oneDecimal(v) - oneDecimal(prev)) }, key);
+  }
+  assert.deepEqual(got.fg3_rate, t.fg3_rate);
+});
+
+test('liveTrend: the difference is between the numbers as shown, rounded as seasons.trend does', () => {
+  // the expected values are those of seasons.trend
+  for (const [v, prev, diff] of [[70.25, 70.15, 0.1], [72.05, 71.95, 0], [80, 80.04, 0], [0.15, 0.25, -0.2], [73.78, 75.37, -1.6]]) {
+    const got = S.liveTrend(empty(), 1, [{ season: 1, pace: v, pts_per_game: v }, { season: 0, pace: prev, pts_per_game: prev }]);
+    assert.ok(Object.is(got.pace.diff, diff), v + ' ' + prev + ' ' + got.pace.diff);
+    assert.deepEqual(got.pts, got.pace);
+  }
+});
+
+test('liveTrend: without a usable number the given values stay; a season before is not needed', () => {
+  const t = { pace: { v: 70, prev: 69, diff: 1 }, pts: { v: 80, prev: 79, diff: 1 }, fg3_rate: { v: 34.5, prev: 32.8, diff: 1.7 } };
+  for (const bad of [null, undefined, {}, 'x', [], [null], [{ season: 2011, pace: 71, pts_per_game: 81 }],
+    [{ season: 2012, pace: null, pts_per_game: 'x' }, { season: 2011, pace: 71, pts_per_game: 81 }]]) {
+    assert.deepEqual(S.liveTrend(t, 2012, bad), t, JSON.stringify(bad));
+  }
+  assert.deepEqual(S.liveTrend(t, 2012, [{ season: 2012, pace: 71, pts_per_game: null }]),
+    { pace: { v: 71, prev: null, diff: null }, pts: t.pts, fg3_rate: t.fg3_rate });
+});
+
+test('liveTrend: nothing given to it is changed', () => {
+  const t = empty(), rows = league(), before = JSON.stringify([t, rows]);
+  const got = S.liveTrend(t, json('season_pages/index.json').season, rows);
+  assert.notStrictEqual(got, t);
+  assert.ok(got.pace.v != null);
+  assert.equal(JSON.stringify([t, rows]), before);
+});

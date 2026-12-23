@@ -111,7 +111,7 @@ test('the shown numbers are those of the file', async () => {
 test('the league card: a season being played is called so far and compared as such', async () => {
   const now = cardOf((await open('?season=2012', unfinished(2012))).body, 'sn-league-h');
   assert.match(now, />The league so far</);
-  assert.match(textOf(now), /This season’s numbers come from the games played so far and are compared with the whole of 2011-12\./);
+  assert.match(textOf(now), /This season’s numbers come from games played so far and are compared with 2011-12, counted the same way\./);
   const then = cardOf((await open('?season=2012')).body, 'sn-league-h');
   assert.match(then, />The league that season</);
   assert.doesNotMatch(then, /so far/);
@@ -184,10 +184,10 @@ test('2019-20: stopped, no champion, no playoffs, nobody missed them; the rest s
 test('2021-22: expelled clubs out of the table with their note, player and league numbers explained', async () => {
   const p = await open('?season=2021'), d = season(2021), t = textOf(p.body);
   // told once, by the summary; the notice under it adds what that leaves out
-  assert.equal((t.match(/expelled/g) || []).length, 1);
+  assert.equal((t.match(/expelled (CSKA|UNICS|Zenit)|league expelled/g) || []).length, 1);
   assert.match(t, /expelled CSKA Moscow[ ,].*annulled their results/);
   assert.ok(p.body.indexOf('sn-story-h') < p.body.indexOf('sn-notice'), 'the notice follows the summary');
-  assert.match(t, /Those clubs are not in the table or the ratings/);
+  assert.match(t, /The expelled clubs are not in the table or the ratings/);
   assert.equal((t.match(/before the results were annulled/g) || []).length, 1);
   assert.match(t, /Players’ numbers still count those games/);
   assert.match(t, /[Pp]ace and points.*(Pace page).*include the annulled games/);
@@ -310,4 +310,51 @@ test('every season on disk renders without a gap', async () => {
     assert.doesNotMatch(all, /undefined|NaN|>null|\{[tp]:/, f);
     assert.deepEqual(p.errors, [], f);
   }
+});
+
+test('the league card says which games each number counts, the Top 16 only where there was one', async () => {
+  const note = async (q, files) => textOf(cardOf((await open(q, files)).body, 'sn-league-h'));
+  for (const s of [2007, 2012]) {
+    assert.match(await note('?season=' + s), /Pace and points a game as on the Pace page : regular season and Top 16 only\. The three-point share counts every game\./);
+  }
+  for (const [q, files] of [['?season=2016'], ['?season=2021'], ['?season=2012', unfinished(2012, d => { d.format.top16 = false; })]]) {
+    const t = await note(q, files);
+    assert.match(t, /Pace and points a game as on the Pace page : regular season only\. The three-point share counts every game\./, q);
+    assert.doesNotMatch(t, /Top 16/);
+  }
+});
+
+const PACE = 'current/pace.json';
+const newer = () => ({ league: [{ season: 2012, pace: 99.94, pts_per_game: 111.1 }, { season: 2011, pace: 90, pts_per_game: 100 }] });
+const leagueOf = async (q, files) => { const p = await open(q, files); return { p, t: textOf(cardOf(p.body, 'sn-league-h')) }; };
+
+test('the season being played takes pace and points from pace.json', async () => {
+  const { p, t } = await leagueOf('?season=2012', Object.assign(unfinished(2012), { [PACE]: newer() }));
+  assert.ok(p.asked.includes(PACE));
+  assert.match(t, /99\.9 Pace up 9\.9 from 2011-12/);
+  assert.match(t, /111\.1 Points a game up 11\.1 from 2011-12/);
+  assert.ok(t.includes(season(2012).trend.fg3_rate.v.toFixed(1) + '%'));
+});
+
+test('at the start of a season, pace and points that the file lacks appear from pace.json', async () => {
+  const none = { v: null, prev: null, diff: null };
+  const files = unfinished(2012, d => { d.trend.pace = none; d.trend.pts = none; });
+  const { t } = await leagueOf('?season=2012', Object.assign(files, { [PACE]: newer() }));
+  assert.match(t, /99\.9 Pace/);
+  assert.match(t, /111\.1 Points a game/);
+});
+
+test('a missing, broken or hanging pace.json leaves the page as its own file has it', async () => {
+  const want = season(2012).trend;
+  for (const bad of [null, {}, { league: 'x' }, [], new Promise(() => {})]) {
+    const started = Date.now();
+    const { p, t } = await leagueOf('?season=2012', Object.assign(unfinished(2012), { [PACE]: bad }));
+    assert.deepEqual(heads(p.body).includes('sn-league-h'), true);
+    assert.ok(t.includes(want.pace.v.toFixed(1) + ' Pace'), t);
+    assert.ok(Date.now() - started < 4500);
+  }
+});
+
+test('a finished or stopped season and the list do not ask for pace.json', async () => {
+  for (const q of ['', '?season=2012', '?season=2019']) assert.ok(!(await open(q)).asked.includes(PACE), q);
 });

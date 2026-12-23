@@ -250,7 +250,8 @@ def main():
             'Computing all-time game records (comebacks, game highs, game-winners, pace)',
             'calculate_game_records.py'
         )))
-        # After the club pages and the game records, which write the league's pace.
+        # After the club pages and the game records, which write pace.json. The daily replay workflow rewrites pace.json later,
+        # so the season files can be behind it for the season being played; the Seasons page reads pace.json for that season.
         results.append(('Season Pages', run_step(
             'Building the season pages (standings, playoffs, leaders)',
             'build_seasons.py'

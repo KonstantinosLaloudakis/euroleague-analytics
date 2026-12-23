@@ -112,9 +112,27 @@
     });
   }
 
+  /* seasons.trend (seasons.py) again, for pace and points: pace.json is rewritten after the season files are built, so the season
+     being played takes these two from it. paceLeague = its `league` rows. A number it lacks for `season` stays as given; a new
+     trend is returned and nothing is changed. */
+  function liveTrend(trend, season, paceLeague) {
+    const rows = Array.isArray(paceLeague) ? paceLeague : [];
+    const value = (s, field) => {
+      const row = rows.find(r => r && r.season === s);
+      return row && Number.isFinite(row[field]) ? row[field] : null;
+    };
+    const shown = v => Number(v.toFixed(1));
+    const out = Object.assign({}, trend);
+    for (const [key, field] of [['pace', 'pace'], ['pts', 'pts_per_game']]) {
+      const v = value(season, field), prev = value(season - 1, field);
+      if (v != null) out[key] = { v, prev, diff: prev == null ? null : shown(shown(v) - shown(prev)) + 0 };
+    }
+    return out;
+  }
+
   const api = {
     LEADERS, BESTS, parseQuery, url, seriesUrl, replayUrl, formatLine, otText, playoffRounds, standingsBlocks, showFinish, penaltyNote,
-    ratingBars, leaderTabs, bestTabs, leaderValue, qualification, trendTiles,
+    ratingBars, leaderTabs, bestTabs, leaderValue, qualification, trendTiles, liveTrend,
   };
   if (typeof window !== 'undefined') window.SeasonsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
