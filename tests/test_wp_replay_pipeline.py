@@ -8,7 +8,7 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import fetch_all_seasons
 import preprocess_wp_data
-from season_config import ALL_SEASONS
+from season_config import ALL_SEASONS, COMPLETED_SEASONS
 
 
 def test_schedule_lookup_and_phase_round():
@@ -100,3 +100,16 @@ def test_the_daily_replay_run_downloads_shots_before_building():
     assert 0 < text.index('actions/cache/restore') < text.index('python fetch_shot_data.py') \
         < text.index('python preprocess_wp_data.py')
     assert text.index('python fetch_shot_data.py') < text.index('actions/cache/save')
+
+
+def test_both_copies_of_a_finished_seasons_shots_are_the_same():
+    """Shot Quality reads the root file and Replay the one in data/; four games were once only in the first."""
+    root = os.path.join(os.path.dirname(__file__), '..')
+
+    def rows(*path):
+        with open(os.path.join(root, *path), encoding='utf-8', newline=None) as f:
+            return sorted(f)
+
+    different = [s for s in COMPLETED_SEASONS
+                 if rows(f'shot_data_{s}_{s}.csv') != rows('data', f'shot_data_{s}_{s}.csv')]
+    assert different == []
