@@ -453,3 +453,20 @@ test('summarizeSearch names the combination and the streak switches', () => {
     'Team streaks \u00B7 Wins \u00B7 2020 \u00B7 Within one season \u00B7 Active only');
   assert.strictEqual(sum({ mode: 'streaks', conds: [cond('pts', 'ge', 20)] }), 'Player streaks \u00B7 PTS \u2265 20 \u00B7 2020');
 });
+
+test('an active search leaves out the latest season as its end, so the link does not expire', () => {
+  const s = search({ who: 'team', mode: 'streaks', from: 2007, to: 2026, res: 'W', active: true });
+  const q = FC.encodeSearch(s, 2026);
+  assert.strictEqual(q, 'who=team&mode=streaks&from=2007&res=W&active=1');
+  assert.deepStrictEqual(FC.decodeSearch(q, SEASONS, 2026), s);
+  // a season later the same link reaches the new latest season
+  assert.strictEqual(FC.decodeSearch(q, range(2007, 2027), 2027).to, 2027);
+});
+
+test('the end season stays in the link otherwise', () => {
+  const s = search({ mode: 'streaks', from: 2007, to: 2026, res: 'W' });
+  assert.match(FC.encodeSearch(s, 2026), /&to=2026&/);
+  assert.match(FC.encodeSearch(Object.assign({}, s, { active: true, to: 2025 }), 2026), /&to=2025&/);
+  // callers that pass no latest season get what they always got
+  assert.match(FC.encodeSearch(Object.assign({}, s, { active: true })), /&to=2026&/);
+});

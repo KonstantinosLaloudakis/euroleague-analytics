@@ -19,6 +19,7 @@
   let teams = [];
   let teamNames = {};          // code -> name for codes the site's TEAM_NAMES lacks
   let players = {};            // code -> "LAST, FIRST"
+  let annulled = {};           // season -> codes of the clubs whose games the league annulled
   const cache = new Map();     // season file -> promise of decoded rows
   let pickedCode = '';
   let who = 'player';          // the switches, as the form shows them
@@ -35,7 +36,7 @@
     return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || teamNames[code] || code;
   }
   const playerText = code => PlayerNames.full(playerName(code));
-  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function plural(n, one, many) { return FT.count(n) + ' ' + (n === 1 ? one : many); }
   const helpers = {
     esc,
     playerLink: code => PlayerLinks.link(playerName(code), null, { code }),
@@ -44,6 +45,7 @@
     teamLogo: code => TeamLogos.html(code, { size: 18 }),
     teamText,
     teamLink: (code, season, html) => ClubLinks.link(code, season, html),
+    seasonLabel: y => seasonLabel(y),
   };
 
   function options(select, items, keepFirst) {
@@ -231,7 +233,8 @@
 
   /* ---------- searching ---------- */
 
-  function urlFor(s) { return location.pathname + '?' + FC.encodeSearch(s); }
+  const latestSeason = () => Math.max(...seasons);
+  function urlFor(s) { return location.pathname + '?' + FC.encodeSearch(s, latestSeason()); }
   function writeUrl(s, how) {
     if (how === 'push') history.pushState(null, '', urlFor(s));
     else if (how === 'replace') history.replaceState(null, '', urlFor(s));
@@ -263,7 +266,7 @@
     if (id !== runId) return;
     if (streaks) {
       // A run could be joined across a season that did not load, so none is listed then.
-      const runs = loaded.failed.length ? [] : FS.findStreaks(loaded.rows, search, Math.max(...seasons));
+      const runs = loaded.failed.length ? [] : FS.findStreaks(loaded.rows, search, latestSeason());
       await show({ search, runs, failed: loaded.failed, shown: PAGE_SIZE, open: new Set() }, historyMode, fold);
       return;
     }
@@ -364,7 +367,8 @@
         button('games', 'Games') + button(grouped, team ? 'Teams' : 'Players') + '</div></div>';
     }
     st.failed.forEach(y => { html += '<div class="result-fails">' + esc(seasonLabel(y)) + ' could not be loaded</div>'; });
-    if (!games) return html;
+    const annulledNote = FT.annulledNote(s, annulled, helpers);
+    if (!games) return html + annulledNote;
     if (s.view === grouped) {
       if (!st.groups) st.groups = FC.groupBySubject(st.rows, s);
       html += FT.groupsTable(st.groups, s, st.shown, helpers);
@@ -373,7 +377,7 @@
       if (!st.sorted) st.sorted = FC.sortRows(st.rows, sort);
       html += FT.gamesTable(st.sorted, s, sort, st.shown, helpers);
     }
-    return html + FT.teamNote(s);
+    return html + FT.teamNote(s) + annulledNote;
   }
 
   function streakResults(st) {
@@ -390,15 +394,23 @@
       season: seasonLabel, team: teamText, player: playerText,
       first: Math.min(...seasons), last: Math.max(...seasons),
     });
+    const annulledNote = FT.annulledNote(s, annulled, helpers);
     let html = '<div class="result-bar"><div><h2 class="streak-title">' + esc(title) + '</h2>';
     if (!st.runs.length) {
-      return html + '</div></div>' + message('No streaks of 2 or more games.' +
-        (s.active ? ' Turn off "Active only" to see streaks that have ended.' : ''));
+      return html + '</div></div>' + message(FT.noStreaksText(s, latestSeason(), helpers)) + annulledNote;
     }
     html += '<div class="result-status">' + esc(plural(st.runs.length, 'streak', 'streaks')) + '</div></div></div>';
     return html + FT.streaksTable(st.runs, s, st.shown, st.open, helpers) +
-      '<p class="result-note">Streaks are counted inside the chosen seasons; the data starts in ' +
-      esc(seasonLabel(Math.min(...seasons))) + '.</p>' + FT.teamNote(s);
+      FT.streakNote(s, seasonLabel(Math.min(...seasons)), helpers) + FT.teamNote(s) + annulledNote;
+  }
+
+  // The button goes away while loading: keep the keyboard focus on the results, then on a new Retry button.
+  async function retry() {
+    const results = $('results');
+    results.focus();
+    await runSearch(state.search, 'none');
+    const again = $('f-retry');
+    if (again && document.activeElement === results) again.focus();
   }
 
   // Adds or removes the games under one streak, leaving the rest of the table (and the focus) alone.
@@ -520,7 +532,7 @@
         return;
       }
       if (ev.target.closest('#f-more')) { state.shown += PAGE_SIZE; renderResults(); return; }
-      if (ev.target.closest('#f-retry')) { runSearch(state.search, 'none'); return; }
+      if (ev.target.closest('#f-retry')) { retry(); return; }
       const toggle = ev.target.closest('.streak-toggle');
       if (toggle) { toggleStreak(toggle); return; }
       const th = ev.target.closest('th[data-sort]');
@@ -577,6 +589,7 @@
       current = index.current;
       teams = index.teams || [];
       teamNames = index.names || {};
+      annulled = index.annulled || {};
       players = names || {};
       if (!seasons.length) throw new Error('no seasons');
     } catch (e) {

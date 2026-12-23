@@ -29,3 +29,13 @@ def test_finder_js_has_no_literal_season_years():
         js = path.read_text(encoding='utf-8')
         js = re.sub(r'const EXAMPLES_FROM = \d{4};', '', js)
         assert not re.findall(r'\b20[0-2]\d\b', js), path.name
+
+
+def test_finder_pressed_switch_has_a_white_focus_ring():
+    html = (DOCS / 'finder.html').read_text(encoding='utf-8')
+    assert re.search(r'\.finder-switches button\[aria-pressed="true"\]:focus-visible \{[^}]*outline-color: #fff', html)
+
+
+def test_finder_results_can_take_focus_after_retry():
+    html = (DOCS / 'finder.html').read_text(encoding='utf-8')
+    assert re.search(r'<section id="results"[^>]*tabindex="-1"', html)

@@ -19,6 +19,8 @@
     const s = total % 60;
     return Math.floor(total / 60) + ':' + (s < 10 ? '0' : '') + s;
   }
+  // A count with a thousands separator.
+  const count = n => Number(n).toLocaleString('en-US');
   const signed = v => (v > 0 ? '+' + v : String(v));
   function fmtValue(key, v) {
     if (v == null) return '\u2014';
@@ -85,7 +87,7 @@
     return '<div class="finder-card"><div class="table-scroll scroll-x"><table ' + attrs + '><thead><tr>' + head +
       '</tr></thead><tbody>' + body + '</tbody></table></div>' +
       (total > n ? '<div class="more-wrap"><button type="button" class="btn-more" id="f-more">Show more (' +
-        n + ' of ' + total + ')</button></div>' : '') + '</div>';
+        count(n) + ' of ' + count(total) + ')</button></div>' : '') + '</div>';
   }
 
   // `rows` come sorted by `sort`.
@@ -185,7 +187,44 @@
       'Official team totals also count a few credited to no player.</p>' : '';
   }
 
-  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, teamNote };
+  const resultNote = html => '<p class="result-note">' + html + '</p>';
+
+  function joinNames(names) {
+    return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join('');
+  }
+
+  // Under a team result whose seasons hold annulled games. `annulled` is the index's {season: [club codes]};
+  // `h` needs esc, seasonLabel and teamText.
+  function annulledNote(s, annulled, h) {
+    if (s.who !== 'team') return '';
+    return Object.keys(annulled || {}).map(Number).filter(y => y >= s.from && y <= s.to).map(y => {
+      const clubNames = annulled[y].map(h.teamText).sort((a, b) => a.localeCompare(b));
+      return resultNote(h.esc('The ' + h.seasonLabel(y) + ' games of ' + joinNames(clubNames) +
+        ' were annulled by the league and are left out.'));
+    }).join('');
+  }
+
+  // Under a streaks table. `first` names the first season there is.
+  function streakNote(s, first, h) {
+    const kept = [];
+    if (s.who !== 'team') kept.push('A game the player missed does not end a streak.');
+    if (!s.one) kept.push('Streaks carry over between seasons.');
+    return (kept.length ? resultNote(kept.join(' ')) : '') +
+      resultNote('Streaks are counted inside the chosen seasons; the data starts in ' + h.esc(first) + '.');
+  }
+
+  // What to say when a search finds no streak (plain text).
+  function noStreaksText(s, latestSeason, h) {
+    let text = 'No streaks of 2 or more games.';
+    if (s.active) {
+      text += s.to < latestSeason ? ' Active streaks need the seasons up to ' + h.seasonLabel(latestSeason) + '.'
+        : ' Turn off "Active only" to see streaks that have ended.';
+    }
+    return text;
+  }
+
+  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, teamNote, annulledNote, streakNote,
+    noStreaksText, count };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

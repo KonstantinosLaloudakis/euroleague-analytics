@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import clubs
 import player_games
 from build_player_pages import api_team_names, build, smart_title
 from fetch_player_career_stats import normalize_name
@@ -282,3 +283,11 @@ def test_build_writes_records_file(tmp_path):
     build(**kw)
     rec = json.loads((tmp_path / 'records.json').read_text(encoding='utf-8'))
     assert rec['min_gp_options'] == [0, 50, 100, 200] and 'P1' in rec['players']
+
+
+def test_finder_index_lists_the_annulled_games(tmp_path):
+    kw = _setup(tmp_path, ROWS)
+    build(**kw)
+    index = json.loads((tmp_path / 'finder' / 'index.json').read_text(encoding='utf-8'))
+    assert index['annulled'] == {str(s): sorted(codes) for s, codes in clubs.VOID.items()}
+    assert index['annulled']['2021'] == ['CSK', 'DYR', 'UNK']

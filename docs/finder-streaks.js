@@ -26,22 +26,37 @@
     return out;
   }
 
+  // The seasons that count as "now" for an Active run, or null when nothing in this search can still go on.
+  // Until the latest season is past round 1, the season before is "now" too. `rows` are all loaded rows.
+  function nowSeasons(rows, s, latestSeason) {
+    if (s.to < latestSeason) return null;
+    const before = rows.reduce((y, r) => (r.season < latestSeason && r.season > y ? r.season : y), 0);
+    const underWay = rows.some(r => r.season === latestSeason && r.rd > 1);
+    const now = underWay ? [latestSeason] : [latestSeason, before];
+    // An opponent that left, or a phase no longer played, ends every run against it or in it.
+    if (s.opp && !rows.some(r => r.team === s.opp && now.indexOf(r.season) >= 0)) return null;
+    if (s.phases.length && !rows.some(r => (r.season === latestSeason || r.season === before)
+      && s.phases.indexOf(r.ph) >= 0)) return null;
+    return now;
+  }
+
   // Runs of 2 or more, longest first, then the later one. `rows` are all rows of the loaded seasons.
   function findStreaks(rows, s, latestSeason) {
     if (!hasKeep(s)) return [];
     const choosers = Object.assign({}, s, { conds: [], dd: false, td: false, res: '' });
+    const now = nowSeasons(rows, s, latestSeason);
     const out = [];
     bySubject(rows, s.who).forEach((all, p) => {
       all.sort(inOrder);
       const latest = all[all.length - 1];
-      const playsNow = all.some(r => r.season === latestSeason);
+      const playsNow = !!now && all.some(r => now.indexOf(r.season) >= 0);
       const counting = all.filter(r => FC.matchRow(r, choosers));
       const last = counting[counting.length - 1];
       let run = [];
       const close = () => {
         if (run.length > 1) {
           const end = run[run.length - 1];
-          const active = end === last && playsNow && s.to >= latestSeason
+          const active = end === last && playsNow
             && (!s.one || end.season === latestSeason)                    // an earlier season's run was cut
             && (s.who === 'team' || !s.team || latest.team === s.team);   // nor can a run at a former club go on
           if (active || !s.active) {

@@ -7,6 +7,7 @@ import sys
 import pandas as pd
 
 import player_games
+from clubs import VOID
 from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
@@ -237,7 +238,8 @@ def _write_finder(finder_dir, games, new_players, report, names_by_season):
     for season in sorted(names_by_season):          # later seasons win; API names already win inside each season
         team_names.update(names_by_season[season])
     put('index.json', {'seasons': seasons, 'current': CURRENT_SEASON, 'teams': teams,
-                       'names': {c: team_names[c] for c in teams if c in team_names}})
+                       'names': {c: team_names[c] for c in teams if c in team_names},
+                       'annulled': {str(s): sorted(codes) for s, codes in VOID.items()}})
 
 
 if __name__ == '__main__':

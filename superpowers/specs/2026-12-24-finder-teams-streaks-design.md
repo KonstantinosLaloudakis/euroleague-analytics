@@ -95,3 +95,8 @@ Wording inside these rules, column order, the example buttons (about six per com
 - **Final Four rows** show no "@" for either team.
 - **Order inside a run:** date, then game code.
 - **Grouped view of team games** is `view=teams` (players keep `view=players`); each switch turns the view back to games and drops the sort.
+- **Annulled games on the page:** `index.json` carries `annulled` (from `clubs.VOID`); every team result whose seasons include one says which games are left out.
+- **Active, early in a season:** while the latest season shows nothing after round 1, the season before counts as "now" too.
+- **Active with an opponent:** only while that opponent has a game in a "now" season.
+- **Active with phases:** only if one of them was played in the latest season or the one before it.
+- **Active links:** `to` is left out of the link when it is the latest season; with an earlier `to`, the empty result says which seasons Active needs.

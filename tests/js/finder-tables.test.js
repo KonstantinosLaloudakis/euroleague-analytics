@@ -140,3 +140,53 @@ test('the note on team totals shows only under team results with a summed stat',
   assert.strictEqual(FT.teamNote(team({ mode: 'streaks', res: 'W' })), '');
   assert.ok(FT.teamNote(team({ mode: 'streaks', conds: cond('tov') })));
 });
+
+const NOTE_HELPERS = {
+  esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'),
+  seasonLabel: y => y + '-' + String((y + 1) % 100).padStart(2, '0'),
+  teamText: c => ({ CSK: 'CSKA Moscow', DYR: 'Zenit St Petersburg', UNK: 'UNICS <Kazan>' })[c] || c,
+};
+const ANNULLED = { 2021: ['CSK', 'DYR', 'UNK'] };
+const teamSearch = o => Object.assign({ who: 'team', from: 2007, to: 2026 }, o);
+
+test('team results over the annulled season say which games are left out', () => {
+  assert.strictEqual(FT.annulledNote(teamSearch(), ANNULLED, NOTE_HELPERS),
+    '<p class="result-note">The 2021-22 games of CSKA Moscow, UNICS &lt;Kazan> and Zenit St Petersburg ' +
+    'were annulled by the league and are left out.</p>');
+  assert.notStrictEqual(FT.annulledNote(teamSearch({ from: 2021, to: 2021 }), ANNULLED, NOTE_HELPERS), '');
+});
+
+test('no annulled note for players, other seasons or an index without the list', () => {
+  assert.strictEqual(FT.annulledNote(teamSearch({ who: 'player' }), ANNULLED, NOTE_HELPERS), '');
+  assert.strictEqual(FT.annulledNote(teamSearch({ from: 2022 }), ANNULLED, NOTE_HELPERS), '');
+  assert.strictEqual(FT.annulledNote(teamSearch({ to: 2020 }), ANNULLED, NOTE_HELPERS), '');
+  assert.strictEqual(FT.annulledNote(teamSearch(), undefined, NOTE_HELPERS), '');
+  assert.strictEqual(FT.annulledNote(teamSearch(), {}, NOTE_HELPERS), '');
+});
+
+test('the note under streaks says what does not end one', () => {
+  const tail = '<p class="result-note">Streaks are counted inside the chosen seasons; the data starts in 2007-08.</p>';
+  const note = o => FT.streakNote(Object.assign({ who: 'player', one: false }, o), '2007-08', NOTE_HELPERS);
+  const p = t => '<p class="result-note">' + t + '</p>';
+  assert.strictEqual(note(), p('A game the player missed does not end a streak. Streaks carry over between seasons.') + tail);
+  assert.strictEqual(note({ one: true }), p('A game the player missed does not end a streak.') + tail);
+  assert.strictEqual(note({ who: 'team' }), p('Streaks carry over between seasons.') + tail);
+  assert.strictEqual(note({ who: 'team', one: true }), tail);
+});
+
+test('the message for no streaks', () => {
+  const msg = o => FT.noStreaksText(Object.assign({ to: 2026, active: false }, o), 2026, NOTE_HELPERS);
+  assert.strictEqual(msg(), 'No streaks of 2 or more games.');
+  assert.strictEqual(msg({ to: 2012 }), 'No streaks of 2 or more games.');
+  assert.strictEqual(msg({ active: true }),
+    'No streaks of 2 or more games. Turn off "Active only" to see streaks that have ended.');
+  assert.strictEqual(msg({ active: true, to: 2025 }),
+    'No streaks of 2 or more games. Active streaks need the seasons up to 2026-27.');
+});
+
+test('counts have a thousands separator', () => {
+  assert.strictEqual(FT.count(7), '7');
+  assert.strictEqual(FT.count(12653), '12,653');
+  const rows = Array.from({ length: 1300 }, () => row());
+  assert.ok(games(rows, search()).includes('Show more (100 of 1,300)'));
+});

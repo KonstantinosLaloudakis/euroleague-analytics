@@ -219,12 +219,14 @@
     return out;
   }
 
-  function encodeSearch(s) {
+  // With `latest` (the latest season there is), an Active search that ends there leaves `to` out, so a
+  // shared link still ends at the latest season a year later.
+  function encodeSearch(s, latest) {
     const q = new URLSearchParams();
     if (s.who === 'team') q.set('who', 'team');
     if (s.mode === 'streaks') q.set('mode', 'streaks');
     q.set('from', String(s.from));
-    q.set('to', String(s.to));
+    if (!(s.active && s.to === latest)) q.set('to', String(s.to));
     if (s.phases.length) q.set('ph', s.phases.join(','));
     if (s.team) q.set('team', s.team);
     if (s.opp) q.set('opp', s.opp);

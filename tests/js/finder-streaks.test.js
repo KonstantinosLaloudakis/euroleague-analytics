@@ -6,7 +6,7 @@ let nextGc = 0;
 // One game of player or team `p`, the n-th day of season 2020 unless given; a win with 25 points.
 function row(n, o) {
   return Object.assign({
-    season: 2020, p: 'P1', gc: ++nextGc, date: '2020-01-' + String(n).padStart(2, '0'), ph: 'RS',
+    season: 2020, rd: 5, p: 'P1', gc: ++nextGc, date: '2020-01-' + String(n).padStart(2, '0'), ph: 'RS',
     team: 'AAA', opp: 'BBB', home: 1, won: 1, st: 1, sec: 1200, pts: 25, reb: 0, ast: 0, stl: 0, blk: 0,
   }, o);
 }
@@ -21,6 +21,8 @@ const pts = o => search(Object.assign({ conds: PTS20 }, o));
 const wins = o => search(Object.assign({ who: 'team', res: 'W' }, o));
 const lens = runs => runs.map(r => r.len);
 const find = (rows, s, latest = 2020) => FS.findStreaks(rows, s, latest);
+// The league plays on: a later round of the latest season, by someone else.
+const playedOn = () => row(20, { p: 'ZZZ', team: 'ZZZ', opp: 'YYY', pts: 0, won: 0 });
 
 test('a streak needs a condition, milestone or result', () => {
   assert.strictEqual(FS.hasKeep(pts()), true);
@@ -98,7 +100,7 @@ test('active: the run reaches the last counting game', () => {
 });
 
 test('a retired player and a club that missed the latest season are not active', () => {
-  const old = [row(1, { season: 2019 }), row(2, { season: 2019 })];
+  const old = [row(1, { season: 2019 }), row(2, { season: 2019 }), playedOn()];
   assert.strictEqual(find(old, pts())[0].active, false);
   assert.strictEqual(find(old, wins())[0].active, false);
   assert.strictEqual(find(old, pts(), 2019)[0].active, true);
@@ -168,4 +170,58 @@ test('opponent, role and the season range only choose which games count', () => 
   assert.deepStrictEqual(lens(find(role, pts({ role: 'starter' }))), [2]);
   const years = [row(1, Object.assign({ season: 2018 }, miss)), row(2, { season: 2019 }), row(3), row(4, Object.assign({ season: 2021 }, miss))];
   assert.deepStrictEqual(lens(find(years, pts({ from: 2019, to: 2020 }))), [2]);
+});
+
+const before = o => Object.assign({ season: 2019, date: '2019-05-0' + o.n }, o);
+const lastYear = o => [row(1, before(Object.assign({ n: 1 }, o))), row(2, before(Object.assign({ n: 2 }, o)))];
+const activeOf = (rows, s, p = 'P1') => find(rows, s).filter(r => r.p === p).map(r => r.active);
+
+test('while the latest season has only round 1, the season before is now too', () => {
+  const round1 = row(3, { p: 'ZZZ', rd: 1, pts: 0, won: 0 });
+  const rows = lastYear().concat(round1);
+  assert.deepStrictEqual(activeOf(rows, pts()), [true]);
+  assert.deepStrictEqual(activeOf(rows, wins()), [true]);
+  const round2 = row(4, { p: 'ZZZ', rd: 2, pts: 0, won: 0 });
+  assert.deepStrictEqual(activeOf(rows.concat(round2), pts()), [false]);
+  assert.deepStrictEqual(activeOf(rows.concat(round2), wins()), [false]);
+});
+
+test('the season before is the previous one in the rows, not an older one', () => {
+  const older = [row(1, { season: 2017 }), row(2, { season: 2017 })];
+  const rows = older.concat(row(3, { p: 'P2', season: 2018 }), row(4, { p: 'ZZZ', rd: 1, pts: 0 }));
+  assert.deepStrictEqual(activeOf(rows, pts()), [false]);
+});
+
+test('early in a season, one season still means the latest one', () => {
+  const rows = lastYear().concat(row(3, { p: 'ZZZ', rd: 1, pts: 0 }));
+  assert.deepStrictEqual(activeOf(rows, pts({ one: true })), [false]);
+  assert.deepStrictEqual(activeOf(rows, pts({ to: 2019 })), [false]);
+});
+
+test('with an opponent, the run is active only if that opponent still plays', () => {
+  const gone = lastYear({ opp: 'ARI' }).concat(row(3, { opp: 'CCC' }), playedOn());
+  // the games against ARI are the last ones that count, but ARI is no longer there
+  assert.deepStrictEqual(activeOf(gone, pts({ opp: 'ARI' })), [false]);
+  assert.deepStrictEqual(activeOf(gone, wins({ opp: 'ARI' })), [false]);
+  // it plays on, against anyone
+  const there = gone.concat(row(4, { p: 'P9', team: 'ARI', opp: 'CCC', pts: 0, won: 0 }));
+  assert.deepStrictEqual(activeOf(there, pts({ opp: 'ARI' })), [true]);
+  assert.deepStrictEqual(activeOf(there, wins({ opp: 'ARI' })), [true]);
+});
+
+test('an opponent of last season counts while the latest one has only round 1', () => {
+  const rows = lastYear({ opp: 'ARI' }).concat(
+    row(3, { p: 'P9', season: 2019, team: 'ARI', opp: 'AAA', pts: 0, won: 0 }),
+    row(4, { p: 'ZZZ', rd: 1, pts: 0, won: 0 }));
+  assert.deepStrictEqual(activeOf(rows, pts({ opp: 'ARI' })), [true]);
+});
+
+test('with phases, one of them must have been played this season or the one before', () => {
+  const stage = lastYear({ ph: 'TS' }).map(r => Object.assign(r, { season: 2017 }))
+    .concat(row(3, { p: 'P2', season: 2019 }), row(4, { won: 0 }), playedOn());
+  assert.deepStrictEqual(activeOf(stage, wins({ phases: ['TS'] })), [false]);
+  assert.deepStrictEqual(activeOf(stage, pts({ phases: ['TS'] })), [false]);
+  // one of the chosen phases is enough
+  const playoffs = lastYear({ ph: 'PO' }).concat(row(3, { won: 0 }), playedOn());
+  assert.deepStrictEqual(activeOf(playoffs, wins({ phases: ['TS', 'PO'] })), [true]);
 });

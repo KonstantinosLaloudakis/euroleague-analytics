@@ -51,6 +51,7 @@
 
     .finder-switches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .finder-switches button[aria-pressed="true"] { background: #2563eb; color: #fff; }
+    .finder-switches button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
     .ff-field[hidden] { display: none; }
     .ff-hint { font-size: 12px; color: var(--text-muted); }
 
@@ -145,8 +146,8 @@
       .streak-table > thead th, .streak-table > tbody > tr > td { padding-left: 8px; padding-right: 8px; }
       .st-dates { font-size: 11px; color: var(--text-muted); }
       .st-dates span { white-space: nowrap; }
-      /* lines of links one above the other: taller lines in place of tap areas that would overlap */
-      .st-who a { display: inline-block; line-height: 28px; }
+      /* lines of links one above the other: 44px lines in place of tap areas that would overlap */
+      .st-who a { display: inline-block; line-height: 44px; }
       .finder-table td.st-who a::after, .finder-table td.st-who a.player-link::after { content: none; }
       .st-clubs { display: flex; margin-left: 0; }
       .streak-list td, .finder-table .streak-list thead th { padding-left: 6px; padding-right: 6px; }
@@ -241,7 +242,7 @@
 
     <div class="examples" id="examples"><span>Try:</span></div>
 
-    <section id="results" aria-live="polite">
+    <section id="results" aria-live="polite" tabindex="-1">
       <p class="result-status" id="status">Loading…</p>
     </section>
   </main>
