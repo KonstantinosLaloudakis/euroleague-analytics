@@ -61,7 +61,7 @@ results
 - **Phones:** as the Finder today (44px targets, form folds after a search into one line that names the switches' choice too, no sideways page scroll at
   360px).
 - **Links:** new parameters `who=team`, `mode=streaks`, `one=1`, `active=1`; without them everything means what it means today. Unknown values fall back.
-- The Season Hub's "Hot streaks" card gets a link to the Finder's active player streaks.
+- The Season Hub's "Hot streaks" card gets a link "All active 10+ point streaks" (`finder.html?mode=streaks&active=1&c=pts:ge:10`).
 
 ## Data
 `docs/data/finder/teams/{S}.json`, one file per season (about 9 KB compressed; all seasons about 170 KB), column arrays like the player files: game code,
@@ -72,7 +72,9 @@ Rows of players without minutes are not games for a streak.
 
 ## Known limits, to be said on About
 - Six old team games have box scores that miss a player's points; their score is right, their other totals can be low.
-- Very low counts can be a scorer's error: the official box score gives Fenerbahce no turnovers on 2017-12-14, the play-by-play shows two.
+- Team rebounds, turnovers and PIR add up the players. The official team totals also count a few credited to no player (a sample of 57 games:
+  3.2 rebounds a team a game, at most 8; 0.5 turnovers; 2.7 PIR). Example: Fenerbahce on 2017-12-14, 0 by its players, 2 official. The page says so
+  under every team result that shows one of these stats, not only on About.
 
 ## First results to check against (box scores to 2026-12-22, all seasons)
 Teams: wins in a row 15 (CSK from 2014-10-17; MAD from 2023-05-02), then 14 (OLY from 2013-04-26); home wins 23 (ULK from 2015-02-06); road wins 12
@@ -82,3 +84,14 @@ at CIB, 2009-10-21). Players: 10+ points 78 (Shved from 2017-10-13), 20+ points 
 
 ## Left to the builder
 Wording inside these rules, column order, the example buttons (about six per combination, each with a result worth reading), module split.
+
+## Calls made after the design check (builder's calls, 2026-12-24)
+- **Hub link:** the plain default (20+ points) has no active run on most days, so the link names its own condition and does not promise the card's list.
+  "Active only" with nothing left says so and suggests turning it off.
+- **Active with a team chosen (player streaks):** only if the player's latest game overall was for that team; a run at a former club cannot go on.
+- **Active with "Within one season":** only runs of the latest season; an older one was cut and cannot go on.
+- **"Has a game in the latest season"** looks at all games of that season, before the other filters (a playoff winning run is active in December).
+- **A season that fails to load:** no streaks are listed, because a run could be joined across the hole; an error with Retry instead.
+- **Final Four rows** show no "@" for either team.
+- **Order inside a run:** date, then game code.
+- **Grouped view of team games** is `view=teams` (players keep `view=players`); each switch turns the view back to games and drops the sort.
