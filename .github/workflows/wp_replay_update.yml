@@ -24,8 +24,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        # same pinned deps as the refresh pipeline (scikit-learn/joblib load the
-        # WP model; without them replays silently use the analytic fallback)
+        # same pinned deps as the refresh pipeline
         pip install -r requirements.txt
 
     - name: Fetch Latest Season Data
@@ -34,6 +33,7 @@ jobs:
 
     - name: Preprocess WP JSON Data (current season only)
       run: |
+        python team_strength.py   # both teams' strength going into the new games
         SEASON=$(python -c "import season_config as s; print(s.CURRENT_SEASON)")
         python preprocess_wp_data.py --seasons "$SEASON"
 

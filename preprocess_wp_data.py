@@ -10,20 +10,13 @@ import pandas as pd
 import numpy as np
 import json
 import os
-import math
-import glob
 import argparse
+from bisect import bisect_right
 
 from pbp_order import in_play_order
 from season_config import ALL_SEASONS, season_label
 
-from wp_model_utils import get_elo_diff
-
-
-def win_probability(margin, seconds_remaining, elo_diff=0.0, total_seconds=2400):
-    """Delegates to ML model if available, otherwise analytic fallback."""
-    from wp_model_utils import predict_wp
-    return predict_wp(margin, seconds_remaining, elo_diff=elo_diff)
+from wp_model_utils import game_edge, predict_wp, predict_wp_batch, seconds_elapsed, OVERTIME, REGULATION
 
 
 def parse_marker_time(marker_str, period):
@@ -62,15 +55,45 @@ def detect_team_a(game, teams):
     return teams[0]
 
 
-def process_game(game_df, teams, elo_diff=0.0):
-    """Process a single game into a scoring timeline."""
+def steady_clock(elapsed):
+    """For each play, the index of the play whose clock it takes, so that time never runs backwards.
+
+    A few plays carry a wrong clock. The longest run of times that fits the order of play is trusted, and every other
+    play takes the clock of the trusted play before it (or of the first one, at the start)."""
+    tails, tail_at, back = [], [], [None] * len(elapsed)
+    for i, e in enumerate(elapsed):
+        k = bisect_right(tails, e)
+        back[i] = tail_at[k - 1] if k else None
+        if k == len(tails):
+            tails.append(e)
+            tail_at.append(i)
+        else:
+            tails[k], tail_at[k] = e, i
+    trusted, i = set(), tail_at[-1] if tail_at else None
+    while i is not None:
+        trusted.add(i)
+        i = back[i]
+    out, last = [], min(trusted, default=None)
+    for i in range(len(elapsed)):
+        last = i if i in trusted else last
+        out.append(last)
+    return out
+
+
+def process_game(game_df, teams, edge=None):
+    """Process a single game into a scoring timeline, in the order of play.
+
+    `edge` = the margin team A is expected to win by before tip-off (wp_model_utils.game_edge)."""
     team_a = detect_team_a(game_df, teams)
     team_b = [t for t in teams if t != team_a][0]
 
-    timeline = []
+    plays = []
     last_a, last_b = 0, 0
+    last_period = 4
 
     for _, row in game_df.iterrows():
+        if pd.notna(row.get('PERIOD')):
+            last_period = max(last_period, int(row['PERIOD']))
         pts_a = row.get('POINTS_A')
         pts_b = row.get('POINTS_B')
         if pd.isna(pts_a) or pd.isna(pts_b):
@@ -84,42 +107,64 @@ def process_game(game_df, teams, elo_diff=0.0):
             continue
 
         period = int(row['PERIOD']) if pd.notna(row['PERIOD']) else 1
-        secs = parse_marker_time(row.get('MARKERTIME'), period)
-        if secs is None:
+        left = parse_marker_time(row.get('MARKERTIME'), period)
+        if left is None:
             continue
-
-        elapsed = 2400 - secs
-        margin_a = pts_a - pts_b
-        wp_a = win_probability(margin_a, secs, elo_diff=elo_diff)
+        elapsed = seconds_elapsed(period, left - (4 - period) * 600 if period <= 4 else left)
 
         player = str(row.get('PLAYER', '')) if pd.notna(row.get('PLAYER')) else ''
         team = str(row.get('CODETEAM', '')) if pd.notna(row.get('CODETEAM')) else ''
         play_info = str(row.get('PLAYINFO', '')) if pd.notna(row.get('PLAYINFO')) else ''
         desc = f"{player} ({team})" + (f" — {play_info}" if play_info else "")
+        plays.append((elapsed, left, period, pts_a, pts_b, desc))
+        last_a, last_b = pts_a, pts_b
 
+    timeline = []
+    for source, (_, _, _, a, b, desc) in zip(steady_clock([p[0] for p in plays]), plays):
+        e, left, period = plays[source][:3]
         timeline.append({
-            'e': round(elapsed, 1),      # elapsed seconds
-            's': secs,                     # seconds remaining
-            'a': pts_a,                    # team A score
-            'b': pts_b,                    # team B score
-            'w': round(wp_a, 4),           # WP for team A
+            'e': e,                        # seconds since tip-off (overtimes after the 40 minutes)
+            's': left,                     # seconds left in regulation, or in the overtime being played
+            'a': a,                        # team A score
+            'b': b,                        # team B score
             'p': period,                   # period
             'd': desc,                     # play description
         })
-
-        last_a, last_b = pts_a, pts_b
-
-    # Sort by elapsed to prevent backward jumps
-    timeline.sort(key=lambda x: x['e'])
+    if timeline:
+        probs = predict_wp_batch([t['a'] - t['b'] for t in timeline], [t['s'] for t in timeline], edge)
+        for t, w in zip(timeline, probs):
+            t['w'] = round(float(w), 4)    # WP for team A
 
     # Add final buzzer
     final_wp = 1.0 if last_a > last_b else (0.0 if last_a < last_b else 0.5)
     timeline.append({
-        'e': 2400, 's': 0, 'a': last_a, 'b': last_b,
-        'w': final_wp, 'p': 4, 'd': 'Final Buzzer',
+        'e': REGULATION + (last_period - 4) * OVERTIME, 's': 0, 'a': last_a, 'b': last_b,
+        'w': final_wp, 'p': last_period, 'd': 'Final Buzzer',
     })
 
     return timeline, team_a, team_b, last_a, last_b
+
+
+def scoring_runs(timeline, team_a, team_b, minimum=8):
+    """Unanswered runs of `minimum`+ points: team, points, start and end in seconds since tip-off."""
+    runs = []
+    team, pts, start = None, 0, None
+    last_a, last_b = 0, 0
+    for t in timeline:
+        if t['a'] == last_a and t['b'] == last_b:
+            continue                       # the final buzzer
+        scorer = team_a if t['a'] > last_a else team_b
+        gained = (t['a'] - last_a) if t['a'] > last_a else (t['b'] - last_b)
+        if scorer == team:
+            pts += gained
+        else:
+            if pts >= minimum:
+                runs.append({'t': team, 'p': pts, 'st': start, 'en': t['e']})
+            team, pts, start = scorer, gained, t['e']
+        last_a, last_b = t['a'], t['b']
+    if pts >= minimum:
+        runs.append({'t': team, 'p': pts, 'st': start, 'en': timeline[-1]['e']})
+    return runs
 
 
 def extract_advanced_stats(game_df, team_a, team_b):
@@ -165,54 +210,6 @@ def extract_advanced_stats(game_df, team_a, team_b):
         stats['i'] = impacts
     except:
         stats['i'] = []
-        
-    # Scoring Runs
-    try:
-        def parse_marker(m_str, p):
-            if pd.isna(m_str): return None
-            try:
-                mins, secs = map(int, str(m_str).split(':'))
-                ps_left = mins * 60 + secs
-                return ps_left + (4 - p) * 600 if p <= 4 else ps_left
-            except: return None
-            
-        runs = []
-        curr_team = None
-        curr_pts = 0
-        run_start = None
-        last_a, last_b = 0, 0
-        
-        for _, row in in_play_order(game_df).iterrows():
-            pa, pb = row.get('POINTS_A'), row.get('POINTS_B')
-            if pd.isna(pa) or pd.isna(pb): continue
-            try: pa, pb = int(float(pa)), int(float(pb))
-            except: continue
-            
-            if pa == last_a and pb == last_b: continue
-            period = int(row['PERIOD']) if pd.notna(row['PERIOD']) else 1
-            sf = parse_marker(row.get('MARKERTIME'), period)
-            if sf is None: continue
-            elapsed = 2400 - sf
-            
-            scoring_team = team_a if pa > last_a else team_b
-            pts = (pa - last_a) if pa > last_a else (pb - last_b)
-            
-            if curr_team == scoring_team:
-                curr_pts += pts
-            else:
-                if curr_pts >= 8:
-                    runs.append({'t': curr_team, 'p': curr_pts, 'st': run_start, 'en': elapsed})
-                curr_team = scoring_team
-                curr_pts = pts
-                run_start = elapsed
-            last_a, last_b = pa, pb
-            
-        if curr_pts >= 8:
-            runs.append({'t': curr_team, 'p': curr_pts, 'st': run_start, 'en': 2400})
-            
-        stats['r'] = runs
-    except:
-        stats['r'] = []
         
     # Four Factors
     try:
@@ -405,9 +402,10 @@ def process_season(year):
             continue
 
         try:
-            elo_diff = get_elo_diff(year, gc)
-            timeline, team_a, team_b, score_a, score_b = process_game(game, teams, elo_diff=elo_diff)
+            edge = game_edge(year, gc)     # the home side is team A in every game of the feed
+            timeline, team_a, team_b, score_a, score_b = process_game(game, teams, edge)
             adv = extract_advanced_stats(game, team_a, team_b)
+            adv['r'] = scoring_runs(timeline, team_a, team_b)
             shots = extract_shot_data(year, gc, team_a, team_b)
             if shots: adv['s'] = shots
             
@@ -429,7 +427,8 @@ def process_season(year):
         # Save game timeline
         game_file = os.path.join(out_dir, f'{gc}.json')
         with open(game_file, 'w') as f:
-            json.dump({'ta': team_a, 'tb': team_b, 'timeline': timeline, 'adv': adv}, f,
+            json.dump({'ta': team_a, 'tb': team_b, 'w0': round(predict_wp(0, REGULATION, edge), 4),   # before tip-off
+                       'timeline': timeline, 'adv': adv}, f,
                      separators=(',', ':'))
 
         games_index.append({

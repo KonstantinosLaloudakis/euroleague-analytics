@@ -52,9 +52,9 @@ def adj_weight(games, k):
     return games / (games + k) if games > 0 else 0.0
 
 
-def logit_home(adj_diff, elo_diff, games, coefs):
-    """Linear predictor (log-odds of a home win)."""
-    return (coefs['intercept']
+def logit_home(adj_diff, elo_diff, games, coefs, neutral=False):
+    """Linear predictor (log-odds of a home win; `neutral` drops the home edge)."""
+    return ((0.0 if neutral else coefs['intercept'])
             + coefs['adj'] * adj_diff * adj_weight(games, coefs['k_games'])
             + coefs['elo'] * elo_diff / 25)
 
@@ -157,13 +157,13 @@ def team_split_stats(played):
     return stats
 
 
-def game_forecast(local, road, adj_net, elo, team_stats, coefs=None):
+def game_forecast(local, road, adj_net, elo, team_stats, coefs=None, neutral=False):
     """(home win probability 0-100, predicted home margin) for one game.
 
     `adj_net` comes from forecast_net, which the coefficients were fitted on.
     A team without an adjusted rating falls back to its raw net rating; a
     team without an Elo starts at 1500. The margin is the log-odds in points,
-    so it always agrees with the pick.
+    so it always agrees with the pick. `neutral` = no home court (the Final Four).
     """
     coefs = coefs or load_coefs()
     l_stat = team_stats.get(local, DEFAULT_STATS)
@@ -171,5 +171,5 @@ def game_forecast(local, road, adj_net, elo, team_stats, coefs=None):
     adj_diff = adj_net.get(local, l_stat['Net']) - adj_net.get(road, r_stat['Net'])
     elo_diff = elo.get(local, STARTING_ELO) - elo.get(road, STARTING_ELO)
     games = min(l_stat.get('GP', 0), r_stat.get('GP', 0))
-    z = logit_home(adj_diff, elo_diff, games, coefs)
+    z = logit_home(adj_diff, elo_diff, games, coefs, neutral)
     return 100 / (1 + math.exp(-z)), z * coefs['points_per_logit']

@@ -5,7 +5,6 @@ checkpoint rounds, simulate the rest with the production model, and score the
 probabilities against the real final standings. Exit code 1 if the model is
 miscalibrated. Run: .venv/Scripts/python.exe backtest_monte_carlo.py
 """
-import json
 import sys
 
 import numpy as np
@@ -14,6 +13,7 @@ import pandas as pd
 from calculate_elo import STARTING_ELO, _load_prior_season_elos
 from season_config import COMPLETED_SEASONS
 from simulate_monte_carlo import ELO_PER_POINT, simulate_season
+from team_strength import box_results
 
 FIRST_ROUND_ROBIN = 2016   # single-table regular season from 2016-17 on
 CHECKPOINTS = (4, 8, 12, 20)
@@ -22,18 +22,19 @@ N_SIMS = 4000
 BINS = [0, .02, .1, .3, .5, .7, .9, .98, 1.001]
 
 
-def load_games(season, game_meta):
+def load_games(season):
     """[(round, home, away, home_pts, away_pts)] for the regular season."""
     pbp = pd.read_csv(f'data_cache/pbp_{season}.csv', low_memory=False,
                       usecols=['Phase', 'Round', 'Gamecode', 'POINTS_A', 'POINTS_B'])
     pbp = pbp[pbp.Phase == 'RS']
+    teams = box_results(season).set_index('gamecode')
     g = pbp.groupby('Gamecode').agg(rnd=('Round', 'first'), a=('POINTS_A', 'max'),
                                     b=('POINTS_B', 'max')).reset_index()
     games = []
     for _, r in g.iterrows():
-        meta = game_meta.get(f'{season}_{int(r.Gamecode)}')
-        if meta and r.a == r.a and r.b == r.b:
-            games.append((int(r.rnd), meta['home'], meta['away'], int(r.a), int(r.b)))
+        gc = int(r.Gamecode)
+        if gc in teams.index and r.a == r.a and r.b == r.b:
+            games.append((int(r.rnd), teams.home[gc], teams.away[gc], int(r.a), int(r.b)))
     return games
 
 
@@ -48,12 +49,11 @@ def score(p, t):
 
 
 def main():
-    game_meta = json.load(open('data_cache/game_elos.json'))
     P, T = [], []
     for season in COMPLETED_SEASONS:
         if season < FIRST_ROUND_ROBIN:
             continue
-        games = load_games(season, game_meta)
+        games = load_games(season)
         teams = sorted({t for _, h, a, _, _ in games for t in (h, a)})
         n = len(teams)
         if len(games) < 0.98 * n * (n - 1):   # cancelled / withdrawals / incomplete cache

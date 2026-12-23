@@ -117,7 +117,7 @@ def test_pipeline_never_orders_by_numberofplay():
 def test_scan_covers_the_play_by_play_consumers():
     scanned = set(pipeline_modules())
     for mod in ('timeouts', 'big_moments', 'calculate_wpa', 'lineup_utils', 'lineup_rebuild', 'pbp_games',
-                'preprocess_wp_data', 'wp_replay', 'train_wp_model', 'clutchStats', 'export_dashboard_data',
+                'preprocess_wp_data', 'wp_replay', 'clutchStats', 'export_dashboard_data',
                 'possessions', 'garbage_time', 'build_onoff', 'build_rotations', 'calculate_lineups'):
         assert mod in scanned, mod
 

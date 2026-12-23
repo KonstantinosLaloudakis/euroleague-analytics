@@ -17,6 +17,22 @@ def test_wpa_runs_before_mvp_scores():
     assert order.index('calculate_wpa.py') < order.index('calculate_mvp_scores.py')
 
 
+def test_team_strength_runs_before_everything_that_reads_it():
+    order = _step_order()
+    assert order.index('fetch_player_games.py') < order.index('team_strength.py')
+    for step in ('calculate_wpa.py', 'calculate_elo.py', 'build_big_moments.py', 'calculate_gci.py'):
+        assert order.index('team_strength.py') < order.index(step)
+
+
+def test_both_workflows_keep_team_strength_current():
+    # it once stopped for nine months, and every game counted as two equal teams
+    flows = os.path.join(ROOT, '.github', 'workflows')
+    replay = open(os.path.join(flows, 'wp_replay_update.yml'), encoding='utf-8').read()
+    assert replay.index('fetch_all_seasons.py') < replay.index('team_strength.py') < replay.index('preprocess_wp_data.py')
+    refresh = open(os.path.join(flows, 'refresh_data.yml'), encoding='utf-8').read()
+    assert 'data_cache/team_strength.json' in next(x for x in refresh.splitlines() if 'git add docs/data/' in x)
+
+
 def test_player_games_fetched_after_schedule():
     order = _step_order()
     assert order.index('fetch_schedule.py') < order.index('fetch_player_games.py')

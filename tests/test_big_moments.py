@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 
 import big_moments as bm
-from preprocess_wp_data import parse_marker_time, win_probability
-from wp_model_utils import predict_wp
+from preprocess_wp_data import parse_marker_time
+from wp_model_utils import predict_wp, predict_wp_batch, pregame_edge
 
 E = 0.0
 
@@ -36,7 +36,7 @@ def test_swing_matches_replay_wp():
     moments, counts = bm.game_moments(g, 2015, E)
     m = moments[-1]
     secs = parse_marker_time('00:05', 4)
-    expect = round((win_probability(2, secs, E) - win_probability(0, secs, E)) * 100, 1)
+    expect = round((predict_wp(2, secs, E) - predict_wp(0, secs, E)) * 100, 1)
     assert m['swing'] == expect
     assert m['before'] == '70-70' and m['after'] == '72-70'
     assert m['clock'] == '00:05' and m['secs_left'] == 5 and m['period'] == 4
@@ -44,11 +44,11 @@ def test_swing_matches_replay_wp():
     assert counts['baseline_rows'] == 1 and counts['skipped_bad_delta'] == 0 and len(moments) == 1
 
 
-def test_negative_swing_clipped_and_counted(monkeypatch):
-    monkeypatch.setattr(bm, 'wp_batch', lambda m, s, e: np.where(np.asarray(m) > 0, 0.4, 0.6))
-    g = make_game([(2, '05:00', 'AAA', 'P000001', '2FGM', 2, 0)])
-    moments, counts = bm.game_moments(g, 2015, E)
-    assert moments[0]['swing'] == 0.0 and counts['clipped_negative'] == 1
+def test_a_basket_never_hurts_the_scorer():
+    g = make_game([(p, f'{m:02d}:30', t, 'P000001', '2FGM', a, b) for p, m, t, a, b in
+                   [(1, 9, 'AAA', 2, 0), (2, 5, 'BBB', 2, 2), (3, 1, 'BBB', 2, 4), (4, 0, 'AAA', 4, 4)]])
+    for edge in (-12.0, 0.0, 12.0):
+        assert all(m['swing'] >= 0 for m in bm.game_moments(g, 2015, edge)[0])
 
 
 def seed(a, b):
@@ -81,7 +81,7 @@ def test_swing_team_a_exact():
     g = make_game(seed(70, 70) + [(4, '00:05', 'AAA', 'P000001', '2FGM', 72, 70)])
     m = bm.game_moments(g, 2015, E)[0][-1]
     secs = parse_marker_time('00:05', 4)
-    assert m['swing'] == round((win_probability(2, secs, E) - win_probability(0, secs, E)) * 100, 1)
+    assert m['swing'] == round((predict_wp(2, secs, E) - predict_wp(0, secs, E)) * 100, 1)
     assert m['swing'] > 30
 
 
@@ -93,7 +93,7 @@ def test_ft_trip_merged():
     assert m['shot'] == 'FT' and m['ft'] == 2
     assert m['before'] == '60-60' and m['after'] == '62-60'
     secs = parse_marker_time('02:00', 4)
-    assert m['swing'] == round((win_probability(2, secs, E) - win_probability(0, secs, E)) * 100, 1)
+    assert m['swing'] == round((predict_wp(2, secs, E) - predict_wp(0, secs, E)) * 100, 1)
     assert len([x for x in moments if x['clock'] == '02:00']) == 1
 
 
@@ -161,8 +161,8 @@ def test_overtime_go_ahead_large_swing():
 
 
 def test_ot_wp_sanity():
-    tie = win_probability(0, parse_marker_time('00:05', 5), E)
-    lead3 = win_probability(3, parse_marker_time('00:02', 5), E)
+    tie = predict_wp(0, parse_marker_time('00:05', 5), E)
+    lead3 = predict_wp(3, parse_marker_time('00:02', 5), E)
     assert 0.4 < tie < 0.6
     assert lead3 > 0.9
 
@@ -197,16 +197,16 @@ def test_batch_equals_scalar():
     n = 400
     margin = rng.integers(-30, 31, n)
     secs = np.concatenate([rng.integers(0, 2401, n - 100), rng.integers(0, 301, 100)])
-    elo = rng.normal(0, 120, n)
-    scalar = np.array([predict_wp(int(m), int(s), elo_diff=float(e)) for m, s, e in zip(margin, secs, elo)])
-    assert np.max(np.abs(scalar - bm.wp_batch(margin, secs, elo))) < 1e-9
+    edge = rng.normal(5, 6, n)
+    scalar = np.array([predict_wp(int(m), int(s), float(e)) for m, s, e in zip(margin, secs, edge)])
+    assert np.max(np.abs(scalar - predict_wp_batch(margin, secs, edge))) < 1e-12
 
 
-def test_elo_and_season_matches_game():
+def test_season_matches_game():
     g = make_game(seed(70, 70) + [(4, '00:05', 'AAA', 'P000001', '2FGM', 72, 70)])
     df, counts = bm.season_moments(g, 2999)
     assert counts['games'] == 1 and len(df) == len(seed(70, 70)) + 1
-    one = bm.game_moments(g, 2999, 0.0)[0][-1]
+    one = bm.game_moments(g, 2999, pregame_edge())[0][-1]     # an unknown game: equal teams, home court
     assert df.iloc[-1]['swing'] == one['swing']
 
 
@@ -298,7 +298,7 @@ def test_minute_only_game_interpolates_seconds():
     m = moments[-1]
     assert m['approx'] is True
     assert m['secs_left'] == 30 and m['clock'] == '00:30'      # 2nd of 3 rows: 60 - 2 * 60 / 4
-    expect = round((win_probability(4, 30, 0.0) - win_probability(2, 30, 0.0)) * 100, 1)
+    expect = round((predict_wp(4, 30, 0.0) - predict_wp(2, 30, 0.0)) * 100, 1)
     assert m['swing'] == expect
     assert moments[0]['approx'] is True
 

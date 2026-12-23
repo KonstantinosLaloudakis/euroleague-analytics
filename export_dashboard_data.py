@@ -2260,88 +2260,22 @@ def main():
     top10 = teams[:10]
     if len(top10) >= 10:
         try:
-            import math
-            from wp_model_utils import predict_wp
+            # The Oracle's pre-game model, without the home edge on a neutral court. On the 253 playoff games of
+            # 2013-14 to 2025-26 it beat the margin blend used before (superpowers/reports/2026-12-23-wp-model-check.md).
+            from oracle_model import add_season_threes, forecast_net, game_forecast, team_split_stats
 
-            # Postseason calibration: Platt scaling fit on 2022-2024 EuroLeague
-            # playoff + Final Four games (n=71) by backtest_matchup_calibration.py.
-            # Shrinks overconfident favorites — see backtest_reliability.png.
-            platt_coef = None
-            platt_intercept = None
-            try:
-                with open('calibration_correction.json') as _cf:
-                    _platt = json.load(_cf)
-                if _platt.get('method') == 'platt_sigmoid_on_logit':
-                    platt_coef = float(_platt['coef'])
-                    platt_intercept = float(_platt['intercept'])
-                    print(f"  Loaded postseason calibration: coef={platt_coef:.3f} "
-                          f"intercept={platt_intercept:.3f} (n_fit={_platt.get('n_fit')})")
-            except FileNotFoundError:
-                pass
-
-            def _platt(p, apply_intercept=True):
-                """Apply postseason calibration. The intercept was fit on
-                home-team predictions so it captures home-team bias; on
-                neutral courts we drop it to keep P(A>B)+P(B>A)=1."""
-                if platt_coef is None:
-                    return p
-                p = min(max(p, 1e-6), 1 - 1e-6)
-                z = platt_coef * math.log(p / (1 - p))
-                if apply_intercept:
-                    z += platt_intercept
-                return 1.0 / (1.0 + math.exp(-z))
-
-            # Load game results for HCA data (legacy oracle formula: 75% adjusted net / 25% Elo margin, blended HCA, ML win probability; independent of the season simulator)
-            game_results = load_json('mvp_game_results.json')
-            hca_global = 0.0
-            home_net_map = {}   # team code → home net rating per game
-            net_map = {}        # team code → overall net rating per game
-            if game_results:
-                gdf = pd.DataFrame(game_results)
-                played = gdf[(gdf['LocalScore'] > 0) & (gdf['RoadScore'] > 0)]
-                hca_global = (played['LocalScore'] - played['RoadScore']).mean()
-
-                td = {}
-                for _, row in played.iterrows():
-                    loc, road = row['LocalTeam'], row['RoadTeam']
-                    lp, rp = row['LocalScore'], row['RoadScore']
-                    for t in (loc, road):
-                        if t not in td:
-                            td[t] = {'HP': 0, 'HA': 0, 'HG': 0, 'AP': 0, 'AA': 0, 'AG': 0}
-                    td[loc]['HP'] += lp; td[loc]['HA'] += rp; td[loc]['HG'] += 1
-                    td[road]['AP'] += rp; td[road]['AA'] += lp; td[road]['AG'] += 1
-                for t, s in td.items():
-                    gp = s['HG'] + s['AG']
-                    net_map[t] = ((s['HP'] + s['AP']) - (s['HA'] + s['AA'])) / gp if gp > 0 else 0
-                    home_net_map[t] = (s['HP'] - s['HA']) / s['HG'] if s['HG'] > 0 else 0
+            played = pd.DataFrame(load_json('mvp_game_results.json') or [])
+            played = played[(played['LocalScore'] > 0) & (played['RoadScore'] > 0)]
+            forecast_ratings = forecast_net(add_season_threes(played, CURRENT_SEASON).to_dict('records'))
+            split_stats = team_split_stats(played)
+            elo_now = {t['team']: t['elo'] for t in top10}
 
             def _matchup_prob(team_a, team_b, venue):
-                """P(team_a wins) under given venue: 'home', 'away', 'neutral'.
-                Raw wp_model output is passed through the postseason Platt
-                correction when calibration_correction.json is available."""
-                a_adj, b_adj = team_a['adj_net'], team_b['adj_net']
-                a_elo, b_elo = team_a['elo'], team_b['elo']
-
-                if venue == 'home':
-                    # A is home — legacy oracle formula (see above), not the season simulator
-                    elo_margin = (a_elo - b_elo + 50) / 25
-                    margin_raw = (a_adj - b_adj) * 0.75 + elo_margin * 0.25
-                    team_hca = home_net_map.get(team_a['team'], 0) - net_map.get(team_a['team'], 0)
-                    blended_hca = (hca_global * 0.7 + team_hca * 0.3) * 0.5
-                    pred_margin = margin_raw + blended_hca
-                    raw = predict_wp(margin=pred_margin, seconds_remaining=2400, elo_diff=a_elo - b_elo)
-                    return _platt(raw)
-
-                elif venue == 'away':
-                    # B is home — compute P(B wins) then invert
+                """P(team_a wins) under given venue: 'home', 'away', 'neutral'."""
+                a, b = team_a['team'], team_b['team']
+                if venue == 'away':
                     return 1.0 - _matchup_prob(team_b, team_a, 'home')
-
-                else:  # neutral — average both perspectives to cancel is_home bias
-                    elo_margin = (a_elo - b_elo) / 25
-                    margin_raw = (a_adj - b_adj) * 0.75 + elo_margin * 0.25
-                    p_a = predict_wp(margin=margin_raw, seconds_remaining=2400, elo_diff=a_elo - b_elo)
-                    p_b = predict_wp(margin=-margin_raw, seconds_remaining=2400, elo_diff=b_elo - a_elo)
-                    return _platt((p_a + (1.0 - p_b)) / 2.0, apply_intercept=False)
+                return game_forecast(a, b, forecast_ratings, elo_now, split_stats, neutral=venue == 'neutral')[0] / 100
 
             for ta in top10:
                 inner = {}

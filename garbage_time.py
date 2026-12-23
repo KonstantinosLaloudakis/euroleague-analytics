@@ -6,7 +6,7 @@ margin floor keeps close finishes out: every close game's last seconds fall unde
 """
 import numpy as np
 
-import wp_model_utils
+from wp_model_utils import load_coefs, predict_wp_batch
 
 GT_WP = 0.005
 GT_MARGIN = 15
@@ -28,11 +28,7 @@ def flags(margins, secs_left, wp_fn):
 
 
 def model_wp():
-    """The ML win-probability model for team A (home side, Elo difference 0), as Big Moments calls it.
-
-    Raises RuntimeError when the model file is missing: no analytic fallback."""
-    if wp_model_utils._load_model() is None:
-        raise RuntimeError(f"Garbage time needs the win-probability model ({wp_model_utils.MODEL_PATH}); "
-                           "run train_wp_model.py")
-    from big_moments import wp_batch   # late: big_moments -> lineup_rebuild -> lineup_utils -> here
-    return lambda m, s: wp_batch(m, s, np.zeros(len(m)))
+    """The win-probability formula for team A (home side) with two equal teams: a decided game does not depend on who
+    was the favourite. Raises when the coefficients are missing, before anything is written."""
+    load_coefs()
+    return predict_wp_batch

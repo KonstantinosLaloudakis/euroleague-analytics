@@ -56,7 +56,8 @@ def compute_game_metrics(timeline, winner_is_home):
     Args:
         timeline: list of dicts with keys {e, s, a, b, w, p, d}
                   w = WP for home team (0.0 to 1.0)
-                  s = seconds remaining (2400 -> 0)
+                  e = seconds since tip-off, s = seconds left in regulation (2400 -> 0)
+                      or in the overtime being played (300 -> 0)
                   p = period (1-4 regulation, 5+ OT)
         winner_is_home: True if home team won
 
@@ -129,13 +130,8 @@ def extract_wp_curve(timeline, max_points=40):
     """Extract a condensed WP curve for SVG rendering. Returns list of [pct_elapsed, wp] pairs."""
     if not timeline:
         return []
-    total_time = timeline[0]['s']
-    if total_time <= 0:
-        total_time = 2400
-    curve = []
-    for play in timeline:
-        elapsed_pct = round(1.0 - play['s'] / total_time, 4)
-        curve.append([elapsed_pct, round(play['w'], 4)])
+    total_time = timeline[-1]['e'] or 2400      # 40 minutes plus any overtime
+    curve = [[round(play['e'] / total_time, 4), round(play['w'], 4)] for play in timeline]
     if len(curve) > max_points:
         step = len(curve) / max_points
         curve = [curve[int(i * step)] for i in range(max_points)]

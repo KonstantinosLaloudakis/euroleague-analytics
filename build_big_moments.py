@@ -96,8 +96,7 @@ def main(argv=None):
         print(f"{season}: games {c['games']}, moments {len(moments)}, skipped late {c['skipped_late']} / "
               f"bad delta {c['skipped_bad_delta']} / no player {c['skipped_no_player']}, "
               f"top swing {top:.1f} [{time.time() - t:.0f}s]")
-        print(f"      scoring rows {c['scoring_rows']}, baseline rows {c['baseline_rows']}, "
-              f"clipped negative swings {c['clipped_negative']}")
+        print(f"      scoring rows {c['scoring_rows']}, baseline rows {c['baseline_rows']}")
     if not frames:
         print('no seasons built')
         return 1

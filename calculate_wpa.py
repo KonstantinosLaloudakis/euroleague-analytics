@@ -3,30 +3,31 @@ Win Probability Added (WPA) Calculator — Current Season
 Calculates the True Win Probability at every play-by-play event,
 and assigns the delta (change) in WP to the player who made the play.
 
-Uses the ML model from wp_model_utils if available, otherwise falls back
-to the analytic formula.
+The probability comes from the formula in wp_model_utils.py, with both teams'
+strength going into the game.
 """
 
 import pandas as pd
 import numpy as np
-import math
 import os
 
 from pbp_order import in_play_order
 from season_config import CURRENT_SEASON, season_label
-from wp_model_utils import predict_wp, get_elo_diff
+from wp_model_utils import game_edge, period_length, predict_wp_batch, seconds_left, REGULATION
 
 
-def calc_wp(margin, seconds_remaining, elo_diff=0.0):
-    """Wrapper for backward compatibility. Delegates to ML model or fallback."""
-    return predict_wp(margin, seconds_remaining, elo_diff=elo_diff)
+def period_seconds(df):
+    """Seconds left in the period per row of a play-by-play frame in play order.
 
-def get_seconds(time_str):
-    try:
-        m, s = map(int, str(time_str).split(':'))
-        return m * 60 + s
-    except:
-        return 0
+    The feed leaves the clock of the rows that open and close a period blank: an opening row has the whole period left,
+    a closing row none. Any other blank clock takes the one before it in the period."""
+    clock = df['MARKERTIME'].astype(str).str.extract(r'^(\d+):(\d+)$').astype(float)
+    secs = clock[0] * 60 + clock[1]
+    kind = df['PLAYTYPE'].astype(str).str.strip()
+    full = df['PERIOD'].map(period_length)
+    secs = secs.mask(secs.isna() & (kind == 'BP'), full).mask(secs.isna() & kind.isin(['EP', 'EG']), 0)
+    return secs.groupby([df['Gamecode'], df['PERIOD']]).ffill().fillna(full)
+
 
 def play_wpa(df):
     """Per-play WPA from a play-by-play frame.
@@ -42,37 +43,17 @@ def play_wpa(df):
     df['POINTS_A'] = df.groupby('Gamecode')['POINTS_A'].ffill().fillna(0)
     df['POINTS_B'] = df.groupby('Gamecode')['POINTS_B'].ffill().fillna(0)
     
-    # Calculate Seconds Remaining in the Game
-    df['SecRemainingPeriod'] = df['MARKERTIME'].apply(get_seconds)
-    
-    def calc_game_seconds(row):
-        period = row['PERIOD']
-        sec_per = row['SecRemainingPeriod']
-        if pd.isna(period):
-            return 0
-        if period <= 4:
-            return (4 - period) * 600 + sec_per
-        else:
-            # Overtime
-            ot_num = period - 4
-            return max(0, (1 - ot_num) * 300 + sec_per)  # Simplification for 1st OT
-            
-    df['SecondsRemaining'] = df.apply(calc_game_seconds, axis=1)
-    
-    # Load per-game Elo diffs (season = first Season value in file)
-    season = int(df['Season'].iloc[0]) if 'Season' in df.columns else CURRENT_SEASON
-    elo_diff_map = {gc: get_elo_diff(season, gc) for gc in df['Gamecode'].unique()}
-    df['EloDiff'] = df['Gamecode'].map(elo_diff_map).fillna(0.0)
+    df['PERIOD'] = pd.to_numeric(df['PERIOD'], errors='coerce').groupby(df['Gamecode']).ffill().fillna(1).astype(int)
+    secs = [seconds_left(p, s) for p, s in zip(df['PERIOD'], period_seconds(df))]
 
-    # Determine WP at each row
-    df['Margin'] = df['POINTS_A'] - df['POINTS_B']
-    df['WP_A'] = df.apply(
-        lambda r: calc_wp(r['Margin'], r['SecondsRemaining'], elo_diff=r['EloDiff']), axis=1
-    )
-    
-    # Calculate ΔWP
-    # Shift within the game
-    df['Prev_WP_A'] = df.groupby('Gamecode')['WP_A'].shift(1).fillna(0.5)
+    # Each game starts from its pre-game probability (season = first Season value in file)
+    season = int(df['Season'].iloc[0]) if 'Season' in df.columns else CURRENT_SEASON
+    edge = df['Gamecode'].map({gc: game_edge(season, gc) for gc in df['Gamecode'].unique()})
+    df['WP_A'] = predict_wp_batch(df['POINTS_A'] - df['POINTS_B'], secs, edge)
+    before = pd.Series(predict_wp_batch(0, REGULATION, edge), index=df.index)
+
+    # Calculate ΔWP within the game
+    df['Prev_WP_A'] = df.groupby('Gamecode')['WP_A'].shift(1).fillna(before)
     df['Delta_WP_A'] = df['WP_A'] - df['Prev_WP_A']
     
     # Try to identify which Team Code is Local (Team A)

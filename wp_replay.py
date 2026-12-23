@@ -10,22 +10,13 @@ Usage:
 import pandas as pd
 import numpy as np
 import sys
-import math
 import plotly.graph_objects as go
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
 from pbp_order import in_play_order
-from wp_model_utils import predict_wp, get_elo_diff
-
-
-# ── Win Probability Model ──────────────────────────────────
-def win_probability(margin, seconds_remaining, elo_diff=0.0, total_seconds=2400):
-    """
-    Estimate win probability for the leading team based on margin and time.
-    Delegates to the ML model if available, otherwise uses analytic fallback.
-    """
-    return predict_wp(margin, seconds_remaining, elo_diff=elo_diff)
+from preprocess_wp_data import steady_clock
+from wp_model_utils import OVERTIME, REGULATION, game_edge, predict_wp, pregame_edge, seconds_elapsed
 
 
 def parse_marker_time(marker_str, period):
@@ -74,13 +65,6 @@ def replay_game(pbp_file, gamecode, home_team=None, season=None):
 
     print(f"\n  Game Replay: {home_team} vs {away_team} (Gamecode {gamecode})")
 
-    # Look up pre-game Elo differential if season is known
-    elo_diff = 0.0
-    if season is not None:
-        elo_diff = get_elo_diff(season, gamecode)
-        if elo_diff != 0.0:
-            print(f"  Pre-game Elo diff (home - away): {elo_diff:+.1f}")
-
     # ── Auto-detect which team is POINTS_A vs POINTS_B ─────
     # Find the first scoring play where a team's action changes a specific column
     scoring_plays = game[game['POINTS_A'].notna() & game['CODETEAM'].isin(teams)]
@@ -106,15 +90,20 @@ def replay_game(pbp_file, gamecode, home_team=None, season=None):
     print(f"  POINTS_A = {team_a}, POINTS_B = {team_b}")
     print(f"  Home team ({home_team}) is POINTS_{'A' if home_is_a else 'B'}")
 
+    # Margin the side on POINTS_A (the home team in the feed) is expected to win by before tip-off
+    edge = game_edge(season, gamecode) if season is not None else pregame_edge()
+    if not home_is_a:
+        edge = -edge
+
     # ── Build WP timeline ──────────────────────────────────
     wp_data = []
 
-    # Starting point: 50/50
+    # Starting point: the pre-game probability
     wp_data.append({
         'seconds_remaining': 2400,
         'elapsed': 0,
         'margin': 0,
-        'wp': 0.5,
+        'wp': predict_wp(0, REGULATION, edge),
         'play_desc': 'Tip-Off',
         'player': '',
         'play_type': '',
@@ -155,7 +144,7 @@ def replay_game(pbp_file, gamecode, home_team=None, season=None):
             score_home, score_away = pts_b, pts_a
 
         # Calculate WP for home team
-        wp = win_probability(margin, secs_remaining, elo_diff=elo_diff)
+        wp = predict_wp(margin, secs_remaining, edge)
 
         # Build play description
         play_type = row.get('PLAYTYPE', '')
@@ -165,7 +154,7 @@ def replay_game(pbp_file, gamecode, home_team=None, season=None):
 
         desc = f"{player} ({team}) — {play_info}" if pd.notna(play_info) and pd.notna(player) else f"{player} ({team})"
 
-        elapsed = 2400 - secs_remaining
+        elapsed = seconds_elapsed(period, secs_remaining - (4 - period) * 600 if period <= 4 else secs_remaining)
 
         wp_data.append({
             'seconds_remaining': secs_remaining,
@@ -189,9 +178,10 @@ def replay_game(pbp_file, gamecode, home_team=None, season=None):
     else:
         final_home, final_away = last_score_b, last_score_a
     final_wp = 1.0 if final_home > final_away else 0.0
+    last_period = max(4, *(d['period'] for d in wp_data))
     wp_data.append({
         'seconds_remaining': 0,
-        'elapsed': 2400,
+        'elapsed': REGULATION + (last_period - 4) * OVERTIME,
         'margin': final_home - final_away,
         'wp': final_wp,
         'play_desc': 'Final Buzzer',
@@ -199,12 +189,12 @@ def replay_game(pbp_file, gamecode, home_team=None, season=None):
         'play_type': 'END',
         'score_home': final_home,
         'score_away': final_away,
-        'period': 4,
+        'period': last_period,
     })
 
     wp_df = pd.DataFrame(wp_data)
-    # Sort by elapsed time to prevent backward jumps in the graph
-    wp_df = wp_df.sort_values('elapsed').reset_index(drop=True)
+    # The order of play is kept; a wrong clock takes the time of the play before it
+    wp_df['elapsed'] = wp_df['elapsed'].to_numpy()[steady_clock(wp_df['elapsed'].tolist())]
     print(f"  Total score changes: {len(wp_df)}")
     print(f"  Final Score: {home_team} {final_home} - {final_away} {away_team}")
 

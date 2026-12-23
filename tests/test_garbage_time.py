@@ -59,9 +59,14 @@ def test_empty_game():
     assert flags([], [], fixed([])).tolist() == []
 
 
-def test_model_wp_raises_without_model(monkeypatch):
-    monkeypatch.setattr(wp_model_utils, '_load_model', lambda: None)
-    with pytest.raises(RuntimeError):
+def _no_coefficients(monkeypatch, tmp_path):
+    monkeypatch.setattr(wp_model_utils, '_coefs', None)
+    monkeypatch.setattr(wp_model_utils, 'COEFS_PATH', str(tmp_path / 'missing.json'))
+
+
+def test_model_wp_raises_without_coefficients(tmp_path, monkeypatch):
+    _no_coefficients(monkeypatch, tmp_path)
+    with pytest.raises(FileNotFoundError):
         garbage_time.model_wp()
 
 
@@ -250,8 +255,8 @@ def test_all_garbage_unit_absent(tmp_path, monkeypatch):
 
 def test_lineups_main_raises_without_model(tmp_path, monkeypatch):
     cl = _lineups_season(tmp_path, monkeypatch, [(1, BLOWOUT)])
-    monkeypatch.setattr(wp_model_utils, '_load_model', lambda: None)
+    _no_coefficients(monkeypatch, tmp_path)
     out = tmp_path / 'out'
-    with pytest.raises(RuntimeError):
+    with pytest.raises(FileNotFoundError):
         cl.main(cache_dir=str(tmp_path), out_dir=str(out))
     assert not out.exists()

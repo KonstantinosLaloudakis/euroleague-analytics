@@ -376,16 +376,50 @@ async function renderRotation(season, gc, seq, taName, tbName) {
     }
 }
 
+// ── Game time (overtimes follow the 40 minutes, five each) ─
+function periodLabel(p) {
+    return p <= 4 ? `Q${p}` : `OT${p - 4}`;
+}
+
+function _periodBreaks(minutes) {
+    const out = [10, 20, 30];
+    for (let x = 40; x < minutes; x += 5) out.push(x);
+    return out;
+}
+
+function _minuteTicks(minutes) {
+    const out = [];
+    for (let x = 0; x <= minutes; x += 5) out.push(x);
+    return out;
+}
+
+function _periodLabels(minutes) {
+    const out = [1, 2, 3, 4].map(q => ({ x: q * 10 - 5, text: periodLabel(q) }));
+    for (let x = 40, p = 5; x < minutes; x += 5, p++) out.push({ x: x + 2.5, text: periodLabel(p) });
+    return out;
+}
+
+// Start and end of a scoring run: minutes left in regulation, or in the overtime
+function _runTimes(run) {
+    const at = e => {
+        if (e <= 2400) return fmtTime(2400 - e);
+        const ot = Math.ceil((e - 2400) / 300);
+        return `${periodLabel(ot + 4)} ${fmtTime(2400 + ot * 300 - e)}`;
+    };
+    return `${at(run.st)} to ${at(run.en)} remaining`;
+}
+
 // ── WP Chart Builder ─────────────────────────────────────
 function _buildWPChart(full, ta, tb, taName, tbName) {
     const elapsed = full.map(p => p.e / 60);
+    const minutes = full[full.length - 1].e / 60;      // 40, plus 5 per overtime
     const wpPct = full.map(p => p.w * 100);
 
     const hoverText = full.map(p =>
         `<b>${fmtPlayDesc(p.d)}</b><br>` +
         `Score: ${taName} ${p.a} - ${p.b} ${tbName}<br>` +
         `WP (${taName}): ${(p.w * 100).toFixed(1)}%<br>` +
-        `Q${p.p} — ${fmtTime(p.s)} remaining`
+        `${periodLabel(p.p)} — ${fmtTime(p.s)} remaining`
     );
 
     const shifts = full.map((p, i) => ({
@@ -423,7 +457,7 @@ function _buildWPChart(full, ta, tb, taName, tbName) {
             mode: 'markers',
             marker: { size: 9, color, symbol: 'circle', line: { color: 'white', width: 1 } },
             showlegend: false,
-            hovertext: `<b>${fmtPlayDesc(kp.d)}</b><br>WP: ${(kp.w * 100).toFixed(1)}%<br>Shift: ${kp.shift > 0 ? '+' : ''}${kp.shift.toFixed(1)}%<br>Score: ${taName} ${kp.a} - ${kp.b} ${tbName}<br>Q${kp.p} — ${fmtTime(kp.s)} remaining`,
+            hovertext: `<b>${fmtPlayDesc(kp.d)}</b><br>WP: ${(kp.w * 100).toFixed(1)}%<br>Shift: ${kp.shift > 0 ? '+' : ''}${kp.shift.toFixed(1)}%<br>Score: ${taName} ${kp.a} - ${kp.b} ${tbName}<br>${periodLabel(kp.p)} — ${fmtTime(kp.s)} remaining`,
             hoverinfo: 'text',
         });
     });
@@ -437,8 +471,8 @@ function _buildWPChart(full, ta, tb, taName, tbName) {
         },
         xaxis: {
             title: { text: 'Game Time (Minutes)', font: { color: '#9ca3af' } },
-            range: [0, 40],
-            tickvals: [0, 5, 10, 15, 20, 25, 30, 35, 40],
+            range: [0, minutes],
+            tickvals: _minuteTicks(minutes),
             color: '#9ca3af', gridcolor: '#2d2e3a', zeroline: false,
         },
         yaxis: {
@@ -452,8 +486,8 @@ function _buildWPChart(full, ta, tb, taName, tbName) {
         hovermode: 'closest',
         margin: { l: 55, r: 20, t: 60, b: 50 },
         shapes: [
-            { type: 'line', x0: 0, x1: 40, y0: 50, y1: 50, line: { color: '#4b5563', width: 1, dash: 'dash' } },
-            ...[10, 20, 30].map(x => ({
+            { type: 'line', x0: 0, x1: minutes, y0: 50, y1: 50, line: { color: '#4b5563', width: 1, dash: 'dash' } },
+            ..._periodBreaks(minutes).map(x => ({
                 type: 'line', x0: x, x1: x, y0: 0, y1: 100,
                 line: { color: '#374151', width: 1, dash: 'dot' },
             })),
@@ -461,8 +495,8 @@ function _buildWPChart(full, ta, tb, taName, tbName) {
         annotations: [
             { x: 0.5, y: 97, text: `<b>${ta}</b>`, showarrow: false, font: { size: 14, color: '#ef4444' }, xref: 'x', yref: 'y', xanchor: 'left' },
             { x: 0.5, y: 3, text: `<b>${tb}</b>`, showarrow: false, font: { size: 14, color: '#3b82f6' }, xref: 'x', yref: 'y', xanchor: 'left' },
-            ...[1, 2, 3, 4].map((q, i) => ({
-                x: 5 + i * 10, y: 96, text: `Q${q}`, showarrow: false,
+            ..._periodLabels(minutes).map(l => ({
+                x: l.x, y: 96, text: l.text, showarrow: false,
                 font: { size: 10, color: '#8b93a1' }, xref: 'x', yref: 'y',
             })),
         ],
@@ -488,6 +522,7 @@ function _phoneLayout(layout) {
 // ── Margin Chart Builder ─────────────────────────────────
 function _buildMarginChart(full, ta, tb, taName, tbName) {
     const elapsed = full.map(p => p.e / 60);
+    const minutes = full[full.length - 1].e / 60;      // 40, plus 5 per overtime
     const margin = full.map(p => p.a - p.b);
 
     const hoverText = full.map(p => {
@@ -495,7 +530,7 @@ function _buildMarginChart(full, ta, tb, taName, tbName) {
         return `<b>${fmtPlayDesc(p.d)}</b><br>` +
             `Score: ${taName} ${p.a} - ${p.b} ${tbName}<br>` +
             `Margin: ${m > 0 ? '+' : ''}${m}<br>` +
-            `Q${p.p} — ${fmtTime(p.s)} remaining`;
+            `${periodLabel(p.p)} — ${fmtTime(p.s)} remaining`;
     });
 
     const finalScore = full[full.length - 1];
@@ -532,8 +567,8 @@ function _buildMarginChart(full, ta, tb, taName, tbName) {
         },
         xaxis: {
             title: { text: 'Game Time (Minutes)', font: { color: '#9ca3af' } },
-            range: [0, 40],
-            tickvals: [0, 5, 10, 15, 20, 25, 30, 35, 40],
+            range: [0, minutes],
+            tickvals: _minuteTicks(minutes),
             color: '#9ca3af', gridcolor: '#2d2e3a', zeroline: false,
         },
         yaxis: {
@@ -547,7 +582,7 @@ function _buildMarginChart(full, ta, tb, taName, tbName) {
         hovermode: 'closest',
         margin: { l: 55, r: 20, t: 60, b: 50 },
         shapes: [
-            ...[10, 20, 30].map(x => ({
+            ..._periodBreaks(minutes).map(x => ({
                 type: 'line', x0: x, x1: x, y0: -yPad, y1: yPad,
                 line: { color: '#374151', width: 1, dash: 'dot' },
             })),
@@ -555,8 +590,8 @@ function _buildMarginChart(full, ta, tb, taName, tbName) {
         annotations: [
             { x: 0.5, y: 0.96, text: `▲ ${taName} leading`, showarrow: false, font: { size: 11, color: '#ef4444' }, xref: 'x', yref: 'paper', xanchor: 'left', opacity: 0.7 },
             { x: 0.5, y: 0.04, text: `▼ ${tbName} leading`, showarrow: false, font: { size: 11, color: '#3b82f6' }, xref: 'x', yref: 'paper', xanchor: 'left', opacity: 0.7 },
-            ...[1, 2, 3, 4].map((q, i) => ({
-                x: 5 + i * 10, y: 0.99, text: `Q${q}`, showarrow: false,
+            ..._periodLabels(minutes).map(l => ({
+                x: l.x, y: 0.99, text: l.text, showarrow: false,
                 font: { size: 10, color: '#8b93a1' }, xref: 'x', yref: 'paper',
             })),
         ],
@@ -673,7 +708,7 @@ function renderChart(data, taName, tbName) {
     taName = taName || ta;
     tbName = tbName || tb;
 
-    const full = [{ e: 0, s: 2400, a: 0, b: 0, w: 0.5, p: 1, d: 'Tip-Off' }, ...timeline];
+    const full = [{ e: 0, s: 2400, a: 0, b: 0, w: data.w0 ?? 0.5, p: 1, d: 'Tip-Off' }, ...timeline];
 
     // Save context for mode toggle
     _gc = { full, ta, tb, taName, tbName };
@@ -712,7 +747,7 @@ function renderChart(data, taName, tbName) {
         card.className = `key-play-card ${cls}`;
         card.innerHTML = `
             <div class="key-play-desc">${PlayerNames.escape(fmtPlayDesc(kp.d))}</div>
-            <div class="key-play-meta">Q${kp.p} · ${fmtTime(kp.s)} · Score: ${taName} ${kp.a}-${kp.b} ${tbName}</div>
+            <div class="key-play-meta">${periodLabel(kp.p)} · ${fmtTime(kp.s)} · Score: ${taName} ${kp.a}-${kp.b} ${tbName}</div>
             <div class="key-play-shift ${cls}">WP: ${(kp.w * 100).toFixed(1)}% (${kp.shift > 0 ? '+' : ''}${kp.shift.toFixed(1)}%)</div>
         `;
         keyPlaysList.appendChild(card);
@@ -727,7 +762,7 @@ function renderChart(data, taName, tbName) {
 
         // 1. Quarter Margins
         if (data.adv.q && data.adv.q.length > 0) {
-            const periods = data.adv.q.map(q => q.p <= 4 ? `Q${q.p}` : `OT${q.p - 4}`);
+            const periods = data.adv.q.map(q => periodLabel(q.p));
             const margins = data.adv.q.map(q => q.a - q.b);
             const colors = margins.map(m => m >= 0 ? '#ef4444' : '#3b82f6');
 
@@ -800,7 +835,7 @@ function renderChart(data, taName, tbName) {
                     <div class="run-score ${cls}">${run.p} - 0</div>
                     <div class="run-meta">
                         <strong>${teamName}</strong><br>
-                        ${fmtTime(2400 - run.en)} to ${fmtTime(2400 - run.st)} remaining
+                        ${_runTimes(run)}
                     </div>
                 `;
                 runsList.appendChild(item);

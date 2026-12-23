@@ -2,7 +2,7 @@
 
 A moment is a PBP row where the feed score moves by +1, +2 or +3 for one side. Its swing is
 WP_after - WP_before at the play's clock from the scorer's view, in percentage points, using the
-same win-probability functions as the Replay data (preprocess_wp_data / wp_model_utils).
+same win-probability formula as the Replay data (wp_model_utils).
 Scoring WPA for a player is the sum of his swings.
 """
 import numpy as np
@@ -11,7 +11,7 @@ import pandas as pd
 from lineup_rebuild import player_key
 from pbp_order import in_play_order
 from preprocess_wp_data import detect_team_a, parse_marker_time
-from wp_model_utils import get_elo_diff, predict_wp_batch
+from wp_model_utils import game_edge, predict_wp_batch
 
 SHOT_LABELS = {'3FGM': '3PT', '2FGM': '2PT', 'DUNK': 'Dunk', 'LAYUPMD': 'Layup', 'FTM': 'FT'}
 DELTA_LABELS = {1: 'FT', 2: '2PT', 3: '3PT'}
@@ -23,31 +23,13 @@ MIN_GAMES = {('ALL', 'career'): 50, ('ALL', 'season'): 10, ('PHASE', 'career'): 
 
 COLUMNS = ['season', 'gamecode', 'phase', 'round', 'period', 'clock', 'secs_left', 'player', 'team', 'opp',
            'shot', 'ft', 'swing', 'before', 'after', 'clutch', 'approx']
-_COUNT_KEYS = ('scoring_rows', 'skipped_late', 'skipped_bad_delta', 'skipped_no_player', 'baseline_rows',
-               'clipped_negative')
+_COUNT_KEYS = ('scoring_rows', 'skipped_late', 'skipped_bad_delta', 'skipped_no_player', 'baseline_rows')
 
 
 def map_phase(value):
     """PBP Phase -> RS / PI / PO / FF. TS (top sixteen) and missing count as regular season."""
     text = '' if value is None or (isinstance(value, float) and np.isnan(value)) else str(value).strip().upper()
     return text if text in ('PI', 'PO', 'FF') else 'RS'
-
-
-def wp_batch(margin, secs, elo):
-    """Win probability of team A for arrays of (margin, seconds left in game, elo diff).
-
-    Same model call as preprocess_wp_data.win_probability, batched; the finished-game edge case matches
-    wp_model_utils.predict_wp (seconds <= 0 is deterministic)."""
-    m = np.asarray(margin, dtype=float)
-    s = np.asarray(secs, dtype=float)
-    e = np.asarray(elo, dtype=float)
-    out = np.where(m > 0, 1.0, np.where(m < 0, 0.0, 0.5))
-    live = s > 0
-    if live.any():
-        frame = pd.DataFrame({'margin': m[live], 'seconds_remaining': s[live], 'elo_diff': e[live],
-                              'is_home': 1.0, 'scoring_run': 0.0, 'lead_changes': 0})
-        out[live] = predict_wp_batch(frame)
-    return out
 
 
 def _period_secs(marker):
@@ -206,24 +188,16 @@ def _raw_game(game_df, season):
     return out, counts, gamecode
 
 
-def _finish(moments, elo):
-    """Compute swings for raw moments (elo: scalar or per-moment array) and shape the public dicts."""
+def _finish(moments, edge):
+    """Compute swings for raw moments (edge: scalar or per-moment array) and shape the public dicts."""
     if not moments:
-        return [], 0
-    n = len(moments)
+        return []
     a_scored = np.array([m['a_scored'] for m in moments])
     sign = np.where(a_scored, 1, -1)
     before = sign * np.array([m['sb'] - m['ob'] for m in moments])      # team-A margin
     after = sign * np.array([m['sa'] - m['oa'] for m in moments])
     secs = np.maximum(np.array([m['game_secs'] for m in moments], dtype=float), MIN_EVAL_SECS)
-    elos = np.broadcast_to(np.asarray(elo, dtype=float), (n,))
-    wp = wp_batch(np.concatenate([before, after]), np.concatenate([secs, secs]), np.concatenate([elos, elos]))
-    wp_before, wp_after = wp[:n], wp[n:]
-    swing = np.where(a_scored, wp_after - wp_before, wp_before - wp_after) * 100.0
-    # The WP model is not strictly monotone in the margin, so a basket can come out slightly negative.
-    # A made basket never hurts the scorer: clip at 0 and count it.
-    negative = int((swing < 0).sum())
-    swing = np.maximum(swing, 0.0)
+    swing = sign * (predict_wp_batch(after, secs, edge) - predict_wp_batch(before, secs, edge)) * 100.0
     result = []
     for m, s in zip(moments, swing):
         rec = {k: m[k] for k in COLUMNS if k not in ('swing', 'before', 'after')}
@@ -231,31 +205,29 @@ def _finish(moments, elo):
         rec['before'] = f"{m['sb']}-{m['ob']}"
         rec['after'] = f"{m['sa']}-{m['oa']}"
         result.append({k: rec[k] for k in COLUMNS})
-    return result, negative
+    return result
 
 
-def game_moments(game_df, season, elo_diff):
+def game_moments(game_df, season, edge):
     """Moments for one game plus the counts dict (scoring_rows, skipped_late, skipped_bad_delta,
-    skipped_no_player; plus baseline_rows and clipped_negative)."""
+    skipped_no_player; plus baseline_rows)."""
     raw, counts, _ = _raw_game(game_df, season)
-    result, counts['clipped_negative'] = _finish(raw, elo_diff)
-    return result, counts
+    return _finish(raw, edge), counts
 
 
 def season_moments(pbp, season):
     """All moments of one season as a DataFrame (COLUMNS), plus summed counts and `games`."""
     counts = dict.fromkeys(_COUNT_KEYS, 0)
     counts['games'] = 0
-    raws, elos = [], []
+    raws, edges = [], []
     for gamecode, game in pbp.groupby('Gamecode', sort=True):
         raw, c, _ = _raw_game(game, season)
         counts['games'] += 1
         for k in _COUNT_KEYS:
             counts[k] += c[k]
         raws.extend(raw)
-        elos.extend([get_elo_diff(season, int(gamecode))] * len(raw))
-    rows, counts['clipped_negative'] = _finish(raws, np.array(elos, dtype=float))
-    return pd.DataFrame(rows, columns=COLUMNS), counts
+        edges.extend([game_edge(season, gamecode)] * len(raw))
+    return pd.DataFrame(_finish(raws, np.array(edges, dtype=float)), columns=COLUMNS), counts
 
 
 # ── lists ─────────────────────────────────────────────────────

@@ -75,13 +75,14 @@ def test_play_wpa_walks_a_correction_where_it_sits():
 
 
 def test_replay_runs_walk_a_correction_where_it_sits():
-    from preprocess_wp_data import extract_advanced_stats
+    from preprocess_wp_data import process_game, scoring_runs
     rows = [(1, '09:00', '2FGM', 'AAA', 2, 0), (1, '08:00', '2FGM', 'AAA', 4, 0),
             (1, '07:00', '2FGM', 'AAA', 6, 0), (1, '06:00', '2FGM', 'AAA', 8, 0),   # the correction
             (1, '05:00', '2FGM', 'BBB', 8, 2)]
     df = pd.DataFrame(rows, columns=['PERIOD', 'MARKERTIME', 'PLAYTYPE', 'CODETEAM', 'POINTS_A', 'POINTS_B'])
     df['NUMBEROFPLAY'] = range(len(df))
-    runs = extract_advanced_stats(renumbered(df, 3), 'AAA', 'BBB')['r']
+    timeline, a, b, *_ = process_game(renumbered(df, 3), ['AAA', 'BBB'])
+    runs = scoring_runs(timeline, a, b)
     assert runs == [{'t': 'AAA', 'p': 8, 'st': 60, 'en': 300}]
 
 

@@ -4,7 +4,7 @@ Computes game-by-game Elo ratings that update after each result.
 Produces elo_ratings.json for use by mvp_oracle.py.
 
 Warm-starts from the previous season's end-of-season Elo snapshot
-(data_cache/elo_season_snapshots.json, produced by train_wp_model.py)
+(data_cache/elo_season_snapshots.json, produced by team_strength.py)
 with regression-to-mean applied (75% carryover), so early-season
 predictions reflect last year's team quality rather than resetting to 1500.
 """

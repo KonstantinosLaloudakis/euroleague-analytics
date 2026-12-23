@@ -52,11 +52,11 @@ jobs:
 
     # Exit 0 = all passed, 1 = fetch/compute failed, 2 = only charts/export failed.
     # On 2 the step still fails (so the run is flagged) but the data is committed.
-    - name: Run refresh pipeline (skip WP model training — model is in repo)
+    - name: Run refresh pipeline
       id: pipeline
       run: |
         set +e
-        python refresh_all.py --skip-wp-train
+        python refresh_all.py
         code=$?
         echo "exit_code=$code" >> "$GITHUB_OUTPUT"
         exit $code
@@ -86,7 +86,7 @@ jobs:
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add docs/data/ docs/*.json data_cache/coaches_*.json data_cache/coach_people.json
+        git add docs/data/ docs/*.json data_cache/coaches_*.json data_cache/coach_people.json data_cache/team_strength.json
         git add -f *.json *.png 2>/dev/null || true
         git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update analytics data" && git push)
 

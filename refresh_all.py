@@ -7,7 +7,6 @@ Usage:
     python refresh_all.py                  # Full refresh (fetch + compute + visualize)
     python refresh_all.py --no-fetch       # Skip data fetch (just recompute + visualize)
     python refresh_all.py --viz-only       # Only regenerate visualizations
-    python refresh_all.py --skip-wp-train  # Skip WP model training (use existing model)
     python refresh_all.py --commit         # Automatically stage and commit new round files
 """
 
@@ -72,7 +71,6 @@ def main():
     args = sys.argv[1:]
     skip_fetch = '--no-fetch' in args
     viz_only = '--viz-only' in args
-    skip_wp_train = '--skip-wp-train' in args
     
     print(f"\n{BOLD}{YELLOW}{'='*60}{RESET}")
     print(f"{BOLD}{YELLOW}  🏀 EUROLEAGUE ANALYTICS - FULL REFRESH PIPELINE{RESET}")
@@ -153,13 +151,11 @@ def main():
     
     if not viz_only:
         print(f"\n{BOLD}🧮 PHASE 2: Running Compute Engines{RESET}")
-        if skip_wp_train:
-            print(f"{YELLOW}⏭️  Skipping WP model training (--skip-wp-train){RESET}")
-        else:
-            results.append(('WP Model Training', run_step(
-                'Training ML Win Probability Model',
-                'train_wp_model.py'
-            )))
+        # First: WPA, Big Moments and Game Control read each game's team strength.
+        results.append(('Team Strength', run_step(
+            'Rating both teams going into every game',
+            'team_strength.py'
+        )))
         results.append(('Build Lineups', run_step(
             'Rebuilding 5-man lineups from play-by-play substitutions',
             'build_lineups.py'

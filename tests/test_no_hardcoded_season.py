@@ -3,14 +3,14 @@ import os
 import re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-ALLOWED = {'season_config.py', 'train_wp_model.py'}   # train: historical split
+ALLOWED = {'season_config.py'}
 
 
 def _pipeline_scripts():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     names = set(re.findall(r"['\"]([a-z_0-9]+\.py)['\"]", src))
     names |= {'refresh_all.py', 'fetch_all_seasons.py', 'incremental_fetch.py',
-              'preprocess_wp_data.py', 'calculate_gci_historical.py',
+              'preprocess_wp_data.py', 'calculate_gci_historical.py', 'fit_wp_model.py',
               'fetch_lineups.py', 'generate_clutch_data.py',
               'pbp_games.py', 'calculate_comebacks.py', 'game_highs.py', 'game_winners.py',
               'player_games.py', 'check_player_games.py',
