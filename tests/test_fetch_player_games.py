@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.dirname(__file__))
-from fetch_player_games import drop_games, fetch_season, schedule_path
+from fetch_player_games import WRONG_LIVE, drop_games, fetch_season, schedule_path
 from player_games import COLUMNS
 from season_config import ALL_SEASONS, CURRENT_SEASON
 from test_player_games import _box
@@ -198,3 +198,18 @@ def test_live_box_score_error_falls_back_to_v2(season_dir):
     _, failed = fetch_season(PAST, box=Broken(), sleep=no_sleep,
                              fallback=lambda s, g: {'local': _v2_side('KHI', 84), 'road': _v2_side('IST', 85)})
     assert failed == []
+
+
+def test_game_with_a_wrong_live_box_score_is_read_from_v2(season_dir, monkeypatch):
+    """A live box score can be complete-looking and wrong (2017-18 game 14 misses a player)."""
+    monkeypatch.setattr('fetch_player_games.WRONG_LIVE', {(PAST, 2)})
+    live = FakeBox()
+    _, failed = fetch_season(PAST, box=live, sleep=no_sleep,
+                             fallback=lambda s, g: {'local': _v2_side('KHI', 85), 'road': _v2_side('IST', 77)})
+    rows = pd.read_csv(os.path.join('data_cache', f'player_games_{PAST}.csv'))
+    assert failed == [] and live.calls == 1         # game 1 only
+    assert set(rows[rows['gamecode'] == 2]['team_pts']) == {85, 77}
+
+
+def test_the_known_wrong_game_is_listed():
+    assert (2017, 14) in WRONG_LIVE

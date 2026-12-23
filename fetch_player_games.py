@@ -5,7 +5,8 @@ Past-season schedules are fetched once into data_cache/; the current season read
 root schedule_{S}.json written by fetch_schedule.py.
 
 A game whose live box score is blank or broken is read from the league's v2 game stats instead
-(2018-19 game 21, Khimki - Efes, exists only there).
+(2018-19 game 21, Khimki - Efes, exists only there). So are the games of WRONG_LIVE, whose live box score looks
+complete but is wrong.
 
 Usage: python fetch_player_games.py [--season S] [--all] [--rebuild] [--refetch GC [GC ...]]
 """
@@ -24,6 +25,9 @@ from season_config import ALL_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
 V2_STATS = 'https://api-live.euroleague.net/v2/competitions/E/seasons/E{season}/games/{gamecode}/stats'
+# (season, gamecode) read from v2 only. 2017-18 game 14, Khimki - Zalgiris: the live box score misses a Khimki
+# player and reads 66-77; the game ended 85-77.
+WRONG_LIVE = {(2017, 14)}
 
 
 def schedule_path(season):
@@ -92,7 +96,8 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
 
     def fetch_one(gc):
         try:
-            raw = box.get_players_boxscore_stats(season, gc)
+            wrong = fallback is not None and (season, gc) in WRONG_LIVE
+            raw = None if wrong else box.get_players_boxscore_stats(season, gc)
         except Exception as e:  # noqa: BLE001 - a blank game raises too
             if fallback is None:
                 raise
