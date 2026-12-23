@@ -86,7 +86,7 @@ jobs:
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add docs/data/ docs/*.json data_cache/coaches_*.json data_cache/coach_people.json data_cache/team_strength.json
+        git add docs/data/ docs/*.json data_cache/coaches_*.json data_cache/coach_people.json data_cache/birth_dates.json data_cache/team_strength.json
         git add -f *.json *.png 2>/dev/null || true
         git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update analytics data" && git push)
 

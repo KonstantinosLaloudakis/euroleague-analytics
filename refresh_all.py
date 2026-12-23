@@ -126,6 +126,7 @@ def main():
         )))
         # after the box scores: its games are those in the play-by-play or the box scores
         results.append(('Fetch Coaches', run_step('Fetching coach names per game', 'fetch_coaches.py')))
+        results.append(('Fetch Birth Dates', run_step('Fetching player birth dates', 'fetch_birth_dates.py')))
         results.append(('Build Player Pages', run_step(
             'Building per-player game files and filling career-data gaps',
             'build_player_pages.py'

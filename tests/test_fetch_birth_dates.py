@@ -1,0 +1,107 @@
+import json
+
+import pytest
+
+import fetch_birth_dates as fb
+import fetch_coaches as fc
+from tests.test_fetch_coaches import Resp, Session
+
+OLD = {'AAA': {'name': 'OLD, ONE', 'birthDate': '1990-01-02T00:00:00'}}
+
+
+def person(code, born, name='NEW, ONE'):
+    return {'person': {'code': code, 'name': name, 'birthDate': born}}
+
+
+def people(*rows):
+    return Session({'data': list(rows)})
+
+
+@pytest.fixture(autouse=True)
+def quick(monkeypatch):
+    monkeypatch.setattr(fc.time, 'sleep', lambda s: None)
+
+
+@pytest.fixture
+def path(tmp_path):
+    p = tmp_path / 'birth_dates.json'
+    p.write_text(json.dumps(OLD), encoding='utf-8')
+    return p
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def test_new_codes_are_appended_in_order_of_code(path):
+    s = people(person('ZZZ', '2001-05-06T00:00:00', 'LAST,  X'), person('BBB', '2000-03-04T00:00:00'))
+    assert fb.fetch([2019], str(path), session=s) == 2
+    d = read(path)
+    assert list(d) == ['AAA', 'BBB', 'ZZZ']
+    assert d['ZZZ'] == {'name': 'LAST, X', 'birthDate': '2001-05-06T00:00:00'}
+    url, params = s.calls[0]
+    assert url.endswith('/seasons/E2019/people') and params == {'personType': 'J', 'limit': 1000}
+
+
+def test_another_date_corrects_the_stored_one(path):
+    assert fb.fetch([2019], str(path), session=people(person('AAA', '1991-01-02T00:00:00'))) == 1
+    assert read(path)['AAA'] == {'name': 'OLD, ONE', 'birthDate': '1991-01-02T00:00:00'}
+
+
+@pytest.mark.parametrize('born', [None, '', 'unknown'])
+def test_a_person_without_a_birth_date_changes_nothing(path, born):
+    before = path.read_bytes()
+    s = people(person('AAA', born), person('BBB', born), {'person': {}})
+    assert fb.fetch([2019], str(path), session=s) == 0 and path.read_bytes() == before
+
+
+def test_running_twice_does_not_rewrite_the_file(path):
+    s = people(person('BBB', '2000-03-04T00:00:00'))
+    assert fb.fetch([2019], str(path), session=s) == 1
+    written = path.stat().st_mtime_ns, path.read_bytes()
+    assert fb.fetch([2019, 2020], str(path), session=s) == 0
+    assert (path.stat().st_mtime_ns, path.read_bytes()) == written
+
+
+def test_a_failed_request_keeps_the_file_and_warns(path, capsys):
+    before = path.read_bytes()
+    good = Resp({'data': [person('BBB', '2000-03-04T00:00:00')]})
+    s = Session(None, [good] + [Resp(None, 500)] * fc.TRIES)
+    assert fb.fetch([2019, 2020], str(path), session=s) == 0 and path.read_bytes() == before
+    assert 'WARNING' in capsys.readouterr().out
+
+
+def test_main_returns_0_when_the_request_fails_or_is_limited(path, capsys):
+    before = path.read_bytes()
+    for resp in (Resp(None, 500), Resp(None, 429, {'Retry-After': '600'})):
+        assert fb.main([], str(path), session=Session(None, [resp] * fc.TRIES)) == 0
+        assert path.read_bytes() == before and 'WARNING' in capsys.readouterr().out
+
+
+def test_main_takes_the_current_season_or_all(path, monkeypatch):
+    monkeypatch.setattr(fb, 'CURRENT_SEASON', 2020)
+    monkeypatch.setattr(fb, 'ALL_SEASONS', [2019, 2020])
+    for args, seasons in (([], ['E2020']), (['--all'], ['E2019', 'E2020'])):
+        s = people()
+        assert fb.main(args, str(path), session=s) == 0
+        assert [u.split('/')[-2] for u, _ in s.calls] == seasons
+
+
+def test_load_skips_blank_and_unreadable_dates(path):
+    path.write_text(json.dumps({**OLD, 'BBB': {'name': 'B', 'birthDate': ''}, 'CCC': {'name': 'C', 'birthDate': None},
+                                'DDD': {'name': 'D'}, 'EEE': {'name': 'E', 'birthDate': 'soon'}}))
+    assert fb.load(str(path)) == {'AAA': '1990-01-02'}
+
+
+def test_load_of_a_missing_or_broken_file_is_empty_and_warns(tmp_path, capsys):
+    assert fb.load(str(tmp_path / 'none.json')) == {}
+    (tmp_path / 'bad.json').write_text('{')
+    assert fb.load(str(tmp_path / 'bad.json')) == {}
+    assert capsys.readouterr().out.count('WARNING') == 2
+
+
+def test_an_unreadable_file_is_not_overwritten(tmp_path, capsys):
+    p = tmp_path / 'birth_dates.json'
+    p.write_text('{')
+    assert fb.main([], str(p), session=people(person('BBB', '2000-03-04T00:00:00'))) == 0
+    assert p.read_text() == '{' and 'WARNING' in capsys.readouterr().out

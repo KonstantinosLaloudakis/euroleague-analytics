@@ -54,6 +54,7 @@ def test_refresh_workflow_commits_the_coach_caches():
     src = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
     assert 'data_cache/coaches_*.json' in add and 'data_cache/coach_people.json' in add
+    assert 'data_cache/birth_dates.json' in add
 
 
 def test_commit_flag_stages_the_history_pages():
