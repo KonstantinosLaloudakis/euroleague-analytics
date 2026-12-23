@@ -257,6 +257,10 @@ def main():
             'Ranking every team-season',
             'build_greatest_teams.py'
         )))
+        results.append(('Projections', run_step(
+            'Projecting every player and testing the method on past seasons',
+            'build_projections.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping compute engines{RESET}")
 
@@ -312,7 +316,7 @@ def main():
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)
         files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/series', 'docs/data/timeouts', 'docs/data/twins') if os.path.isdir(d)]
-        files_to_add += [f for f in ('docs/data/greatest_teams.json',) if os.path.isfile(f)]
+        files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json') if os.path.isfile(f)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")

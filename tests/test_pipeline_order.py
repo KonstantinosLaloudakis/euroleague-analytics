@@ -50,6 +50,12 @@ def test_playoff_series_run_after_the_box_scores_and_coach_pages():
     assert order.index('fetch_player_games.py') < order.index('build_coaches.py') < order.index('build_series.py')
 
 
+def test_projections_run_after_the_box_scores_birth_dates_and_impact():
+    order = _step_order()
+    for step in ('fetch_player_games.py', 'fetch_birth_dates.py', 'build_impact.py', 'build_greatest_teams.py'):
+        assert order.index(step) < order.index('build_projections.py')
+
+
 def test_refresh_workflow_commits_the_coach_caches():
     src = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
