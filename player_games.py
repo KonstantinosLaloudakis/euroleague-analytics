@@ -27,6 +27,36 @@ STAT_COLUMNS = {
 }
 
 
+# Reviewed: (season, stray code) -> the person's code. The live feeds list these players under a second code in one to
+# three games; the league's v2 game stats have the same games under the code given here, and the stray code belongs to
+# nobody. Applied to every download (`game_rows`, `fix_codes`) and to the stored files. `tests/test_player_codes.py`
+# finds new ones. After an addition: correct the stored files and rebuild that season.
+CODE_FIXES = {
+    (2007, 'MAD991'): 'KSF',        # Pablo Aguilar, Real Madrid, game 9
+    (2007, '1'): '000668',          # Mustafa Shakur, Prokom, game 40
+    (2008, 'A1'): 'JDQ',            # Luksa Andric, Cibona, game 3
+    (2008, 'TGY'): 'THY',           # Strahinja Milosevic, Partizan, game 12
+    (2015, '005983'): '005353',     # Omer Yurtseven, Fenerbahce, games 3 and 14
+    (2022, '011974'): '010754',     # Lucas Mari, Valencia, games 162, 169 and 176
+}
+
+
+def fix_code(season, value, prefix='P'):
+    """A player code of the live feeds with `CODE_FIXES` applied. `prefix` = what the feed puts before the code (play-by-
+    play and shots: 'P'; '' for bare codes). A code that needs no fix comes back unchanged."""
+    if value is None or pd.isna(value):
+        return value
+    code = CODE_FIXES.get((int(season), normalize_player_id(value)))
+    return value if code is None else prefix + code
+
+
+def fix_codes(df, season, column):
+    """`df` (play-by-play or shots of one season) with `CODE_FIXES` applied to `column`."""
+    if df is None or df.empty or column not in df.columns:
+        return df
+    return df.assign(**{column: df[column].map(lambda v: fix_code(season, v))})
+
+
 def parse_minutes(value):
     """'32:03' -> 32.05 decimal minutes; None for DNP, blank, NaN or 00:00."""
     if value is None or (isinstance(value, float) and pd.isna(value)):
@@ -112,7 +142,7 @@ def game_rows(box, season, gamecode, context):
     out['team_pts'] = pd.array(home.map(team_pts), dtype='Int64')
     out['opp_pts'] = pd.array((1 - home).map(team_pts), dtype='Int64')
     out['won'] = out['team_pts'] > out['opp_pts']
-    out['player_id'] = players['Player_ID'].map(normalize_player_id)
+    out['player_id'] = [fix_code(season, normalize_player_id(v), prefix='') for v in players['Player_ID']]
     out['player_name'] = players['Player']
     out['starter'] = players['IsStarter'] == 1
     out['minutes'] = players['minutes']

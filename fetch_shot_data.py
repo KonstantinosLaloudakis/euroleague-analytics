@@ -6,6 +6,7 @@ import sys
 from euroleague_api import shot_data
 
 from incremental_fetch import fetch_log_path, fetch_missing_games, played_game_dates, played_gamecodes
+from player_games import fix_codes
 from season_config import CURRENT_SEASON
 
 
@@ -28,7 +29,7 @@ def fetch_and_cache_shot_data(season=CURRENT_SEASON):
     print(f"Shot data {season}: {len(gamecodes)} played games in schedule")
     # also refetch recent and longest-unfetched games: the league corrects shot data after the game
     df, failed = fetch_missing_games(
-        file_path_data, gamecodes, lambda gc: shots.get_game_shot_data(season, gc),
+        file_path_data, gamecodes, lambda gc: fix_codes(shots.get_game_shot_data(season, gc), season, 'ID_PLAYER'),
         refresh_dates=played_game_dates(f'schedule_{season}.json') if season == CURRENT_SEASON else None)
 
     if os.path.exists(file_path_data):

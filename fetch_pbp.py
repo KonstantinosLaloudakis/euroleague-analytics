@@ -4,6 +4,7 @@ import sys
 from euroleague_api import play_by_play_data
 
 from incremental_fetch import fetch_log_path, fetch_missing_games, played_game_dates, played_gamecodes
+from player_games import fix_codes
 from season_config import CURRENT_SEASON
 
 
@@ -19,7 +20,7 @@ def fetch_and_cache_pbp(season=CURRENT_SEASON):
     print(f"Play-by-play {season}: {len(gamecodes)} played games in schedule")
     # also refetch recent and longest-unfetched games: the league corrects play-by-play for weeks
     df, failed = fetch_missing_games(
-        file_path, gamecodes, lambda gc: pbp.get_game_play_by_play_data(season, gc),
+        file_path, gamecodes, lambda gc: fix_codes(pbp.get_game_play_by_play_data(season, gc), season, 'PLAYER_ID'),
         refresh_dates=played_game_dates(schedule_path))
     print(f"{file_path}: {len(df)} events, {df['Gamecode'].nunique() if not df.empty else 0} games")
     return df, failed
