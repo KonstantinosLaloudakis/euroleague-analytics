@@ -3,8 +3,8 @@ Fit the Oracle's pre-game model (oracle_model_coefs.json).
 
 Replays the Oracle walk-forward over past seasons from the official box scores
 (data_cache/player_games_{S}.csv): every round is rated only from games played
-before its first day (adjusted net, Elo from last season's carry-over, games
-played), then a logistic regression of the home result on the adjusted net gap
+before its first day (adjusted net with three-point luck at half, Elo from last
+season's carry-over, games played), then a logistic regression of the home result on the adjusted net gap
 (scaled by games / (games + k)) and the Elo gap is fitted, plus the points per
 log-odds unit used for the displayed margin.
 
@@ -22,10 +22,9 @@ import math
 import numpy as np
 import pandas as pd
 
-from calculate_adjusted_ratings import adjusted_net
 from calculate_elo import _load_prior_season_elos, elo_ratings
 from oracle_accuracy_tracker import games_before
-from oracle_model import COEFS_PATH, STARTING_ELO, adj_weight, team_split_stats
+from oracle_model import COEFS_PATH, STARTING_ELO, THREE_KEEP, add_threes, adj_weight, forecast_net, team_split_stats
 from player_games import DTYPES
 from season_config import COMPLETED_SEASONS
 
@@ -50,19 +49,19 @@ def season_games(player_games):
     keys = sorted({(PHASE_ORDER.get(p, 9), r) for p, r in zip(g['Phase'], g['PhaseRound'])})
     order = {k: i + 1 for i, k in enumerate(keys)}
     g['Round'] = [order[(PHASE_ORDER.get(p, 9), r)] for p, r in zip(g['Phase'], g['PhaseRound'])]
-    return g
+    return add_threes(g, player_games)
 
 
-def walk_forward_features(games, prior_elos):
+def walk_forward_features(games, prior_elos, keep=THREE_KEEP):
     """Per game: adjusted net gap, Elo gap and fewest games played, all from
-    games before the round, plus the result and the actual home margin."""
+    games before the round, plus the result and the actual home margin. `keep` is
+    the share of three-point luck counted in the adjusted net (1 = real scores)."""
     starts = games.groupby('Round')['Date'].min()
     rows = []
     for rnd in sorted(games['Round'].unique()):
         known = games_before(games, rnd, starts[rnd]).sort_values('GameCode')
         with contextlib.redirect_stdout(io.StringIO()):
-            adj = adjusted_net(known[['LocalTeam', 'RoadTeam', 'LocalScore', 'RoadScore', 'Round']]
-                               .to_dict('records'))
+            adj = forecast_net(known.to_dict('records'), keep)
         elo = dict(prior_elos)
         elo.update(elo_ratings(known.to_dict('records'), prior_elos)[0])
         stats = team_split_stats(known)

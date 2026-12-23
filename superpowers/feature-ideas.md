@@ -126,6 +126,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 - **Three-point luck** (2026-12-23): a 3PT luck tab on Shot Quality (`?tab=luck`), every season: points per game from
   threes above expectation, own and opponents', and the margin with half of it taken out. Report, with the walk-forward
   test on Oracle forecasts: `superpowers/reports/2026-12-23-three-point-luck.md`.
+- **Oracle: three-point luck at half** (2026-12-23): the net rating behind the game forecasts keeps half of three-point
+  luck (`oracle_model.forecast_net`); published ratings unchanged. Same report.
 - **Lineup repairs** (2026-12-13, merge `10e3ee23`): the feed writes many substitution rows late with their true
   stamp, so `lineup_rebuild` places same-period late runs at their own stamp (under checks; the minutes guard
   unchanged): games valid all game 4,971 → 5,091 of 5,197 (2026-27: 144 → 157 of 160). Short stints keep their real

@@ -9,7 +9,9 @@ import matplotlib.image as mpimg
 from PIL import Image
 import os
 
-from oracle_model import STARTING_ELO, game_forecast, home_advantage, team_split_stats
+from calculate_adjusted_ratings import load_game_data
+from oracle_model import (STARTING_ELO, add_season_threes, forecast_net, game_forecast, home_advantage,
+                          team_split_stats)
 from predict_round_mvp import predict_round_mvp, print_mvp_leaderboard
 from predict_player_performance import predict_round as predict_player_round, print_leaderboard as print_player_leaderboard
 
@@ -63,6 +65,11 @@ def run_oracle(target_round=None):
         print(f"Loaded KenPom Adjusted Net Ratings for {len(adj_net_lookup)} teams.")
     else:
         print("Warning: adjusted_ratings.json not found. Falling back to raw ratings.")
+
+    # The forecast's own rating: the same calculation with three-point luck at half
+    # (oracle_model.forecast_net). The cards keep showing the published Adj Net.
+    forecast_net_lookup = forecast_net(
+        add_season_threes(pd.DataFrame(load_game_data()), CURRENT_SEASON).to_dict('records'))
 
     # 3.2 Load Rolling Elo Ratings
     elo_lookup = {}
@@ -302,14 +309,14 @@ def run_oracle(target_round=None):
         l_home_pct = (l_form['HomeW'] / l_form['HomeG']) * 100 if l_form['HomeG'] > 0 else 0
         r_road_pct = (r_form['RoadW'] / r_form['RoadG']) * 100 if r_form['RoadG'] > 0 else 0
         
-        # Pre-game model (oracle_model.game_forecast): adjusted net gap and
-        # Elo gap; winner, confidence and margin share one log-odds.
+        # Pre-game model (oracle_model.game_forecast): adjusted net gap (three-point
+        # luck at half) and Elo gap; winner, confidence and margin share one log-odds.
         l_adj = adj_net_lookup.get(local, l_stat['Net'])
         r_adj = adj_net_lookup.get(road, r_stat['Net'])
         l_elo = elo_lookup.get(local, STARTING_ELO)
         r_elo = elo_lookup.get(road, STARTING_ELO)
         home_win_prob, margin = game_forecast(
-            local, road, adj_net_lookup, elo_lookup, team_stats)
+            local, road, forecast_net_lookup, elo_lookup, team_stats)
         winner = local if home_win_prob >= 50 else road
         win_prob = home_win_prob if winner == local else 100 - home_win_prob
         

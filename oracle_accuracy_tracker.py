@@ -30,9 +30,8 @@ from oracle_forecasts import official_forecasts
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-from calculate_adjusted_ratings import adjusted_net
 from calculate_elo import _load_prior_season_elos, elo_ratings
-from oracle_model import game_forecast, team_split_stats
+from oracle_model import add_season_threes, forecast_net, game_forecast, team_split_stats
 
 
 def round_of(game_code, rounds):
@@ -88,10 +87,10 @@ def forecast_round(games, known, prior_elos):
     """Backtest records for one round's games, rated from `known` games only.
 
     With no known games (round 1) the forecast rests on last season's Elo alone.
+    Three-point luck is discounted when `known` has oracle_model.THREE_COLUMNS.
     """
     known = known.sort_values('GameCode')
-    adj = adjusted_net(known[['LocalTeam', 'RoadTeam', 'LocalScore', 'RoadScore', 'Round']]
-                       .to_dict('records'))
+    adj = forecast_net(known.to_dict('records'))
     elo = dict(prior_elos)
     elo.update(elo_ratings(known.to_dict('records'), prior_elos)[0])
     stats = team_split_stats(known)
@@ -146,6 +145,7 @@ def run_backtest():
     """
     print("Running historical backtest (ratings as of each round)...")
     results = pd.read_json('mvp_game_results.json')
+    results = add_season_threes(results, CURRENT_SEASON)
     rounds, dates = load_schedule(f'schedule_{CURRENT_SEASON}.json')
     records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON))
 

@@ -3,8 +3,10 @@ import math
 
 import pandas as pd
 
+from calculate_adjusted_ratings import adjusted_net
 from fit_oracle_model import fit, season_games, walk_forward_features
-from oracle_model import COEFS_PATH, adj_weight, game_forecast, load_coefs
+from oracle_model import (COEFS_PATH, THREE_COLUMNS, add_season_threes, add_threes, adj_weight, discount_threes,
+                          forecast_net, game_forecast, load_coefs)
 
 COEFS = {'intercept': 0.6, 'adj': 0.05, 'elo': 0.16, 'k_games': 6, 'points_per_logit': 6.4}
 
@@ -50,6 +52,7 @@ def test_committed_coefficients_are_sane():
 
 
 def _player_games():
+    threes = {'AAA': (10, 20), 'BBB': (5, 20), 'CCC': (8, 20), 'DDD': (7, 20)}
     rows = []
     games = [(1, '2020-10-01', 'RS', 1, 'AAA', 'BBB', 90, 80), (2, '2020-10-01', 'RS', 1, 'CCC', 'DDD', 70, 75),
              (3, '2020-10-08', 'RS', 2, 'AAA', 'CCC', 88, 80), (4, '2020-10-08', 'RS', 2, 'BBB', 'DDD', 80, 82),
@@ -57,8 +60,52 @@ def _player_games():
     for gc, date, phase, rnd, h, a, hp, ap in games:
         for team, opp, home, tp, op in ((h, a, True, hp, ap), (a, h, False, ap, hp)):
             rows.append({'gamecode': gc, 'date': date, 'phase': phase, 'round': rnd, 'team': team, 'opp': opp,
-                         'home': home, 'team_pts': tp, 'opp_pts': op})
+                         'home': home, 'team_pts': tp, 'opp_pts': op,
+                         'fg3m': threes[team][0], 'fg3a': threes[team][1]})
     return pd.DataFrame(rows)
+
+
+def test_discount_keeps_half_of_three_point_luck():
+    games = [{'LocalTeam': 'AAA', 'RoadTeam': 'BBB', 'LocalScore': 90, 'RoadScore': 80, 'Round': 1,
+              'Local3M': 12, 'Local3A': 20, 'Road3M': 4, 'Road3A': 20}]   # league rate 16/40
+    out = discount_threes(games, 0.5)[0]
+    assert out['LocalScore'] == 90 - 0.5 * 3 * 4 and out['RoadScore'] == 80 + 0.5 * 3 * 4
+    assert games[0]['LocalScore'] == 90      # the input is not changed
+    assert discount_threes(games, 1)[0]['LocalScore'] == 90
+
+
+def test_discount_leaves_games_without_threes_alone():
+    base = {'LocalTeam': 'AAA', 'RoadTeam': 'BBB', 'LocalScore': 90, 'RoadScore': 80, 'Round': 1}
+    full = {**base, 'Local3M': 12, 'Local3A': 20, 'Road3M': 4, 'Road3A': 20}
+    half_missing = {**full, 'Road3M': float('nan'), 'Road3A': float('nan')}
+    out = discount_threes([full, base, half_missing])
+    assert out[0]['LocalScore'] == 84        # the league rate comes from the complete game only
+    assert [(g['LocalScore'], g['RoadScore']) for g in out[1:]] == [(90, 80), (90, 80)]
+    assert discount_threes([base]) == [base] and discount_threes([]) == []
+
+
+def test_forecast_net_equals_the_published_rating_without_box_scores():
+    games = season_games(_player_games()).drop(columns=THREE_COLUMNS).to_dict('records')
+    assert forecast_net(games) == adjusted_net(games)
+    games = season_games(_player_games()).to_dict('records')
+    assert forecast_net(games, 1) == adjusted_net(games)
+    lucky = forecast_net(games)
+    assert lucky['AAA'] < adjusted_net(games)['AAA'] and lucky['BBB'] > adjusted_net(games)['BBB']
+
+
+def test_add_threes_sums_players_and_marks_missing_games():
+    pg = pd.concat([_player_games(), _player_games()])    # two players a side
+    games = pd.DataFrame({'GameCode': [1, 99], 'LocalTeam': ['AAA', 'AAA'], 'RoadTeam': ['BBB', 'BBB']})
+    out = add_threes(games, pg)
+    assert list(out.loc[0, THREE_COLUMNS]) == [20, 40, 10, 40]
+    assert out.loc[1, THREE_COLUMNS].isna().all()
+
+
+def test_add_season_threes_without_a_cache_returns_the_games(tmp_path, capsys):
+    games = pd.DataFrame({'GameCode': [1], 'LocalTeam': ['AAA'], 'RoadTeam': ['BBB']})
+    assert add_season_threes(games, 1999, tmp_path) is games
+    assert 'not found' in capsys.readouterr().out
+    assert add_season_threes(pd.DataFrame(), 1999, tmp_path).empty     # before the first game
 
 
 def test_season_games_orders_rounds_across_phases():

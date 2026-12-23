@@ -5,7 +5,7 @@ import pandas as pd
 from calculate_adjusted_ratings import adjusted_net
 from calculate_elo import STARTING_ELO, elo_ratings
 from oracle_accuracy_tracker import backtest, games_before, round_of, round_starts
-from oracle_model import game_forecast, team_split_stats
+from oracle_model import forecast_net, game_forecast, team_split_stats
 
 TEAMS = ['AAA', 'BBB', 'CCC', 'DDD']
 
@@ -86,6 +86,20 @@ def test_backtest_matches_formula_on_known_games():
     prob, margin = game_forecast('AAA', 'DDD', adj, elo, team_split_stats(known))
     assert rec['PredictedMargin'] == round(margin, 2)
     assert rec['HomeWinProb'] == round(prob, 1)
+
+
+def test_backtest_discounts_three_point_luck_of_known_games():
+    results, rounds, dates = _season()
+    plain = backtest(results, rounds, dates, {})
+    threes = results.assign(Local3M=14.0, Local3A=20.0, Road3M=6.0, Road3A=20.0)
+    lucky = backtest(threes, rounds, dates, {})
+    assert lucky[0] == plain[0]              # round 1: nothing known yet
+    rec = next(r for r in lucky if r['GameCode'] == 5)
+    known = threes[threes.GameCode <= 4].assign(Round=[1, 1, 2, 2])
+    elo, _ = elo_ratings(known.to_dict('records'))
+    prob, margin = game_forecast('AAA', 'DDD', forecast_net(known.to_dict('records')), elo, team_split_stats(known))
+    assert rec['PredictedMargin'] == round(margin, 2)
+    assert rec['PredictedMargin'] != next(r for r in plain if r['GameCode'] == 5)['PredictedMargin']
 
 
 def test_elo_ratings_start_from_prior():

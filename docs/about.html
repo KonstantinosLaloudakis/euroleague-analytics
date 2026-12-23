@@ -529,10 +529,14 @@
                     <br>
                     Game-by-game win probabilities from a logistic regression of the home result on two gaps: the adjusted net
                     rating gap, trusted more as the season goes on (it counts half once both teams have played 6 games), and the
-                    Elo gap. The model's constant is the home advantage (about 65% for two equal teams). It is fitted on
+                    Elo gap. For this forecast only, the net rating counts <a href="#three-point-luck">three-point luck</a>
+                    at half, because hot and cold three-point shooting mostly fades; the Adj Net shown on the forecast cards and
+                    elsewhere counts every point. Going through 2013-14 to 2025-26 one season at a time, this brought the
+                    predicted margin slightly closer in 11 of 13 seasons and picked as many winners as before.
+                    The model's constant is the home advantage (about 65% for two equal teams). It is fitted on
                     walk-forward forecasts of the last five completed seasons, rating every game only from games played before
-                    its round; on 2011&ndash;2026 the same method scored a log loss of 0.603 against 0.609 for the previous
-                    formula. The predicted margin is the same log-odds in points, so it always agrees with the pick.
+                    its round; on 2011&ndash;2026 the same method, before the three-point change, scored a log loss of 0.603
+                    against 0.609 for the formula it replaced. The predicted margin is the same log-odds in points, so it always agrees with the pick.
                     Player forecasts and round MVP candidates only include players who played in at least one of their
                     team's last two games, so injured players are left out until they return.
                     A player's forecast starts from his home or away average, pulled towards his season average
@@ -990,7 +994,7 @@
             <ul>
                 <li><span class="metric-name">Own and opponents</span> &mdash; Own is the points from a team's threes minus their xPTS. Opp. is the same for its opponents with the sign turned, so a plus means opponents missed more than expected. Both are measured against the league's average that season, per regular-season game (including the Top 16). Three-point luck is the two added together.</li>
                 <li><span class="metric-name">Why "luck"</span> &mdash; It mostly fades. Comparing the first and second halves of 392 completed team-seasons, points above expectation carry over with a correlation of 0.18 for a team's own threes and 0.07 for its opponents' threes, against 0.44 and 0.30 for twos. It is not all luck: some teams do shoot or defend the three better, and the page cannot tell how open a shot was.</li>
-                <li><span class="metric-name">Adjusted margin</span> &mdash; The team's points per game margin with half of its three-point luck taken out. Half is about the best share: going through the 13 seasons from 2013-14 to 2025-26 one by one, the share to keep that had best predicted game results in earlier seasons was 40% to 60% every time.</li>
+                <li><span class="metric-name">Adjusted margin</span> &mdash; The team's points per game margin with half of its three-point luck taken out. Half is about the best share: going through the 13 seasons from 2013-14 to 2025-26 one by one, the share to keep that had best predicted game results in earlier seasons was 40% to 60% every time. The Oracle's game forecasts use the same half.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

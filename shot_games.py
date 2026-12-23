@@ -25,6 +25,7 @@ NEUTRAL_PHASES = ('FF',)
 REGULAR_PHASES = ('RS', 'TS')
 # Share of three-point luck kept in the adjusted margin. Walk-forward over 2013-14 to 2025-26, the weight that
 # predicts later games best is 0.4 to 0.6 every season (superpowers/reports/2026-12-23-three-point-luck.md).
+# The Oracle uses it too (oracle_model.forecast_net): after changing it, refit with fit_oracle_model.py.
 THREE_KEEP = 0.5
 MIN_CARRY_GAMES = 6   # regular-season games a team needs for making_carry
 STEAL_MIN = 2   # expected-point gap a winner must have trailed by (same as ShotBattle.EVEN on the pages)

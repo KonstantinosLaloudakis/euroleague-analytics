@@ -1,7 +1,7 @@
 # Three-point luck (2026-12-23)
 
 **In short:** points above expectation on threes mostly fade within a season. Counting them at about half in the team
-ratings makes the Oracle's forecasts slightly better. The Oracle itself is unchanged; the page shows the adjusted margin.
+ratings makes the Oracle's forecasts slightly better. The page shows the adjusted margin and the Oracle uses the discount.
 
 ## What carries over
 
@@ -36,3 +36,19 @@ The chosen w was 0.4 in seven seasons, 0.5 in five and 0.6 in one. Win chances m
 **The rule is met; the gain is small.** The same discount on twos made forecasts worse (exploratory run, 2008-09 to 2025-26).
 
 The seasons were already used in an exploratory run that suggested the idea, so this is not a fully fresh test.
+
+## In the Oracle
+
+Adopted with w = 0.5 (`oracle_model.forecast_net`), refitted on 2021-22 to 2025-26 (1,690 games): adjusted net weight
+0.0508 -> 0.0641, Elo 0.1578 -> 0.1549, home edge 64.9% both. With the discount off the refit reproduces the old coefficients.
+
+This season was not used in any test above. Its first 185 games, each round rated from earlier games only:
+
+| | Before | With the discount |
+|---|---|---|
+| Log loss | 0.6613 | 0.6586 |
+| Margin, RMSE | 11.82 | 11.75 |
+| Winners picked | 105 | 104 |
+
+185 games are too few to prove anything on their own; they point the same way. Win chances move by 1.4 points on average,
+7 at most, and three picks change.
