@@ -256,6 +256,10 @@ def main():
             'Building the season pages (standings, playoffs, leaders)',
             'build_seasons.py'
         )))
+        results.append(('Greatest Teams', run_step(
+            'Ranking every team-season',
+            'build_greatest_teams.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping compute engines{RESET}")
 
