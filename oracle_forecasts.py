@@ -14,8 +14,29 @@ have not been played, so nothing is forecast after the fact).
 import json
 import os
 import re
+from collections import Counter
 
 FORECAST_RE = re.compile(r'^oracle_forecast_round_(\d+)(?:_R(\d+))?(?:_ml)?\.json$')
+
+
+def round_to_forecast(games_played, rounds, dates, played, today):
+    """The round the next forecast is for: the current round while it still has games to
+    come, else the one after it.
+
+    games_played: games played per team; the current round is the most common count, the
+    lower one on a tie (half of a round played). rounds / dates: {game code: round / date}
+    of the schedule; played: codes of played games. A postponed game, dated after the next
+    round has started, does not hold the round back, and neither does one whose date passed.
+    """
+    counts = Counter(g for g in games_played if g > 0)
+    if not counts:
+        return 1
+    current = min(g for g, n in counts.items() if n == max(counts.values()))
+    next_start = min((dates[c] for c, r in rounds.items() if r == current + 1 and c in dates), default=None)
+    to_come = [dates[c] for c, r in rounds.items() if r == current and c not in played and c in dates]
+    if any(d >= today and (next_start is None or d < next_start) for d in to_come):
+        return current
+    return current + 1
 
 
 def forecast_files(root='.'):

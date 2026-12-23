@@ -3,6 +3,7 @@
 /* Shot Quality page: wiring only. Shaping, sorting and URL state come from ShotQualityCore (shotquality-core.js). */
 
 const SQ_INDEX_URL = 'data/shots/index.json';
+const SQ_CLOCK_URL = 'data/shots/clock.json';
 
 const sq = {
   index: null,
@@ -12,6 +13,9 @@ const sq = {
   phase: 'all',          // steals filter on the Games tab
   more: false,
   cache: {},             // season -> Promise of the file
+  clock: null,           // Promise of clock.json (League tab), null inside when it cannot be loaded
+  clockZone: 'all',
+  clockSeason: 'all',
   token: 0,              // drops results of superseded loads
 };
 
@@ -44,7 +48,7 @@ function table(cols, rows, sort) {
   const body = rows.map((r, i) => '<tr>' + cols.map(c =>
     '<td class="' + [c.left ? 'l' : '', c.extra ? 'sq-extra' : '', c.rk ? 'rk' : '', on(c, sort) ? 'sorted' : ''].join(' ').trim() + '">'
     + c.cell(r, i) + '</td>').join('') + '</tr>').join('');
-  return '<div class="scroll-x"><table data-sticky-cols="2" class="sq-table' + (sq.more ? ' show-more' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  return '<div class="scroll-x"><table' + (sort && sort.free ? '' : ' data-sticky-cols="2"') + ' class="sq-table' + (sq.more ? ' show-more' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 function on(c, sort) { return !!(sort && c.key && c.key === sort.key); }
 
@@ -231,7 +235,58 @@ function luckView(file) {
     + '% of the three-point luck kept, about the share that best predicts later games. #: place by that margin.</p>';
 }
 
-function leagueView() {
+function loadClock() {
+  if (!sq.clock) sq.clock = fetchJSON(SQ_CLOCK_URL).catch(() => { sq.clock = null; return null; });
+  return sq.clock;
+}
+
+const CLOCK_SHOTS = { all: 'shots', rim: 'shots at the rim', mid: 'mid-range shots', three: 'threes' };
+
+function clockBody(file) {
+  const rows = Q.clockRows(file, sq.clockSeason, sq.clockZone);
+  const known = rows.filter(r => r.diff !== null);
+  const max = Math.max(1, ...known.map(r => Math.abs(r.diff)));
+  const best = known[0], worst = known.filter(r => r.key !== 'other').pop();
+  const lead = best && worst && best.diff > 0 && worst.diff < 0
+    ? '<p class="sq-lead">' + esc(best.lead) + ', ' + CLOCK_SHOTS[sq.clockZone] + ' go in <b>' + best.diff.toFixed(1) + ' percentage points more often</b> than usual from the same spots. '
+      + esc(worst.lead) + ', <b>' + Math.abs(worst.diff).toFixed(1) + ' less often</b>.</p>'
+    : '';
+  const pc1 = v => v.toFixed(1) + '%';
+  const bar = r => {
+    if (r.diff === null) return '<small>too few shots</small>';
+    const w = (50 * Math.abs(r.diff) / max).toFixed(1);
+    return '<span class="sq-luck"><span class="sq-luck-bar" aria-hidden="true"><i class="' + (r.diff >= 0 ? 'hot' : 'cold') + '" style="width:' + w + '%"></i></span>'
+      + '<span>' + Q.fmtSigned(r.diff, 1) + '</span></span>';
+  };
+  const cols = [
+    { key: null, label: 'Situation', left: true, cell: r => '<b>' + esc(r.label) + '</b><small>' + (r.when ? esc(r.when) + ' · ' : '')
+      + r.share.toFixed(1) + '% of shots</small>' },
+    { key: 'diff', label: 'Difference', aria: 'Make rate minus expected, in percentage points', cell: bar },
+    { key: null, label: 'Made', aria: 'Share of shots made, and the usual share from the same spots',
+      cell: r => (r.diff === null ? '—' : pc1(r.fg) + '<small>usual ' + pc1(r.exp) + '</small>') },
+  ];
+  return lead + '<div class="sq-clock-table">' + table(cols, rows, { key: 'diff', fixed: true, free: true }) + '</div>';
+}
+
+function clockCard(file) {
+  const seasons = Object.keys((file && file.seasons) || {}).sort();
+  if (!seasons.length) return '';
+  const newest = seasons[seasons.length - 1];
+  if (sq.clockSeason !== 'all' && !seasons.includes(sq.clockSeason)) sq.clockSeason = 'all';
+  const toggle = (name, label, opts, value) => '<div class="sq-toggle" role="group" aria-label="' + label + '">' + opts.map(o =>
+    '<button type="button" data-clock-' + name + '="' + o[0] + '" aria-pressed="' + (o[0] === value) + '">' + esc(o[1]) + '</button>').join('') + '</div>';
+  return '<section class="sq-chart" id="sq-clock"><h2>What the clock does to a shot</h2>'
+    + '<p>How often shots go in compared with the usual make rate from the same spots, by what happened just before.</p>'
+    + '<div class="sq-clock-controls">'
+    + toggle('zone', 'Shot type', [['all', 'All shots'], ['rim', 'Rim'], ['mid', 'Mid-range'], ['three', 'Threes']], sq.clockZone)
+    + toggle('season', 'Seasons', [['all', 'Since ' + seasonLabel(parseInt(seasons[0], 10))], [newest, seasonLabel(parseInt(newest, 10))]], sq.clockSeason)
+    + '</div><div id="sq-clock-body">' + clockBody(file) + '</div>'
+    + '<p class="sq-note">Each shot counts once. There is no shot clock in the data: "late" is the time since the possession started. A fast break usually '
+    + 'meets fewer defenders and a late shot is often forced, so this is about the whole situation, not the clock alone. '
+    + '<a href="about.html#shot-clock">How it works</a>.</p></section>';
+}
+
+function leagueView(clock) {
   const ix = sq.index;
   const rim = Q.trendSeries(ix, 'rim_share');
   const rimPct = v => (v * 100).toFixed(0) + '%';
@@ -245,7 +300,7 @@ function leagueView() {
   const pc = v => (v * 100).toFixed(0) + '%';
   const card = (title, blurb, body, extra) =>
     '<section class="sq-chart"><h2>' + title + '</h2><p>' + blurb + '</p>' + body + (extra || '') + '</section>';
-  return card('Points per shot and expected points per shot',
+  return clockCard(clock) + card('Points per shot and expected points per shot',
       'Expected points follow where shots are taken; points follow what went in. Each season\'s expectation comes from that season\'s own make rates, so the two lines stay close by design.',
       lineChart(w, [
         { label: 'Points per shot', color: cp, pts: Q.trendSeries(ix, 'pts_per_shot') },
@@ -295,7 +350,11 @@ async function render() {
   syncControls();
   const box = $('sq-content');
   try {
-    if (st.tab === 'league') { box.innerHTML = leagueView(); return; }
+    if (st.tab === 'league') {
+      const clock = await loadClock();
+      if (my === sq.token) box.innerHTML = leagueView(clock);
+      return;
+    }
     if (st.tab === 'games') {
       const html = await gamesView();
       if (my === sq.token && html !== null) box.innerHTML = html;
@@ -317,6 +376,15 @@ async function render() {
     if (my !== sq.token) return;
     box.innerHTML = ErrorState.loadFailed();
   }
+}
+
+// Redraws only the card's numbers, so the pressed button keeps the focus.
+async function setClock(button) {
+  if (button.dataset.clockZone) sq.clockZone = button.dataset.clockZone;
+  else sq.clockSeason = button.dataset.clockSeason;
+  button.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  const file = await loadClock();
+  if (file && $('sq-clock-body')) $('sq-clock-body').innerHTML = clockBody(file);
 }
 
 function update(patch) {
@@ -343,6 +411,8 @@ function bind() {
   $('sq-content').addEventListener('click', e => {
     const b = e.target.closest('button[data-sort]');
     if (b) update({ sort: b.dataset.sort });
+    const c = e.target.closest('button[data-clock-zone], button[data-clock-season]');
+    if (c) setClock(c);
   });
   let t = null, lastW = window.innerWidth;
   window.addEventListener('resize', () => {

@@ -76,3 +76,16 @@ def test_three_point_luck_tab_and_about_numbers():
     for k in ("own3", "opp3", "own2", "opp2"):
         assert f"{c['making_carry'][k]['r']:.2f}" in section
     assert f"{c['making_carry']['own3']['n']} completed team-seasons" in section
+
+
+def test_clock_card_and_about():
+    import json
+    import shot_timing as st
+    js, core, about = _read("shotquality.js"), _read("shotquality-core.js"), _read("about.html")
+    assert "data/shots/clock.json" in js and "about.html#shot-clock" in js and 'id="shot-clock"' in about
+    d = json.loads((DOCS / "data/shots/clock.json").read_text(encoding="utf-8"))
+    assert d["situations"] == st.SITUATIONS and d["zones"] == st.ZONES
+    for k in st.SITUATIONS:
+        assert re.search(rf"^    {k}: {{ label: ", core, re.M)
+    for t in d["seasons"].values():
+        assert sum(c[0] for r in t["rows"].values() for c in r.values()) == t["timed"] <= t["shots"]

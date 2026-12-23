@@ -275,6 +275,7 @@
         .about-footer a:hover {
             text-decoration: underline;
         }
+        .about-section h4[id] { scroll-margin-top: 7rem; }
     </style>
 </head>
 
@@ -542,6 +543,7 @@
                     A player's forecast starts from his home or away average, pulled towards his season average
                     (adjusted by the league-wide home/away difference) as if he had 20 more average games, so a hot
                     run in a few home games does not inflate it.
+                    The forecast covers the round being played until its last game, then the next one; postponed games don't hold it up.
                     A round's official forecast is the one made before the round starts: accuracy grades that forecast,
                     once per game, and forecasts updated during a round only change games not yet played. Games
                     without a saved forecast (before live tracking began) are graded with a backtest of the same formula,
@@ -995,6 +997,14 @@
                 <li><span class="metric-name">Own and opponents</span> &mdash; Own is the points from a team's threes minus their xPTS. Opp. is the same for its opponents with the sign turned, so a plus means opponents missed more than expected. Both are measured against the league's average that season, per regular-season game (including the Top 16). Three-point luck is the two added together.</li>
                 <li><span class="metric-name">Why "luck"</span> &mdash; It mostly fades. Comparing the first and second halves of 392 completed team-seasons, points above expectation carry over with a correlation of 0.18 for a team's own threes and 0.07 for its opponents' threes, against 0.44 and 0.30 for twos. It is not all luck: some teams do shoot or defend the three better, and the page cannot tell how open a shot was.</li>
                 <li><span class="metric-name">Adjusted margin</span> &mdash; The team's points per game margin with half of its three-point luck taken out. Half is about the best share: going through the 13 seasons from 2013-14 to 2025-26 one by one, the share to keep that had best predicted game results in earlier seasons was 40% to 60% every time. The Oracle's game forecasts use the same half.</li>
+            </ul>
+            <h4 id="shot-clock">What the clock does to a shot</h4>
+            <p>The first card on the League tab of the <a href="shotquality.html?tab=league">Shot Quality</a> page compares how often shots go in with the usual make rate from the same spots, by what happened just before the shot in the play-by-play.</p>
+            <ul>
+                <li><span class="metric-name">The situations</span> &mdash; Each shot counts once, in the first that fits: the last 2 seconds of a period; within 3 seconds of the shooter's own offensive rebound (putback) or of a teammate's; within 4 seconds of a steal; another fast break (5 to 8 seconds after a steal, or within 8 seconds of a defensive rebound); late in the possession (21 seconds or more, 23 after a made basket or free throw, 12 after an offensive rebound); everything else.</li>
+                <li><span class="metric-name">Usual</span> &mdash; The make rate behind xPTS: the league's from the same spot in the same season. The difference is in percentage points. Rows with under 200 shots show no number.</li>
+                <li><span class="metric-name">What is left out</span> &mdash; Seasons before 2011-12, whose play-by-play records only whole minutes, and the few later games with the same problem. The data has no shot clock, so "late" is measured from the start of the possession.</li>
+                <li><span class="metric-name">What it does not say</span> &mdash; Not that the clock itself causes the difference: a fast break usually meets fewer defenders, and a shot late in the possession is often a forced one. The situations are not part of xPTS, shot quality or shot-making (see "What it is not" above).</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
