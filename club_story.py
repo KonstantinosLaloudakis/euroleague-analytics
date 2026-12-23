@@ -30,7 +30,9 @@ MAIN_COACH = 0.75       # share of the season's games a coach needs to be named 
 
 WEIGHTS = {'title': 100, 'expelled': 95, 'final': 90, 'ff': 85, 'furthest': 80, 'scorer': 73, 'stopped': 60,
            'return': 58, 'swing': 55, 'ff_total': 50, 'run': 50}
-LONG = 2                # added for each season of a playoff run and each of many Final Fours
+LONG = 2                # added for each season of a playoff run and each Final Four of a club with finals
+MAX_RUN = WEIGHTS['scorer'] - 1         # however long the run
+MAX_FF_TOTAL = MAX_RUN - 1
 
 FIRST = ('return', 'swing')     # told before the season's other sentences
 
@@ -121,19 +123,33 @@ def _swing(club):
     return max(pairs, key=lambda p: p[:2])[2:] if pairs else None
 
 
-def _after(club, r):
-    """', a year after going 7-23' when `r` is the season of the club's big rise, else ''."""
+def _bad_year(club, r):
+    """[the season before `r`] when `r` is the season of the club's big rise, else []."""
     swing = _swing(club)
-    return f', a year after going {_wl(swing[0])}' if swing and swing[1] is r and r['rating'] > swing[0]['rating'] else ''
+    return [swing[0]] if swing and swing[1] is r and r['rating'] > swing[0]['rating'] else []
+
+
+def _after(club, r):
+    """', a year after going 7-23' or ''. The fact is then `about` that season too."""
+    return ''.join(f', a year after going {_wl(a)}' for a in _bad_year(club, r))
+
+
+def _seasons(rows):
+    return [r['season'] for r in rows]
 
 
 # ── Rules ────────────────────────────────────────────────────────────────────
 
-def _fact(kind, season, text, weight=None, about=()):
+def _fact(kind, season, text, weight=None, about=(), instead=None):
     """`season` = where the sentence belongs in time (its last season), None for the club's whole history; `about` =
-    seasons it tells about without naming them."""
+    seasons it tells about without naming them; `instead` = a text that names fewer seasons, for when `text` would
+    mention one too often."""
     return {'kind': kind, 'season': season, 'text': text, 'weight': WEIGHTS[kind] if weight is None else weight,
-            'about': {int(s) for s in re.findall(r'\{s:(\d+)\}', text)} | set(about)}
+            'about': _named(text) | set(about), 'instead': instead}
+
+
+def _named(text):
+    return {int(s) for s in re.findall(r'\{s:(\d+)\}', text)}
 
 
 def _beat(club, r):
@@ -191,14 +207,14 @@ def _titles(club):
     for run in runs:
         text = _one_title(club, run[0], before) if len(run) == 1 else _titles_in_a_row(club, run)
         before += run
-        yield _fact('title', run[-1]['season'], text)
+        yield _fact('title', run[-1]['season'], text, about=_seasons(_bad_year(club, run[0])) if len(run) == 1 else ())
 
 
 def _finals_lost(club):
     lost = _got_to(club, 'final')
     if not lost:
         return
-    r, finals = lost[-1], club['finals']
+    r, finals, about = lost[-1], club['finals'], ()
     won = [t['season'] for t in _got_to(club, 'title')]
     if len(lost) == 1:
         back = any(s < r['season'] for s in won)
@@ -207,61 +223,74 @@ def _finals_lost(club):
             a, b = finals[r['season']]['score']
             text += f", losing {a}-{b} to {_t(finals[r['season']]['winner'])}"
         text += _after(club, r)
+        about = _seasons(_bad_year(club, r))
     else:
         text = f"@ {'also ' if any(s < r['season'] for s in won) else ''}lost {_n(len(lost))} finals: " + _and(
             [(f"to {_t(finals[x['season']]['winner'])} " if x['season'] in finals else '') + f"in {_s(x['season'])}" for x in lost])
-    yield _fact('final', r['season'], text + '.')
+    yield _fact('final', r['season'], text + '.', about=about)
+
+
+def _only_this_season(club):
+    """Is the current season the club's only one? The last sentence says how far it got."""
+    return _seasons(club['rows']) == [club['current']]
 
 
 def _final_fours(club):
     """Final Fours that did not lead to a final; many of them are counted together with those that did."""
     only = _got_to(club, 'ff')
     finals = _got_to(club, 'final', 'title')
-    if not only:
+    if not only or _only_this_season(club):
         return
-    last = only[-1]
+    last, n = only[-1], len(only) + len(finals)
+    weight = min(WEIGHTS['ff_total'] + LONG * n, MAX_FF_TOTAL) if finals else None
+    about = ()
     if len(only) > MAX_LISTED:
-        n = len(only) + len(finals)
+        last = max([last] + finals, key=lambda r: r['season'])
         text = f"@ {'has ' if club['active'] else ''}reached {_n(n)} Final Fours {SINCE}"
         if finals:
             text += f', and the final in {_n(len(finals))} of them'
-        yield _fact('ff', max(r['season'] for r in only + finals), text + '.', WEIGHTS['ff_total'] + LONG * n if finals else None)
-    elif len(only) == 1 and not finals:
-        yield _fact('ff', last['season'], f"@ reached its only Final Four {SINCE} in {_s(last['season'])}{_coach(club, last)}"
-                                          f'{_after(club, last)}.')
     else:
         # each title has a sentence of its own, the finals lost share one at the latest of them
-        told = [r['season'] for r in _got_to(club, 'title')] + [r['season'] for r in _got_to(club, 'final')[-1:]]
+        told = _seasons(_got_to(club, 'title') + _got_to(club, 'final')[-1:])
         also = 'also ' if any(s < last['season'] for s in told) else ''
-        text = f"@ {also}reached the Final Four in {_and([_s(r['season']) for r in only])}"
-        yield _fact('ff', last['season'], text + (_coach(club, last) + _after(club, last) if len(only) == 1 else '') + '.')
+        if n == 1:
+            text = f"@ reached its only Final Four {SINCE} in {_s(last['season'])}"
+        else:
+            text = f'@ {also}reached the Final Four in {_and([_s(s) for s in _seasons(only)])}'
+        if len(only) == 1:
+            text += _coach(club, last) + _after(club, last)
+            about = _seasons(_bad_year(club, last))
+    yield _fact('ff', last['season'], text + '.', weight, about)
 
 
 def _furthest(club):
     """For clubs without a Final Four: how far they got."""
-    if _got_to(club, 'ff', 'final', 'title'):
+    if _got_to(club, 'ff', 'final', 'title') or _only_this_season(club):
         return
     for stage in ('po', 'pi', 'ts'):
         top = _got_to(club, stage)
         if top:
             break
-    now = [r for r in club['rows'] if r['season'] == club['current']]
-    over = [r for r in _done(club) if r['finish'] not in ('stopped', 'expelled')]
-    if len(club['rows']) - len(now) == 1 and over and (not top or top == over) and not (now and over[0] in now):
-        yield _only_season(club, over[0], bool(now))
+    before = [r for r in club['rows'] if r['season'] != club['current']]
+    if len(before) == 1 and before[0]['finish'] != 'expelled' and top in ([], before):
+        yield _only_season(club, before[0], len(club['rows']) > 1)
     elif top:
         yield _furthest_stage(club, stage, top)
-    elif over:
-        yield _regular_seasons(club, over)
+    else:
+        yield from _regular_seasons(club)
 
 
 def _only_season(club, r, back):
     """The one season of a club, or the one before this season (`back`)."""
-    if back:
-        text = f"@ went {_wl(r)} in {_s(r['season'])} and " + (_out(r) if r['finish'] == 'rs' else f"reached {STAGE[r['finish']]}")
+    season, stage = _s(r['season']), STAGE.get(r['finish'])
+    if r['finish'] == 'stopped':
+        text = f"@ went {_wl(r)} in {season}" if back else f'@ played in the Euroleague in {season}, going {_wl(r)}'
+        text += ' before the season was stopped'
+    elif back:
+        text = f'@ went {_wl(r)} in {season} and ' + (f'reached {stage}' if stage else _out(r))
     else:
-        end = 'out in the regular season' if r['finish'] == 'rs' else f"reaching {STAGE[r['finish']]}"
-        text = f"@ played in the Euroleague in {_s(r['season'])}, going {_wl(r)} and {end}"
+        text = (f'@ played in the Euroleague in {season}, going {_wl(r)} and '
+                + (f'reaching {stage}' if stage else 'out in the regular season'))
     return _fact('furthest', r['season'], text + _one_win_short([r]) + '.')
 
 
@@ -285,19 +314,23 @@ def _furthest_stage(club, stage, top):
     return _fact('furthest', top[-1]['season'], text + _one_win_short(top) + '.')
 
 
-def _regular_seasons(club, over):
-    last = over[-1]['season']
+def _regular_seasons(club):
+    """For clubs that never got further. The stopped season counts like the others."""
+    over = [r for r in _done(club) if r['finish'] != 'expelled']
+    if not over:
+        return
     if club['active']:
         best = max(over, key=lambda r: (r['w'] / r['gp'], r['season']))
         same = [r for r in over if (r['w'], r['l']) == (best['w'], best['l'])][-MAX_LISTED:]
-        text = (f"{SINCE[0].upper()}{SINCE[1:]} @ has not gone past the regular season; its best record in that time is "
-                f"{_wl(best)}, in {_and([_s(r['season']) for r in same])}")
+        when = 'before this season' if _open(club) else 'in that time'
+        text = (f'{SINCE[0].upper()}{SINCE[1:]} @ has not gone past the regular season; its best record {when} is {_wl(best)}, in '
+                + _and([_s(r['season']) + (' (stopped early)' if r['finish'] == 'stopped' else '') for r in same]))
     else:
         w, gp = sum(r['w'] for r in over), sum(r['gp'] for r in over)
-        when = _and([_s(r['season']) for r in over]) if len(over) <= MAX_LISTED else f'{_n(len(over))} seasons {SINCE}'
-        times = 'both times' if len(over) == 2 else 'each time'
-        text = f'@ played in the Euroleague in {when}, going out in the regular season {times} and winning {w} of {_count(gp, "game")}'
-    return _fact('furthest', last, text + '.')
+        text = (f'played in the Euroleague in {_and([_s(s) for s in _seasons(over)])}' if len(over) <= MAX_LISTED else
+                f'played {_n(len(over))} Euroleague seasons {SINCE}')
+        text = f'@ {text} without getting past the regular season, winning {w} of {_count(gp, "game")}'
+    yield _fact('furthest', over[-1]['season'], text + '.')
 
 
 def _runs(club):
@@ -322,10 +355,13 @@ def _playoff_run(club):
         return
     longest = [r for r in runs if len(r) == n]
     times = {1: '', 2: ' twice'}.get(len(longest), f' {_n(len(longest))} times')
-    text = f'@ reached the playoffs {_n(n)} seasons in a row{times}, ' + _and([f'from {_s(r[0])} to {_s(r[-1])}' for r in longest])
+    in_a_row, when = f'reached the playoffs {_n(n)} seasons in a row', _and([f'from {_s(r[0])} to {_s(r[-1])}' for r in longest])
+    stopped = ''
     if any(r[0] < STOPPED < r[-1] for r in longest):
-        text += f', not counting {_s(STOPPED)}, which was stopped before the playoffs'
-    yield _fact('run', longest[-1][-1], text + '.', WEIGHTS['run'] + LONG * n)
+        stopped = f', not counting {_s(STOPPED)}, which was stopped before the playoffs'
+    goes_on = club['active'] and len(longest) == 1 and longest[0] is runs[-1]
+    yield _fact('run', longest[-1][-1], f'@ {in_a_row}{times}, {when}{stopped}.', min(WEIGHTS['run'] + LONG * n, MAX_RUN),
+                instead=f'@ has {in_a_row}{stopped}.' if goes_on else None)
 
 
 def _return(club):
@@ -368,16 +404,23 @@ def _expelled(club):
 
 
 def _scorer(club):
-    if not club['leaders'].get('pts'):
+    """The player with the most points for the club, or the two who share the lead."""
+    top = [p for p in club['leaders'].get('pts', []) if p['v'] == club['leaders']['pts'][0]['v']]
+    if len(top) not in (1, 2):
         return
-    p = club['leaders']['pts'][0]
-    who, games = '{p:%s}' % p['code'], _count(p['gp'], 'game')
-    still = club['active'] and p['l'] == club['current']
+    who, points = _and(['{p:%s}' % p['code'] for p in top]), top[0]['v']
+    games = _count(top[0]['gp'], 'game')
     if len(club['rows']) == 1:
-        text = f"{who} {'leads' if still else 'led'} the team with {_count(p['v'], 'point')} in {games}."
+        playing = club['rows'][0]['finish'] == 'playing'
+        verb = 'led' if not playing else 'leads' if len(top) == 1 else 'lead'
+        text = f"{who} {verb} the team with {_count(points, 'point')} " + (f'in {games}' if len(top) == 1 else 'each')
     else:
-        text = f"{who} {'has ' if still else ''}scored more points for @ than anyone else {SINCE}: {p['v']:,} in {games}."
-    yield _fact('scorer', None, text)
+        have = club['active'] and all(p['l'] == club['current'] for p in top)
+        if len(top) == 1:
+            text = f"{who} {'has ' if have else ''}scored more points for @ than anyone else {SINCE}: {points:,} in {games}"
+        else:
+            text = f"{who} {'have ' if have else ''}each scored {_count(points, 'point')} for @, more than anyone else {SINCE}"
+    yield _fact('scorer', None, text + '.')
 
 
 def _now(club):
@@ -426,7 +469,12 @@ def story(club):
     kept = [now] if now else []
     for f in facts:
         told = [s for k in kept for s in k['about']]
-        if len(kept) < MAX_FACTS and all(told.count(s) < MAX_MENTIONS for s in f['about']):
+
+        def fits(about):
+            return all(told.count(s) < MAX_MENTIONS for s in about)
+        if not fits(f['about']) and f['instead']:
+            f = {**f, 'text': f['instead'], 'about': _named(f['instead'])}
+        if len(kept) < MAX_FACTS and fits(f['about']):
             kept.append(f)
     if len(kept) < MIN_FACTS:
         return []
