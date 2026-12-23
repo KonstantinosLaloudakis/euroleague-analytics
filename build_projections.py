@@ -15,7 +15,7 @@ them. In the file: `now` = the current season once it has games (`over` = it has
 REST_FROM games or more and no projection), `next` = the season after the latest done one (null while the current season
 is open), `test` = each season from FIRST_TEST on projected from earlier ones only. A player's `s` is per stat
 [expected, low, high, last, now, rest of season, low, high], the first four in `next`; `last` = the latest regular season
-of the three before; `why` = projections.reasons.
+of the three before; `why` = {stat: projections.reasons} for the stats that have one, {} without any.
 """
 import argparse
 import os
@@ -97,14 +97,17 @@ def past_test(past, rest, k, pg, last):
 # ── Players ──────────────────────────────────────────────────────────────────
 
 def _why(found, player, year, born):
-    """The reasons come from impact, the default stat of the page; from PIR for a player without one."""
-    for stat in ('impact', 'pir'):
+    """{stat: reasons} of the stats that have one, in the order of pr.STATS."""
+    out = {}
+    for stat in pr.STATS:
         rows = found[stat]
         if player in rows.index and np.isfinite(rows.at[player, 'change']):
             r = rows.loc[player]
-            return pr.reasons(stat, r['change'], r['age_effect'], r['usual'], pr.whole_age(born.get(player), year),
-                              int(r['missed']), int(r['seasons']))
-    return []
+            why = pr.reasons(stat, r['change'], r['age_effect'], r['usual'], pr.whole_age(born.get(player), year),
+                             int(r['missed']), int(r['seasons']))
+            if why:
+                out[stat] = why
+    return out
 
 
 def _values(found, player, stat):

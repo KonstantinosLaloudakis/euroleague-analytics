@@ -155,7 +155,8 @@ def test_newcomers_gaps_a_change_of_club_and_no_birth_date(root):
     assert now['none'] == [['NEW0', 'NEW0, P', 'AAA']] and 'NEW0' not in listed
     assert listed['AAA3']['ls'] == 2017
     assert (listed['BBB0']['t'], listed['BBB0']['n']) == ('CCC', 'ŽŽŽ, B JR.')
-    assert listed['CCC3']['age'] is None and not {'age', 'young'} & {w[0] for w in listed['CCC3']['why']}
+    assert listed['CCC3']['age'] is None
+    assert not {'age', 'young'} & {w[0] for found in listed['CCC3']['why'].values() for w in found}
 
 
 def test_a_missing_impact_file_leaves_impact_out_for_that_season(root, capsys):
@@ -173,7 +174,11 @@ def test_a_last_season_far_from_the_usual_level_is_the_reason(root):
                   {'code': 'CCC0', 'rapm': 0.0, 'wins': 1.0, 'q': True}]})
     assert bp.main([]) == 0
     found = players(read(root)['next'])
-    assert ['above'] in found['AAA0']['why'] and ['below'] in found['BBB0']['why']
+    assert ['above'] in found['AAA0']['why']['impact'] and ['below'] in found['BBB0']['why']['impact']
+    for stat in ('pts', 'reb'):                 # only impact was unusual, so no other stat says so
+        assert not {('above',), ('below',)} & {tuple(w) for w in found['AAA0']['why'].get(stat, [])}
+    for row in found.values():
+        assert [s for s in bp.pr.STATS if s in row['why']] == list(row['why']) and all(row['why'].values())
 
 
 def test_without_birth_dates_nobody_has_an_age(root, capsys):
@@ -277,4 +282,8 @@ def test_the_committed_file_is_small_and_in_order():
     for view in (d['now'], d['next']):
         if view:
             codes = [p['c'] for p in view['players']]
-            assert codes == sorted(codes) and len(codes) == len(set(codes)) > 100
+            assert codes == sorted(codes) and len(codes) == len(set(codes))
+    if d['next']:
+        assert len(d['next']['players']) > 100
+    if d['now'] and d['now']['over']:      # an open season can hold few players after its first games
+        assert len(d['now']['players']) > 100

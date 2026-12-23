@@ -23,8 +23,9 @@ RANGE_SHARE = 0.8
 CUTS = (5, 10, 15, 20, 25)              # games after which the rest of a season is predicted, to choose k
 REST_LEFT = 8                           # games that must be left at a cut
 KS = range(1, 61)
-# stat -> the change against last season that gets a reason; a part of it is named from half that size
-REASON_CHANGE = {'impact': 0.5, 'pir': 1.0}
+# stat -> the change against last season that gets a reason, in proportion to the typical change of that stat (about
+# two thirds of the median); a part of it is named from half that size
+REASON_CHANGE = {'impact': 0.5, 'min': 1.2, 'pts': 0.8, 'reb': 0.2, 'ast': 0.15, 'pir': 1.0}
 
 
 # ── Seasons ──────────────────────────────────────────────────────────────────
@@ -248,18 +249,18 @@ def rest_test(cuts):
 # ── Reasons ──────────────────────────────────────────────────────────────────
 
 def reasons(stat, change, age_effect, usual, age, missed, seasons):
-    """At most two reasons for a projection that differs from the last regular season, the largest first. The change has
-    three parts: age, the other seasons of the form (`usual`), and the pull towards average, which is named only after
-    one season or after time away. A part is named only when it points the way of the change."""
+    """At most two reasons for a projection of `stat` that differs from the last regular season, the largest first. The
+    change has three parts: age, the other seasons of the form (`usual`), and the pull towards average, which is named
+    once, after time away or else after one season. A part is named only when it points the way of the change."""
     if abs(change) < REASON_CHANGE[stat]:
         return []
     pull = change - age_effect - usual
     found = []
     if missed > 0:
         found.append((pull, ['back', int(missed)]))
-    if seasons == 1:
+    elif seasons == 1:
         found.append((pull, ['short']))
-    else:
+    if seasons > 1:
         found.append((usual, ['above' if usual < 0 else 'below']))
     if age is not None and age != MIDDLE_AGE and (age_effect < 0) == (age > MIDDLE_AGE):
         found.append((age_effect, ['age' if age > MIDDLE_AGE else 'young', int(age)]))

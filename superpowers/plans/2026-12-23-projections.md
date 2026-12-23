@@ -61,7 +61,7 @@
            "right": {stat: [all, biggest third]},
            "misses": {"season": Y, "rows": [[code, name, team, projected, actual]]}} }      # 5, impact
 P = {"c": code, "n": name, "t": team, "age": whole years or null, "gp": games this season (now only), "mpg": minutes a game this season (now only),
-     "ls": season of "last", "why": [reason], "s": {stat: [exp, lo, hi, last, now, rest, rest_lo, rest_hi]}}   # next: first four; a missing value is null
+     "ls": season of "last", "why": {stat: [reason]}, "s": {stat: [exp, lo, hi, last, now, rest, rest_lo, rest_hi]}}   # next: first four; a missing value is null
 reason = ["age", n] | ["young", n] | ["above"] | ["below"] | ["short"] | ["back", seasons missed]
 ```
   Players sorted by code. Rounding: impact, pts, reb, ast, pir, min to 1 decimal; shares 2; MAE 2.
@@ -79,7 +79,7 @@ reason = ["age", n] | ["young", n] | ["above"] | ["below"] | ["short"] | ["back"
 
 **Interfaces:**
 - Consumes the file of Task 2; `ClubUI`, `ClubsCore`, `PlayerNames`, `PlayerLinks`, `TeamLogos`, `ClubLinks`, `ErrorState`.
-- Produces browser global `ProjectionsCore` (also exported for Node), used by Task 4: `STATS` (`[{key, label, short, digits, signed}]`), `parseQuery(search, data)`, `query(state)`, `rows(data, state)`, `surprises(data, stat, view)`, `whyText(player)`, `rangeText(row, stat)`, `fmt(value, stat)`, `seasonLabel(year)`.
+- Produces browser global `ProjectionsCore` (also exported for Node), used by Task 4: `STATS` (`[{key, label, short, digits, signed}]`), `parseQuery(search, data)`, `query(state)`, `rows(data, state)`, `surprises(data, stat, view)`, `whyText(player, stat)`, `rangeText(row, stat)`, `fmt(value, stat)`, `seasonLabel(year)`.
 
 - [ ] Core tests first: defaults and bad addresses; order by difference, expected, now; club filter; surprises need 10+ games and 10+ minutes a game and never put a player on the wrong side of zero; every reason's wording; impact shown with a sign, the others without; views per season state.
 - [ ] Page tests: each season state renders its views and labels; "Show all" moves focus as on Greatest Teams; changing a control updates the address; a failed load shows `ErrorState`.

@@ -133,6 +133,7 @@ def test_best_k_is_the_one_with_the_smallest_squared_error():
     ((-1.5, 0.0, 0.0, 27, 0, 1), [['short']]),
     ((-1.5, 0.0, -0.1, 27, 2, 2), [['back', 2]]),
     ((-3.0, -0.8, -1.6, 34, 1, 3), [['above'], ['age', 34]]),       # two at most, largest first
+    ((-3.0, -0.8, 0.0, 34, 1, 1), [['back', 1], ['age', 34]]),      # the pull counts once: back, not also short
     ((-1.0, 0.8, -1.8, 21, 0, 3), [['above']]),                     # nothing against the change
     ((-0.4, -0.4, 0.0, 34, 0, 3), []),                              # close to the last season
     ((-2.0, -0.2, -0.1, 30, 0, 3), []),                             # no part worth naming
@@ -140,6 +141,13 @@ def test_best_k_is_the_one_with_the_smallest_squared_error():
 ])
 def test_reasons(args, expected):
     assert pr.reasons('impact', *args) == expected
+
+
+@pytest.mark.parametrize('stat, change', [('impact', 0.5), ('min', 1.2), ('pts', 0.8), ('reb', 0.2), ('ast', 0.15),
+                                          ('pir', 1.0)])
+def test_each_stat_has_its_own_size_of_a_real_change(stat, change):
+    assert pr.reasons(stat, -change, -change, 0.0, 34, 0, 3) == [['age', 34]]
+    assert pr.reasons(stat, -0.9 * change, -0.9 * change, 0.0, 34, 0, 3) == []
 
 
 def test_reasons_of_pir_need_bigger_parts():
@@ -177,6 +185,35 @@ def test_a_projection_has_a_range_from_earlier_misses():
     assert len(p) == 40 and (p.lo < p.exp).all() and (p.exp < p.hi).all() and (p.lo >= 0).all()
     assert p.age_effect.abs().max() > 0
     assert (p.exp - p.level - p.last_rel).to_numpy() == pytest.approx((p.change).to_numpy())
+
+
+def test_the_k_of_a_season_is_learned_from_earlier_seasons_only():
+    rng = np.random.default_rng(3)
+    cuts = pd.DataFrame({'season': np.repeat([2012, 2013, 2014, 2015], 20), 'n': 10,
+                         'now': rng.uniform(0, 20, 80), 'pre': rng.uniform(0, 20, 80)})
+    cuts['rest'] = pr.blend(cuts.n, cuts.now, cuts.pre, 7)
+    later = cuts.copy()
+    later.loc[later.season >= 2014, 'rest'] = later.loc[later.season >= 2014, 'now']     # would ask for k = 1
+    mine, poisoned = pr.rest_test(cuts), pr.rest_test(later)
+    assert poisoned[poisoned.season <= 2014].p.to_numpy() == pytest.approx(mine[mine.season <= 2014].p.to_numpy())
+
+
+def test_the_range_a_season_is_tested_with_comes_from_earlier_seasons_only():
+    p = np.arange(1.0, 6.0)
+    sizes = {2012: 0.5, 2013: 0.5, 2014: 0.5, 2015: 0.6, 2016: 100.0}       # |miss| / p
+    past = pd.DataFrame([(s, x, size * x) for s, size in sizes.items() for x in p], columns=['season', 'p', 'miss'])
+    assert pr.inside_share(past) == 0       # 2015 is judged by 0.5 p, not by what came with it or later
+
+
+def test_the_range_of_a_projected_season_comes_from_earlier_misses_only():
+    t, born = league(range(2007, 2018))
+    avg = pr.league_average(t)
+    past = pr.history(t, avg, born, 'pts', 2017)
+    later = past.copy()
+    later.loc[later.season >= 2015, 'miss'] *= 100
+    mine, poisoned = (pr.project(t, avg, born, 'pts', 2015, x) for x in (past, later))
+    assert mine.hi.notna().all()
+    pd.testing.assert_frame_equal(mine[['lo', 'hi']], poisoned[['lo', 'hi']])
 
 
 def test_rest_rows_are_cut_after_5_to_25_games_with_8_left():

@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -85,6 +86,39 @@ def test_main_takes_the_current_season_or_all(path, monkeypatch):
         s = people()
         assert fb.main(args, str(path), session=s) == 0
         assert [u.split('/')[-2] for u, _ in s.calls] == seasons
+
+
+def kept(path, before):
+    return path.read_bytes() == before and os.listdir(path.parent) == [path.name]
+
+
+@pytest.mark.parametrize('content', ['[]', '"x"', '{"BBB": "x"}', '{"AAA": null, "BBB": 1}'])
+def test_a_file_of_the_wrong_shape_is_kept_and_warns(tmp_path, capsys, content):
+    p = tmp_path / 'birth_dates.json'
+    p.write_text(content, encoding='utf-8')
+    before = p.read_bytes()
+    s = people(person('AAA', '2000-03-04T00:00:00'), person('BBB', '2000-03-04T00:00:00'))
+    assert fb.main([], str(p), session=s) == 0 and kept(p, before)
+    assert 'WARNING' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('answer', ['text', 5, [1], {'data': 5}, {'data': ['x']}, {'data': [{'person': ['x']}]},
+                                    {'data': [{'person': {'code': 'BBB', 'birthDate': '2000-01-01', 'name': 5}}]},
+                                    {'data': [{'person': {'code': ['B'], 'birthDate': '2000-01-01'}}]}])
+def test_an_answer_of_the_wrong_shape_keeps_the_file_and_warns(path, capsys, answer):
+    before = path.read_bytes()
+    assert fb.main([], str(path), session=Session(answer)) == 0 and kept(path, before)
+    assert 'WARNING' in capsys.readouterr().out
+
+
+def test_a_failed_write_leaves_the_file_and_no_tmp(path, monkeypatch, capsys):
+    before = path.read_bytes()
+
+    def fail(*a):
+        raise PermissionError('locked')
+    monkeypatch.setattr(fb.os, 'replace', fail)
+    assert fb.fetch([2019], str(path), session=people(person('BBB', '2000-03-04T00:00:00'))) == 0
+    assert kept(path, before) and 'WARNING' in capsys.readouterr().out
 
 
 def test_load_skips_blank_and_unreadable_dates(path):

@@ -65,11 +65,11 @@ Order of the page:
    the last completed season, named.
 6. **No projection:** the names of this season's players with 5+ games who have none, in one folded list.
 
-Reasons, at most two, the largest first, from the projection's own parts against the player's last season: age when `dn`/`up` moves
+Reasons, each stat its own (a reason taken from impact could contradict the change in points), at most two, the largest first, from the projection's own parts against the player's last season: age when `dn`/`up` moves
 it by a set amount ("age 34", "still improving at 21"); an unusual last season ("last season was above the usual level" / "below"); "one season
 to go on"; "back after a year away". No pronouns for players.
 
-Careers card "Projection 2026-27": for each stat expected (range), now, rest of season; one sentence with the reason; link to the page.
+Careers card "Projection 2026-27": for each stat expected (range), now, rest of season; one sentence with the reasons of the impact projection (of PIR without one), saying so; link to the page.
 Hidden for players without a projection.
 
 ## Settled after the design review (builder's calls)

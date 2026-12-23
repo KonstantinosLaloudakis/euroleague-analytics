@@ -57,20 +57,8 @@ def _people(season, session, budget):
     return [r.get('person') or {} for r in rows]
 
 
-def fetch(seasons, path=PATH, session=None, budget=None):
-    """Add the players of `seasons` and correct their birth dates; returns how many were added or corrected."""
-    session = session or requests.Session()
-    try:
-        data = _read(path)
-        found = {}
-        for season in seasons:
-            for p in _people(season, session, budget):
-                code, day = p.get('code'), _day(p.get('birthDate'))
-                if code and day:
-                    found[code] = ' '.join((p.get('name') or '').split()), day
-    except (OSError, ValueError, fetch_coaches.BudgetSpent) as e:
-        print(f'WARNING fetch_birth_dates: {e}; {path} kept as it is')
-        return 0
+def _merge(data, found):
+    """Put the fetched (name, day) of each code into `data`; returns how many were added or corrected."""
     changed = 0
     for code in sorted(found):
         name, day = found[code]
@@ -82,11 +70,40 @@ def fetch(seasons, path=PATH, session=None, budget=None):
         else:
             continue
         changed += 1
-    if changed:
-        tmp = path + '.tmp'
+    return changed
+
+
+def _write(path, data):
+    tmp = path + '.tmp'
+    try:
         with open(tmp, 'w', encoding='utf-8', newline='') as f:
             json.dump(data, f, separators=(',', ':'), ensure_ascii=False)
         os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def fetch(seasons, path=PATH, session=None, budget=None):
+    """Add the players of `seasons` and correct their birth dates; returns how many were added or corrected. Never
+    raises for trouble with the requests, the answers or the file: a warning, and the file stays as it was."""
+    session = session or requests.Session()
+    try:
+        data = _read(path)
+        if not isinstance(data, dict):
+            raise ValueError('not an object of players')
+        found = {}
+        for season in seasons:
+            for p in _people(season, session, budget):
+                code, day = p.get('code'), _day(p.get('birthDate'))
+                if code and day:
+                    found[code] = ' '.join((p.get('name') or '').split()), day
+        changed = _merge(data, found)
+        if changed:
+            _write(path, data)
+    except Exception as e:  # noqa: BLE001 - this step must never stop the refresh
+        print(f'WARNING fetch_birth_dates: {type(e).__name__}: {e}; {path} kept as it is')
+        return 0
     print(f'birth dates: {changed} added or corrected, {len(data)} players')
     return changed
 
