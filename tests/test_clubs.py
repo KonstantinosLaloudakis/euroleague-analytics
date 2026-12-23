@@ -39,8 +39,9 @@ def rows(tg, standings=None, current=None, playing=()):
     return clubs.season_rows(tg, standings or {}, current, playing)
 
 
-def row(season, finish, rating=1.0, w=1, l=0, po=(0, 0)):
-    return {'season': season, 'finish': finish, 'rating': rating, 'gp': w + l, 'w': w, 'l': l, 'po': list(po)}
+def row(season, finish, rating=1.0, w=1, l=0, po=(0, 0), reached=None):
+    reached = reached or {'stopped': 'rs', 'playing': 'rs', 'expelled': None}.get(finish, finish)
+    return {'season': season, 'finish': finish, 'reached': reached, 'rating': rating, 'gp': w + l, 'w': w, 'l': l, 'po': list(po)}
 
 
 # ── voided games ──
@@ -97,8 +98,8 @@ def test_season_row():
                       'TS': [{'group': 'Group E', 'pos': 1, 'code': 'AAA', 'w': 0, 'l': 0}]}}
     out = rows(tg, table)
     a = out['AAA'][0]
-    assert list(a) == ['season', 'gp', 'w', 'l', 'margin', 'home', 'away', 'po', 'finish', 'rating', 'rank', 'teams',
-                       'place', 'group', 'coaches', 'penalty']
+    assert list(a) == ['season', 'gp', 'w', 'l', 'margin', 'home', 'away', 'po', 'finish', 'reached', 'rating', 'rank',
+                       'teams', 'place', 'group', 'coaches', 'penalty']
     assert (a['season'], a['gp'], a['w'], a['l'], a['margin']) == (2012, 5, 3, 2, 2.2)
     assert (a['home'], a['away'], a['po']) == ([3, 0], [0, 1], [1, 1])      # the Final Four is neither home nor away
     assert (a['finish'], a['rank'], a['teams'], a['place'], a['group']) == ('ff', 1, 2, 3, 'Group A')
@@ -131,6 +132,16 @@ def test_playing_only_in_the_current_season():
     tg = join(games([('AAA', 'BBB', 1, 'PO')], 2012), games([('AAA', 'BBB', 1, 'PO')], 2013))
     out = rows(tg, current=2013, playing=['AAA'])
     assert [r['finish'] for r in out['AAA']] == ['playing', 'po'] and [r['finish'] for r in out['BBB']] == ['po', 'po']
+
+
+def test_reached_is_the_furthest_stage_also_while_playing():
+    tg = join(games([('AAA', 'BBB', 1), ('AAA', 'BBB', 1, 'PO'), ('AAA', 'CCC', 1, 'FF')], 2012),
+              games([('AAA', 'BBB', 1), ('CSK', 'BBB', 1)], 2021), games([('AAA', 'BBB', 1)], clubs.STOPPED))
+    out = rows(tg, current=2012, playing=['AAA'])
+    assert [(r['season'], r['finish'], r['reached']) for r in out['AAA']] == [
+        (2021, 'rs', 'rs'), (2019, 'stopped', 'rs'), (2012, 'playing', 'ff')]
+    assert (out['CSK'][0]['finish'], out['CSK'][0]['reached']) == ('expelled', None)
+    assert clubs.totals(out['AAA'])['ff'] == 1 and clubs.totals(out['CSK'])['ff'] == 0
 
 
 def test_the_stopped_season():
@@ -174,10 +185,25 @@ def test_best_ranks_stopped_as_regular_season_and_skips_the_rest():
     assert clubs.best(r[:4]) == []          # two ranked seasons are not enough
 
 
+def test_best_leaves_the_open_season_out():
+    r = [row(2023, 'rs', 20), row(2020, 'rs', 3), row(2019, 'rs', 2), row(2018, 'rs', 1)]
+    assert clubs.best(r) == [2023, 2020, 2019, 2018]
+    assert clubs.best(r, open_season=2023) == [2020, 2019, 2018]
+    assert clubs.best(r[:3], open_season=2023) == []       # only two left to rank
+
+
+def test_a_season_is_open_until_the_league_has_a_champion():
+    semis = games(SEMIS, 2013)
+    assert clubs.open_season(semis, 2013) == 2013
+    assert clubs.open_season(join(games(SEMIS + [('AAA', 'CCC', 3, 'FF')], 2012), semis), 2013) == 2013
+    assert clubs.open_season(games(SEMIS + [('AAA', 'CCC', 3, 'FF')], 2013), 2013) is None
+    assert clubs.open_season(semis, 2014) is None           # no games yet
+
+
 def test_totals():
-    r = [row(2023, 'playing', w=3, l=1), row(2021, 'expelled', w=9, l=9), row(2020, 'title', w=5, l=2, po=(5, 1)),
+    r = [row(2023, 'playing', w=3, l=1, reached='ff'), row(2021, 'expelled', w=9, l=9), row(2020, 'title', w=5, l=2, po=(5, 1)),
          row(2019, 'stopped', w=1, l=1), row(2018, 'final', w=2, l=2, po=(1, 1)), row(2017, 'ff', w=2, l=2, po=(0, 2))]
-    assert clubs.totals(r) == {'seasons': 6, 'gp': 21, 'w': 13, 'l': 8, 'po': [6, 4], 'ff': 3, 'finals': 2, 'titles': 1}
+    assert clubs.totals(r) == {'seasons': 6, 'gp': 21, 'w': 13, 'l': 8, 'po': [6, 4], 'ff': 4, 'finals': 2, 'titles': 1}
 
 
 # ── leaders and records ──
@@ -260,16 +286,16 @@ def test_coaches_at():
               games([('AAA', 'BBB', 1, 'TS', 'X'), ('AAA', 'BBB', 1, 'RS', None)], 2013),
               games([('AAA', 'BBB', 1, 'RS', 'X'), ('AAA', 'BBB', 1, 'RS', 'Z')], 2014))
     out = clubs.coaches_at(tg, 'AAA', current=2014, playing=['AAA'])
-    assert out == [{'code': 'X', 'seasons': 3, 'gp': 4, 'w': 3, 'l': 1, 'finish': 'ts'},
-                   {'code': 'Y', 'seasons': 1, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'po'},
-                   {'code': 'Z', 'seasons': 1, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'playing'}]
+    assert out == [{'code': 'X', 'seasons': 3, 'gp': 4, 'w': 3, 'l': 1, 'finish': 'ts', 'reached': 'ts'},
+                   {'code': 'Y', 'seasons': 1, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'po', 'reached': 'po'},
+                   {'code': 'Z', 'seasons': 1, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'playing', 'reached': 'rs'}]
     assert clubs.coaches_at(tg, 'AAA')[2]['finish'] == 'rs'
 
 
 def test_coaches_in_stopped_and_expelled_seasons():
     tg = join(games([('CSK', 'BBB', 1, 'RS', 'X')], 2019), games([('CSK', 'BAR', 1, 'RS', 'X'), ('CSK', 'BAR', 1, 'RS', 'Y')], 2021))
-    assert clubs.coaches_at(tg, 'CSK') == [{'code': 'X', 'seasons': 2, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'stopped'},
-                                           {'code': 'Y', 'seasons': 1, 'gp': 0, 'w': 0, 'l': 0, 'finish': 'expelled'}]
+    assert clubs.coaches_at(tg, 'CSK') == [{'code': 'X', 'seasons': 2, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'stopped', 'reached': 'rs'},
+                                           {'code': 'Y', 'seasons': 1, 'gp': 0, 'w': 0, 'l': 0, 'finish': 'expelled', 'reached': None}]
     for other in (2018, 2020):      # a full season says more than a stopped one
         both = join(tg, games([('CSK', 'BBB', 1, 'RS', 'X')], other))
         assert clubs.coaches_at(both, 'CSK')[0]['finish'] == 'rs'

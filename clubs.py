@@ -101,7 +101,8 @@ def season_rows(tg, standings, current, playing):
 
     standings = {'2011': {'RS': [{group, pos, code, ...}]}} as in final_standings.json; a team without an entry gets
     no place. playing = teams still in the `current` season. An expelled club's row has its results before they were
-    annulled, without rating, rank and place. `coaches` are in order of their first game; unknown ones are left out.
+    annulled, without `reached`, rating, rank and place. `reached` is the furthest stage so far, also while `finish` is
+    "playing". `coaches` are in order of their first game; unknown ones are left out.
     `rating` is not rounded, so that `best` can order near-ties: round it when writing."""
     rated = ratings(tg)
     place = {(int(s), r['code']): r for s, phases in standings.items() for r in phases.get('RS', [])}
@@ -117,7 +118,8 @@ def season_rows(tg, standings, current, playing):
             'season': season, 'gp': len(g), 'w': w, 'l': l, 'margin': round(float(g['margin'].mean()), 2) + 0.0,
             'home': _wl(venue[venue['home']]), 'away': _wl(venue[~venue['home']]),
             'po': _wl(g[g['phase'].isin(PLAYOFFS)]), 'finish': finish,
-            'rating': rating.get('rating'), 'rank': rating.get('rank'), 'teams': rating.get('teams'),
+            'reached': None if finish == 'expelled' else STAGES[g['stage'].max()], 'rating': rating.get('rating'),
+            'rank': rating.get('rank'), 'teams': rating.get('teams'),
             'place': table.get('pos'), 'group': table.get('group'),
             'coaches': [{'code': c, 'gp': len(s), 'w': int(s['won'].sum())}
                         for c, s in g.dropna(subset=['coach']).groupby('coach', sort=False)],
@@ -125,9 +127,16 @@ def season_rows(tg, standings, current, playing):
     return {t: rows[::-1] for t, rows in out.items()}
 
 
-def best(rows, limit=5):
-    """The club's best seasons, by finish and then rating; [] with fewer than MIN_RANKED seasons to rank."""
-    ranked = [r for r in rows if r['finish'] not in UNRANKED]
+def open_season(tg, current):
+    """The current season while it has games and no champion yet, else None."""
+    g = tg[tg['season'] == current]
+    return None if g.empty or (g['stage'] == STAGES.index('title')).any() else current
+
+
+def best(rows, limit=5, open_season=None):
+    """The club's best seasons, by finish and then rating; [] with fewer than MIN_RANKED seasons to rank.
+    `open_season` (from the function above) is left out, also for clubs that are already eliminated."""
+    ranked = [r for r in rows if r['finish'] not in UNRANKED and r['season'] != open_season]
     if len(ranked) < MIN_RANKED:
         return []
     ranked.sort(key=lambda r: (-ORDER[r['finish']], -r['rating'], -r['season']))
@@ -135,11 +144,12 @@ def best(rows, limit=5):
 
 
 def totals(rows):
-    """Sums over the season rows. An expelled season counts as a season, its results do not."""
+    """Sums over the season rows. An expelled season counts as a season, its results do not. A Final Four counts as soon
+    as the club has played in it."""
     valid = [r for r in rows if r['finish'] != 'expelled']
 
-    def reached(finish):
-        return sum(ORDER[r['finish']] >= ORDER[finish] for r in valid)
+    def reached(stage):
+        return sum(ORDER[r['reached']] >= ORDER[stage] for r in valid)
     return {'seasons': len(rows), **{k: sum(r[k] for r in valid) for k in ('gp', 'w', 'l')},
             'po': [sum(r['po'][i] for r in valid) for i in (0, 1)],
             'ff': reached('ff'), 'finals': reached('final'), 'titles': reached('title')}
@@ -148,7 +158,7 @@ def totals(rows):
 # ── Players ──────────────────────────────────────────────────────────────────
 
 def player_names(pg, codes):
-    """{player: name in his latest game}, with any club: the spelling can change, even within a season."""
+    """{player: name in the latest game}, with any club: the spelling can change, even within a season."""
     g = pg[pg['player_id'].isin(codes)].sort_values(['date', 'gamecode'], kind='stable')
     return g.groupby('player_id')['player_name'].last().to_dict()
 
@@ -213,10 +223,11 @@ def records(pg, tg, team):
 # ── Coaches ──────────────────────────────────────────────────────────────────
 
 def coaches_at(tg, team, current=None, playing=()):
-    """The club's head coaches, most games first: [{code, seasons, gp, w, l, finish}].
+    """The club's head coaches, most games first: [{code, seasons, gp, w, l, finish, reached}].
 
-    `seasons` = how many; `finish` = the furthest he got with the club, from the games he coached. An expelled season
-    counts as a season, its results do not. current, playing: as in `season_rows`."""
+    `seasons` = how many; `finish` = the best finish with the club, from the coach's own games; `reached` = the furthest
+    stage of those games, also in a season in progress. An expelled season counts as a season, its results do not.
+    current, playing: as in `season_rows`."""
     mine = tg[tg['team'] == team].dropna(subset=['coach'])
     out = []
     for code, g in mine.groupby('coach'):
@@ -226,5 +237,6 @@ def coaches_at(tg, team, current=None, playing=()):
                     for s, stage in g.groupby('season')['stage'].max().items()]
         # of a full season and a stopped one with the same rank, the full one
         out.append({'code': code, 'seasons': g['season'].nunique(), 'gp': len(valid), 'w': w, 'l': l,
-                    'finish': max(finishes, key=lambda f: (ORDER[f], f != 'stopped'))})
+                    'finish': max(finishes, key=lambda f: (ORDER[f], f != 'stopped')),
+                    'reached': None if valid.empty else STAGES[valid['stage'].max()]})
     return sorted(out, key=lambda c: (-c['gp'], -c['w'], c['code']))
