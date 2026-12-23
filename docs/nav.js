@@ -33,6 +33,7 @@
       { href: 'player.html', text: 'Careers' },
       { href: 'onoff.html', text: 'On/Off' },
       { href: 'compare.html', text: 'Compare' },
+      { href: 'projections.html', text: 'Projections' },
       { href: 'shots.html', text: 'Shot Lab' },
       { href: 'shotquality.html', text: 'Shot Quality' },
     ] },

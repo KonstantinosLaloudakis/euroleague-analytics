@@ -64,11 +64,11 @@
     + list.map(([k, label]) => '<button type="button" class="cl-tab" role="tab" id="' + prefix + k + '" data-key="' + k + '" aria-controls="' + panel + '">' + label + '</button>').join('')
     + '</div><div id="' + panel + '" role="tabpanel"></div>';
 
-  /* After tabs() is in the document: opens the first tab; arrows move along the tabs. render(key) = the panel's content. */
-  function bindTabs(panel, prefix, keys, render) {
+  /* After tabs() is in the document: opens the tab `open`, or the first one; arrows move along the tabs. render(key) = the panel's content. */
+  function bindTabs(panel, prefix, keys, render, open) {
     const bar = $(panel + '-tabs');
     if (!bar) return;
-    let key = keys[0];
+    let key = keys.includes(open) ? open : keys[0];
     const show = k => {
       key = k;
       keys.forEach(x => {

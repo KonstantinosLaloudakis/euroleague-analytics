@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Projections — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="What to expect from each EuroLeague player, with an honest range, who is beating or missing expectations, and how often such projections have been wrong.">
+  <meta property="og:title" content="Projections — EuroLeague Analytics">
+  <meta property="og:description" content="What to expect from each EuroLeague player, and who is beating expectations.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .pj-intro { font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 75ch; margin: 0 0 16px; }
+    .pj-intro b { color: var(--text-primary); }
+    .pj-intro a { color: var(--text-blue); }
+    .pj-controls { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 16px; }
+    .pj-controls label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .pj-controls select {
+      width: 100%; min-width: 190px; min-height: 44px; padding: 0 10px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .pj-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+
+    .cl-table.pj th { font-size: 12px; text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: bottom; }
+    .cl-table.pj td { vertical-align: top; padding-top: 6px; padding-bottom: 8px; line-height: 20px; }
+    .cl-table.pj td:not(.pj-who) { padding-top: 18px; }   /* level with the name, which sits in a 44px link */
+    .cl-table.pj th.pj-who, .cl-table.pj td.pj-who { text-align: left; white-space: normal; width: 100%; }
+    .cl-table small { line-height: 1.4; }
+    .pj-head { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+    .pj-head .cl-link, .pj-logo { justify-content: center; min-width: 44px; min-height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; }
+    .pj-head .player-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 600; color: var(--text-primary); }
+    .pj-head .player-link:hover, .pj-head .player-link:focus-visible { color: var(--text-purple); }
+    .pj-name { min-width: 0; font-weight: 600; }
+    .cl-table.pj small.pj-why { color: var(--text-secondary); }
+    .pj-meta, .pj-why { padding-left: 48px; }   /* under the name, past the logo */
+    .cl-table.pj small.pj-under, .pj-agein { display: none; }
+    .pj-range { white-space: nowrap; }
+    .pj-all { margin-top: 12px; width: 100%; justify-content: center; }
+
+    .pj-test h3 { margin: 20px 0 2px; }
+    .pj-test .cl-table th:first-child, .pj-test .cl-table td:first-child { text-align: left; }
+    .pj-none summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; }
+    .pj-none summary::before { content: '\25B8'; color: var(--text-muted); }
+    .pj-none details[open] summary::before { content: '\25BE'; }
+    .pj-none ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; }
+    .pj-none li { min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; min-width: 0; }
+    .pj-none .player-link { min-height: 44px; display: inline-flex; align-items: center; }
+
+    @media (max-width: 640px) {
+      .pj-controls > div { width: 100%; }
+      .pj-intro a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .pj-two { grid-template-columns: minmax(0, 1fr); }
+      .cl-page .cl-card { padding-left: 8px; padding-right: 8px; }
+      .cl-table.pj { font-size: 13px; }
+      .cl-table.pj th, .cl-table.pj td { padding-left: 3px; padding-right: 3px; }
+      .cl-table.pj small.pj-under { display: block; }
+      /* age goes under the name, and this season's difference under the number it belongs to */
+      .cl-table.pj .pj-age, .cl-table.pj .pj-diff, .pj-club { display: none; }
+      .pj-agein { display: inline; }
+      .pj-meta, .pj-why { padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="pj-title">Projections</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle" id="pj-sub">What to expect from each player, and how often that is wrong</p>
+    </header>
+
+    <div id="pj-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="player-links.js"></script>
+  <script src="club-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="projections-core.js"></script>
+  <script src="projections.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
