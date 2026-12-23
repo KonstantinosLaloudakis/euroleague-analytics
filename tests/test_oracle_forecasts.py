@@ -61,8 +61,9 @@ def test_display_without_files(tmp_path):
 
 def test_tracker_counts_each_game_once():
     from oracle_accuracy_tracker import merge_records
-    backtest = [{'Home': 'OLY', 'Away': 'PAN', 'Src': 'bt'}, {'Home': 'MAD', 'Away': 'BAR', 'Src': 'bt'}]
-    live = [{'Home': 'OLY', 'Away': 'PAN', 'Src': 'live'}]
+    backtest = [{'GameCode': 7, 'Home': 'OLY', 'Away': 'PAN', 'Src': 'bt'},
+                {'GameCode': 9, 'Home': 'MAD', 'Away': 'BAR', 'Src': 'bt'}]
+    live = [{'GameCode': 7, 'Home': 'OLY', 'Away': 'PAN', 'Src': 'live'}]
     merged = merge_records(backtest, live)
     assert sorted((r['Home'], r['Src']) for r in merged) == [('MAD', 'bt'), ('OLY', 'live')]
 
@@ -98,3 +99,33 @@ def test_round_to_forecast_ignores_postponed_games():
 def test_round_to_forecast_after_the_last_round():
     rounds, dates = _schedule(2)
     assert round_to_forecast([2] * 8, rounds, dates, set(range(1, 9)), datetime(2026, 11, 20)) == 3
+
+
+def test_a_playoff_rematch_leaves_the_regular_season_forecast_alone(tmp_path, monkeypatch):
+    """Game 7 (round 1) and game 385 (playoffs): the same teams on the same court, different winners."""
+    import pandas as pd
+    import oracle_accuracy_tracker as tracker
+    monkeypatch.chdir(tmp_path)
+    game = {'LocalTeam': 'OLY', 'RoadTeam': 'PAN', 'RoadScore': 80}
+    pd.DataFrame([{**game, 'GameCode': 7, 'LocalScore': 90, 'Winner': 'OLY'},
+                  {**game, 'GameCode': 385, 'LocalScore': 70, 'Winner': 'PAN'}]).to_json('mvp_game_results.json',
+                                                                                        orient='records')
+    (tmp_path / f'schedule_{tracker.CURRENT_SEASON}.json').write_text(json.dumps(
+        [{'gamecode': 'E_7', 'round': 'RS', 'gameday': '1'}, {'gamecode': 'E_385', 'round': 'PO', 'gameday': '41'}]))
+    _write(tmp_path, 'oracle_forecast_round_1.json', [('OLY', 'PAN', 60)])
+    live = tracker.load_oracle_forecasts()
+    assert [(r['GameCode'], r['ActualWinner'], r['Correct']) for r in live] == [(7, 'OLY', True)]
+    backtest = [{'GameCode': 7, 'Src': 'bt'}, {'GameCode': 385, 'Src': 'bt'}]
+    assert [r['GameCode'] for r in tracker.merge_records(backtest, live)] == [385, 7]
+
+
+def test_schedule_dates_keep_both_meetings(tmp_path, monkeypatch):
+    import export_dashboard_data as export
+    monkeypatch.chdir(tmp_path)
+    item = ('<item><gameday>{}</gameday><homecode>OLY</homecode><awaycode>PAN</awaycode>'
+            '<date>{}</date><startime>20:00</startime></item>')
+    (tmp_path / f'official_schedule_{export.S}.xml').write_text(
+        '<schedule>' + item.format(1, 'Oct 01, 2026') + item.format(41, 'Apr 28, 2027') + '</schedule>')
+    dates = export.parse_schedule_dates()
+    assert dates[('1', 'OLY', 'PAN')]['date'] == 'Oct 01, 2026'
+    assert dates[('41', 'OLY', 'PAN')]['date'] == 'Apr 28, 2027'

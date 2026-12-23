@@ -166,16 +166,21 @@ def run_backtest():
     return records
 
 
+def results_by_game(results, rounds):
+    """{(round, home, away): (game code, winner)} of played games. The round tells a
+    regular-season game from a playoff game of the same two teams on the same court."""
+    played = results[(results['LocalScore'] > 0) & (results['RoadScore'] > 0)]
+    return {(round_of(int(r.GameCode), rounds), r.LocalTeam, r.RoadTeam): (int(r.GameCode), r.Winner)
+            for r in played.itertuples(index=False)}
+
+
 def load_oracle_forecasts():
     """
     Scan for saved oracle forecast JSONs and extract predictions that have
     matching actual results.
     """
     results = pd.read_json('mvp_game_results.json')
-    played  = results[(results['LocalScore'] > 0) & (results['RoadScore'] > 0)]
-    played_set = set(zip(played['LocalTeam'], played['RoadTeam']))
-    actual_map = {(r['LocalTeam'], r['RoadTeam']): r['Winner']
-                  for _, r in played.iterrows()}
+    actual_map = results_by_game(results, load_schedule(f'schedule_{CURRENT_SEASON}.json')[0])
 
     # Grade only each round's pre-round forecast, so a game is graded once
     # and never with a forecast made after it was played.
@@ -187,7 +192,7 @@ def load_oracle_forecasts():
         preds = data.get('predictions', [])
         for p in preds:
             home, away = p['Local'], p['Road']
-            actual = actual_map.get((home, away))
+            code, actual = actual_map.get((round_num, home, away), (None, None))
             if actual is None:
                 continue  # game not yet played
 
@@ -197,7 +202,7 @@ def load_oracle_forecasts():
             prob_correct     = home_win_prob / 100 if actual == home else (100 - home_win_prob) / 100
 
             records.append({
-                'GameCode':        None,
+                'GameCode':        code,
                 'Round':           round_num,
                 'Home':            home,
                 'Away':            away,
@@ -215,11 +220,10 @@ def load_oracle_forecasts():
 def merge_records(backtest_records, live_records):
     """Live forecasts plus backtest records for games no live forecast graded.
 
-    A game (home, away) is counted once; the live forecast wins.
+    A game is counted once; the live forecast wins.
     """
-    live_games = {(r['Home'], r['Away']) for r in live_records}
-    return [r for r in backtest_records
-            if (r['Home'], r['Away']) not in live_games] + list(live_records)
+    live_games = {r['GameCode'] for r in live_records}
+    return [r for r in backtest_records if r['GameCode'] not in live_games] + list(live_records)
 
 
 def compute_metrics(records):

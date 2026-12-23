@@ -303,7 +303,8 @@ def load_with_fallback(suffix, base_name, fallback_name=None, strict=False):
 
 
 def parse_schedule_dates():
-    """Parse the current season official schedule XML → {(homecode, awaycode): {'date': ..., 'time': ...}}."""
+    """Parse the current season official schedule XML → {(round, homecode, awaycode): {'date': ..., 'time': ...}}.
+    The round keeps a playoff game from replacing the same teams' regular-season game."""
     dates = {}
     try:
         import xml.etree.ElementTree as ET
@@ -314,7 +315,7 @@ def parse_schedule_dates():
             date = (item.findtext('date') or '').strip()
             time = (item.findtext('startime') or '').strip()
             if home and away and date:
-                dates[(home, away)] = {'date': date, 'time': time}
+                dates[((item.findtext('gameday') or '').strip(), home, away)] = {'date': date, 'time': time}
     except Exception as e:
         print(f"  [WARN] Could not parse schedule XML: {e}")
     return dates
@@ -1013,18 +1014,17 @@ def build_game_recaps():
     for g in backtest:
         bt_lookup[g['GameCode']] = g
 
-    # Build schedule lookup by (homecode, awaycode) for game dates
+    # Game dates by game code: two teams can meet again on the same court in the playoffs
     sched_lookup = {}
     try:
         import xml.etree.ElementTree as ET
         tree = ET.parse(f'official_schedule_{S}.xml')
         for item in tree.getroot().iter('item'):
-            home = (item.findtext('homecode') or '').strip()
-            away = (item.findtext('awaycode') or '').strip()
+            code = (item.findtext('gamecode') or '').split('_')[-1].strip()
             date = (item.findtext('date') or '').strip()
             time_ = (item.findtext('startime') or '').strip()
-            if home and away:
-                sched_lookup[(home, away)] = {'date': date, 'time': time_}
+            if code.isdigit():
+                sched_lookup[int(code)] = {'date': date, 'time': time_}
     except Exception:
         pass
 
@@ -1115,7 +1115,7 @@ def build_game_recaps():
         top = max(all_players, key=lambda x: x['pir']) if all_players else None
 
         # Game date/time from schedule
-        sched = sched_lookup.get((home_code, away_code), {})
+        sched = sched_lookup.get(gc_int, {})
 
         game_obj = {
             'gameCode': gc,
@@ -2001,7 +2001,7 @@ def main():
     schedule_dates = parse_schedule_dates()
     if oracle_data and schedule_dates:
         for pred in oracle_data.get('predictions', []):
-            key = (pred.get('Local', ''), pred.get('Road', ''))
+            key = (str(pred.get('Round', '')), pred.get('Local', ''), pred.get('Road', ''))
             info = schedule_dates.get(key, {})
             pred['Date'] = info.get('date', '')
             pred['Time'] = info.get('time', '')

@@ -41,9 +41,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
 - **Four games missing from the shot files.** 2007-08 game 63, 2018-19 game 236, 2022-23 game 30 and 2024-25 game 258 have no rows in
   `shot_data_{S}_{S}.csv`, but the league now serves them (Replay got them one-off on 2026-12-23 and keeps them). Adding
   them to the files needs `build_shot_quality.py --all` and the numbers quoted in About checked.
-- **Oracle accuracy in the playoffs (before April).** `oracle_accuracy_tracker.load_oracle_forecasts` finds a result by
-  (home, away) alone, so once two teams meet again in the playoffs at the same home court, the regular-season forecast
-  is graded with the playoff result, and `merge_records` drops the playoff game. Match by round or game code instead.
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 
@@ -161,6 +158,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   distance. `twins.py`, `build_twins.py` (Phase 2) write `docs/data/twins/`; a card on Careers pages
   (`docs/twins-core.js`). Career paths (ages) left out: birth dates cover 71% of players.
   Spec: `superpowers/specs/2026-12-19-historical-twins-design.md`.
+- **Oracle accuracy in the playoffs** (2026-12-23): forecasts and results are matched by game, not by the two teams, so a playoff
+  rematch no longer regrades a regular-season forecast (2025-26: 1 game) or drops the playoff game (11 of 22). Same for Recap dates.
 - **No home advantage in the Final Four for the Oracle** (2026-12-23): forecast, backtest and fit. Over 67 Final Four games
   since 2008-09 it picks 39 winners instead of 31 and the margin error falls from 12.5 to 11.5 points. Refit: home edge 64.9 -> 65.1%.
 - **Replay shot charts** (2026-12-23): this season had none (the daily run never fetched shots) and every shot in every
