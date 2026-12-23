@@ -41,6 +41,12 @@ CODE_FIXES = {
 }
 
 
+# Reviewed: codes of players who share their full name with another player (different birth dates): never merged by name.
+NAMESAKES = {
+    '012711',       # Marko Simonovic, born 1999 (Red Star 2023-24); LRU is the one born 1986
+}
+
+
 def fix_code(season, value, prefix='P'):
     """A player code of the live feeds with `CODE_FIXES` applied. `prefix` = what the feed puts before the code (play-by-
     play and shots: 'P'; '' for bare codes). A code that needs no fix comes back unchanged."""

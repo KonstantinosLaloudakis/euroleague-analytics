@@ -9,6 +9,7 @@ import pandas as pd
 from fetch_player_career_stats import (
     build_name_index, career_summary, normalize_name, season_label,
 )
+from player_games import NAMESAKES
 
 GAME_COLS = ['gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'min', 'pts',
              'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov',
@@ -64,11 +65,11 @@ def box_season_row(games, season, team_names):
 
 def find_aliases(box_codes_names, career_players):
     """Box code -> career code, for box codes absent from career data whose normalized name matches
-    exactly one career player. Ambiguous (colliding) names are not aliased."""
+    exactly one career player. Ambiguous (colliding) names and reviewed `NAMESAKES` are not aliased."""
     index, collisions = build_name_index(career_players)
     aliases = {}
     for code, name in box_codes_names.items():
-        if code in career_players:
+        if code in career_players or code in NAMESAKES:
             continue
         key = normalize_name(name)
         if key in collisions:

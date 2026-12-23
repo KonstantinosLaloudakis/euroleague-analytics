@@ -125,6 +125,11 @@ def test_game_file_shape():
     assert r['home'] == 1 and r['won'] == 0 and r['st'] == 1 and r['min'] == 20.46 and r['pm'] == 5
 
 
+def test_find_aliases_keeps_namesakes_apart():
+    career = {'LRU': {'name': 'SIMONOVIC, MARKO', 'seasons': []}}
+    assert find_aliases({'012711': 'SIMONOVIC, MARKO'}, career) == {}
+
+
 def test_find_aliases_skips_name_colliding_between_career_players():
     career = {'A': {'name': 'SMITH, JOHN'}, 'B': {'name': 'Smith, John'}}
     assert find_aliases({'X': 'SMITH, JOHN'}, career) == {}
