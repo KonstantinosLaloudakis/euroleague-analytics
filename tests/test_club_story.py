@@ -1,0 +1,481 @@
+import json
+import os
+import re
+
+import pytest
+
+import club_story
+import clubs
+import coaches
+from season_config import COMPLETED_SEASONS, CURRENT_SEASON
+from tests.test_clubs import CACHE, ROOT, real  # noqa: F401  (`real` is a fixture)
+
+NOW = 2026      # the season in progress in the made-up clubs
+
+
+def row(season, finish='rs', w=5, l=5, rating=0.0, rank=9, reached=None, po=(0, 0), place=9, coaches=(('C1', None),)):
+    reached = reached or {'stopped': 'rs', 'playing': 'rs', 'expelled': None}.get(finish, finish)
+    if finish == 'expelled':
+        rating = rank = place = None
+    return {'season': season, 'finish': finish, 'reached': reached, 'w': w, 'l': l, 'gp': w + l, 'rating': rating,
+            'rank': rank, 'teams': 20, 'place': place, 'po': list(po),
+            'coaches': [{'code': c, 'gp': w + l if n is None else n, 'w': 0} for c, n in coaches]}
+
+
+def club(*rows, finals=None, active=False, scorer=('P1', 1200, 90, 2010, 2014)):
+    code, v, gp, f, l = scorer or (None,) * 5
+    pts = [{'code': code, 'name': 'X, Y', 'v': v, 'gp': gp, 'f': f, 'l': l}] if scorer else []
+    return {'code': 'AAA', 'rows': sorted(rows, key=lambda r: -r['season']), 'leaders': {'pts': pts},
+            'finals': finals or {}, 'current': NOW, 'active': active, 'names': {'C1': 'Coach One', 'C2': 'Coach Two'}}
+
+
+def final(winner, loser, a=80, b=70):
+    return {'winner': winner, 'loser': loser, 'score': [a, b]}
+
+
+def texts(c, kind=None):
+    """The sentences, with the club's own name and "the club" both as @."""
+    return [re.sub(r'\{t:AAA\}|\b[Tt]he club\b', '@', f['text']) for f in club_story.story(c) if kind in (None, f['kind'])]
+
+
+def one(c, kind):
+    found = texts(c, kind)
+    assert len(found) == 1, texts(c)
+    return found[0]
+
+
+# ── 1. titles ──
+
+def test_title():
+    c = club(row(2012, 'title', rank=5), finals={2012: final('AAA', 'BBB', 100, 88)})
+    assert one(c, 'title') == ('@ won the title in {s:2012} with only the 5th-best rating in the league, beating {t:BBB} '
+                               '100-88 in the final under {c:C1}.')
+
+
+@pytest.mark.parametrize('rank, said', [(1, False), (2, False), (3, True), (4, True)])
+def test_a_champions_rank_is_told_from_third_on(rank, said):
+    c = club(row(2012, 'title', rank=rank), finals={2012: final('AAA', 'BBB')})
+    assert ('rating' in one(c, 'title')) == said
+
+
+def test_a_close_final():
+    c = club(row(2012, 'title', rank=1), finals={2012: final('AAA', 'BBB', 62, 61)})
+    assert 'edging {t:BBB} 62-61 in the final' in one(c, 'title')
+
+
+def test_no_title_without_winning_the_final():
+    assert not texts(club(row(2012, 'final'), finals={2012: final('BBB', 'AAA')}), 'title')
+
+
+def test_back_to_back_titles_are_one_sentence():
+    fin = {2011: final('AAA', 'BBB', 62, 61), 2012: final('AAA', 'CCC', 100, 88)}
+    c = club(row(2011, 'title', rank=6), row(2012, 'title', rank=5, coaches=[('C2', None)]), finals=fin)
+    assert one(c, 'title') == (
+        '@ won back-to-back titles, edging {t:BBB} 62-61 in the {s:2011} final under {c:C1} and beating {t:CCC} 100-88 in '
+        'the {s:2012} final under {c:C2}, with only the 6th- and 5th-best ratings in the league.')
+    c = club(row(2011, 'title', rank=1), row(2012, 'title', rank=4), finals=fin)
+    assert one(c, 'title') == (
+        '@ won back-to-back titles under {c:C1}, edging {t:BBB} 62-61 in the {s:2011} final and beating {t:CCC} 100-88 in '
+        'the {s:2012} final, the second with only the 4th-best rating in the league.')
+
+
+def test_three_titles_in_a_row():
+    fin = {s: final('AAA', 'BBB') for s in (2011, 2012, 2013)}
+    c = club(*(row(s, 'title', rank=1) for s in fin), finals=fin)
+    assert one(c, 'title').startswith('@ won three titles in a row under {c:C1}, beating {t:BBB} 80-70 in the {s:2011} final, ')
+
+
+def test_later_titles():
+    c = club(*(row(s, 'title', rank=1, coaches=[(k, None)]) for s, k in ((2008, 'C1'), (2010, 'C2'), (2014, 'C1'))),
+             finals={s: final('AAA', 'BBB') for s in (2008, 2010, 2014)})
+    assert texts(c, 'title') == [
+        '@ won the title in {s:2008}, beating {t:BBB} 80-70 in the final under {c:C1}.',
+        '@ was champion again in {s:2010}, beating {t:BBB} 80-70 in the final under {c:C2}.',
+        '@ won another title in {s:2014}, beating {t:BBB} 80-70 in the final, again under {c:C1}.']
+
+
+def test_a_coach_is_named_only_for_most_of_the_season():
+    fin = {2012: final('AAA', 'BBB')}
+    halves = club(row(2012, 'title', w=20, l=10, coaches=[('C1', 16), ('C2', 14)]), finals=fin)
+    stand_in = club(row(2012, 'title', w=20, l=10, coaches=[('C1', 29), ('C2', 1)]), finals=fin)
+    unnamed = club(row(2012, 'title', coaches=[('C9', None)]), finals=fin)
+    assert '{c:' not in one(halves, 'title') and '{c:' not in one(unnamed, 'title')
+    assert one(stand_in, 'title').endswith('under {c:C1}.')
+
+
+# ── 2. finals lost ──
+
+def test_one_final_lost():
+    c = club(row(2012, 'final'), finals={2012: final('BBB', 'AAA', 91, 83)})
+    assert one(c, 'final') == '@ reached the final in {s:2012} under {c:C1}, losing 91-83 to {t:BBB}.'
+
+
+def test_a_final_lost_after_a_title():
+    c = club(row(2009, 'title'), row(2012, 'final'),
+             finals={2009: final('AAA', 'CCC'), 2012: final('BBB', 'AAA', 91, 83)})
+    assert one(c, 'final') == '@ was back in the final in {s:2012} under {c:C1}, losing 91-83 to {t:BBB}.'
+
+
+def test_finals_lost_are_one_sentence():
+    fin = {2009: final('BBB', 'AAA'), 2012: final('CCC', 'AAA'), 2015: final('BBB', 'AAA')}
+    rows = [row(s, 'final') for s in fin]
+    assert one(club(*rows, finals=fin), 'final') == (
+        '@ lost three finals: to {t:BBB} in {s:2009}, to {t:CCC} in {s:2012} and to {t:BBB} in {s:2015}.')
+    fin[2010] = final('AAA', 'DDD')
+    assert one(club(*rows, row(2010, 'title'), finals=fin), 'final').startswith('@ also lost three finals: ')
+
+
+def test_no_final_lost():
+    c = club(row(2009, 'title'), row(2012, 'ff'), finals={2009: final('AAA', 'CCC'), 2012: final('BBB', 'CCC')})
+    assert not texts(c, 'final')
+
+
+# ── 3. Final Fours without a final ──
+
+def test_the_only_final_four():
+    assert one(club(row(2012, 'ff'), row(2014)), 'ff') == (
+        '@ reached its only Final Four since 2007-08 in {s:2012} under {c:C1}.')
+
+
+def test_final_fours_are_one_sentence():
+    assert one(club(row(2012, 'ff'), row(2015, 'ff')), 'ff') == '@ reached the Final Four in {s:2012} and {s:2015}.'
+    c = club(row(2010, 'title'), row(2012, 'ff'), row(2015, 'ff'), finals={2010: final('AAA', 'BBB')})
+    assert one(c, 'ff') == '@ also reached the Final Four in {s:2012} and {s:2015}.'
+
+
+def test_no_also_before_the_sentence_it_adds_to():
+    c = club(row(2010, 'final'), row(2012, 'ff'), row(2014, 'final'), finals={s: final('BBB', 'AAA') for s in (2010, 2014)})
+    assert texts(c)[:2] == ['@ reached the Final Four in {s:2012} under {c:C1}.',
+                            '@ lost two finals: to {t:BBB} in {s:2010} and to {t:BBB} in {s:2014}.']
+
+
+def test_many_final_fours_are_counted():
+    four = [row(s, 'ff') for s in (2008, 2010, 2012, 2014)]
+    c = club(*four, row(2016, 'final'), row(2018, 'final'), finals={s: final('BBB', 'AAA') for s in (2016, 2018)})
+    assert one(c, 'ff') == '@ reached six Final Fours since 2007-08, and the final in two of them.'
+    assert one({**c, 'active': True}, 'ff').startswith('@ has reached six Final Fours since 2007-08, ')
+    assert one(club(*four), 'ff') == '@ reached four Final Fours since 2007-08.'
+
+
+def test_no_final_four_sentence_when_all_led_to_a_final():
+    assert not texts(club(row(2012, 'final'), finals={2012: final('BBB', 'AAA')}), 'ff')
+
+
+# ── 4. the furthest it went ──
+
+def test_furthest_stage():
+    c = club(row(2010, 'ts'), row(2012, 'po', po=(1, 3)), row(2014, 'po', po=(0, 3)))
+    assert one(c, 'furthest') == 'The furthest @ went since 2007-08 was the playoffs, in {s:2012} and {s:2014}.'
+    c = club(*(row(s, 'ts') for s in (2009, 2010, 2012, 2014)), row(2025), active=True)
+    assert one(c, 'furthest') == (
+        'The furthest @ has gone since 2007-08 is the Top 16, reached four times, most recently in {s:2014}.')
+
+
+def test_one_win_from_the_final_four():
+    c = club(row(2010, 'ts'), row(2012, 'po', po=(2, 3)), row(2014, 'po', po=(0, 3)))
+    assert one(c, 'furthest') == (
+        'The furthest @ went since 2007-08 was the playoffs, in {s:2012} and {s:2014}, and in {s:2012} it was one '
+        'win short of the Final Four.')
+    c = club(row(2010, 'ts'), row(2012, 'po', po=(2, 3)))
+    assert one(c, 'furthest') == (
+        'The furthest @ went since 2007-08 was the playoffs, in {s:2012}, one win short of the Final Four.')
+    c = club(row(2010, 'ts'), row(2012, 'po', po=(2, 3)), row(2014, 'po', po=(2, 3)))
+    assert one(c, 'furthest').endswith(', in {s:2012} and {s:2014}, one win short of the Final Four both times.')
+
+
+def test_furthest_only_without_a_final_four():
+    assert not texts(club(row(2010, 'po'), row(2012, 'ff')), 'furthest')
+
+
+def test_one_season_club():
+    assert texts(club(row(2009, w=2, l=8), scorer=('P1', 119, 10, 2009, 2009))) == [
+        '@ played in the Euroleague in {s:2009}, going 2-8 and out in the regular season.',
+        '{p:P1} led the team with 119 points in 10 games.']
+    assert '9-11 and reaching the Top 16.' in one(club(row(2007, 'ts', w=9, l=11)), 'furthest')
+
+
+def test_a_club_that_never_got_past_the_regular_season():
+    c = club(row(2008, w=2, l=8), row(2011, w=3, l=7))
+    assert one(c, 'furthest') == ('@ played in the Euroleague in {s:2008} and {s:2011}, going out in the regular season '
+                                  'both times and winning 5 of 20 games.')
+    c = club(*(row(s, w=s - 2010, l=20) for s in (2018, 2020, 2021)), row(2019, 'stopped', w=1, l=20),
+             row(NOW, 'playing', w=30, l=1), active=True)
+    assert one(c, 'furthest') == ('Since 2007-08 @ has not gone past the regular season; its best record in that time '
+                                  'is 11-20, in {s:2021}.')
+
+
+def test_a_season_in_progress_is_not_how_far_a_club_got():
+    c = club(row(NOW, 'playing', w=3, l=9), active=True)
+    assert [f['kind'] for f in club_story.story(c)] == ['scorer', 'now']
+    c = club(row(2025, w=19, l=19), row(NOW, 'playing', w=3, l=9), active=True)
+    assert one(c, 'furthest') == '@ went 19-19 in {s:2025} and missed the playoffs.'
+    c = club(row(2025), row(NOW, 'playing', reached='po'), active=True)
+    assert one(c, 'furthest') == 'The furthest @ has gone since 2007-08 is the playoffs, in {s:2026}.'
+
+
+# ── 5. playoff runs ──
+
+def test_playoff_run():
+    c = club(row(2009), *(row(s, 'po') for s in range(2010, 2014)), row(2014))
+    assert one(c, 'run') == '@ reached the playoffs four seasons in a row, from {s:2010} to {s:2013}.'
+    assert not texts(club(*(row(s, 'po') for s in range(2010, 2013)), row(2014, 'po')), 'run')
+
+
+def test_the_stopped_season_neither_breaks_nor_adds():
+    c = club(*(row(s, 'po') for s in (2016, 2017, 2018, 2020)), row(2019, 'stopped'), row(2021))
+    assert one(c, 'run') == ('@ reached the playoffs four seasons in a row, from {s:2016} to {s:2020}, not counting '
+                             '{s:2019}, which was stopped before the playoffs.')
+    c = club(*(row(s, 'po') for s in (2015, 2016, 2017, 2018)), row(2019, 'stopped'), row(2020))
+    assert one(c, 'run').endswith('from {s:2015} to {s:2018}.')
+    assert not texts(club(*(row(s, 'po') for s in (2017, 2018, 2020)), row(2019, 'stopped')), 'run')
+
+
+def test_an_expelled_or_missed_season_breaks_a_run():
+    assert not texts(club(*(row(s, 'po') for s in (2018, 2020, 2022, 2023)), row(2021, 'expelled')), 'run')
+    assert not texts(club(*(row(s, 'po') for s in (2010, 2011, 2013, 2014))), 'run')
+
+
+def test_two_equal_runs():
+    c = club(*(row(s, 'po') for s in (2008, 2009, 2010, 2011, 2013, 2014, 2015, 2016)))
+    assert one(c, 'run') == ('@ reached the playoffs four seasons in a row twice, from {s:2008} to {s:2011} and from {s:2013} '
+                             'to {s:2016}.')
+
+
+def test_the_season_in_progress_in_a_run():
+    before = [row(s, 'po') for s in range(2022, 2026)]
+    assert one(club(*before, row(NOW, 'playing'), active=True), 'run').endswith('four seasons in a row, from {s:2022} to {s:2025}.')
+    assert 'five seasons in a row' in one(
+        club(row(2010, 'ff'), *before, row(NOW, 'playing', reached='po'), active=True), 'run')
+
+
+# ── 6. absence and return ──
+
+def test_return():
+    c = club(row(2008), row(2014), row(2016))
+    assert one(c, 'return') == '@ returned to the Euroleague in {s:2014} after five seasons away.'
+    c = club(row(2012), row(2013), row(2022, 'po'))
+    assert one(c, 'return') == '@ returned to the Euroleague in {s:2022} after eight seasons away and went straight to the playoffs.'
+    assert not texts(club(row(2008), row(2010), row(2011)), 'return')
+
+
+def test_no_return_when_both_seasons_are_already_listed():
+    assert not texts(club(row(2008), row(2014)), 'return')
+    c = club(row(2012), row(NOW, 'playing'), active=True)
+    assert one(c, 'return') == '@ returned to the Euroleague in {s:2026} after 13 seasons away.'
+
+
+# ── 7. rise and fall ──
+
+def test_rise():
+    c = club(row(2010, 'ff'), row(2017, w=7, l=23, rating=-6), row(2018, 'po', w=20, l=14, rating=3), row(2019, 'stopped', rating=20))
+    assert one(c, 'swing') == '@ went from 7-23 in {s:2017} to 20-14 and the playoffs a year later.'
+
+
+def test_fall():
+    c = club(row(2010, 'ff'), row(2016, 'po', w=20, l=14, rating=5), row(2017, w=7, l=23, rating=-6))
+    assert one(c, 'swing') == '@ went from the playoffs in {s:2016} to 7-23 and no playoffs a year later.'
+
+
+GOOD, BAD = {'w': 20, 'l': 10, 'rating': 6}, {'w': 8, 'l': 22, 'rating': -6}
+
+
+@pytest.mark.parametrize('a, b', [
+    (row(2017, **BAD), row(2018, **GOOD)),                                      # same finish
+    (row(2017, w=8, l=22, rating=0), row(2018, 'po', w=20, l=10, rating=3)),    # small
+    (row(2016, **BAD), row(2018, 'po', **GOOD)),                                # not in a row
+    (row(2017, 'po', **BAD), row(2018, **GOOD)),                                # better team, worse finish
+    (row(2008, w=4, l=10, rating=-9), row(2009, 'ts', w=3, l=13, rating=-3)),   # better rating, worse record
+    (row(2016, 'po', w=20, l=10, rating=3), row(2017, w=8, l=22, rating=-4)),   # a fall has to be a big one
+    (row(2010, 'final', **GOOD), row(2011, 'po', **BAD)),                       # still in the playoffs
+    (row(2010, 'ts', **GOOD), row(2011, **BAD)),                                # had not been in the playoffs
+    (row(2018, 'po', **GOOD), row(2019, 'stopped', **BAD)),
+    (row(2020, 'po', **GOOD), row(2021, 'expelled')),
+    (row(2025, 'po', **GOOD), row(NOW, 'playing', **BAD)),
+])
+def test_no_swing(a, b):
+    assert not texts(club(a, b, active=True), 'swing')
+
+
+def test_a_rise_to_the_season_of_another_sentence_joins_it():
+    before = row(2022, w=11, l=23, rating=-3)
+    up = {'w': 28, 'l': 13, 'rating': 5}
+    c = club(before, row(2023, 'title', rank=2, **up), finals={2023: final('AAA', 'BBB', 95, 80)})
+    assert texts(c, 'title') == ['@ won the title in {s:2023}, a year after going 11-23, beating {t:BBB} 95-80 in the final '
+                                 'under {c:C1}.'] and not texts(c, 'swing')
+    c = club(before, row(2023, 'final', **up), finals={2023: final('BBB', 'AAA')})
+    assert one(c, 'final').endswith('to {t:BBB}, a year after going 11-23.') and not texts(c, 'swing')
+    c = club(before, row(2023, 'ff', **up))
+    assert one(c, 'ff').endswith('in {s:2023} under {c:C1}, a year after going 11-23.') and not texts(c, 'swing')
+
+
+def test_no_rise_to_a_season_another_sentence_already_names():
+    low, up = {'w': 3, 'l': 7, 'rating': -5}, {'w': 8, 'l': 2, 'rating': 5}
+    for finish in ('final', 'ff', 'po'):
+        c = club(row(2008, finish), row(2011, **low), row(2012, finish, **up),
+                 finals={s: final('BBB', 'AAA') for s in (2008, 2012)} if finish == 'final' else {})
+        assert not texts(c, 'swing'), finish
+
+
+def test_a_risen_champion_with_a_low_rank():
+    c = club(row(2022, w=11, l=23, rating=-3), row(2023, 'title', w=28, l=13, rating=5, rank=4))
+    assert one(c, 'title') == ('@ won the title in {s:2023} with only the 4th-best rating in the league, a year after going '
+                               '11-23, under {c:C1}.')
+
+
+def test_order_within_a_season():
+    c = club(row(2010, 'po'), row(2012), row(2021, 'expelled'))
+    assert [f['kind'] for f in club_story.story(c)] == ['furthest', 'return', 'expelled', 'scorer']
+
+
+# ── 8. and 9. the stopped season, the expulsion ──
+
+def test_top_of_the_table_when_the_season_stopped():
+    c = club(row(2019, 'stopped', w=24, l=4, place=1))
+    assert one(c, 'stopped') == '@ was top of the table at 24-4 when the {s:2019} season was stopped, with no playoffs and no champion.'
+    assert '@ was 3rd in the table at 5-5 when' in one(club(row(2019, 'stopped', place=3)), 'stopped')
+    assert not texts(club(row(2019, 'stopped', place=4)), 'stopped')
+    assert not texts(club(row(2019, 'stopped', place=None)), 'stopped') and not texts(club(row(2018, place=1)), 'stopped')
+
+
+def test_expulsion():
+    c = club(row(2020, 'po'), row(2021, 'expelled', w=14, l=10))
+    assert one(c, 'expelled') == 'The league expelled @ during {s:2021} and annulled its results, which stood at 14-10.'
+    assert not texts(club(row(2021)), 'expelled')
+
+
+# ── 10. leading scorer ──
+
+def test_leading_scorer():
+    c = club(row(2010), row(2012), scorer=('P1', 3538, 281, 2010, 2020))
+    assert one(c, 'scorer') == '{p:P1} scored more points for @ than anyone else since 2007-08: 3,538 in 281 games.'
+    c = club(row(2010), row(NOW, 'playing'), active=True, scorer=('P1', 3538, 281, 2010, NOW))
+    assert one(c, 'scorer').startswith('{p:P1} has scored more points')
+    assert not texts(club(row(2010), row(2012, 'po'), row(2015), scorer=None), 'scorer')
+
+
+def test_singular():
+    c = club(row(NOW, 'playing', w=1, l=0), active=True, scorer=('P1', 1, 1, NOW, NOW))
+    assert one(c, 'scorer') == '{p:P1} leads the team with 1 point in 1 game.'
+    assert 'winning 1 of 20 games' in one(club(row(2014, w=1, l=9), row(2015, w=0, l=10)), 'furthest')
+
+
+# ── 11. this season ──
+
+def test_this_season_so_far():
+    c = club(row(2010, 'po'), row(NOW, 'playing', w=14, l=4, rank=1), active=True)
+    assert texts(c)[-1] == '@ is 14-4 so far in {s:2026}, 1st in the league by rating.'
+    c = club(row(2010, 'po'), row(NOW, 'playing', w=25, l=14, rank=2, reached='po'), active=True)
+    assert texts(c)[-1] == '@ is 25-14 so far in {s:2026} and in the playoffs, 2nd in the league by rating.'
+    assert not texts(club(row(2010, 'po'), row(2012)), 'now')
+
+
+@pytest.mark.parametrize('finish, said', [
+    ('rs', 'and missed the playoffs'), ('pi', 'and lost in the play-in'), ('po', 'and lost in the playoffs'),
+    ('ff', 'and lost its Final Four semifinal')])
+def test_a_team_eliminated_from_the_open_season(finish, said):
+    c = club(row(2010, 'po'), row(NOW, finish, w=15, l=23, rank=13), active=True)
+    assert texts(c)[-1] == f'@ went 15-23 in {{s:2026}} {said}, 13th in the league by rating.'
+
+
+def test_no_rank_after_a_few_games():
+    for w, told in ((4, False), (5, True)):
+        c = club(row(2010, 'po'), row(NOW, 'playing', w=w, l=0, rank=1), active=True)
+        assert texts(c)[-1] == f'@ is {w}-0 so far in {{s:2026}}' + (', 1st in the league by rating.' if told else '.')
+
+
+def test_the_current_season_after_its_final():
+    c = club(row(2010, 'po'), row(NOW, 'title', w=30, l=12, rank=1), active=True, finals={NOW: final('AAA', 'BBB')})
+    assert [f['kind'] for f in club_story.story(c)] == ['title', 'scorer', 'now']
+    assert texts(c)[-1] == '@ went 30-12 in {s:2026}, 1st in the league by rating.'
+
+
+def test_before_the_first_game_of_a_season():
+    assert not texts(club(row(2024, 'po'), row(2025), active=True), 'now')
+
+
+# ── selection ──
+
+def rich():
+    """A club with more to tell than fits."""
+    titles = (2008, 2010, 2016)
+    fin = {**{s: final('AAA', 'BBB') for s in titles}, 2012: final('BBB', 'AAA')}
+    return club(*(row(s, 'title', rank=4) for s in titles), row(2012, 'final'), *(row(s, 'po') for s in (2009, 2011, 2013, 2014)),
+                row(2015, 'ff'), row(2017, rating=-9), row(2018, 'po', rating=9), row(2019, 'stopped', place=1),
+                row(NOW, 'playing'), finals=fin, active=True)
+
+
+def test_at_most_seven_in_time_order_with_this_season_last():
+    facts = club_story.story(rich())
+    kinds = [f['kind'] for f in facts]
+    assert len(facts) == 7 and kinds[-2:] == ['scorer', 'now'] and kinds.count('title') == 3
+    seasons = [f['season'] for f in facts if f['season'] is not None]
+    assert seasons == sorted(seasons) and set(facts[0]) == {'kind', 'season', 'text'}
+
+
+def test_a_season_is_in_at_most_two_sentences():
+    said = [s for f in club_story.story(rich()) for s in set(re.findall(r'\{s:(\d+)\}', f['text']))]
+    assert max(said.count(s) for s in said) <= 2
+    # the Final Fours, the playoff run and the return would all be about 2012: the weakest is left out
+    c = club(row(2008), row(2012, 'ff'), *(row(s, 'po') for s in (2013, 2014, 2015)), row(2016, 'ff'))
+    assert [f['kind'] for f in club_story.story(c)] == ['ff', 'run', 'scorer']
+
+
+def test_the_name_and_the_club_take_turns():
+    said = [m[0] for f in club_story.story(rich()) for m in [re.findall(r'\{t:AAA\}|[Tt]he club', f['text'])] if m]
+    assert len(said) == 7 and said[::2] == ['{t:AAA}'] * 4 and '{t:AAA}' not in said[1::2]
+
+
+def test_nothing_under_two_facts():
+    assert club_story.story(club(row(2009), scorer=None)) == []
+    assert club_story.story(club(row(NOW, 'playing'), scorer=None, active=True)) == []
+    assert club_story.story(club(scorer=None)) == []
+
+
+# ── the real clubs ──
+
+@pytest.fixture(scope='module')
+def stories(real):  # noqa: F811
+    pg, tg, by_team = real
+    with open(os.path.join(ROOT, 'docs', 'data', 'series', 'index.json'), encoding='utf-8') as f:
+        finals = {s['season']: {'winner': s['champion'], 'loser': s['runner_up'], 'score': s['score']}
+                  for s in json.load(f)['seasons'] if s.get('champion')}
+    names = coaches.coach_names(CACHE)
+    return {t: club_story.story({
+        'code': t, 'rows': rows, 'leaders': clubs.leaders(pg, t), 'finals': finals, 'current': CURRENT_SEASON,
+        'active': rows[0]['season'] == CURRENT_SEASON, 'names': names}) for t, rows in by_team.items()}
+
+
+def test_every_real_story_is_clean(real, stories):  # noqa: F811
+    for t, facts in stories.items():
+        assert 2 <= len(facts) <= 7, t
+        said = []
+        for f in facts:
+            text = f['text']
+            assert not re.search(r'None|nan|  |@| ,|\.\.|,\.', text), (t, text)
+            assert text[0] in '{TS' and text.endswith('.') and text.count('.') == 1, (t, text)
+            assert not re.search(r'\b(he|she|his|her)\b', text), (t, text)
+            assert not re.sub(r'\{t:[A-Z]{3}\}|\{[pc]:\w+\}|\{s:\d{4}\}', '', text).count('{'), (t, text)
+            said += set(re.findall(r'\{s:(\d+)\}', text))
+            if re.search(r'\b(only Final Four|anyone else|furthest|Final Fours|gone past)\b', text):
+                assert 'since 2007-08' in text.lower(), (t, text)
+        played = {str(r['season']) for r in real[2][t]}
+        assert set(said) <= played and all(said.count(s) <= 2 for s in said), t
+
+
+def test_every_real_title_is_told(real, stories):  # noqa: F811
+    for t, rows in real[2].items():
+        told = {int(s) for f in stories[t] if f['kind'] == 'title' for s in re.findall(r'\{s:(\d+)\}', f['text'])}
+        assert told == {r['season'] for r in rows if r['finish'] == 'title'}, t
+
+
+def test_real_expulsions_and_this_season(real, stories):  # noqa: F811
+    assert {t for t, fs in stories.items() if any(f['kind'] == 'expelled' for f in fs)} == {'CSK', 'UNK', 'DYR'}
+    for t, rows in real[2].items():
+        assert (stories[t][-1]['kind'] == 'now') == (rows[0]['season'] == CURRENT_SEASON), t
+        assert not any(f['kind'] == 'now' for f in stories[t][:-1]), t
+
+
+def test_a_known_story(stories):
+    title = next(f for f in stories['OLY'] if f['season'] == 2012 and f['kind'] == 'title')
+    assert '62-61 in the {s:2011} final' in title['text'] and '100-88 in the {s:2012} final' in title['text']
+    assert '6th- and 5th-best ratings' in title['text'] and COMPLETED_SEASONS[0] == 2007

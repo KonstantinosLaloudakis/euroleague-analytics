@@ -15,6 +15,7 @@ VOID = {2021: {'CSK', 'UNK', 'DYR'}}
 # Wins the league took off afterwards. A note only: records are the results as played.
 PENALTIES = {(2022, 'PAN'): 2}
 STOPPED = 2019          # the season that ended after 28 rounds, without playoffs
+LAST_TOP16 = 2015       # the last season with a second group stage
 
 RIDGE = 2               # shrinkage of the ratings
 MIN_RANKED = 3          # ranked seasons a club needs for a list of best seasons
