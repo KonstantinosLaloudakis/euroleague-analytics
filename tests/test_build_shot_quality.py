@@ -229,3 +229,34 @@ def test_steals_all_spans_seasons(tmp_path):
     assert len(steals) <= 50
     xm = [r['xmargin'] for r in steals]
     assert xm == sorted(xm) and all(x < 0 for x in xm)
+
+
+def test_games_flag_rewrites_games_files_only(tmp_path):
+    d = _run_all(tmp_path)
+    before = {s: _load(d, f'{s}.json') for s in SEASONS}
+    index = _load(d, 'index.json')['constants']
+    for s in SEASONS:
+        os.remove(os.path.join(d['out_dir'], 'games', f'{s}.json'))
+    assert bsq.main(['--games'], **d) == 0
+    after = _load(d, 'index.json')['constants']
+    assert {s: _load(d, f'{s}.json') for s in SEASONS} == before
+    assert after == index and after['three_keep'] == 0.5
+    for s in SEASONS:
+        g = _load(d, os.path.join('games', f'{s}.json'))
+        assert g['threes'] and g['three_pct'] > 0
+        assert abs(sum(r['luck'] * r['gp'] for r in g['threes'])) < 0.05 * sum(r['gp'] for r in g['threes'])
+
+
+def test_games_flag_without_an_index_writes_nothing(tmp_path, capsys):
+    d = _dirs(tmp_path)
+    assert bsq.main(['--games'], **d) == 1
+    assert 'nothing written' in capsys.readouterr().out
+
+
+def test_default_run_writes_luck_and_keeps_the_carry_over(tmp_path):
+    d = _run_all(tmp_path)
+    before = _load(d, 'index.json')['constants']['making_carry']
+    os.remove(os.path.join(d['out_dir'], 'games', f'{CURRENT_SEASON}.json'))
+    assert bsq.main([], **d) == 0
+    assert _load(d, 'index.json')['constants']['making_carry'] == before
+    assert _load(d, os.path.join('games', f'{CURRENT_SEASON}.json'))['threes']

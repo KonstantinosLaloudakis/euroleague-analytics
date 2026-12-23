@@ -74,7 +74,8 @@ test('defaultSort is points above expected for the career list, shot-making for 
 });
 
 test('games tab is in the tab list and URL', () => {
-  assert.deepEqual(C.TABS, ['players', 'teams', 'games', 'league']);
+  assert.deepEqual(C.TABS, ['players', 'teams', 'games', 'luck', 'league']);
+  assert.equal(C.parseParams('?tab=luck').tab, 'luck');
   assert.equal(C.parseParams('?tab=games&season=all').tab, 'games');
   assert.equal(C.parseParams('?tab=games&season=all').season, 'all');
 });
@@ -103,4 +104,18 @@ test('phaseLabel', () => {
   assert.equal(C.phaseLabel({ phase: 'RS', round: 5 }), 'Round 5');
   assert.equal(C.phaseLabel({ phase: 'TS', round: 2 }), 'Top 16, round 2');
   assert.equal(C.phaseLabel({ phase: 'FF', round: 1 }), 'Final Four');
+});
+
+test('luckRows ranks by margin and adjusted margin, luckiest first', () => {
+  const rows = C.luckRows({ threes: [
+    { team: 'A', luck: -2, margin: 5, adj: 6 }, { team: 'B', luck: 4, margin: 7, adj: 5 }] });
+  assert.deepEqual(rows.map(r => [r.team, r.rank, r.adjRank]), [['B', 1, 2], ['A', 2, 1]]);
+  assert.deepEqual(C.luckRows({}), []);
+  assert.deepEqual(C.luckRows(null), []);
+});
+
+test('luckReason names the bigger part', () => {
+  assert.equal(C.luckReason({ own: 0.4, opp: 5, p3: 36.6, opp_p3: 30.7 }), 'opponents made 30.7% of their threes');
+  assert.equal(C.luckReason({ own: -3, opp: 1, p3: 31, opp_p3: 35 }), 'they made 31.0% of their threes');
+  assert.equal(C.luckReason({ own: 0, opp: 1, p3: 31, opp_p3: null }), '');
 });

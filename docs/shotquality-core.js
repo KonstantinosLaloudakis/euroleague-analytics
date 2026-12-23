@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const TABS = ['players', 'teams', 'games', 'league'];
+  const TABS = ['players', 'teams', 'games', 'luck', 'league'];
   const SORTS = ['making', 'pae', 'quality', 'fga', 'three_share', 'rim_share', 'mid_share'];
 
   const isNull = v => v === null || v === undefined || Number.isNaN(v);
@@ -104,7 +104,23 @@
     return PHASE_NAMES[r.phase] || 'Round ' + r.round;
   }
 
-  const api = { standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  // Three-point luck rows, luckiest first, with each team's place by actual margin (rank) and by adjusted margin (adjRank).
+  function luckRows(file) {
+    const rows = ((file && file.threes) || []).map(r => Object.assign({}, r));
+    sortRows(rows, 'margin', 'desc').forEach((r, i) => { r.rank = i + 1; });
+    sortRows(rows, 'adj', 'desc').forEach((r, i) => { r.adjRank = i + 1; });
+    return sortRows(rows, 'luck', 'desc');
+  }
+
+  // What drives a team's three-point luck: the bigger part, as a phrase.
+  function luckReason(r) {
+    const opp = Math.abs(r.opp) >= Math.abs(r.own);
+    const p = opp ? r.opp_p3 : r.p3;
+    if (isNull(p)) return '';
+    return opp ? 'opponents made ' + p.toFixed(1) + '% of their threes' : 'they made ' + p.toFixed(1) + '% of their threes';
+  }
+
+  const api = { luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

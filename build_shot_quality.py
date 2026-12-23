@@ -2,12 +2,13 @@
 
 Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names)
 Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, per season),
-        docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals; needs constants.win_a and win_b),
+        docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals, three-point luck; needs constants.win_a and win_b),
         docs/data/shots/index.json (constants, league trend, all-time lists),
         docs/data/shots/players.json (per career code, for the Careers line)
 
   python build_shot_quality.py          # rebuild the current season, then the index from the season files
   python build_shot_quality.py --all    # every season, recomputing the pooled rates and stability (local, slow)
+  python build_shot_quality.py --games  # only every season's games file, with the stored rates and win model (local)
 
 Method lives in shot_quality.py (pure). This script only reads, pools and writes.
 """
@@ -27,7 +28,7 @@ import shot_quality as sq
 from build_impact import _gp_max
 from build_onoff import write_if_changed
 from player_games import DTYPES
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
 OUT_DIR = os.path.join('docs', 'data', 'shots')
@@ -186,14 +187,15 @@ def game_records(games):
     return g
 
 
-def games_payload(season, games, skipped, b, a):
+def games_payload(season, games, skipped, b, a, making):
     g = game_records(games)
     p = sg.win_prob((g['hx'] - g['ax']).to_numpy(dtype=float), b, sg.home_terms(g['phase'], a)) if len(g) else []
     rows = g.to_dict('records')
     for r, pi in zip(rows, p):
         r['p'] = round(float(pi), 3)
     return {'season': season, 'skipped': int(skipped), 'games': rows, 'standings': sg.standings(g, b, a),
-            'steals': sg.steals(g, b, a, STEALS_SEASON, season)}
+            'steals': sg.steals(g, b, a, STEALS_SEASON, season), 'threes': sg.three_luck(making),
+            'three_pct': sg.three_pct(making)}
 
 
 def win_params(constants):
@@ -203,10 +205,10 @@ def win_params(constants):
     return constants['win_a'], constants['win_b']
 
 
-def _write_games(out_dir, season, games, skipped, b, a):
+def _write_games(out_dir, season, games, skipped, b, a, making):
     gdir = os.path.join(out_dir, 'games')
     os.makedirs(gdir, exist_ok=True)
-    payload = games_payload(season, games, skipped, b, a)
+    payload = games_payload(season, games, skipped, b, a, making)
     write_if_changed(os.path.join(gdir, f'{season}.json'), payload)
     return payload
 
@@ -297,6 +299,37 @@ def _write_season(out_dir, season, df, min_fga):
     return payload
 
 
+def _carry_constants(making):
+    done = [making[s] for s in sorted(making) if s in COMPLETED_SEASONS]
+    return {'three_keep': sg.THREE_KEEP, 'making_carry': sg.making_carry(done)}
+
+
+def build_games(root, cache_dir, out_dir, constants):
+    """Every season's games file and the carry-over numbers, keeping the stored rates, win model and season files."""
+    params = win_params(constants)
+    if params is None:
+        print('no win_b / win_a in index.json (run build_shot_quality.py --all), nothing written')
+        return 1
+    a, b = params
+    pooled = _pooled_from_rows(constants['pooled_rates'])
+    frames, making = {}, {}
+    for s in ALL_SEASONS:
+        df = load_season(s, root, cache_dir)
+        if df is None:
+            print(f'{s}: shot or player_games file missing, skipped')
+            continue
+        df = season_xpts(df, pooled, constants['k'])
+        frames[s] = sg.game_rows(df, load_team_games(s, root, cache_dir))
+        making[s] = sg.making_games(df, frames[s][0])
+    for s in sorted(frames):
+        _write_games(out_dir, s, *frames[s], b, a, making[s])
+        print(f'{s}: {len(frames[s][0])} games')
+    carry = _carry_constants(making)
+    print(f"making carry-over: {carry['making_carry']}")
+    _write_index(out_dir, {**constants, **carry})
+    return 0
+
+
 def build_all(root, cache_dir, out_dir):
     loaded = {}
     for s in ALL_SEASONS:
@@ -310,11 +343,12 @@ def build_all(root, cache_dir, out_dir):
         return 1
     pooled = pooled_counts(loaded)
     os.makedirs(out_dir, exist_ok=True)
-    tables, game_frames = {}, {}
+    tables, game_frames, making = {}, {}, {}
     for s in sorted(loaded):
         t = time.time()
         df = season_xpts(loaded[s], pooled)
         game_frames[s] = sg.game_rows(df, load_team_games(s, root, cache_dir))
+        making[s] = sg.making_games(df, game_frames[s][0])
         floor = min_fga_current(loaded[s].attrs['gp_max']) if s == CURRENT_SEASON else MIN_FGA_SEASON
         payload = _write_season(out_dir, s, df, floor)
         tables[s] = sq.summarize(df, ['code'])
@@ -331,8 +365,9 @@ def build_all(root, cache_dir, out_dir):
         constants['win_a'], constants['win_b'] = round(a, 4), round(b, 4)
         constants['win_fit'] = sg.fit_summary(all_games, constants['win_b'], constants['win_a'])
         print(f"win model: a {constants['win_a']}, b {constants['win_b']}, {constants['win_fit']}")
+        constants.update(_carry_constants(making))
         for s in sorted(game_frames):
-            _write_games(out_dir, s, *game_frames[s], constants['win_b'], constants['win_a'])
+            _write_games(out_dir, s, *game_frames[s], constants['win_b'], constants['win_a'], making[s])
     else:
         print('no games with shot data for both teams, no games files written')
     _write_index(out_dir, constants)
@@ -362,7 +397,7 @@ def build_current(root, cache_dir, out_dir, constants):
     if params is not None:
         a, b = params
         games, skipped = sg.game_rows(df, load_team_games(s, root, cache_dir))
-        _write_games(out_dir, s, games, skipped, b, a)
+        _write_games(out_dir, s, games, skipped, b, a, sg.making_games(df, games))
     else:
         print('no win_b / win_a in index.json (run build_shot_quality.py --all), games file not written')
     _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
@@ -372,10 +407,18 @@ def build_current(root, cache_dir, out_dir, constants):
 def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--all', action='store_true', help='rebuild every season and recompute pooled rates')
+    parser.add_argument('--games', action='store_true',
+                        help="rebuild only every season's games file, with the stored rates and win model")
     args = parser.parse_args(argv)
     started = time.time()
     if args.all:
         code = build_all(root, cache_dir, out_dir)
+    elif args.games:
+        constants = stored_constants(out_dir)
+        if constants is None:
+            print('no index.json with pooled rates (run build_shot_quality.py --all), nothing written')
+            return 1
+        code = build_games(root, cache_dir, out_dir, constants)
     elif not (os.path.exists(os.path.join(root, f'shot_data_{CURRENT_SEASON}_{CURRENT_SEASON}.csv'))
               and os.path.exists(os.path.join(root, cache_dir, f'player_games_{CURRENT_SEASON}.csv'))):
         print(f'{CURRENT_SEASON}: shot or player_games file missing, nothing to build')

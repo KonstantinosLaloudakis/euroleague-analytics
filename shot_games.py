@@ -10,6 +10,9 @@ Method
 - Expected standings count the regular season: RS plus TS (the Top 16, the second group stage up to 2015-16).
   Expected wins = sum of win probabilities.
 - A steal is a game won by a team whose expected margin was at most -STEAL_MIN (a clearly lost shot battle).
+- Three-point luck = a team's points above expectation on threes minus its opponents', per regular-season game,
+  measured against the league's own average that season. It mostly fades (making_carry), so the adjusted margin
+  keeps only THREE_KEEP of it.
 The model sees only where field goals were taken (no turnovers, offensive rebounds or free-throw trips).
 """
 import numpy as np
@@ -20,6 +23,10 @@ B_BOUNDS = (0.001, 2)
 A_BOUNDS = (-2, 2)
 NEUTRAL_PHASES = ('FF',)
 REGULAR_PHASES = ('RS', 'TS')
+# Share of three-point luck kept in the adjusted margin. Walk-forward over 2013-14 to 2025-26, the weight that
+# predicts later games best is 0.4 to 0.6 every season (superpowers/reports/2026-12-23-three-point-luck.md).
+THREE_KEEP = 0.5
+MIN_CARRY_GAMES = 6   # regular-season games a team needs for making_carry
 STEAL_MIN = 2   # expected-point gap a winner must have trailed by (same as ShotBattle.EVEN on the pages)
 
 
@@ -152,3 +159,78 @@ def steals(games, b, a, n, season=None):
             'xmargin': round(float(xm), 1), 'p': round(ph if home_won else 1 - ph, 3)})
     out.sort(key=lambda r: (r['xmargin'], r['gc']))
     return out[:n]
+
+
+def making_games(shots, games):
+    """One row per regular-season team-game in play order: team, margin, won, and for threes and twos the points
+    above expectation of the team (own3, own2) and of its opponent (opp3, opp2), plus threes made and taken.
+
+    Points above expectation are relative to the season's average per shot of that value, so a season sums to 0."""
+    s = shots[['Gamecode', 'team', 'value', 'made', 'pts', 'xpts']].copy()
+    s['above'] = s['pts'] - s['xpts']
+    s['above'] -= s.groupby('value')['above'].transform('mean')
+    t = s.groupby(['Gamecode', 'team', 'value']).agg(above=('above', 'sum'), made=('made', 'sum'), att=('made', 'size'))
+    rs = games[games['phase'].isin(REGULAR_PHASES)].copy()
+    rs['_p'] = rs['phase'].map(REGULAR_PHASES.index)
+    rows = []
+
+    def get(gc, team, value):
+        return t.loc[(gc, team, value)] if (gc, team, value) in t.index else {'above': 0.0, 'made': 0, 'att': 0}
+
+    for r in rs.sort_values(['_p', 'round', 'gc']).itertuples(index=False):
+        for team, opp, margin in ((r.home, r.away, r.hp - r.ap), (r.away, r.home, r.ap - r.hp)):
+            o3, d3 = get(r.gc, team, 3), get(r.gc, opp, 3)
+            rows.append({'team': team, 'margin': int(margin), 'won': margin > 0,
+                         'own3': float(o3['above']), 'opp3': float(d3['above']),
+                         'own2': float(get(r.gc, team, 2)['above']), 'opp2': float(get(r.gc, opp, 2)['above']),
+                         'm3': int(o3['made']), 'a3': int(o3['att']), 'om3': int(d3['made']), 'oa3': int(d3['att'])})
+    return pd.DataFrame(rows, columns=['team', 'margin', 'won', 'own3', 'opp3', 'own2', 'opp2',
+                                       'm3', 'a3', 'om3', 'oa3'])
+
+
+def three_luck(mg, keep=THREE_KEEP):
+    """Per team from making_games, luckiest first. Points per game: margin, own (its threes), opp (its opponents'
+    threes, positive = they shot below expectation), luck = own + opp, adj = margin - (1 - keep) * luck.
+    p3 and opp_p3 are three-point percentages (None with no attempts)."""
+    out = []
+    for team, g in mg.groupby('team', sort=True):
+        n = len(g)
+        own, opp, margin = g['own3'].sum() / n, -g['opp3'].sum() / n, g['margin'].sum() / n
+        a3, oa3 = int(g['a3'].sum()), int(g['oa3'].sum())
+        out.append({'team': team, 'gp': n, 'w': int(g['won'].sum()), 'margin': round(float(margin), 2),
+                    'own': round(float(own), 2), 'opp': round(float(opp), 2), 'luck': round(float(own + opp), 2),
+                    'adj': round(float(margin - (1 - keep) * (own + opp)), 2),
+                    'p3': round(100 * int(g['m3'].sum()) / a3, 1) if a3 else None,
+                    'opp_p3': round(100 * int(g['om3'].sum()) / oa3, 1) if oa3 else None})
+    out.sort(key=lambda r: (-r['luck'], r['team']))
+    return out
+
+
+def three_pct(mg):
+    """League three-point percentage over the making_games rows, or None with no attempts."""
+    att = int(mg['a3'].sum())
+    return round(100 * int(mg['m3'].sum()) / att, 1) if att else None
+
+
+def making_carry(by_season):
+    """How much of a team's points above expectation carries over within a season: correlation of the per-game
+    mean in the first half of its regular season with the second half, over all team-seasons with at least
+    MIN_CARRY_GAMES games. {own3, opp3, own2, opp2: {r, n}}; r is None with fewer than 3 team-seasons
+    or no spread."""
+    cols = ['own3', 'opp3', 'own2', 'opp2']
+    first, second = [], []
+    for mg in by_season:
+        for _, g in mg.groupby('team', sort=True):
+            n = len(g)
+            if n >= MIN_CARRY_GAMES:
+                first.append(g[cols].iloc[:n // 2].mean().to_numpy())
+                second.append(g[cols].iloc[n // 2:].mean().to_numpy())
+    n = len(first)
+    if n < 3:
+        return {c: {'r': None, 'n': n} for c in cols}
+    a, b = np.array(first), np.array(second)
+    out = {}
+    for i, c in enumerate(cols):
+        flat = a[:, i].std() == 0 or b[:, i].std() == 0
+        out[c] = {'r': None if flat else round(float(np.corrcoef(a[:, i], b[:, i])[0, 1]), 3), 'n': n}
+    return out

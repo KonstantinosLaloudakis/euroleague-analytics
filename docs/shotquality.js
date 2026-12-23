@@ -173,7 +173,7 @@ function stealsList(list) {
 function gamesCaveat(withStandings) {
   return '<p class="sq-caveat-line">Expected points come from how many shots a team took, where it took them, and its free throws. '
     + 'The model does not see turnovers or offensive rebounds, and most of the expected margin comes from taking more shots. '
-    + (withStandings ? 'Wins minus expected wins (W − xW) is not just luck: teams that shoot well, or hold opponents to poor shooting, tend to keep doing it. ' : '')
+    + (withStandings ? 'Wins minus expected wins (W − xW) is not just luck: teams that shoot well, or hold opponents to poor shooting, tend to keep doing it, on twos more than on threes. ' : '')
     + '<a href="about.html#shot-quality">How it works</a>.</p>';
 }
 
@@ -190,6 +190,45 @@ async function gamesView() {
   const skipped = file.skipped ? '<p class="sq-note">' + file.skipped + ' game' + (file.skipped === 1 ? '' : 's') + ' without shot data for both teams left out.</p>' : '';
   return gamesCaveat(true) + '<h2 class="sq-h">Expected standings</h2>' + standingsTable(file) + skipped
     + '<h2 class="sq-h">Steals</h2>' + stealsList(file.steals || []);
+}
+
+function luckView(file) {
+  const rows = Q.luckRows(file);
+  if (!rows.length) return '<div class="sq-empty">No games with shot data for this season yet.</div>';
+  const c = sq.index.constants, carry = c.making_carry || {};
+  const r2 = k => (carry[k] && carry[k].r !== null ? carry[k].r.toFixed(2) : null);
+  const kept = Math.round(100 * (c.three_keep === undefined ? 0.5 : c.three_keep));
+  const fades = r2('own3') && r2('opp3') && r2('own2')
+    ? ' Most of it fades: from the first half of a season to the second, a team\'s own three-point shooting barely carries over (correlation ' + r2('own3')
+      + ') and its opponents\' hardly at all (' + r2('opp3') + '), while its two-point shooting lasts better (' + r2('own2') + ').' : '';
+  const intro = '<p class="sq-caveat-line">Points gained or lost because a team\'s threes, and its opponents\', went in more or less often than their locations suggest.'
+    + fades + ' It is not all luck: good shooting and good defence are in it too. <a href="about.html#three-point-luck">How it works</a>.</p>';
+  const hot = rows[0], cold = rows[rows.length - 1];
+  const say = (r, verb) => '<b>' + esc(teamName(r.team)) + '</b> ' + verb + ' ' + Math.abs(r.luck).toFixed(1) + ' points a game'
+    + (Q.luckReason(r) ? ', mostly because ' + Q.luckReason(r) : '') + '.';
+  const lead = '<p class="sq-lead">' + (hot.luck > 0 ? say(hot, 'gained the most:') : '') + ' ' + (cold.luck < 0 ? say(cold, 'lost the most:') : '')
+    + (file.three_pct ? ' The league made ' + file.three_pct.toFixed(1) + '%.' : '') + '</p>';
+  const max = Math.max(...rows.map(r => Math.abs(r.luck))) || 1;
+  const bar = r => {
+    const w = (50 * Math.abs(r.luck) / max).toFixed(1);
+    return '<span class="sq-luck"><span class="sq-luck-bar" aria-hidden="true"><i class="' + (r.luck < 0 ? 'cold' : 'hot') + '" style="width:' + w + '%"></i></span>'
+      + '<span>' + Q.fmtSigned(r.luck, 1) + '</span></span>';
+  };
+  const who = { key: null, label: 'Team', left: true, cell: r => '<span class="sq-who">' + TeamLogos.html(r.team, { size: 22 })
+    + '<b class="sq-tn-full">' + esc(teamName(r.team)) + '</b><b class="sq-tn-short">' + esc(r.team) + '</b></span>' };
+  const cols = [RANK, who,
+    { key: 'luck', label: '3PT luck', aria: 'Three-point luck, points per game', cell: bar },
+    { key: null, label: 'Own', aria: 'From its own threes, points per game', extra: true, cell: r => Q.fmtSigned(r.own, 1) },
+    { key: null, label: 'Opp.', aria: 'From opponents\' threes, points per game', extra: true, cell: r => Q.fmtSigned(r.opp, 1) },
+    { key: null, label: '3P%', aria: 'Own three-point percentage', extra: true, cell: r => (r.p3 === null ? '—' : r.p3.toFixed(1)) },
+    { key: null, label: 'Opp. 3P%', aria: 'Opponents\' three-point percentage', extra: true, cell: r => (r.opp_p3 === null ? '—' : r.opp_p3.toFixed(1)) },
+    { key: null, label: 'Margin', aria: 'Actual margin per game and place', cell: r => Q.fmtSigned(r.margin, 1) + '<small>#' + r.rank + '</small>' },
+    { key: null, label: 'Adj.', aria: 'Margin with ' + kept + '% of the three-point luck kept, and place', cell: r => Q.fmtSigned(r.adj, 1) + '<small>#' + r.adjRank + '</small>' },
+  ];
+  return lead + intro + table(cols, rows, { key: 'luck', fixed: true })
+    + '<p class="sq-note">Points per game, regular season (including the Top 16 stage in seasons that had one). Own: points from the team\'s threes above what their locations suggest. '
+    + 'Opp.: the same for its opponents, turned around, so a plus means they missed more than expected. Adj. is the margin with ' + kept
+    + '% of the three-point luck kept, about the share that best predicts later games. #: place by that margin.</p>';
 }
 
 function leagueView() {
@@ -239,7 +278,7 @@ function syncControls() {
   $('sq-phase').value = sq.phase;
   $('sq-season').value = String(st.season);
   $('sq-side-field').hidden = st.tab !== 'teams';
-  $('sq-more-field').hidden = !(st.tab === 'players' && st.season !== 'career') && !(st.tab === 'games' && st.season !== 'all');
+  $('sq-more-field').hidden = !(st.tab === 'players' && st.season !== 'career') && !(st.tab === 'games' && st.season !== 'all') && st.tab !== 'luck';
   $('sq-more').setAttribute('aria-pressed', String(sq.more));
   document.querySelectorAll('#sq-side-field button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === sq.side)));
   const q = new URLSearchParams({ tab: st.tab });
@@ -260,6 +299,11 @@ async function render() {
     if (st.tab === 'games') {
       const html = await gamesView();
       if (my === sq.token && html !== null) box.innerHTML = html;
+      return;
+    }
+    if (st.tab === 'luck') {
+      const file = await gameFile(st.season);
+      if (my === sq.token) box.innerHTML = luckView(file);
       return;
     }
     if (st.tab === 'players' && st.season === 'career') {

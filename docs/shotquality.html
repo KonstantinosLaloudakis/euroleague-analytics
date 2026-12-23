@@ -64,6 +64,14 @@
     .sq-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
     .sq-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
 
+    .sq-luck { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .sq-luck > span:last-child { min-width: 36px; color: var(--text-primary); }
+    .sq-luck-bar { position: relative; flex: none; width: 190px; height: 12px; }
+    .sq-luck-bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--border-hover); }
+    .sq-luck-bar i { position: absolute; top: 0; bottom: 0; }
+    .sq-luck-bar i.hot { left: calc(50% + 1px); background: var(--accent-orange); border-radius: 0 4px 4px 0; }
+    .sq-luck-bar i.cold { right: 50%; background: var(--accent-blue); border-radius: 4px 0 0 4px; }
+
     .sq-table .sq-tn-short { display: none; }
     .sq-caveat-line { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 16px; border-left: 3px solid var(--accent-gold); padding: 6px 10px; }
     .sq-caveat-line a { color: var(--text-blue); }
@@ -94,6 +102,8 @@
       .sq-field { flex: 1 1 140px; }
       .sq-field select { width: 100%; }
       .sq-more { display: flex; }
+      .sq-luck { gap: 4px; }
+      .sq-luck-bar { width: 64px; }
       .sq-table .sq-tn-full { display: none; }
       .sq-table .sq-tn-short { display: inline; }
       .sq-table .sq-extra { display: none; }
@@ -129,6 +139,7 @@
       <button class="sq-tab" role="tab" id="sq-tab-players" data-tab="players" aria-controls="sq-content">Players</button>
       <button class="sq-tab" role="tab" id="sq-tab-teams" data-tab="teams" aria-controls="sq-content">Teams</button>
       <button class="sq-tab" role="tab" id="sq-tab-games" data-tab="games" aria-controls="sq-content">Games</button>
+      <button class="sq-tab" role="tab" id="sq-tab-luck" data-tab="luck" aria-controls="sq-content">3PT luck</button>
       <button class="sq-tab" role="tab" id="sq-tab-league" data-tab="league" aria-controls="sq-content">League</button>
     </div>
 

@@ -127,3 +127,54 @@ def test_standings_and_steals_with_few_games():
     st = sg.standings(g, 0.1, 0.3)
     assert len(st) == 2 and all(r['gp'] == 1 for r in st)
     assert sg.steals(g, 0.1, 0.3, 25) == []
+
+
+def _shots3(rows):
+    """rows: (gc, team, value, made, expected make rate)."""
+    df = pd.DataFrame(rows, columns=['Gamecode', 'team', 'value', 'made', 'rate'])
+    df['pts'] = df['made'] * df['value']
+    df['xpts'] = df['rate'] * df['value']
+    return df
+
+
+def _two_games():
+    s = _shots3([[1, 'AAA', 3, 1, .5], [1, 'AAA', 3, 1, .5], [1, 'BBB', 3, 0, .5], [1, 'BBB', 3, 0, .5],
+                 [1, 'BBB', 2, 1, .5], [1, 'AAA', 2, 0, .5],
+                 [2, 'AAA', 3, 1, .5], [2, 'BBB', 3, 0, .5]])
+    return s, games_frame([(1, 'RS', 80, 70, 0, 0), (2, 'PO', 60, 70, 0, 0)])
+
+
+def test_three_luck_own_plus_opponents_regular_season_only():
+    s, g = _two_games()
+    out = {r['team']: r for r in sg.three_luck(sg.making_games(s, g), keep=0.5)}
+    a, b = out['AAA'], out['BBB']
+    assert (a['gp'], a['w'], a['margin']) == (1, 1, 10.0)       # the playoff game is not counted
+    assert (a['own'], a['opp'], a['luck'], a['adj']) == (3.0, 3.0, 6.0, 7.0)
+    assert (b['own'], b['opp'], b['luck'], b['adj']) == (-3.0, -3.0, -6.0, -7.0)
+    assert (a['p3'], a['opp_p3'], b['p3']) == (100.0, 0.0, 0.0)
+
+
+def test_three_luck_is_relative_to_the_league_average():
+    s = _shots3([[1, 'AAA', 3, 1, .2], [1, 'BBB', 3, 1, .2]])   # everyone beat the expectation equally
+    mg = sg.making_games(s, games_frame([(1, 'RS', 80, 70, 0, 0)]))
+    assert [r['luck'] for r in sg.three_luck(mg)] == [0.0, 0.0]
+
+
+def test_three_luck_team_without_a_three_and_empty_season():
+    s = _shots3([[1, 'AAA', 2, 1, .5], [1, 'BBB', 3, 1, .5]])
+    mg = sg.making_games(s, games_frame([(1, 'RS', 80, 70, 0, 0)]))
+    a = next(r for r in sg.three_luck(mg) if r['team'] == 'AAA')
+    assert a['p3'] is None and a['own'] == 0.0
+    empty = sg.making_games(s, games_frame([]))
+    assert sg.three_luck(empty) == [] and sg.three_pct(empty) is None
+
+
+def test_making_carry_splits_each_team_season_in_play_order():
+    def season(vals):
+        return pd.DataFrame([{'team': t, 'own3': v, 'opp3': -v, 'own2': v, 'opp2': i, 'margin': 0, 'won': True}
+                             for t, vs in vals.items() for i, v in enumerate(vs)])
+    mg = season({'A': [1] * 6, 'B': [2] * 6, 'C': [3] * 6, 'D': [9] * 5})   # D has too few games
+    c = sg.making_carry([mg])
+    assert c['own3'] == {'r': 1.0, 'n': 3} and c['opp3']['r'] == 1.0
+    assert c['opp2'] == {'r': None, 'n': 3}      # the same for every team: no spread
+    assert sg.making_carry([])['own3'] == {'r': None, 'n': 0}

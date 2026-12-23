@@ -64,3 +64,15 @@ def test_games_tab_and_caveat():
     assert "most of the expected margin comes from taking more shots" in js
     assert "won despite losing the shot battle by" in js and "upset" not in js.lower()
     assert "replay.html?season=" in js and "data/shots/games/" in js
+
+
+def test_three_point_luck_tab_and_about_numbers():
+    import json
+    html, js, about = _read("shotquality.html"), _read("shotquality.js"), _read("about.html")
+    assert 'data-tab="luck"' in html and "about.html#three-point-luck" in js
+    section = about[about.index('id="three-point-luck"'):]
+    section = section[:section.index("</ul>")]
+    c = json.loads((DOCS / "data/shots/index.json").read_text(encoding="utf-8"))["constants"]
+    for k in ("own3", "opp3", "own2", "opp2"):
+        assert f"{c['making_carry'][k]['r']:.2f}" in section
+    assert f"{c['making_carry']['own3']['n']} completed team-seasons" in section
