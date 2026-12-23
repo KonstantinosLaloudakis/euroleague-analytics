@@ -1,4 +1,4 @@
-// Rotation heatmap card on the Team page (data/rotations/teams/{S}.json, written by build_rotations.py).
+// Data rules of the rotation heatmap card (rotation-heat.js) (data/rotations/teams/{S}.json, written by build_rotations.py).
 //   rows(summary, code, {all}) -> [{code, name, gp, gs, mpg, heat}]; players under 3 games unless all
 //     (when nobody has 3 games yet, every player is shown)
 //   hiddenCount(summary, code) -> players under 3 games the Show-all toggle would add (0 when nobody has 3 games)
