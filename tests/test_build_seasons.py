@@ -132,6 +132,32 @@ def test_a_completed_season(root):
     assert read(root, 2016)['prev'] is None and read(root, 2016)['trend']['pace']['prev'] is None
 
 
+def test_a_best_game_of_a_completed_season_with_a_replay_file_links_to_it(root):
+    put(root / 'docs' / 'data' / '2018' / '1.json', {})
+    assert bs.main([]) == 0
+    games = [g for found in read(root, 2018)['best_games'].values() for g in found]
+    assert {g['replay'] for g in games if g['gamecode'] == 1} == {True}
+    assert {g['replay'] for g in games if g['gamecode'] not in (1, 16)} == {False}
+
+
+def test_a_series_without_a_label_gets_one_and_a_warning(root, capsys):
+    entries = {k: {x: y for x, y in e.items() if x != 'label'} for k, e in FINAL_FOUR.items()}
+    for s in (2018, 2020):
+        put(root / 'docs' / 'data' / 'series' / f'{s}.json', {'season': s, 'series': entries})
+    write(root, 2020, regular(2020) + after(2020, SEMIS + LAST))
+    assert bs.main([]) == 0
+    assert [e['label'] for e in read(root, 2020)['series']] == ['Semifinal', 'Semifinal', 'Third-place game', 'Final']
+    text = capsys.readouterr().out
+    assert 'WARNING 2020: a playoff series without a label' in text and 'WARNING 2018: a playoff series without a label' in text
+
+
+def test_between_the_playin_and_the_quarterfinals_the_format_says_so(root):
+    write(root, 2020, regular(2020) + after(2020, [('CCC', 'DDD', 80, 70)], 13, 'PI'))
+    assert bs.main([]) == 0
+    page = read(root, 2020)
+    assert page['format']['playin'] is True and [e['round'] for e in page['series']] == ['pi']
+
+
 def test_series_lines_in_playing_order_with_the_ids_of_the_series_page(root):
     qf = {'qf2': quarterfinal('qf2', 'BBB', 'EEE', (3, 1), 'BBB'), 'qf1': quarterfinal('qf1', 'AAA', 'FFF', (2, 2), None)}
     data = root / 'docs' / 'data'

@@ -65,16 +65,19 @@ def build(pg, codes, schedule, cache_dir, data_dir):
             print(f'WARNING {s}: no official table' + ('' if s == CURRENT_SEASON else '; run fetch_final_standings.py'))
         if final and not series:
             print(f'WARNING {s}: no playoff series; run build_series.py')
+        if any(not e.get('label') for e in series):
+            print(f'WARNING {s}: a playoff series without a label; run build_series.py')
         leaders = seasons.leaders(pg, tg, load_impact(s, data_dir), s)
         row = seasons.index_row(s, tg, rows, final, leaders, CURRENT_SEASON)
-        lines = seasons.playoffs(series, series_history.game_rows(pg[(pg['season'] == s) & (pg['phase'] == 'PI')]))
+        playin = series_history.game_rows(pg[(pg['season'] == s) & (pg['phase'] == 'PI')])
+        lines = seasons.playoffs(series, playin)
         best_games = seasons.best_games(pg, s)
         for g in lines + [g for top in best_games.values() for g in top]:
             g['replay'] = g['gamecode'] is not None and replay(s, g['gamecode'])
         files[f'{s}.json'] = {
             'season': s, 'status': status[s], 'prev': played[i - 1] if i else None,
             'next': played[i + 1] if i + 1 < len(played) else None,
-            'format': seasons.format_facts(s, tables, {e['id']: e for e in series}),
+            'format': seasons.format_facts(s, tables, {e['id']: e for e in series}, playin),
             'champion': row['champion'], 'runner_up': row['runner_up'],
             'final': final and {**final, 'replay': replay(s, final['gamecode'])},
             'summary': season_story.summary({

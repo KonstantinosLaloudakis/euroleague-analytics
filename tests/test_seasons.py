@@ -100,6 +100,13 @@ def test_format_says_nothing_about_playoffs_that_were_not_played():
     assert seasons.format_facts(2030, {'2030': {'RS': table(18)}}, series('qf1'))['final_four'] is False
 
 
+def test_played_playin_games_prove_a_playin_before_the_first_series():
+    tables = {'2030': {'RS': table(20)}}
+    facts = seasons.format_facts(2030, tables, {}, [{'gamecode': 1}])
+    assert facts['playin'] is True and facts['qf'] is None and facts['final_four'] is False
+    assert seasons.format_facts(2030, tables, {}, [])['playin'] is False
+
+
 def test_format_counts_the_expelled_clubs():
     assert seasons.format_facts(2021, {'2021': {'RS': table(15)}}, {})['teams'] == 18
     assert seasons.format_facts(2021, {'2021': {'RS': table(15) + [place('CSK', 16, 0, 0)]}}, {})['teams'] == 18

@@ -54,15 +54,15 @@ def standings(season, tables, rows):
     return {**out, 'expelled': [{k: r[k] for k in ('code', 'w', 'l')} for r in gone]}
 
 
-def format_facts(season, tables, series):
+def format_facts(season, tables, series, playin=()):
     """{teams, groups, top16, playin, qf, final_four}. teams = all that started the season, expelled clubs too; None without
     a table. groups = regular-season tables, 1 = everybody in one. The playoffs are described once `series` (the season's
-    entries of docs/data/series) has any."""
+    entries of docs/data/series) has any; played play-in games (`playin`) show there is a play-in before that."""
     table = tables.get(str(season), {})
     regular = table.get('RS', [])
     return {'teams': len({r['code'] for r in regular} | clubs.VOID.get(season, set())) if regular else None,
             'groups': len({r['group'] for r in regular}), 'top16': bool(table.get('TS')),
-            'playin': bool(series) and season >= clubs.FIRST_PLAYIN,
+            'playin': bool(playin) or bool(series) and season >= clubs.FIRST_PLAYIN,
             'qf': next((e['format'] for e in series.values() if e['round'] == 'qf'), None),
             'final_four': any(e['round'] in ('sf', 'final') for e in series.values())}
 
@@ -70,6 +70,7 @@ def format_facts(season, tables, series):
 # ── Playoffs ─────────────────────────────────────────────────────────────────
 
 ROUNDS = ['pi', 'qf', 'sf', 'third', 'final']       # in the order they are played
+LABELS = {'qf': 'Quarterfinal', 'sf': 'Semifinal', 'third': 'Third-place game', 'final': 'Final'}     # for an entry without one
 
 
 def _one_game(line, g):
@@ -85,7 +86,7 @@ def playoffs(series, playin):
     and a date. home = the host of game 1. winner is None while a series goes on."""
     out = [_one_game({'id': None, 'round': 'pi', 'label': 'Play-in'}, g) for g in playin]
     for e in series:
-        line = {k: e[k] for k in ('id', 'round', 'label')}
+        line = {'id': e['id'], 'round': e['round'], 'label': e.get('label') or LABELS[e['round']]}
         if e['format'] == 'single_game':
             out.append(_one_game(line, {**e['games'][0], 'winner': e['winner']}))
         else:
