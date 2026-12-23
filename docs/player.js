@@ -31,13 +31,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${PlayerNames.full(player.name)} — EL Analytics`;
 
     const el = document.getElementById('player-content');
-    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
+    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
     setupTabs(player);
     setupSort(player);
     loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
     loadShotsLine(code);   // not awaited
+    loadProjectionCard(code);   // not awaited
     loadImpactCard(code);   // not awaited
     loadTwinsCard(code);   // not awaited
     loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
@@ -443,6 +444,27 @@ function impactBarsSvg(model) {
     });
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="RAPM by season">`
         + `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" style="stroke:var(--border-hover)" stroke-width="1"/>${out}</svg>`;
+}
+
+async function loadProjectionCard(code) {
+    try {
+        const host = document.getElementById('projection-card');
+        if (!host) return;
+        const r = await fetch('data/projections.json');
+        if (!r.ok) return;
+        const model = ProjectionsCore.cardModel(await r.json(), code);
+        if (!model) return;
+        const cell = c => `<td>${c.value}${c.range ? `<small>${c.range}</small>` : ''}</td>`;
+        host.innerHTML = `<div class="imp-head"><div class="imp-title">${model.title}</div></div>`
+            + `<table class="proj-table"><thead><tr><th scope="col">Stat</th>${model.columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>`
+            + `<tbody>${model.rows.map(row => `<tr><th scope="row">${row.label}</th>${row.cells.map(cell).join('')}</tr>`).join('')}</tbody></table>`
+            + (model.why ? `<div class="proj-why">${model.why}</div>` : '')
+            + `<div class="proj-note">` + (model.view === 'now' ? 'Expected was set before the season. ' : '')
+            + `The small numbers are ranges: 8 in 10 players land inside. Impact is points per 100 possessions better than an average player; the other stats are per game.`
+            + (model.early ? ' The rest of the season is shown from 5 games.' : '') + `</div>`
+            + `<a class="proj-more" href="projections.html">All projections, and how often they miss &rarr;</a>`;
+        host.hidden = false;
+    } catch { /* no card */ }
 }
 
 async function loadImpactCard(code) {

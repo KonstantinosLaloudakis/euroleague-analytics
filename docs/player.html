@@ -164,6 +164,21 @@
       .pct-heads { grid-template-columns: 1fr; }
       .pct-card { padding: 12px; }
     }
+    #projection-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-top: 16px; max-width: 100%; box-sizing: border-box; }
+    #projection-card[hidden] { display: none; }
+    .proj-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .proj-table th, .proj-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+    .proj-table thead th { font-size: 12px; font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
+    .proj-table th:first-child { text-align: left; }
+    .proj-table tbody th { font-weight: 500; color: var(--text-primary); }
+    .proj-table td { color: var(--text-secondary); }
+    .proj-table td:nth-child(2) { color: var(--text-primary); font-weight: 700; }
+    .proj-table small { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+    .proj-why { font-size: 13px; color: var(--text-primary); margin-top: 10px; }
+    .proj-note { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+    .proj-more { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--text-blue); text-decoration: none; }
+    @media (max-width: 480px) { #projection-card { padding: 12px; } }
     #impact-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px; margin-top: 16px; max-width: 100%; box-sizing: border-box; }
     #impact-card[hidden] { display: none; }
@@ -262,6 +277,7 @@
   <script src="heat-shade.js"></script>
   <script src="percentile-card.js"></script>
   <script src="greatest-core.js"></script>
+  <script src="projections-core.js"></script>
   <script src="career-data.js"></script>
   <script src="twins-core.js"></script>
   <script src="player.js"></script>

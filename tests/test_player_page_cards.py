@@ -40,3 +40,10 @@ def test_opponent_code_next_to_logo_and_blank_split_header():
     assert "TeamLogos.html(g.opp" not in JS and "TeamLogos.html(r.key" not in JS
     assert "['', 'label'], ['GP', 'gp']" in JS  # first split header stays blank
     assert "if (!h.value)" in JS
+
+
+def test_projection_card_loads_its_core_first_and_sits_before_impact():
+    s = _srcs()
+    assert s.index("projections-core.js") < s.index("player.js")
+    assert JS.index('id="pct-card"') < JS.index('id="projection-card"') < JS.index('id="impact-card"')
+    assert "#projection-card[hidden]" in HTML

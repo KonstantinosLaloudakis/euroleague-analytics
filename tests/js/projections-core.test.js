@@ -150,3 +150,56 @@ test('season labels', () => {
   assert.equal(P.seasonLabel(2026), '2026-27');
   assert.equal(P.seasonLabel(2099), '2099-00');
 });
+
+/* ── The Careers page card ── */
+
+test('card while the season is played: expected, now and rest of season for every stat with a projection', () => {
+  const m = P.cardModel(data, 'A');
+  assert.equal(m.view, 'now');
+  assert.equal(m.title, 'Projection 2040-41');
+  assert.deepEqual(m.columns, ['Expected', 'Now', 'Rest of season']);
+  assert.deepEqual(m.rows.map(r => r.stat), ['impact', 'pts']);
+  assert.deepEqual(m.rows[1].cells, [{ value: '10.0', range: '7.0 to 13.0' }, { value: '14.0', range: '' }, { value: '13.0', range: '11.0 to 15.0' }]);
+  assert.deepEqual(m.rows[0].cells[2], { value: '\u2013', range: '' });   // impact has no rest of season
+});
+
+test('card: no rest column when no stat has one, and nothing without a row', () => {
+  const short = { now: { season: 2040, over: false, players: [player('A', { gp: 3, s: s(10, 12, 9, null) })] }, next: null };
+  const m = P.cardModel(short, 'A');
+  assert.deepEqual(m.columns, ['Expected', 'Now']);
+  assert.equal(m.early, true);
+  assert.equal(P.cardModel(data, 'ZZ'), null);
+  assert.equal(P.cardModel({ now: null, next: null }, 'A'), null);
+  assert.equal(P.cardModel(over, 'C'), null);   // no projection for next season, and never this season's once it is over
+});
+
+test('card once the season is over, and after the rollover: next season beside last season', () => {
+  for (const d of [over, rollover]) {
+    const m = P.cardModel(d, 'A');
+    assert.equal(m.view, 'next');
+    assert.equal(m.title, 'Projection 2041-42');
+    assert.deepEqual(m.columns, ['Projection', '2040-41']);
+    assert.deepEqual(m.rows[1].cells, [{ value: '12.0', range: '9.0 to 15.0' }, { value: '9.0', range: '' }]);
+    assert.equal(m.early, false);
+  }
+  const back = { now: null, next: { season: 2041, players: [player('A', { ls: 2038 })] } };
+  assert.deepEqual(P.cardModel(back, 'A').columns, ['Projection', '2038-39']);
+});
+
+test('card with a finished season and nothing after it: what happened, no rest column', () => {
+  const m = P.cardModel({ now: { season: 2040, over: true, players: [player('A', { s: s(10, 14, 9, null) })] }, next: null }, 'A');
+  assert.deepEqual([m.columns, m.early], [['Expected', 'Actual'], false]);
+});
+
+test('card sentence: the impact reasons, else those of PIR when there is no impact projection, and it says which', () => {
+  const pir = [10, 7, 13, 9, 12, 11, 9, 13];
+  const one = (impact, why) => ({ now: { season: 2040, over: false, players: [player('A', { why, s: { impact, pir } })] }, next: null });
+  const rated = [1, -1, 3, 0.5, 2, null, null, null], unrated = [null, null, null, null, null, null, null, null];
+  const say = (impact, why) => P.cardModel(one(impact, why), 'A').why;
+  assert.equal(say(rated, { impact: [['age', 34]], pir: [['short']] }), 'Why the Impact projection differs from last season: age 34.');
+  assert.equal(say(rated, { pir: [['short']] }), '');
+  assert.equal(say(unrated, { impact: [['age', 34]], pir: [['short']] }), 'Why the PIR projection differs from last season: one season to go on.');
+  assert.equal(say(unrated, {}), '');
+  const old = { now: { season: 2040, over: false, players: [player('A', { ls: 2037, why: { impact: [['back', 2]] } })] }, next: null };
+  assert.equal(P.cardModel(old, 'A').why, 'Why the Impact projection differs from 2037-38: back after two years away.');
+});

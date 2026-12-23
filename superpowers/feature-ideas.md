@@ -212,3 +212,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   Log loss 0.483 -> 0.469 on 1,243 games. Also fixed: team strength missing since March 2026, overtime mixed into the 4th quarter in
   Replay, several overtimes on one clock (20 games), last season's Elo carry-over. Report: `superpowers/reports/2026-12-23-wp-model-check.md`.
   Follow-ups: the Oracle still gives the listed home team a home edge in Final Four games; `data_cache/pbp_2012.csv` lacks game 207.
+- **Player projections** (2026-12-23, `feat/projections`): `projections.html` and a Projection card on Careers pages: what to
+  expect of each player this season (and, once it is over, the next one), each number with a range, who is beating or missing
+  it, and a published test on 2012-13 to 2025-26 (average miss 5% to 15% smaller than "same as last year").
+  Spec: `superpowers/specs/2026-12-23-projections-design.md`.

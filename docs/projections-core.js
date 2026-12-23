@@ -125,7 +125,38 @@
     return ((player.why && player.why[key]) || []).filter(([code]) => REASONS[code]).map(([code, n]) => REASONS[code](n, last)).join('; ');
   }
 
-  const api = { STATS, MIN_GAMES, MIN_MINUTES, statOf, seasonLabel, fmt, fmtDiff, rangeText, views, playersOf, parseQuery, query, row, rows, surprises, whyText };
+  /* ── The Careers page card ──────────────────────────────────── */
+
+  /* One player's card, or null without a projection. Once next season's view is open it is all the card shows, beside last
+     season's numbers; until then it shows this season's expected, the average so far and the rest of the season. */
+  function cardModel(data, code) {
+    const view = views(data)[0];
+    const player = view && playersOf(data, view).find(p => p.c === code);
+    if (!player) return null;
+    const next = view === 'next', season = data[view].season, over = !next && data.now.over;
+    const all = STATS.map(s => ({ s, r: row(player, s.key, view) })).filter(x => x.r.exp !== null);
+    if (!all.length) return null;
+    const rest = !next && all.some(x => x.r.rest !== null);
+    const cell = (value, key, lo, hi) => ({ value: fmt(value, key), range: rangeText({ lo, hi }, key) });
+    const rows = all.map(({ s, r }) => ({
+      stat: s.key, label: s.label,
+      cells: [cell(r.exp, s.key, r.lo, r.hi), cell(next ? r.last : r.now, s.key)].concat(rest ? [cell(r.rest, s.key, r.restLo, r.restHi)] : []),
+    }));
+    /* The reasons of one stat only, the one the sentence names: impact, or PIR for a player without an impact projection. */
+    const told = statOf(all.some(x => x.s.key === 'impact') ? 'impact' : 'pir');
+    const reasons = whyText(player, told.key, season);
+    const last = player.ls && player.ls < season - 1 ? seasonLabel(player.ls) : 'last season';
+    const lastHead = seasonLabel(player.ls && player.ls < season - 1 ? player.ls : season - 1);
+    return {
+      view, title: 'Projection ' + seasonLabel(season),
+      columns: next ? ['Projection', lastHead] : ['Expected', over ? 'Actual' : 'Now'].concat(rest ? ['Rest of season'] : []),
+      rows,
+      early: !next && !over && !rest,   // the rest of the season is still to come
+      why: reasons && 'Why the ' + told.label + ' projection differs from ' + last + ': ' + reasons + '.',
+    };
+  }
+
+  const api = { cardModel, STATS, MIN_GAMES, MIN_MINUTES, statOf, seasonLabel, fmt, fmtDiff, rangeText, views, playersOf, parseQuery, query, row, rows, surprises, whyText };
   if (typeof window !== 'undefined') window.ProjectionsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

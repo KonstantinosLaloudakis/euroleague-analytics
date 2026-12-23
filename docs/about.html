@@ -321,6 +321,7 @@
                 <li><a href="#clubs">Clubs</a></li>
                 <li><a href="#seasons">Seasons</a></li>
                 <li><a href="#greatest-teams">Greatest Teams</a></li>
+                <li><a href="#projections">Projections</a></li>
             </ul>
         </nav>
 
@@ -376,6 +377,7 @@
                 <li><span class="metric-name">Pace</span> — How fast EuroLeague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</li>
                 <li><span class="metric-name">Player Stats</span> — Sortable league-wide player statistics with per-game averages, shooting splits, and advanced metrics (RAPM, WPA, TPM, WIR). Filter by team or search by name.</li>
                 <li><span class="metric-name">Player Comparison</span> — Pick any two players from the 20-season dataset and compare career averages side-by-side via a dual-bar Tale of the Tape (PPG, RPG, APG, SPG, BPG, PIR, FG%), plus full per-season stat tables for each. Shareable via URL params.</li>
+                <li><span class="metric-name">Projections</span> &mdash; <a href="projections.html">What to expect of each player</a> this season and, once it is over, the next one: who is beating or missing expectations, every player with a range, and how often such projections have been wrong. Each Careers page shows the player&rsquo;s own. <a href="#projections">Method</a>.</li>
                 <li><span class="metric-name">Championship Chase</span> — Tracks how every team's title probability evolved through the most recent playoffs, round by round. Line chart, hero stat strip, and a scrollable odds table.</li>
                 <li><span class="metric-name">Head-to-Head</span> — Compare any two teams: Rivalry Notes (the all-time EuroLeague series since 2007-08 and a few ranked facts about the matchup, each with a Copy button that adds a link back to the page), season series results, rating differentials, recent form, and Oracle predictions for upcoming matchups.</li>
                 <li><span class="metric-name">Game Recap</span> — Round-by-round game results with box scores, Oracle prediction accuracy, and key player performances.</li>
@@ -1114,6 +1116,51 @@
                 <li><span class="metric-name">2021-22</span> &mdash; The three clubs the league expelled are not in the list, they are not among the seven best other teams of anyone, and their games count in no team&rsquo;s record or rating.</li>
                 <li><span class="metric-name">Best seasons on the club pages</span> &mdash; Those are ordered by how far the club got first and by rating second. Here strength and bonus are added up, so a very strong team that fell short can stand above a champion, and the two orders can differ.</li>
                 <li><span class="metric-name">This season</span> &mdash; The page shows only the five strongest of this season&rsquo;s teams with at least 5 games, with the place each would take by strength alone, so far and before any bonus. Every team with 5 games can be picked in &ldquo;Who wins?&rdquo;.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="projections">
+            <h3>Projections</h3>
+            <p>
+                The <a href="projections.html">Projections</a> page says what to expect of each player in minutes, points, rebounds, assists, PIR (all per game) and <a href="#impact">Impact</a> (the rating of one season). While a season is played it also shows who is beating or missing that, and what to expect in the games left. Next season&rsquo;s projections open once there is a champion.
+            </p>
+            <ul>
+                <li><span class="metric-name">Who gets one</span> &mdash; Players with at least one season of 10 or more games and 10 or more minutes a game among the three before. Newcomers to the EuroLeague get no guess, and games in other leagues are not used.</li>
+                <li><span class="metric-name">How it is worked out</span> &mdash; It starts from how far above or below the league average the player was in the last three seasons. Newer seasons and seasons with more minutes count more, and a player with little playing time is pulled towards average. Then age: young players tend to improve and older players to fade. How much each of these matters is learned from all earlier seasons. Nothing is set by hand.</li>
+                <li><span class="metric-name">Ranges</span> &mdash; Each number comes with a range that about 8 in 10 players should land in. The ranges are wider where the numbers are bigger, and are sized from how far off earlier projections were.</li>
+                <li><span class="metric-name">Rest of season</span> &mdash; A mix of the average so far and the projection made before the season. The more games are played, the more the average so far counts. Shown from 5 games, and not for Impact.</li>
+                <li><span class="metric-name">Reasons</span> &mdash; At most two for each stat, taken from that stat&rsquo;s own projection: age, a last season above or below the player&rsquo;s usual level, only one season to go on, or time away.</li>
+            </ul>
+            <p>
+                <strong>How good are they?</strong> Each season from 2012-13 to 2025-26 was projected using only the seasons before it, and compared with the simplest guess, &ldquo;same as last year&rdquo;. The average miss is how far a guess was from what happened.
+            </p>
+            <ul>
+                <li>Impact: average miss 1.39 against 1.63, 15% smaller, better in 14 of 14 seasons</li>
+                <li>Minutes: average miss 3.42 against 3.76, 9% smaller, better in 14 of 14 seasons</li>
+                <li>Points: average miss 2.08 against 2.31, 10% smaller, better in 14 of 14 seasons</li>
+                <li>Rebounds: average miss 0.71 against 0.80, 11% smaller, better in 13 of 14 seasons</li>
+                <li>Assists: average miss 0.54 against 0.57, 5% smaller, better in 11 of 14 seasons</li>
+                <li>PIR: average miss 2.59 against 2.91, 11% smaller, better in 14 of 14 seasons</li>
+            </ul>
+            <p>
+                For the rest of a season the projection was compared with keeping the average so far, at several points of past seasons. The average miss, and the number of games at which the earlier projection counts as much as the average so far:
+            </p>
+            <ul>
+                <li>Minutes: 2.53 against 2.76, better in 12 of 13 seasons, 4 games</li>
+                <li>Points: 1.70 against 1.93, better in 13 of 13 seasons, 6 games</li>
+                <li>Rebounds: 0.63 against 0.74, better in 13 of 13 seasons, 8 games</li>
+                <li>Assists: 0.46 against 0.52, better in 13 of 13 seasons, 6 games</li>
+                <li>PIR: 2.27 against 2.65, better in 13 of 13 seasons, 8 games</li>
+            </ul>
+            <p>
+                In the past seasons where ranges could be tested (from 2015-16 for season projections), between 80% and 84% of players landed inside them. Compared with the season before, the direction of the change (up or down) was right for 63% to 68% of players, and for 72% to 81% for the third with the largest projected change.
+            </p>
+            <ul>
+                <li><span class="metric-name">Players who lose their place</span> &mdash; All these numbers come from players who stayed regulars in the projected season. A player who loses a role, through injury or otherwise, misses by more.</li>
+                <li><span class="metric-name">Weakest spot</span> &mdash; Assists: only a little better than &ldquo;same as last year&rdquo;.</li>
+                <li><span class="metric-name">Transfers</span> &mdash; A new club, role or coach is not taken into account. Next season&rsquo;s list shows each player&rsquo;s last club.</li>
+                <li><span class="metric-name">Impact</span> &mdash; The weights inside the Impact rating are learned from all completed seasons, later ones included, so its test is a little kinder than a true forecast would have been.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

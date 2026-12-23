@@ -197,8 +197,8 @@ test('how good are these: the file\'s numbers, weak spots included', async () =>
   for (const [all, big] of Object.values(t.right)) assert.ok(box.includes(Math.round(all * 100) + '%') && box.includes(Math.round(big * 100) + '%'));
   const gain = k => 1 - t.stats[k].proj / t.stats[k].same;
   const worst = Object.keys(t.stats).sort((a, b) => gain(a) - gain(b))[0];
-  assert.equal(worst, 'ast');
-  assert.match(box, new RegExp('Assists improve least.* ' + Math.round(gain('ast') * 100) + '% .*' + t.stats.ast.won + ' of ' + t.stats.ast.of));
+  const label = { impact: 'Impact', min: 'Minutes', pts: 'Points', reb: 'Rebounds', ast: 'Assists', pir: 'PIR' }[worst];
+  assert.match(box, new RegExp(label + ' improve least.* ' + Math.round(gain(worst) * 100) + '% .*' + t.stats[worst].won + ' of ' + t.stats[worst].of));
   assert.match(box, /only known for players who stayed regulars/);
   assert.equal(t.misses.rows.length, 5);
   assert.equal(rows(p.body.split('id="pj-misses-h"')[1].split('</table>')[0] + '').length, 5);
