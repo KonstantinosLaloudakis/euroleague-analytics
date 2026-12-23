@@ -228,7 +228,7 @@
         "ORAPM": 0.26,
         "DRAPM": 2.38,
         "RAPM_basic": 1.49,
-        "prior": 1.51,
+        "prior": 1.52,
         "est_minutes": 480.0,
         "possessions": 772.0,
         "RAPM_Rank": 18
@@ -354,7 +354,7 @@
         "code": "014008",
         "player": "ROBINSON, JUSTIN",
         "team": "BAR",
-        "RAPM": 1.9,
+        "RAPM": 1.91,
         "ORAPM": 2.41,
         "DRAPM": -0.51,
         "RAPM_basic": -1.35,
@@ -403,19 +403,6 @@
         "RAPM_Rank": 31
     },
     {
-        "code": "010042",
-        "player": "MONTERO, JEAN",
-        "team": "OLY",
-        "RAPM": 1.73,
-        "ORAPM": 0.97,
-        "DRAPM": 0.76,
-        "RAPM_basic": 2.04,
-        "prior": 0.43,
-        "est_minutes": 144.0,
-        "possessions": 228.0,
-        "RAPM_Rank": 32
-    },
-    {
         "code": "009754",
         "player": "LOYD, JORDAN",
         "team": "IST",
@@ -426,6 +413,19 @@
         "prior": 1.75,
         "est_minutes": 463.0,
         "possessions": 723.0,
+        "RAPM_Rank": 32
+    },
+    {
+        "code": "010042",
+        "player": "MONTERO, JEAN",
+        "team": "OLY",
+        "RAPM": 1.72,
+        "ORAPM": 0.97,
+        "DRAPM": 0.76,
+        "RAPM_basic": 2.04,
+        "prior": 0.43,
+        "est_minutes": 144.0,
+        "possessions": 228.0,
         "RAPM_Rank": 33
     },
     {
@@ -735,7 +735,7 @@
         "ORAPM": -0.97,
         "DRAPM": 1.97,
         "RAPM_basic": 2.3,
-        "prior": -0.06,
+        "prior": -0.05,
         "est_minutes": 349.0,
         "possessions": 546.0,
         "RAPM_Rank": 57
@@ -956,7 +956,7 @@
         "ORAPM": -0.44,
         "DRAPM": 1.25,
         "RAPM_basic": 1.58,
-        "prior": -0.41,
+        "prior": -0.4,
         "est_minutes": 249.0,
         "possessions": 397.0,
         "RAPM_Rank": 74
@@ -1044,7 +1044,7 @@
         "player": "WILBEKIN, SCOTTIE",
         "team": "BES",
         "RAPM": 0.64,
-        "ORAPM": 1.95,
+        "ORAPM": 1.96,
         "DRAPM": -1.32,
         "RAPM_basic": -0.4,
         "prior": 1.47,
@@ -1147,7 +1147,7 @@
         "code": "007553",
         "player": "BALCEROWSKI, OLEK",
         "team": "BAR",
-        "RAPM": 0.34,
+        "RAPM": 0.35,
         "ORAPM": -0.58,
         "DRAPM": 0.92,
         "RAPM_basic": -0.88,
@@ -1469,6 +1469,19 @@
         "RAPM_Rank": 113
     },
     {
+        "code": "015139",
+        "player": "UMUDE, STANLEY",
+        "team": "BAR",
+        "RAPM": -0.24,
+        "ORAPM": -0.69,
+        "DRAPM": 0.45,
+        "RAPM_basic": 1.61,
+        "prior": -0.7,
+        "est_minutes": 271.0,
+        "possessions": 509.0,
+        "RAPM_Rank": 114
+    },
+    {
         "code": "014782",
         "player": "BURNELL, JASON",
         "team": "MIL",
@@ -1479,19 +1492,6 @@
         "prior": -0.53,
         "est_minutes": 293.0,
         "possessions": 541.0,
-        "RAPM_Rank": 114
-    },
-    {
-        "code": "015139",
-        "player": "UMUDE, STANLEY",
-        "team": "BAR",
-        "RAPM": -0.25,
-        "ORAPM": -0.7,
-        "DRAPM": 0.45,
-        "RAPM_basic": 1.61,
-        "prior": -0.7,
-        "est_minutes": 271.0,
-        "possessions": 509.0,
         "RAPM_Rank": 115
     },
     {
@@ -1577,7 +1577,7 @@
         "player": "NEBO, JOSH",
         "team": "BAR",
         "RAPM": -0.41,
-        "ORAPM": -0.6,
+        "ORAPM": -0.59,
         "DRAPM": 0.19,
         "RAPM_basic": 0.41,
         "prior": -0.56,
@@ -2132,19 +2132,6 @@
         "RAPM_Rank": 164
     },
     {
-        "code": "009992",
-        "player": "BRIZUELA, DARIO",
-        "team": "BAR",
-        "RAPM": -1.14,
-        "ORAPM": -0.24,
-        "DRAPM": -0.89,
-        "RAPM_basic": 0.84,
-        "prior": -1.49,
-        "est_minutes": 326.0,
-        "possessions": 579.0,
-        "RAPM_Rank": 165
-    },
-    {
         "code": "013402",
         "player": "BLAKENEY, ANTONIO",
         "team": "HTA",
@@ -2155,7 +2142,7 @@
         "prior": -1.07,
         "est_minutes": 413.0,
         "possessions": 650.0,
-        "RAPM_Rank": 166
+        "RAPM_Rank": 165
     },
     {
         "code": "015164",
@@ -2168,6 +2155,19 @@
         "prior": 0.54,
         "est_minutes": 337.0,
         "possessions": 557.0,
+        "RAPM_Rank": 166
+    },
+    {
+        "code": "009992",
+        "player": "BRIZUELA, DARIO",
+        "team": "BAR",
+        "RAPM": -1.18,
+        "ORAPM": -0.27,
+        "DRAPM": -0.91,
+        "RAPM_basic": 0.84,
+        "prior": -1.53,
+        "est_minutes": 326.0,
+        "possessions": 579.0,
         "RAPM_Rank": 167
     },
     {
@@ -2587,6 +2587,19 @@
         "RAPM_Rank": 199
     },
     {
+        "code": "008829",
+        "player": "PETERS, ALEC",
+        "team": "MIL",
+        "RAPM": -1.67,
+        "ORAPM": -0.49,
+        "DRAPM": -1.19,
+        "RAPM_basic": -2.5,
+        "prior": -0.9,
+        "est_minutes": 287.0,
+        "possessions": 504.0,
+        "RAPM_Rank": 200
+    },
+    {
         "code": "008811",
         "player": "FALL, MOUSTAPHA",
         "team": "PAN",
@@ -2597,19 +2610,6 @@
         "prior": -2.73,
         "est_minutes": 101.0,
         "possessions": 188.0,
-        "RAPM_Rank": 200
-    },
-    {
-        "code": "008829",
-        "player": "PETERS, ALEC",
-        "team": "MIL",
-        "RAPM": -1.68,
-        "ORAPM": -0.49,
-        "DRAPM": -1.19,
-        "RAPM_basic": -2.5,
-        "prior": -0.9,
-        "est_minutes": 287.0,
-        "possessions": 504.0,
         "RAPM_Rank": 201
     },
     {
@@ -2773,7 +2773,7 @@
         "player": "MARTIN, TYRESE",
         "team": "BAR",
         "RAPM": -2.08,
-        "ORAPM": -1.62,
+        "ORAPM": -1.61,
         "DRAPM": -0.47,
         "RAPM_basic": -1.83,
         "prior": -1.74,
@@ -3114,7 +3114,7 @@
         "ORAPM": -0.66,
         "DRAPM": -2.3,
         "RAPM_basic": -2.67,
-        "prior": -1.58,
+        "prior": -1.57,
         "est_minutes": 344.0,
         "possessions": 604.0,
         "RAPM_Rank": 240
