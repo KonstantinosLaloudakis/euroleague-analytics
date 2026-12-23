@@ -20,7 +20,9 @@ const player = (i, season, next) => Object.assign({ c: i === 0 ? '013380' : 'X' 
 const block = (season, n, next) => Array.from({ length: n }, (_, i) => player(i, season, next));
 
 const NONE = [['Z1', 'NEWCOMER, ABE', 'OLY'], ['Z2', 'ROOKIE, BO', 'MAD']];
-const nowBlock = over => ({ season: 2040, over, players: block(2040, 40), none: NONE });
+/* A finished season has no rest of season in the file. */
+const noRest = list => list.map(x => Object.assign({}, x, { s: Object.fromEntries(Object.entries(x.s).map(([k, v]) => [k, v.slice(0, 5).concat([null, null, null])])) }));
+const nowBlock = over => ({ season: 2040, over, players: over ? noRest(block(2040, 40)) : block(2040, 40), none: NONE });
 const nextBlock = { season: 2041, players: block(2041, 30, true) };
 const file = (now, next) => ({ [FILE]: Object.assign({}, built, { now, next }) });
 const PLAYING = file(nowBlock(false), null), OVER = file(nowBlock(true), nextBlock), ROLLOVER = file(null, nextBlock);
@@ -48,9 +50,13 @@ test('while the season is played: one view, in the order of the design', async (
   assert.ok(at.every(i => i >= 0), String(at));
   assert.deepEqual(at, at.slice().sort((a, b) => a - b));
   assert.match(p.body, /about\.html#projections/);
+  assert.match(textOf(p.body), /PIR is the EuroLeague's own index rating/);
   assert.match(textOf(p.body), /Impact means points per 100 possessions better than an average player/);
+  assert.match(textOf(p.body), /8 in 10 players who stay regulars/);
   assert.match(textOf(panel(p)), /Projections for 2041-42 open after the final\./);
-  assert.match(textOf(panel(p)), /in any games still to play, shown from 5 games/);
+  assert.match(textOf(panel(p)), /in any games still to play, shown from 5 games, until the club has fewer than 8 left/);
+  assert.match(textOf(card(p, 'pj-all-h')), /8 in 10 players who stay regulars land inside/);
+  assert.ok(panel(p).includes('value="pir" selected'));
   assert.match(textOf(card(p, 'pj-up-h')), /Beating expectations/);
   assert.match(textOf(card(p, 'pj-down-h')), /Below expectations/);
   assert.equal(rows(card(p, 'pj-up-h')).length, 8);
@@ -88,7 +94,7 @@ test('the club\'s logo leads to the season the player spent there, in both views
 });
 
 test('impact is signed and has no rest of season; a player without an age shows a dash', async () => {
-  const p = await open('');
+  const p = await open('?stat=impact');
   showAll(p);
   const list = card(p, 'pj-all-h');
   assert.doesNotMatch(textOf(list.split('</thead>')[0]), /Rest of season/);
@@ -99,7 +105,7 @@ test('impact is signed and has no rest of season; a player without an age shows 
 });
 
 test('the age is always under the name for phones; the reason words it differently', async () => {
-  const p = await open('');
+  const p = await open('?stat=impact');
   showAll(p);
   const list = rows(card(p, 'pj-all-h'));
   assert.ok(list.every(r => r.includes('pj-agein')));
@@ -131,6 +137,8 @@ test('each control redraws and updates the address', async () => {
   choose(p, 'pj-stat', 'impact');
   choose(p, 'pj-team', '');
   choose(p, 'pj-order', 'exp');
+  assert.deepEqual(p.replaced.slice(-1), ['?stat=impact']);
+  choose(p, 'pj-stat', 'pir');
   assert.deepEqual(p.replaced.slice(-1), ['/projections.html']);
   clean(p);
 });
@@ -142,7 +150,7 @@ test('an address sets the controls; a bad one gives the usual page', async () =>
   for (const q of ['?stat=nope', '?team=XXX', '?view=next', '?order=x&view=x']) {
     const bad = await open(q);
     assert.equal(rows(card(bad, 'pj-all-h')).length, 25, q);
-    assert.ok(panel(bad).includes('value="impact" selected'), q);
+    assert.ok(panel(bad).includes('value="pir" selected'), q);
     clean(bad);
   }
 });
@@ -152,7 +160,7 @@ test('once it is over: tabs, next season first, and this season as expected agai
   assert.match(p.body, /role="tablist"/);
   assert.ok(p.body.indexOf('id="pj-tab-next"') < p.body.indexOf('id="pj-tab-now"'));
   assert.equal(p.el('pj-tab-next').attrs['aria-selected'], 'true');
-  assert.match(textOf(panel(p)), /Transfers are not known/);
+  assert.match(textOf(panel(p)), /Transfers and retirements are not known/);
   assert.match(textOf(panel(p)), /Only players with 10 games or more and 10 minutes or more a game in 2040-41 are listed\./);
   assert.match(p.el('pj-sub').textContent, /in 2041-42,/);
   assert.match(textOf(panel(p)), /2041-42/);
@@ -180,7 +188,7 @@ test('once it is over: tabs, next season first, and this season as expected agai
 test('after the rollover: next season is the only view', async () => {
   const p = await open('?view=now', ROLLOVER);
   assert.doesNotMatch(p.body, /role="tablist"/);
-  assert.match(textOf(panel(p)), /Transfers are not known/);
+  assert.match(textOf(panel(p)), /Transfers and retirements are not known/);
   assert.equal(rows(card(p, 'pj-all-h')).length, 25);
   assert.doesNotMatch(p.body, /id="pj-none"/);
   clean(p);
@@ -213,6 +221,8 @@ test('how good are these: the file\'s numbers, weak spots included', async () =>
   assert.match(box, new RegExp('The smallest gain is in ' + named(worst) + ': .* ' + Math.round(gain(worst) * 100) + '% smaller.*'
     + t.stats[worst].won + ' of ' + t.stats[worst].of + ' seasons\\. The largest is in ' + named(best) + ': ' + Math.round(gain(best) * 100) + '% smaller'));
   assert.match(box, /only known for players who stayed regulars/);
+  assert.match(box.split('The rest of the season')[1].split('Up or down?')[0], /players who stayed regulars/);
+  assert.match(box, /weights inside Impact are learned from all completed seasons/);
   assert.equal(t.misses.rows.length, 5);
   assert.equal(rows(p.body.split('id="pj-misses-h"')[1].split('</table>')[0] + '').length, 5);
 });
@@ -243,5 +253,57 @@ test('a file with no season to show says so instead of an empty page', async () 
 test('the built file draws without errors', async () => {
   const p = await open('', {});
   assert.ok(rows(card(p, 'pj-all-h')).length > 0);
+  clean(p);
+});
+
+const WAIT = /Impact starts near average and spreads out as games are played, so it is compared with the projection only after the season\./;
+const orderMenu = p => p.el('pj-order').innerHTML || panel(p).split('id="pj-order">')[1].split('</select>')[0];
+
+test('impact while the season is open: expected and now, no difference and no surprise lists', async () => {
+  const p = await open('?stat=impact&order=diff');
+  assert.match(textOf(results(p)), WAIT);
+  assert.equal(card(p, 'pj-up-h'), '');
+  assert.equal(card(p, 'pj-down-h'), '');
+  const list = card(p, 'pj-all-h');
+  assert.match(textOf(list.split('</thead>')[0]), /Expected .*Now/);
+  assert.doesNotMatch(list, /Difference|pj-diff|\+1\.5<\/small>|\+1\.5<\/td>/);
+  assert.match(list, /<small class="pj-under"><\/small>/);
+  assert.doesNotMatch(orderMenu(p), /Difference/);
+  assert.match(orderMenu(p), /value="exp" selected/);
+  clean(p);
+});
+
+test('switching to impact while ordered by difference falls back to expected, and back brings Difference again', async () => {
+  const p = await open('?order=diff');
+  assert.match(orderMenu(p), /value="diff" selected/);
+  choose(p, 'pj-stat', 'impact');
+  assert.deepEqual(p.replaced.slice(-1), ['?stat=impact']);
+  assert.match(orderMenu(p), /value="exp" selected/);
+  assert.doesNotMatch(orderMenu(p), /Difference/);
+  assert.match(textOf(results(p)), WAIT);
+  choose(p, 'pj-stat', 'pts');
+  assert.match(orderMenu(p), /Difference/);
+  assert.doesNotMatch(textOf(results(p)), WAIT);
+  assert.ok(card(p, 'pj-up-h'));
+  clean(p);
+});
+
+test('impact after the season, and for the next one, works like the other stats', async () => {
+  for (const q of ['?stat=impact&order=diff&view=now', '?stat=impact&order=diff']) {
+    const p = await open(q, OVER);
+    assert.doesNotMatch(textOf(everything(p)), WAIT, q);
+    assert.ok(card(p, 'pj-up-h') && card(p, 'pj-down-h'), q);
+    assert.match(orderMenu(p), /value="diff" selected/);
+  }
+});
+
+test('late in the season: no rest column, and the note does not describe one', async () => {
+  const late = nowBlock(false);
+  late.players = noRest(late.players).map(x => Object.assign(x, { gp: 33 }));
+  const p = await open('', file(late, null));
+  assert.doesNotMatch(card(p, 'pj-all-h'), /Rest of season/);
+  const said = textOf(panel(p).split('class="pj-controls"')[0]);
+  assert.doesNotMatch(said, /Rest of season|from 5 games/);
+  assert.match(said, /only projected while a club has 8 or more games left/);
   clean(p);
 });

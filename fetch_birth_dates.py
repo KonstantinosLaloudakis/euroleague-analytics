@@ -1,7 +1,8 @@
 """Keep data_cache/birth_dates.json up to date: {code: {name, birthDate}} of players, from the league's people list
 (one request a season).
 
-Only adds players and corrects dates. When a request or the file fails, the file is kept as it is (a warning, exit 0).
+Only adds players and corrects dates. A date that gives an age outside 14 to 50 in the fetched season (a placeholder) is
+taken as unknown. When a request or the file fails, the file is kept as it is (a warning, exit 0).
 
 Usage: python fetch_birth_dates.py [--all]        (default: the current season)
 """
@@ -13,10 +14,12 @@ from datetime import date
 import requests
 
 import fetch_coaches
+from projections import whole_age
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 PATH = os.path.join('data_cache', 'birth_dates.json')
 LIMIT = 1000
+AGES = range(14, 51)     # on 1 October of the fetched season
 
 
 def _day(value):
@@ -96,7 +99,7 @@ def fetch(seasons, path=PATH, session=None, budget=None):
         for season in seasons:
             for p in _people(season, session, budget):
                 code, day = p.get('code'), _day(p.get('birthDate'))
-                if code and day:
+                if code and day and whole_age(day, season) in AGES:
                     found[code] = ' '.join((p.get('name') or '').split()), day
         changed = _merge(data, found)
         if changed:

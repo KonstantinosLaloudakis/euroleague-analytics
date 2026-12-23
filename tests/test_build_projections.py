@@ -87,8 +87,23 @@ def players(view):
     return {p['c']: p for p in view['players']}
 
 
-def open_season(root, rounds):
+def fixtures(root, left, played=0):
+    """schedule_2020.json: `played` games already in the box scores and `left[team]` fixtures of each team still to play."""
+    rows = [{'gamecode': f'E2020_{g}', 'round': 'RS', 'played': 'true', 'homecode': 'AAA', 'awaycode': 'BBB'}
+            for g in range(1, played + 1)]
+    rows += [{'gamecode': 'E2020_1', 'round': 'RS', 'played': 'true', 'homecode': t, 'awaycode': t} for t in TEAMS]
+    rows += [{'gamecode': f'E2020_{100 * (i + 1) + n}', 'round': 'RS', 'played': 'false', 'homecode': t, 'awaycode': 'ZZZ'}
+             for i, t in enumerate(TEAMS) for n in range(left.get(t, 0))]
+    put(root / 'schedule_2020.json', rows)
+
+
+def open_season(root, rounds, left=20):
     season(root, 2020, rounds=rounds, champion=False)
+    fixtures(root, dict.fromkeys(TEAMS, left))
+
+
+def rests(d):
+    return {p['c']: [v[5:] for k, v in p['s'].items() if k != 'impact'] for p in d['now']['players']}
 
 
 @pytest.mark.parametrize('empty', [False, True])
@@ -126,6 +141,41 @@ def test_mid_season_the_rest_of_the_season_is_projected_but_not_for_impact(root)
     for stat in ('min', 'pts', 'reb', 'ast', 'pir'):
         exp, _, _, _, now, rest, low, high = s[stat]
         assert min(exp, now) - 0.1 <= rest <= max(exp, now) + 0.1 and low < rest < high
+
+
+def test_no_rest_of_the_season_for_a_club_with_fewer_than_8_games_left(root):
+    season(root, 2020, rounds=2, champion=False)
+    fixtures(root, {'AAA': 8, 'BBB': 7})                        # CCC has none left
+    assert bp.main([]) == 0
+    for code, found in rests(read(root)).items():
+        if code.startswith('AAA'):
+            assert all(None not in r for r in found), code
+        else:
+            assert found == [[None] * 3] * 5, code
+
+
+def test_a_fixture_already_in_the_box_scores_is_not_left_to_play(root):
+    open_season(root, 2)
+    rows = [{'gamecode': f'E2020_{g}', 'round': 'RS', 'played': 'false', 'homecode': 'AAA', 'awaycode': 'BBB'}
+            for g in range(1, 13)]                              # the schedule lags behind the box scores
+    put(root / 'schedule_2020.json', rows)
+    assert bp.main([]) == 0
+    assert all(found == [[None] * 3] * 5 for found in rests(read(root)).values())
+
+
+@pytest.mark.parametrize('schedule', [None, [], '{', [{'gamecode': 'E2020_1', 'played': 'true'}],
+                                      [{'gamecode': 'E2020_99', 'played': 'false', 'homecode': 'X', 'awaycode': 'Y'}] * 9])
+def test_without_a_usable_schedule_nobody_has_a_rest_of_the_season(root, capsys, schedule):
+    season(root, 2020, rounds=2, champion=False)
+    if isinstance(schedule, str):
+        (root / 'schedule_2020.json').write_text(schedule)
+    elif schedule is not None:
+        put(root / 'schedule_2020.json', schedule)
+    assert bp.main([]) == 0
+    d = read(root)
+    assert all(found == [[None] * 3] * 5 for found in rests(d).values())
+    assert all(None not in v[:5] for p in d['now']['players'] for k, v in p['s'].items() if k != 'impact')
+    assert 'WARNING' in capsys.readouterr().out
 
 
 def test_with_a_champion_the_season_is_over_and_next_season_opens(root):
@@ -221,8 +271,8 @@ def test_a_completed_season_without_data_is_an_error(root, capsys, broken):
 
 @pytest.mark.parametrize('trouble', ['lost', 'behind', 'unreadable', 'phase'])
 def test_trouble_with_the_current_season_keeps_the_old_file(root, capsys, trouble):
-    put(root / 'schedule_2020.json', [{'gamecode': f'E2020_{g}', 'round': 'RS', 'played': 'true'} for g in range(1, 13)])
     open_season(root, 2)
+    fixtures(root, dict.fromkeys(TEAMS, 20), played=12)
     assert bp.main([]) == 0
     before = path(root).read_bytes()
     current = root / 'data_cache' / 'player_games_2020.csv'

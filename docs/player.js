@@ -455,13 +455,19 @@ async function loadProjectionCard(code) {
         const model = ProjectionsCore.cardModel(await r.json(), code);
         if (!model) return;
         const cell = c => `<td>${c.value}${c.range ? `<small>${c.range}</small>` : ''}</td>`;
+        const ends = `from ${ProjectionsCore.REST_FROM} games, until the club has fewer than ${ProjectionsCore.REST_LEFT} left`;
+        const rest = !model.open ? ''
+            : model.early || model.columns.includes('Rest of season') ? ` The rest of the season is shown ${ends}.`
+            : ` The rest of the season is only projected while a club has ${ProjectionsCore.REST_LEFT} or more games left.`;
+        const wait = model.open && model.rows.some(r => r.stat === 'impact')
+            ? ' Impact starts near average, so compare it with the projection only after the season.' : '';
         host.innerHTML = `<div class="imp-head"><div class="imp-title">${model.title}</div></div>`
             + `<table class="proj-table"><thead><tr><th scope="col">Stat</th>${model.columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>`
             + `<tbody>${model.rows.map(row => `<tr><th scope="row">${row.label}</th>${row.cells.map(cell).join('')}</tr>`).join('')}</tbody></table>`
             + (model.why ? `<div class="proj-why">${model.why}</div>` : '')
             + `<div class="proj-note">` + (model.view === 'now' ? 'Expected was set before the season. ' : '')
-            + `The small numbers are ranges: 8 in 10 players land inside. Impact is points per 100 possessions better than an average player; the other stats are per game.`
-            + (model.early ? ` The rest of the season is shown from ${ProjectionsCore.REST_FROM} games.` : '') + `</div>`
+            + `The small numbers are ranges: about 8 in 10 players who stay regulars land inside. PIR is the EuroLeague\u2019s own index rating. Impact is points per 100 possessions better than an average player; the other stats are per game.`
+            + wait + rest + `</div>`
             + `<a class="proj-more" href="projections.html">All projections, and how often they miss &rarr;</a>`;
         host.hidden = false;
     } catch (e) { console.warn('projection card failed', e); }   // a missing file returns above, quietly

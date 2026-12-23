@@ -25,6 +25,9 @@ test('the card sits between the percentile card and Impact and shows the project
   assert.match(text, /Points 10\.0 7\.0 to 13\.0 12\.0 11\.0 9\.0 to 13\.0/);
   assert.match(text, /Why the Impact projection differs from last season: some decline expected at 33\./);
   assert.match(card(p).innerHTML, /href="projections\.html"/);
+  assert.match(text, /8 in 10 players who stay regulars/);
+  assert.match(text, /Impact starts near average, so compare it with the projection only after the season\./);
+  assert.match(text, /shown from 5 games, until the club has fewer than 8 left\./);
   assert.doesNotMatch(card(p).innerHTML, /undefined|NaN|>null/);
 });
 
@@ -47,4 +50,17 @@ test('a missing file is silent; a file that breaks the card is reported, and the
     assert.equal(card(p).hidden, true);
     assert.match(p.body, /id="impact-card"/);
   }
+});
+
+const withSeason = (patch, player) => ({ now: Object.assign({}, made.now, patch, { players: [Object.assign({}, made.now.players[0], player)] }), next: null });
+const noRest = { s: { impact: [1, -1, 3, 0.5, 2, null, null, null], pts: [10, 7, 13, 9, 12, null, null, null] } };
+
+test('card early and late in the season, and once it is over', async () => {
+  const early = textOf(card(await open(withSeason({}, Object.assign({ gp: 3 }, noRest)))).innerHTML);
+  assert.match(early, /shown from 5 games, until the club has fewer than 8 left\./);
+  const late = textOf(card(await open(withSeason({}, Object.assign({ gp: 33 }, noRest)))).innerHTML);
+  assert.doesNotMatch(late, /from 5 games|Rest of season/);
+  assert.match(late, /only projected while a club has 8 or more games left\./);
+  const done = textOf(card(await open(withSeason({ over: true }, noRest))).innerHTML);
+  assert.doesNotMatch(done, /from 5 games|8 or more|only after the season/);
 });

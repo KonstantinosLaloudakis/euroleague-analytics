@@ -6,15 +6,17 @@
 
   const stat = (key, label, short, signed) => ({ key, label, short, digits: 1, signed: Boolean(signed) });
   const STATS = [
-    stat('impact', 'Impact', 'Impact', true), stat('min', 'Minutes', 'Min'), stat('pts', 'Points', 'Pts'),
-    stat('reb', 'Rebounds', 'Reb'), stat('ast', 'Assists', 'Ast'), stat('pir', 'PIR', 'PIR'),
+    stat('min', 'Minutes', 'Min'), stat('pts', 'Points', 'Pts'), stat('reb', 'Rebounds', 'Reb'),
+    stat('ast', 'Assists', 'Ast'), stat('pir', 'PIR', 'PIR'), stat('impact', 'Impact', 'Impact', true),
   ];
+  const DEFAULT_STAT = 'pir';
   const ORDERS = ['exp', 'diff', 'now'];   // 'now' is last season in the next season's view
   const MIN_GAMES = 10, MIN_MINUTES = 10;  // a regular season (projections.py); also who can be named as a surprise
   const REST_FROM = 5;                     // games from which the rest of the season is shown (build_projections.py)
+  const REST_LEFT = 8;                     // games a club must have left for that (projections.py)
   const SHOWN_SURPRISES = 8;
 
-  const statOf = key => STATS.find(s => s.key === key) || STATS[0];
+  const statOf = key => STATS.find(s => s.key === key) || statOf(DEFAULT_STAT);
   const seasonLabel = year => year + '-' + String((year + 1) % 100).padStart(2, '0');
 
   /* ── Numbers ────────────────────────────────────────────────── */
@@ -41,6 +43,21 @@
 
   const playersOf = (data, view) => (data[view] && data[view].players) || [];
 
+  /* Impact starts near average and spreads out as games are played: while the season is open it is not set against the
+     projection. */
+  const noDiff = (data, key, view) => key === 'impact' && view === 'now' && Boolean(data.now) && !data.now.over;
+
+  /* The order that can be shown: by difference only where there is one. */
+  const orderFor = (data, key, view, order) => (order === 'diff' && noDiff(data, key, view) ? ORDERS[0] : order);
+
+  /* Of this season, over the whole file: 'shown' with a rest of season somewhere, 'early' while nobody has played
+     REST_FROM games, 'late' when nobody has one any more. */
+  function restState(data) {
+    const players = playersOf(data, 'now');
+    if (players.some(p => STATS.some(s => known((p.s[s.key] || [])[5]) !== null))) return 'shown';
+    return players.some(p => p.gp >= REST_FROM) ? 'late' : 'early';
+  }
+
   /* ── Address ────────────────────────────────────────────────── */
 
   function parseQuery(search, data) {
@@ -48,10 +65,11 @@
     const open = views(data), home = open[0] || 'now';
     const view = open.includes(p.get('view')) ? p.get('view') : home;
     const key = (p.get('stat') || '').toLowerCase(), team = (p.get('team') || '').toUpperCase(), order = p.get('order');
+    const chosen = STATS.some(s => s.key === key) ? key : DEFAULT_STAT;
     return {
-      stat: STATS.some(s => s.key === key) ? key : STATS[0].key,
+      stat: chosen,
       team: playersOf(data, view).some(x => x.t === team) ? team : null,
-      order: ORDERS.includes(order) ? order : ORDERS[0],
+      order: ORDERS.includes(order) ? orderFor(data, chosen, view, order) : ORDERS[0],
       view,
       home,
     };
@@ -60,7 +78,7 @@
   /* Only what differs from the default, so the plain page has a clean address. */
   function query(state) {
     const p = new URLSearchParams();
-    if (state.stat !== STATS[0].key) p.set('stat', state.stat);
+    if (state.stat !== DEFAULT_STAT) p.set('stat', state.stat);
     if (state.team) p.set('team', state.team);
     if (state.order !== ORDERS[0]) p.set('order', state.order);
     if (state.view !== state.home) p.set('view', state.view);
@@ -72,15 +90,16 @@
 
   const known = v => (v === undefined ? null : v);
 
-  /* One player's numbers of one stat. `diff` = now against expected, or in the next season's view projected against last. */
-  function row(player, key, view) {
+  /* One player's numbers of one stat. `diff` = now against expected, or in the next season's view projected against last;
+     null when `apart` (noDiff). */
+  function row(player, key, view, apart) {
     const [exp, lo, hi, last, now, rest, restLo, restHi] = (player.s[key] || []).map(known);
     const r = {
       c: player.c, n: player.n, t: player.t, age: player.age, gp: player.gp, mpg: player.mpg, ls: player.ls, why: player.why,
       exp: known(exp), lo: known(lo), hi: known(hi), last: known(last), now: known(now), rest: known(rest), restLo: known(restLo), restHi: known(restHi),
     };
     const [a, b] = view === 'next' ? [r.exp, r.last] : [r.now, r.exp];
-    r.diff = a === null || b === null ? null : Math.round((a - b) * 10) / 10 + 0;
+    r.diff = apart || a === null || b === null ? null : Math.round((a - b) * 10) / 10 + 0;
     return r;
   }
 
@@ -95,7 +114,7 @@
 
   function rows(data, state) {
     const pick = state.order === 'diff' ? r => r.diff : state.order === 'now' ? r => (state.view === 'next' ? r.last : r.now) : r => r.exp;
-    return playersOf(data, state.view).filter(p => !state.team || p.t === state.team).map(p => row(p, state.stat, state.view)).sort(by(pick));
+    return playersOf(data, state.view).filter(p => !state.team || p.t === state.team).map(p => row(p, state.stat, state.view, noDiff(data, state.stat, state.view))).sort(by(pick));
   }
 
   /* The eight furthest above and below. This season only regulars so far can be named. */
@@ -149,14 +168,15 @@
     const last = player.ls && player.ls < season - 1 ? seasonLabel(player.ls) : 'last season';
     return {
       view, title: 'Projection ' + seasonLabel(season),
+      open: !next && !over,
       columns: next ? ['Projection', seasonLabel(season - 1)] : ['Expected', over ? 'Actual' : 'Now'].concat(rest ? ['Rest of season'] : []),
       rows,
-      early: !next && !over && !rest,   // the rest of the season is still to come
+      early: !next && !over && player.gp < REST_FROM,   // the rest of the season is still to come
       why: reasons && 'Why the ' + told.label + ' projection differs from ' + last + ': ' + reasons + '.',
     };
   }
 
-  const api = { cardModel, STATS, MIN_GAMES, MIN_MINUTES, REST_FROM, statOf, seasonLabel, fmt, fmtDiff, rangeText, views, playersOf, parseQuery, query, row, rows, surprises, whyText };
+  const api = { cardModel, noDiff, orderFor, restState, STATS, MIN_GAMES, MIN_MINUTES, REST_FROM, REST_LEFT, statOf, seasonLabel, fmt, fmtDiff, rangeText, views, playersOf, parseQuery, query, row, rows, surprises, whyText };
   if (typeof window !== 'undefined') window.ProjectionsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

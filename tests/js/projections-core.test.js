@@ -37,7 +37,7 @@ test('the core stands alone: the Careers page loads it without the club helpers'
 });
 
 test('the stats', () => {
-  assert.deepEqual(P.STATS.map(x => x.key), ['impact', 'min', 'pts', 'reb', 'ast', 'pir']);
+  assert.deepEqual(P.STATS.map(x => x.key), ['min', 'pts', 'reb', 'ast', 'pir', 'impact']);
   assert.ok(P.STATS.every(x => x.label && x.short && x.digits === 1));
   assert.deepEqual(P.STATS.filter(x => x.signed).map(x => x.key), ['impact']);
 });
@@ -51,7 +51,7 @@ test('the views of each state of the season', () => {
 });
 
 test('defaults, and bad addresses fall back to them without an error', () => {
-  const want = { stat: 'impact', team: null, order: 'exp', view: 'now', home: 'now' };
+  const want = { stat: 'pir', team: null, order: 'exp', view: 'now', home: 'now' };
   assert.deepEqual(P.parseQuery('', data), want);
   for (const q of ['?stat=xxx', '?team=XXX', '?order=junk', '?view=next', '?view=junk', '?stat=&team=&order=', '?stat=__proto__']) {
     assert.deepEqual(P.parseQuery(q, data), want, q);
@@ -67,6 +67,8 @@ test('the address holds only what differs from the default', () => {
   assert.equal(P.query(P.parseQuery('', data)), '');
   assert.equal(P.query(P.parseQuery('?stat=pts&team=OLY&order=now', data)), '?stat=pts&team=OLY&order=now');
   assert.equal(P.query(P.parseQuery('?view=next', over)), '');
+  assert.equal(P.query(P.parseQuery('?stat=pir', data)), '');
+  assert.equal(P.query(P.parseQuery('?stat=impact', data)), '?stat=impact');
   assert.equal(P.query(P.parseQuery('?view=now&order=diff', over)), '?order=diff&view=now');
 });
 
@@ -148,6 +150,7 @@ test('impact carries a sign, the others do not; the minus sign is the real one',
 
 test('who counts: the thresholds the texts quote', () => {
   assert.deepEqual([P.MIN_GAMES, P.MIN_MINUTES, P.REST_FROM], [10, 10, 5]);
+  assert.equal(P.REST_LEFT, 8);
 });
 
 test('season labels', () => {
@@ -162,9 +165,9 @@ test('card while the season is played: expected, now and rest of season for ever
   assert.equal(m.view, 'now');
   assert.equal(m.title, 'Projection 2040-41');
   assert.deepEqual(m.columns, ['Expected', 'Now', 'Rest of season']);
-  assert.deepEqual(m.rows.map(r => r.stat), ['impact', 'pts']);
-  assert.deepEqual(m.rows[1].cells, [{ value: '10.0', range: '7.0 to 13.0' }, { value: '14.0', range: '' }, { value: '13.0', range: '11.0 to 15.0' }]);
-  assert.deepEqual(m.rows[0].cells[2], { value: '\u2013', range: '' });   // impact has no rest of season
+  assert.deepEqual(m.rows.map(r => r.stat), ['pts', 'impact']);
+  assert.deepEqual(m.rows[0].cells, [{ value: '10.0', range: '7.0 to 13.0' }, { value: '14.0', range: '' }, { value: '13.0', range: '11.0 to 15.0' }]);
+  assert.deepEqual(m.rows[1].cells[2], { value: '\u2013', range: '' });   // impact has no rest of season
 });
 
 test('card: no rest column when no stat has one, and nothing without a row', () => {
@@ -183,7 +186,7 @@ test('card once the season is over, and after the rollover: next season beside l
     assert.equal(m.view, 'next');
     assert.equal(m.title, 'Projection 2041-42');
     assert.deepEqual(m.columns, ['Projection', '2040-41']);
-    assert.deepEqual(m.rows[1].cells, [{ value: '12.0', range: '9.0 to 15.0' }, { value: '9.0', range: '' }]);
+    assert.deepEqual(m.rows[0].cells, [{ value: '12.0', range: '9.0 to 15.0' }, { value: '9.0', range: '' }]);
     assert.equal(m.early, false);
   }
 });
@@ -204,4 +207,47 @@ test('card sentence: the impact reasons, else those of PIR when there is no impa
   assert.equal(say(unrated, {}), '');
   const old = { now: { season: 2040, over: false, players: [player('A', { ls: 2037, why: { impact: [['back', 2]] } })] }, next: null };
   assert.equal(P.cardModel(old, 'A').why, 'Why the Impact projection differs from 2037-38: back after two years away.');
+});
+
+/* ── Impact while the season is open ── */
+
+test('impact has no difference and no surprises while the season is open', () => {
+  assert.equal(P.noDiff(data, 'impact', 'now'), true);
+  for (const [d, key, view] of [[data, 'pir', 'now'], [over, 'impact', 'now'], [over, 'impact', 'next'], [rollover, 'impact', 'next']]) {
+    assert.equal(P.noDiff(d, key, view), false, key + ' ' + view);
+  }
+  const list = P.rows(data, state({ stat: 'impact' }));
+  assert.ok(list.every(r => r.diff === null && r.exp === 1 && r.now === 2));
+  assert.deepEqual(P.surprises(data, 'impact', 'now'), { up: [], down: [] });
+  assert.equal(P.rows(over, Object.assign(P.parseQuery('?view=now', over), { stat: 'impact' }))[0].diff, 1);
+  assert.equal(P.surprises(over, 'impact', 'now').up.length > 0, true);
+  assert.equal(P.rows(over, Object.assign(P.parseQuery('', over), { stat: 'impact' }))[0].diff, 0.5);
+});
+
+test('ordering impact by difference falls back to expected while the season is open', () => {
+  assert.equal(P.parseQuery('?stat=impact&order=diff', data).order, 'exp');
+  assert.equal(P.parseQuery('?stat=impact&order=now', data).order, 'now');
+  assert.equal(P.parseQuery('?order=diff', data).order, 'diff');
+  assert.equal(P.parseQuery('?stat=impact&order=diff', over).order, 'diff');
+  assert.equal(P.parseQuery('?stat=impact&order=diff&view=now', over).order, 'diff');
+});
+
+/* ── The two ends of the rest of the season ── */
+
+const season = (...list) => ({ now: { season: 2040, over: false, players: list, none: [] }, next: null });
+
+test('card: early means fewer than REST_FROM games, not "no rest of season"', () => {
+  const none = s(10, 12, 9, null);
+  assert.equal(P.cardModel(season(player('A', { gp: 4, s: none })), 'A').early, true);
+  const late = P.cardModel(season(player('A', { gp: 30, s: none })), 'A');
+  assert.deepEqual([late.early, late.open, late.columns], [false, true, ['Expected', 'Now']]);
+  assert.equal(P.cardModel(season(player('A', { gp: 5 })), 'A').early, false);
+  assert.equal(P.cardModel(over, 'A').open, false);
+});
+
+test('the rest of the season over the whole file: not yet, shown, or no longer', () => {
+  const none = s(10, 12, 9, null);
+  assert.equal(P.restState(season(player('A', { gp: 4, s: none }))), 'early');
+  assert.equal(P.restState(season(player('A', { gp: 30, s: none }), player('B', { gp: 3, s: none }))), 'late');
+  assert.equal(P.restState(season(player('A', { gp: 30, s: none }), player('B'))), 'shown');
 });

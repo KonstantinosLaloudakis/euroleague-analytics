@@ -15,11 +15,15 @@ them. In the file: `now` = the current season once it has games (`over` = it has
 REST_FROM games or more and no projection), `next` = the season after the latest done one (null while the current season
 is open), `test` = each season from FIRST_TEST on projected from earlier ones only. A player's `s` is per stat
 [expected, low, high, last, now, rest of season, low, high], the first four in `next`; `last` = the latest regular season
-of the three before; `why` = {stat: projections.reasons} for the stats that have one, {} without any.
+of the three before; `why` = {stat: projections.reasons} for the stats that have one, {} without any. The rest of the
+season and its range are null for impact, before REST_FROM games, once the season is over, when the player's latest club
+has fewer than projections.REST_LEFT fixtures left in schedule_{S}.json, and for everyone without a usable schedule
+(a warning).
 """
 import argparse
 import os
 import sys
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -72,6 +76,29 @@ def _clubs(pg, season):
     return pg[pg['season'] == season].groupby('player_id')['team'].last().to_dict()
 
 
+def games_left(schedule, pg, season):
+    """{club: fixtures of `season` still to play} from the rows of its schedule, without those already in the box scores.
+    {} and a warning when the schedule cannot be used: none, rows without their fields, or a club of the box scores that
+    it does not know."""
+    g = pg[pg['season'] == season]
+    seen = set(g['gamecode'])
+    try:
+        known, left = set(), Counter()
+        for r in schedule:
+            sides = r['homecode'], r['awaycode']
+            known.update(sides)
+            if str(r['played']).lower() != 'true' and int(str(r['gamecode']).split('_')[-1]) not in seen:
+                left.update(sides)
+        unknown = sorted(set(g['team']) - known)
+        why = f"no fixtures of {', '.join(unknown)}" if unknown else None
+    except (KeyError, TypeError, ValueError) as e:
+        why = f'{type(e).__name__}: {e}'
+    if why:
+        print(f'WARNING schedule_{season}.json: {why}; no rest of the season')
+        return {}
+    return left
+
+
 def past_test(past, rest, k, pg, last):
     """`past` = {stat: projections.history}, `rest` = {stat: projections.rest_test}, `k` = {stat: k}."""
     stats, right = {}, {}
@@ -118,10 +145,10 @@ def _values(found, player, stat):
     return [_r(r[k]) for k in ('exp', 'lo', 'hi', 'last')]
 
 
-def season_players(found, listed, pg, year, born, team_season, now=None, mix=None):
+def season_players(found, listed, pg, year, born, team_season, now=None, mix=None, left=None):
     """The players of `listed`, sorted by code. `found` = {stat: projections.project of `year`}. With `now` (the season
-    table of `year`, by player) each has the games and averages so far, with `mix` ({stat: (k, range model)}) also the
-    rest of the season."""
+    table of `year`, by player) each has the games and averages so far, with `mix` ({stat: (k, range model)}) and `left`
+    (`games_left`) also the rest of the season."""
     names, teams = _names(pg), _clubs(pg, team_season)
     out = []
     for player in sorted(listed):
@@ -134,7 +161,8 @@ def season_players(found, listed, pg, year, born, team_season, now=None, mix=Non
             values = _values(found, player, stat)
             if now is not None:
                 rest = [None] * 3
-                if mix and stat in mix and so_far['gp'] >= REST_FROM and player in found[stat].index:
+                if (mix and stat in mix and so_far['gp'] >= REST_FROM and player in found[stat].index
+                        and left.get(teams[player], 0) >= pr.REST_LEFT):
                     k, model = mix[stat]
                     p = pr.blend(so_far['gp'], so_far[stat], found[stat].at[player, 'exp'], k)
                     low, high = pr.interval(model, p, stat)
@@ -145,9 +173,10 @@ def season_players(found, listed, pg, year, born, team_season, now=None, mix=Non
     return out
 
 
-def build(pg, tg, born, impact, current):
+def build(pg, tg, born, impact, current, schedule=None):
     """The payload of the file. `pg` = player-games, `tg` = coach_pages.team_games of them, `born` = {player: birth date},
-    `impact` = {(season, player): rating}."""
+    `impact` = {(season, player): rating},
+    `schedule` = the rows of the current season's schedule, None without one."""
     pg = pg.sort_values(['season', 'date', 'gamecode'], kind='stable')
     table = pr.season_table(pg, impact)
     avg = pr.league_average(table)
@@ -171,10 +200,12 @@ def build(pg, tg, born, impact, current):
         listed = so_far.index.intersection(found['pts'].index)
         mix = {stat: (k[stat], pr.fit_range(rest[stat]['p'], rest[stat]['miss']))
                for stat in pr.REST_STATS} if waiting else None
+        left = games_left(schedule, pg, current) if waiting else None
         names, teams = _names(pg), _clubs(pg, current)
         missed = so_far[so_far['gp'] >= REST_FROM].index.difference(listed)
         now = {'season': current, 'over': waiting is None,
-               'players': season_players(found, listed, pg, current, born, current, now=so_far, mix=mix),
+               'players': season_players(found, listed, pg, current, born, current, now=so_far, mix=mix,
+                                        left=left),
                'none': [[p, names[p], teams[p]] for p in sorted(missed)]}
     if waiting is None:
         found = projected(last + 1)
@@ -198,7 +229,7 @@ def main(argv=None):
         born = fetch_birth_dates.load(os.path.join(args.cache_dir, 'birth_dates.json'))
         impact = {(s, r['code']): r['rapm'] for s in sorted(int(s) for s in pg['season'].unique())
                   for r in load_impact(s, args.data_dir)}
-        payload = build(pg, coach_pages.team_games(pg), born, impact, CURRENT_SEASON)
+        payload = build(pg, coach_pages.team_games(pg), born, impact, CURRENT_SEASON, schedule=loaded[2])
     except ValueError as e:
         print(f'build_projections: {e}; nothing written', file=sys.stderr)
         return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1

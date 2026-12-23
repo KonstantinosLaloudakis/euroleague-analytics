@@ -41,6 +41,23 @@ def test_about_names_the_seasons_its_figures_cover():
     assert "All the figures here come from that test" in TEXT
 
 
+PLAIN = TEXT.replace("&rsquo;", "'")
+
+
+def test_what_is_fixed_and_what_is_learned():
+    assert "Nothing is set by hand" not in TEXT
+    assert "5, 4 and 3" in PLAIN and "pulled towards average" in PLAIN
+    assert "How much form and age count is learned from all earlier seasons" in PLAIN
+
+
+def test_the_limits_it_states():
+    assert "8 in 10 players who stay regulars" in PLAIN
+    assert "from 5 games, until the club has fewer than 8 left" in PLAIN
+    assert "Impact starts near average and spreads out as games are played" in PLAIN
+    assert "only after the season" in PLAIN
+    assert "retirements" in PLAIN
+
+
 def test_who_is_listed_for_next_season():
     assert "Next season's list has only players who had such a season in the one just finished" in TEXT.replace("&rsquo;", "'")
 

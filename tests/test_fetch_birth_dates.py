@@ -139,3 +139,16 @@ def test_an_unreadable_file_is_not_overwritten(tmp_path, capsys):
     p.write_text('{')
     assert fb.main([], str(p), session=people(person('BBB', '2000-03-04T00:00:00'))) == 0
     assert p.read_text() == '{' and 'WARNING' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('born', ['1900-01-01', '1968-10-01', '2005-10-02', '2030-01-01'])
+def test_a_date_giving_an_impossible_age_is_not_stored_and_replaces_nothing(path, born):
+    before = path.read_bytes()
+    s = people(person('AAA', born + 'T00:00:00'), person('BBB', born + 'T00:00:00'))
+    assert fb.fetch([2019], str(path), session=s) == 0 and path.read_bytes() == before
+
+
+@pytest.mark.parametrize('born', ['1968-10-02', '2005-10-01'])        # 50 and 14 on 1 October 2019
+def test_the_ages_at_the_ends_are_stored(path, born):
+    assert fb.fetch([2019], str(path), session=people(person('BBB', born + 'T00:00:00'))) == 1
+    assert read(path)['BBB']['birthDate'] == born + 'T00:00:00'
