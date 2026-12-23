@@ -1,6 +1,7 @@
 """What build_clubs.py and build_seasons.py share: reading the inputs of every season and writing the page files.
 
-A file that may be missing or broken (standings, series, impact) leaves a gap and a warning. `current` = CURRENT_SEASON.
+A file that may be missing or broken (standings, series, impact) leaves a gap and a warning, and so does a row the pages
+cannot use. `current` = CURRENT_SEASON.
 """
 import json
 import os
@@ -69,11 +70,22 @@ def _latest_round(d):
             for r in (rounds[max(rounds, key=int)] if rounds else [])]
 
 
+def _placed(path, season, rows):
+    """The table, or [] and a warning when a row has no place to order it by."""
+    bad = [r['code'] for r in rows if not isinstance(r['pos'], int)]
+    if bad:
+        print(f"WARNING {path}: {season}: no position for {', '.join(map(str, bad))}; table left out")
+    return [] if bad else rows
+
+
 def load_standings(cache_dir, current, started):
     """{season: {'RS': rows, 'TS': rows}}; the current season's table is the one after its latest round."""
-    out = read_json(os.path.join(cache_dir, 'final_standings.json'), _final_tables, {})
+    path = os.path.join(cache_dir, 'final_standings.json')
+    out = {s: {phase: _placed(path, s, rows) for phase, rows in phases.items()}
+           for s, phases in read_json(path, _final_tables, {}).items()}
     if started and str(current) not in out:
-        out[str(current)] = {'RS': read_json(f'standings_{current}.json', _latest_round, [])}
+        path = f'standings_{current}.json'
+        out[str(current)] = {'RS': _placed(path, current, read_json(path, _latest_round, []))}
     return out
 
 
@@ -93,13 +105,23 @@ def load_series(season, data_dir, current):
     if os.path.exists(dash):
         ids = read_json(dash, lambda d: {_pair(e): k for k, e in d['series'].items()}
                         if season != current or d['season'] == current else {}, {})
-    return [{**e, 'id': ids.get(pair, k)} for k, pair, e in series]
+    out = []
+    for k, pair, e in series:
+        if e.get('format') == 'single_game' and not e.get('games'):
+            print(f'WARNING {path}: {k} is one game, but has none; left out')
+        else:
+            out.append({**e, 'id': ids.get(pair, k)})
+    return out
 
 
 def load_impact(season, data_dir):
-    """The players of the season's impact file: [{code, rapm, wins, q}]."""
-    return read_json(os.path.join(data_dir, 'impact', f'{season}.json'),
-                     lambda d: [{k: r[k] for k in ('code', 'rapm', 'wins', 'q')} for r in d['rows']], [])
+    """The players of the season's impact file: [{code, rapm, wins, q}], without those who have no rating."""
+    path = os.path.join(data_dir, 'impact', f'{season}.json')
+    rows = read_json(path, lambda d: [{k: r[k] for k in ('code', 'rapm', 'wins', 'q')} for r in d['rows']], [])
+    bad = [r['code'] for r in rows if not isinstance(r['rapm'], (int, float))]
+    if bad:
+        print(f"WARNING {path}: no rating for {', '.join(map(str, bad))}; left out")
+    return [r for r in rows if r['code'] not in bad]
 
 
 def replay_check(data_dir, current):

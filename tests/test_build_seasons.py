@@ -327,6 +327,44 @@ def test_missing_or_broken_side_files_leave_gaps(root, capsys, content):
     assert read(root, 2018)['leaders']['impact'] == [] and read(root, 2017)['leaders']['impact']
 
 
+def test_an_impact_row_without_a_number_is_left_out_with_a_warning(root, capsys):
+    put(root / 'docs' / 'data' / 'impact' / '2018.json', {'rows': [
+        {'code': 'AAA0', 'rapm': None, 'wins': 1.0, 'q': True}, {'code': 'BBB0', 'rapm': 4.5, 'wins': 1.25, 'q': True}]})
+    assert bs.main([]) == 0
+    assert [r['code'] for r in read(root, 2018)['leaders']['impact']] == ['BBB0']
+    text = capsys.readouterr().out
+    assert 'WARNING' in text and '2018.json' in text and 'AAA0' in text
+    assert build_clubs.main([]) == 0
+
+
+@pytest.mark.parametrize('position', [None, '2'])
+def test_a_table_with_a_position_that_is_no_number_is_left_out_with_a_warning(root, capsys, position):
+    def rows(key, wins, losses):
+        return [{'code': t, key: position if t == 'BBB' else i, wins: 4 - i, losses: i - 1} for i, t in enumerate(POINTS, 1)]
+    final = json.loads((root / 'data_cache' / 'final_standings.json').read_text())
+    for r in final['2018']['RS']:
+        r['pos'] = position if r['code'] == 'BBB' else r['pos']
+    put(root / 'data_cache' / 'final_standings.json', final)
+    put(root / 'standings_2020.json', {'rounds': {'12': rows('position', 'wins', 'losses')}})
+    assert bs.main([]) == 0
+    text = capsys.readouterr().out
+    assert 'final_standings.json' in text and 'standings_2020.json' in text and 'WARNING 2018: no official table' in text
+    assert read(root, 2018)['standings']['RS'] == read(root, 2020)['standings']['RS'] == []
+    assert read(root, 2017)['standings']['RS'] and read(root, 2018)['ratings']
+    assert build_clubs.main([]) == 0
+
+
+@pytest.mark.parametrize('games', [[], None])
+def test_a_one_game_series_without_its_game_is_left_out_with_a_warning(root, capsys, games):
+    entries = {**FINAL_FOUR, 'third': {**FINAL_FOUR['third'], 'games': games}}
+    put(root / 'docs' / 'data' / 'series' / '2018.json', {'season': 2018, 'series': entries})
+    assert bs.main([]) == 0
+    assert [e['id'] for e in read(root, 2018)['series']] == ['sf1', 'sf2', 'final']
+    text = capsys.readouterr().out
+    assert 'WARNING' in text and '2018.json' in text and 'third' in text
+    assert build_clubs.main([]) == 0
+
+
 def test_a_missing_series_file_is_a_warning(root, capsys):
     (root / 'docs' / 'data' / 'series' / '2018.json').unlink()
     assert bs.main([]) == 0
