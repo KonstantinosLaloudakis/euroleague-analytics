@@ -180,7 +180,7 @@ One season: header with champion, final score, format in one line ("24 teams, 4 
 quarterfinals", from the data); a short summary by the same story rules (champion and its rating rank, best team, biggest surprise =
 lowest-rated Final Four team, tightest final); final standings from the official tables, by group and phase; playoffs as compact
 results linking to Series; ratings of all teams; stat leaders (PTS, REB, AST, STL, BLK, PIR per game, impact), minimum
-half of the team's games; best single games; league trends against the season before (pace, points, 3-point share). Every team links to its
+half of the most games any club played that season; best single games; league trends against the season before (pace, points, 3-point share). Every team links to its
 team-season. 2019-20 and 2021-22 carry their notes. The current season shows "so far" and links to the Season Hub.
 
 Data: `docs/data/season_pages/index.json` and `{S}.json`, by `build_seasons.py` using the same helpers. Links in: Records,

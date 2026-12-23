@@ -123,20 +123,34 @@ def appearances(code, team, gcs, pts, season=2012, **more):
     return [(season, gc, team, 'ZZZ', 80, 70, code, code, pts, more) for gc in gcs]
 
 
-def test_leaders_need_half_of_the_games_of_their_club():
-    pg, tg = season_lines(appearances('EVER', 'AAA', range(1, 11), 5) + appearances('HALF', 'AAA', range(1, 6), 9)
-                          + appearances('LESS', 'AAA', range(1, 5), 30) + appearances('ODD', 'BBB', range(11, 13), 20)
-                          + appearances('REST', 'BBB', range(11, 16), 1))
+def test_leaders_need_half_of_the_most_games_any_club_played():
+    # BBB played 12 games and AAA 10: 6 are needed, also from a player of AAA
+    pg, tg = season_lines(appearances('EVER', 'AAA', range(1, 11), 5) + appearances('HALF', 'AAA', range(1, 7), 9)
+                          + appearances('LESS', 'AAA', range(1, 6), 30) + appearances('REST', 'BBB', range(11, 23), 1))
+    assert seasons.min_gp(tg, 2012) == 6
     out = seasons.leaders(pg, tg, [], 2012)
     assert list(out) == ['pts', 'reb', 'ast', 'stl', 'blk', 'pir', 'impact'] and out['impact'] == []
-    assert [(r['code'], r['gp'], r['v']) for r in out['pts']] == [('HALF', 5, 9.0), ('EVER', 10, 5.0), ('REST', 5, 1.0)]
-    assert out['ast'] == []         # nobody has any
+    assert [(r['code'], r['gp'], r['v']) for r in out['pts']] == [('HALF', 6, 9.0), ('EVER', 10, 5.0), ('REST', 12, 1.0)]
+    assert {r['code'] for r in out['reb']} == {'HALF', 'EVER', 'REST'} and out['ast'] == []     # nobody has an assist
     assert [r['code'] for r in seasons.leaders(pg, tg, [], 2012, n=1)['pts']] == ['HALF']
 
 
-def test_leaders_of_two_clubs_are_judged_by_the_main_one_with_all_their_games():
+def test_most_of_a_short_season_is_not_enough():
+    pg, tg = season_lines(appearances('SHORT', 'AAA', range(1, 7), 20) + appearances('ALL', 'AAA', range(1, 11), 1)
+                          + appearances('LONG', 'BBB', range(11, 40), 9))
+    assert seasons.min_gp(tg, 2012) == 15           # half of 29, rounded up
+    assert [r['code'] for r in seasons.leaders(pg, tg, [], 2012)['pts']] == ['LONG']
+
+
+def test_early_in_a_season_there_are_leaders_too():
+    pg, tg = season_lines(appearances('A', 'AAA', [1], 9) + appearances('B', 'BBB', [2], 7))
+    assert seasons.min_gp(tg, 2012) == 1 and [r['code'] for r in seasons.leaders(pg, tg, [], 2012)['pts']] == ['A', 'B']
+    assert seasons.min_gp(tg, 2013) is None
+
+
+def test_games_for_two_clubs_count_together_and_the_main_one_comes_first():
     pg, tg = season_lines(appearances('MOVED', 'BBB', range(1, 3), 9) + appearances('MOVED', 'AAA', range(11, 14), 4)
-                          + appearances('A', 'AAA', range(11, 21), 1) + appearances('B', 'BBB', range(1, 21), 1))
+                          + appearances('A', 'AAA', range(11, 21), 1) + appearances('B', 'BBB', range(1, 10), 1))
     top = seasons.leaders(pg, tg, [], 2012)['pts'][0]
     assert top == {'code': 'MOVED', 'name': 'MOVED', 'team': 'AAA', 'teams': ['AAA', 'BBB'], 'gp': 5, 'v': 6.0}
     # as many games for both: the later club is the main one
@@ -163,14 +177,16 @@ def test_annulled_games_count_for_players():
     gone = [(2021, gc, 'CSK', 'BAR', 80, 70, 'RUS', 'RUS', 20) for gc in (1, 2)]
     kept = [(2021, 1, 'BAR', 'CSK', 70, 80, 'CAT', 'CAT', 30), (2021, 3, 'BAR', 'MAD', 70, 60, 'CAT', 'CAT', 10),
             (2021, 2, 'BAR', 'CSK', 70, 80, 'X', 'X', 0)]
-    out = seasons.leaders(*season_lines(gone + kept), [], 2021)['pts']
+    pg, tg = season_lines(gone + kept)
+    assert seasons.min_gp(tg, 2021) == 2            # half of the three of BAR, two of them annulled
+    out = seasons.leaders(pg, tg, [], 2021)['pts']
     assert [(r['code'], r['gp'], r['v']) for r in out] == [('CAT', 2, 20.0), ('RUS', 2, 20.0)]
 
 
 def test_impact_leaders_are_the_qualified_rows():
-    pg, tg = season_lines([line for c in 'ABCD' for line in appearances(c, 'AAA', (1, 2), 8)])
+    pg, tg = season_lines([line for c in 'ABCD' for line in appearances(c, 'AAA', (1, 2, 3), 8)] + appearances('FEW', 'AAA', [1], 8))
     impact = [{'code': c, 'team': 'AAA', 'teams': ['AAA'], 'rapm': v, 'wins': 1, 'q': q}
-              for c, v, q in (('A', 1.25, True), ('B', 9.0, False), ('C', 3.5, True), ('D', 3.5, True), ('GONE', 9, True))]
+              for c, v, q in (('A', 1.25, True), ('B', 9.0, False), ('C', 3.5, True), ('D', 3.5, True), ('GONE', 9, True), ('FEW', 9, True))]
     out = seasons.leaders(pg, tg, impact, 2012)['impact']
     assert [(r['code'], r['v']) for r in out] == [('C', 3.5), ('D', 3.5), ('A', 1.25)]
     assert set(out[0]) == {'code', 'name', 'team', 'teams', 'gp', 'v'}
@@ -356,6 +372,13 @@ def test_leaders_average_what_their_game_logs_and_career_rows_say(real):  # noqa
                 career = [x for x in read('careers', f"{r['code']}.json")['seasons'] if x['season_code'] == f'E{s}']
                 if 2019 <= s <= 2025 and len(career) == 1:
                     assert (career[0]['gp'], career[0][field]) == (r['gp'], r['v']), (s, k, r)
+
+
+def test_known_scoring_leaders(real):  # noqa: F811
+    pg, tg, _ = real
+    known = {2007: 'TEU', 2009: '001925', 2010: 'ANB', 2011: '002014', 2015: '002100', 2019: '007200', 2021: '002580', 2024: '011987'}
+    assert {s: seasons.leaders(pg, tg, [], s, n=1)['pts'][0]['code'] for s in known} == known
+    assert (seasons.min_gp(tg, 2015), seasons.min_gp(tg, 2021)) == (16, 20)
 
 
 def test_an_exact_half_is_rounded_as_on_the_careers_pages():

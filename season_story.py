@@ -113,8 +113,9 @@ def _surprise(data):
     low = [t for t in _ranked(data) if t['reached'] in ('ff', 'final', 'title')][-1]
     if low['rank'] < SURPRISE_RANK or low['code'] == f['winner']:
         return
-    who = 'the losing finalist' if low['code'] == f['loser'] else _t(low['code'])
-    yield _fact(data, 'surprise', f"The biggest surprise of the Final Four was {who}, only {_nth(low['rank'])} by rating.")
+    who = ('The losing finalist was the surprise of the Final Four' if low['code'] == f['loser'] else
+           f"The biggest surprise of the Final Four was {_t(low['code'])}")
+    yield _fact(data, 'surprise', f"{who}, only {_nth(low['rank'])} by rating.")
 
 
 def _expelled(data):

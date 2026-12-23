@@ -96,7 +96,7 @@ def test_only_the_lowest_of_two_surprises():
 
 
 def test_a_surprising_finalist_and_a_surprising_champion():
-    assert told(season(1, 10))['surprise'] == 'The biggest surprise of the Final Four was the losing finalist, only 10th by rating.'
+    assert told(season(1, 10))['surprise'] == 'The losing finalist was the surprise of the Final Four, only 10th by rating.'
     assert 'surprise' not in told(season(8, 2, (7, 1)))         # the first sentence has said it
 
 
@@ -276,7 +276,7 @@ def test_every_number_of_the_real_summaries(real, summaries):  # noqa: F811
             low = max(four, key=rank.get)
             assert ('surprise' in out) == (rank[low] >= 7 and low != won), s
             if 'surprise' in out:
-                assert ('losing finalist' if low == lost else f'{{t:{low}}}') in out['surprise'] and f'only {rank[low]}th by rating' in out['surprise']
+                assert ('The losing finalist was the surprise' if low == lost else f'{{t:{low}}}') in out['surprise'] and f'only {rank[low]}th by rating' in out['surprise']
             m = margins[s]
             assert ('final' in out) == (m <= 3 or ot or m == max(margins.values())) or ongoing or len(summaries[s]) == 5, s
             if 'final' in out and not ongoing:
@@ -288,10 +288,11 @@ def test_every_number_of_the_real_summaries(real, summaries):  # noqa: F811
         code = re.findall(r'\{p:(\w+)\}', out['scorer'])[0]
         assert f"over {avg.loc[code, 'size']} games" in out['scorer']
         assert float(re.findall(r'averaging ([\d.]+)', out['scorer'])[0]) == pytest.approx(avg.loc[code, 'sum'] / avg.loc[code, 'size'], abs=0.0501)
-        # nobody with a higher average played half of the games of any club he was at
-        games = mine.groupby('team')['gamecode'].nunique()
+        # nobody with a higher average played half of the most games of any club
+        most = mine.groupby('team')['gamecode'].nunique().max()
+        assert 2 * avg.loc[code, 'size'] >= most, s
         for p, r in avg[avg['sum'] / avg['size'] > avg.loc[code, 'sum'] / avg.loc[code, 'size']].iterrows():
-            assert 2 * r['size'] < max(games[t] for t in mine[mine['player_id'] == p]['team'].unique()), (s, p)
+            assert 2 * r['size'] < most, (s, p)
     assert {s for s, facts in summaries.items() if any(f['kind'] == 'expelled' for f in facts)} == {2021}
 
 

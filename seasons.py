@@ -68,12 +68,19 @@ def _average(total, games):
     return float((Decimal(int(total)) / int(games)).quantize(Decimal('0.1'), ROUND_HALF_EVEN))
 
 
+def min_gp(tg, season):
+    """Games a player needs to be a season leader: half of the most games any club played, annulled ones included. None
+    without games."""
+    most = tg[tg['season'] == season].groupby('team').size().max()
+    return None if most != most else int(most + 1) // 2
+
+
 def leaders(pg, tg, impact, season, n=10):
     """{stat: top `n`, [{code, name, team, teams, gp, v}]} for LEADERS (per game) and `impact`.
 
-    A player needs half of the games of his main club: the one he played most games for, the later one if level. v is over
-    all his games, whichever club. On a tie more games come first. `teams`: main club first. impact = the rows of the
-    season's impact file, which mark who qualifies (`q`)."""
+    A player needs `min_gp` games, for whichever club; v is over all of them. On a tie more games come first. `teams` starts
+    with his main club: the one he played most games for, the later one if level. impact = the rows of the season's impact
+    file; they also need its own mark (`q`)."""
     g = pg[pg['season'] == season].sort_values(['date', 'gamecode'], kind='stable', ignore_index=True)
     if g.empty:
         return {k: [] for k in LEADERS + ['impact']}
@@ -81,17 +88,15 @@ def leaders(pg, tg, impact, season, n=10):
     for (code, team), s in g.groupby(['player_id', 'team']):
         spells.setdefault(code, []).append((-len(s), -s.index.max(), team))
     clubs_of = {code: [t for _, _, t in sorted(found)] for code, found in spells.items()}
-    played = tg[tg['season'] == season].groupby('team').size()
     t = g.groupby('player_id')[LEADERS].sum()
     t['gp'] = g.groupby('player_id').size()
-    t = t[2 * t['gp'] >= played.reindex([clubs_of[c][0] for c in t.index]).to_numpy()]
+    t = t[t['gp'] >= min_gp(tg, season)]
 
     top = {}
     for k in LEADERS:
         by = t[t[k] > 0].assign(v=lambda d: d[k] / d['gp']).sort_values(['v', 'gp', 'player_id'], ascending=[False, False, True])
         top[k] = [(c, gp, _average(total, gp)) for c, gp, total in zip(by.index[:n], by['gp'], by[k])]
-    gp = g.groupby('player_id').size()
-    rated = [(r['code'], gp[r['code']], r['rapm']) for r in impact if r['q'] and r['code'] in gp.index]
+    rated = [(r['code'], t.at[r['code'], 'gp'], r['rapm']) for r in impact if r['q'] and r['code'] in t.index]
     top['impact'] = sorted(rated, key=lambda r: (-r[2], -r[1], r[0]))[:n]
     names = clubs.player_names(pg, {c for found in top.values() for c, _, _ in found})
     return {k: [{'code': c, 'name': names[c], 'team': clubs_of[c][0], 'teams': clubs_of[c], 'gp': int(games), 'v': float(v)}
