@@ -57,12 +57,15 @@ def game_states(game):
     return np.vstack(out)
 
 
+PBP_COLUMNS = ['Gamecode', 'PERIOD', 'MINUTE', 'MARKERTIME', 'PLAYTYPE', 'POINTS_A', 'POINTS_B']
+
+
 def season_states(season):
     """States of one season: secs, margin, strength, neutral, y (home won), game."""
     with open(STRENGTH_PATH, encoding='utf-8') as f:
         strengths = json.load(f)[str(season)]
     pbp = pd.read_csv(f'data_cache/pbp_{season}.csv', low_memory=False,
-                      usecols=['Gamecode', 'PERIOD', 'MARKERTIME', 'POINTS_A', 'POINTS_B'])
+                      usecols=PBP_COLUMNS)
     frames = []
     for gc, game in pbp.groupby('Gamecode', sort=False):
         entry = strengths.get(str(int(gc)))

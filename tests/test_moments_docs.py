@@ -29,7 +29,7 @@ def test_about_has_big_moments_section():
     assert "Scoring WPA" in sec
     assert "last 5 minutes" in sec
     assert "totals are not wins" in sec
-    assert "earlier formula" in sec
+    assert "same win-probability model" in sec
 
 
 def test_claude_md_documents_big_moments():

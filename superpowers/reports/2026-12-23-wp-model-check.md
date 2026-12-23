@@ -1,7 +1,8 @@
 # Win-probability model: what is wrong and what beats it (2026-12-23)
 
 **Verdict: retraining the current model on the corrected play order gains nothing. Replace it with a four-parameter
-formula that knows both teams' strength, and fix two data faults found on the way.** Nothing is rebuilt yet.
+formula that knows both teams' strength, and fix the data faults found on the way.** Built and rebuilt for every season on
+2026-12-23; see "What was built" at the end.
 
 ## Faults found
 
@@ -53,3 +54,40 @@ Strength: Elo with home edge 60, margin of victory and 75% carry-over (0.4685); 
 Replay (every season), Big Moments, WPA and through it the MVP race, Game Control and its history, title-odds series
 probabilities (`export_dashboard_data.py`, with their Platt correction to refit), and the garbage-time flags, so Lineups,
 On/Off, Rotations, Timeouts and the impact ratings. `GT_WP` must be rechecked: the formula reaches 0.5% more often.
+
+## More faults found while building
+
+4. **Start-of-period rows read as 0:00 in WPA.** Their clock is blank. The 4th quarter opened at 0% or 100%, and the next
+   player was charged or credited with the jump back.
+5. **Several overtimes on one clock.** The feed calls every overtime period 5, so the second one ran on the first one's
+   clock (20 games since 2007-08, up to four overtimes: Madrid-Efes 130-126 in 2023-24). `pbp_order.number_overtimes` numbers them from MINUTE and the
+   clock, for every script that walks play-by-play.
+6. **Wrong clocks.** About 1,150 games have at least one play stamped with a clock that does not fit its neighbours
+   (2,537 plays); Replay now holds the last trusted clock.
+7. **Last season's Elo carry-over was stuck at March 2026** (Olympiacos 1592, should be 1628). Current Elo moves by up to
+   21 points and Oracle win chances by up to 5.6. Refitting the Oracle gives practically the same coefficients, so they stay.
+
+## Garbage time: is 0.5% still the right line?
+
+Games since 2011-12, equal teams, trailing by 15 or more:
+
+| | Median start | Median lead | Trailing team won | Got within 5 |
+|---|---|---|---|---|
+| Old model at 0.5% | 720 s left | 17 | 15 games | 9.0% |
+| Formula at 0.5% | 360 s left | 18 | 3 games | 1.6% |
+
+The old model called games over too early. `GT_WP` stays at 0.005. Since 2007-08: 2,075 of 5,223 games have garbage time.
+
+## Playoff match-up odds
+
+253 playoff games since 2013-14, log loss: the Oracle's game model 0.6211, the method on the site (old model plus a
+correction) 0.6308, home rate only 0.6616. Match-up odds now come from `oracle_model.game_forecast`, so the page and the
+Oracle agree. Favourites get longer odds than before (average game chance 0.596 -> 0.677).
+
+## What was built
+
+- `wp_model_utils.py` (formula), `fit_wp_model.py` (fit; `--check` = each season from earlier ones), `team_strength.py`
+  (ratings for every game, run by every refresh and before Replay).
+- Replay and WPA start from the pre-game chance. Garbage time, lineups and timeouts use equal teams.
+- Game Control scores every game from a level start (score and clock only). With the pre-game chance, an underdog's
+  wire-to-wire win counted as a comeback and a big favourite as dominant before tip-off.

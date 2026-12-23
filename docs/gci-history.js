@@ -65,9 +65,7 @@ function mergeCurrentSeason(hist, dashboard) {
     const avg_gci_spread_cur = gcis.length > 1
         ? Math.max(...gcis) - Math.min(...gcis)
         : 0;
-    const game_count_cur = gcArr.length > 0
-        ? Math.max(...gcArr.map(t => (t.game_log || []).length))
-        : 0;
+    const game_count_cur = Math.round(gcArr.reduce((s, t) => s + (t.game_log || []).length, 0) / 2);   // each game is in two logs
 
     hist.league_trends.seasons.push(yr);
     hist.league_trends.avg_drama.push(parseFloat(avg_drama_cur.toFixed(4)));
@@ -136,10 +134,10 @@ function renderHero() {
             unit: '',
         },
         {
-            label: 'Comebacks per Season',
-            data: lt.comeback_count,
+            label: 'Comebacks per 100 Games',     // seasons differ in length, and the current one is still going
+            data: lt.comeback_count.map((c, i) => lt.game_count[i] ? 100 * c / lt.game_count[i] : 0),
             color: '#f1c40f',
-            format: v => Math.round(v),
+            format: v => v.toFixed(1),
             unit: '',
         },
         {

@@ -26,7 +26,7 @@ def parse_marker_time(marker_str, period):
         parts = str(marker_str).split(':')
         minutes = int(parts[0])
         seconds = int(parts[1])
-        period_seconds_left = minutes * 60 + seconds
+        period_seconds_left = max(minutes * 60 + seconds, 0)     # the feed once wrote 00:-1
         if period <= 4:
             remaining_periods = 4 - period
             total_remaining = period_seconds_left + remaining_periods * 600

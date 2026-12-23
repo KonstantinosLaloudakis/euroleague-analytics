@@ -154,3 +154,24 @@ def test_in_play_order_keeps_row_order_when_index_is_not_unique():
     df = pd.concat([pd.DataFrame({'Gamecode': [1, 1], 'NUMBEROFPLAY': [2, 1]}),
                     pd.DataFrame({'Gamecode': [2, 2], 'NUMBEROFPLAY': [4, 3]})])
     assert list(in_play_order(df)['NUMBEROFPLAY']) == [2, 1, 4, 3]
+
+
+def test_overtimes_are_numbered():
+    """The feed writes PERIOD 5 for every overtime; MINUTE and the clock say which one it is."""
+    rows = [(4, 'EP', None, 41), (5, 'BP', None, 41), (5, '2FGM', '05:00', 41), (5, '2FGM', '00:00', 46), (5, 'EP', None, 46),
+            (5, 'BP', None, 46), (5, '2FGM', '04:59', 46), (5, '2FGM', '00:01', 50), (5, 'EP', None, 51),
+            (5, 'BP', None, 51), (5, '3FGM', '02:30', 53), (5, 'EG', None, 56)]
+    df = pd.DataFrame(rows, columns=['PERIOD', 'PLAYTYPE', 'MARKERTIME', 'MINUTE'])
+    once = in_play_order(df)
+    assert once.PERIOD.tolist() == [4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7]
+    assert in_play_order(once).PERIOD.tolist() == once.PERIOD.tolist()
+    assert df.PERIOD.tolist() == [4] + [5] * 11
+
+
+def test_column_lists_keep_what_numbers_the_overtimes():
+    """Without one of these, number_overtimes leaves every overtime as period 5."""
+    import build_big_moments
+    import build_timeouts
+    import fit_wp_model
+    for mod in (build_big_moments, build_timeouts, fit_wp_model):
+        assert {'PERIOD', 'MINUTE', 'MARKERTIME', 'PLAYTYPE'} <= set(mod.PBP_COLUMNS), mod.__name__

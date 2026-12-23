@@ -25,7 +25,7 @@ from season_config import ALL_SEASONS
 
 OUT_DIR = os.path.join('docs', 'data', 'moments')
 PBP_COLUMNS = ['Gamecode', 'Phase', 'Round', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYER_ID', 'PLAYTYPE', 'MARKERTIME',
-               'POINTS_A', 'POINTS_B', 'PERIOD']
+               'POINTS_A', 'POINTS_B', 'PERIOD', 'MINUTE']
 BEST_KEYS = ['swing', 'season', 'gamecode', 'phase', 'round', 'period', 'clock', 'shot', 'ft', 'team', 'opp',
              'before', 'after']
 

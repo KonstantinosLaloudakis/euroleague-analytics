@@ -13,6 +13,7 @@ import os
 import statistics
 
 from season_config import CURRENT_SEASON
+from wp_model_utils import predict_wp_batch
 
 
 SEASON = str(CURRENT_SEASON)
@@ -39,14 +40,25 @@ def load_game_results():
     return games
 
 
+def level_start(timeline):
+    """The plays with `w` recomputed from score and clock alone, as if the teams were equal on a neutral court.
+
+    Replay's own curve starts from the pre-game chance. Here that would call an underdog's wire-to-wire win a
+    comeback and give a favourite control before tip-off."""
+    if not timeline:
+        return timeline
+    w = predict_wp_batch([p['a'] - p['b'] for p in timeline], [p['s'] for p in timeline], 0.0)
+    return [{**p, 'w': round(float(v), 4)} for p, v in zip(timeline, w)]
+
+
 def load_wp_timeline(gamecode):
-    """Load WP replay timeline for a single game. Returns list of play dicts or None."""
+    """Load WP replay timeline for a single game, from a level start. Returns list of play dicts or None."""
     path = os.path.join(WP_DATA_DIR, f"{gamecode}.json")
     if not os.path.exists(path):
         return None, None, None
     with open(path, 'r', encoding='utf-8') as f:
         data = json.load(f)
-    return data.get('timeline', []), data.get('ta'), data.get('tb')
+    return level_start(data.get('timeline', [])), data.get('ta'), data.get('tb')
 
 
 def compute_game_metrics(timeline, winner_is_home):

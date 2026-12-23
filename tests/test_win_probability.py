@@ -156,3 +156,15 @@ def test_game_states_carry_the_score_between_plays():
     assert at[2370] == 2 and at[2130] == 2 and at[2100] == -1 and at[1500] == -1 and at[30] == 0
     assert s[-9:, 1].tolist() == [0] + [2] * 8 and s[-1, 0] == 30
     assert fit_wp_model.game_states(g.assign(MARKERTIME='05:00')) is None        # a minute-only clock
+
+
+def test_game_control_starts_level():
+    """An underdog that leads all the way made no comeback, whatever its chance before tip-off."""
+    from calculate_gci import compute_game_metrics, level_start
+    plays = [{'e': 0, 's': 2400, 'a': 0, 'b': 0, 'p': 1, 'w': 0.1}, {'e': 1200, 's': 1200, 'a': 40, 'b': 30, 'p': 2, 'w': 0.4},
+             {'e': 2400, 's': 0, 'a': 80, 'b': 70, 'p': 4, 'w': 1.0}]
+    level = level_start(plays)
+    assert level[0]['w'] == 0.5 and level[-1]['w'] == 1.0 and level[1]['w'] == pytest.approx(0.79, abs=0.01)
+    assert compute_game_metrics(plays, True)['comeback'] == 0.9
+    assert compute_game_metrics(level, True)['comeback'] == 0.5
+    assert plays[0]['w'] == 0.1         # the replay file's own curve is left alone

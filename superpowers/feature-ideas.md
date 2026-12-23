@@ -199,3 +199,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   final, a summary written by rules from the data, playoffs, official standings, team ratings, stat leaders, best games,
   pace and scoring against the season before; linked from the Season Hub, Series, Records and team-season pages.
   Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2).
+- **Win-probability formula** (2026-12-23, `feat/wp-retrain`): one four-number formula (score, clock, home court, team strength) replaced the
+  300-tree model for Replay, Big Moments, the MVP race's WPA, Game Control, garbage time and playoff match-ups; every season rebuilt.
+  Log loss 0.483 -> 0.469 on 1,243 games. Also fixed: team strength missing since March 2026, overtime mixed into the 4th quarter in
+  Replay, several overtimes on one clock (20 games), last season's Elo carry-over. Report: `superpowers/reports/2026-12-23-wp-model-check.md`.
+  Follow-ups: the Oracle still gives the listed home team a home edge in Final Four games; `data_cache/pbp_2012.csv` lacks game 207.

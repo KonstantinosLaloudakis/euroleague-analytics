@@ -17,6 +17,7 @@ from season_config import COMPLETED_SEASONS
 
 from calculate_gci import (
     compute_game_metrics,
+    level_start,
     aggregate_team_profiles,
     compute_gci_ratings,
 )
@@ -118,7 +119,7 @@ def load_season_games(season_dir):
             'away_score': int(away_score),
             'winner': winner,
         }
-        timelines[gamecode] = timeline
+        timelines[gamecode] = level_start(timeline)
 
     return games, timelines
 

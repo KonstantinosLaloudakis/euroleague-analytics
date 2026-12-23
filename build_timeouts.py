@@ -27,7 +27,8 @@ from lineup_utils import _garbage_rows
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 OUT_DIR = os.path.join('docs', 'data', 'timeouts')
-PBP_COLUMNS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYTYPE', 'MARKERTIME', 'POINTS_A', 'POINTS_B', 'PERIOD', 'PLAYER_ID']
+PBP_COLUMNS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYTYPE', 'MARKERTIME', 'POINTS_A', 'POINTS_B', 'PERIOD', 'MINUTE',
+               'PLAYER_ID']
 
 
 def build_season(season, wp, cache_dir='data_cache', names=None):
