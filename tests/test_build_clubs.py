@@ -175,6 +175,7 @@ def test_team_season_file(root):
     assert [g['replay'] for g in page['games'][1:]] == [False] * 3
     assert sum(p['pts'] for p in page['roster']) == sum(g['pf'] for g in page['games'])
     first, last = read(root, 'AAA/2016.json'), read(root, 'AAA/2020.json')
+    assert all(g['replay'] for g in last['games'])      # the files of this season come later
     assert first['prev'] is None and last['next'] is None and last['series'] == []
 
 
@@ -208,6 +209,40 @@ def test_before_the_first_game_last_season_stays_the_latest(root, capsys):
     index = read(root, 'index.json')
     assert index['season'] == 2018 and index['current'] == [] and all(c['a'] for c in index['clubs'])
     assert read(root, 'AAA.json')['active'] and read(root, 'AAA/2018.json')['next'] is None
+
+
+def schedule(root, played, left=2):
+    put(root / 'schedule_2020.json', [{'gamecode': f'E2020_{gc}', 'round': 'RS', 'played': 'true' if gc <= played else 'false',
+                                       'homecode': 'AAA', 'awaycode': 'BBB'} for gc in range(1, played + left + 1)])
+
+
+@pytest.mark.parametrize('games', [None, 0, 3, 4])
+def test_too_few_games_of_the_current_season_keep_the_old_files(root, capsys, games):
+    schedule(root, 6)
+    assert bc.main([]) == 0
+    before = files(root)
+    path = root / 'data_cache' / 'player_games_2020.csv'
+    path.unlink() if games is None else write(root, 2020, [r for r in round_robin(2020) if r['gamecode'] <= games])
+    capsys.readouterr()
+    assert bc.main([]) == 0 and files(root) == before
+    assert f'WARNING 2020: box scores of {games or 0} games, but 6 played in the schedule' in capsys.readouterr().out
+
+
+def test_a_few_games_behind_the_schedule_still_builds(root):
+    schedule(root, 6)
+    write(root, 2020, [r for r in round_robin(2020) if r['gamecode'] <= 5])     # 83%
+    assert bc.main([]) == 0
+    assert sum(len(read(root, f'{t}/2020.json')['games']) for t in TEAMS) == 10
+
+
+@pytest.mark.parametrize('content', [None, '[]', '{'])
+def test_no_guard_without_played_games_in_the_schedule(root, content):
+    (root / 'data_cache' / 'player_games_2020.csv').unlink()
+    if content is None:
+        schedule(root, 0)
+    else:
+        (root / 'schedule_2020.json').write_text(content)
+    assert bc.main([]) == 0 and read(root, 'index.json')['season'] == 2018
 
 
 @pytest.mark.parametrize('season, code', [(2020, 0), (2018, 1)])
@@ -302,7 +337,8 @@ def test_season_rows_add_up_to_the_totals(built):
 
 
 def test_roster_points_are_the_team_points(built):
-    # the league's box scores of these seasons leave out a player with points
+    # The league's box scores of these seasons leave out a player with points. At the season rollover, add the clubs of the
+    # newly completed season here when its box scores are incomplete too.
     short = {('BAM', 2007): 2, ('LIE', 2007): 2, ('PAN', 2007): 2, ('ZAL', 2009): 1, ('OLY', 2010): 14, ('UNK', 2011): 2}
     found = {k: sum(g['pf'] for g in p['games']) - sum(r['pts'] for r in p['roster'])
              for k, p in built[2].items() if k[1] in COMPLETED_SEASONS}
