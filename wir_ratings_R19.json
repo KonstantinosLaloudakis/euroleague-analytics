@@ -110,8 +110,8 @@
         "WIR":12.8571428571,
         "WIR_40":26.6469282013,
         "WIR_Rank":6,
-        "PIR_Rank":39,
-        "Rank_Diff":33
+        "PIR_Rank":37,
+        "Rank_Diff":31
     },
     {
         "player.code":"013369",
@@ -148,8 +148,8 @@
         "WIR":13.7666666667,
         "WIR_40":26.280623608,
         "WIR_Rank":8,
-        "PIR_Rank":78,
-        "Rank_Diff":70
+        "PIR_Rank":79,
+        "Rank_Diff":71
     },
     {
         "player.code":"000796",
@@ -209,25 +209,6 @@
         "Rank_Diff":-7
     },
     {
-        "player.code":"003842",
-        "player.name":"LESSORT, MATHIAS",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":18,
-        "mins_played":22.5148148148,
-        "pointsScored":10.8888888889,
-        "assists":1.6666666667,
-        "totalRebounds":5.8888888889,
-        "TS%":64.9178590355,
-        "pir":16.6666666667,
-        "PIR_40":29.6101332456,
-        "WIR":14.5555555556,
-        "WIR_40":25.8595163678,
-        "WIR_Rank":12,
-        "PIR_Rank":10,
-        "Rank_Diff":-2
-    },
-    {
         "player.code":"012788",
         "player.name":"OTURU, DAN",
         "player.team.name":"HTA",
@@ -242,9 +223,9 @@
         "PIR_40":27.8322925959,
         "WIR":13.9631578947,
         "WIR_40":25.8178574325,
-        "WIR_Rank":13,
+        "WIR_Rank":12,
         "PIR_Rank":15,
-        "Rank_Diff":2
+        "Rank_Diff":3
     },
     {
         "player.code":"013855",
@@ -261,9 +242,9 @@
         "PIR_40":26.0668618087,
         "WIR":10.6769230769,
         "WIR_40":25.6601448159,
-        "WIR_Rank":14,
+        "WIR_Rank":13,
         "PIR_Rank":23,
-        "Rank_Diff":9
+        "Rank_Diff":10
     },
     {
         "player.code":"011981",
@@ -280,28 +261,28 @@
         "PIR_40":25.8971141782,
         "WIR":9.4055555556,
         "WIR_40":25.4905897114,
-        "WIR_Rank":15,
+        "WIR_Rank":14,
         "PIR_Rank":24,
-        "Rank_Diff":9
+        "Rank_Diff":10
     },
     {
-        "player.code":"011194",
-        "player.name":"PETRUSEV, FILIP",
+        "player.code":"012796",
+        "player.name":"KABENGELE, MFIONDU",
         "player.team.name":"DUB",
         "player.team.code":"DUB",
-        "gamesPlayed":17,
-        "mins_played":15.6647058824,
-        "pointsScored":9.2352941176,
-        "assists":0.9411764706,
-        "totalRebounds":3.2352941176,
-        "TS%":69.4444444444,
-        "pir":12.2352941176,
-        "PIR_40":31.2429590687,
-        "WIR":9.9294117647,
-        "WIR_40":25.3548629365,
-        "WIR_Rank":16,
-        "PIR_Rank":6,
-        "Rank_Diff":-10
+        "gamesPlayed":19,
+        "mins_played":22.9684210526,
+        "pointsScored":12.9473684211,
+        "assists":1.0,
+        "totalRebounds":8.1052631579,
+        "TS%":60.9756097561,
+        "pir":17.1578947368,
+        "PIR_40":29.8808432631,
+        "WIR":14.6105263158,
+        "WIR_40":25.4445462878,
+        "WIR_Rank":15,
+        "PIR_Rank":9,
+        "Rank_Diff":-6
     },
     {
         "player.code":"012640",
@@ -318,9 +299,28 @@
         "PIR_40":29.975020816,
         "WIR":16.0666666667,
         "WIR_40":25.347298304,
-        "WIR_Rank":17,
-        "PIR_Rank":9,
+        "WIR_Rank":16,
+        "PIR_Rank":8,
         "Rank_Diff":-8
+    },
+    {
+        "player.code":"003842",
+        "player.name":"LESSORT, MATHIAS",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":19,
+        "mins_played":22.8780701754,
+        "pointsScored":11.0,
+        "assists":1.6315789474,
+        "totalRebounds":6.0526315789,
+        "TS%":64.8907103825,
+        "pir":16.8421052632,
+        "PIR_40":29.4467236686,
+        "WIR":14.4789473684,
+        "WIR_40":25.3149802538,
+        "WIR_Rank":17,
+        "PIR_Rank":10,
+        "Rank_Diff":-7
     },
     {
         "player.code":"013385",
@@ -342,23 +342,23 @@
         "Rank_Diff":0
     },
     {
-        "player.code":"012796",
-        "player.name":"KABENGELE, MFIONDU",
+        "player.code":"011194",
+        "player.name":"PETRUSEV, FILIP",
         "player.team.name":"DUB",
         "player.team.code":"DUB",
         "gamesPlayed":18,
-        "mins_played":22.9638888889,
-        "pointsScored":13.0,
-        "assists":0.9444444444,
-        "totalRebounds":8.3888888889,
-        "TS%":60.7098381071,
-        "pir":17.2222222222,
-        "PIR_40":29.9987903714,
-        "WIR":14.4555555556,
-        "WIR_40":25.1796298536,
+        "mins_played":15.7361111111,
+        "pointsScored":8.8888888889,
+        "assists":1.0555555556,
+        "totalRebounds":3.3888888889,
+        "TS%":67.2043010753,
+        "pir":12.0,
+        "PIR_40":30.5030891439,
+        "WIR":9.8555555556,
+        "WIR_40":25.0520741395,
         "WIR_Rank":19,
-        "PIR_Rank":8,
-        "Rank_Diff":-11
+        "PIR_Rank":7,
+        "Rank_Diff":-12
     },
     {
         "player.code":"012707",
@@ -433,8 +433,8 @@
         "WIR":15.2111111111,
         "WIR_40":24.5992587879,
         "WIR_Rank":23,
-        "PIR_Rank":7,
-        "Rank_Diff":-16
+        "PIR_Rank":6,
+        "Rank_Diff":-17
     },
     {
         "player.code":"011052",
@@ -471,8 +471,8 @@
         "WIR":13.5526315789,
         "WIR_40":23.8859042245,
         "WIR_Rank":25,
-        "PIR_Rank":46,
-        "Rank_Diff":21
+        "PIR_Rank":44,
+        "Rank_Diff":19
     },
     {
         "player.code":"013289",
@@ -509,8 +509,8 @@
         "WIR":10.16,
         "WIR_40":23.5124710723,
         "WIR_Rank":27,
-        "PIR_Rank":37,
-        "Rank_Diff":10
+        "PIR_Rank":36,
+        "Rank_Diff":9
     },
     {
         "player.code":"012731",
@@ -528,8 +528,8 @@
         "WIR":10.0421052632,
         "WIR_40":23.5059801858,
         "WIR_Rank":28,
-        "PIR_Rank":52,
-        "Rank_Diff":24
+        "PIR_Rank":51,
+        "Rank_Diff":23
     },
     {
         "player.code":"013278",
@@ -566,8 +566,8 @@
         "WIR":13.9777777778,
         "WIR_40":23.405558355,
         "WIR_Rank":30,
-        "PIR_Rank":58,
-        "Rank_Diff":28
+        "PIR_Rank":57,
+        "Rank_Diff":27
     },
     {
         "player.code":"012403",
@@ -585,8 +585,8 @@
         "WIR":10.2055555556,
         "WIR_40":23.3628318584,
         "WIR_Rank":31,
-        "PIR_Rank":42,
-        "Rank_Diff":11
+        "PIR_Rank":39,
+        "Rank_Diff":8
     },
     {
         "player.code":"014124",
@@ -642,8 +642,8 @@
         "WIR":10.1777777778,
         "WIR_40":23.1764271783,
         "WIR_Rank":34,
-        "PIR_Rank":81,
-        "Rank_Diff":47
+        "PIR_Rank":83,
+        "Rank_Diff":49
     },
     {
         "player.code":"005791",
@@ -665,6 +665,25 @@
         "Rank_Diff":-21
     },
     {
+        "player.code":"011085",
+        "player.name":"ROGKAVOPOULOS, NIKOLAOS",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":10,
+        "mins_played":12.88,
+        "pointsScored":5.9,
+        "assists":1.0,
+        "totalRebounds":1.8,
+        "TS%":69.3791157103,
+        "pir":6.6,
+        "PIR_40":20.4968944099,
+        "WIR":7.45,
+        "WIR_40":23.1366459627,
+        "WIR_Rank":36,
+        "PIR_Rank":76,
+        "Rank_Diff":40
+    },
+    {
         "player.code":"007230",
         "player.name":"SEDEKERSKIS, TADAS",
         "player.team.name":"BAS",
@@ -679,9 +698,9 @@
         "PIR_40":26.1751775448,
         "WIR":11.37,
         "WIR_40":23.070679743,
-        "WIR_Rank":36,
+        "WIR_Rank":37,
         "PIR_Rank":20,
-        "Rank_Diff":-16
+        "Rank_Diff":-17
     },
     {
         "player.code":"011305",
@@ -698,9 +717,9 @@
         "PIR_40":21.977625406,
         "WIR":11.7,
         "WIR_40":22.8004330567,
-        "WIR_Rank":37,
-        "PIR_Rank":61,
-        "Rank_Diff":24
+        "WIR_Rank":38,
+        "PIR_Rank":60,
+        "Rank_Diff":22
     },
     {
         "player.code":"014163",
@@ -717,9 +736,28 @@
         "PIR_40":18.115787225,
         "WIR":9.5,
         "WIR_40":22.7301858577,
-        "WIR_Rank":38,
-        "PIR_Rank":104,
+        "WIR_Rank":39,
+        "PIR_Rank":105,
         "Rank_Diff":66
+    },
+    {
+        "player.code":"001926",
+        "player.name":"SLOUKAS, KOSTAS",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":10,
+        "mins_played":12.23,
+        "pointsScored":4.5,
+        "assists":2.9,
+        "totalRebounds":0.9,
+        "TS%":61.2745098039,
+        "pir":5.2,
+        "PIR_40":17.0073589534,
+        "WIR":6.91,
+        "WIR_40":22.6001635323,
+        "WIR_Rank":40,
+        "PIR_Rank":116,
+        "Rank_Diff":76
     },
     {
         "player.code":"015165",
@@ -736,9 +774,9 @@
         "PIR_40":16.8363618649,
         "WIR":10.65,
         "WIR_40":22.4134067326,
-        "WIR_Rank":39,
-        "PIR_Rank":117,
-        "Rank_Diff":78
+        "WIR_Rank":41,
+        "PIR_Rank":118,
+        "Rank_Diff":77
     },
     {
         "player.code":"009846",
@@ -755,9 +793,9 @@
         "PIR_40":28.0550243662,
         "WIR":15.9157894737,
         "WIR_40":22.3848004441,
-        "WIR_Rank":40,
+        "WIR_Rank":42,
         "PIR_Rank":13,
-        "Rank_Diff":-27
+        "Rank_Diff":-29
     },
     {
         "player.code":"013370",
@@ -774,9 +812,9 @@
         "PIR_40":22.0730249241,
         "WIR":11.8470588235,
         "WIR_40":22.2275360986,
-        "WIR_Rank":41,
-        "PIR_Rank":59,
-        "Rank_Diff":18
+        "WIR_Rank":43,
+        "PIR_Rank":58,
+        "Rank_Diff":15
     },
     {
         "player.code":"014008",
@@ -793,9 +831,9 @@
         "PIR_40":21.6426322541,
         "WIR":12.5105263158,
         "WIR_40":22.1743693396,
-        "WIR_Rank":42,
+        "WIR_Rank":44,
         "PIR_Rank":64,
-        "Rank_Diff":22
+        "Rank_Diff":20
     },
     {
         "player.code":"006661",
@@ -812,9 +850,9 @@
         "PIR_40":20.8167367755,
         "WIR":13.0526315789,
         "WIR_40":22.1568700443,
-        "WIR_Rank":43,
+        "WIR_Rank":45,
         "PIR_Rank":74,
-        "Rank_Diff":31
+        "Rank_Diff":29
     },
     {
         "player.code":"015396",
@@ -831,9 +869,9 @@
         "PIR_40":21.781512605,
         "WIR":9.9272727273,
         "WIR_40":22.0235294118,
-        "WIR_Rank":44,
+        "WIR_Rank":46,
         "PIR_Rank":62,
-        "Rank_Diff":18
+        "Rank_Diff":16
     },
     {
         "player.code":"011284",
@@ -850,9 +888,9 @@
         "PIR_40":25.8797701298,
         "WIR":11.8333333333,
         "WIR_40":22.0055530445,
-        "WIR_Rank":45,
+        "WIR_Rank":47,
         "PIR_Rank":25,
-        "Rank_Diff":-20
+        "Rank_Diff":-22
     },
     {
         "player.code":"011196",
@@ -869,9 +907,9 @@
         "PIR_40":25.5524306951,
         "WIR":7.5666666667,
         "WIR_40":21.8883085577,
-        "WIR_Rank":46,
+        "WIR_Rank":48,
         "PIR_Rank":30,
-        "Rank_Diff":-16
+        "Rank_Diff":-18
     },
     {
         "player.code":"014178",
@@ -888,66 +926,9 @@
         "PIR_40":19.8746333889,
         "WIR":11.3142857143,
         "WIR_40":21.8620967278,
-        "WIR_Rank":47,
-        "PIR_Rank":83,
-        "Rank_Diff":36
-    },
-    {
-        "player.code":"006540",
-        "player.name":"MUSA, DZANAN",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":11,
-        "mins_played":19.5015151515,
-        "pointsScored":9.5454545455,
-        "assists":2.8181818182,
-        "totalRebounds":2.9090909091,
-        "TS%":57.7939233818,
-        "pir":11.0,
-        "PIR_40":22.5623494678,
-        "WIR":10.6272727273,
-        "WIR_40":21.7978401057,
-        "WIR_Rank":48,
-        "PIR_Rank":56,
-        "Rank_Diff":8
-    },
-    {
-        "player.code":"007975",
-        "player.name":"FRANCISCO, SYLVAIN",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":18,
-        "mins_played":23.225,
-        "pointsScored":13.5,
-        "assists":4.5,
-        "totalRebounds":2.5555555556,
-        "TS%":54.2895442359,
-        "pir":13.8888888889,
-        "PIR_40":23.9205836622,
-        "WIR":12.65,
-        "WIR_40":21.7868675996,
         "WIR_Rank":49,
-        "PIR_Rank":40,
-        "Rank_Diff":-9
-    },
-    {
-        "player.code":"007866",
-        "player.name":"MITOGLOU, KONSTANTINOS",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":12,
-        "mins_played":12.0819444444,
-        "pointsScored":5.9166666667,
-        "assists":0.8333333333,
-        "totalRebounds":2.8333333333,
-        "TS%":61.9330076762,
-        "pir":7.0833333333,
-        "PIR_40":23.450971376,
-        "WIR":6.5416666667,
-        "WIR_40":21.6576618002,
-        "WIR_Rank":50,
-        "PIR_Rank":47,
-        "Rank_Diff":-3
+        "PIR_Rank":85,
+        "Rank_Diff":36
     },
     {
         "player.code":"010545",
@@ -964,9 +945,9 @@
         "PIR_40":25.5557864118,
         "WIR":9.6333333333,
         "WIR_40":21.6164554332,
-        "WIR_Rank":51,
+        "WIR_Rank":50,
         "PIR_Rank":29,
-        "Rank_Diff":-22
+        "Rank_Diff":-21
     },
     {
         "player.code":"004554",
@@ -983,9 +964,9 @@
         "PIR_40":25.7622653935,
         "WIR":8.5375,
         "WIR_40":21.589726704,
-        "WIR_Rank":52,
+        "WIR_Rank":51,
         "PIR_Rank":27,
-        "Rank_Diff":-25
+        "Rank_Diff":-24
     },
     {
         "player.code":"013380",
@@ -1002,9 +983,9 @@
         "PIR_40":19.1304347826,
         "WIR":14.7,
         "WIR_40":21.528604119,
-        "WIR_Rank":53,
-        "PIR_Rank":90,
-        "Rank_Diff":37
+        "WIR_Rank":52,
+        "PIR_Rank":91,
+        "Rank_Diff":39
     },
     {
         "player.code":"013667",
@@ -1021,9 +1002,9 @@
         "PIR_40":25.3120056249,
         "WIR":10.1933333333,
         "WIR_40":21.5011425558,
-        "WIR_Rank":54,
+        "WIR_Rank":53,
         "PIR_Rank":31,
-        "Rank_Diff":-23
+        "Rank_Diff":-22
     },
     {
         "player.code":"015162",
@@ -1040,9 +1021,28 @@
         "PIR_40":21.3486018097,
         "WIR":11.6533333333,
         "WIR_40":21.4467563008,
-        "WIR_Rank":55,
+        "WIR_Rank":54,
         "PIR_Rank":67,
-        "Rank_Diff":12
+        "Rank_Diff":13
+    },
+    {
+        "player.code":"007866",
+        "player.name":"MITOGLOU, KONSTANTINOS",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":13,
+        "mins_played":11.3628205128,
+        "pointsScored":5.4615384615,
+        "assists":0.7692307692,
+        "totalRebounds":2.6923076923,
+        "TS%":60.8710562414,
+        "pir":6.4615384615,
+        "PIR_40":22.7462484486,
+        "WIR":6.0923076923,
+        "WIR_40":21.446462823,
+        "WIR_Rank":55,
+        "PIR_Rank":54,
+        "Rank_Diff":-1
     },
     {
         "player.code":"013384",
@@ -1060,8 +1060,8 @@
         "WIR":11.5777777778,
         "WIR_40":21.3880692752,
         "WIR_Rank":56,
-        "PIR_Rank":54,
-        "Rank_Diff":-2
+        "PIR_Rank":53,
+        "Rank_Diff":-3
     },
     {
         "player.code":"008099",
@@ -1079,8 +1079,8 @@
         "WIR":12.4277777778,
         "WIR_40":21.3182973316,
         "WIR_Rank":57,
-        "PIR_Rank":49,
-        "Rank_Diff":-8
+        "PIR_Rank":47,
+        "Rank_Diff":-10
     },
     {
         "player.code":"009862",
@@ -1098,8 +1098,8 @@
         "WIR":12.5416666667,
         "WIR_40":21.3135068154,
         "WIR_Rank":58,
-        "PIR_Rank":45,
-        "Rank_Diff":-13
+        "PIR_Rank":43,
+        "Rank_Diff":-15
     },
     {
         "player.code":"015163",
@@ -1117,8 +1117,8 @@
         "WIR":11.6538461538,
         "WIR_40":21.2955370739,
         "WIR_Rank":59,
-        "PIR_Rank":43,
-        "Rank_Diff":-16
+        "PIR_Rank":40,
+        "Rank_Diff":-19
     },
     {
         "player.code":"011214",
@@ -1136,8 +1136,8 @@
         "WIR":8.4647058824,
         "WIR_40":21.2124562373,
         "WIR_Rank":60,
-        "PIR_Rank":80,
-        "Rank_Diff":20
+        "PIR_Rank":81,
+        "Rank_Diff":21
     },
     {
         "player.code":"007553",
@@ -1174,8 +1174,27 @@
         "WIR":9.1230769231,
         "WIR_40":21.0735174354,
         "WIR_Rank":62,
-        "PIR_Rank":115,
-        "Rank_Diff":53
+        "PIR_Rank":117,
+        "Rank_Diff":55
+    },
+    {
+        "player.code":"007975",
+        "player.name":"FRANCISCO, SYLVAIN",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":19,
+        "mins_played":23.4894736842,
+        "pointsScored":13.3157894737,
+        "assists":4.4736842105,
+        "totalRebounds":2.7368421053,
+        "TS%":53.6289638799,
+        "pir":13.7368421053,
+        "PIR_40":23.3923369931,
+        "WIR":12.3368421053,
+        "WIR_40":21.0082903876,
+        "WIR_Rank":63,
+        "PIR_Rank":46,
+        "Rank_Diff":-17
     },
     {
         "player.code":"011987",
@@ -1192,8 +1211,8 @@
         "PIR_40":20.3456146071,
         "WIR":11.9277777778,
         "WIR_40":21.0009781545,
-        "WIR_Rank":63,
-        "PIR_Rank":76,
+        "WIR_Rank":64,
+        "PIR_Rank":77,
         "Rank_Diff":13
     },
     {
@@ -1211,9 +1230,9 @@
         "PIR_40":21.0341805434,
         "WIR":11.5368421053,
         "WIR_40":20.9576926141,
-        "WIR_Rank":64,
+        "WIR_Rank":65,
         "PIR_Rank":73,
-        "Rank_Diff":9
+        "Rank_Diff":8
     },
     {
         "player.code":"015166",
@@ -1230,9 +1249,9 @@
         "PIR_40":18.6507936508,
         "WIR":12.1692307692,
         "WIR_40":20.9259259259,
-        "WIR_Rank":65,
-        "PIR_Rank":97,
-        "Rank_Diff":32
+        "WIR_Rank":66,
+        "PIR_Rank":99,
+        "Rank_Diff":33
     },
     {
         "player.code":"008384",
@@ -1249,9 +1268,9 @@
         "PIR_40":23.8956934018,
         "WIR":7.8785714286,
         "WIR_40":20.9182141446,
-        "WIR_Rank":66,
-        "PIR_Rank":41,
-        "Rank_Diff":-25
+        "WIR_Rank":67,
+        "PIR_Rank":38,
+        "Rank_Diff":-29
     },
     {
         "player.code":"012720",
@@ -1268,8 +1287,8 @@
         "PIR_40":19.6205086799,
         "WIR":9.5277777778,
         "WIR_40":20.7710940654,
-        "WIR_Rank":67,
-        "PIR_Rank":86,
+        "WIR_Rank":68,
+        "PIR_Rank":87,
         "Rank_Diff":19
     },
     {
@@ -1287,28 +1306,9 @@
         "PIR_40":17.1328379394,
         "WIR":11.4666666667,
         "WIR_40":20.6796359689,
-        "WIR_Rank":68,
-        "PIR_Rank":114,
-        "Rank_Diff":46
-    },
-    {
-        "player.code":"012774",
-        "player.name":"NUNN, KENDRICK",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":12,
-        "mins_played":23.5375,
-        "pointsScored":16.75,
-        "assists":2.4166666667,
-        "totalRebounds":2.75,
-        "TS%":65.5149934811,
-        "pir":14.5833333333,
-        "PIR_40":24.7831474597,
-        "WIR":12.1333333333,
-        "WIR_40":20.6195786865,
         "WIR_Rank":69,
-        "PIR_Rank":36,
-        "Rank_Diff":-33
+        "PIR_Rank":114,
+        "Rank_Diff":45
     },
     {
         "player.code":"012609",
@@ -1326,8 +1326,8 @@
         "WIR":12.95,
         "WIR_40":20.6075173014,
         "WIR_Rank":70,
-        "PIR_Rank":60,
-        "Rank_Diff":-10
+        "PIR_Rank":59,
+        "Rank_Diff":-11
     },
     {
         "player.code":"014735",
@@ -1345,8 +1345,46 @@
         "WIR":10.4733333333,
         "WIR_40":20.5942757265,
         "WIR_Rank":71,
-        "PIR_Rank":53,
-        "Rank_Diff":-18
+        "PIR_Rank":52,
+        "Rank_Diff":-19
+    },
+    {
+        "player.code":"006540",
+        "player.name":"MUSA, DZANAN",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":12,
+        "mins_played":19.6708333333,
+        "pointsScored":9.5,
+        "assists":2.5833333333,
+        "totalRebounds":3.0,
+        "TS%":57.4133763094,
+        "pir":10.75,
+        "PIR_40":21.8597754713,
+        "WIR":10.125,
+        "WIR_40":20.5888582927,
+        "WIR_Rank":72,
+        "PIR_Rank":61,
+        "Rank_Diff":-11
+    },
+    {
+        "player.code":"011212",
+        "player.name":"OKOBO, ELIE",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":19,
+        "mins_played":25.8938596491,
+        "pointsScored":10.5789473684,
+        "assists":4.1578947368,
+        "totalRebounds":2.0,
+        "TS%":59.650997151,
+        "pir":12.2631578947,
+        "PIR_40":18.9437311562,
+        "WIR":13.3052631579,
+        "WIR_40":20.5535417866,
+        "WIR_Rank":73,
+        "PIR_Rank":94,
+        "Rank_Diff":21
     },
     {
         "player.code":"014741",
@@ -1363,8 +1401,8 @@
         "PIR_40":13.3570379532,
         "WIR":6.91875,
         "WIR_40":20.536445853,
-        "WIR_Rank":72,
-        "PIR_Rank":178,
+        "WIR_Rank":74,
+        "PIR_Rank":180,
         "Rank_Diff":106
     },
     {
@@ -1382,28 +1420,9 @@
         "PIR_40":21.3362661534,
         "WIR":7.1538461538,
         "WIR_40":20.4564201265,
-        "WIR_Rank":73,
+        "WIR_Rank":75,
         "PIR_Rank":68,
-        "Rank_Diff":-5
-    },
-    {
-        "player.code":"011212",
-        "player.name":"OKOBO, ELIE",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":18,
-        "mins_played":25.6888888889,
-        "pointsScored":10.3333333333,
-        "assists":4.1666666667,
-        "totalRebounds":1.8888888889,
-        "TS%":58.9652548821,
-        "pir":11.9444444444,
-        "PIR_40":18.598615917,
-        "WIR":13.1055555556,
-        "WIR_40":20.4065743945,
-        "WIR_Rank":74,
-        "PIR_Rank":98,
-        "Rank_Diff":24
+        "Rank_Diff":-7
     },
     {
         "player.code":"007831",
@@ -1420,9 +1439,9 @@
         "PIR_40":23.3373553836,
         "WIR":12.6052631579,
         "WIR_40":20.3988927532,
-        "WIR_Rank":75,
-        "PIR_Rank":50,
-        "Rank_Diff":-25
+        "WIR_Rank":76,
+        "PIR_Rank":48,
+        "Rank_Diff":-28
     },
     {
         "player.code":"011244",
@@ -1439,8 +1458,8 @@
         "PIR_40":19.2847442282,
         "WIR":8.8352941176,
         "WIR_40":20.3983703033,
-        "WIR_Rank":76,
-        "PIR_Rank":88,
+        "WIR_Rank":77,
+        "PIR_Rank":89,
         "Rank_Diff":12
     },
     {
@@ -1458,8 +1477,8 @@
         "PIR_40":20.3153988868,
         "WIR":12.1555555556,
         "WIR_40":20.2968460111,
-        "WIR_Rank":77,
-        "PIR_Rank":77,
+        "WIR_Rank":78,
+        "PIR_Rank":78,
         "Rank_Diff":0
     },
     {
@@ -1477,9 +1496,28 @@
         "PIR_40":25.8771179189,
         "WIR":7.5923076923,
         "WIR_40":20.2704090365,
-        "WIR_Rank":78,
+        "WIR_Rank":79,
         "PIR_Rank":26,
-        "Rank_Diff":-52
+        "Rank_Diff":-53
+    },
+    {
+        "player.code":"012774",
+        "player.name":"NUNN, KENDRICK",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":13,
+        "mins_played":24.2923076923,
+        "pointsScored":17.1538461538,
+        "assists":2.3846153846,
+        "totalRebounds":2.7692307692,
+        "TS%":63.9775074593,
+        "pir":14.3076923077,
+        "PIR_40":23.5592146928,
+        "WIR":12.3076923077,
+        "WIR_40":20.2659911336,
+        "WIR_Rank":80,
+        "PIR_Rank":42,
+        "Rank_Diff":-38
     },
     {
         "player.code":"015164",
@@ -1496,9 +1534,9 @@
         "PIR_40":23.1168189676,
         "WIR":9.4944444444,
         "WIR_40":20.2598172388,
-        "WIR_Rank":79,
-        "PIR_Rank":51,
-        "Rank_Diff":-28
+        "WIR_Rank":81,
+        "PIR_Rank":50,
+        "Rank_Diff":-31
     },
     {
         "player.code":"003958",
@@ -1515,9 +1553,9 @@
         "PIR_40":23.5712471425,
         "WIR":10.4947368421,
         "WIR_40":20.2590805182,
-        "WIR_Rank":80,
-        "PIR_Rank":44,
-        "Rank_Diff":-36
+        "WIR_Rank":82,
+        "PIR_Rank":41,
+        "Rank_Diff":-41
     },
     {
         "player.code":"015103",
@@ -1534,8 +1572,8 @@
         "PIR_40":18.7525043409,
         "WIR":6.6421052632,
         "WIR_40":20.2270602377,
-        "WIR_Rank":81,
-        "PIR_Rank":95,
+        "WIR_Rank":83,
+        "PIR_Rank":97,
         "Rank_Diff":14
     },
     {
@@ -1553,9 +1591,9 @@
         "PIR_40":20.1796292758,
         "WIR":7.3111111111,
         "WIR_40":20.118478884,
-        "WIR_Rank":82,
-        "PIR_Rank":79,
-        "Rank_Diff":-3
+        "WIR_Rank":84,
+        "PIR_Rank":80,
+        "Rank_Diff":-4
     },
     {
         "player.code":"011927",
@@ -1572,9 +1610,9 @@
         "PIR_40":15.6920179935,
         "WIR":8.8944444444,
         "WIR_40":20.0983366461,
-        "WIR_Rank":83,
-        "PIR_Rank":137,
-        "Rank_Diff":54
+        "WIR_Rank":85,
+        "PIR_Rank":138,
+        "Rank_Diff":53
     },
     {
         "player.code":"013374",
@@ -1591,9 +1629,9 @@
         "PIR_40":22.5054099543,
         "WIR":7.3105263158,
         "WIR_40":20.0384707862,
-        "WIR_Rank":84,
-        "PIR_Rank":57,
-        "Rank_Diff":-27
+        "WIR_Rank":86,
+        "PIR_Rank":56,
+        "Rank_Diff":-30
     },
     {
         "player.code":"014802",
@@ -1610,8 +1648,8 @@
         "PIR_40":13.8728323699,
         "WIR":7.5894736842,
         "WIR_40":20.0046242775,
-        "WIR_Rank":85,
-        "PIR_Rank":170,
+        "WIR_Rank":87,
+        "PIR_Rank":172,
         "Rank_Diff":85
     },
     {
@@ -1629,9 +1667,9 @@
         "PIR_40":18.9793648832,
         "WIR":13.4666666667,
         "WIR_40":19.9678734709,
-        "WIR_Rank":86,
-        "PIR_Rank":92,
-        "Rank_Diff":6
+        "WIR_Rank":88,
+        "PIR_Rank":93,
+        "Rank_Diff":5
     },
     {
         "player.code":"007960",
@@ -1648,9 +1686,9 @@
         "PIR_40":21.140472879,
         "WIR":5.98,
         "WIR_40":19.9610570236,
-        "WIR_Rank":87,
+        "WIR_Rank":89,
         "PIR_Rank":71,
-        "Rank_Diff":-16
+        "Rank_Diff":-18
     },
     {
         "player.code":"015168",
@@ -1667,8 +1705,8 @@
         "PIR_40":17.8877794966,
         "WIR":9.825,
         "WIR_40":19.895935874,
-        "WIR_Rank":88,
-        "PIR_Rank":106,
+        "WIR_Rank":90,
+        "PIR_Rank":108,
         "Rank_Diff":18
     },
     {
@@ -1686,9 +1724,9 @@
         "PIR_40":16.7487151745,
         "WIR":9.575,
         "WIR_40":19.8907222072,
-        "WIR_Rank":89,
-        "PIR_Rank":119,
-        "Rank_Diff":30
+        "WIR_Rank":91,
+        "PIR_Rank":120,
+        "Rank_Diff":29
     },
     {
         "player.code":"009783",
@@ -1705,9 +1743,9 @@
         "PIR_40":21.4603356764,
         "WIR":9.6277777778,
         "WIR_40":19.8881078755,
-        "WIR_Rank":90,
+        "WIR_Rank":92,
         "PIR_Rank":66,
-        "Rank_Diff":-24
+        "Rank_Diff":-26
     },
     {
         "player.code":"011219",
@@ -1724,9 +1762,9 @@
         "PIR_40":21.1269768156,
         "WIR":8.9833333333,
         "WIR_40":19.8618148319,
-        "WIR_Rank":91,
+        "WIR_Rank":93,
         "PIR_Rank":72,
-        "Rank_Diff":-19
+        "Rank_Diff":-21
     },
     {
         "player.code":"002328",
@@ -1743,9 +1781,9 @@
         "PIR_40":21.5305313243,
         "WIR":9.25,
         "WIR_40":19.8057097542,
-        "WIR_Rank":92,
+        "WIR_Rank":94,
         "PIR_Rank":65,
-        "Rank_Diff":-27
+        "Rank_Diff":-29
     },
     {
         "player.code":"011078",
@@ -1762,8 +1800,8 @@
         "PIR_40":14.2517814727,
         "WIR":9.6333333333,
         "WIR_40":19.7700712589,
-        "WIR_Rank":93,
-        "PIR_Rank":163,
+        "WIR_Rank":95,
+        "PIR_Rank":165,
         "Rank_Diff":70
     },
     {
@@ -1781,8 +1819,8 @@
         "PIR_40":14.5020260183,
         "WIR":8.9,
         "WIR_40":19.739816592,
-        "WIR_Rank":94,
-        "PIR_Rank":154,
+        "WIR_Rank":96,
+        "PIR_Rank":156,
         "Rank_Diff":60
     },
     {
@@ -1800,28 +1838,28 @@
         "PIR_40":25.1692815855,
         "WIR":11.7,
         "WIR_40":19.7093311313,
-        "WIR_Rank":95,
+        "WIR_Rank":97,
         "PIR_Rank":32,
-        "Rank_Diff":-63
+        "Rank_Diff":-65
     },
     {
-        "player.code":"011286",
-        "player.name":"BACON, DWAYNE",
+        "player.code":"001133",
+        "player.name":"SHENGELIA, TORNIKE",
         "player.team.name":"DUB",
         "player.team.code":"DUB",
         "gamesPlayed":18,
-        "mins_played":25.8787037037,
-        "pointsScored":15.1666666667,
-        "assists":2.5,
-        "totalRebounds":3.7222222222,
-        "TS%":58.4732693626,
-        "pir":15.5555555556,
-        "PIR_40":24.0437940535,
-        "WIR":12.7444444444,
-        "WIR_40":19.6987369852,
-        "WIR_Rank":96,
-        "PIR_Rank":38,
-        "Rank_Diff":-58
+        "mins_played":16.2953703704,
+        "pointsScored":7.8333333333,
+        "assists":1.3333333333,
+        "totalRebounds":2.8888888889,
+        "TS%":61.0283933518,
+        "pir":8.1666666667,
+        "PIR_40":20.0465935565,
+        "WIR":7.9888888889,
+        "WIR_40":19.6102051253,
+        "WIR_Rank":98,
+        "PIR_Rank":82,
+        "Rank_Diff":-16
     },
     {
         "player.code":"006591",
@@ -1838,8 +1876,8 @@
         "PIR_40":13.070115725,
         "WIR":8.4,
         "WIR_40":19.6051735875,
-        "WIR_Rank":97,
-        "PIR_Rank":187,
+        "WIR_Rank":99,
+        "PIR_Rank":189,
         "Rank_Diff":90
     },
     {
@@ -1857,8 +1895,8 @@
         "PIR_40":15.7535975764,
         "WIR":10.7833333333,
         "WIR_40":19.6011108306,
-        "WIR_Rank":98,
-        "PIR_Rank":134,
+        "WIR_Rank":100,
+        "PIR_Rank":136,
         "Rank_Diff":36
     },
     {
@@ -1876,8 +1914,8 @@
         "PIR_40":14.392549739,
         "WIR":9.625,
         "WIR_40":19.5569352335,
-        "WIR_Rank":99,
-        "PIR_Rank":159,
+        "WIR_Rank":101,
+        "PIR_Rank":161,
         "Rank_Diff":60
     },
     {
@@ -1895,8 +1933,8 @@
         "PIR_40":16.5624746286,
         "WIR":11.7941176471,
         "WIR_40":19.5339774296,
-        "WIR_Rank":100,
-        "PIR_Rank":123,
+        "WIR_Rank":102,
+        "PIR_Rank":125,
         "Rank_Diff":23
     },
     {
@@ -1914,8 +1952,8 @@
         "PIR_40":12.8770716585,
         "WIR":5.2307692308,
         "WIR_40":19.4586860618,
-        "WIR_Rank":101,
-        "PIR_Rank":190,
+        "WIR_Rank":103,
+        "PIR_Rank":192,
         "Rank_Diff":89
     },
     {
@@ -1933,8 +1971,8 @@
         "PIR_40":19.8800342759,
         "WIR":8.7230769231,
         "WIR_40":19.4344473008,
-        "WIR_Rank":102,
-        "PIR_Rank":82,
+        "WIR_Rank":104,
+        "PIR_Rank":84,
         "Rank_Diff":-20
     },
     {
@@ -1952,28 +1990,9 @@
         "PIR_40":23.3952702703,
         "WIR":12.7388888889,
         "WIR_40":19.3665540541,
-        "WIR_Rank":103,
-        "PIR_Rank":48,
-        "Rank_Diff":-55
-    },
-    {
-        "player.code":"001133",
-        "player.name":"SHENGELIA, TORNIKE",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":17,
-        "mins_played":16.1715686275,
-        "pointsScored":7.7647058824,
-        "assists":1.2941176471,
-        "totalRebounds":2.7647058824,
-        "TS%":61.3154960981,
-        "pir":7.9411764706,
-        "PIR_40":19.6423158533,
-        "WIR":7.7882352941,
-        "WIR_40":19.2640193998,
-        "WIR_Rank":104,
-        "PIR_Rank":85,
-        "Rank_Diff":-19
+        "WIR_Rank":105,
+        "PIR_Rank":45,
+        "Rank_Diff":-60
     },
     {
         "player.code":"014029",
@@ -1990,9 +2009,9 @@
         "PIR_40":13.7088831987,
         "WIR":6.2384615385,
         "WIR_40":19.1688004727,
-        "WIR_Rank":105,
-        "PIR_Rank":173,
-        "Rank_Diff":68
+        "WIR_Rank":106,
+        "PIR_Rank":175,
+        "Rank_Diff":69
     },
     {
         "player.code":"006739",
@@ -2009,28 +2028,28 @@
         "PIR_40":14.2802886441,
         "WIR":9.9526315789,
         "WIR_40":19.151791366,
-        "WIR_Rank":106,
-        "PIR_Rank":161,
-        "Rank_Diff":55
+        "WIR_Rank":107,
+        "PIR_Rank":163,
+        "Rank_Diff":56
     },
     {
-        "player.code":"011204",
-        "player.name":"GRANT, JERIAN",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":16,
-        "mins_played":13.9677083333,
-        "pointsScored":5.1875,
-        "assists":2.0625,
-        "totalRebounds":1.125,
-        "TS%":58.2210998878,
-        "pir":6.0,
-        "PIR_40":17.1824893728,
-        "WIR":6.68125,
-        "WIR_40":19.1334178537,
-        "WIR_Rank":107,
-        "PIR_Rank":113,
-        "Rank_Diff":6
+        "player.code":"011286",
+        "player.name":"BACON, DWAYNE",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":19,
+        "mins_played":25.1868421053,
+        "pointsScored":14.5263157895,
+        "assists":2.3684210526,
+        "totalRebounds":3.6315789474,
+        "TS%":57.1854798608,
+        "pir":14.6315789474,
+        "PIR_40":23.236861352,
+        "WIR":12.0210526316,
+        "WIR_40":19.0910040748,
+        "WIR_Rank":108,
+        "PIR_Rank":49,
+        "Rank_Diff":-59
     },
     {
         "player.code":"013290",
@@ -2047,9 +2066,9 @@
         "PIR_40":14.9447693307,
         "WIR":8.1388888889,
         "WIR_40":19.0383365822,
-        "WIR_Rank":108,
-        "PIR_Rank":146,
-        "Rank_Diff":38
+        "WIR_Rank":109,
+        "PIR_Rank":148,
+        "Rank_Diff":39
     },
     {
         "player.code":"013389",
@@ -2066,9 +2085,9 @@
         "PIR_40":16.1577694662,
         "WIR":8.3285714286,
         "WIR_40":19.0302618157,
-        "WIR_Rank":109,
-        "PIR_Rank":129,
-        "Rank_Diff":20
+        "WIR_Rank":110,
+        "PIR_Rank":131,
+        "Rank_Diff":21
     },
     {
         "player.code":"007200",
@@ -2085,8 +2104,8 @@
         "PIR_40":19.045379732,
         "WIR":9.6142857143,
         "WIR_40":18.9889489772,
-        "WIR_Rank":110,
-        "PIR_Rank":91,
+        "WIR_Rank":111,
+        "PIR_Rank":92,
         "Rank_Diff":-19
     },
     {
@@ -2104,9 +2123,9 @@
         "PIR_40":16.4882927513,
         "WIR":9.4,
         "WIR_40":18.9783614525,
-        "WIR_Rank":111,
-        "PIR_Rank":124,
-        "Rank_Diff":13
+        "WIR_Rank":112,
+        "PIR_Rank":126,
+        "Rank_Diff":14
     },
     {
         "player.code":"015140",
@@ -2123,8 +2142,8 @@
         "PIR_40":18.4525262387,
         "WIR":7.1777777778,
         "WIR_40":18.9211618257,
-        "WIR_Rank":112,
-        "PIR_Rank":99,
+        "WIR_Rank":113,
+        "PIR_Rank":100,
         "Rank_Diff":-13
     },
     {
@@ -2142,9 +2161,9 @@
         "PIR_40":18.6871887732,
         "WIR":8.6,
         "WIR_40":18.6871887732,
-        "WIR_Rank":113,
-        "PIR_Rank":96,
-        "Rank_Diff":-17
+        "WIR_Rank":114,
+        "PIR_Rank":98,
+        "Rank_Diff":-16
     },
     {
         "player.code":"014015",
@@ -2161,9 +2180,9 @@
         "PIR_40":12.7811954825,
         "WIR":5.64,
         "WIR_40":18.6429161693,
-        "WIR_Rank":114,
-        "PIR_Rank":194,
-        "Rank_Diff":80
+        "WIR_Rank":115,
+        "PIR_Rank":196,
+        "Rank_Diff":81
     },
     {
         "player.code":"011218",
@@ -2180,9 +2199,9 @@
         "PIR_40":16.4528036562,
         "WIR":7.9909090909,
         "WIR_40":18.5410441202,
-        "WIR_Rank":115,
-        "PIR_Rank":125,
-        "Rank_Diff":10
+        "WIR_Rank":116,
+        "PIR_Rank":127,
+        "Rank_Diff":11
     },
     {
         "player.code":"011980",
@@ -2199,9 +2218,9 @@
         "PIR_40":13.6311506745,
         "WIR":7.4421052632,
         "WIR_40":18.533122167,
-        "WIR_Rank":116,
-        "PIR_Rank":175,
-        "Rank_Diff":59
+        "WIR_Rank":117,
+        "PIR_Rank":177,
+        "Rank_Diff":60
     },
     {
         "player.code":"007201",
@@ -2218,8 +2237,8 @@
         "PIR_40":17.3974241678,
         "WIR":6.85,
         "WIR_40":18.5122105708,
-        "WIR_Rank":117,
-        "PIR_Rank":112,
+        "WIR_Rank":118,
+        "PIR_Rank":113,
         "Rank_Diff":-5
     },
     {
@@ -2237,9 +2256,28 @@
         "PIR_40":19.7722705961,
         "WIR":6.3888888889,
         "WIR_40":18.4862692565,
-        "WIR_Rank":118,
-        "PIR_Rank":84,
-        "Rank_Diff":-34
+        "WIR_Rank":119,
+        "PIR_Rank":86,
+        "Rank_Diff":-33
+    },
+    {
+        "player.code":"011204",
+        "player.name":"GRANT, JERIAN",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":17,
+        "mins_played":13.9058823529,
+        "pointsScored":5.0,
+        "assists":2.0,
+        "totalRebounds":1.2941176471,
+        "TS%":57.2159396877,
+        "pir":5.9411764706,
+        "PIR_40":17.089678511,
+        "WIR":6.4176470588,
+        "WIR_40":18.4602368866,
+        "WIR_Rank":120,
+        "PIR_Rank":115,
+        "Rank_Diff":-5
     },
     {
         "player.code":"013285",
@@ -2256,9 +2294,9 @@
         "PIR_40":15.6095391628,
         "WIR":8.625,
         "WIR_40":18.4112513203,
-        "WIR_Rank":119,
-        "PIR_Rank":138,
-        "Rank_Diff":19
+        "WIR_Rank":121,
+        "PIR_Rank":139,
+        "Rank_Diff":18
     },
     {
         "player.code":"004888",
@@ -2275,9 +2313,9 @@
         "PIR_40":20.5693011712,
         "WIR":10.3526315789,
         "WIR_40":18.30760878,
-        "WIR_Rank":120,
+        "WIR_Rank":122,
         "PIR_Rank":75,
-        "Rank_Diff":-45
+        "Rank_Diff":-47
     },
     {
         "player.code":"012611",
@@ -2294,8 +2332,8 @@
         "PIR_40":13.4425774198,
         "WIR":9.1333333333,
         "WIR_40":18.2641299819,
-        "WIR_Rank":121,
-        "PIR_Rank":177,
+        "WIR_Rank":123,
+        "PIR_Rank":179,
         "Rank_Diff":56
     },
     {
@@ -2313,28 +2351,9 @@
         "PIR_40":25.0749250749,
         "WIR":9.6157894737,
         "WIR_40":18.2517482517,
-        "WIR_Rank":122,
+        "WIR_Rank":124,
         "PIR_Rank":33,
-        "Rank_Diff":-89
-    },
-    {
-        "player.code":"006760",
-        "player.name":"BONGA, ISAAC",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":16,
-        "mins_played":18.775,
-        "pointsScored":6.75,
-        "assists":0.625,
-        "totalRebounds":2.8125,
-        "TS%":72.6196880043,
-        "pir":7.375,
-        "PIR_40":15.7123834887,
-        "WIR":8.4875,
-        "WIR_40":18.0825565912,
-        "WIR_Rank":123,
-        "PIR_Rank":136,
-        "Rank_Diff":13
+        "Rank_Diff":-91
     },
     {
         "player.code":"013402",
@@ -2351,8 +2370,8 @@
         "PIR_40":19.265055867,
         "WIR":9.8210526316,
         "WIR_40":18.0646202251,
-        "WIR_Rank":124,
-        "PIR_Rank":89,
+        "WIR_Rank":125,
+        "PIR_Rank":90,
         "Rank_Diff":-35
     },
     {
@@ -2370,9 +2389,9 @@
         "PIR_40":13.940638946,
         "WIR":7.0733333333,
         "WIR_40":18.0378267337,
-        "WIR_Rank":125,
-        "PIR_Rank":168,
-        "Rank_Diff":43
+        "WIR_Rank":126,
+        "PIR_Rank":170,
+        "Rank_Diff":44
     },
     {
         "player.code":"013900",
@@ -2389,9 +2408,9 @@
         "PIR_40":18.8545840207,
         "WIR":10.0684210526,
         "WIR_40":18.0344096158,
-        "WIR_Rank":126,
-        "PIR_Rank":94,
-        "Rank_Diff":-32
+        "WIR_Rank":127,
+        "PIR_Rank":96,
+        "Rank_Diff":-31
     },
     {
         "player.code":"014168",
@@ -2408,9 +2427,9 @@
         "PIR_40":14.4758735441,
         "WIR":9.7909090909,
         "WIR_40":17.9201331115,
-        "WIR_Rank":127,
-        "PIR_Rank":155,
-        "Rank_Diff":28
+        "WIR_Rank":128,
+        "PIR_Rank":157,
+        "Rank_Diff":29
     },
     {
         "player.code":"012700",
@@ -2427,9 +2446,9 @@
         "PIR_40":15.7205240175,
         "WIR":10.2277777778,
         "WIR_40":17.8651140223,
-        "WIR_Rank":128,
-        "PIR_Rank":135,
-        "Rank_Diff":7
+        "WIR_Rank":129,
+        "PIR_Rank":137,
+        "Rank_Diff":8
     },
     {
         "player.code":"015029",
@@ -2446,9 +2465,9 @@
         "PIR_40":14.9314852733,
         "WIR":9.9105263158,
         "WIR_40":17.7949283352,
-        "WIR_Rank":129,
-        "PIR_Rank":147,
-        "Rank_Diff":18
+        "WIR_Rank":130,
+        "PIR_Rank":149,
+        "Rank_Diff":19
     },
     {
         "player.code":"015160",
@@ -2465,8 +2484,8 @@
         "PIR_40":18.363049277,
         "WIR":6.6,
         "WIR_40":17.7902569142,
-        "WIR_Rank":130,
-        "PIR_Rank":101,
+        "WIR_Rank":131,
+        "PIR_Rank":102,
         "Rank_Diff":-29
     },
     {
@@ -2484,9 +2503,9 @@
         "PIR_40":17.6413778302,
         "WIR":8.1176470588,
         "WIR_40":17.7701470115,
-        "WIR_Rank":131,
-        "PIR_Rank":108,
-        "Rank_Diff":-23
+        "WIR_Rank":132,
+        "PIR_Rank":110,
+        "Rank_Diff":-22
     },
     {
         "player.code":"011199",
@@ -2503,9 +2522,9 @@
         "PIR_40":21.2094653812,
         "WIR":10.13,
         "WIR_40":17.7563540754,
-        "WIR_Rank":132,
+        "WIR_Rank":133,
         "PIR_Rank":70,
-        "Rank_Diff":-62
+        "Rank_Diff":-63
     },
     {
         "player.code":"014738",
@@ -2522,8 +2541,8 @@
         "PIR_40":15.4482758621,
         "WIR":8.04375,
         "WIR_40":17.7517241379,
-        "WIR_Rank":133,
-        "PIR_Rank":140,
+        "WIR_Rank":134,
+        "PIR_Rank":141,
         "Rank_Diff":7
     },
     {
@@ -2541,9 +2560,9 @@
         "PIR_40":16.2845109967,
         "WIR":7.0111111111,
         "WIR_40":17.7164248947,
-        "WIR_Rank":134,
-        "PIR_Rank":126,
-        "Rank_Diff":-8
+        "WIR_Rank":135,
+        "PIR_Rank":128,
+        "Rank_Diff":-7
     },
     {
         "player.code":"005637",
@@ -2560,8 +2579,8 @@
         "PIR_40":15.4408358639,
         "WIR":8.4352941176,
         "WIR_40":17.7137269031,
-        "WIR_Rank":135,
-        "PIR_Rank":142,
+        "WIR_Rank":136,
+        "PIR_Rank":143,
         "Rank_Diff":7
     },
     {
@@ -2579,8 +2598,8 @@
         "PIR_40":16.7868852459,
         "WIR":11.2388888889,
         "WIR_40":17.687431694,
-        "WIR_Rank":136,
-        "PIR_Rank":118,
+        "WIR_Rank":137,
+        "PIR_Rank":119,
         "Rank_Diff":-18
     },
     {
@@ -2598,8 +2617,8 @@
         "PIR_40":15.3629794869,
         "WIR":8.4222222222,
         "WIR_40":17.6441491683,
-        "WIR_Rank":137,
-        "PIR_Rank":143,
+        "WIR_Rank":138,
+        "PIR_Rank":144,
         "Rank_Diff":6
     },
     {
@@ -2617,9 +2636,9 @@
         "PIR_40":15.8330051201,
         "WIR":6.7545454545,
         "WIR_40":17.5580937377,
-        "WIR_Rank":138,
-        "PIR_Rank":131,
-        "Rank_Diff":-7
+        "WIR_Rank":139,
+        "PIR_Rank":133,
+        "Rank_Diff":-6
     },
     {
         "player.code":"012597",
@@ -2636,8 +2655,8 @@
         "PIR_40":16.6248160014,
         "WIR":7.6727272727,
         "WIR_40":17.5391808815,
-        "WIR_Rank":139,
-        "PIR_Rank":121,
+        "WIR_Rank":140,
+        "PIR_Rank":122,
         "Rank_Diff":-18
     },
     {
@@ -2655,8 +2674,8 @@
         "PIR_40":18.4248315476,
         "WIR":8.25,
         "WIR_40":17.4969623329,
-        "WIR_Rank":140,
-        "PIR_Rank":100,
+        "WIR_Rank":141,
+        "PIR_Rank":101,
         "Rank_Diff":-40
     },
     {
@@ -2674,9 +2693,9 @@
         "PIR_40":13.8377903465,
         "WIR":8.28125,
         "WIR_40":17.4619735325,
-        "WIR_Rank":141,
-        "PIR_Rank":172,
-        "Rank_Diff":31
+        "WIR_Rank":142,
+        "PIR_Rank":174,
+        "Rank_Diff":32
     },
     {
         "player.code":"003733",
@@ -2693,9 +2712,28 @@
         "PIR_40":14.8477777175,
         "WIR":7.8647058824,
         "WIR_40":17.413577902,
-        "WIR_Rank":142,
-        "PIR_Rank":149,
-        "Rank_Diff":7
+        "WIR_Rank":143,
+        "PIR_Rank":151,
+        "Rank_Diff":8
+    },
+    {
+        "player.code":"006760",
+        "player.name":"BONGA, ISAAC",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":17,
+        "mins_played":19.1931372549,
+        "pointsScored":6.8235294118,
+        "assists":0.5882352941,
+        "totalRebounds":2.7647058824,
+        "TS%":72.175211548,
+        "pir":7.2352941176,
+        "PIR_40":15.0789191398,
+        "WIR":8.3411764706,
+        "WIR_40":17.3836645043,
+        "WIR_Rank":144,
+        "PIR_Rank":147,
+        "Rank_Diff":3
     },
     {
         "player.code":"013284",
@@ -2712,8 +2750,8 @@
         "PIR_40":14.2683105112,
         "WIR":7.8157894737,
         "WIR_40":17.3675746796,
-        "WIR_Rank":143,
-        "PIR_Rank":162,
+        "WIR_Rank":145,
+        "PIR_Rank":164,
         "Rank_Diff":19
     },
     {
@@ -2731,9 +2769,9 @@
         "PIR_40":18.175698418,
         "WIR":6.7684210526,
         "WIR_40":17.3140356782,
-        "WIR_Rank":144,
-        "PIR_Rank":102,
-        "Rank_Diff":-42
+        "WIR_Rank":146,
+        "PIR_Rank":103,
+        "Rank_Diff":-43
     },
     {
         "player.code":"012606",
@@ -2750,8 +2788,8 @@
         "PIR_40":14.0495867769,
         "WIR":10.4625,
         "WIR_40":17.2933884298,
-        "WIR_Rank":145,
-        "PIR_Rank":167,
+        "WIR_Rank":147,
+        "PIR_Rank":169,
         "Rank_Diff":22
     },
     {
@@ -2769,8 +2807,8 @@
         "PIR_40":12.5750798722,
         "WIR":5.62,
         "WIR_40":17.2370607029,
-        "WIR_Rank":146,
-        "PIR_Rank":195,
+        "WIR_Rank":148,
+        "PIR_Rank":197,
         "Rank_Diff":49
     },
     {
@@ -2788,8 +2826,8 @@
         "PIR_40":14.7692307692,
         "WIR":10.1588235294,
         "WIR_40":17.2340956341,
-        "WIR_Rank":147,
-        "PIR_Rank":152,
+        "WIR_Rank":149,
+        "PIR_Rank":154,
         "Rank_Diff":5
     },
     {
@@ -2807,8 +2845,8 @@
         "PIR_40":13.3109243697,
         "WIR":9.4944444444,
         "WIR_40":17.2336134454,
-        "WIR_Rank":148,
-        "PIR_Rank":181,
+        "WIR_Rank":150,
+        "PIR_Rank":183,
         "Rank_Diff":33
     },
     {
@@ -2826,9 +2864,9 @@
         "PIR_40":19.375093437,
         "WIR":7.9416666667,
         "WIR_40":17.096725968,
-        "WIR_Rank":149,
-        "PIR_Rank":87,
-        "Rank_Diff":-62
+        "WIR_Rank":151,
+        "PIR_Rank":88,
+        "Rank_Diff":-63
     },
     {
         "player.code":"014782",
@@ -2845,9 +2883,9 @@
         "PIR_40":15.1768928388,
         "WIR":6.9388888889,
         "WIR_40":17.0774226628,
-        "WIR_Rank":150,
-        "PIR_Rank":144,
-        "Rank_Diff":-6
+        "WIR_Rank":152,
+        "PIR_Rank":145,
+        "Rank_Diff":-7
     },
     {
         "player.code":"006835",
@@ -2864,8 +2902,8 @@
         "PIR_40":16.6123420619,
         "WIR":10.7666666667,
         "WIR_40":17.0342428127,
-        "WIR_Rank":151,
-        "PIR_Rank":122,
+        "WIR_Rank":153,
+        "PIR_Rank":124,
         "Rank_Diff":-29
     },
     {
@@ -2883,8 +2921,8 @@
         "PIR_40":12.423074711,
         "WIR":7.2588235294,
         "WIR_40":17.0334157704,
-        "WIR_Rank":152,
-        "PIR_Rank":197,
+        "WIR_Rank":154,
+        "PIR_Rank":199,
         "Rank_Diff":45
     },
     {
@@ -2902,8 +2940,8 @@
         "PIR_40":15.7636837533,
         "WIR":10.7473684211,
         "WIR_40":17.0314509123,
-        "WIR_Rank":153,
-        "PIR_Rank":133,
+        "WIR_Rank":155,
+        "PIR_Rank":135,
         "Rank_Diff":-20
     },
     {
@@ -2921,8 +2959,8 @@
         "PIR_40":11.1105808237,
         "WIR":8.25,
         "WIR_40":17.0094974467,
-        "WIR_Rank":154,
-        "PIR_Rank":207,
+        "WIR_Rank":156,
+        "PIR_Rank":209,
         "Rank_Diff":53
     },
     {
@@ -2940,8 +2978,8 @@
         "PIR_40":18.9349112426,
         "WIR":8.3533333333,
         "WIR_40":16.9467455621,
-        "WIR_Rank":155,
-        "PIR_Rank":93,
+        "WIR_Rank":157,
+        "PIR_Rank":95,
         "Rank_Diff":-62
     },
     {
@@ -2959,8 +2997,8 @@
         "PIR_40":13.867884149,
         "WIR":7.6076923077,
         "WIR_40":16.9325153374,
-        "WIR_Rank":156,
-        "PIR_Rank":171,
+        "WIR_Rank":158,
+        "PIR_Rank":173,
         "Rank_Diff":15
     },
     {
@@ -2978,8 +3016,8 @@
         "PIR_40":14.0811712779,
         "WIR":8.7333333333,
         "WIR_40":16.9232425449,
-        "WIR_Rank":157,
-        "PIR_Rank":166,
+        "WIR_Rank":159,
+        "PIR_Rank":168,
         "Rank_Diff":9
     },
     {
@@ -2997,8 +3035,8 @@
         "PIR_40":15.8747053904,
         "WIR":10.3,
         "WIR_40":16.9147722953,
-        "WIR_Rank":158,
-        "PIR_Rank":130,
+        "WIR_Rank":160,
+        "PIR_Rank":132,
         "Rank_Diff":-28
     },
     {
@@ -3016,9 +3054,9 @@
         "PIR_40":18.1514585994,
         "WIR":8.4294117647,
         "WIR_40":16.8902858265,
-        "WIR_Rank":159,
-        "PIR_Rank":103,
-        "Rank_Diff":-56
+        "WIR_Rank":161,
+        "PIR_Rank":104,
+        "Rank_Diff":-57
     },
     {
         "player.code":"009754",
@@ -3035,9 +3073,9 @@
         "PIR_40":17.6248245077,
         "WIR":10.85,
         "WIR_40":16.8731775802,
-        "WIR_Rank":160,
-        "PIR_Rank":110,
-        "Rank_Diff":-50
+        "WIR_Rank":162,
+        "PIR_Rank":111,
+        "Rank_Diff":-51
     },
     {
         "player.code":"006904",
@@ -3054,8 +3092,8 @@
         "PIR_40":9.0505321378,
         "WIR":5.9,
         "WIR_40":16.6127545462,
-        "WIR_Rank":161,
-        "PIR_Rank":217,
+        "WIR_Rank":163,
+        "PIR_Rank":219,
         "Rank_Diff":56
     },
     {
@@ -3073,8 +3111,8 @@
         "PIR_40":11.6262975779,
         "WIR":4.9928571429,
         "WIR_40":16.5852694019,
-        "WIR_Rank":162,
-        "PIR_Rank":204,
+        "WIR_Rank":164,
+        "PIR_Rank":206,
         "Rank_Diff":42
     },
     {
@@ -3092,9 +3130,28 @@
         "PIR_40":13.5215856639,
         "WIR":6.275,
         "WIR_40":16.3562313332,
-        "WIR_Rank":163,
-        "PIR_Rank":176,
+        "WIR_Rank":165,
+        "PIR_Rank":178,
         "Rank_Diff":13
+    },
+    {
+        "player.code":"008855",
+        "player.name":"WALKUP, THOMAS",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":12,
+        "mins_played":15.0416666667,
+        "pointsScored":3.25,
+        "assists":2.5833333333,
+        "totalRebounds":1.6666666667,
+        "TS%":49.3421052632,
+        "pir":3.8333333333,
+        "PIR_40":10.1939058172,
+        "WIR":6.1333333333,
+        "WIR_40":16.3102493075,
+        "WIR_Rank":166,
+        "PIR_Rank":214,
+        "Rank_Diff":48
     },
     {
         "player.code":"010357",
@@ -3111,9 +3168,9 @@
         "PIR_40":16.7344567112,
         "WIR":9.0666666667,
         "WIR_40":16.2563293766,
-        "WIR_Rank":164,
-        "PIR_Rank":120,
-        "Rank_Diff":-44
+        "WIR_Rank":167,
+        "PIR_Rank":121,
+        "Rank_Diff":-46
     },
     {
         "player.code":"015085",
@@ -3130,9 +3187,9 @@
         "PIR_40":8.058910162,
         "WIR":6.3722222222,
         "WIR_40":16.2167893962,
-        "WIR_Rank":165,
-        "PIR_Rank":223,
-        "Rank_Diff":58
+        "WIR_Rank":168,
+        "PIR_Rank":225,
+        "Rank_Diff":57
     },
     {
         "player.code":"014005",
@@ -3149,9 +3206,9 @@
         "PIR_40":17.6778445435,
         "WIR":7.7277777778,
         "WIR_40":16.1775537895,
-        "WIR_Rank":166,
-        "PIR_Rank":107,
-        "Rank_Diff":-59
+        "WIR_Rank":169,
+        "PIR_Rank":109,
+        "Rank_Diff":-60
     },
     {
         "player.code":"014027",
@@ -3168,9 +3225,9 @@
         "PIR_40":13.6417091337,
         "WIR":4.2875,
         "WIR_40":16.1348490788,
-        "WIR_Rank":167,
-        "PIR_Rank":174,
-        "Rank_Diff":7
+        "WIR_Rank":170,
+        "PIR_Rank":176,
+        "Rank_Diff":6
     },
     {
         "player.code":"012515",
@@ -3187,9 +3244,9 @@
         "PIR_40":13.3226206997,
         "WIR":6.5285714286,
         "WIR_40":16.0222043678,
-        "WIR_Rank":168,
-        "PIR_Rank":179,
-        "Rank_Diff":11
+        "WIR_Rank":171,
+        "PIR_Rank":181,
+        "Rank_Diff":10
     },
     {
         "player.code":"014740",
@@ -3206,9 +3263,9 @@
         "PIR_40":14.7716229349,
         "WIR":5.4933333333,
         "WIR_40":16.0155490768,
-        "WIR_Rank":169,
-        "PIR_Rank":151,
-        "Rank_Diff":-18
+        "WIR_Rank":172,
+        "PIR_Rank":153,
+        "Rank_Diff":-19
     },
     {
         "player.code":"005844",
@@ -3225,9 +3282,28 @@
         "PIR_40":11.5368768026,
         "WIR":4.85,
         "WIR_40":15.9868149979,
-        "WIR_Rank":170,
-        "PIR_Rank":205,
-        "Rank_Diff":35
+        "WIR_Rank":173,
+        "PIR_Rank":207,
+        "Rank_Diff":34
+    },
+    {
+        "player.code":"011231",
+        "player.name":"BLOSSOMGAME, JARON",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":19,
+        "mins_played":18.5263157895,
+        "pointsScored":7.3684210526,
+        "assists":0.4736842105,
+        "totalRebounds":2.9473684211,
+        "TS%":63.7755102041,
+        "pir":8.3157894737,
+        "PIR_40":17.9545454545,
+        "WIR":7.3684210526,
+        "WIR_40":15.9090909091,
+        "WIR_Rank":174,
+        "PIR_Rank":107,
+        "Rank_Diff":-67
     },
     {
         "player.code":"015141",
@@ -3244,9 +3320,9 @@
         "PIR_40":14.7923613216,
         "WIR":5.9454545455,
         "WIR_40":15.8593513186,
-        "WIR_Rank":171,
-        "PIR_Rank":150,
-        "Rank_Diff":-21
+        "WIR_Rank":175,
+        "PIR_Rank":152,
+        "Rank_Diff":-23
     },
     {
         "player.code":"005713",
@@ -3263,9 +3339,9 @@
         "PIR_40":13.1758165393,
         "WIR":7.3076923077,
         "WIR_40":15.8443363447,
-        "WIR_Rank":172,
-        "PIR_Rank":186,
-        "Rank_Diff":14
+        "WIR_Rank":176,
+        "PIR_Rank":188,
+        "Rank_Diff":12
     },
     {
         "player.code":"004007",
@@ -3282,9 +3358,9 @@
         "PIR_40":13.3065488148,
         "WIR":4.8235294118,
         "WIR_40":15.8135797509,
-        "WIR_Rank":173,
-        "PIR_Rank":183,
-        "Rank_Diff":10
+        "WIR_Rank":177,
+        "PIR_Rank":185,
+        "Rank_Diff":8
     },
     {
         "player.code":"015151",
@@ -3301,28 +3377,9 @@
         "PIR_40":16.2644156462,
         "WIR":4.6166666667,
         "WIR_40":15.8078706456,
-        "WIR_Rank":174,
-        "PIR_Rank":127,
-        "Rank_Diff":-47
-    },
-    {
-        "player.code":"008855",
-        "player.name":"WALKUP, THOMAS",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":11,
-        "mins_played":14.0590909091,
-        "pointsScored":2.7272727273,
-        "assists":2.6363636364,
-        "totalRebounds":1.7272727273,
-        "TS%":46.1254612546,
-        "pir":3.4545454545,
-        "PIR_40":9.8286453282,
-        "WIR":5.5545454545,
-        "WIR_40":15.8034270934,
-        "WIR_Rank":175,
-        "PIR_Rank":214,
-        "Rank_Diff":39
+        "WIR_Rank":178,
+        "PIR_Rank":129,
+        "Rank_Diff":-49
     },
     {
         "player.code":"014127",
@@ -3339,9 +3396,9 @@
         "PIR_40":18.0423157405,
         "WIR":9.4333333333,
         "WIR_40":15.7916763543,
-        "WIR_Rank":176,
-        "PIR_Rank":105,
-        "Rank_Diff":-71
+        "WIR_Rank":179,
+        "PIR_Rank":106,
+        "Rank_Diff":-73
     },
     {
         "player.code":"015161",
@@ -3358,9 +3415,9 @@
         "PIR_40":14.088181581,
         "WIR":5.5555555556,
         "WIR_40":15.65353509,
-        "WIR_Rank":177,
-        "PIR_Rank":165,
-        "Rank_Diff":-12
+        "WIR_Rank":180,
+        "PIR_Rank":167,
+        "Rank_Diff":-13
     },
     {
         "player.code":"008962",
@@ -3377,9 +3434,9 @@
         "PIR_40":16.2591196985,
         "WIR":10.8133333333,
         "WIR_40":15.6049065983,
-        "WIR_Rank":178,
-        "PIR_Rank":128,
-        "Rank_Diff":-50
+        "WIR_Rank":181,
+        "PIR_Rank":130,
+        "Rank_Diff":-51
     },
     {
         "player.code":"004004",
@@ -3396,9 +3453,9 @@
         "PIR_40":14.1918528252,
         "WIR":7.9133333333,
         "WIR_40":15.5978975033,
-        "WIR_Rank":179,
-        "PIR_Rank":164,
-        "Rank_Diff":-15
+        "WIR_Rank":182,
+        "PIR_Rank":166,
+        "Rank_Diff":-16
     },
     {
         "player.code":"013373",
@@ -3415,9 +3472,9 @@
         "PIR_40":12.8163454841,
         "WIR":4.9176470588,
         "WIR_40":15.5282098909,
-        "WIR_Rank":180,
-        "PIR_Rank":193,
-        "Rank_Diff":13
+        "WIR_Rank":183,
+        "PIR_Rank":195,
+        "Rank_Diff":12
     },
     {
         "player.code":"009680",
@@ -3434,9 +3491,9 @@
         "PIR_40":14.4200339403,
         "WIR":7.4210526316,
         "WIR_40":15.5207998899,
-        "WIR_Rank":181,
-        "PIR_Rank":158,
-        "Rank_Diff":-23
+        "WIR_Rank":184,
+        "PIR_Rank":160,
+        "Rank_Diff":-24
     },
     {
         "player.code":"009992",
@@ -3453,9 +3510,9 @@
         "PIR_40":12.1292562152,
         "WIR":7.3529411765,
         "WIR_40":15.3147174435,
-        "WIR_Rank":182,
-        "PIR_Rank":199,
-        "Rank_Diff":17
+        "WIR_Rank":185,
+        "PIR_Rank":201,
+        "Rank_Diff":16
     },
     {
         "player.code":"015400",
@@ -3472,28 +3529,9 @@
         "PIR_40":13.9130434783,
         "WIR":7.5545454545,
         "WIR_40":15.2128146453,
-        "WIR_Rank":183,
-        "PIR_Rank":169,
-        "Rank_Diff":-14
-    },
-    {
-        "player.code":"011231",
-        "player.name":"BLOSSOMGAME, JARON",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":18,
-        "mins_played":18.275,
-        "pointsScored":7.2222222222,
-        "assists":0.4444444444,
-        "totalRebounds":2.7777777778,
-        "TS%":64.5097260818,
-        "pir":8.0555555556,
-        "PIR_40":17.6318589451,
-        "WIR":6.95,
-        "WIR_40":15.2120383037,
-        "WIR_Rank":184,
-        "PIR_Rank":109,
-        "Rank_Diff":-75
+        "WIR_Rank":186,
+        "PIR_Rank":171,
+        "Rank_Diff":-15
     },
     {
         "player.code":"014009",
@@ -3510,9 +3548,9 @@
         "PIR_40":17.4971472043,
         "WIR":8.325,
         "WIR_40":15.1996957018,
-        "WIR_Rank":185,
-        "PIR_Rank":111,
-        "Rank_Diff":-74
+        "WIR_Rank":187,
+        "PIR_Rank":112,
+        "Rank_Diff":-75
     },
     {
         "player.code":"005368",
@@ -3529,9 +3567,9 @@
         "PIR_40":15.5176048914,
         "WIR":5.2647058824,
         "WIR_40":15.0959308455,
-        "WIR_Rank":186,
-        "PIR_Rank":139,
-        "Rank_Diff":-47
+        "WIR_Rank":188,
+        "PIR_Rank":140,
+        "Rank_Diff":-48
     },
     {
         "player.code":"003526",
@@ -3548,8 +3586,8 @@
         "PIR_40":12.0832145911,
         "WIR":4.125,
         "WIR_40":15.0470219436,
-        "WIR_Rank":187,
-        "PIR_Rank":200,
+        "WIR_Rank":189,
+        "PIR_Rank":202,
         "Rank_Diff":13
     },
     {
@@ -3567,8 +3605,8 @@
         "PIR_40":12.8763613069,
         "WIR":6.0153846154,
         "WIR_40":15.0288276746,
-        "WIR_Rank":188,
-        "PIR_Rank":191,
+        "WIR_Rank":190,
+        "PIR_Rank":193,
         "Rank_Diff":3
     },
     {
@@ -3586,28 +3624,9 @@
         "PIR_40":15.8305597579,
         "WIR":5.7444444444,
         "WIR_40":15.0172465961,
-        "WIR_Rank":189,
-        "PIR_Rank":132,
+        "WIR_Rank":191,
+        "PIR_Rank":134,
         "Rank_Diff":-57
-    },
-    {
-        "player.code":"012712",
-        "player.name":"HERNANGOMEZ, JUANCHO",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":15,
-        "mins_played":15.8177777778,
-        "pointsScored":4.3333333333,
-        "assists":0.2,
-        "totalRebounds":3.9333333333,
-        "TS%":62.5481139338,
-        "pir":6.6666666667,
-        "PIR_40":16.8586681652,
-        "WIR":5.9333333333,
-        "WIR_40":15.004214667,
-        "WIR_Rank":190,
-        "PIR_Rank":116,
-        "Rank_Diff":-74
     },
     {
         "player.code":"014416",
@@ -3624,9 +3643,9 @@
         "PIR_40":14.9080752074,
         "WIR":7.8526315789,
         "WIR_40":14.9280860466,
-        "WIR_Rank":191,
-        "PIR_Rank":148,
-        "Rank_Diff":-43
+        "WIR_Rank":192,
+        "PIR_Rank":150,
+        "Rank_Diff":-42
     },
     {
         "player.code":"014785",
@@ -3643,9 +3662,9 @@
         "PIR_40":11.2617309698,
         "WIR":7.14,
         "WIR_40":14.8905109489,
-        "WIR_Rank":192,
-        "PIR_Rank":206,
-        "Rank_Diff":14
+        "WIR_Rank":193,
+        "PIR_Rank":208,
+        "Rank_Diff":15
     },
     {
         "player.code":"015138",
@@ -3662,9 +3681,9 @@
         "PIR_40":13.1831914309,
         "WIR":8.3105263158,
         "WIR_40":14.868756621,
-        "WIR_Rank":193,
-        "PIR_Rank":185,
-        "Rank_Diff":-8
+        "WIR_Rank":194,
+        "PIR_Rank":187,
+        "Rank_Diff":-7
     },
     {
         "player.code":"012080",
@@ -3681,9 +3700,28 @@
         "PIR_40":11.8963863128,
         "WIR":7.25,
         "WIR_40":14.8385033579,
-        "WIR_Rank":194,
-        "PIR_Rank":201,
-        "Rank_Diff":7
+        "WIR_Rank":195,
+        "PIR_Rank":203,
+        "Rank_Diff":8
+    },
+    {
+        "player.code":"012712",
+        "player.name":"HERNANGOMEZ, JUANCHO",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":16,
+        "mins_played":16.2489583333,
+        "pointsScored":4.4375,
+        "assists":0.25,
+        "totalRebounds":3.9375,
+        "TS%":63.4381701215,
+        "pir":6.75,
+        "PIR_40":16.6164497724,
+        "WIR":5.96875,
+        "WIR_40":14.6932495673,
+        "WIR_Rank":196,
+        "PIR_Rank":123,
+        "Rank_Diff":-73
     },
     {
         "player.code":"012742",
@@ -3700,8 +3738,8 @@
         "PIR_40":9.3889367029,
         "WIR":5.5857142857,
         "WIR_40":14.6842970034,
-        "WIR_Rank":195,
-        "PIR_Rank":216,
+        "WIR_Rank":197,
+        "PIR_Rank":218,
         "Rank_Diff":21
     },
     {
@@ -3719,8 +3757,8 @@
         "PIR_40":13.3119252664,
         "WIR":4.9058823529,
         "WIR_40":14.6080864107,
-        "WIR_Rank":196,
-        "PIR_Rank":180,
+        "WIR_Rank":198,
+        "PIR_Rank":182,
         "Rank_Diff":-16
     },
     {
@@ -3738,9 +3776,9 @@
         "PIR_40":15.1074667661,
         "WIR":8.1111111111,
         "WIR_40":14.5111193937,
-        "WIR_Rank":197,
-        "PIR_Rank":145,
-        "Rank_Diff":-52
+        "WIR_Rank":199,
+        "PIR_Rank":146,
+        "Rank_Diff":-53
     },
     {
         "player.code":"015139",
@@ -3757,8 +3795,8 @@
         "PIR_40":9.5817210245,
         "WIR":5.1736842105,
         "WIR_40":14.4905104109,
-        "WIR_Rank":198,
-        "PIR_Rank":215,
+        "WIR_Rank":200,
+        "PIR_Rank":217,
         "Rank_Diff":17
     },
     {
@@ -3776,8 +3814,8 @@
         "PIR_40":13.2820019249,
         "WIR":3.8076923077,
         "WIR_40":14.2925890279,
-        "WIR_Rank":199,
-        "PIR_Rank":184,
+        "WIR_Rank":201,
+        "PIR_Rank":186,
         "Rank_Diff":-15
     },
     {
@@ -3795,8 +3833,8 @@
         "PIR_40":12.9632775079,
         "WIR":9.2157894737,
         "WIR_40":14.2759112681,
-        "WIR_Rank":200,
-        "PIR_Rank":188,
+        "WIR_Rank":202,
+        "PIR_Rank":190,
         "Rank_Diff":-12
     },
     {
@@ -3814,8 +3852,8 @@
         "PIR_40":14.4693181287,
         "WIR":7.925,
         "WIR_40":14.2225545637,
-        "WIR_Rank":201,
-        "PIR_Rank":156,
+        "WIR_Rank":203,
+        "PIR_Rank":158,
         "Rank_Diff":-45
     },
     {
@@ -3833,8 +3871,8 @@
         "PIR_40":12.5078623416,
         "WIR":7.3277777778,
         "WIR_40":14.2223020936,
-        "WIR_Rank":202,
-        "PIR_Rank":196,
+        "WIR_Rank":204,
+        "PIR_Rank":198,
         "Rank_Diff":-6
     },
     {
@@ -3852,8 +3890,8 @@
         "PIR_40":11.6361850988,
         "WIR":5.0421052632,
         "WIR_40":14.1107156008,
-        "WIR_Rank":203,
-        "PIR_Rank":203,
+        "WIR_Rank":205,
+        "PIR_Rank":205,
         "Rank_Diff":0
     },
     {
@@ -3871,9 +3909,9 @@
         "PIR_40":15.4470601879,
         "WIR":7.2285714286,
         "WIR_40":14.0832656848,
-        "WIR_Rank":204,
-        "PIR_Rank":141,
-        "Rank_Diff":-63
+        "WIR_Rank":206,
+        "PIR_Rank":142,
+        "Rank_Diff":-64
     },
     {
         "player.code":"003091",
@@ -3890,9 +3928,9 @@
         "PIR_40":10.0278551532,
         "WIR":4.5416666667,
         "WIR_40":14.0132847654,
-        "WIR_Rank":205,
-        "PIR_Rank":212,
-        "Rank_Diff":7
+        "WIR_Rank":207,
+        "PIR_Rank":215,
+        "Rank_Diff":8
     },
     {
         "player.code":"002676",
@@ -3909,28 +3947,9 @@
         "PIR_40":10.7455226989,
         "WIR":6.94375,
         "WIR_40":13.8817159517,
-        "WIR_Rank":206,
-        "PIR_Rank":208,
+        "WIR_Rank":208,
+        "PIR_Rank":210,
         "Rank_Diff":2
-    },
-    {
-        "player.code":"003458",
-        "player.name":"BERTANS, DAVIS",
-        "player.team.name":"DUB",
-        "player.team.code":"DUB",
-        "gamesPlayed":10,
-        "mins_played":11.2133333333,
-        "pointsScored":3.5,
-        "assists":0.3,
-        "totalRebounds":1.5,
-        "TS%":54.347826087,
-        "pir":2.5,
-        "PIR_40":8.9179548157,
-        "WIR":3.88,
-        "WIR_40":13.840665874,
-        "WIR_Rank":207,
-        "PIR_Rank":218,
-        "Rank_Diff":11
     },
     {
         "player.code":"010581",
@@ -3947,9 +3966,9 @@
         "PIR_40":8.0989876265,
         "WIR":7.1166666667,
         "WIR_40":13.8330708661,
-        "WIR_Rank":208,
-        "PIR_Rank":222,
-        "Rank_Diff":14
+        "WIR_Rank":209,
+        "PIR_Rank":224,
+        "Rank_Diff":15
     },
     {
         "player.code":"006643",
@@ -3966,9 +3985,9 @@
         "PIR_40":13.3089876243,
         "WIR":4.7166666667,
         "WIR_40":13.7796713329,
-        "WIR_Rank":209,
-        "PIR_Rank":182,
-        "Rank_Diff":-27
+        "WIR_Rank":210,
+        "PIR_Rank":184,
+        "Rank_Diff":-26
     },
     {
         "player.code":"014732",
@@ -3985,9 +4004,9 @@
         "PIR_40":12.3438648053,
         "WIR":7.1083333333,
         "WIR_40":13.6744372453,
-        "WIR_Rank":210,
-        "PIR_Rank":198,
-        "Rank_Diff":-12
+        "WIR_Rank":211,
+        "PIR_Rank":200,
+        "Rank_Diff":-11
     },
     {
         "player.code":"014316",
@@ -4004,9 +4023,28 @@
         "PIR_40":12.9174570962,
         "WIR":7.1611111111,
         "WIR_40":13.6480345877,
-        "WIR_Rank":211,
-        "PIR_Rank":189,
-        "Rank_Diff":-22
+        "WIR_Rank":212,
+        "PIR_Rank":191,
+        "Rank_Diff":-21
+    },
+    {
+        "player.code":"003458",
+        "player.name":"BERTANS, DAVIS",
+        "player.team.name":"DUB",
+        "player.team.code":"DUB",
+        "gamesPlayed":11,
+        "mins_played":11.6196969697,
+        "pointsScored":3.4545454545,
+        "assists":0.3636363636,
+        "totalRebounds":1.6363636364,
+        "TS%":52.4861878453,
+        "pir":2.5454545455,
+        "PIR_40":8.7625505281,
+        "WIR":3.9545454545,
+        "WIR_40":13.6132481419,
+        "WIR_Rank":213,
+        "PIR_Rank":221,
+        "Rank_Diff":8
     },
     {
         "player.code":"002968",
@@ -4023,8 +4061,8 @@
         "PIR_40":6.3352397712,
         "WIR":3.99375,
         "WIR_40":13.4940607127,
-        "WIR_Rank":212,
-        "PIR_Rank":227,
+        "WIR_Rank":214,
+        "PIR_Rank":229,
         "Rank_Diff":15
     },
     {
@@ -4042,28 +4080,9 @@
         "PIR_40":11.8432510885,
         "WIR":4.825,
         "WIR_40":13.4455732946,
-        "WIR_Rank":213,
-        "PIR_Rank":202,
+        "WIR_Rank":215,
+        "PIR_Rank":204,
         "Rank_Diff":-11
-    },
-    {
-        "player.code":"007527",
-        "player.name":"BADIO, BRANCOU",
-        "player.team.name":"PAN",
-        "player.team.code":"PAN",
-        "gamesPlayed":17,
-        "mins_played":15.581372549,
-        "pointsScored":4.0588235294,
-        "assists":1.9411764706,
-        "totalRebounds":1.8823529412,
-        "TS%":49.2575671045,
-        "pir":3.4117647059,
-        "PIR_40":8.7585729566,
-        "WIR":5.2294117647,
-        "WIR_40":13.4247782042,
-        "WIR_Rank":214,
-        "PIR_Rank":220,
-        "Rank_Diff":6
     },
     {
         "player.code":"002849",
@@ -4080,9 +4099,9 @@
         "PIR_40":14.4221270991,
         "WIR":6.75,
         "WIR_40":13.3355284821,
-        "WIR_Rank":215,
-        "PIR_Rank":157,
-        "Rank_Diff":-58
+        "WIR_Rank":216,
+        "PIR_Rank":159,
+        "Rank_Diff":-57
     },
     {
         "player.code":"006896",
@@ -4099,9 +4118,9 @@
         "PIR_40":12.8502587899,
         "WIR":4.3928571429,
         "WIR_40":13.1715152597,
-        "WIR_Rank":216,
-        "PIR_Rank":192,
-        "Rank_Diff":-24
+        "WIR_Rank":217,
+        "PIR_Rank":194,
+        "Rank_Diff":-23
     },
     {
         "player.code":"005763",
@@ -4118,9 +4137,9 @@
         "PIR_40":14.328358209,
         "WIR":4.575,
         "WIR_40":13.1104477612,
-        "WIR_Rank":217,
-        "PIR_Rank":160,
-        "Rank_Diff":-57
+        "WIR_Rank":218,
+        "PIR_Rank":162,
+        "Rank_Diff":-56
     },
     {
         "player.code":"006482",
@@ -4137,9 +4156,9 @@
         "PIR_40":10.446696161,
         "WIR":4.70625,
         "WIR_40":12.8956757528,
-        "WIR_Rank":218,
-        "PIR_Rank":210,
-        "Rank_Diff":-8
+        "WIR_Rank":219,
+        "PIR_Rank":212,
+        "Rank_Diff":-7
     },
     {
         "player.code":"007032",
@@ -4156,9 +4175,28 @@
         "PIR_40":7.6201472074,
         "WIR":3.71,
         "WIR_40":12.8503391543,
-        "WIR_Rank":219,
-        "PIR_Rank":224,
-        "Rank_Diff":5
+        "WIR_Rank":220,
+        "PIR_Rank":226,
+        "Rank_Diff":6
+    },
+    {
+        "player.code":"007527",
+        "player.name":"BADIO, BRANCOU",
+        "player.team.name":"PAN",
+        "player.team.code":"PAN",
+        "gamesPlayed":18,
+        "mins_played":14.9981481481,
+        "pointsScored":3.8333333333,
+        "assists":1.8333333333,
+        "totalRebounds":1.8333333333,
+        "TS%":49.2575671045,
+        "pir":3.1666666667,
+        "PIR_40":8.4454870972,
+        "WIR":4.7944444444,
+        "WIR_40":12.786763798,
+        "WIR_Rank":221,
+        "PIR_Rank":223,
+        "Rank_Diff":2
     },
     {
         "player.code":"015153",
@@ -4175,8 +4213,8 @@
         "PIR_40":10.4724226204,
         "WIR":5.7466666667,
         "WIR_40":12.0363043984,
-        "WIR_Rank":220,
-        "PIR_Rank":209,
+        "WIR_Rank":222,
+        "PIR_Rank":211,
         "Rank_Diff":-11
     },
     {
@@ -4194,8 +4232,8 @@
         "PIR_40":4.5977011494,
         "WIR":3.9222222222,
         "WIR_40":12.0221370796,
-        "WIR_Rank":221,
-        "PIR_Rank":230,
+        "WIR_Rank":223,
+        "PIR_Rank":232,
         "Rank_Diff":9
     },
     {
@@ -4213,8 +4251,8 @@
         "PIR_40":14.7166452379,
         "WIR":3.1125,
         "WIR_40":11.8207892394,
-        "WIR_Rank":222,
-        "PIR_Rank":153,
+        "WIR_Rank":224,
+        "PIR_Rank":155,
         "Rank_Diff":-69
     },
     {
@@ -4232,9 +4270,9 @@
         "PIR_40":9.8702403744,
         "WIR":4.0235294118,
         "WIR_40":11.6400765795,
-        "WIR_Rank":223,
-        "PIR_Rank":213,
-        "Rank_Diff":-10
+        "WIR_Rank":225,
+        "PIR_Rank":216,
+        "Rank_Diff":-9
     },
     {
         "player.code":"001255",
@@ -4251,8 +4289,8 @@
         "PIR_40":7.5525135709,
         "WIR":3.8,
         "WIR_40":11.4798206278,
-        "WIR_Rank":224,
-        "PIR_Rank":225,
+        "WIR_Rank":226,
+        "PIR_Rank":227,
         "Rank_Diff":1
     },
     {
@@ -4270,8 +4308,8 @@
         "PIR_40":5.6043956044,
         "WIR":3.46,
         "WIR_40":11.4065934066,
-        "WIR_Rank":225,
-        "PIR_Rank":228,
+        "WIR_Rank":227,
+        "PIR_Rank":230,
         "Rank_Diff":3
     },
     {
@@ -4289,9 +4327,9 @@
         "PIR_40":8.9067573836,
         "WIR":4.0466666667,
         "WIR_40":11.2633369414,
-        "WIR_Rank":226,
-        "PIR_Rank":219,
-        "Rank_Diff":-7
+        "WIR_Rank":228,
+        "PIR_Rank":220,
+        "Rank_Diff":-8
     },
     {
         "player.code":"011949",
@@ -4308,8 +4346,8 @@
         "PIR_40":10.4068358628,
         "WIR":3.62,
         "WIR_40":11.0802193598,
-        "WIR_Rank":227,
-        "PIR_Rank":211,
+        "WIR_Rank":229,
+        "PIR_Rank":213,
         "Rank_Diff":-16
     },
     {
@@ -4327,9 +4365,9 @@
         "PIR_40":8.6703674333,
         "WIR":3.7357142857,
         "WIR_40":11.0600052868,
-        "WIR_Rank":228,
-        "PIR_Rank":221,
-        "Rank_Diff":-7
+        "WIR_Rank":230,
+        "PIR_Rank":222,
+        "Rank_Diff":-8
     },
     {
         "player.code":"007736",
@@ -4346,8 +4384,8 @@
         "PIR_40":4.6890263758,
         "WIR":2.9647058824,
         "WIR_40":9.8469553891,
-        "WIR_Rank":229,
-        "PIR_Rank":229,
+        "WIR_Rank":231,
+        "PIR_Rank":231,
         "Rank_Diff":0
     },
     {
@@ -4365,8 +4403,8 @@
         "PIR_40":7.3304825901,
         "WIR":3.7571428571,
         "WIR_40":9.639584606,
-        "WIR_Rank":230,
-        "PIR_Rank":226,
+        "WIR_Rank":232,
+        "PIR_Rank":228,
         "Rank_Diff":-4
     }
 ]
