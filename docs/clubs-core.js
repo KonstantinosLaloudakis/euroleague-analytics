@@ -187,7 +187,7 @@
   function tiles(club) {
     const t = club.totals, out = [];
     out.push({ value: wl(t.w, t.l), label: 'Wins' + DASH + 'losses', small: t.gp ? pctTxt(t.w / t.gp) + ' won' : '' });
-    if (t.po[0] + t.po[1]) out.push({ value: wl(t.po[0], t.po[1]), label: 'Playoffs', small: t.ff ? 'Final Four included' : '' });
+    if (t.po[0] + t.po[1]) out.push({ value: wl(t.po[0], t.po[1]), label: 'Playoffs W' + DASH + 'L', small: t.ff ? 'Final Four included' : '' });
     if (t.ff) {
       out.push({ value: t.ff, label: t.ff === 1 ? 'Final Four' : 'Final Fours', small: '' },
         { value: t.finals, label: t.finals === 1 ? 'Final' : 'Finals', small: '' },

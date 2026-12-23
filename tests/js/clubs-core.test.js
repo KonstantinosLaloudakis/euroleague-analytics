@@ -193,7 +193,7 @@ const club = o => Object.assign({ code: 'OLY', active: true, totals: { seasons: 
 
 test('tiles: record, playoffs, then honours', () => {
   const t = C.tiles(club());
-  assert.deepEqual(t.map(x => x.label), ['Wins–losses', 'Playoffs', 'Final Four', 'Finals', 'Titles']);
+  assert.deepEqual(t.map(x => x.label), ['Wins–losses', 'Playoffs W–L', 'Final Four', 'Finals', 'Titles']);
   assert.deepEqual(t.map(x => x.value), ['60–30', '5–4', 1, 0, 0]);
   assert.equal(t[4].small, 'since 2007-08');
 });
