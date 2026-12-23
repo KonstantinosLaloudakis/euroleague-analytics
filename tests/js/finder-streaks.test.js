@@ -159,3 +159,13 @@ test('all player rows are searched in well under a second', () => {
   find(rows, pts(), 2026);
   assert.ok(Date.now() - t < 1000);
 });
+
+test('opponent, role and the season range only choose which games count', () => {
+  const miss = { pts: 0 };
+  const opp = [row(1), row(2, Object.assign({ opp: 'CCC' }, miss)), row(3)];
+  assert.deepStrictEqual(lens(find(opp, pts({ opp: 'BBB' }))), [2]);
+  const role = [row(1), row(2, Object.assign({ st: 0 }, miss)), row(3)];
+  assert.deepStrictEqual(lens(find(role, pts({ role: 'starter' }))), [2]);
+  const years = [row(1, Object.assign({ season: 2018 }, miss)), row(2, { season: 2019 }), row(3), row(4, Object.assign({ season: 2021 }, miss))];
+  assert.deepStrictEqual(lens(find(years, pts({ from: 2019, to: 2020 }))), [2]);
+});

@@ -67,7 +67,11 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   since 2007-08 (~110k rows in compact per-season files `docs/data/finder/{S}.json`, written by
   `build_player_pages.py`) by season range, phase, team, opponent, home/away, result, starter/bench, player, up to six
   stat conditions and double/triple-double; Games and Players views; every search is a shareable URL. Player games
-  only; team-game search not built. Spec: `superpowers/specs/2026-12-09-game-finder-design.md`.
+  only (teams and streaks came later, below). Spec: `superpowers/specs/2026-12-09-game-finder-design.md`.
+- **2b. Teams and streaks in the Game Finder** (2026-12-24, branch `feat/finder-streaks`): Players/Teams and
+  Games/Streaks switches; team games with the official score, margin and overtime (`docs/data/finder/teams/`); longest
+  streaks of players and teams, active ones marked, each opening to its games; Season Hub link to all active 10+ point
+  streaks. Spec: `superpowers/specs/2026-12-24-finder-teams-streaks-design.md`.
 - **3. Round-by-round extras** (2026-12-10, merge `0e83350c`): three Season Hub cards,
   Milestones (career totals reached last round and coming up, counted since 2007-08), Hot streaks (this season; a missed
   game does not end a streak) and On this day (best performances on today's date in past seasons, plus birthdays).

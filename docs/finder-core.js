@@ -132,7 +132,8 @@
   }
 
   function sortValue(row, key) {
-    return STATS[key] ? STATS[key].get(row) : row[key];
+    const def = STATS[key] || TEAM_STATS[key];
+    return def ? def.get(row) : row[key];
   }
   function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 

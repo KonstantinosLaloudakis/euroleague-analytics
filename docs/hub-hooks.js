@@ -15,6 +15,8 @@
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const SITE = 'EuroLeague Analytics';
   const MAX_LINES = 5, MAX_GAMES = 3, MAX_BIRTHDAYS = 5;
+  const STREAKS_LINK = '<a class="hub-hook-more" href="finder.html?mode=streaks&amp;active=1&amp;c=pts:ge:10">' +
+    'All active 10+ point streaks</a>';
 
   const num = n => Number(n).toLocaleString('en-US');
 
@@ -95,7 +97,7 @@
     if (!list.length) return '';
     return card('Hot streaks', lines(list.map(s =>
       logoHtml(deps, s.team) + ' ' + deps.playerLink(s.name, deps.short(s.name), { code: s.player_id }) +
-      ' ' + ach(streakText(s)))), SITE);
+      ' ' + ach(streakText(s)))), SITE + ' \u00B7 ' + STREAKS_LINK);
   }
 
   function dayCard(day, deps) {

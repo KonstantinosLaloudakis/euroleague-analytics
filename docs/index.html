@@ -28,6 +28,8 @@
     .hub-season-link:hover, .hub-season-link:focus-visible { text-decoration: underline; }
     .hub-latest { margin: 1rem 0 1.5rem; }
     .hub-hooks { margin: 0 0 1.5rem; }
+    .hub-hook-more { color: var(--text-blue); }
+    @media (max-width: 640px) { .hub-hook-more { display: inline-flex; align-items: center; min-height: 44px; } }
     .hub-hooks-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
     .hub-hook { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 1rem 1.1rem; display: flex; flex-direction: column; }

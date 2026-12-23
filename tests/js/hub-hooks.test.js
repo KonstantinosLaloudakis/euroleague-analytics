@@ -201,3 +201,11 @@ test('On this day falls back to the code when a name is missing', () => {
     { month: 12, day: 10, games: [game(2009, 49, { team: 'ZZZ', team_pts: 1, opp_pts: 2 })], birthdays: [] }, deps);
   assert.ok(html.includes('>ZZZ <span class="hub-hook-score">1\u20132</span> Anadolu Efes</a>'));
 });
+
+test('the Hot streaks card links to all active 10+ point streaks', () => {
+  const link = 'finder.html?mode=streaks&amp;active=1&amp;c=pts:ge:10';
+  const html = renderHubHooks(hooks, null, deps);
+  assert.ok(html.includes('href="' + link + '">All active 10+ point streaks</a>'));
+  assert.strictEqual(html.split(link).length, 2);
+  assert.ok(!renderHubHooks(Object.assign({}, hooks, { streaks: [] }), day, deps).includes(link));
+});

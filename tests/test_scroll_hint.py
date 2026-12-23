@@ -37,9 +37,8 @@ def test_sticky_counts():
     p = read("players.js")
     assert 'class="mvp-race-tbl" data-sticky-cols="2"' in p
     assert p.count('class="leaderboard-tbl" data-sticky-cols="2"') == 2
-    f = read("finder.js")
-    assert re.search(r"tableHtml\(head, body, st\.sorted\.length, 'data-sticky-cols=\"2\"'\)", f)
-    assert re.search(r"tableHtml\(head, body, st\.groups\.length, 'data-sticky-cols=\"1\"'\)", f)
+    f = read("finder-tables.js")
+    assert 'data-sticky-cols="2"' in f and 'data-sticky-cols="1"' in f
     assert '<table class="stat-table" data-sticky-cols="1">' in read("player.js")
     assert 'class="box-score-tbl" data-sticky-cols="1"' in read("recap.js")
 

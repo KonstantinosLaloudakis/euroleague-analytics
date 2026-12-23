@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117">
   <title>Game Finder — EuroLeague Analytics</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="description" content="Find any EuroLeague player game since 2007-08: filter by stat lines, team, opponent, phase, role and result.">
+  <meta name="description" content="Find any EuroLeague player or team game since 2007-08, and the longest streaks: filter by stat lines, team, opponent, phase and result.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
@@ -49,11 +49,37 @@
     .example-chip { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: 4px 12px; font-size: 11px; cursor: pointer; font-family: inherit; }
     .example-chip:hover { border-color: var(--accent-blue); color: var(--text-primary); }
 
+    .finder-switches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .finder-switches button[aria-pressed="true"] { background: #2563eb; color: #fff; }
+    .ff-field[hidden] { display: none; }
+    .ff-hint { font-size: 12px; color: var(--text-muted); }
+
+    .result-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .streak-title { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+    .res-ot { font-size: 11px; color: var(--text-muted); }
+    .st-narrow { display: none; }
+    .st-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--accent-green); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; }
+    .finder-table .st-who { white-space: normal; }
+    /* the count and the button take only what they need */
+    .streak-table > thead th:first-child, .streak-table > thead th:last-child { width: 1%; }
+    .st-clubs { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; margin-left: 10px; vertical-align: middle; }
+    .streak-toggle { background: transparent; border: 1px solid var(--border); color: var(--text-blue); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .streak-toggle::after { content: ' \25BE'; }
+    .streak-toggle[aria-expanded="true"]::after { content: ' \25B4'; }
+    .streak-toggle:hover { border-color: var(--accent-blue); }
+    .finder-table tbody tr.streak-games, .finder-table tbody tr.streak-games:hover { background: var(--bg-primary); }
+    .finder-table.streak-table .streak-games > td { padding: 0; }
+    /* width 0 + min-width: the games scroll inside their own box and never widen the streaks table */
+    .streak-scroll { width: 0; min-width: 100%; }
+    .streak-list { width: 100%; border-collapse: collapse; }
+
     .result-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
     .result-summary { font-size: 14px; font-weight: 600; }
     .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .view-toggle button { background: transparent; border: none; color: var(--text-muted); padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
     .view-toggle button.active { background: var(--bg-secondary); color: var(--text-primary); }
+    .view-toggle button:focus-visible { outline-offset: -2px; }
     .result-fails { font-size: 12px; color: var(--accent-orange); margin-bottom: 8px; }
     .result-status { font-size: 13px; color: var(--text-muted); padding: 8px 0; }
     .table-scroll { max-width: 100%; }
@@ -81,8 +107,8 @@
     .more-wrap { text-align: center; padding: 12px; }
     .btn-more { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; padding: 6px 18px; font-size: 12px; cursor: pointer; font-family: inherit; }
     .btn-more:hover { border-color: var(--accent-blue); color: var(--text-primary); }
-    .pick-player { background: none; border: none; color: var(--text-primary); font-weight: 600; font-size: 12px; cursor: pointer; padding: 0; font-family: inherit; }
-    .pick-player:hover { color: var(--text-blue); }
+    .pick { background: none; border: none; color: var(--text-primary); font-weight: 600; font-size: 12px; cursor: pointer; padding: 0; font-family: inherit; text-align: left; }
+    .pick:hover { color: var(--text-blue); }
 
     @media (max-width: 900px) { .ff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
@@ -111,6 +137,19 @@
       .ff-summary-text { flex: 1; min-width: 0; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
       .btn-edit { background: transparent; border: 1px solid var(--border); color: var(--text-blue); border-radius: 8px; padding: 0 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
       .finder-page.folded .examples { display: none; }
+      .pick, .streak-toggle { min-height: 44px; }
+      /* tap areas stay inside the cell, or the table box scrolls by a few pixels under the last row */
+      .finder-table td a::after, .finder-table td a.player-link::after { top: -7px; bottom: -7px; }
+      .st-wide { display: none; }
+      .st-narrow { display: block; }
+      .streak-table > thead th, .streak-table > tbody > tr > td { padding-left: 8px; padding-right: 8px; }
+      .st-dates { font-size: 11px; color: var(--text-muted); }
+      .st-dates span { white-space: nowrap; }
+      /* lines of links one above the other: taller lines in place of tap areas that would overlap */
+      .st-who a { display: inline-block; line-height: 28px; }
+      .finder-table td.st-who a::after, .finder-table td.st-who a.player-link::after { content: none; }
+      .st-clubs { display: flex; margin-left: 0; }
+      .streak-list td, .finder-table .streak-list thead th { padding-left: 6px; padding-right: 6px; }
     }
   </style>
 </head>
@@ -127,8 +166,19 @@
         <h1>Game Finder</h1>
         <p id="last-updated" class="last-updated" hidden></p>
       </div>
-      <p class="subtitle">Every player box score since 2007-08</p>
+      <p class="subtitle">Every player and team box score since 2007-08</p>
     </header>
+
+    <div class="finder-switches">
+      <div class="view-toggle" role="group" aria-label="Whose games">
+        <button type="button" data-who="player" aria-pressed="true">Players</button>
+        <button type="button" data-who="team" aria-pressed="false">Teams</button>
+      </div>
+      <div class="view-toggle" role="group" aria-label="What to find">
+        <button type="button" data-mode="games" aria-pressed="true">Games</button>
+        <button type="button" data-mode="streaks" aria-pressed="false">Streaks</button>
+      </div>
+    </div>
 
     <form class="finder-card finder-form" id="finder-form" autocomplete="off">
       <div class="ff-summary" id="f-summary">
@@ -154,16 +204,16 @@
           <select id="f-ha"><option value="">Any</option><option value="home">Home</option><option value="away">Away</option></select></div>
         <div class="ff-field"><label for="f-res">Result</label>
           <select id="f-res"><option value="">Any</option><option value="W">Win</option><option value="L">Loss</option></select></div>
-        <div class="ff-field"><label for="f-role">Role</label>
+        <div class="ff-field" data-for="player"><label for="f-role">Role</label>
           <select id="f-role"><option value="">Any</option><option value="starter">Starter</option><option value="bench">Bench</option></select></div>
-        <div class="ff-field">
+        <div class="ff-field" data-for="player">
           <span class="ff-legend">Milestones</span>
           <div class="ff-checks">
             <label><input type="checkbox" id="f-dd"> Double-double</label>
             <label><input type="checkbox" id="f-td"> Triple-double</label>
           </div>
         </div>
-        <div class="ff-field ff-wide ff-player">
+        <div class="ff-field ff-wide ff-player" data-for="player">
           <label for="f-player">Player</label>
           <div class="ff-player-row">
             <input type="text" id="f-player" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-controls="f-suggest" aria-autocomplete="list">
@@ -176,6 +226,14 @@
           <span class="ff-legend">Stat conditions</span>
           <div id="f-conds"></div>
           <div><button type="button" class="link-btn" id="f-add">+ Add condition</button></div>
+        </div>
+        <div class="ff-field ff-full" data-for="streaks" hidden>
+          <span class="ff-legend">Streaks</span>
+          <div class="ff-checks">
+            <label><input type="checkbox" id="f-one"> Within one season</label>
+            <label><input type="checkbox" id="f-active"> Active only</label>
+          </div>
+          <div class="ff-hint">Every game of a streak fits the stat conditions, milestones and result. The other fields only choose which games count.</div>
         </div>
       </div>
       <div class="ff-actions"><button type="submit" class="btn-search">Search</button></div>
@@ -190,7 +248,10 @@
 
   <script src="player-links.js"></script>
   <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
   <script src="finder-core.js"></script>
+  <script src="finder-streaks.js"></script>
+  <script src="finder-tables.js"></script>
   <script src="error-state.js"></script>
   <script src="finder.js"></script>
 <script src="updated-stamp.js"></script>
