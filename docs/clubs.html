@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Clubs — Euroleague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Every Euroleague club since 2007-08: its story, best seasons, titles and Final Fours, season-by-season record, greatest players, club records and coaches.">
+  <meta property="og:title" content="Clubs — Euroleague Analytics">
+  <meta property="og:description" content="The story, best seasons and records of every Euroleague club since 2007-08.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cl-page { max-width: 960px; margin: 0 auto; padding: 20px 16px; --team: var(--text-secondary); }
+    .cl-page [hidden] { display: none; }
+    .cl-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .cl-ident h1 { min-width: 0; }
+    .cl-earlier { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+    .cl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .cl-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+    .cl-back:hover { text-decoration: underline; }
+    .cl-btn {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .cl-btn:hover { border-color: var(--border-hover); }
+    .cl-btn[aria-pressed=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .cl-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; min-width: 0; }
+    .cl-card h2 { font-family: 'Outfit', sans-serif; font-size: 20px; line-height: 1.3; margin: 0 0 6px; scroll-margin-top: 5rem; }
+    .cl-card h3 { font-size: 14px; font-weight: 700; margin: 0 0 2px; }
+    .cl-lead { font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin: 0 0 14px; max-width: 80ch; }
+    .cl-note { font-size: 12px; line-height: 1.55; color: var(--text-muted); margin-top: 12px; max-width: 95ch; }
+    .cl-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cl-head h2 { margin: 0; }
+
+    .cl-tiles { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .cl-tiles.few { grid-template-columns: repeat(var(--n), minmax(0, 220px)); }
+    .cl-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+    .cl-tile b { display: block; font-family: 'Outfit', sans-serif; font-size: 26px; line-height: 1.2; }
+    .cl-tile b.words { font-size: 20px; line-height: 1.56; }
+    .cl-tile span { display: block; font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+    .cl-tile small { display: block; font-size: 12px; color: var(--text-muted); }
+
+    .cl-mark { display: inline-block; width: 14px; height: 14px; flex-shrink: 0; vertical-align: -2px; }
+    .cl-finish { display: inline-flex; align-items: center; gap: 6px; }
+    .cl-champ { color: var(--accent-gold); font-weight: 700; }
+
+    /* The story: one line per fact, the finish marks in the margin tie it to the chart. */
+    .cl-story { list-style: none; margin: 0; padding: 4px 0 0; max-width: 72ch; }
+    .cl-story li { position: relative; padding: 0 0 14px 28px; font-size: 16px; line-height: 1.6; }
+    .cl-story li:last-child { padding-bottom: 0; }
+    .cl-story li::before { content: ''; position: absolute; left: 6px; top: 26px; bottom: -4px; width: 2px; background: var(--border); }
+    .cl-story li:last-child::before { content: none; }
+    .cl-story .cl-mark, .cl-story i { position: absolute; left: 0; top: 6px; }
+    .cl-story i { left: 4px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+    .cl-story a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
+    .cl-story a[href*="season="], .cl-nb { white-space: nowrap; }
+    .cl-story a:hover, .cl-story a:focus-visible { color: var(--text-purple); text-decoration-color: currentColor; }
+
+    .cl-best { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .cl-best a { display: block; height: 100%; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text-primary); text-decoration: none; }
+    .cl-best a:hover, .cl-best a:focus-visible { border-color: var(--border-hover); }
+    .cl-best .yr { display: block; font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.3; }
+    .cl-best a:hover .yr { color: var(--text-purple); }
+    .cl-best .fin { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .cl-best .rec { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .cl-best .rec b { font-size: 16px; }
+    .cl-best .rat { display: block; font-size: 13px; color: var(--text-secondary); }
+    .cl-best .who { display: block; font-size: 13px; line-height: 1.45; margin-top: 8px; }
+    .cl-best .who small { display: block; font-size: 12px; color: var(--text-muted); }
+
+    .cl-chart { position: relative; margin: 0 0 6px; }
+    .cl-chart svg { display: block; width: 100%; overflow: visible; }
+    .cl-chart text { font-family: 'Inter', sans-serif; font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .cl-chart .hit { fill: transparent; }
+    .cl-chart a { cursor: pointer; }
+    .cl-chart a:hover .hit { fill: rgba(255, 255, 255, .05); }
+    .cl-tip { position: absolute; top: 0; z-index: 3; pointer-events: none; background: var(--bg-input); border: 1px solid var(--border-hover); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; line-height: 1.45; white-space: nowrap; }
+    .cl-tip b { display: block; }
+    .cl-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 0 0 18px; font-size: 12px; color: var(--text-secondary); }
+    .cl-legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+    .cl-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+    .cl-table th { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text-muted);
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    .cl-table th.sortable { padding: 0; }
+    .cl-table th button { min-height: 44px; padding: 8px; width: 100%; background: none; border: 0; color: inherit; font: inherit;
+      text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: inherit; }
+    .cl-table th[aria-sort] { color: var(--accent-green); }
+    .cl-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle;
+      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cl-table tbody tr:last-child td { border-bottom: 0; }
+    .cl-table th.l, .cl-table td.l { text-align: left; }
+    .cl-table td.rk { width: 28px; color: var(--text-muted); padding-right: 0; }
+    .cl-table small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+    .cl-table td.wrap small { white-space: normal; width: 230px; line-height: 1.4; }
+    .cl-link { color: var(--text-primary); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: 28px; }
+    .cl-link:hover, .cl-link:focus-visible { color: var(--text-purple); text-decoration: underline; }
+    .cl-names { display: flex; flex-direction: column; align-items: flex-start; }
+    .cl-names > span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .cl-tabs { display: flex; gap: 8px; margin: 8px 0 10px; }
+    .cl-tab {
+      min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cl-tab:hover { border-color: var(--border-hover); }
+    .cl-tab[aria-selected=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .cl-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; align-items: start; }
+    .cl-rec { list-style: none; margin: 0 0 4px; padding: 0; }
+    .cl-rec li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .cl-rec li:last-child { border-bottom: 0; }
+    .cl-rec .what { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .cl-rec .val { grid-column: 2; grid-row: 1 / span 3; font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; white-space: nowrap; }
+    .cl-rec .who { font-weight: 600; }
+    .cl-rec .game { color: var(--text-secondary); font-size: 13px; text-decoration: none; }
+    .cl-rec a.game { text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
+    .cl-rec a.game:hover, .cl-rec a.game:focus-visible { color: var(--text-purple); }
+
+    @media (max-width: 760px) { .cl-two { grid-template-columns: minmax(0, 1fr); gap: 20px 0; } }
+    @media (max-width: 640px) {
+      .cl-page { padding: 14px 12px; }
+      .cl-card { padding: 14px 12px; }
+      .cl-tiles, .cl-tiles.few { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+      .cl-tile { grid-column: span 2; padding: 10px 12px; }
+      .cl-tile:nth-child(-n+2) { grid-column: span 3; }
+      .cl-tile:nth-child(3):last-child { grid-column: span 6; }
+      .cl-tile b { font-size: 22px; }
+      .cl-tile b.words { font-size: 18px; line-height: 1.47; }
+      .cl-best { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .cl-best a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
+      .cl-best .fin { margin: 0; text-align: right; }
+      .cl-best .rat { text-align: right; }
+      .cl-best .who { margin-top: 6px; }
+      .cl-best .who + .who { text-align: right; }
+      .cl-table td, .cl-table th:not(.sortable), .cl-table th button { padding-left: 6px; padding-right: 6px; }
+      .cl-table:not(.cl-list) td.span { white-space: normal; min-width: 96px; }
+      .cl-table .cl-finish.long { white-space: normal; width: 136px; line-height: 1.3; }
+      .cl-list td.l { max-width: 170px; white-space: normal; }
+      .cl-link { min-height: 44px; min-width: 44px; line-height: 1.25; }
+      .cl-names > span:not(:only-child) .cl-link { min-height: 36px; }
+      .cl-tabs { gap: 6px; }
+      .cl-tab { flex: 1 1 auto; padding: 0 4px; }
+      .cl-rec a.game { display: inline-flex; align-items: center; min-height: 44px; }
+      .cl-rec li { padding: 8px 0 2px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <div class="cl-ident"><span id="cl-logo" hidden></span><h1 id="cl-title">Clubs</h1></div>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle" id="cl-sub">Every Euroleague club since 2007-08</p>
+      <p class="cl-earlier" id="cl-earlier" hidden></p>
+    </header>
+
+    <div id="cl-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="player-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="clubs.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

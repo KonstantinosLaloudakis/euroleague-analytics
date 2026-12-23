@@ -19,6 +19,7 @@
     ] },
     { label: 'Teams', links: [
       { href: 'team.html', text: 'Team Deep-Dive' },
+      { href: 'clubs.html', text: 'Clubs' },
       { href: 'coaches.html', text: 'Coaches' },
       { href: 'pace.html', text: 'Pace' },
       { href: 'h2h.html', text: 'Head-to-Head' },
