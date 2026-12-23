@@ -1,0 +1,383 @@
+import json
+import os
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import club_history
+import clubs
+import coach_pages as cp
+import coaches
+import player_games
+from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+CACHE = os.path.join(ROOT, 'data_cache')
+
+
+def games(rows, season=2012):
+    """Team-games as `coach_pages.team_games` + `add_coaches` return them, from
+    (home, away, home margin[, phase[, home coach, away coach]])."""
+    out = []
+    for i, r in enumerate(rows, 1):
+        home, away, m = r[:3]
+        phase, ch, ca = tuple(r[3:]) + ('RS', None, None)[len(r) - 3:]
+        for t, o, mm, c, oc, h in ((home, away, m, ch, ca, True), (away, home, -m, ca, ch, False)):
+            out.append({'season': season, 'gamecode': i, 'date': f'{season}-10-{i:02d}', 'phase': phase, 'team': t,
+                        'opp': o, 'home': h, 'won': mm > 0, 'margin': float(mm), 'coach': c, 'opp_coach': oc})
+    tg = pd.DataFrame(out)
+    tg['stage'] = cp._stages(tg)
+    return tg
+
+
+def join(*parts):
+    return pd.concat(parts, ignore_index=True)
+
+
+def rows(tg, standings=None, current=None, playing=()):
+    return clubs.season_rows(tg, standings or {}, current, playing)
+
+
+def row(season, finish, rating=1.0, w=1, l=0, po=(0, 0)):
+    return {'season': season, 'finish': finish, 'rating': rating, 'gp': w + l, 'w': w, 'l': l, 'po': list(po)}
+
+
+# ── voided games ──
+
+def test_is_void_needs_the_season_and_either_side():
+    assert clubs.VOID == {2021: {'CSK', 'UNK', 'DYR'}} and clubs.PENALTIES == {(2022, 'PAN'): 2}
+    assert clubs.is_void(2021, 'CSK', 'BAR') and clubs.is_void(2021, 'BAR', 'UNK')
+    assert not clubs.is_void(2021, 'BAR', 'MAD') and not clubs.is_void(2020, 'CSK', 'BAR')
+
+
+def test_counted_drops_voided_games_only():
+    tg = join(games([('BAR', 'CSK', 5), ('BAR', 'MAD', 5)], 2021), games([('BAR', 'CSK', 5)], 2020))
+    assert list(clubs.counted(tg)['season']) == [2021, 2021, 2020, 2020]
+    assert set(clubs.counted(tg)[lambda d: d['season'] == 2021]['team']) == {'BAR', 'MAD'}
+
+
+# ── ratings ──
+
+def test_equal_teams_with_a_home_edge_all_rate_zero():
+    teams = 'AAA', 'BBB', 'CCC', 'DDD'
+    r = clubs.ratings(games([(a, b, 4) for a in teams for b in teams if a != b]))
+    assert len(r) == 4
+    for v in r.values():
+        assert v['rating'] == pytest.approx(0, abs=1e-9) and v['rank'] == 1 and v['teams'] == 4
+    # also when one team played more at home
+    r = clubs.ratings(games([('AAA', 'BBB', 4), ('AAA', 'BBB', 4), ('BBB', 'AAA', 4)]))
+    assert [v['rating'] for v in r.values()] == pytest.approx([0, 0], abs=1e-9)
+
+
+def test_rating_formula():
+    # H = (10 + 2) / 2 = 6: A is 4 better in both games. Four team-game rows: X'X = [[4, -4], [-4, 4]], X'y = [16, -16]
+    r = clubs.ratings(games([('AAA', 'BBB', 10), ('BBB', 'AAA', 2)]))
+    assert r[(2012, 'AAA')] == {'rating': pytest.approx(16 / 10), 'rank': 1, 'teams': 2}
+    assert r[(2012, 'BBB')] == {'rating': pytest.approx(-16 / 10), 'rank': 2, 'teams': 2}
+
+
+def test_final_four_is_neutral_and_not_in_the_home_edge():
+    r = clubs.ratings(games([('AAA', 'BBB', 6), ('BBB', 'AAA', 6), ('AAA', 'BBB', 9, 'FF')]))
+    assert r[(2012, 'AAA')]['rating'] == pytest.approx(18 / 14)      # X'X = 6 / -6, X'y = 2 * 9
+
+
+def test_ratings_leave_voided_games_out():
+    r = clubs.ratings(games([('BAR', 'CSK', -40), ('BAR', 'MAD', 5), ('MAD', 'BAR', 5)], 2021))
+    assert set(r) == {(2021, 'BAR'), (2021, 'MAD')}
+    assert r[(2021, 'BAR')]['rating'] == pytest.approx(0, abs=1e-9) and r[(2021, 'BAR')]['teams'] == 2
+
+
+# ── season rows ──
+
+def test_season_row():
+    tg = games([('AAA', 'BBB', 10, 'RS', 'X', 'Y'), ('BBB', 'AAA', 4, 'RS', 'Y', 'X'), ('AAA', 'BBB', 1, 'PI', 'Z', 'Y'),
+                ('AAA', 'BBB', 5, 'PO', 'Z', 'Y'), ('BBB', 'AAA', 1, 'FF', 'Y', None)])
+    table = {'2012': {'RS': [{'group': 'Group A', 'pos': 3, 'code': 'AAA', 'w': 1, 'l': 1}],
+                      'TS': [{'group': 'Group E', 'pos': 1, 'code': 'AAA', 'w': 0, 'l': 0}]}}
+    out = rows(tg, table)
+    a = out['AAA'][0]
+    assert list(a) == ['season', 'gp', 'w', 'l', 'margin', 'home', 'away', 'po', 'finish', 'rating', 'rank', 'teams',
+                       'place', 'group', 'coaches', 'penalty']
+    assert (a['season'], a['gp'], a['w'], a['l'], a['margin']) == (2012, 5, 3, 2, 2.2)
+    assert (a['home'], a['away'], a['po']) == ([3, 0], [0, 1], [1, 1])      # the Final Four is neither home nor away
+    assert (a['finish'], a['rank'], a['teams'], a['place'], a['group']) == ('ff', 1, 2, 3, 'Group A')
+    assert a['rating'] == clubs.ratings(tg)[(2012, 'AAA')]['rating']
+    assert a['coaches'] == [{'code': 'X', 'gp': 2, 'w': 1}, {'code': 'Z', 'gp': 2, 'w': 2}]     # in order of appearance
+    assert a['penalty'] is None
+    b = out['BBB'][0]
+    assert b['place'] is None and b['group'] is None        # not in the table
+
+
+def test_rows_newest_first_and_json_ready():
+    tg = join(games([('AAA', 'BBB', 1)], 2012), games([('AAA', 'CCC', 1)], 2014))
+    out = rows(tg)
+    assert [r['season'] for r in out['AAA']] == [2014, 2012] and [r['season'] for r in out['BBB']] == [2012]
+    json.dumps(out)
+
+
+SEMIS = [('AAA', 'BBB', 5, 'FF'), ('CCC', 'DDD', 5, 'FF')]
+
+
+def test_finish():
+    tg = games([('EEE', 'FFF', 1), ('EEE', 'GGG', 1, 'TS'), ('EEE', 'HHH', 1, 'PI'), ('III', 'AAA', -1, 'PO')] + SEMIS
+               + [('BBB', 'DDD', 3, 'FF'), ('AAA', 'CCC', 3, 'FF')])
+    finish = {t: r[0]['finish'] for t, r in rows(tg).items()}
+    assert finish == {'AAA': 'title', 'CCC': 'final', 'BBB': 'ff', 'DDD': 'ff', 'III': 'po', 'EEE': 'pi', 'HHH': 'pi',
+                      'GGG': 'ts', 'FFF': 'rs'}
+
+
+def test_playing_only_in_the_current_season():
+    tg = join(games([('AAA', 'BBB', 1, 'PO')], 2012), games([('AAA', 'BBB', 1, 'PO')], 2013))
+    out = rows(tg, current=2013, playing=['AAA'])
+    assert [r['finish'] for r in out['AAA']] == ['playing', 'po'] and [r['finish'] for r in out['BBB']] == ['po', 'po']
+
+
+def test_the_stopped_season():
+    out = rows(games([('AAA', 'BBB', 5)], clubs.STOPPED))
+    assert out['AAA'][0]['finish'] == out['BBB'][0]['finish'] == 'stopped' and out['AAA'][0]['rank'] == 1
+
+
+def test_expelled_club_keeps_its_results_and_has_no_rank():
+    table = {'2021': {'RS': [{'group': 'Regular Season', 'pos': 1, 'code': 'BAR', 'w': 1, 'l': 0},
+                             {'group': 'Regular Season', 'pos': 16, 'code': 'CSK', 'w': 0, 'l': 0}]}}
+    out = rows(games([('CSK', 'BAR', 9, 'RS', 'X', 'Y'), ('BAR', 'MAD', 5, 'RS', 'Y', None), ('UNK', 'CSK', 2)], 2021),
+               table)
+    c = out['CSK'][0]
+    assert (c['gp'], c['w'], c['l'], c['finish'], c['coaches']) == (2, 1, 1, 'expelled', [{'code': 'X', 'gp': 1, 'w': 1}])
+    assert [c[k] for k in ('rating', 'rank', 'teams', 'place', 'group')] == [None] * 5
+    b = out['BAR'][0]
+    assert (b['gp'], b['w'], b['l'], b['finish'], b['place'], b['teams']) == (1, 1, 0, 'rs', 1, 2)
+
+
+def test_penalty_is_a_note():
+    r = rows(games([('PAN', 'BAR', 5)], 2022))
+    assert (r['PAN'][0]['penalty'], r['PAN'][0]['w'], r['BAR'][0]['penalty']) == (2, 1, None)
+
+
+# ── best seasons, totals ──
+
+def test_best_by_finish_then_rating():
+    r = [row(2020, 'title', 1), row(2018, 'final', 9), row(2017, 'title', 2), row(2016, 'po', 5), row(2015, 'rs', 1.0),
+         row(2014, 'pi', 3)]
+    assert clubs.best(r) == [2017, 2020, 2018, 2016, 2014] and clubs.best(r, 2) == [2017, 2020]
+
+
+def test_best_uses_the_unrounded_rating():
+    assert clubs.best([row(2014, 'rs', 1.0001), row(2013, 'rs', 1.0002), row(2012, 'rs', 1.0)]) == [2013, 2014, 2012]
+
+
+def test_best_ranks_stopped_as_regular_season_and_skips_the_rest():
+    r = [row(2023, 'playing', 20), row(2021, 'expelled', None), row(2019, 'stopped', 9), row(2018, 'rs', 1),
+         row(2017, 'ts', 2)]
+    assert clubs.best(r) == [2017, 2019, 2018]
+    assert clubs.best(r[:4]) == []          # two ranked seasons are not enough
+
+
+def test_totals():
+    r = [row(2023, 'playing', w=3, l=1), row(2021, 'expelled', w=9, l=9), row(2020, 'title', w=5, l=2, po=(5, 1)),
+         row(2019, 'stopped', w=1, l=1), row(2018, 'final', w=2, l=2, po=(1, 1)), row(2017, 'ff', w=2, l=2, po=(0, 2))]
+    assert clubs.totals(r) == {'seasons': 6, 'gp': 21, 'w': 13, 'l': 8, 'po': [6, 4], 'ff': 3, 'finals': 2, 'titles': 1}
+
+
+# ── leaders and records ──
+
+def lines(rows_):
+    """Player-games from (season, gamecode, team, opp, team pts, opp pts, player, name, pts[, more stats])."""
+    out = []
+    for season, gc, team, opp, tp, op, code, name, pts, *more in rows_:
+        out.append({'season': season, 'gamecode': gc, 'date': f'{season}-10-{gc:02d}', 'phase': 'RS', 'team': team,
+                    'opp': opp, 'home': team < opp, 'won': tp > op, 'team_pts': tp, 'opp_pts': op, 'player_id': code,
+                    'player_name': name, 'minutes': 20.0, 'pts': pts,
+                    **{'reb': 1, 'ast': 0, 'fg3m': 0, 'pir': pts, **(more[0] if more else {})}})
+    return pd.DataFrame(out)
+
+
+def test_leaders():
+    pg = lines([(2020, 1, 'CSK', 'BAR', 80, 70, '001', 'ZAITCEV, A', 10), (2020, 2, 'CSK', 'MAD', 80, 70, '001', 'ZAYTSEV, A', 5),
+                (2021, 1, 'CSK', 'BAR', 80, 70, '001', 'ZAYTSEV, A', 7), (2021, 1, 'CSK', 'BAR', 80, 70, '002', 'BEE, B', 30),
+                (2022, 3, 'BAR', 'MAD', 80, 70, '002', 'BEE, BOB', 50)])
+    out = clubs.leaders(pg, 'CSK')
+    assert list(out) == ['gp', 'pts', 'reb', 'ast', 'pir']
+    # voided games count for players; the latest name wins, also when it comes from a later club
+    assert out['pts'] == [{'code': '002', 'name': 'BEE, BOB', 'gp': 1, 'v': 30, 'f': 2021, 'l': 2021},
+                          {'code': '001', 'name': 'ZAYTSEV, A', 'gp': 3, 'v': 22, 'f': 2020, 'l': 2021}]
+    assert [(r['code'], r['v']) for r in out['gp']] == [('001', 3), ('002', 1)]
+    assert out['ast'] == []                 # nobody has any
+    assert len(clubs.leaders(pg, 'CSK', n=1)['pts']) == 1
+    json.dumps(out)
+
+
+def frames(results, team='AAA', opp='BBB'):
+    """(pg, tg) of `team`'s games from (season, own points, other points), alternating home and away."""
+    out = []
+    for i, (season, a, b) in enumerate(results, 1):
+        home = i % 2 == 1
+        for t, o, x, y, h in ((team, opp, a, b, home), (opp, team, b, a, not home)):
+            out.append({'season': season, 'gamecode': i, 'date': f'{season}-10-{i:02d}', 'phase': 'RS', 'team': t, 'opp': o,
+                        'home': h, 'won': x > y, 'team_pts': x, 'opp_pts': y, 'player_id': 'P' + t, 'player_name': t,
+                        'minutes': 20.0, 'starter': True, 'pts': x, 'reb': i, 'pir': -1, **{c: 0 for c in cp.BOX}})
+    pg = pd.DataFrame(out)
+    return pg, cp.add_coaches(cp.team_games(pg), {})
+
+
+def test_records():
+    pg, tg = frames([(2012, 90, 70), (2012, 60, 75), (2012, 95, 75), (2013, 81, 80), (2013, 70, 71), (2013, 50, 71)])
+    r = clubs.records(pg, tg, 'AAA')
+    assert r['biggest_win'] == {'season': 2012, 'gamecode': 1, 'date': '2012-10-01', 'opp': 'BBB', 'home': True,
+                                'score': [90, 70]}      # the first of two 20-point wins
+    assert r['biggest_loss']['score'] == [50, 71] and r['biggest_loss']['home'] is False
+    assert r['most_points']['score'] == [95, 75] and r['fewest_allowed']['score'] == [90, 70]
+    w, l = r['win_run'], r['loss_run']
+    assert (w['n'], w['from']['gamecode'], w['to']['gamecode']) == (2, 3, 4)        # across two seasons
+    assert (l['n'], l['from']['gamecode'], l['to']['gamecode']) == (2, 5, 6)
+    assert list(r['players']) == ['pts', 'reb', 'ast', 'fg3m', 'pir']
+    assert r['players']['pts'] == {'code': 'PAAA', 'name': 'AAA', 'v': 95, 'season': 2012, 'gamecode': 3,
+                                   'date': '2012-10-03', 'opp': 'BBB', 'home': True, 'score': [95, 75]}
+    assert r['players']['ast'] is None and r['players']['pir'] is None
+    json.dumps(r)
+
+
+def test_voided_games_are_out_of_team_records_and_in_player_bests():
+    pg, tg = frames([(2020, 80, 70), (2021, 120, 50), (2021, 40, 90), (2022, 81, 80)], opp='CSK')
+    r = clubs.records(pg, tg, 'AAA')
+    assert r['biggest_win']['score'] == [80, 70] and r['most_points']['score'] == [81, 80]
+    assert r['biggest_loss'] is None and r['loss_run'] is None
+    assert (r['win_run']['n'], r['win_run']['to']['season']) == (2, 2022)       # the annulled loss does not end it
+    assert r['players']['pts']['v'] == 120
+
+
+def test_records_of_a_club_with_only_voided_games():
+    pg, tg = frames([(2021, 80, 70)], team='UNK')
+    r = clubs.records(pg, tg, 'UNK')
+    assert [r[k] for k in list(r)[:-1]] == [None] * 6 and r['players']['pts']['v'] == 80
+
+
+# ── coaches ──
+
+def test_coaches_at():
+    tg = join(games([('AAA', 'BBB', 1, 'RS', 'X'), ('AAA', 'BBB', 1, 'PO', 'Y'), ('AAA', 'BBB', -1, 'RS', 'X')], 2012),
+              games([('AAA', 'BBB', 1, 'TS', 'X'), ('AAA', 'BBB', 1, 'RS', None)], 2013),
+              games([('AAA', 'BBB', 1, 'RS', 'X'), ('AAA', 'BBB', 1, 'RS', 'Z')], 2014))
+    out = clubs.coaches_at(tg, 'AAA', current=2014, playing=['AAA'])
+    assert out == [{'code': 'X', 'seasons': 3, 'gp': 4, 'w': 3, 'l': 1, 'finish': 'ts'},
+                   {'code': 'Y', 'seasons': 1, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'po'},
+                   {'code': 'Z', 'seasons': 1, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'playing'}]
+    assert clubs.coaches_at(tg, 'AAA')[2]['finish'] == 'rs'
+
+
+def test_coaches_in_stopped_and_expelled_seasons():
+    tg = join(games([('CSK', 'BBB', 1, 'RS', 'X')], 2019), games([('CSK', 'BAR', 1, 'RS', 'X'), ('CSK', 'BAR', 1, 'RS', 'Y')], 2021))
+    assert clubs.coaches_at(tg, 'CSK') == [{'code': 'X', 'seasons': 2, 'gp': 1, 'w': 1, 'l': 0, 'finish': 'stopped'},
+                                           {'code': 'Y', 'seasons': 1, 'gp': 0, 'w': 0, 'l': 0, 'finish': 'expelled'}]
+    for other in (2018, 2020):      # a full season says more than a stopped one
+        both = join(tg, games([('CSK', 'BBB', 1, 'RS', 'X')], other))
+        assert clubs.coaches_at(both, 'CSK')[0]['finish'] == 'rs'
+
+
+# ── before 2007-08 ──
+
+def test_earlier_titles():
+    assert club_history.earlier('OLY') == [{'year': 1997, 'note': None}]
+    assert club_history.earlier('PAN') == [{'year': y, 'note': None} for y in (1996, 2000, 2002, 2007)]
+    assert [t['note'] for t in club_history.earlier('TEL')] == [None, None, 'SuproLeague', None, None]
+    assert club_history.earlier('VIR')[-1] == {'year': 2001, 'note': None} and club_history.earlier('ORL') == []
+
+
+def test_one_earlier_champion_a_year():
+    years = sorted(y for ys in club_history.EARLIER_TITLES.values() for y in ys)
+    assert [y for y in set(years) if years.count(y) > 1] == [2000] and max(years) < COMPLETED_SEASONS[0]
+
+
+# ── real data ──
+
+@pytest.fixture(scope='module')
+def real():
+    """(player-games, team-games, season rows) of every season; the current one only when its cache is here."""
+    frames_, codes = [], {}
+    for s in ALL_SEASONS:
+        path = os.path.join(CACHE, f'player_games_{s}.csv')
+        if s == CURRENT_SEASON and not os.path.exists(path):
+            continue
+        frames_.append(pd.read_csv(path, dtype=player_games.DTYPES, usecols=clubs.USECOLS))
+        codes.update({(s, gc): coaches.game_codes(e) for gc, e in coaches.load_season(s, CACHE).items()})
+    pg = pd.concat(frames_, ignore_index=True)
+    tg = cp.add_coaches(cp.team_games(pg), codes)
+    with open(os.path.join(CACHE, 'final_standings.json'), encoding='utf-8') as f:
+        standings = json.load(f)
+    return pg, tg, clubs.season_rows(tg, standings, CURRENT_SEASON, cp.still_playing(tg, CURRENT_SEASON))
+
+
+def at(real, team, season):
+    return next(r for r in real[2][team] if r['season'] == season)
+
+
+def test_clubs_and_team_seasons(real):
+    done = {t: [r for r in rs if r['season'] <= 2025] for t, rs in real[2].items()}
+    assert sum(map(len, done.values())) == 392 and sum(map(bool, done.values())) == 66      # with 2026-27: 412 and 66
+    played = real[1][['season', 'team']].drop_duplicates()
+    assert sum(map(len, real[2].values())) == len(played) and len(real[2]) == played['team'].nunique()
+
+
+def test_titles_are_the_champions_of_the_series_files(real):
+    with open(os.path.join(ROOT, 'docs', 'data', 'series', 'index.json'), encoding='utf-8') as f:
+        index = [s for s in json.load(f)['seasons'] if s['season'] in COMPLETED_SEASONS]
+    for finish, key in (('title', 'champion'), ('final', 'runner_up')):
+        ours = {r['season']: t for t, rs in real[2].items() for r in rs if r['finish'] == finish}
+        assert {s: t for s, t in ours.items() if s in COMPLETED_SEASONS} == {s['season']: s[key] for s in index if key in s}
+
+
+def test_known_seasons(real):
+    r = at(real, 'CSK', 2021)
+    assert r['finish'] == 'expelled' and r['rank'] is None and r['place'] is None and r['gp'] > 0
+    r = at(real, 'BAR', 2021)
+    assert (r['w'] - r['po'][0], r['l'] - r['po'][1], r['place'], r['teams']) == (21, 7, 1, 15)
+    r = at(real, 'IST', 2019)
+    assert (r['finish'], r['w'], r['l'], r['rank'], r['place']) == ('stopped', 24, 4, 1, 1)
+    r = at(real, 'PAN', 2022)
+    assert (r['w'], r['l'], r['penalty'], r['place']) == (11, 23, 2, 17)
+
+
+def test_every_completed_season_has_a_place_or_was_expelled(real):
+    for t, rs in real[2].items():
+        for r in rs:
+            if r['season'] in COMPLETED_SEASONS:
+                assert (r['place'] is None) == (r['finish'] == 'expelled') == (r['rating'] is None), (t, r['season'])
+
+
+def test_best_seasons_of_olympiacos(real):
+    done = [r for r in real[2]['OLY'] if r['season'] <= 2025]
+    best = clubs.best(done)
+    assert best[0] == 2025 and set(best[1:3]) == {2011, 2012} and len(best) == 5
+
+
+def test_totals_are_the_games_played(real):
+    pg, tg, by_team = real
+    raw = pg.drop_duplicates(['season', 'gamecode', 'team'])
+    out = {2021: {'CSK', 'UNK', 'DYR'}}
+    raw = raw[[not ({t, o} & out.get(s, set())) for s, t, o in zip(raw['season'], raw['team'], raw['opp'])]]
+    gp, w = raw.groupby('team').size(), raw.groupby('team')['won'].sum()
+    for t, rs in by_team.items():
+        total = clubs.totals(rs)
+        assert (total['gp'], total['w'], total['l']) == (gp.get(t, 0), w.get(t, 0), gp.get(t, 0) - w.get(t, 0)), t
+
+
+def test_ratings_average_zero(real):
+    by = {}
+    for (season, _), r in clubs.ratings(real[1]).items():
+        by.setdefault(season, []).append(r)
+    for season, rs in by.items():
+        assert abs(np.mean([r['rating'] for r in rs])) < 1e-9
+        assert sorted(r['rank'] for r in rs) == list(range(1, len(rs) + 1)) and {r['teams'] for r in rs} == {len(rs)}
+
+
+def test_leaders_and_records_agree_with_the_rows(real):
+    pg, tg, by_team = real
+    for t in ('OLY', 'CSK', 'BAR', 'ORL'):
+        lead, rec = clubs.leaders(pg, t), clubs.records(pg, tg, t)
+        mine = pg[pg['team'] == t]
+        assert lead['pts'][0]['v'] == mine.groupby('player_id')['pts'].sum().max()
+        assert rec['players']['pts']['v'] == mine['pts'].max()
+        for k in ('biggest_win', 'biggest_loss', 'most_points', 'fewest_allowed'):
+            assert not clubs.is_void(rec[k]['season'], t, rec[k]['opp'])
+        assert sum(c['gp'] for c in clubs.coaches_at(tg, t)) <= clubs.totals(by_team[t])['gp']

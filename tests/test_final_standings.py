@@ -7,12 +7,11 @@ import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, ROOT)
+import clubs
 import fetch_final_standings as ffs
 from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
-# Results the league annulled (expelled clubs), and places where the table differs from the results as played
-VOID = {2021: {'CSK', 'UNK', 'DYR'}}
-EXCEPTIONS = {(2022, 'RS', 'PAN'): {'played': (11, 23), 'official_wins': 9}}   # two wins taken off
+PENALIZED = {(2022, 'PAN'): ((11, 23), (9, 23))}     # as played, official
 
 
 def _team(code, position, won, lost, group):
@@ -103,7 +102,7 @@ def _records(season):
     games = pd.read_csv(os.path.join(ROOT, 'data_cache', f'player_games_{season}.csv'),
                         usecols=['gamecode', 'phase', 'team', 'opp', 'won'])
     games = games[games['phase'].isin(['RS', 'TS'])].drop_duplicates(['gamecode', 'team'])
-    void = VOID.get(season, set())
+    void = clubs.VOID.get(season, set())
     games = games[~games['team'].isin(void) & ~games['opp'].isin(void)]
     return {phase: {team: (int(g['won'].sum()), int((~g['won']).sum())) for team, g in of.groupby('team')}
             for phase, of in games.groupby('phase')}
@@ -122,12 +121,12 @@ def test_matches_the_results_as_played(season):
         assert len(codes) == len(set(codes))
         # an expelled club is left out of the table or listed with no games
         table = {r['code']: (r['w'], r['l']) for r in rows
-                 if not (r['code'] in VOID.get(season, set()) and (r['w'], r['l']) == (0, 0))}
+                 if not (r['code'] in clubs.VOID.get(season, set()) and (r['w'], r['l']) == (0, 0))}
         expected = dict(played[phase])
-        for (s, p, code), e in EXCEPTIONS.items():
-            if (s, p) == (season, phase):
-                assert expected.pop(code) == e['played']
-                assert table.pop(code)[0] == e['official_wins']
+        for (s, code), wins in clubs.PENALTIES.items():     # the table has the club's wins without these
+            if (s, phase) == (season, 'RS'):
+                pair = expected.pop(code), table.pop(code)
+                assert pair == PENALIZED[(s, code)] and pair[0][0] - pair[1][0] == wins
         assert table == expected
         if len({r['group'] for r in rows}) == 1:
             assert rows[0]['group'] == 'Regular Season'
