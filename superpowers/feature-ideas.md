@@ -60,7 +60,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 - **0. Player-game table** (2026-12-09, merge `562dfbfa`): official API box scores for every game since 2007-08
   (`data_cache/player_games_{S}.csv`, ~108k rows; `fetch_player_games.py`, `check_player_games.py`). Past seasons
-  committed; the current season lives in the CI cache. Known gap: 2018-19 game 21 (malformed API data).
+  committed; the current season lives in the CI cache. 2018-19 game 21 is blank in
+  the live API and comes from the league's v2 game stats (2026-12-23); it still has no play-by-play or shots.
   Spec: `superpowers/specs/2026-12-09-player-games-table-design.md`.
 - **1. Game logs, career highs and splits** (2026-12-09, merge `0e217e05`): per-player game files in
   `docs/data/players/`, season game logs with Replay links, career highs and splits (home/away, W/L, starter/bench,

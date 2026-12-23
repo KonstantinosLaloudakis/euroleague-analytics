@@ -4,6 +4,9 @@ One row per player per game (see player_games.COLUMNS), for any season since 200
 Past-season schedules are fetched once into data_cache/; the current season reads the
 root schedule_{S}.json written by fetch_schedule.py.
 
+A game whose live box score is blank or broken is read from the league's v2 game stats instead
+(2018-19 game 21, Khimki - Efes, exists only there).
+
 Usage: python fetch_player_games.py [--season S] [--all] [--rebuild] [--refetch GC [GC ...]]
 """
 import argparse
@@ -11,14 +14,16 @@ import json
 import os
 
 import pandas as pd
+import requests
 from euroleague_api.boxscore_data import BoxScoreData
 
 from fetch_schedule import fetch_and_cache_schedule
 from incremental_fetch import fetch_log_path, fetch_missing_games, played_game_dates, played_gamecodes
-from player_games import COLUMNS, DTYPES, game_rows, schedule_context
+from player_games import COLUMNS, DTYPES, game_rows, schedule_context, v2_box
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
+V2_STATS = 'https://api-live.euroleague.net/v2/competitions/E/seasons/E{season}/games/{gamecode}/stats'
 
 
 def schedule_path(season):
@@ -58,10 +63,20 @@ def drop_games(season, gamecodes):
     return removed
 
 
-def fetch_season(season, box=None, sleep=None, rebuild=False):
+def fetch_v2_stats(season, gamecode):
+    """The league's v2 stats payload of one game."""
+    r = requests.get(V2_STATS.format(season=season, gamecode=gamecode), headers={'Accept': 'application/json'},
+                     timeout=20)
+    r.raise_for_status()
+    return r.json()
+
+
+def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
     """Incrementally cache the season's player-game rows; returns (DataFrame, failed gamecodes).
 
     rebuild=True deletes the season's CSV first (e.g. to refetch games cached mid-game).
+    fallback(season, gamecode) returns the v2 stats of a game without a live box score (default: the league's API,
+    unless a `box` is passed).
     """
     if rebuild:
         for p in (cache_path(season), fetch_log_path(cache_path(season))):
@@ -71,11 +86,22 @@ def fetch_season(season, box=None, sleep=None, rebuild=False):
     gamecodes = played_gamecodes(path)
     with open(path, encoding='utf-8') as f:
         context = schedule_context(json.load(f))
-    box = box or BoxScoreData('E')
+    if box is None:
+        box, fallback = BoxScoreData('E'), fallback or fetch_v2_stats
     print(f"Player games {season}: {len(gamecodes)} played games in schedule")
 
     def fetch_one(gc):
-        raw = box.get_players_boxscore_stats(season, gc)
+        try:
+            raw = box.get_players_boxscore_stats(season, gc)
+        except Exception as e:  # noqa: BLE001 - a blank game raises too
+            if fallback is None:
+                raise
+            print(f"    game {gc}: live box score failed ({type(e).__name__})")
+            raw = None
+        if (raw is None or raw.empty) and fallback is not None:
+            raw = v2_box(fallback(season, gc))
+            if raw is not None:
+                print(f"    game {gc}: box score from the v2 game stats")
         if raw is None or raw.empty:
             return pd.DataFrame(columns=COLUMNS)
         return game_rows(raw, season, gc, context.get(gc))

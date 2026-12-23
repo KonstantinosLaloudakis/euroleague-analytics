@@ -143,3 +143,58 @@ def test_current_season_refetches_recent_games(tmp_path, monkeypatch):
     log = load_fetch_log(fetch_log_path(os.path.join('data_cache', f'player_games_{CURRENT_SEASON}.csv')))
     assert set(log) == {1, 2}
     assert set(pd.read_csv(os.path.join('data_cache', f'player_games_{CURRENT_SEASON}.csv'))['gamecode']) == {1, 2}
+
+
+def _v2_side(team, points, listed=None):
+    """One team of a v2 stats payload: a starter with every point, and a player who didn't play."""
+    stats = {'timePlayed': 1181.0, 'points': float(points), 'valuation': 7.0, 'fieldGoalsMade2': 1.0,
+             'fieldGoalsAttempted2': 2.0, 'fieldGoalsMade3': 3.0, 'fieldGoalsAttempted3': 4.0, 'freeThrowsMade': 5.0,
+             'freeThrowsAttempted': 6.0, 'offensiveRebounds': 1.0, 'defensiveRebounds': 2.0, 'totalRebounds': 3.0,
+             'assistances': 4.0, 'steals': 5.0, 'turnovers': 6.0, 'blocksFavour': 7.0, 'blocksAgainst': 8.0,
+             'foulsCommited': 2.0, 'foulsReceived': 9.0, 'plusMinus': -3.0, 'startFive': True}
+
+    def player(code, st):
+        return {'player': {'person': {'code': code, 'name': f'{code}, X'}, 'club': {'code': team}}, 'stats': st}
+    return {'coach': None, 'players': [player(f'00{team}', stats),
+                                       player(f'DNP{team}', {k: 0.0 for k in stats} | {'startFive': False})],
+            'total': {'points': float(points if listed is None else listed)}}
+
+
+def test_blank_live_box_score_falls_back_to_v2(season_dir):
+    asked = []
+
+    def v2(season, gamecode):
+        asked.append((season, gamecode))
+        return {'local': _v2_side('KHI', 84), 'road': _v2_side('IST', 85)}
+    df, failed = fetch_season(PAST, box=FakeBox(empty_for=[2]), sleep=no_sleep, fallback=v2)
+    assert failed == [] and asked == [(PAST, 2)]        # only the blank game
+    rows = pd.read_csv(os.path.join('data_cache', f'player_games_{PAST}.csv'), dtype={'player_id': str})
+    rows = rows[rows['gamecode'] == 2].set_index('team')
+    assert sorted(rows.index) == ['IST', 'KHI']         # players who didn't play are left out
+    khi = rows.loc['KHI'].to_dict()
+    assert {k: khi[k] for k in ('player_id', 'player_name', 'opp', 'home', 'won', 'team_pts', 'opp_pts', 'starter',
+                                'minutes', 'pts', 'fg3a', 'reb', 'ast', 'blk', 'blk_against', 'pf', 'fd', 'pir',
+                                'plus_minus', 'date', 'round')} == {
+        'player_id': '00KHI', 'player_name': '00KHI, X', 'opp': 'IST', 'home': True, 'won': False, 'team_pts': 84,
+        'opp_pts': 85, 'starter': True, 'minutes': 19.68, 'pts': 84, 'fg3a': 4, 'reb': 3, 'ast': 4, 'blk': 7,
+        'blk_against': 8, 'pf': 2, 'fd': 9, 'pir': 7, 'plus_minus': -3, 'date': '2007-10-25', 'round': 1}
+    assert bool(rows.loc['IST', 'won'])
+
+
+@pytest.mark.parametrize('payload', [
+    {}, {'local': None, 'road': None},
+    {'local': _v2_side('KHI', 0), 'road': _v2_side('IST', 0)},              # not filled in yet
+    {'local': _v2_side('KHI', 84, listed=90), 'road': _v2_side('IST', 85)},  # players don't add up to the total
+])
+def test_incomplete_v2_box_score_is_a_failure(season_dir, payload):
+    _, failed = fetch_season(PAST, box=FakeBox(empty_for=[2]), sleep=no_sleep, fallback=lambda s, g: payload)
+    assert failed == [2]
+
+
+def test_live_box_score_error_falls_back_to_v2(season_dir):
+    class Broken(FakeBox):
+        def get_players_boxscore_stats(self, season, gamecode):
+            raise NotImplementedError
+    _, failed = fetch_season(PAST, box=Broken(), sleep=no_sleep,
+                             fallback=lambda s, g: {'local': _v2_side('KHI', 84), 'road': _v2_side('IST', 85)})
+    assert failed == []

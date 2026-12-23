@@ -18,10 +18,12 @@ ALIASES = {
     'DDT': 'KXA',       # Vlada Jovanovic, Partizan 2010-11 (KXA) and 2011-12 (DDT)
 }
 
-# Reviewed: (season, gamecode) -> fields replaced in the cached entry, where the league's record is wrong. '' = unknown.
+# Reviewed: (season, gamecode) -> fields replaced in the cached entry, where the league's record is wrong or blank. '' = unknown.
 # build_coaches.py prints candidates.
 CORRECTIONS = {
     (2007, 22): {'ka': '', 'ca': ''},   # Roanne - Partizan: lists Partizan's Vujosevic for both teams
+    # Khimki - Efes: no coach listed; both coached their team in every game around it
+    (2018, 21): {'ka': '001869', 'ca': 'BARTZOKAS, GEORGIOS', 'kb': 'WCL', 'cb': 'ATAMAN, ERGIN'},
 }
 
 # Reviewed: code -> display name. The league's listed name varies between feeds and seasons for these.

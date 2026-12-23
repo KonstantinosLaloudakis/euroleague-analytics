@@ -1,7 +1,7 @@
 """Player-game table: one row per player per game from the official Euroleague box score.
 
-Normalizes the frames returned by ``BoxScoreData.get_players_boxscore_stats`` into the
-``COLUMNS`` schema. The table is written to ``data_cache/player_games_{season}.csv``;
+Normalizes the frames returned by ``BoxScoreData.get_players_boxscore_stats`` (or, through
+``v2_box``, the league's v2 game stats) into the ``COLUMNS`` schema. The table is written to ``data_cache/player_games_{season}.csv``;
 this module is pure normalization (no network, no file I/O).
 """
 from datetime import datetime
@@ -46,6 +46,29 @@ def normalize_player_id(value):
     """Strip whitespace and one leading 'P' ('PBFY' -> 'BFY'); other IDs are unchanged."""
     text = str(value).strip()
     return text[1:] if text.startswith('P') else text
+
+
+def v2_box(payload):
+    """The league's v2 game stats payload as a live box-score frame, for `game_rows`; None unless both teams have
+    points and their players' points add up to the team total (the feed is blank or half filled otherwise)."""
+    rows = []
+    for side, home in (('local', 1), ('road', 0)):
+        data = (payload or {}).get(side) or {}
+        players = data.get('players') or []
+        total = (data.get('total') or {}).get('points') or 0
+        if not total or sum(p['stats']['points'] for p in players) != total:
+            return None
+        team = players[0]['player']['club']['code']
+        for p in players:
+            person, stats = p['player']['person'], p['stats']
+            mins, secs = divmod(int(stats['timePlayed']), 60)
+            row = {'Home': home, 'Team': team, 'Player_ID': person['code'], 'Player': ' '.join(person['name'].split()),
+                   'IsStarter': int(bool(stats['startFive'])), 'Minutes': f'{mins:02d}:{secs:02d}',
+                   'Plusminus': stats['plusMinus']}
+            row.update({src: stats[src[0].lower() + src[1:]] for src in STAT_COLUMNS.values()})
+            rows.append(row)
+        rows.append({'Home': home, 'Team': team, 'Player_ID': 'Total', 'Points': total})
+    return pd.DataFrame(rows)
 
 
 def schedule_context(schedule_rows):
