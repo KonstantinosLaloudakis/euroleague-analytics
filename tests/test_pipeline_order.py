@@ -40,6 +40,12 @@ def test_refresh_workflow_commits_the_coach_caches():
     assert 'data_cache/coaches_*.json' in add and 'data_cache/coach_people.json' in add
 
 
+def test_commit_flag_stages_the_history_pages():
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    staged = re.findall(r"'docs/data/([a-z]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
+    assert {'clubs', 'coaches', 'series', 'timeouts', 'twins'} <= set(staged)
+
+
 def test_impact_ratings_run_before_rapm():
     # build_impact.py stores the box-score weights calculate_rapm.py reads.
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()

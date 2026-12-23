@@ -160,10 +160,52 @@ test('a current team is listed once and opens the Team page', () => withClubs(in
   assert.deepEqual(nav.search(gone, 'olympiacos').map(r => r.href), ['clubs.html?team=OLY']);
 }));
 
-test('current teams come before former clubs, former clubs before people', () => withClubs(index => {
-  const more = { ...index, clubs: CLUBS.concat({ c: 'BAR2', f: 2008, l: 2009 }), players: INDEX.players.concat([P('1', 'BARTON, WILL', 'OLY', 2020, 2026, 5)]) };
-  assert.deepEqual(nav.search(more, 'bar').map(r => r.type).slice(0, 3), ['team', 'club', 'player']);
+/* One name for a current team, a former club, a player and a coach. */
+const SHARED = {
+  season: 2026,
+  teams: [{ c: 'BAR', n: 'FC BARCELONA' }],
+  clubs: [{ c: 'BAR', f: 2007, l: 2026 }, { c: 'BRS', f: 2008, l: 2009 }, { c: 'BAC', f: 2010, l: 2010 }],
+  players: [P('1', 'BARCROFT, WILL', 'BAR', 2020, 2026, 5), P('2', 'BACON, OLD', 'BAR', 2008, 2009, 2)],
+  coaches: [{ c: 'C1', n: 'Aldo Barcaro', t: ['BAR'], f: 2010, l: 2012, gp: 40, a: false }],
+};
+function withShared(fn) {
+  globalThis.TEAM_NAMES = { BAR: 'Barcelona', BRS: 'Barcino Basket', BAC: 'Bacau' };
+  try { fn(q => nav.search(SHARED, q).map(r => r.href.replace(/^.*=/, ''))); } finally { delete globalThis.TEAM_NAMES; }
+}
+
+test('from four letters on, former clubs come right after the current teams', () => withShared(found => {
+  for (const q of ['barc', 'BÀRC']) assert.deepEqual(found(q), ['BAR', 'BRS', '1', 'C1'], q);
 }));
+
+test('in shorter searches former clubs come after the players and coaches', () => withShared(found => {
+  assert.deepEqual(found('bar'), ['BAR', '1', 'C1', 'BRS']);
+  assert.deepEqual(found('b'), ['BAR', '1', '2', 'C1', 'BRS', 'BAC']);
+}));
+
+test('a former club\'s exact code finds it before the people, only that club', () => withShared(found => {
+  assert.deepEqual(found('bac'), ['BAC', '2']);
+  assert.deepEqual(found('BRS'), ['BRS']);
+  assert.deepEqual(found('ba'), ['BAR', '1', '2', 'C1', 'BRS', 'BAC']);
+}));
+
+test('former clubs do not push players out of a short search', () => withClubs(index => {
+  const clubs = ['Cantù', 'Charleroi', 'Cibona', 'Cholet', 'Caja Laboral', 'Chalon'].map((n, i) => ({ c: 'X' + i, n, f: 2010, l: 2011 }));
+  clubs.forEach(c => { TEAM_NAMES[c.c] = c.n; });
+  const players = ['CLYBURN, WILL', 'CAMPAZZO, FACUNDO', 'CORDINIER, ISAIA', 'CALATHES, NICK'].map((n, i) => P('7' + i, n, 'OLY', 2015, 2026, 9 - i));
+  const r = nav.search({ ...index, clubs, players }, 'c');
+  assert.deepEqual(r.map(x => x.type), ['player', 'player', 'player', 'player', 'club', 'club', 'club', 'club']);
+}));
+
+test('former clubs are found by their names', () => {
+  globalThis.TEAM_NAMES = { SIE: 'Montepaschi Siena', UNK: 'UNICS Kazan', MAR: 'Maroussi' };
+  try {
+    const index = { season: 2026, teams: [], coaches: [], clubs: ['SIE', 'UNK', 'MAR'].map(c => ({ c, f: 2009, l: 2010 })), players: [P('1', 'MARINKOVIC, VANJA', 'BAR', 2017, 2026, 8), P('2', 'MAROUSIS, A', 'BAR', 2017, 2026, 8)] };
+    for (const [q, code] of [['siena', 'SIE'], ['kazan', 'UNK'], ['maroussi', 'MAR'], ['maro', 'MAR'], ['mar', 'MAR']]) {
+      assert.equal(nav.search(index, q)[0].href, 'clubs.html?team=' + code, q);
+    }
+    assert.equal(nav.search(index, 'ma').at(-1).href, 'clubs.html?team=MAR');
+  } finally { delete globalThis.TEAM_NAMES; }
+});
 
 test('search works when the club index or the team names did not load', () => {
   assert.equal(nav.search({ ...INDEX, clubs: null }, 'vez').length, 1);

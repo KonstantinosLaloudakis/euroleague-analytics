@@ -158,9 +158,13 @@ test('club records print the score only where the value is not the score', async
 test('games without a known coach are explained on the club and the season page, only there', async () => {
   const note = 'The coach of 1 of the club’s 14 games is not known, so the coach’s record has fewer games than the club’s.';
   for (const q of ['?team=ROA', '?team=ROA&season=2007']) assert.ok((await open(q)).body.includes(note), q);
-  const c = json('clubs/OLY.json');
-  assert.equal(c.coaches.reduce((n, x) => n + x.gp, 0), c.totals.gp);
-  for (const q of ['?team=OLY', '?team=OLY&season=2012', '?team=CSK&season=2021']) assert.doesNotMatch((await open(q)).body, /is not known/, q);
+  for (const q of ['?team=OLY&season=2012', '?team=CSK&season=2021']) assert.doesNotMatch((await open(q)).body, /not known/, q);
+  // a club still playing can have a game without a coach any day, so its total is set here
+  const c = json('clubs/OLY.json'), known = c.coaches.reduce((n, x) => n + x.gp, 0);
+  c.totals.gp = known;
+  assert.doesNotMatch((await open('?team=OLY', { 'clubs/OLY.json': c })).body, /not known/);
+  c.totals.gp = known + 2;
+  assert.ok((await open('?team=OLY', { 'clubs/OLY.json': c })).body.includes('The coach of 2 of the club’s ' + (known + 2) + ' games is not known'));
 });
 
 /* ── Team-season page ─────────────────────────────────────────── */
@@ -306,11 +310,27 @@ test('fewer charted games than played: the rotation card says how many, also nex
   assert.equal(both.querySelector('.rh-extra').textContent, 'Includes games that were later annulled.');
 });
 
-test('the current season opens for a current club', async () => {
-  const idx = json('clubs/index.json');
-  const p = await open('?team=' + idx.current[0] + '&season=' + idx.season);
+test('the latest season opens for a club that played it', async () => {
+  const idx = json('clubs/index.json');   // `season` is the latest with games: `current` is empty between the rollover and the first one
+  const p = await open('?team=' + idx.clubs.find(c => c.l === idx.season).c + '&season=' + idx.season);
   assert.deepEqual(heads(p.body), SECTIONS.filter(s => s !== 'cl-lineups-h'));
   assert.doesNotMatch(p.body, /undefined|NaN|null/);
   assert.deepEqual(p.errors, []);
+});
+
+test('only a club with a game this season links to its Team page and marks its players', async () => {
+  const club = json('clubs/OLY.json'), index = json('clubs/index.json');
+  club.active = true;
+  club.leaders.gp[0].l = index.season;
+  const at = current => open('?team=OLY', { 'clubs/OLY.json': club, 'clubs/index.json': { ...index, current } });
+  const now = await at(['OLY']);
+  assert.match(now.body, /href="team\.html\?team=OLY">This season/);
+  assert.match(now.el('cl-leaders').innerHTML, /Played this season/);
+  for (const current of [[], ['PAN']]) {
+    const p = await at(current);
+    assert.doesNotMatch(p.body, /team\.html\?team=/, String(current));
+    assert.doesNotMatch(p.el('cl-leaders').innerHTML, /Played this season/, String(current));
+    assert.deepEqual(p.errors, []);
+  }
 });
 

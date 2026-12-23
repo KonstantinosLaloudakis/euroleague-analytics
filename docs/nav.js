@@ -108,6 +108,8 @@
       detail: 'Club \u00b7 ' + (c.f === c.l ? c.f : c.f + '\u2013' + c.l) };
   }
 
+  const MIN_CLUB_LETTERS = 4;   // from here on former clubs are listed before players and coaches
+
   // index.coaches and index.clubs are optional: the search works without them.
   function search(index, query, limit = 8) {
     const q = tokens(query);
@@ -118,9 +120,12 @@
 
     // This season's teams open the Team page and are in the list above already.
     const current = new Set((index.teams || []).map(t => t.c));
-    const clubs = (index.clubs || [])
-      .filter(c => !current.has(c.c) && matchesAll(q, tokens(clubLabel(c.c)).concat(tokens(c.c))))
-      .map(clubItem);
+    const former = (index.clubs || [])
+      .filter(c => !current.has(c.c) && matchesAll(q, tokens(clubLabel(c.c)).concat(tokens(c.c))));
+    // Short searches are mostly for players: there a former club comes last, unless its exact code was typed.
+    const typed = q.join('');
+    const first = c => typed.length >= MIN_CLUB_LETTERS || typed === normalizeText(c.c);
+    const clubs = former.filter(first).map(clubItem), clubsLast = former.filter(c => !first(c)).map(clubItem);
 
     const scored = [];
     for (const p of index.players || []) {
@@ -155,7 +160,7 @@
     scored.sort((a, b) =>
       (b.surnameHit - a.surnameHit) || (b.active - a.active) || (a.coach - b.coach) ||
       (b.seasons - a.seasons) || a.name.localeCompare(b.name));
-    return teams.concat(clubs, scored.map(s => s.item)).slice(0, limit);
+    return teams.concat(clubs, scored.map(s => s.item), clubsLast).slice(0, limit);
   }
 
   /* ── DOM: rendering ─────────────────────────────────────────────── */
