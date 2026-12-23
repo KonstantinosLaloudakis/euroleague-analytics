@@ -28,11 +28,11 @@
         "pointsScored":16.5555555556,
         "assists":5.6666666667,
         "totalRebounds":2.2222222222,
-        "TS%":57.6357728609,
-        "pir":19.2222222222,
-        "PIR_40":33.3306574617,
-        "WIR":18.3555555556,
-        "WIR_40":31.8278879345,
+        "TS%":57.4136868064,
+        "pir":19.1666666667,
+        "PIR_40":33.2343260817,
+        "WIR":18.3277777778,
+        "WIR_40":31.7797222445,
         "WIR_Rank":2,
         "PIR_Rank":5,
         "Rank_Diff":3
@@ -447,8 +447,8 @@
         "assists":4.5555555556,
         "totalRebounds":1.9444444444,
         "TS%":61.9567770731,
-        "pir":13.8333333333,
-        "PIR_40":25.6161858631,
+        "pir":13.8888888889,
+        "PIR_40":25.7190621115,
         "WIR":13.1333333333,
         "WIR_40":24.3199451327,
         "WIR_Rank":24,
@@ -2309,10 +2309,10 @@
         "assists":0.6842105263,
         "totalRebounds":4.2105263158,
         "TS%":62.0193500372,
-        "pir":13.1578947368,
-        "PIR_40":24.975024975,
-        "WIR":9.5368421053,
-        "WIR_40":18.1018981019,
+        "pir":13.2105263158,
+        "PIR_40":25.0749250749,
+        "WIR":9.6157894737,
+        "WIR_40":18.2517482517,
         "WIR_Rank":122,
         "PIR_Rank":33,
         "Rank_Diff":-89
@@ -2637,8 +2637,8 @@
         "WIR":7.6727272727,
         "WIR_40":17.5391808815,
         "WIR_Rank":139,
-        "PIR_Rank":122,
-        "Rank_Diff":-17
+        "PIR_Rank":121,
+        "Rank_Diff":-18
     },
     {
         "player.code":"001288",
@@ -2860,13 +2860,13 @@
         "assists":1.3333333333,
         "totalRebounds":4.4444444444,
         "TS%":60.9863109863,
-        "pir":10.5555555556,
-        "PIR_40":16.7002380516,
+        "pir":10.5,
+        "PIR_40":16.6123420619,
         "WIR":10.7666666667,
         "WIR_40":17.0342428127,
         "WIR_Rank":151,
-        "PIR_Rank":121,
-        "Rank_Diff":-30
+        "PIR_Rank":122,
+        "Rank_Diff":-29
     },
     {
         "player.code":"013367",
@@ -4157,8 +4157,8 @@
         "WIR":3.71,
         "WIR_40":12.8503391543,
         "WIR_Rank":219,
-        "PIR_Rank":225,
-        "Rank_Diff":6
+        "PIR_Rank":224,
+        "Rank_Diff":5
     },
     {
         "player.code":"015153",
@@ -4218,25 +4218,6 @@
         "Rank_Diff":-69
     },
     {
-        "player.code":"001255",
-        "player.name":"PAPANIKOLAOU, KOSTAS",
-        "player.team.name":"OLY",
-        "player.team.code":"OLY",
-        "gamesPlayed":16,
-        "mins_played":13.240625,
-        "pointsScored":2.5,
-        "assists":0.9375,
-        "totalRebounds":1.8125,
-        "TS%":45.1263537906,
-        "pir":2.5625,
-        "PIR_40":7.7413264102,
-        "WIR":3.89375,
-        "WIR_40":11.7630398867,
-        "WIR_Rank":223,
-        "PIR_Rank":224,
-        "Rank_Diff":1
-    },
-    {
         "player.code":"014783",
         "player.name":"MATHEWS, GARRISON",
         "player.team.name":"MIL",
@@ -4251,9 +4232,28 @@
         "PIR_40":9.8702403744,
         "WIR":4.0235294118,
         "WIR_40":11.6400765795,
-        "WIR_Rank":224,
+        "WIR_Rank":223,
         "PIR_Rank":213,
-        "Rank_Diff":-11
+        "Rank_Diff":-10
+    },
+    {
+        "player.code":"001255",
+        "player.name":"PAPANIKOLAOU, KOSTAS",
+        "player.team.name":"OLY",
+        "player.team.code":"OLY",
+        "gamesPlayed":16,
+        "mins_played":13.240625,
+        "pointsScored":2.5,
+        "assists":0.9375,
+        "totalRebounds":1.8125,
+        "TS%":45.1263537906,
+        "pir":2.5,
+        "PIR_40":7.5525135709,
+        "WIR":3.8,
+        "WIR_40":11.4798206278,
+        "WIR_Rank":224,
+        "PIR_Rank":225,
+        "Rank_Diff":1
     },
     {
         "player.code":"014731",

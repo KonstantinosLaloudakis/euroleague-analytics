@@ -650,22 +650,22 @@
         "TPM_Rank":65
     },
     {
-        "player.code":"015396",
-        "player.name":"KOLOKO, CHRISTIAN",
-        "player.team.code":"RED",
-        "gamesPlayed":11,
-        "mins_played":18.0303030303,
-        "Total_PM":21.0,
-        "TPM_40":4.2352941176,
-        "TPM_Rank":66
-    },
-    {
         "player.code":"009048",
         "player.name":"MILLER-MCINTYRE, CODI",
         "player.team.code":"OLY",
         "gamesPlayed":18,
         "mins_played":22.037037037,
         "Total_PM":42.0,
+        "TPM_40":4.2352941176,
+        "TPM_Rank":66
+    },
+    {
+        "player.code":"015396",
+        "player.name":"KOLOKO, CHRISTIAN",
+        "player.team.code":"RED",
+        "gamesPlayed":11,
+        "mins_played":18.0303030303,
+        "Total_PM":21.0,
         "TPM_40":4.2352941176,
         "TPM_Rank":67
     },
