@@ -156,11 +156,11 @@ test('club records print the score only where the value is not the score', async
 });
 
 test('games without a known coach are explained on the club and the season page, only there', async () => {
-  const note = 'The league lists no coach for 1 of the club’s 14 games, so the coach’s record is short of the club’s.';
+  const note = 'The coach of 1 of the club’s 14 games is not known, so the coach’s record has fewer games than the club’s.';
   for (const q of ['?team=ROA', '?team=ROA&season=2007']) assert.ok((await open(q)).body.includes(note), q);
   const c = json('clubs/OLY.json');
   assert.equal(c.coaches.reduce((n, x) => n + x.gp, 0), c.totals.gp);
-  for (const q of ['?team=OLY', '?team=OLY&season=2012', '?team=CSK&season=2021']) assert.doesNotMatch((await open(q)).body, /lists no coach/, q);
+  for (const q of ['?team=OLY', '?team=OLY&season=2012', '?team=CSK&season=2021']) assert.doesNotMatch((await open(q)).body, /is not known/, q);
 });
 
 /* ── Team-season page ─────────────────────────────────────────── */

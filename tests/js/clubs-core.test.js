@@ -439,7 +439,7 @@ test('every lineup player of the completed seasons gets the roster\'s name, exce
 test('uncoachedText: only when the coaches have fewer games than the club', () => {
   const coaches = [{ code: 'A', gp: 10 }, { code: 'B', gp: 3 }];
   assert.equal(C.uncoachedText(13, coaches), '');
-  assert.equal(C.uncoachedText(14, coaches), 'The league lists no coach for 1 of the club’s 14 games, so the coaches’ records are short of the club’s.');
-  assert.equal(C.uncoachedText(12, coaches.slice(0, 1)), 'The league lists no coach for 2 of the club’s 12 games, so the coach’s record is short of the club’s.');
-  assert.equal(C.uncoachedText(5, []), 'The league lists no coach for the club’s games.');
+  assert.equal(C.uncoachedText(14, coaches), 'The coach of 1 of the club’s 14 games is not known, so the coaches’ records add up to less than the club’s.');
+  assert.equal(C.uncoachedText(12, coaches.slice(0, 1)), 'The coach of 2 of the club’s 12 games is not known, so the coach’s record has fewer games than the club’s.');
+  assert.equal(C.uncoachedText(5, []), 'The coach of the club’s games is not known.');
 });

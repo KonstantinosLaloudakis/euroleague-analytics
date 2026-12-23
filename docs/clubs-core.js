@@ -126,13 +126,14 @@
     return (coach.name || 'Unknown') + (more && ' ' + more);
   }
 
-  /* '' unless the coaches have fewer games than the club: the league names nobody for some old games. */
+  /* '' unless the coaches have fewer games than the club. A coach is unknown when the league names nobody, or the same person for
+     both teams (coaches.py), so the text does not say why. */
   function uncoachedText(gp, coaches) {
     const missing = gp - coaches.reduce((n, c) => n + c.gp, 0);
     if (!(missing > 0)) return '';
-    if (!coaches.length) return 'The league lists no coach for the club\u2019s games.';
-    return 'The league lists no coach for ' + missing + ' of the club\u2019s ' + gp + ' games, so the '
-      + (coaches.length === 1 ? 'coach\u2019s record is' : 'coaches\u2019 records are') + ' short of the club\u2019s.';
+    if (!coaches.length) return 'The coach of the club\u2019s games is not known.';
+    return 'The coach of ' + missing + ' of the club\u2019s ' + gp + ' games is not known, so the '
+      + (coaches.length === 1 ? 'coach\u2019s record has fewer games than' : 'coaches\u2019 records add up to less than') + ' the club\u2019s.';
   }
 
   /* ── Story ──────────────────────────────────────────────────── */

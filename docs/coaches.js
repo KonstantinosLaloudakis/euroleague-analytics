@@ -169,7 +169,7 @@ function seasonCard(p) {
 function splitsCard(p) {
   const body = C.splitRows(p.splits).map(r => '<tr><td class="l">' + r.label + '</td><td>' + r.w + '–' + r.l + '</td><td>' + C.pctTxt(r.pct) + '</td></tr>').join('');
   return card('co-splits-h', 'By situation', plainTable(['Games', 'W–L', 'Win %'], body)
-    + '<p class="co-note">Close games: decided by 5 points or fewer, or in overtime. Home and away leave out the Final Four, which is played on neutral ground.</p>');
+    + '<p class="co-note">Close games: decided by 5 points or fewer, or in overtime. Home and away leave out the Final Four, which is treated as neutral ground.</p>');
 }
 
 function rivalsCard(p) {

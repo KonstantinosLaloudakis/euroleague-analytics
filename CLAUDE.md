@@ -78,7 +78,7 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 - Shared styles in `docs/style.css`, no build step or bundler
 - Nav and search live only in `docs/nav.js`; each page has just `<nav class="site-nav" id="site-nav" aria-label="Main"></nav>` + `<script src="nav.js"></script>`. Add new pages to `NAV_GROUPS` there (`tests/test_nav_pages.py` enforces the placeholder and that targets exist)
 - Player links go through `docs/player-links.js` (`PlayerLinks.link/url`; `bindChartClicks` for Plotly charts); links only when a career page exists
-- Links to a club or team-season go through `docs/club-links.js` (`ClubLinks.link/url(team, season)`, after `ClubLinks.ready`); links only when the page exists
+- Links to a club or team-season go through `docs/club-links.js` (`ClubLinks.link/url(team, season)`, after `ClubLinks.ready`); no link for an unknown club or a season outside its first and last one. The index doesn't list seasons missed in between (e.g. PAR 2015), so pass only seasons from rows that show the club played
 - Player names go through `docs/names.js` (`PlayerNames.full/short/surname/responsiveHtml/chartLabels/matches`); never format names ad hoc
 - Team logos go through `docs/team-logos.js` (`TeamLogos.html(code, {size})`), 64px thumbnails in `docs/logos/64/`
 - JS unit tests: `node --test tests/js/*.test.js`

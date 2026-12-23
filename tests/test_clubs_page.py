@@ -208,6 +208,7 @@ def test_about_facts_match_the_code():
     assert (official["w"], official["l"]) == (row["w"] - wins, row["l"])
     assert f"{row['w']}&ndash;{row['l']}" in sec and f"{official['w']}&ndash;{official['l']}" in sec
     assert names[team] in sec and season_config.season_label(season) in sec
+    assert "nobody, or the same coach for both teams" in sec      # both leave a game without a coach (coaches.py)
     assert f"{['', 'one', 'two', 'three', 'four'][clubs.MIN_RANKED]} or more" in sec
     # the same split of the sources as in club_history.py
     assert "2000-01 to 2006-07" in club_history.__doc__ and "Wikipedia" in club_history.__doc__
