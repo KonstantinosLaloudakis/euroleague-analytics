@@ -110,14 +110,14 @@ test('surprises for the next season: expected rise and decline', () => {
 test('every reason has its words, and only the chosen stat\'s reasons are told', () => {
   const p = why => ({ ls: 2039, why: { pts: why, ast: [['short']] } });
   const say = why => P.whyText(p(why), 'pts', 2040);
-  assert.equal(say([['age', 34]]), 'age 34');
+  assert.equal(say([['age', 34]]), 'some decline expected at 34');
   assert.equal(say([['young', 21]]), 'still improving at 21');
   assert.equal(say([['above']]), 'last season was above the usual level');
   assert.equal(say([['below']]), 'last season was below the usual level');
   assert.equal(say([['short']]), 'one season to go on');
   assert.equal(say([['back', 1]]), 'back after a year away');
   assert.equal(say([['back', 2]]), 'back after two years away');
-  assert.equal(say([['age', 34], ['above']]), 'age 34; last season was above the usual level');
+  assert.equal(say([['age', 34], ['above']]), 'some decline expected at 34; last season was above the usual level');
   assert.equal(P.whyText(p([['age', 34]]), 'reb', 2040), '');
   assert.equal(P.whyText({ why: {} }, 'pts', 2040), '');
   assert.equal(P.whyText(p([['nonsense']]), 'pts', 2040), '');
@@ -144,6 +144,10 @@ test('impact carries a sign, the others do not; the minus sign is the real one',
   assert.equal(P.rangeText({ lo: 1.7, hi: 6.9 }, 'pts'), '1.7 to 6.9');
   assert.equal(P.rangeText({ lo: -5.7, hi: 2.2 }, 'impact'), '\u22125.7 to +2.2');
   assert.equal(P.rangeText({ lo: null, hi: null }, 'pts'), '');
+});
+
+test('who counts: the thresholds the texts quote', () => {
+  assert.deepEqual([P.MIN_GAMES, P.MIN_MINUTES, P.REST_FROM], [10, 10, 5]);
 });
 
 test('season labels', () => {
@@ -182,8 +186,6 @@ test('card once the season is over, and after the rollover: next season beside l
     assert.deepEqual(m.rows[1].cells, [{ value: '12.0', range: '9.0 to 15.0' }, { value: '9.0', range: '' }]);
     assert.equal(m.early, false);
   }
-  const back = { now: null, next: { season: 2041, players: [player('A', { ls: 2038 })] } };
-  assert.deepEqual(P.cardModel(back, 'A').columns, ['Projection', '2038-39']);
 });
 
 test('card with a finished season and nothing after it: what happened, no rest column', () => {
@@ -196,7 +198,7 @@ test('card sentence: the impact reasons, else those of PIR when there is no impa
   const one = (impact, why) => ({ now: { season: 2040, over: false, players: [player('A', { why, s: { impact, pir } })] }, next: null });
   const rated = [1, -1, 3, 0.5, 2, null, null, null], unrated = [null, null, null, null, null, null, null, null];
   const say = (impact, why) => P.cardModel(one(impact, why), 'A').why;
-  assert.equal(say(rated, { impact: [['age', 34]], pir: [['short']] }), 'Why the Impact projection differs from last season: age 34.');
+  assert.equal(say(rated, { impact: [['age', 34]], pir: [['short']] }), 'Why the Impact projection differs from last season: some decline expected at 34.');
   assert.equal(say(rated, { pir: [['short']] }), '');
   assert.equal(say(unrated, { impact: [['age', 34]], pir: [['short']] }), 'Why the PIR projection differs from last season: one season to go on.');
   assert.equal(say(unrated, {}), '');

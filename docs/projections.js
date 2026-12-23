@@ -36,8 +36,6 @@ const ranged = (value, lo, hi) => {
   const range = P.rangeText({ lo, hi }, pj.state.stat);
   return '<b>' + P.fmt(value, pj.state.stat) + '</b>' + (range ? '<small class="pj-range">' + range + '</small>' : '');
 };
-/* "Last season" of a player who missed it: which one it was. */
-const older = r => (r.last !== null && r.ls < season() - 1 ? '<small>' + P.seasonLabel(r.ls) + '</small>' : '');
 
 /* ── Surprises ────────────────────────────────────────────────── */
 
@@ -50,13 +48,13 @@ function surpriseCards() {
     : [['Expected'], [isOver() ? 'Actual' : 'Now'], ['Difference']]);
   const one = (id, title, list) => {
     const body = list.map(r => '<tr>' + who(r, clubSeason()) + (next
-      ? '<td>' + P.fmt(r.last, stat) + older(r) + '</td><td><b>' + P.fmt(r.exp, stat) + '</b></td>'
+      ? '<td>' + P.fmt(r.last, stat) + '</td><td><b>' + P.fmt(r.exp, stat) + '</b></td>'
       : '<td>' + P.fmt(r.exp, stat) + '</td><td><b>' + P.fmt(r.now, stat) + '</b></td>')
       + '<td><b>' + P.fmtDiff(r.diff, stat) + '</b></td></tr>').join('');
     const empty = early ? 'This list starts once players have played ' + P.MIN_GAMES + ' games.' : 'No player fits here at the moment.';
     return card(id, title, list.length ? table(head, body, 'pj pj-sur') : '<p class="cl-lead">' + empty + '</p>');
   };
-  const lead = next ? '' : '<p class="cl-lead">Only players with ' + P.MIN_GAMES + ' games or more and ' + P.MIN_MINUTES + ' minutes or more a game.</p>';
+  const lead = next ? '' : '<p class="cl-lead">Only players with ' + REGULAR + '.</p>';
   return lead + '<div class="pj-two">' + one('pj-up-h', next ? 'Expected to rise' : 'Beating expectations', got.up)
     + one('pj-down-h', next ? 'Expected to decline' : 'Below expectations', got.down) + '</div>';
 }
@@ -75,12 +73,11 @@ function listCard() {
     + '</tr>';
   const body = (pj.all ? rows : rows.slice(0, PJ_SHOWN)).map(r => {
     const why = P.whyText(r, stat, season());
-    const told = ((r.why && r.why[stat]) || []).some(([code]) => code === 'age' || code === 'young');   // the reason says the age
     const under = '<small class="pj-meta"><span class="pj-club">' + esc(teamName(r.t)) + '</span>'
-      + (told ? '' : '<span class="pj-agein">Age ' + ageText(r) + '</span>') + '</small>'
+      + '<span class="pj-agein">Age ' + ageText(r) + '</span></small>'
       + (why ? '<small class="pj-why">' + esc(why.charAt(0).toUpperCase() + why.slice(1)) + '</small>' : '');
     return '<tr>' + who(r, clubSeason(), under) + '<td class="pj-age">' + ageText(r) + '</td>' + (next
-      ? '<td>' + P.fmt(r.last, stat) + older(r) + '</td><td>' + ranged(r.exp, r.lo, r.hi) + '</td><td>' + P.fmtDiff(r.diff, stat) + '</td>'
+      ? '<td>' + P.fmt(r.last, stat) + '</td><td>' + ranged(r.exp, r.lo, r.hi) + '</td><td>' + P.fmtDiff(r.diff, stat) + '</td>'
       : '<td>' + ranged(r.exp, r.lo, r.hi) + '</td><td>' + P.fmt(r.now, stat) + '<small class="pj-under">' + (r.diff === null ? '' : P.fmtDiff(r.diff, stat)) + '</small></td>'
         + '<td class="pj-diff">' + P.fmtDiff(r.diff, stat) + '</td>' + (rest ? '<td>' + ranged(r.rest, r.restLo, r.restHi) + '</td>' : ''))
       + '</tr>';
@@ -93,14 +90,18 @@ function listCard() {
 
 /* ── The view: what it shows, the controls, the two lists ─────── */
 
+/* A regular season, in words. */
+const REGULAR = P.MIN_GAMES + ' games or more and ' + P.MIN_MINUTES + ' minutes or more a game';
+
 function note() {
   const s = season(), label = P.seasonLabel(s);
   if (pj.state.view === 'next') {
-    return 'What to expect in ' + label + '. Transfers are not known, so each player is listed with the club of ' + P.seasonLabel(s - 1) + '.';
+    return 'What to expect in ' + label + '. Only players with ' + REGULAR + ' in ' + P.seasonLabel(s - 1) + ' are listed. '
+      + 'Transfers are not known, so each player is shown with the club of that season.';
   }
   if (isOver()) return 'What was expected of each player before ' + label + ' began, against what happened.';
   return 'Expected is what earlier seasons and age pointed to before ' + label + ' began. Now is the average so far. '
-    + 'Rest of season is the average to expect in the games still to play, shown from 5 games. Projections for ' + P.seasonLabel(s + 1) + ' open after the final.';
+    + 'Rest of season is the average to expect in any games still to play, shown from ' + P.REST_FROM + ' games. Projections for ' + P.seasonLabel(s + 1) + ' open after the final.';
 }
 
 function controls() {
@@ -136,15 +137,16 @@ function testCard() {
   const gain = s => 1 - t.stats[s.key].proj / t.stats[s.key].same;
   const ranked = stats.slice().sort((a, b) => gain(a) - gain(b));
   const worst = ranked[0], best = ranked[ranked.length - 1];
+  const named = s => (s.label === s.label.toUpperCase() ? s.label : s.label.toLowerCase());   // PIR stays in capitals
   const names = (t.misses.rows || []).map(([c, n, club, projected, actual]) => '<tr>' + who({ c, n, t: club }, t.misses.season)
     + '<td>' + P.fmt(projected, 'impact') + '</td><td><b>' + P.fmt(actual, 'impact') + '</b></td></tr>').join('');
   return '<section class="cl-card pj-test" aria-labelledby="pj-test-h"><h2 id="pj-test-h">How good are these?</h2>'
     + '<p class="cl-lead">Each season from ' + P.seasonLabel(t.first) + ' to ' + P.seasonLabel(t.last) + ' was projected using only the seasons before it. '
     + 'The average miss is how far a guess was from what happened, so smaller is better. The simple guess to beat is &ldquo;same as last year&rdquo;.</p>'
     + table([['Stat', 1], ['Same as last year'], ['Projection'], ['Better in (seasons)'], ['Inside the range']], compare(stats, t.stats, 'same', 'proj'), 'pj')
-    + '<p class="cl-note">' + worst.label + ' improve least: the average miss is only ' + pct(gain(worst)) + ' smaller than with &ldquo;same as last year&rdquo;, '
-    + 'and it was smaller in ' + t.stats[worst.key].won + ' of ' + t.stats[worst.key].of + ' seasons. ' + best.label + ' gains most: ' + pct(gain(best)) + ' smaller. '
-    + 'These misses are only known for players who stayed regulars (10 games and 10 minutes a game or more). A player who loses that place misses by more.</p>'
+    + '<p class="cl-note">The smallest gain is in ' + named(worst) + ': the average miss is only ' + pct(gain(worst)) + ' smaller than with &ldquo;same as last year&rdquo;, '
+    + 'and it was smaller in ' + t.stats[worst.key].won + ' of ' + t.stats[worst.key].of + ' seasons. The largest is in ' + named(best) + ': ' + pct(gain(best)) + ' smaller. '
+    + 'These misses are only known for players who stayed regulars (' + REGULAR + '). A player who loses that place misses by more.</p>'
     + '<h3>The rest of the season</h3><p class="cl-lead">Tested partway through past seasons, against simply keeping the average so far.</p>'
     + table([['Stat', 1], ['Average so far'], ['Projection'], ['Better in (seasons)'], ['Inside the range']], compare(rest, t.rest, 'now', 'mix'), 'pj')
     + '<h3>Up or down?</h3><p class="cl-lead">How often a player moved the way the projection said, compared with last season. '
@@ -163,8 +165,8 @@ function noneCard() {
   const items = none.slice().sort((a, b) => PlayerNames.surname(a[1]).localeCompare(PlayerNames.surname(b[1])))
     .map(([c, n, t]) => '<li>' + logo(t, 20) + PlayerLinks.link(n, PlayerNames.full(n), { code: c }) + '</li>').join('');
   return '<div id="pj-none" class="cl-card pj-none"><details><summary>No projection (' + none.length + ')</summary>'
-    + '<p class="cl-lead">Players of ' + P.seasonLabel(pj.data.now.season) + ' with 5 games or more who get no guess: none of the three seasons before has '
-    + '10 games and 10 minutes a game in the EuroLeague.</p><ul>' + items + '</ul></details></div>';
+    + '<p class="cl-lead">Players of ' + P.seasonLabel(pj.data.now.season) + ' with ' + P.REST_FROM + ' games or more who get no guess: none of the three '
+    + 'seasons before has ' + REGULAR + ' in the EuroLeague.</p><ul>' + items + '</ul></details></div>';
 }
 
 /* ── The page ─────────────────────────────────────────────────── */
@@ -187,6 +189,7 @@ function openView(view) {
   }
   const none = $('pj-none');
   if (none) none.hidden = view !== 'now';
+  $('pj-sub').textContent = 'What to expect from each player in ' + P.seasonLabel(season(view)) + ', and how often that is wrong';
   return viewHtml();
 }
 
@@ -217,7 +220,6 @@ function render() {
       : '<div id="pj-panel"></div>';
   $('pj-body').innerHTML = intro() + panel + testCard() + noneCard();
   if (!views.length) return;
-  $('pj-sub').textContent = 'What to expect from each player in ' + P.seasonLabel(season(views[0])) + ', and how often that is wrong';
   if (tabbed) ClubUI.bindTabs('pj-panel', 'pj-tab-', views, openView, pj.state.view);
   else $('pj-panel').innerHTML = openView(views[0]);
   bind();

@@ -1,8 +1,12 @@
-"""About quotes the test of the projections as text; these pin the quoted numbers to the built file (completed seasons only,
-so nothing here changes with the games being played)."""
+"""About quotes the test of the projections as text, and states which seasons that test covered. While that is the period of
+the built file, the quoted figures must equal the file's. Once a season has finished (its champion crowned) the file moves
+on; About, a season behind, still reads true because it names its seasons, so only that naming is checked. Update About
+after the final, at the latest at the season rollover."""
 import json
 import re
 from pathlib import Path
+
+import pytest
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 TEST = json.loads((DOCS / "data" / "projections.json").read_text(encoding="utf-8"))["test"]
@@ -20,11 +24,29 @@ def pct(share):
     return f"{int(share * 100 + 0.5)}%"
 
 
-def test_the_seasons_tested():
-    assert f"{season(TEST['first'])} to {season(TEST['last'])}" in TEXT
+PERIOD = re.compile(r"Each season from (\d{4}-\d\d) to (\d{4}-\d\d) was projected")
+
+
+def figures_apply():
+    """Skips the figure checks once the file's test covers a later season than About names."""
+    if PERIOD.search(TEXT).group(2) != season(TEST["last"]):
+        pytest.skip("About's figures are from before the latest finished season")
+
+
+def test_about_names_the_seasons_its_figures_cover():
+    named = PERIOD.search(TEXT)
+    assert named, "About must say which seasons its figures cover"
+    assert named.group(1) == season(TEST["first"])
+    assert named.group(2) <= season(TEST["last"])
+    assert "All the figures here come from that test" in TEXT
+
+
+def test_who_is_listed_for_next_season():
+    assert "Next season's list has only players who had such a season in the one just finished" in TEXT.replace("&rsquo;", "'")
 
 
 def test_each_stat_as_built():
+    figures_apply()
     for key, s in TEST["stats"].items():
         line = (f"{NAMES[key]}: average miss {s['proj']:.2f} against {s['same']:.2f}, {pct(1 - s['proj'] / s['same'])} smaller, "
                 f"better in {s['won']} of {s['of']} seasons")
@@ -32,12 +54,14 @@ def test_each_stat_as_built():
 
 
 def test_the_rest_of_the_season_as_built():
+    figures_apply()
     for key, s in TEST["rest"].items():
         line = f"{NAMES[key]}: {s['mix']:.2f} against {s['now']:.2f}, better in {s['won']} of {s['of']} seasons, {s['k']} games"
         assert line in TEXT, line
 
 
 def test_ranges_and_directions_as_built():
+    figures_apply()
     inside = [s["inside"] for part in ("stats", "rest") for s in TEST[part].values()]
     assert f"between {pct(min(inside))} and {pct(max(inside))}" in TEXT
     every, big = [v[0] for v in TEST["right"].values()], [v[1] for v in TEST["right"].values()]

@@ -50,6 +50,7 @@ test('while the season is played: one view, in the order of the design', async (
   assert.match(p.body, /about\.html#projections/);
   assert.match(textOf(p.body), /Impact means points per 100 possessions better than an average player/);
   assert.match(textOf(panel(p)), /Projections for 2041-42 open after the final\./);
+  assert.match(textOf(panel(p)), /in any games still to play, shown from 5 games/);
   assert.match(textOf(card(p, 'pj-up-h')), /Beating expectations/);
   assert.match(textOf(card(p, 'pj-down-h')), /Below expectations/);
   assert.equal(rows(card(p, 'pj-up-h')).length, 8);
@@ -64,15 +65,26 @@ test('the list: expected with its range, now, difference and, apart from impact,
   const p = await open('?stat=pts');
   const head = textOf(card(p, 'pj-all-h').split('</thead>')[0]);
   assert.match(head, /Player .*Age .*Expected .*Now .*Difference .*Rest of season/);
-  const fournier = rows(card(p, 'pj-all-h') ).concat().find(r => r.includes('Fournier'));
-  const all = fournier || (showAll(p), rows(results(p).split('id="pj-all-h"')[1]).find(r => r.includes('Fournier')));
+  showAll(p);
+  const all = rows(card(p, 'pj-all-h')).find(r => r.includes('Fournier'));
   assert.match(textOf(all), /7\.0 to 13\.0/);
   assert.match(textOf(all), /9\.0 to 13\.0/);
   assert.match(textOf(all), /Last season was above the usual level/);
   assert.doesNotMatch(textOf(all), /age 33/);   // a reason of another stat
   assert.match(all, /href="player\.html\?code=013380"/);
-  assert.match(all, /href="clubs\.html\?team=OLY"|team-logo/);
   clean(p);
+});
+
+test('the club\'s logo leads to the season the player spent there, in both views', async () => {
+  const played = { season: 2025, over: true, players: block(2025, 4), none: [] };
+  const coming = { season: 2026, players: block(2026, 4, true) };
+  const p = await open('', file(played, coming));
+  const links = () => [...results(p).matchAll(/href="(clubs\.html\?team=OLY[^"]*)"/g)].map(m => m[1]);
+  assert.ok(links().length > 0);
+  assert.ok(links().every(l => l === 'clubs.html?team=OLY&amp;season=2025'), String(links()));   // next season: last season's club
+  const now = await open('', file(Object.assign(played, { over: false }), null));
+  const then = [...results(now).matchAll(/href="(clubs\.html\?team=OLY[^"]*)"/g)].map(m => m[1]);
+  assert.ok(then.length > 0 && then.every(l => l === 'clubs.html?team=OLY&amp;season=2025'), String(then));
 });
 
 test('impact is signed and has no rest of season; a player without an age shows a dash', async () => {
@@ -86,12 +98,12 @@ test('impact is signed and has no rest of season; a player without an age shows 
   assert.match(noAge, /<td class="pj-age">\u2013<\/td>/);
 });
 
-test('the age is under the name for phones, unless the reason already says it', async () => {
+test('the age is always under the name for phones; the reason words it differently', async () => {
   const p = await open('');
   showAll(p);
   const list = rows(card(p, 'pj-all-h'));
-  assert.doesNotMatch(list.find(r => r.includes('Fournier')), /pj-agein/);   // made up with an age reason for impact
-  assert.ok(list.filter(r => !r.includes('Fournier')).every(r => r.includes('pj-agein')));
+  assert.ok(list.every(r => r.includes('pj-agein')));
+  assert.match(textOf(list.find(r => r.includes('Fournier'))), /Age 30 .*Some decline expected at 33/);
 });
 
 test('"Show all" shows everyone and moves focus to the first new row', async () => {
@@ -141,6 +153,8 @@ test('once it is over: tabs, next season first, and this season as expected agai
   assert.ok(p.body.indexOf('id="pj-tab-next"') < p.body.indexOf('id="pj-tab-now"'));
   assert.equal(p.el('pj-tab-next').attrs['aria-selected'], 'true');
   assert.match(textOf(panel(p)), /Transfers are not known/);
+  assert.match(textOf(panel(p)), /Only players with 10 games or more and 10 minutes or more a game in 2040-41 are listed\./);
+  assert.match(p.el('pj-sub').textContent, /in 2041-42,/);
   assert.match(textOf(panel(p)), /2041-42/);
   assert.doesNotMatch(panel(p), /open after the final/);
   assert.match(textOf(card(p, 'pj-up-h')), /Expected to rise/);
@@ -156,7 +170,10 @@ test('once it is over: tabs, next season first, and this season as expected agai
   assert.match(played, /Expected .*Actual .*Difference/);
   assert.doesNotMatch(played, /Rest of season/);
   assert.equal(p.el('pj-none').hidden, false);
+  assert.match(p.el('pj-sub').textContent, /in 2040-41,/);
   assert.deepEqual(p.replaced, ['?view=now']);
+  const shared = await open('?view=now', OVER);
+  assert.match(shared.el('pj-sub').textContent, /in 2040-41,/);
   clean(p);
 });
 
@@ -167,12 +184,6 @@ test('after the rollover: next season is the only view', async () => {
   assert.equal(rows(card(p, 'pj-all-h')).length, 25);
   assert.doesNotMatch(p.body, /id="pj-none"/);
   clean(p);
-});
-
-test('a "last season" further back is labelled', async () => {
-  const next = { season: 2041, players: [Object.assign(player(0, 2041, true), { ls: 2038 })] };
-  const p = await open('?stat=pts', file(null, next));
-  assert.match(textOf(card(p, 'pj-all-h')), /2038-39/);
 });
 
 test('the first games: no rest of season yet and no surprises, both said in words', async () => {
@@ -197,8 +208,10 @@ test('how good are these: the file\'s numbers, weak spots included', async () =>
   for (const [all, big] of Object.values(t.right)) assert.ok(box.includes(Math.round(all * 100) + '%') && box.includes(Math.round(big * 100) + '%'));
   const gain = k => 1 - t.stats[k].proj / t.stats[k].same;
   const worst = Object.keys(t.stats).sort((a, b) => gain(a) - gain(b))[0];
-  const label = { impact: 'Impact', min: 'Minutes', pts: 'Points', reb: 'Rebounds', ast: 'Assists', pir: 'PIR' }[worst];
-  assert.match(box, new RegExp(label + ' improve least.* ' + Math.round(gain(worst) * 100) + '% .*' + t.stats[worst].won + ' of ' + t.stats[worst].of));
+  const named = k => ({ impact: 'impact', min: 'minutes', pts: 'points', reb: 'rebounds', ast: 'assists', pir: 'PIR' })[k];
+  const best = Object.keys(t.stats).sort((a, b) => gain(b) - gain(a))[0];
+  assert.match(box, new RegExp('The smallest gain is in ' + named(worst) + ': .* ' + Math.round(gain(worst) * 100) + '% smaller.*'
+    + t.stats[worst].won + ' of ' + t.stats[worst].of + ' seasons\\. The largest is in ' + named(best) + ': ' + Math.round(gain(best) * 100) + '% smaller'));
   assert.match(box, /only known for players who stayed regulars/);
   assert.equal(t.misses.rows.length, 5);
   assert.equal(rows(p.body.split('id="pj-misses-h"')[1].split('</table>')[0] + '').length, 5);

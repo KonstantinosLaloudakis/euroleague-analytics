@@ -10,7 +10,8 @@
     stat('reb', 'Rebounds', 'Reb'), stat('ast', 'Assists', 'Ast'), stat('pir', 'PIR', 'PIR'),
   ];
   const ORDERS = ['exp', 'diff', 'now'];   // 'now' is last season in the next season's view
-  const MIN_GAMES = 10, MIN_MINUTES = 10;  // who can be named as a surprise
+  const MIN_GAMES = 10, MIN_MINUTES = 10;  // a regular season (projections.py); also who can be named as a surprise
+  const REST_FROM = 5;                     // games from which the rest of the season is shown (build_projections.py)
   const SHOWN_SURPRISES = 8;
 
   const statOf = key => STATS.find(s => s.key === key) || STATS[0];
@@ -111,7 +112,7 @@
 
   /* `last` = how to call the season the projection is compared with. */
   const REASONS = {
-    age: n => 'age ' + n,
+    age: n => 'some decline expected at ' + n,
     young: n => 'still improving at ' + n,
     above: (n, last) => last + ' was above the usual level',
     below: (n, last) => last + ' was below the usual level',
@@ -146,17 +147,16 @@
     const told = statOf(all.some(x => x.s.key === 'impact') ? 'impact' : 'pir');
     const reasons = whyText(player, told.key, season);
     const last = player.ls && player.ls < season - 1 ? seasonLabel(player.ls) : 'last season';
-    const lastHead = seasonLabel(player.ls && player.ls < season - 1 ? player.ls : season - 1);
     return {
       view, title: 'Projection ' + seasonLabel(season),
-      columns: next ? ['Projection', lastHead] : ['Expected', over ? 'Actual' : 'Now'].concat(rest ? ['Rest of season'] : []),
+      columns: next ? ['Projection', seasonLabel(season - 1)] : ['Expected', over ? 'Actual' : 'Now'].concat(rest ? ['Rest of season'] : []),
       rows,
       early: !next && !over && !rest,   // the rest of the season is still to come
       why: reasons && 'Why the ' + told.label + ' projection differs from ' + last + ': ' + reasons + '.',
     };
   }
 
-  const api = { cardModel, STATS, MIN_GAMES, MIN_MINUTES, statOf, seasonLabel, fmt, fmtDiff, rangeText, views, playersOf, parseQuery, query, row, rows, surprises, whyText };
+  const api = { cardModel, STATS, MIN_GAMES, MIN_MINUTES, REST_FROM, statOf, seasonLabel, fmt, fmtDiff, rangeText, views, playersOf, parseQuery, query, row, rows, surprises, whyText };
   if (typeof window !== 'undefined') window.ProjectionsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

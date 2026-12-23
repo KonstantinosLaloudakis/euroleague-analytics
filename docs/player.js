@@ -461,10 +461,10 @@ async function loadProjectionCard(code) {
             + (model.why ? `<div class="proj-why">${model.why}</div>` : '')
             + `<div class="proj-note">` + (model.view === 'now' ? 'Expected was set before the season. ' : '')
             + `The small numbers are ranges: 8 in 10 players land inside. Impact is points per 100 possessions better than an average player; the other stats are per game.`
-            + (model.early ? ' The rest of the season is shown from 5 games.' : '') + `</div>`
+            + (model.early ? ` The rest of the season is shown from ${ProjectionsCore.REST_FROM} games.` : '') + `</div>`
             + `<a class="proj-more" href="projections.html">All projections, and how often they miss &rarr;</a>`;
         host.hidden = false;
-    } catch { /* no card */ }
+    } catch (e) { console.warn('projection card failed', e); }   // a missing file returns above, quietly
 }
 
 async function loadImpactCard(code) {
