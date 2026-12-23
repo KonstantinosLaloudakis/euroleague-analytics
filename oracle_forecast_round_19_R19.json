@@ -786,6 +786,21 @@
       "PredictedPTS": 6.1
     },
     {
+      "Player": "DUARTE, CHRIS",
+      "Team": "BAS",
+      "Opponent": "RED",
+      "IsHome": false,
+      "GP": 15,
+      "AvgPIR": 11.7,
+      "MaxPIR": 31.0,
+      "AvgPTS": 11.5,
+      "FormFactor": 1.045,
+      "DefFactor": 0.975,
+      "WinProb": 18.7,
+      "PredictedPIR": 9.6,
+      "PredictedPTS": 11.2
+    },
+    {
       "Player": "SORKIN, ROMAN",
       "Team": "TEL",
       "Opponent": "IST",
@@ -799,21 +814,6 @@
       "WinProb": 55.7,
       "PredictedPIR": 9.6,
       "PredictedPTS": 10.2
-    },
-    {
-      "Player": "DUARTE, CHRIS",
-      "Team": "BAS",
-      "Opponent": "RED",
-      "IsHome": false,
-      "GP": 15,
-      "AvgPIR": 11.7,
-      "MaxPIR": 31.0,
-      "AvgPTS": 11.5,
-      "FormFactor": 1.045,
-      "DefFactor": 0.975,
-      "WinProb": 18.7,
-      "PredictedPIR": 9.5,
-      "PredictedPTS": 11.2
     },
     {
       "Player": "KOLOKO, CHRISTIAN",

@@ -10,10 +10,10 @@
         "assists":0.7368421053,
         "totalRebounds":6.8421052632,
         "TS%":73.6726741354,
-        "pir":20.2105263158,
-        "PIR_40":41.2201449146,
-        "WIR":16.9421052632,
-        "WIR_40":34.5540746042,
+        "pir":20.2631578947,
+        "PIR_40":41.327489042,
+        "WIR":17.0052631579,
+        "WIR_40":34.682887557,
         "WIR_Rank":1,
         "PIR_Rank":1,
         "Rank_Diff":0
@@ -2048,8 +2048,8 @@
         "WIR":8.1388888889,
         "WIR_40":19.0383365822,
         "WIR_Rank":108,
-        "PIR_Rank":147,
-        "Rank_Diff":39
+        "PIR_Rank":146,
+        "Rank_Diff":38
     },
     {
         "player.code":"013389",
@@ -2447,8 +2447,8 @@
         "WIR":9.9105263158,
         "WIR_40":17.7949283352,
         "WIR_Rank":129,
-        "PIR_Rank":148,
-        "Rank_Diff":19
+        "PIR_Rank":147,
+        "Rank_Diff":18
     },
     {
         "player.code":"015160",
@@ -3446,13 +3446,13 @@
         "gamesPlayed":17,
         "mins_played":19.2049019608,
         "pointsScored":9.0588235294,
-        "assists":2.2352941176,
+        "assists":2.1764705882,
         "totalRebounds":2.0,
         "TS%":51.747311828,
-        "pir":5.8823529412,
-        "PIR_40":12.2517739548,
-        "WIR":7.4411764706,
-        "WIR_40":15.4984940528,
+        "pir":5.8235294118,
+        "PIR_40":12.1292562152,
+        "WIR":7.3529411765,
+        "WIR_40":15.3147174435,
         "WIR_Rank":182,
         "PIR_Rank":199,
         "Rank_Diff":17
@@ -3534,25 +3534,6 @@
         "Rank_Diff":-47
     },
     {
-        "player.code":"014416",
-        "player.name":"EDWARDS, KESSLER",
-        "player.team.name":"VIR",
-        "player.team.code":"VIR",
-        "gamesPlayed":19,
-        "mins_played":21.0412280702,
-        "pointsScored":5.6315789474,
-        "assists":0.9473684211,
-        "totalRebounds":4.5263157895,
-        "TS%":53.9532069383,
-        "pir":7.8947368421,
-        "PIR_40":15.0081294034,
-        "WIR":7.9157894737,
-        "WIR_40":15.0481510818,
-        "WIR_Rank":187,
-        "PIR_Rank":146,
-        "Rank_Diff":-41
-    },
-    {
         "player.code":"003526",
         "player.name":"LIGHTY, DAVID",
         "player.team.name":"ASV",
@@ -3567,9 +3548,9 @@
         "PIR_40":12.0832145911,
         "WIR":4.125,
         "WIR_40":15.0470219436,
-        "WIR_Rank":188,
+        "WIR_Rank":187,
         "PIR_Rank":200,
-        "Rank_Diff":12
+        "Rank_Diff":13
     },
     {
         "player.code":"015142",
@@ -3586,9 +3567,9 @@
         "PIR_40":12.8763613069,
         "WIR":6.0153846154,
         "WIR_40":15.0288276746,
-        "WIR_Rank":189,
+        "WIR_Rank":188,
         "PIR_Rank":191,
-        "Rank_Diff":2
+        "Rank_Diff":3
     },
     {
         "player.code":"002329",
@@ -3605,9 +3586,9 @@
         "PIR_40":15.8305597579,
         "WIR":5.7444444444,
         "WIR_40":15.0172465961,
-        "WIR_Rank":190,
+        "WIR_Rank":189,
         "PIR_Rank":132,
-        "Rank_Diff":-58
+        "Rank_Diff":-57
     },
     {
         "player.code":"012712",
@@ -3624,9 +3605,28 @@
         "PIR_40":16.8586681652,
         "WIR":5.9333333333,
         "WIR_40":15.004214667,
-        "WIR_Rank":191,
+        "WIR_Rank":190,
         "PIR_Rank":116,
-        "Rank_Diff":-75
+        "Rank_Diff":-74
+    },
+    {
+        "player.code":"014416",
+        "player.name":"EDWARDS, KESSLER",
+        "player.team.name":"VIR",
+        "player.team.code":"VIR",
+        "gamesPlayed":19,
+        "mins_played":21.0412280702,
+        "pointsScored":5.6315789474,
+        "assists":0.9473684211,
+        "totalRebounds":4.5263157895,
+        "TS%":53.9532069383,
+        "pir":7.8421052632,
+        "PIR_40":14.9080752074,
+        "WIR":7.8526315789,
+        "WIR_40":14.9280860466,
+        "WIR_Rank":191,
+        "PIR_Rank":148,
+        "Rank_Diff":-43
     },
     {
         "player.code":"014785",

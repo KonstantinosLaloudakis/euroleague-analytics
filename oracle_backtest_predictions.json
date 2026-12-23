@@ -2158,6 +2158,19 @@
     "KnownGames": 160
   },
   {
+    "GameCode": 169,
+    "Round": 17,
+    "Home": "IST",
+    "Away": "PAR",
+    "HomeWinProb": 58.3,
+    "PredictedMargin": 2.14,
+    "PredictedWinner": "IST",
+    "ActualWinner": "IST",
+    "Correct": true,
+    "ProbCorrect": 0.583,
+    "KnownGames": 160
+  },
+  {
     "GameCode": 167,
     "Round": 17,
     "Home": "BES",
@@ -2181,19 +2194,6 @@
     "ActualWinner": "BAS",
     "Correct": false,
     "ProbCorrect": 0.447,
-    "KnownGames": 160
-  },
-  {
-    "GameCode": 169,
-    "Round": 17,
-    "Home": "IST",
-    "Away": "PAR",
-    "HomeWinProb": 58.3,
-    "PredictedMargin": 2.14,
-    "PredictedWinner": "IST",
-    "ActualWinner": "IST",
-    "Correct": true,
-    "ProbCorrect": 0.583,
     "KnownGames": 160
   },
   {
