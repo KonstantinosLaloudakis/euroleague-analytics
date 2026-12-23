@@ -106,8 +106,7 @@ function showList() {
 const RATING_NOTE = 'Rating = points a game better (+) or worse (−) than an average team of that season, adjusted for opponents and home court. '
   + '<a href="about.html#clubs">How it works</a>';
 
-function tilesCard(club) {
-  const tiles = C.tiles(club);
+function tilesHtml(tiles) {
   return '<div class="cl-tiles' + (tiles.length < 4 ? ' few' : '') + '" style="--n:' + tiles.length + '">' + tiles.map(t => '<div class="cl-tile"><b'
     + (t.words ? ' class="words"' : '') + '>' + t.value + '</b><span>' + t.label + '</span>' + (t.small ? '<small>' + t.small + '</small>' : '') + '</div>').join('') + '</div>';
 }
@@ -281,7 +280,7 @@ function showClub(club) {
   setHead({ title: teamName(club.code), sub: C.headline(club.totals), team: club.code, earlier: C.earlierText(club.earlier, club.totals.titles) });
   const now = club.active && cl.index.current.includes(club.code);
   $('cl-body').innerHTML = topRow(C.url(), 'All clubs', now ? '<a class="cl-btn" href="team.html?team=' + encodeURIComponent(club.code) + '">This season &rarr;</a>' : '')
-    + tilesCard(club) + storyCard(club) + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
+    + tilesHtml(C.tiles(club)) + storyCard(club) + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
   bindLeaders();
   drawChart(club);
   let width = window.innerWidth;
@@ -294,14 +293,86 @@ function showClub(club) {
 
 /* ── One team-season ──────────────────────────────────────────── */
 
-/* Filled in by the team-season view; until then the head and a way back. `season` is one the club played. */
-function renderSeason(club, season) {
+const ANNULLED = 'Includes games that were later annulled.';   // the lineup and rotation files were made with them
+
+function stepLinks(club, d) {
+  const step = (s, label, text) => (s == null ? '' : '<a class="cl-btn" href="' + esc(C.url(club.code, s)) + '" aria-label="' + label + ' ' + C.season(s) + '">' + text + '</a>');
+  return '<div class="cl-steps">' + step(d.prev, 'Previous season', d.prev == null ? '' : '‹ ' + C.season(d.prev)) + step(d.next, 'Next season', d.next == null ? '' : C.season(d.next) + ' ›') + '</div>';
+}
+
+/* Finish, coaches and playoff series, then whatever needs explaining about the season. */
+function factsCard(d) {
+  const r = d.row, item = (label, body) => '<div><dt>' + label + '</dt><dd>' + body + '</dd></div>';
+  const coaches = r.coaches.map(c => '<span>' + coachLink(c) + ' ' + C.wl(c.w, c.gp - c.w) + '</span>').join('');
+  const series = C.seriesRows(d.season, d.series, d.games)
+    .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
+  const notes = C.seasonNotes(r, teamName(d.code)).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
+  return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(r.coaches.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
+    + (series ? item('Playoff series', series) : '') + '</dl>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
+}
+
+function rosterCard(d) {
+  const rows = C.rosterRows(d.roster), shared = rows.some(p => p.shared), mark = '<small>season total</small>';
+  const body = rows.map(p => '<tr><td class="l">' + playerLink(p) + '</td>'
+    + C.ROSTER.map(([k]) => '<td>' + p[k] + (p.shared && (k === 'impact' || k === 'wins') ? mark : '') + '</td>').join('') + '</tr>').join('');
+  return card('cl-roster-h', 'Roster', table([['Player', 1]].concat(C.ROSTER.map(([, label]) => [label])), body, 'cl-roster')
+    + '<p class="cl-note">Averages per game, most minutes first. Impact = points added per 100 possessions compared with an average player; wins = wins added. '
+    + '<a href="about.html#impact">How impact works</a>.'
+    + (shared ? ' Season total: the player also played for another club that season, and the number covers both.' : '')
+    + (C.hasAnnulled(d.games) ? ' Player numbers include the games that were later annulled, as on the Careers pages.' : '') + '</p>');
+}
+
+function statsCard(d) {
+  const s = C.statRows(d.stats);
+  const side = (title, rows) => table([[title, 1], ['Value']].concat(d.row.rank == null ? [] : [['In the league']]),
+    rows.map(r => '<tr><td class="l">' + r.label + '</td><td><b>' + r.value + '</b></td>' + (d.row.rank == null ? '' : '<td>' + r.rank + '</td>') + '</tr>').join(''), 'cl-stats');
+  return card('cl-stats-h', 'Team stats', '<div class="cl-two">' + side('Offence', s.offence) + side('Defence and pace', s.defence) + '</div>'
+    + '<p class="cl-note">Averages of the single games. Effective shooting counts a three as one and a half baskets; turnovers are per possession; rebounds are the share taken at that basket; '
+    + 'free throws and three-pointers are attempts per shot attempted; pace is possessions per game.'
+    + (d.row.rank == null ? '' : ' Best = the better end for the club: fewest points allowed, for example. Pace and three-point share have no better end, so they are ranked from fastest and from most.') + '</p>');
+}
+
+function lineupsHtml(rows, note) {
+  const body = rows.map(l => '<tr><td class="l players-cell">' + l.players.map(n => PlayerLinks.link(n, PlayerNames.short(n))).join(', ') + '</td>'
+    + '<td>' + l.poss + '</td><td><b>' + l.net + '</b></td><td>' + l.ortg + '</td><td>' + l.drtg + '</td><td>' + l.gp + '</td></tr>').join('');
+  return '<h2 id="cl-lineups-h">Most used lineups</h2><p class="cl-lead">The five-man lineups with the most possessions together. Net = points better or worse than the opponent per 100 possessions.'
+    + (note ? ' ' + note : '') + '</p>' + table([['Players', 1], ['Poss'], ['Net'], ['Scored'], ['Allowed'], ['GP']], body, 'cl-lineups')
+    + '<p class="cl-note">Scored and Allowed are per 100 possessions. Garbage time is left out, and so are lineups with few possessions together.</p>';
+}
+
+function gamesCard(d) {
+  const strike = (g, text) => (g.annulled ? '<s>' + text + '</s>' : text);
+  const body = C.gameRows(d.games, d.season).map(g => '<tr' + (g.annulled ? ' class="void"' : '') + '><td>' + g.round + '</td><td class="l">' + g.date.replace(/ \d{4}$/, '<span class="cl-year">$&</span>') + '</td>'
+    + '<td class="l opp">' + cellLink(C.url(g.opp, d.season), logo(g.opp) + '<span>' + esc(teamName(g.opp)) + '</span>') + '</td><td class="l">' + g.venue + '</td>'
+    + '<td>' + strike(g, g.score) + (g.ot ? '<small>' + g.ot + '</small>' : '') + '</td><td class="l">' + strike(g, g.result) + (g.annulled ? '<small>Annulled</small>' : '') + '</td>'
+    + '<td class="l">' + esc(g.phase) + '</td><td class="l">' + (g.replay ? cellLink(g.replay, 'Replay') : '–') + '</td></tr>').join('');
+  return card('cl-games-h', 'Games', table([['Rd'], ['Date', 1], ['Opponent', 1], ['Where', 1], ['Score'], ['Result', 1], ['Phase', 1], ['', 1]], body, 'cl-games')
+    + (d.row.finish !== 'expelled' && C.hasAnnulled(d.games)
+      ? '<p class="cl-note">The league expelled three clubs during the season and annulled their games. Those are struck through and don’t count in the record, the rating or the team stats.</p>' : ''));
+}
+
+/* Extra cards: a missing or unusable file leaves its card hidden. */
+async function fillLineups(d, note) {
+  try {
+    const rows = C.lineupRows(await fetchJSON('data/lineups/' + d.season + '.json'), d.code);
+    if (!rows.length) return;
+    $('cl-lineups').innerHTML = lineupsHtml(rows, note);
+    $('cl-lineups').hidden = false;
+  } catch (e) {
+    console.warn('Lineups failed to load:', e);
+  }
+}
+
+/* `season` is one the club played. Waits for the season's own file only; rotation and lineups fill in when they arrive. */
+async function renderSeason(club, season) {
   setHead({ title: teamName(club.code) + ' ' + C.season(season), sub: C.finishText(club.seasons.find(r => r.season === season).finish), team: club.code });
-  $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code)) + ErrorState.html({
-    title: 'This season’s page isn’t ready yet',
-    text: 'Its record, finish, coach and best player are in the season table of the club page.',
-    actions: [{ label: 'See ' + teamName(club.code), href: C.url(club.code) + '#cl-seasons-h' }],
-  });
+  const d = await fetchJSON(CL_DIR + club.code + '/' + season + '.json');
+  const note = C.hasAnnulled(d.games) ? ANNULLED : '';
+  $('cl-sub').textContent = C.finishText(d.row.finish, d.row.reached);
+  $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), stepLinks(club, d)) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
+    + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
+  RotationHeatCard.mount($('cl-rotation'), { team: club.code, season, picker: false, note });
+  fillLineups(d, note);
 }
 
 function showUnknownClub() {
@@ -334,7 +405,7 @@ async function init() {
       [cl.club] = await Promise.all([fetchJSON(CL_DIR + team + '.json'), PlayerLinks.ready]);
       document.querySelector('.cl-page').style.setProperty('--team', teamInk(team));
       if (season == null) showClub(cl.club);
-      else if (cl.club.seasons.some(r => r.season === season)) renderSeason(cl.club, season);
+      else if (cl.club.seasons.some(r => r.season === season)) await renderSeason(cl.club, season);
       else showUnknownSeason(cl.club);
       if (location.hash === '#cl-seasons-h' && $('cl-seasons-h')) $('cl-seasons-h').scrollIntoView();
     }

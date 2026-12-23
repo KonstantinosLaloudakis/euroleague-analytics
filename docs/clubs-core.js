@@ -1,5 +1,5 @@
 /* Clubs: pure helpers (addresses, list rows, wording, story links, chart data). No DOM. Browser global ClubsCore; also exported for Node.
-   Data shapes: docs/data/clubs/index.json and {CODE}.json, written by build_clubs.py. */
+   Data shapes: docs/data/clubs/index.json, {CODE}.json and {CODE}/{S}.json, written by build_clubs.py; lineups/{S}.json by calculate_lineups.py. */
 (function () {
   'use strict';
 
@@ -239,10 +239,108 @@
     };
   }
 
+  /* ── Team-season page ───────────────────────────────────────── */
+
+  /* The Final Four is neither home nor away: its record is what is left. */
+  function splitText(row) {
+    const ff = [row.w - row.home[0] - row.away[0], row.l - row.home[1] - row.away[1]];
+    return 'home ' + wl(row.home[0], row.home[1]) + ', away ' + wl(row.away[0], row.away[1]) + (ff[0] + ff[1] ? ', Final Four ' + wl(ff[0], ff[1]) : '');
+  }
+
+  function seasonTiles(row) {
+    const out = [{ value: wl(row.w, row.l), label: 'Wins' + DASH + 'losses', small: splitText(row) }];
+    if (row.place != null) {
+      const [place, group] = placeText(row).split(', ');
+      out.push({ value: place, label: 'Regular season', small: group || (row.finish === 'playing' ? 'so far' : '') });
+    }
+    if (row.rating != null) out.push({ value: signed(row.rating), label: 'Rating', small: rankText(row) });
+    if (row.po[0] + row.po[1]) {
+      out.push({ value: wl(row.po[0], row.po[1]), label: 'Playoffs W' + DASH + 'L', small: ['ff', 'final', 'title'].includes(row.reached) ? 'Final Four included' : '' });
+    }
+    return out;
+  }
+
+  /* What a visitor must know to read the season's record; plain text. */
+  function seasonNotes(row, name) {
+    const out = [];
+    if (row.finish === 'expelled') {
+      out.push('The league expelled ' + name + ' during the season and annulled all its results. The numbers on this page are from the games it had played, so they have no league ranks.');
+    }
+    if (row.finish === 'stopped') out.push('The season was stopped early and never finished: no playoffs and no champion.');
+    if (row.penalty) out.push(penaltyText(row, name));
+    return out;
+  }
+
+  /* [column, heading]; the columns up to PIR except the shares are per game. */
+  const ROSTER = [['gp', 'GP'], ['gs', 'GS'], ['min', 'MIN'], ['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['tov', 'TOV'], ['blk', 'BLK'],
+    ['fg2', 'FG2%'], ['fg3', 'FG3%'], ['ft', 'FT%'], ['pir', 'PIR'], ['impact', 'Impact'], ['wins', 'Wins']];
+  const PER_GAME = ['min', 'pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir'];
+
+  const fixed = x => (x == null ? DASH : x.toFixed(1).replace(/^-(0\.0)$/, '$1').replace('-', MINUS));
+
+  /* Season totals -> texts. `shared`: impact and wins added also cover games for another club. */
+  function rosterRows(roster) {
+    return roster.map(p => {
+      const r = { code: p.code, name: p.name, gp: p.gp, gs: p.gs, shared: p.shared && p.impact != null, impact: signed(p.impact), wins: signed(p.wins) };
+      PER_GAME.forEach(k => { r[k] = fixed(p.gp ? p[k] / p.gp : null); });
+      ['fg2', 'fg3', 'ft'].forEach(k => { r[k] = fixed(p[k]); });
+      return r;
+    });
+  }
+
+  /* [key, label, percent?, word for rank 1 where first is not best]. The five of each end stand side by side. */
+  const OFFENCE = [['ortg', 'Points per 100 possessions'], ['efg', 'Effective shooting', true], ['tov_rate', 'Turnovers', true], ['oreb_rate', 'Offensive rebounds', true],
+    ['fta_rate', 'Free throws', true], ['fg3_rate', 'Three-point share', true, 'most']];
+  const DEFENCE = [['drtg', 'Points allowed per 100'], ['opp_efg', 'Opponents\u2019 shooting', true], ['opp_tov_rate', 'Turnovers forced', true], ['dreb_rate', 'Defensive rebounds', true],
+    ['opp_fta_rate', 'Free throws allowed', true], ['pace', 'Pace', false, 'fastest']];
+
+  function statRows(stats) {
+    const rows = list => list.map(([key, label, share, first]) => {
+      const s = stats[key];
+      return { key, label, value: fixed(s.v) + (share && s.v != null ? '%' : ''), rank: s.rank === 1 && first ? first + ' of ' + s.teams : rankText(s) };
+    });
+    return { offence: rows(OFFENCE), defence: rows(DEFENCE) };
+  }
+
+  const PHASES = { RS: 'Regular season', TS: 'Top 16', PI: 'Play-in', PO: 'Playoffs', FF: 'Final Four' };
+
+  /* The club's score first. A Final Four game has only a listed home side, so it is neither home nor away. */
+  function gameRows(games, s) {
+    return games.map(g => ({
+      round: g.round == null ? DASH : g.round, date: date(g.date), opp: g.opp, venue: g.phase === 'FF' ? DASH : g.home ? 'Home' : 'Away',
+      score: wl(g.pf, g.pa), ot: !g.ot ? '' : g.ot === 1 ? 'OT' : g.ot + ' OT', result: g.won ? 'Won' : 'Lost', phase: PHASES[g.phase] || g.phase,
+      annulled: g.void, replay: g.replay ? replayUrl({ season: s, gamecode: g.gc }) : null,
+    }));
+  }
+
+  /* Games against or by the expelled clubs: true for every club of that season, which is what the notes need. */
+  const hasAnnulled = games => games.some(g => g.void);
+
+  const MAX_LINEUPS = 5;
+
+  /* `file` = data/lineups/{S}.json: the club's five-man lineups with most possessions. */
+  function lineupRows(file, team) {
+    return ((file && file.fiveman) || []).filter(l => l.team === team).sort((a, b) => b.poss - a.poss).slice(0, MAX_LINEUPS)
+      .map(l => ({ players: l.players, gp: l.gp, poss: Math.round(l.poss), ortg: fixed(l.ortg), drtg: fixed(l.drtg), net: signed(l.netrtg) }));
+  }
+
+  const SERIES = { qf: 'Quarterfinal', sf: 'Semifinal', final: 'Final', third: 'Third-place game' };
+
+  /* ids = the club's playoff series in playing order. A quarterfinal is all its playoff games, then come its Final Four games. */
+  function seriesRows(s, ids, games) {
+    const po = games.filter(g => g.phase === 'PO'), ff = games.filter(g => g.phase === 'FF');
+    return ids.map(id => {
+      const kind = id.replace(/\d$/, '');
+      const g = kind === 'qf' ? po[0] : ff[kind === 'sf' ? 0 : 1];
+      const score = !g ? '' : kind === 'qf' ? wl(po.filter(x => x.won).length, po.filter(x => !x.won).length) : wl(g.pf, g.pa);
+      return { title: SERIES[kind], opp: g ? g.opp : null, score, url: 'series.html?season=' + s + '&id=' + id };
+    });
+  }
+
   const api = {
     SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     finishText, headline, earlierText, penaltyText, placeText, rankText, coachSplit, mainCoach, storyHtml, mark, chart, bestFinish, tiles, bestRows,
-    leaderRows, recordRows,
+    leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, seriesRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

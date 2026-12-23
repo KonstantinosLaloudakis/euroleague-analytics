@@ -21,7 +21,7 @@ def _clubs():
 def test_page_shell_and_scripts_in_order():
     html = _read(DOCS / "clubs.html")
     order = ["names.js", "nav.js", "constants.js", "team-logos.js", "player-links.js", "scroll-hint.js", "error-state.js",
-             "clubs-core.js", "clubs.js", "updated-stamp.js"]
+             "rotation-heat-core.js", "rotation-heat.js", "clubs-core.js", "clubs.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
     assert 'id="last-updated"' in html
@@ -39,7 +39,7 @@ def test_page_handles_bad_addresses_and_failures():
     js = _read(DOCS / "clubs.js")
     assert "ErrorState.loadFailed()" in js
     assert "showUnknownClub()" in js and "showUnknownSeason(" in js
-    assert "function renderSeason(" in js
+    assert "await renderSeason(" in js      # a failed season file must reach the error box
 
 
 def test_page_uses_the_shared_helpers():
@@ -53,7 +53,7 @@ def test_page_uses_the_shared_helpers():
 def test_club_sections_in_the_agreed_order():
     js = _read(DOCS / "clubs.js")
     body = js[js.index("function showClub("):]
-    calls = ["tilesCard(", "storyCard(", "bestCard(", "seasonsCard(", "leadersCard(", "recordsCard(", "coachesCard("]
+    calls = ["tilesHtml(", "storyCard(", "bestCard(", "seasonsCard(", "leadersCard(", "recordsCard(", "coachesCard("]
     pos = [body.index(c) for c in calls]
     assert pos == sorted(pos)
 

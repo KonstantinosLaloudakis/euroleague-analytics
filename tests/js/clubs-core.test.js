@@ -254,3 +254,150 @@ test('coachSplit: the main coach and how many others', () => {
   assert.deepEqual(C.coachSplit([{ name: 'A', gp: 1 }, { name: 'B', gp: 17 }]), { coach: { name: 'B', gp: 17 }, more: 'and 1\u00a0more' });
   assert.equal(C.coachSplit([{ name: 'A', gp: 30 }]).more, '');
 });
+
+/* ── Team-season page ─────────────────────────────────────────── */
+
+const seasonFiles = () => fs.readdirSync(DATA).filter(d => /^[A-Z]{3}$/.test(d)).flatMap(d => fs.readdirSync(path.join(DATA, d)).map(f => [d + '/' + f, read(d + '/' + f)]));
+
+test('seasonTiles: record with its split, place, rating, playoffs', () => {
+  const r = row(2012, { gp: 31, w: 22, l: 9, home: [11, 4], away: [9, 5], po: [5, 2], finish: 'title', reached: 'title', rating: 5.87, rank: 5, teams: 24, place: 2, group: 'C' });
+  assert.deepEqual(C.seasonTiles(r).map(t => [t.value, t.label, t.small]), [
+    ['22–9', 'Wins–losses', 'home 11–4, away 9–5, Final Four 2–0'],
+    ['2nd', 'Regular season', 'group C'],
+    ['+5.9', 'Rating', '5th of 24'],
+    ['5–2', 'Playoffs W–L', 'Final Four included'],
+  ]);
+});
+
+test('seasonTiles: a season in progress says so; an expelled one has no place or rating', () => {
+  const now = C.seasonTiles(row(2026, { home: [7, 2], away: [13, 8], finish: 'playing', rank: 1 }));
+  assert.deepEqual(now.map(t => [t.label, t.small]), [['Wins–losses', 'home 7–2, away 13–8'], ['Regular season', 'so far'], ['Rating', 'best of 18']]);
+  const out = C.seasonTiles(row(2021, { home: [8, 4], away: [12, 6], finish: 'expelled', reached: null, rating: null, rank: null, teams: null, place: null, group: null }));
+  assert.deepEqual(out.map(t => t.label), ['Wins–losses']);
+});
+
+test('seasonNotes: expelled, stopped, penalty; nothing otherwise', () => {
+  assert.deepEqual(C.seasonNotes(row(2012), 'X'), []);
+  assert.match(C.seasonNotes(row(2021, { finish: 'expelled' }), 'CSKA Moscow')[0], /^The league expelled CSKA Moscow during the season and annulled all its results\./);
+  assert.match(C.seasonNotes(row(2019, { finish: 'stopped' }), 'X')[0], /never finished: no playoffs and no champion/);
+  assert.match(C.seasonNotes(row(2022, { w: 11, l: 23, penalty: 2 }), 'Panathinaikos')[0], /two wins off Panathinaikos .* officially 9–23\.$/);
+});
+
+const stat = (v, rank, teams = 24) => ({ v, rank, teams });
+const STATS = { ortg: stat(107.1, 9), drtg: stat(101, 3), pace: stat(72, 1), fg3_rate: stat(37.1, 7), efg: stat(51.6, 12), opp_efg: stat(48.8, 4), tov_rate: stat(16.4, 6),
+  opp_tov_rate: stat(15.5, 24), oreb_rate: stat(26.7, 17), dreb_rate: stat(72.3, 13), fta_rate: stat(33.4, 6), opp_fta_rate: stat(30.3, 1) };
+
+test('statRows: offence and defence in the same order, each with its league rank', () => {
+  const s = C.statRows(STATS);
+  assert.deepEqual(s.offence.map(r => r.key), ['ortg', 'efg', 'tov_rate', 'oreb_rate', 'fta_rate', 'fg3_rate']);
+  assert.deepEqual(s.defence.map(r => r.key), ['drtg', 'opp_efg', 'opp_tov_rate', 'dreb_rate', 'opp_fta_rate', 'pace']);
+  const by = Object.fromEntries(s.offence.concat(s.defence).map(r => [r.key, r]));
+  assert.deepEqual([by.ortg.value, by.ortg.rank], ['107.1', '9th of 24']);
+  assert.deepEqual([by.drtg.value, by.drtg.rank], ['101.0', '3rd of 24']);
+  assert.equal(by.efg.value, '51.6%');
+  assert.equal(by.opp_fta_rate.rank, 'best of 24');
+});
+
+test('statRows: the first in pace or three-point share is not called the best', () => {
+  const by = s => Object.fromEntries(s.offence.concat(s.defence).map(r => [r.key, r.rank]));
+  assert.equal(by(C.statRows(STATS)).pace, 'fastest of 24');
+  assert.equal(by(C.statRows(Object.assign({}, STATS, { fg3_rate: stat(50, 1) }))).fg3_rate, 'most of 24');
+});
+
+test('statRows: no rank for an expelled club, a dash for a missing value', () => {
+  const none = Object.fromEntries(Object.keys(STATS).map(k => [k, { v: null, rank: null, teams: null }]));
+  for (const r of C.statRows(none).offence) assert.deepEqual([r.value, r.rank], ['–', '']);
+});
+
+test('statRows covers every stat of the data, and rank 1 in defensive rating is the lowest of the season', () => {
+  const lowest = new Map(), first = new Map();
+  for (const [f, d] of seasonFiles()) {
+    const s = C.statRows(d.stats);
+    assert.deepEqual(s.offence.concat(s.defence).map(r => r.key).sort(), Object.keys(d.stats).sort(), f);
+    if (d.stats.drtg.rank == null) continue;
+    lowest.set(d.season, Math.min(lowest.has(d.season) ? lowest.get(d.season) : Infinity, d.stats.drtg.v));
+    if (d.stats.drtg.rank === 1) first.set(d.season, d.stats.drtg.v);
+  }
+  assert.deepEqual([...first].sort(), [...lowest].sort());
+});
+
+const game = o => Object.assign({ gc: 7, date: '2012-10-11', phase: 'RS', round: 1, opp: 'BAS', home: true, pf: 85, pa: 81, won: true, ot: 0, void: false, replay: true }, o);
+
+test('gameRows: club score first, overtime, phase words, address of the replay', () => {
+  const [a, b, c] = C.gameRows([game(), game({ gc: 9, home: false, pf: 90, pa: 92, won: false, ot: 2, phase: 'TS', round: 12, replay: false }), game({ phase: 'FF', ot: 1, round: null })], 2012);
+  assert.deepEqual(a, { round: 1, date: '11 Oct 2012', opp: 'BAS', venue: 'Home', score: '85–81', ot: '', result: 'Won', phase: 'Regular season', annulled: false, replay: 'replay.html?season=2012&game=7' });
+  assert.deepEqual([b.venue, b.score, b.ot, b.result, b.phase, b.replay], ['Away', '90–92', '2 OT', 'Lost', 'Top 16', null]);
+  assert.deepEqual([c.venue, c.ot, c.round, c.phase], ['–', 'OT', '–', 'Final Four']);   // Final Four: only a listed home side
+});
+
+test('gameRows: every phase in the data has words', () => {
+  for (const [f, d] of seasonFiles()) for (const g of C.gameRows(d.games, d.season)) assert.ok(g.phase.length > 2 && g.date, f);
+});
+
+test('annulled games are marked, and every 2021-22 page has some', () => {
+  assert.equal(C.gameRows([game({ void: true })], 2021)[0].annulled, true);
+  assert.equal(C.hasAnnulled([game(), game({ void: true })]), true);
+  assert.equal(C.hasAnnulled([game()]), false);
+  const files = seasonFiles();
+  assert.ok(files.some(([, d]) => d.season === 2021));
+  for (const [f, d] of files) assert.equal(C.hasAnnulled(d.games), d.season === 2021, f);
+});
+
+const five = (team, poss, o) => Object.assign({ season: 2012, team, players: ['A, A', 'B, B', 'C, C', 'D, D', 'E, E'], poss, ortg: 106.94, drtg: 103.7, netrtg: 3.3, gp: 12 }, o);
+
+test('lineupRows: the club\'s five with most possessions', () => {
+  const file = { fiveman: [five('OLY', 80), five('PAN', 500), ...[100, 300, 200, 90, 150].map(p => five('OLY', p)), five('OLY', 301.6, { netrtg: -2.04 })], pairs: [five('OLY', 999)] };
+  const rows = C.lineupRows(file, 'OLY');
+  assert.deepEqual(rows.map(r => r.poss), [302, 300, 200, 150, 100]);
+  assert.deepEqual([rows[0].net, rows[0].ortg, rows[0].drtg, rows[0].gp, rows[0].players.length], ['−2.0', '106.9', '103.7', 12, 5]);
+  assert.equal(file.fiveman[0].poss, 80);   // the file is not re-ordered
+});
+
+test('lineupRows: none for another club or an unusable file', () => {
+  assert.deepEqual(C.lineupRows({ fiveman: [five('PAN', 100)] }, 'OLY'), []);
+  assert.deepEqual(C.lineupRows(null, 'OLY'), []);
+  assert.deepEqual(C.lineupRows({}, 'OLY'), []);
+});
+
+const man = o => Object.assign({ code: 'JUO', name: 'SPANOULIS, VASSILIS', gp: 31, gs: 30, min: 930.6, pts: 457, reb: 69, ast: 170, stl: 27, tov: 106, blk: 1, pir: 469,
+  fg2: 46.3, fg3: 32.1, ft: 78.2, shared: false, impact: 4.21, wins: 2.99 }, o);
+
+test('rosterRows: per game from the totals, shares and impact as they are', () => {
+  const [r] = C.rosterRows([man()]);
+  assert.deepEqual(C.ROSTER.map(([k, label]) => label + ' ' + r[k]), ['GP 31', 'GS 30', 'MIN 30.0', 'PTS 14.7', 'REB 2.2', 'AST 5.5', 'STL 0.9', 'TOV 3.4', 'BLK 0.0',
+    'FG2% 46.3', 'FG3% 32.1', 'FT% 78.2', 'PIR 15.1', 'Impact +4.2', 'Wins +3.0']);
+  assert.equal(r.shared, false);
+});
+
+test('rosterRows: no attempts and no impact are dashes; a negative PIR has a real minus', () => {
+  const [r] = C.rosterRows([man({ gp: 2, pir: -4, fg3: null, ft: null, impact: null, wins: null, shared: true })]);
+  assert.deepEqual([r.pir, r.fg3, r.ft, r.impact, r.wins, r.shared], ['−2.0', '–', '–', '–', '–', false]);   // no impact, nothing to mark
+  assert.equal(C.rosterRows([man({ shared: true })])[0].shared, true);
+});
+
+test('seriesRows: opponent and result of each playoff series, from the season\'s games', () => {
+  const po = (won, o) => game(Object.assign({ phase: 'PO', opp: 'IST', won }, o));
+  const games = [game(), po(true), po(false), po(true), po(true), game({ phase: 'FF', opp: 'CSK', pf: 69, pa: 52 }), game({ phase: 'FF', opp: 'MAD', pf: 100, pa: 88 })];
+  assert.deepEqual(C.seriesRows(2012, ['qf4', 'sf1', 'final'], games), [
+    { title: 'Quarterfinal', opp: 'IST', score: '3–1', url: 'series.html?season=2012&id=qf4' },
+    { title: 'Semifinal', opp: 'CSK', score: '69–52', url: 'series.html?season=2012&id=sf1' },
+    { title: 'Final', opp: 'MAD', score: '100–88', url: 'series.html?season=2012&id=final' },
+  ]);
+  assert.deepEqual(C.seriesRows(2026, ['qf1'], [game()]), [{ title: 'Quarterfinal', opp: null, score: '', url: 'series.html?season=2026&id=qf1' }]);
+  assert.deepEqual(C.seriesRows(2012, [], games), []);
+});
+
+test('seriesRows agrees with the series files, address included', () => {
+  const S = require('../../docs/series-core.js');
+  for (const [f, d] of seasonFiles()) {
+    if (!d.series.length) continue;
+    const file = JSON.parse(fs.readFileSync(path.join(DATA, '../series', d.season + '.json'), 'utf8')).series;
+    C.seriesRows(d.season, d.series, d.games).forEach((r, i) => {
+      const e = file[d.series[i]];
+      if (!e) return;   // the current season's own numbering can come from the dashboard
+      assert.ok([e.high_seed.team, e.low_seed.team].includes(r.opp), f + ' ' + d.series[i] + ' ' + r.opp);
+      assert.equal(r.url, S.url(d.season, d.series[i]));
+      assert.equal(r.title, S.roundTitle(e));
+    });
+  }
+});
