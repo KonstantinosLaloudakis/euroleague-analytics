@@ -4,7 +4,7 @@ Sources: for 2000-01 to 2006-07 the `winner` of each season in the league's own 
 Wikipedia's "EuroLeague Championship Game", list of title holders (no second independent source could be opened).
 Only clubs that also played since 2007-08 are listed.
 
-In 2000-01 two competitions crowned a champion: Virtus Bologna won the Euroleague and Maccabi the FIBA SuproLeague.
+In 2000-01 two competitions crowned a champion: Virtus Bologna won the EuroLeague and Maccabi the FIBA SuproLeague.
 Both count; Maccabi's is marked.
 """
 

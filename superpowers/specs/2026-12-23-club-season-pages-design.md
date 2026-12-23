@@ -5,7 +5,7 @@ and merge when clean"). Items marked "my call" were filled in while writing.
 
 ## Why
 
-The site aims to be "Basketball Reference for Euroleague". Players, coaches and playoff series have history pages; clubs
+The site aims to be "Basketball Reference for EuroLeague". Players, coaches and playoff series have history pages; clubs
 and seasons do not. The Team page covers the current season only. A visitor (typically a fan arriving from LinkedIn)
 should land on a club's page and first get **the club's story and its best seasons** (owner's words), with the reference
 tables below.
@@ -78,7 +78,7 @@ season; `expelled` ones are not ranked. Top 5; the block is hidden for clubs wit
 **Titles before 2007-08** (agreed). `club_history.py` holds `EARLIER_TITLES = {code: [season start years]}`, with sources in its docstring:
 the league API's `winner` for 2000-01 to 2006-07, Wikipedia's "EuroLeague Championship Game" title-holders list for
 1957-58 to 1999-2000 (no second independent source could be opened). In 2000-01 two competitions crowned a champion:
-Virtus Bologna (Euroleague) and Maccabi (FIBA SuproLeague); both count, Maccabi's marked "SuproLeague".
+Virtus Bologna (EuroLeague) and Maccabi (FIBA SuproLeague); both count, Maccabi's marked "SuproLeague".
 MAD 1963 1964 1966 1967 1973 1977 1979 1994; CSK 1960 1962 1968 1970 2005; PAN 1995 1999 2001 2006; TEL 1976 1980
 2000 2003 2004; OLY 1996; MIL 1965 1986 1987; BAR 2002; VIR 1997 2000; CTU 1981 1982; CIB 1984 1985; JOV 1993;
 ZAL 1998; ROM 1983; PAR 1991; LMG 1992. Shown as one line under the header, by the year the title was won, e.g.

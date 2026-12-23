@@ -49,7 +49,7 @@ function setHead({ title, sub, team, earlier }) {
   $('cl-logo').hidden = !team;
   $('cl-earlier').textContent = earlier || '';
   $('cl-earlier').hidden = !earlier;
-  document.title = title + ' — Euroleague Analytics';
+  document.title = title + ' — EuroLeague Analytics';
 }
 
 /* ── List ─────────────────────────────────────────────────────── */
@@ -82,7 +82,7 @@ function renderTable() {
 function showList() {
   $('cl-body').innerHTML = '<section class="cl-card" aria-labelledby="cl-list-h"><div class="cl-head"><h2 id="cl-list-h">All ' + cl.rows.length + ' clubs</h2>'
     + '<button type="button" class="cl-btn" id="cl-active" aria-pressed="false">This season&rsquo;s teams</button></div>'
-    + '<div id="cl-list"></div><p class="cl-note">Numbers count from 2007-08, Euroleague games only. &ldquo;Earlier&rdquo; = titles won before that. '
+    + '<div id="cl-list"></div><p class="cl-note">Numbers count from 2007-08, EuroLeague games only. &ldquo;Earlier&rdquo; = titles won before that. '
     + 'Playoff and Final Four games are part of W–L.</p></section>';
   renderTable();
   $('cl-active').addEventListener('click', e => {
@@ -156,7 +156,7 @@ function seasonsCard(club) {
   const has = f => club.seasons.some(r => r.finish === f);
   const legend = chart ? LEGEND.filter(has).map(f => '<li>' + markSvg(f) + C.finishText(f) + '</li>')
     .concat(has('playing') ? '<li><svg class="cl-mark" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-5.5" width="8" height="11" rx="2" fill="var(--team)" fill-opacity=".25" stroke="var(--team)" stroke-width="1.5"/></svg>In progress</li>' : [])
-    .concat(chart.bars.some(b => !b.row) ? '<li>Gap: not in the Euroleague</li>' : []).join('') : '';
+    .concat(chart.bars.some(b => !b.row) ? '<li>Gap: not in the EuroLeague</li>' : []).join('') : '';
   const lead = (chart ? 'Each bar is the rating of one season. Open a season from its bar or its row. ' : '') + (club.best.length ? '' : RATING_NOTE + '.');
   return card('cl-seasons-h', 'Season by season', (lead ? '<p class="cl-lead">' + lead + '</p>' : '')
     + (chart ? '<div class="cl-chart" id="cl-chart"></div><ul class="cl-legend">' + legend + '</ul>' : '')
@@ -384,10 +384,10 @@ async function renderSeason(club, season) {
 }
 
 function showUnknownClub() {
-  setHead({ title: 'Club not found', sub: 'Every Euroleague club since 2007-08' });
+  setHead({ title: 'Club not found', sub: 'Every EuroLeague club since 2007-08' });
   $('cl-body').innerHTML = ErrorState.html({
     title: 'We don’t have this club',
-    text: 'The link may be old or mistyped. The list has every club with a Euroleague game since 2007-08.',
+    text: 'The link may be old or mistyped. The list has every club with a EuroLeague game since 2007-08.',
     actions: [{ label: 'See all clubs', href: C.url() }],
   });
 }
@@ -397,7 +397,7 @@ function showUnknownSeason(club) {
   setHead({ title: name, sub: 'Season not found', team: club.code });
   $('cl-body').innerHTML = topRow(C.url(club.code), name) + ErrorState.html({
     title: 'We don’t have this season',
-    text: 'Either ' + name + ' did not play in the Euroleague then, or the link is mistyped. The club page lists every season it played since 2007-08.',
+    text: 'Either ' + name + ' did not play in the EuroLeague then, or the link is mistyped. The club page lists every season it played since 2007-08.',
     actions: [{ label: 'See ' + name, href: C.url(club.code) }],
   });
 }

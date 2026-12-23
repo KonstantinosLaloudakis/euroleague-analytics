@@ -201,18 +201,18 @@ def test_furthest_only_without_a_final_four():
 
 def test_one_season_club():
     assert texts(club(row(2009, w=2, l=8), scorer=('P1', 119, 10, 2009, 2009))) == [
-        '@ played in the Euroleague in {s:2009}, going 2-8 and out in the regular season.',
+        '@ played in the EuroLeague in {s:2009}, going 2-8 and out in the regular season.',
         '{p:P1} led the team with 119 points in 10 games.']
     assert '9-11 and reaching the Top 16.' in one(club(row(2007, 'ts', w=9, l=11)), 'furthest')
 
 
 def test_a_former_club_that_never_got_past_the_regular_season():
     c = club(row(2008, w=2, l=8), row(2011, w=3, l=7))
-    assert one(c, 'furthest') == ('@ played in the Euroleague in {s:2008} and {s:2011} without getting past the regular '
+    assert one(c, 'furthest') == ('@ played in the EuroLeague in {s:2008} and {s:2011} without getting past the regular '
                                   'season, winning 5 of 20 games.')
     # the stopped season is a season like the others: it counts
     c = club(row(2009, w=3, l=7), row(2019, 'stopped', w=10, l=18), *(row(s, w=10, l=20) for s in (2020, 2021)))
-    assert one(c, 'furthest') == ('@ played four Euroleague seasons since 2007-08 without getting past the regular season, '
+    assert one(c, 'furthest') == ('@ played four EuroLeague seasons since 2007-08 without getting past the regular season, '
                                   'winning 33 of 98 games.')
 
 
@@ -233,7 +233,7 @@ def test_a_club_whose_one_earlier_season_was_stopped():
     c = club(row(2019, 'stopped', w=8, l=20), row(NOW, 'playing'), active=True)
     assert one(c, 'furthest') == '@ went 8-20 in {s:2019} before the season was stopped.'
     assert one(club(row(2019, 'stopped', w=8, l=20)), 'furthest') == (
-        '@ played in the Euroleague in {s:2019}, going 8-20 before the season was stopped.')
+        '@ played in the EuroLeague in {s:2019}, going 8-20 before the season was stopped.')
 
 
 def test_play_in_is_further_than_the_top_16():
@@ -305,9 +305,9 @@ def test_a_run_that_goes_on_is_told_without_its_end_when_that_season_is_used_up(
 
 def test_return():
     c = club(row(2008), row(2014), row(2016))
-    assert one(c, 'return') == '@ returned to the Euroleague in {s:2014} after five seasons away.'
+    assert one(c, 'return') == '@ returned to the EuroLeague in {s:2014} after five seasons away.'
     c = club(row(2012), row(2013), row(2022, 'po'))
-    assert one(c, 'return') == '@ returned to the Euroleague in {s:2022} after eight seasons away and went straight to the playoffs.'
+    assert one(c, 'return') == '@ returned to the EuroLeague in {s:2022} after eight seasons away and went straight to the playoffs.'
     assert not texts(club(row(2008), row(2010), row(2011)), 'return')
 
 
@@ -319,7 +319,7 @@ def test_one_season_away_is_no_absence():
 def test_no_return_when_both_seasons_are_already_listed():
     assert not texts(club(row(2008), row(2014)), 'return')
     c = club(row(2012), row(NOW, 'playing'), active=True)
-    assert one(c, 'return') == '@ returned to the Euroleague in {s:2026} after 13 seasons away.'
+    assert one(c, 'return') == '@ returned to the EuroLeague in {s:2026} after 13 seasons away.'
 
 
 # ── 7. rise and fall ──

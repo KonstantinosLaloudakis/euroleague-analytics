@@ -284,12 +284,12 @@ def _only_season(club, r, back):
     """The one season of a club, or the one before this season (`back`)."""
     season, stage = _s(r['season']), STAGE.get(r['finish'])
     if r['finish'] == 'stopped':
-        text = f"@ went {_wl(r)} in {season}" if back else f'@ played in the Euroleague in {season}, going {_wl(r)}'
+        text = f"@ went {_wl(r)} in {season}" if back else f'@ played in the EuroLeague in {season}, going {_wl(r)}'
         text += ' before the season was stopped'
     elif back:
         text = f'@ went {_wl(r)} in {season} and ' + (f'reached {stage}' if stage else _out(r))
     else:
-        text = (f'@ played in the Euroleague in {season}, going {_wl(r)} and '
+        text = (f'@ played in the EuroLeague in {season}, going {_wl(r)} and '
                 + (f'reaching {stage}' if stage else 'out in the regular season'))
     return _fact('furthest', r['season'], text + _one_win_short([r]) + '.')
 
@@ -327,8 +327,8 @@ def _regular_seasons(club):
                 + _and([_s(r['season']) + (' (stopped early)' if r['finish'] == 'stopped' else '') for r in same]))
     else:
         w, gp = sum(r['w'] for r in over), sum(r['gp'] for r in over)
-        text = (f'played in the Euroleague in {_and([_s(s) for s in _seasons(over)])}' if len(over) <= MAX_LISTED else
-                f'played {_n(len(over))} Euroleague seasons {SINCE}')
+        text = (f'played in the EuroLeague in {_and([_s(s) for s in _seasons(over)])}' if len(over) <= MAX_LISTED else
+                f'played {_n(len(over))} EuroLeague seasons {SINCE}')
         text = f'@ {text} without getting past the regular season, winning {w} of {_count(gp, "game")}'
     yield _fact('furthest', over[-1]['season'], text + '.')
 
@@ -370,7 +370,7 @@ def _return(club):
     away, season, r = max(gaps, key=lambda g: g[:2], default=(0, None, None))
     if away < MIN_AWAY or (len(rows) == 2 and season != club['current']):     # those two are already listed
         return
-    text = f'@ returned to the Euroleague in {_s(season)} after {_n(away)} seasons away'
+    text = f'@ returned to the EuroLeague in {_s(season)} after {_n(away)} seasons away'
     if r['reached'] and ORDER[r['reached']] >= ORDER['po']:
         text += f" and went straight to {STAGE[r['reached']]}"
     yield _fact('return', season, text + '.')

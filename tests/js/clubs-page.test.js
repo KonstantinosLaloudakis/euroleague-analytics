@@ -108,7 +108,7 @@ test('a lower-case team opens the club, with a season its season page', async ()
   assert.ok(heads(club.body).includes('cl-seasons-h'));
   const season = await open('?team=oly&season=2012');
   assert.equal(season.title, 'Olympiacos 2012-13');
-  assert.equal(season.docTitle, 'Olympiacos 2012-13 — Euroleague Analytics');
+  assert.equal(season.docTitle, 'Olympiacos 2012-13 — EuroLeague Analytics');
   assert.ok(!heads(season.body).includes('cl-seasons-h'));
 });
 
