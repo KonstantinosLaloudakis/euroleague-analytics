@@ -1,7 +1,7 @@
 """What build_clubs.py and build_seasons.py share: reading the inputs of every season and writing the page files.
 
 A file that may be missing or broken (standings, series, impact) leaves a gap and a warning, and so does a row the pages
-cannot use. `current` = CURRENT_SEASON.
+cannot use (a table with a row without a place is left out whole). `current` = CURRENT_SEASON.
 """
 import json
 import os
