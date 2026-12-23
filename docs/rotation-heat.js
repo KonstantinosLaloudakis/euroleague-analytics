@@ -1,9 +1,10 @@
 // Rotation heatmap card, shared by the pages that show one. Uses RotationHeat (rotation-heat-core.js),
 // fetchJSON/TEAM_NAMES/teamInk/seasonLabel (constants.js), PlayerNames and PlayerLinks.
-//   RotationHeatCard.mount(root, {team, season, picker, note, names, played}) -> promise, resolved after the first draw
+//   RotationHeatCard.mount(root, {team, season, picker, heading, note, names, played}) -> promise, resolved after the first draw
 //     root   an empty element the page styles as a card (class="stat-card", hidden); its content is replaced
 //     season missing = the club's newest season with rotation data
 //     picker false = no season select
+//     heading level of the card's title: 3 unless the page's other cards use another
 //     note   plain text shown under the card's lead
 //     names  Map of player code -> name to show instead of the file's own (the same player can be spelled differently there)
 //     played games the club played in that season: a line says so when fewer are charted (for use without the picker)
@@ -30,7 +31,7 @@
         return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
 
-    async function mount(root, { team, season, picker = true, note, names, played } = {}) {
+    async function mount(root, { team, season, picker = true, heading = 3, note, names, played } = {}) {
         if (!cards.has(root)) bind(root);
         const card = { team, names, season: null, summary: null, all: false };
         cards.set(root, card);
@@ -47,7 +48,7 @@
             if (stale() || (!picker && !RotationHeat.rows(summary, team).length)) return;
             try { await PlayerLinks.ready; } catch (e) { /* plain names */ }
             if (stale()) return;
-            build(root, picker ? seasons : null, first, note, coverage(summary, team, played));
+            build(root, picker ? seasons : null, first, Number(heading), note, coverage(summary, team, played));
             root.hidden = false;
             draw(root, card, first, summary);
         } catch (err) {
@@ -66,8 +67,8 @@
 
     const nameOf = (card, p) => (card.names && card.names.get(p.code)) || p.name;
 
-    function build(root, seasons, selected, note, covers) {
-        root.innerHTML = '<div class="rh-head"><h3>Rotation</h3>'
+    function build(root, seasons, selected, level, note, covers) {
+        root.innerHTML = `<div class="rh-head"><h${level}>Rotation</h${level}>`
             + (seasons ? '<select class="rh-season" aria-label="Season"></select>' : '') + '</div>'
             + '<p class="rh-note">Share of games each player was on court, minute by minute (regulation only, all phases). Brighter colour means more games.</p>'
             + (covers ? '<p class="rh-note rh-games"></p>' : '')

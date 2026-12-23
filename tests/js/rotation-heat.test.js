@@ -254,3 +254,13 @@ test('season: the summary a page shares with the card, null when it fails', asyn
     assert.strictEqual(await api.season(2008), null);
     broken.clear();
 });
+
+test('heading: h3 by default, another level when the page asks for it', async () => {
+    const title = async opts => {
+        const root = fakeRoot();
+        await load().mount(root, Object.assign({ team: 'OLY' }, opts));
+        return /<h(\d)>Rotation<\/h\1>/.exec(root.innerHTML)[1];
+    };
+    assert.strictEqual(await title({}), '3');
+    assert.strictEqual(await title({ heading: 2 }), '2');
+});

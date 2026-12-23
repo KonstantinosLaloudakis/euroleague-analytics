@@ -126,6 +126,15 @@
     return (coach.name || 'Unknown') + (more && ' ' + more);
   }
 
+  /* '' unless the coaches have fewer games than the club: the league names nobody for some old games. */
+  function uncoachedText(gp, coaches) {
+    const missing = gp - coaches.reduce((n, c) => n + c.gp, 0);
+    if (!(missing > 0)) return '';
+    if (!coaches.length) return 'The league lists no coach for the club\u2019s games.';
+    return 'The league lists no coach for ' + missing + ' of the club\u2019s ' + gp + ' games, so the '
+      + (coaches.length === 1 ? 'coach\u2019s record is' : 'coaches\u2019 records are') + ' short of the club\u2019s.';
+  }
+
   /* ── Story ──────────────────────────────────────────────────── */
 
   /* Fills {t:CODE} club, {p:code} player, {c:code} coach and {s:2012} season with links; everything else is escaped.
@@ -356,7 +365,7 @@
 
   const api = {
     SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
-    finishText, headline, earlierText, penaltyText, placeText, rankText, coachSplit, mainCoach, storyHtml, mark, chart, bestFinish, tiles, bestRows,
+    finishText, headline, earlierText, penaltyText, placeText, rankText, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;

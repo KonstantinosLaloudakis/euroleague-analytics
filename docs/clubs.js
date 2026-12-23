@@ -269,7 +269,8 @@ function coachesCard(club) {
   const body = club.coaches.map(c => '<tr><td class="l">' + coachLink(c) + '</td><td>' + c.seasons + '</td><td>' + (c.gp ? C.wl(c.w, c.l) : '–') + '</td><td>' + C.pctTxt(c.gp ? c.w / c.gp : null) + '</td>'
     + '<td class="l">' + finishHtml(c) + '</td></tr>').join('');
   return card('cl-coaches-h', 'Coaches', table([['Coach', 1], ['Seasons'], ['W–L'], ['Win %'], ['Best finish', 1]], body)
-    + '<p class="cl-note">Most games first. Each game goes to the head coach the league lists for it, who was sometimes missing on the night.</p>');
+    + '<p class="cl-note">Most games first. Each game goes to the head coach the league lists for it, who was sometimes missing on the night. '
+    + C.uncoachedText(club.totals.gp, club.coaches) + '</p>');
 }
 
 function topRow(back, label, button) {
@@ -306,7 +307,7 @@ function factsCard(d) {
   const coaches = r.coaches.map(c => '<span>' + coachLink(c) + ' ' + C.wl(c.w, c.gp - c.w) + '</span>').join('');
   const series = C.seriesRows(d.season, d.series, d.games)
     .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
-  const notes = C.seasonNotes(r, teamName(d.code)).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
+  const notes = C.seasonNotes(r, teamName(d.code)).concat(C.uncoachedText(r.gp, r.coaches) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
   return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(r.coaches.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
     + (series ? item('Playoff series', series) : '') + '</dl>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
 }
@@ -316,7 +317,7 @@ function rosterCard(d) {
   const body = rows.map(p => '<tr><td class="l">' + playerLink(p) + '</td>'
     + C.ROSTER.map(([k]) => '<td>' + p[k] + (p.shared && (k === 'impact' || k === 'wins') ? mark : '') + '</td>').join('') + '</tr>').join('');
   return card('cl-roster-h', 'Roster', table([['Player', 1]].concat(C.ROSTER.map(([, label]) => [label])), body, 'cl-roster')
-    + '<p class="cl-note">Averages per game, most minutes first. Impact = points added per 100 possessions compared with an average player; wins = wins added. '
+    + '<p class="cl-note">Averages per game, most total minutes first. Impact = points added per 100 possessions compared with an average player; wins = wins added. '
     + '<a href="about.html#impact">How impact works</a>.'
     + (shared ? ' Season total: the player also played for another club that season, and the number covers both.' : '')
     + (C.hasAnnulled(d.games) ? ' Player numbers include the games that were later annulled, as on the Careers pages.' : '') + '</p>');
@@ -377,7 +378,7 @@ async function renderSeason(club, season) {
   $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), stepLinks(club, d)) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
     + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
   RotationHeatCard.mount($('cl-rotation'), {
-    team: club.code, season, picker: false, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
+    team: club.code, season, picker: false, heading: 2, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
   });
   fillLineups(d, note);
 }
@@ -418,7 +419,7 @@ async function init() {
     }
   } catch (e) {
     console.error('Clubs failed to load:', e);
-    $('cl-body').innerHTML = ErrorState.loadFailed();
+    $('cl-body').innerHTML = (season != null && cl.club ? topRow(C.url(cl.club.code), teamName(cl.club.code)) : '') + ErrorState.loadFailed();
   }
   $('cl-body').removeAttribute('aria-busy');
 }

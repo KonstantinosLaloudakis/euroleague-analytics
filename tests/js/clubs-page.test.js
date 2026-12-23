@@ -117,6 +117,7 @@ test('a file that does not load shows the load error', async () => {
     const p = await open(q, { [f]: null });
     assert.match(p.body, /Couldn&#39;t load the data/, q);
     assert.equal(p.errors.length, 1);
+    assert.equal(/class="cl-back" href="clubs\.html\?team=OLY">&larr; Olympiacos</.test(p.body), q.includes('season'), q);
   }
 });
 
@@ -152,6 +153,14 @@ test('club records print the score only where the value is not the score', async
   const of = label => li.find(x => x.includes('>' + label + '<'));
   assert.match(of('Most points'), new RegExp('>' + rec.most_points.score.join('–') + ' vs '));
   assert.match(of('Biggest win'), />vs /);
+});
+
+test('games without a known coach are explained on the club and the season page, only there', async () => {
+  const note = 'The league lists no coach for 1 of the club’s 14 games, so the coach’s record is short of the club’s.';
+  for (const q of ['?team=ROA', '?team=ROA&season=2007']) assert.ok((await open(q)).body.includes(note), q);
+  const c = json('clubs/OLY.json');
+  assert.equal(c.coaches.reduce((n, x) => n + x.gp, 0), c.totals.gp);
+  for (const q of ['?team=OLY', '?team=OLY&season=2012', '?team=CSK&season=2021']) assert.doesNotMatch((await open(q)).body, /lists no coach/, q);
 });
 
 /* ── Team-season page ─────────────────────────────────────────── */
@@ -196,6 +205,12 @@ test('2021-22: every club has the annulled note on rotation and lineups, and its
     assert.match(games, /<s>\d+–\d+<\/s>/);
     assert.match(cardOf(p.body, 'cl-roster-h'), /annulled/, c);   // player totals keep those games
   }
+});
+
+test('season page: the rotation card has a heading of the same level as its neighbours, the roster says how it is ordered', async () => {
+  const p = await open('?team=OLY&season=2012');
+  assert.match(p.el('cl-rotation').innerHTML, /<h2>Rotation<\/h2>/);
+  assert.match(cardOf(p.body, 'cl-roster-h'), /Averages per game, most total minutes first\./);
 });
 
 test('an expelled club: said in the head and the notes, no rank anywhere', async () => {

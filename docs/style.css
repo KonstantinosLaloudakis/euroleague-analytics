@@ -2319,7 +2319,7 @@ th.sticky-col { z-index: 2; }
 
 /* Rotation heatmap card (rotation-heat.js). select.rh-season: class plus tag, so it wins over select:hover. */
 .rh-head { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
-.rh-head h3 { margin:0; }
+.rh-head :is(h2, h3) { margin:0; }
 .rh-note { color:var(--text-secondary); font-size:0.8rem; margin:0.4rem 0 0; }
 .rh-row { display:grid; grid-template-columns: 7rem minmax(0,1fr) 6.2rem; align-items:center; gap:0.4rem; min-height:1.15rem; font-size:0.8rem; }
 .rh-row .rh-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
