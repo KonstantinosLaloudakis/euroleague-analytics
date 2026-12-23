@@ -188,7 +188,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 - **Club pages** (2026-12-23, `feat/club-pages`): `clubs.html`, one page per club since 2007-08 (66) and one per team-season (412):
   a story written by rules from the data, best seasons (by finish, then rating), rating chart, leaders, records, coaches; per season
   the roster, team stats with ranks, rotation, lineups and games. Linked from Team, Careers, Coaches, Playoff Series and the search.
-  Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2, a page per season, is next).
+  Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2: the season pages).
   Follow-ups: 2017-18 game 14 (Khimki-Zalgiris, corrected to 85-77) is in the shot battle files (`build_shot_quality.py --games`)
   but not yet in what reads box scores or results of every season: run `build_impact.py --all` and `build_shot_quality.py --all`
   locally (its win model was fitted with Zalgiris as the winner). Lineup, on/off and rotation files were right already. Four rosters list one person under two league codes
