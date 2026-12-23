@@ -119,3 +119,24 @@ test('luckReason names the bigger part', () => {
   assert.equal(C.luckReason({ own: -3, opp: 1, p3: 31, opp_p3: 35 }), 'they made 31.0% of their threes');
   assert.equal(C.luckReason({ own: 0, opp: 1, p3: 31, opp_p3: null }), '');
 });
+
+const CLOCK_FILE = { situations: ['buzzer', 'steal', 'late', 'other'], zones: ['rim', 'mid', 'three'], seasons: {
+  2024: { rows: { buzzer: { rim: [100, 40, 50], mid: [0, 0, 0], three: [0, 0, 0] }, steal: { rim: [100, 70, 60], mid: [0, 0, 0], three: [0, 0, 0] },
+    late: { rim: [50, 50, 10], mid: [0, 0, 0], three: [0, 0, 0] }, other: { rim: [200, 120, 100], mid: [0, 0, 0], three: [0, 0, 0] } } },
+  2025: { rows: { buzzer: { rim: [0, 0, 0], mid: [0, 0, 0], three: [200, 40, 60] }, steal: { rim: [100, 60, 60], mid: [0, 0, 0], three: [0, 0, 0] },
+    late: { rim: [0, 0, 0], mid: [0, 0, 0], three: [0, 0, 0] }, other: { rim: [0, 0, 0], mid: [0, 0, 0], three: [0, 0, 0] } } } } };
+
+test('clockRows sums seasons and zones, biggest boost first, everything else last', () => {
+  const rows = C.clockRows(CLOCK_FILE, 'all', 'all');
+  assert.deepEqual(rows.map(r => [r.key, r.n, r.diff]), [['steal', 200, 5], ['buzzer', 300, -10], ['late', 50, null], ['other', 200, 10]]);
+  assert.equal(rows[0].fg, 65);
+  assert.equal(rows[0].exp, 60);
+  assert.equal(rows[1].lead, 'At the buzzer');
+  assert.equal(rows.reduce((a, r) => a + r.share, 0).toFixed(6), '100.000000');
+});
+
+test('clockRows by season and zone, and with nothing to show', () => {
+  assert.deepEqual(C.clockRows(CLOCK_FILE, '2025', 'three').map(r => [r.key, r.n, r.diff]).filter(r => r[1]), [['buzzer', 200, -10]]);
+  assert.deepEqual(C.clockRows(CLOCK_FILE, '1999', 'all').map(r => r.n), [0, 0, 0, 0]);
+  assert.deepEqual(C.clockRows(null, 'all', 'all'), []);
+});

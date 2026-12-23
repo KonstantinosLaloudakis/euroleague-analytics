@@ -123,6 +123,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 - **Shot quality with timing: tested, not adopted** (2026-12-23): putbacks, fast breaks, late clock, buzzer shots and a
   smooth location model all predict held-out shots better, but none predicts the second half of a season better, so the
   location-only model stays. Report: `superpowers/reports/2026-12-23-shot-timing-check.md`.
+- **What the clock does to a shot** (2026-12-23): card on Shot Quality's League tab: make rate against the usual from the
+  same spots after a steal, on a fast break, off an offensive rebound, late in the possession and at the buzzer; by shot
+  type, since 2011-12 or this season. Descriptive only, no rating uses it. Same report.
 - **Three-point luck** (2026-12-23): a 3PT luck tab on Shot Quality (`?tab=luck`), every season: points per game from
   threes above expectation, own and opponents', and the margin with half of it taken out. Report, with the walk-forward
   test on Oracle forecasts: `superpowers/reports/2026-12-23-three-point-luck.md`.

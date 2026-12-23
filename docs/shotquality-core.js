@@ -120,7 +120,38 @@
     return opp ? 'opponents made ' + p.toFixed(1) + '% of their threes' : 'they made ' + p.toFixed(1) + '% of their threes';
   }
 
-  const api = { luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  // What the clock does to a shot: the situations of clock.json, in words.
+  const CLOCK = {
+    steal: { label: 'Right after a steal', when: 'within 4 seconds' },
+    break: { label: 'Other fast break', lead: 'On a fast break', when: 'steal or defensive rebound, within 8 seconds' },
+    kickout: { label: 'Teammate\'s offensive rebound', lead: 'Right after a teammate\'s offensive rebound', when: 'within 3 seconds' },
+    putback: { label: 'Putback', lead: 'On putbacks', when: 'own offensive rebound, within 3 seconds' },
+    late: { label: 'Late in the possession', when: 'after about 21 seconds' },
+    buzzer: { label: 'At the buzzer', when: 'last 2 seconds of a period' },
+    other: { label: 'Everything else', when: '' },
+  };
+  const CLOCK_MIN = 200;
+
+  // One row per situation, biggest boost first and "everything else" last. season: a key of file.seasons or 'all';
+  // zone: 'rim' | 'mid' | 'three' or 'all'. diff = make rate minus expected, in percentage points; the rates are
+  // null under CLOCK_MIN shots.
+  function clockRows(file, season, zone) {
+    const all = (file && file.seasons) || {};
+    const tables = season === 'all' ? Object.values(all) : all[season] ? [all[season]] : [];
+    const zones = zone === 'all' ? (file && file.zones) || [] : [zone];
+    const rows = ((file && file.situations) || []).filter(k => CLOCK[k]).map(k => {
+      const sum = [0, 0, 0];
+      tables.forEach(t => zones.forEach(z => ((t.rows[k] || {})[z] || []).forEach((v, i) => { sum[i] += v; })));
+      const n = sum[0], ok = n >= CLOCK_MIN;
+      return { key: k, label: CLOCK[k].label, lead: CLOCK[k].lead || CLOCK[k].label, when: CLOCK[k].when, n,
+        fg: ok ? 100 * sum[1] / n : null, exp: ok ? 100 * sum[2] / n : null, diff: ok ? 100 * (sum[1] - sum[2]) / n : null };
+    });
+    const total = rows.reduce((a, r) => a + r.n, 0);
+    rows.forEach(r => { r.share = total ? 100 * r.n / total : 0; });
+    return sortRows(rows.filter(r => r.key !== 'other'), 'diff', 'desc').concat(rows.filter(r => r.key === 'other'));
+  }
+
+  const api = { clockRows, luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

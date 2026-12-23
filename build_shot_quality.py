@@ -1,14 +1,17 @@
 """Build the shot-location quality files: expected points (xPTS) per field goal, from where it was taken.
 
-Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names)
+Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names),
+        data_cache/pbp_{S}.csv (what came before each shot, for clock.json)
 Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, per season),
         docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals, three-point luck; needs constants.win_a and win_b),
         docs/data/shots/index.json (constants, league trend, all-time lists),
-        docs/data/shots/players.json (per career code, for the Careers line)
+        docs/data/shots/players.json (per career code, for the Careers line),
+        docs/data/shots/clock.json (make rate against expected by situation: fast break, late clock, buzzer...; shot_timing.py)
 
   python build_shot_quality.py          # rebuild the current season, then the index from the season files
   python build_shot_quality.py --all    # every season, recomputing the pooled rates and stability (local, slow)
   python build_shot_quality.py --games  # only every season's games file, with the stored rates and win model (local)
+  python build_shot_quality.py --clock  # only clock.json, every season, with the stored rates (local)
 
 Method lives in shot_quality.py (pure). This script only reads, pools and writes.
 """
@@ -25,6 +28,7 @@ import pandas as pd
 
 import shot_games as sg
 import shot_quality as sq
+import shot_timing as st
 from build_impact import _gp_max
 from build_onoff import write_if_changed
 from player_games import DTYPES
@@ -43,6 +47,7 @@ MIN_SEASONS_CAREER = 3
 MIN_FGA_PLAYERS_FILE = 100
 TOP_N = 100
 POOL_COLS = ['value', 'sector', 'dbin', 'att', 'made']
+PBP_COLS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYER_ID', 'PLAYTYPE', 'MARKERTIME', 'PERIOD', 'POINTS_A', 'POINTS_B']
 
 
 def min_fga_current(gp_max):
@@ -304,6 +309,43 @@ def _carry_constants(making):
     return {'three_keep': sg.THREE_KEEP, 'making_carry': sg.making_carry(done)}
 
 
+def clock_table(season, df, root='.', cache_dir=CACHE_DIR):
+    """A season's situations table from shots with xpts, or None without play-by-play or real clocks."""
+    path = os.path.join(root, cache_dir, f'pbp_{season}.csv')
+    if not os.path.exists(path):
+        print(f'{season}: {path} missing, clock.json keeps what it has for the season')
+        return None
+    return st.season_table(df, pd.read_csv(path, usecols=PBP_COLS, low_memory=False))
+
+
+def write_clock(out_dir, tables, keep=True):
+    """clock.json: the seasons in `tables` (None = nothing new) over the ones already in the file when `keep`."""
+    path = os.path.join(out_dir, 'clock.json')
+    seasons = {}
+    if keep and os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            seasons = json.load(f)['seasons']
+    seasons.update({str(s): t for s, t in tables.items() if t is not None})
+    if seasons:
+        write_if_changed(path, {'situations': st.SITUATIONS, 'zones': st.ZONES,
+                                'seasons': {s: seasons[s] for s in sorted(seasons)}})
+
+
+def build_clock(root, cache_dir, out_dir, constants):
+    """clock.json for every season, with the stored rates."""
+    pooled = _pooled_from_rows(constants['pooled_rates'])
+    tables = {}
+    for s in ALL_SEASONS:
+        df = load_season(s, root, cache_dir)
+        if df is None:
+            print(f'{s}: shot or player_games file missing, skipped')
+            continue
+        tables[s] = clock_table(s, season_xpts(df, pooled, constants['k']), root, cache_dir)
+        print(f'{s}: ' + (f"{tables[s]['timed']} of {tables[s]['shots']} shots timed" if tables[s] else 'no real clocks'))
+    write_clock(out_dir, tables)
+    return 0
+
+
 def build_games(root, cache_dir, out_dir, constants):
     """Every season's games file and the carry-over numbers, keeping the stored rates, win model and season files."""
     params = win_params(constants)
@@ -343,7 +385,7 @@ def build_all(root, cache_dir, out_dir):
         return 1
     pooled = pooled_counts(loaded)
     os.makedirs(out_dir, exist_ok=True)
-    tables, game_frames, making = {}, {}, {}
+    tables, game_frames, making, clock = {}, {}, {}, {}
     for s in sorted(loaded):
         t = time.time()
         df = season_xpts(loaded[s], pooled)
@@ -352,6 +394,7 @@ def build_all(root, cache_dir, out_dir):
         floor = min_fga_current(loaded[s].attrs['gp_max']) if s == CURRENT_SEASON else MIN_FGA_SEASON
         payload = _write_season(out_dir, s, df, floor)
         tables[s] = sq.summarize(df, ['code'])
+        clock[s] = clock_table(s, df, root, cache_dir)
         print(f"{s}: {len(df)} shots, {len(payload['players'])} players [{time.time() - t:.0f}s]")
     gp_max = loaded[CURRENT_SEASON].attrs['gp_max'] if CURRENT_SEASON in loaded else 38
     constants = _constants(pooled, _stability(tables), gp_max)
@@ -370,6 +413,7 @@ def build_all(root, cache_dir, out_dir):
             _write_games(out_dir, s, *game_frames[s], constants['win_b'], constants['win_a'], making[s])
     else:
         print('no games with shot data for both teams, no games files written')
+    write_clock(out_dir, clock, keep=False)
     _write_index(out_dir, constants)
     return 0
 
@@ -400,6 +444,7 @@ def build_current(root, cache_dir, out_dir, constants):
         _write_games(out_dir, s, games, skipped, b, a, sg.making_games(df, games))
     else:
         print('no win_b / win_a in index.json (run build_shot_quality.py --all), games file not written')
+    write_clock(out_dir, {s: clock_table(s, df, root, cache_dir)})
     _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
     return 0
 
@@ -409,16 +454,17 @@ def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     parser.add_argument('--all', action='store_true', help='rebuild every season and recompute pooled rates')
     parser.add_argument('--games', action='store_true',
                         help="rebuild only every season's games file, with the stored rates and win model")
+    parser.add_argument('--clock', action='store_true', help='rebuild only clock.json, every season, with the stored rates')
     args = parser.parse_args(argv)
     started = time.time()
     if args.all:
         code = build_all(root, cache_dir, out_dir)
-    elif args.games:
+    elif args.games or args.clock:
         constants = stored_constants(out_dir)
         if constants is None:
             print('no index.json with pooled rates (run build_shot_quality.py --all), nothing written')
             return 1
-        code = build_games(root, cache_dir, out_dir, constants)
+        code = (build_games if args.games else build_clock)(root, cache_dir, out_dir, constants)
     elif not (os.path.exists(os.path.join(root, f'shot_data_{CURRENT_SEASON}_{CURRENT_SEASON}.csv'))
               and os.path.exists(os.path.join(root, cache_dir, f'player_games_{CURRENT_SEASON}.csv'))):
         print(f'{CURRENT_SEASON}: shot or player_games file missing, nothing to build')
