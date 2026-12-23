@@ -102,7 +102,7 @@
   function finishSentence(r) {
     const record = C.wl(r.w, r.l);
     if (REACHED[r.f]) return name(r.t) + ' went ' + record + ' and ' + REACHED[r.f] + '.';
-    return name(r.t) + ' had a ' + record + ' record ' + (r.f === 'stopped' ? 'when the season was stopped' : 'and ' + EXIT[r.f]) + '.';
+    return name(r.t) + ' had a record of ' + record + ' ' + (r.f === 'stopped' ? 'when the season was stopped' : 'and ' + EXIT[r.f]) + '.';
   }
 
   /* Strength = points a game above the average of the seven best other teams of the season (greatest_teams.py). */

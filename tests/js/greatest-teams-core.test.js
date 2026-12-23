@@ -118,9 +118,9 @@ test('sentence: the title, and "the most" only for the strongest of all', () => 
 test('sentence: every other finish', () => {
   const first = (t, s) => G.sentence(row(t, s), DEFAULTS, data).split('. ')[0];
   assert.equal(first('BAR', 2008), 'FC Barcelona went 20–2 and reached the Final Four');
-  assert.equal(first('MAD', 2016), 'Real Madrid had a 20–2 record and went out in the playoffs');
-  assert.equal(first('CED', 2014), 'Cedevita Zagreb had a 20–2 record and did not get past the regular season');
-  assert.equal(first('OLY', 2019), 'Olympiacos had a 20–2 record when the season was stopped');
+  assert.equal(first('MAD', 2016), 'Real Madrid had a record of 20–2 and went out in the playoffs');
+  assert.equal(first('CED', 2014), 'Cedevita Zagreb had a record of 20–2 and did not get past the regular season');
+  assert.equal(first('OLY', 2019), 'Olympiacos had a record of 20–2 when the season was stopped');
   for (const [f, words] of [['pi', 'went out in the play-in'], ['ts', 'went out in the Top 16']]) {
     assert.ok(G.sentence(Object.assign({}, row('MAD', 2016), { f }), DEFAULTS, data).includes(words), f);
   }
