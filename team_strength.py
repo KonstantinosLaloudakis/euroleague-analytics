@@ -39,7 +39,7 @@ def box_results(season, cache_dir='data_cache'):
         return pd.DataFrame(columns=COLUMNS)
     pg = pd.read_csv(path, dtype=DTYPES,
                      usecols=['gamecode', 'date', 'phase', 'team', 'opp', 'home', 'team_pts', 'opp_pts'])
-    h = pg[pg['home'] == True].drop_duplicates('gamecode')  # noqa: E712
+    h = pg[pg['home'] == True].dropna(subset=['team_pts', 'opp_pts']).drop_duplicates('gamecode')  # noqa: E712
     return pd.DataFrame({'season': season, 'gamecode': h['gamecode'].astype(int), 'date': h['date'].astype(str).str[:10],
                          'phase': h['phase'], 'home': h['team'], 'away': h['opp'],
                          'home_pts': h['team_pts'].astype(int), 'away_pts': h['opp_pts'].astype(int)})[COLUMNS]

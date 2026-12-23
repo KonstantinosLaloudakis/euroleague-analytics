@@ -171,7 +171,16 @@ def test_overtimes_are_numbered():
 def test_column_lists_keep_what_numbers_the_overtimes():
     """Without one of these, number_overtimes leaves every overtime as period 5."""
     import build_big_moments
+    import build_shot_quality
     import build_timeouts
     import fit_wp_model
     for mod in (build_big_moments, build_timeouts, fit_wp_model):
         assert {'PERIOD', 'MINUTE', 'MARKERTIME', 'PLAYTYPE'} <= set(mod.PBP_COLUMNS), mod.__name__
+    assert {'PERIOD', 'MINUTE', 'MARKERTIME', 'PLAYTYPE'} <= set(build_shot_quality.PBP_COLS)
+
+
+def test_end_rows_of_an_overtime_nobody_played():
+    cols = ['Gamecode', 'PERIOD', 'PLAYTYPE', 'MARKERTIME', 'MINUTE', 'POINTS_A']
+    df = pd.DataFrame([(1, 4, '2FGM', '01:00', 40, 67), (1, 5, 'EP', None, 46, None), (1, 5, 'EG', None, 51, None),
+                       (2, 5, '2FGM', '01:00', 45, 80), (2, 5, 'EP', None, 46, None)], columns=cols)
+    assert in_play_order(df).PERIOD.tolist() == [4, 4, 4, 5, 5]

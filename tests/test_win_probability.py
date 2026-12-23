@@ -168,3 +168,16 @@ def test_game_control_starts_level():
     assert compute_game_metrics(plays, True)['comeback'] == 0.9
     assert compute_game_metrics(level, True)['comeback'] == 0.5
     assert plays[0]['w'] == 0.1         # the replay file's own curve is left alone
+
+
+def test_stray_rows_after_the_end_make_no_overtime():
+    timeline, *_ = process_game(game([(1, '01:00', 'AAA', 2, 0), (4, '01:00', 'BBB', 2, 3), (5, '05:00', 'BBB', 2, 3)]), ['AAA', 'BBB'])
+    assert (timeline[-1]['e'], timeline[-1]['p']) == (2400, 4)
+
+
+def test_a_box_score_without_points_is_left_to_the_play_by_play(tmp_path):
+    from team_strength import box_results
+    rows = ['gamecode,date,phase,team,opp,home,team_pts,opp_pts', '1,2026-10-01,RS,AAA,BBB,True,80,70',
+            '1,2026-10-01,RS,BBB,AAA,False,70,80', '2,2026-10-02,RS,CCC,DDD,True,,', '2,2026-10-02,RS,DDD,CCC,False,,']
+    (tmp_path / 'player_games_2026.csv').write_text('\n'.join(rows))
+    assert box_results(2026, str(tmp_path)).gamecode.tolist() == [1]

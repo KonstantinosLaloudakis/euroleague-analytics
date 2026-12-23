@@ -21,7 +21,8 @@ def number_overtimes(df):
     """`df` with PERIOD 5 for the first overtime, 6 for the second and so on.
 
     MINUTE keeps counting through the overtimes (41-45, 46-50, ...) while the clock restarts, so the two together
-    say which one a row belongs to; a row without a clock is a period start (BP) or end. Safe to apply twice."""
+    say which one a row belongs to; a row without a clock is a period start (BP) or end. A few regulation games carry
+    the end rows of an overtime nobody played: without a score in it, those belong to period 4. Safe to apply twice."""
     if not {'PERIOD', 'MINUTE', 'MARKERTIME', 'PLAYTYPE'} <= set(df.columns):
         return df
     late = ((pd.to_numeric(df['PERIOD'], errors='coerce') >= 5) & pd.to_numeric(df['MINUTE'], errors='coerce').notna()).to_numpy()
@@ -36,6 +37,11 @@ def number_overtimes(df):
     out = df.copy()
     period = out['PERIOD'].to_numpy(copy=True)
     period[late] = 5 + nth.to_numpy()
+    if 'POINTS_A' in df.columns:
+        game = o['Gamecode'] if 'Gamecode' in o else pd.Series(0, index=o.index)
+        played = o['POINTS_A'].notna().groupby(game).transform('any').to_numpy()
+        ends = o['PLAYTYPE'].astype(str).str.strip().isin(['EP', 'EG']).to_numpy()
+        period[np.flatnonzero(late)[ends & ~played]] = 4
     out['PERIOD'] = period
     return out
 

@@ -89,11 +89,8 @@ def process_game(game_df, teams, edge=None):
 
     plays = []
     last_a, last_b = 0, 0
-    last_period = 4
 
     for _, row in game_df.iterrows():
-        if pd.notna(row.get('PERIOD')):
-            last_period = max(last_period, int(row['PERIOD']))
         pts_a = row.get('POINTS_A')
         pts_b = row.get('POINTS_B')
         if pd.isna(pts_a) or pd.isna(pts_b):
@@ -135,7 +132,8 @@ def process_game(game_df, teams, edge=None):
         for t, w in zip(timeline, probs):
             t['w'] = round(float(w), 4)    # WP for team A
 
-    # Add final buzzer
+    # Add final buzzer. Only a score proves an overtime: some regulation games have stray period-5 rows after the end.
+    last_period = max([4] + [p[2] for p in plays])
     final_wp = 1.0 if last_a > last_b else (0.0 if last_a < last_b else 0.5)
     timeline.append({
         'e': REGULATION + (last_period - 4) * OVERTIME, 's': 0, 'a': last_a, 'b': last_b,

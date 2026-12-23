@@ -47,7 +47,8 @@ MIN_SEASONS_CAREER = 3
 MIN_FGA_PLAYERS_FILE = 100
 TOP_N = 100
 POOL_COLS = ['value', 'sector', 'dbin', 'att', 'made']
-PBP_COLS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYER_ID', 'PLAYTYPE', 'MARKERTIME', 'PERIOD', 'POINTS_A', 'POINTS_B']
+PBP_COLS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYER_ID', 'PLAYTYPE', 'MARKERTIME', 'PERIOD', 'MINUTE',
+            'POINTS_A', 'POINTS_B']
 
 
 def min_fga_current(gp_max):

@@ -40,7 +40,7 @@ def build_season(season, cache_dir, out_dir, fallback, wp=None):
     for gc, game_df in df.groupby('Gamecode'):
         lineup_cols = [c for c in game_df.columns
                        if c.startswith('Lineup_') and game_df[c].notna().any()]
-        periods = game_df['PERIOD'].dropna()
+        periods = game_df.loc[game_df['POINTS_A'].notna(), 'PERIOD'].dropna()   # a score proves the period was played
         if len(lineup_cols) != 2 or periods.empty:
             skipped += 1
             continue
