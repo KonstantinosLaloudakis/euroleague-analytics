@@ -42,6 +42,7 @@
       { href: 'series.html', text: 'Playoff Series' },
       { href: 'moments.html', text: 'Big Moments' },
       { href: 'greatest.html', text: 'Greatest Players' },
+      { href: 'greatest-teams.html', text: 'Greatest Teams' },
       { href: 'finder.html', text: 'Game Finder' },
       { href: 'gci-history.html', text: 'GCI History' },
       { href: 'replay.html', text: 'Game Replay' },

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Greatest Teams — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Every EuroLeague team since 2007-08 ranked by strength and results, and a neutral-court estimate of who would win between any two of them.">
+  <meta property="og:title" content="Greatest Teams — EuroLeague Analytics">
+  <meta property="og:description" content="The best EuroLeague teams since 2007-08, and who would win between any two of them.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .gt-intro { font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 75ch; margin: 0 0 16px; }
+    .gt-intro b { color: var(--text-primary); }
+    .gt-intro a { color: var(--text-blue); }
+
+    .gt-controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; margin-bottom: 18px; }
+    #gt-by { display: flex; gap: 8px; }
+    .gt-controls label, .gt-pick label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .cl-page select {
+      width: 100%; min-height: 44px; padding: 0 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .gt-controls select { min-width: 200px; }
+
+    .gt-top { display: flex; gap: 18px; align-items: flex-start; border-color: var(--accent-gold); }
+    .gt-top > div { min-width: 0; }
+    .gt-top h2 { font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 0; }
+    .gt-name { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.25; }
+    .gt-name .cl-link { min-height: 44px; font-weight: 700; }
+    .gt-top p { font-size: 15px; line-height: 1.55; margin: 2px 0 0; max-width: 70ch; }
+    .gt-top p.gt-facts { font-size: 13px; color: var(--text-secondary); margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+    .cl-table td.team .cl-link { line-height: 1.25; }
+    .cl-table td.team .cl-link small { line-height: 1.4; }
+    .cl-table small.gt-under { display: none; }
+    .gt-all { margin-top: 12px; width: 100%; justify-content: center; }
+
+    .gt-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .gt-pick { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px 12px; margin: 0; min-width: 0; }
+    .gt-pick legend { font-size: 13px; font-weight: 700; padding: 0 4px; }
+    .gt-pick label { margin-top: 6px; }
+    .gt-odds { display: flex; justify-content: space-between; gap: 16px; }
+    .gt-odds > div { min-width: 0; }
+    .gt-odds .two { text-align: right; }
+    .gt-odds b { display: block; font-family: 'Outfit', sans-serif; font-size: 34px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .gt-odds span { display: block; font-size: 13px; color: var(--text-secondary); }
+    .gt-bar { display: flex; gap: 2px; height: 12px; margin: 10px 0; }
+    .gt-bar i:first-child { background: #3b82f6; border-radius: 4px 0 0 4px; }
+    .gt-bar i:last-child { flex: 1; background: var(--accent-gold); border-radius: 0 4px 4px 0; }
+    .gt-odds .one b { color: var(--text-blue); }
+    .gt-odds .two b { color: var(--accent-gold); }
+    .gt-verdict { font-size: 15px; line-height: 1.55; margin: 0; }
+
+    @media (max-width: 640px) {
+      #gt-by, .gt-controls > div { width: 100%; }
+      #gt-by .cl-btn { flex: 1; justify-content: center; padding: 0 8px; }
+      .gt-intro a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .gt-top { gap: 12px; }
+      .gt-top > .team-logo-wrap .team-logo { width: 44px; height: 44px; }
+      .gt-name { font-size: 22px; }
+      .gt-picks { grid-template-columns: minmax(0, 1fr); }
+      .cl-table td.team { white-space: normal; }
+      .cl-table td.team .cl-link { gap: 6px; }
+      .gt-list, .gt-now { font-size: 13px; }
+      .gt-list th, .gt-list td, .gt-now th:not(:first-child), .gt-now td:not(:first-child), .gt-surprise th:not(:first-child), .gt-surprise td:not(:first-child) { padding-left: 3px; padding-right: 3px; }
+      /* the finish goes under the team's name, so that the whole table fits */
+      .gt-list .fin, .gt-list th:has(.gt-fin-h) { display: none; }
+      .gt-list small.gt-under { display: block; padding-left: 28px; margin-top: -4px; padding-bottom: 4px; white-space: nowrap; }
+      .gt-list th, .gt-surprise th, .gt-now th { letter-spacing: 0; }
+      .gt-surprise th { white-space: normal; }
+      .gt-card-list { padding-left: 10px; padding-right: 10px; }
+    }
+    /* narrow phones: the list's logos make way for its numbers */
+    @media (max-width: 389px) {
+      .gt-list .team-logo-wrap { display: none; }
+      .gt-list small.gt-under { padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="gt-title">Greatest Teams</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle" id="gt-sub">The best EuroLeague teams since 2007-08, and who would win</p>
+    </header>
+
+    <div id="gt-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="greatest-teams-core.js"></script>
+  <script src="greatest-teams.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

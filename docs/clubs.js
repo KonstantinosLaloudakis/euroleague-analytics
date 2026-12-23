@@ -241,7 +241,7 @@ function factsCard(d) {
     .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
   const notes = C.seasonNotes(r, teamName(d.code)).concat(C.uncoachedText(r.gp, r.coaches) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
   return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(r.coaches.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
-    + (series ? item('Playoff series', series) : '') + '</dl>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
+    + (series ? item('Playoff series', series) : '') + '</dl><p class="cl-note" id="cl-greatest" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
 }
 
 function rosterCard(d) {
@@ -301,6 +301,18 @@ async function fillLineups(d, note) {
   }
 }
 
+/* Where the season stands on the Greatest Teams page. No line without that file or for a season that is not ranked. */
+async function fillPlace(d) {
+  try {
+    const line = GreatestTeamsCore.placeLine(await fetchJSON('data/greatest_teams.json'), d.code, d.season);
+    if (!line) return;
+    $('cl-greatest').innerHTML = cellLink(line.href, esc(line.text) + ' &rarr;');
+    $('cl-greatest').hidden = false;
+  } catch (e) {
+    console.warn('Greatest Teams failed to load:', e);
+  }
+}
+
 /* `season` is one the club played. Waits for the season's own file only; rotation and lineups fill in when they arrive. */
 async function renderSeason(club, season) {
   setHead({ title: teamName(club.code) + ' ' + C.season(season), sub: C.finishText(club.seasons.find(r => r.season === season).finish), team: club.code });
@@ -317,6 +329,7 @@ async function renderSeason(club, season) {
     team: club.code, season, picker: false, heading: 2, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
   });
   fillLineups(d, note);
+  fillPlace(d);
 }
 
 function showUnknownClub() {

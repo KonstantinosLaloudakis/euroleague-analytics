@@ -28,11 +28,11 @@ game since 2007, but exports only the top lines. A full player-game table is the
 4. **Percentile player cards.** Done, see below.
 5. **WOWY / on-off.** Done, see below.
 6. **Garbage-time filter.** Done, see below.
+7. **Greatest teams ever.** Done (2026-12-23): `greatest-teams.html`, every finished team-season since 2007-08 by strength and result,
+   with "Who wins?" between any two. Design: `superpowers/specs/2026-12-23-greatest-teams-design.md`.
 
 ## Later
 
-- **Greatest teams ever.** Next idea: rank every team-season since 2007-08 (rating against its own season, how far it got) on one page,
-  linking to the team-season and season pages.
 - **Late substitution stamps about a minute off.** Lineup repairs place late substitution rows at their own
   stamp; in 7 already-valid games (e.g. 2025-26 game 116) that stamp is ~60 s off (round-minute stamps, or after an
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.

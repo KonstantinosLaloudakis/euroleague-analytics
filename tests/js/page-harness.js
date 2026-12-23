@@ -32,7 +32,7 @@ function element() {
 async function open(spec, search, files = {}) {
   const html = fs.readFileSync(path.join(DOCS, spec.page), 'utf8');
   const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s) && !/^https?:/.test(s));   // outside libraries are not run
-  const els = new Map(), asked = [], errors = [];
+  const els = new Map(), asked = [], errors = [], replaced = [];
   const get = id => {   // an element exists once its tag is in the HTML file or in something the page wrote
     if (els.has(id)) return els.get(id);
     const tag = [html, ...[...els.values()].map(e => e.innerHTML)].map(h => new RegExp('<[^>]* id="' + id + '"[^>]*>([^<]*)').exec(h)).find(Boolean);
@@ -47,7 +47,7 @@ async function open(spec, search, files = {}) {
     querySelectorAll: () => [], addEventListener: (t, fn) => { if (t === 'DOMContentLoaded') loaded.push(fn); },
   };
   const sandbox = {
-    document, location: { search, hash: '' }, URLSearchParams, innerWidth: 1280, addEventListener() {},
+    document, location: { search, hash: '', pathname: '/' + spec.page }, history: { replaceState: (s, t, url) => replaced.push(url) }, URLSearchParams, innerWidth: 1280, addEventListener() {},
     setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
     setInterval: () => 0, clearInterval() {},
     console: { error: (...a) => errors.push(a), warn() {}, log() {} },
@@ -67,7 +67,7 @@ async function open(spec, search, files = {}) {
     quiet = asked.length === n && get(spec.body).attrs['aria-busy'] === undefined ? quiet + 1 : 0;
   }
   const text = id => (get(id) ? get(id).textContent : null);
-  return { body: get(spec.body).innerHTML, el: get, title: text(spec.title), sub: text(spec.sub), docTitle: document.title, asked, errors, global: sandbox };
+  return { body: get(spec.body).innerHTML, el: get, title: text(spec.title), sub: text(spec.sub), docTitle: document.title, asked, errors, replaced, global: sandbox };
 }
 
 module.exports = { DOCS, json, open };
