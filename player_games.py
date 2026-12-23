@@ -1,4 +1,4 @@
-"""Player-game table: one row per player per game from the official Euroleague box score.
+"""Player-game table: one row per player per game from the official EuroLeague box score.
 
 Normalizes the frames returned by ``BoxScoreData.get_players_boxscore_stats`` (or, through
 ``v2_box``, the league's v2 game stats) into the ``COLUMNS`` schema. The table is written to ``data_cache/player_games_{season}.csv``;

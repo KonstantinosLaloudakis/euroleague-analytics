@@ -32,11 +32,11 @@
   }
 
   function summary(pair, a, b, since, teamName) {
-    if (!pair || !pair.meetings) return 'No Euroleague meetings since ' + since + '.';
+    if (!pair || !pair.meetings) return 'No EuroLeague meetings since ' + since + '.';
     const wa = (pair.wins && pair.wins[a]) || 0;
     const wb = (pair.wins && pair.wins[b]) || 0;
     const n = pair.meetings;
-    const meetings = n + ' Euroleague meeting' + (n === 1 ? '' : 's') + ' since ' + since;
+    const meetings = n + ' EuroLeague meeting' + (n === 1 ? '' : 's') + ' since ' + since;
     const lead = wa === wb
       ? 'Series tied ' + wa + '-' + wb
       : teamName(wa > wb ? a : b) + ' lead ' + Math.max(wa, wb) + '-' + Math.min(wa, wb);

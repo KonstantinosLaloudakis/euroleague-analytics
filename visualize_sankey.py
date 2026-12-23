@@ -134,7 +134,7 @@ def create_sankey(team_code):
     
     fig.update_layout(
         title=dict(
-            text=f"Possession State Flow — {team_code} (Euroleague 2025-26)<br>"
+            text=f"Possession State Flow — {team_code} (EuroLeague 2025-26)<br>"
                  f"<span style='font-size:14px;color:#8b949e'>{total} Total Possessions | "
                  f"Start State → Play Type → Outcome</span>",
             font=dict(size=20, color='#e6edf3'),

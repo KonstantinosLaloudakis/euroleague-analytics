@@ -57,7 +57,7 @@ function renderTable() {
     + body + '</tbody></table></div>'
     + (all.length > CO_FIRST_ROWS ? '<button type="button" class="co-btn co-more" id="co-allrows">'
       + (co.allRows ? 'Show the first ' + CO_FIRST_ROWS : 'Show all ' + all.length + ' coaches') + '</button>' : '')
-    + '<p class="co-note">Avg margin = average points won or lost by. Playoffs W–L includes the Final Four. Only Euroleague games since 2007-08 count. '
+    + '<p class="co-note">Avg margin = average points won or lost by. Playoffs W–L includes the Final Four. Only EuroLeague games since 2007-08 count. '
     + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night.</p>';
 }
 
@@ -146,7 +146,7 @@ function headerCard(p) {
     + tile(c.po_w + c.po_l ? c.po_w + '–' + c.po_l : '–', 'Playoffs', c.po_w + c.po_l ? 'Final Four included' : 'no playoff games')
     + tile(c.ff, c.ff === 1 ? 'Final Four' : 'Final Fours', c.finals ? c.finals + (c.finals === 1 ? ' final' : ' finals') : '')
     + tile(c.titles, c.titles === 1 ? 'Title' : 'Titles', '') + '</div>'
-    + '<p class="co-note">Only Euroleague games since 2007-08 count; earlier seasons and other competitions are not here. '
+    + '<p class="co-note">Only EuroLeague games since 2007-08 count; earlier seasons and other competitions are not here. '
     + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night.</p></section>';
 }
 
@@ -232,16 +232,16 @@ async function fillTimeouts(code) {
 function setTitle(title, sub) {
   $('co-title').textContent = title;
   $('co-sub').textContent = sub;
-  document.title = title + ' — Euroleague Analytics';
+  document.title = title + ' — EuroLeague Analytics';
 }
 
 const BACK = '<a class="co-back" href="coaches.html">&larr; All coaches</a>';
 
 function showUnknown() {
-  setTitle('Coach not found', 'Every Euroleague head coach since 2007-08');
+  setTitle('Coach not found', 'Every EuroLeague head coach since 2007-08');
   $('co-body').innerHTML = ErrorState.html({
     title: 'We don’t have this coach',
-    text: 'The link may be old or mistyped. The list has every head coach with a Euroleague game since 2007-08.',
+    text: 'The link may be old or mistyped. The list has every head coach with a EuroLeague game since 2007-08.',
     actions: [{ label: 'See all coaches', href: 'coaches.html' }],
   });
 }

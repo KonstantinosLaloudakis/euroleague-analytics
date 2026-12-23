@@ -1244,7 +1244,7 @@ def write_pairs_to_json(pairs, filename="non_tricky_pairs.json", fewerOrMore="mo
         else:
             value2 = int(value2)
         entry = {
-            "question": f"Who has {fewerOrMore} {stat} during their Euroleague career?",
+            "question": f"Who has {fewerOrMore} {stat} during their EuroLeague career?",
             "correctAnswer": format_name(player1),
             "wrongAnswer": format_name(player2),
             "info": f"{format_name(player1)} has {value1} {stat}, while {format_name(player2)} has {value2} {stat}."

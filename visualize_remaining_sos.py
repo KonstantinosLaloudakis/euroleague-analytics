@@ -1,5 +1,5 @@
 """
-Visualize Remaining Strength of Schedule for all Euroleague teams (current season).
+Visualize Remaining Strength of Schedule for all EuroLeague teams (current season).
 Creates a clean table-style visualization with color-coded rows.
 SOS is expressed as average opponent Win% (intuitive percentage format).
 

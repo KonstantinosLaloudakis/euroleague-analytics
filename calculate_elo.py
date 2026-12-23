@@ -1,5 +1,5 @@
 """
-Euroleague Rolling Elo Rating System.
+EuroLeague Rolling Elo Rating System.
 Computes game-by-game Elo ratings that update after each result.
 Produces elo_ratings.json for use by mvp_oracle.py.
 

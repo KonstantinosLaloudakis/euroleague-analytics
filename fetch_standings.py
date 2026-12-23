@@ -1,4 +1,4 @@
-"""Fetch the official Euroleague standings after every played regular-season round.
+"""Fetch the official EuroLeague standings after every played regular-season round.
 
 Rounds 1..R are fetched, where R is the highest `gameday` among played
 regular-season games in `schedule_{S}.json` (run fetch_schedule.py first).
@@ -17,7 +17,7 @@ from season_config import CURRENT_SEASON
 
 
 def get_round_standings(season, rnd):
-    """Official standings DataFrame after round `rnd` (Euroleague API)."""
+    """Official standings DataFrame after round `rnd` (EuroLeague API)."""
     from euroleague_api.standings import Standings
     return Standings().get_standings(season, rnd)
 

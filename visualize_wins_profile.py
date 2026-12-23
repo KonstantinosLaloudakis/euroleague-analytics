@@ -1,7 +1,7 @@
 """
 Expected Wins Profile Matrix Visualization.
 Shows probability of each team reaching specific win thresholds.
-Inspired by @g_giase's Euroleague sims model.
+Inspired by @g_giase's EuroLeague sims model.
 """
 
 import json

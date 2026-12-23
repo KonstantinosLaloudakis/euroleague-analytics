@@ -938,7 +938,7 @@ def generate_top_lineups(game_df, meta):
     print(f"-> Saved {output_path}")
 
 def draw_half_court(ax, color='#333333', lw=1.5):
-    """Draw a Euroleague half-court diagram directly from the_gravity_map.py"""
+    """Draw a EuroLeague half-court diagram directly from the_gravity_map.py"""
     import matplotlib.patches as patches
     # Baseline
     ax.add_line(plt.Line2D([-750, 750], [-157.5, -157.5], color=color, linewidth=lw))
@@ -1108,7 +1108,7 @@ def generate_four_factors(game_df, meta):
         elif ptype == 'D': stats[team]['DRB'] += 1
         
     # We must fix FTA duplicates. In PBP, an FTM implies an attempt. 
-    # Usually in Euroleague Data, FTM and FTA represent makes and misses separately.
+    # Usually in EuroLeague Data, FTM and FTA represent makes and misses separately.
     # Therefore Total FTA = FTM + FTA events. We already did this above.
     
     factors = {team_a_code: {}, team_b_code: {}}
@@ -1201,7 +1201,7 @@ def generate_four_factors(game_df, meta):
 
 def main():
     parser = argparse.ArgumentParser(description="Deep dive single-game analytics generator")
-    parser.add_argument('--gamecode', type=int, required=True, help="The Euroleague GameCode (e.g., 300)")
+    parser.add_argument('--gamecode', type=int, required=True, help="The EuroLeague GameCode (e.g., 300)")
     parser.add_argument('--season', type=int, default=2025, help="The season year (default: 2025)")
     args = parser.parse_args()
     

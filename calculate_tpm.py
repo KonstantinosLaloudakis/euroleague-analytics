@@ -102,7 +102,7 @@ def calculate_tpm():
     
     # === PRINT RESULTS ===
     print(f"\n{'='*75}")
-    print(f"  TRUE PLUS-MINUS (TPM) per 40 mins — Euroleague {season_label()}")
+    print(f"  TRUE PLUS-MINUS (TPM) per 40 mins — EuroLeague {season_label()}")
     print(f"{'='*75}")
     print(f"  {'Rank':<4} {'Player':<25} {'Team':<5} {'TPM/40':>8} {'Total PM':>8}")
     print(f"  {'-'*65}")

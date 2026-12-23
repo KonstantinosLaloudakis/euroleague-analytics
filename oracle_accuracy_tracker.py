@@ -1,5 +1,5 @@
 """
-Oracle Accuracy Tracker for Euroleague.
+Oracle Accuracy Tracker for EuroLeague.
 
 Two modes:
   1. Backtest  — replays the Oracle's game formula on every played game,

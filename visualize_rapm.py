@@ -1,5 +1,5 @@
 """
-RAPM Visualizations — Euroleague (current season)
+RAPM Visualizations — EuroLeague (current season)
 ======================================
 1. O-RAPM vs D-RAPM scatter (offensive vs defensive impact)
 2. RAPM vs TPM comparison (context-adjusted vs raw plus-minus)
@@ -104,7 +104,7 @@ def create_orapm_drapm_chart():
                 force_text=(2.0, 2.5), force_points=(1.5, 2.0), expand=(2.5, 2.5),
                 ensure_inside_axes=False, time_lim=5)
 
-    ax.set_title(f"Offensive RAPM vs Defensive RAPM\nEuroleague {season_label()} (min 150 minutes)",
+    ax.set_title(f"Offensive RAPM vs Defensive RAPM\nEuroLeague {season_label()} (min 150 minutes)",
                  fontsize=16, color=TEXT_MAIN, fontweight='bold', pad=20)
     ax.set_xlabel('O-RAPM (Offensive Impact per 100 Possessions)', fontsize=12, color=TEXT_DIM, fontweight='bold')
     ax.set_ylabel('D-RAPM (Defensive Impact per 100 Possessions)', fontsize=12, color=TEXT_DIM, fontweight='bold')

@@ -43,12 +43,12 @@ test('fill html: literal text is escaped, link may be plain text', () => {
 
 test('summary variants', () => {
   const s = (p) => R.summary(p, 'OLY', 'PAN', '2007-08', deps.teamName);
-  assert.equal(s({ meetings: 25, wins: { OLY: 18, PAN: 7 } }), 'Olympiacos lead 18-7 · 25 Euroleague meetings since 2007-08');
-  assert.equal(s({ meetings: 25, wins: { OLY: 7, PAN: 18 } }), 'Panathinaikos lead 18-7 · 25 Euroleague meetings since 2007-08');
-  assert.equal(s({ meetings: 6, wins: { OLY: 3, PAN: 3 } }), 'Series tied 3-3 · 6 Euroleague meetings since 2007-08');
-  assert.equal(s({ meetings: 1, wins: { OLY: 1 } }), 'Olympiacos lead 1-0 · 1 Euroleague meeting since 2007-08');
-  assert.equal(s({ meetings: 0, wins: {}, last: null, facts: [] }), 'No Euroleague meetings since 2007-08.');
-  assert.equal(s(undefined), 'No Euroleague meetings since 2007-08.');
+  assert.equal(s({ meetings: 25, wins: { OLY: 18, PAN: 7 } }), 'Olympiacos lead 18-7 · 25 EuroLeague meetings since 2007-08');
+  assert.equal(s({ meetings: 25, wins: { OLY: 7, PAN: 18 } }), 'Panathinaikos lead 18-7 · 25 EuroLeague meetings since 2007-08');
+  assert.equal(s({ meetings: 6, wins: { OLY: 3, PAN: 3 } }), 'Series tied 3-3 · 6 EuroLeague meetings since 2007-08');
+  assert.equal(s({ meetings: 1, wins: { OLY: 1 } }), 'Olympiacos lead 1-0 · 1 EuroLeague meeting since 2007-08');
+  assert.equal(s({ meetings: 0, wins: {}, last: null, facts: [] }), 'No EuroLeague meetings since 2007-08.');
+  assert.equal(s(undefined), 'No EuroLeague meetings since 2007-08.');
 });
 
 test('shareUrl', () => {

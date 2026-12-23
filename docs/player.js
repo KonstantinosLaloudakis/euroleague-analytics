@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!player) { showError(ErrorState.html({
         title: "We don't have a page for this player",
-        text: 'The link may be old, or the player has no Euroleague games since 2007-08.',
+        text: 'The link may be old, or the player has no EuroLeague games since 2007-08.',
         actions: [{ label: 'Search players', action: 'search' }, { label: 'Player Stats', href: 'players.html' }],
     })); return; }
 
@@ -111,7 +111,7 @@ function renderChart(seasons) {
       <div class="chart-header">
         <div>
           <div class="card-title">Career PIR Trend</div>
-          <div class="card-sub">Performance Index Rating per game · all Euroleague seasons</div>
+          <div class="card-sub">Performance Index Rating per game · all EuroLeague seasons</div>
         </div>
         ${peakSzn ? `<div class="chart-peak">Peak: ${peak.toFixed(1)} (${peakSzn.season})</div>` : ''}
       </div>

@@ -1,5 +1,5 @@
 /**
- * constants.js — Shared constants and utilities for Euroleague Analytics
+ * constants.js — Shared constants and utilities for EuroLeague Analytics
  * Single source of truth: include via <script src="constants.js"> before page JS.
  */
 'use strict';

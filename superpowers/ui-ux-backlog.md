@@ -26,7 +26,7 @@ the states after picking a team, player or game. Ordered by impact within each s
 
 *(Item 15 done — see "Done" below.)*
 
-16. **Spelling:** the brand says "Euroleague"; the competition's own spelling is "EuroLeague". Pick one.
+*(Item 16 done — see "Done" below.)*
 
 *(Items 17–18 done — see "Done" below.)*
 
@@ -44,6 +44,8 @@ Ordered by impact.
 *(MVP Race rounds 10–11 gap done — see "Done" below.)*
 
 ## Done
+
+- **Spelling, item 16** (2026-12-23): "EuroLeague" everywhere a visitor reads it, guarded by `tests/test_league_spelling.py`; the link-preview image is redrawn (`make_og_image.py`) without its outdated numbers.
 
 - **Playoff Series page, item 15** (2026-12-22, `feat/series-page`): the bare list of links is now every playoffs since
   2007-08 with a season picker, the champion and a card per series (logos, series score, game scores). Each series has

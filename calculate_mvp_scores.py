@@ -47,7 +47,7 @@ def compute_mvp_rankings(df_games, standings, df_clutch, wpa_lookup):
     )
     df_games = pd.merge(df_games, primary_team[['PlayerCode', 'PrimaryTeam']], on='PlayerCode', how='left')
 
-    # 2. Per-player season aggregates — PIR as primary metric (official Euroleague stat)
+    # 2. Per-player season aggregates — PIR as primary metric (official EuroLeague stat)
     player_stats = (
         df_games.groupby(['PlayerCode', 'PlayerName', 'PrimaryTeam'])
         .agg(
@@ -110,7 +110,7 @@ def compute_mvp_rankings(df_games, standings, df_clutch, wpa_lookup):
     merged['Consist_Norm'] = z_normalize(merged['Consistency'])
 
     # 8. Final MVP Score
-    #   PIR        45% — official Euroleague performance metric
+    #   PIR        45% — official EuroLeague performance metric
     #   WPA        25% — actual causal impact on winning outcomes
     #   Team       15% — credit for playing on a winning team
     #   Clutch     10% — performance in high-leverage moments (volume × TS%)

@@ -1734,9 +1734,9 @@ def game_flow(plays):
 
 
 def official_standings(game_results, schedule_rows, api_standings=None):
-    """Euroleague standings order after every regular-season round.
+    """EuroLeague standings order after every regular-season round.
 
-    Positions come from the official Euroleague standings (Euroleague API,
+    Positions come from the official EuroLeague standings (EuroLeague API,
     cached by fetch_standings.py in standings_{S}.json) when that file covers
     every team in the schedule; a round missing from it is computed with the
     fallback. The fallback approximates the in-season rule: wins, then overall
@@ -2119,7 +2119,7 @@ def main():
                 'seed_distribution': mc.get('Seed_Distribution', {}),
             })
 
-    # Official Euroleague order from the API (standings_{S}.json, written by
+    # Official EuroLeague order from the API (standings_{S}.json, written by
     # fetch_standings.py), also after every round for the Standings Race chart;
     # falls back to wins, point difference, points scored.
     standings_order, rank_history, record_history, latest_from_api = official_standings(

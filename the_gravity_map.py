@@ -10,7 +10,7 @@ SEASON = 2025
 GRIDSIZE = 25
 MIN_SHOTS_PER_HEX = 3  # Min shots in a hex cell to annotate FG%
 
-# --- Euroleague Team Names ---
+# --- EuroLeague Team Names ---
 # NOTE: Some codes change across seasons (e.g. Panathinaikos = PAM in 2022-23, PAN in 2024-25)
 # This dict covers the most common/recent usage.
 TEAM_NAMES = {
@@ -90,7 +90,7 @@ def load_shot_data(season):
 
 
 def draw_half_court(ax, color='#333333', lw=1.5):
-    """Draw a Euroleague half-court diagram."""
+    """Draw a EuroLeague half-court diagram."""
     # Baseline
     ax.add_line(plt.Line2D([-750, 750], [-157.5, -157.5], color=color, linewidth=lw))
     
@@ -313,7 +313,7 @@ def plot_league_heatmap(df, season):
             bbox=dict(facecolor='#1a1a2e', alpha=0.8, edgecolor='#444444',
                       boxstyle='round,pad=0.4'))
     
-    ax.set_title(f"Euroleague Shot Distribution — {season}\n"
+    ax.set_title(f"EuroLeague Shot Distribution — {season}\n"
                  f"{total_shots:,} Attempts | {lg_fg_pct:.1f}% FG (League)",
                  color='white', fontsize=14, fontweight='bold', pad=15)
     

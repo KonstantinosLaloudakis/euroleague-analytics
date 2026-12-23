@@ -89,9 +89,9 @@ def simulate_season(num_teams, played, remaining, prior_mean, num_simulations, r
     return team_ranks, sim_wins
 
 
-# ── Euroleague tiebreaker helpers ────────────────────────────────────
+# ── EuroLeague tiebreaker helpers ────────────────────────────────────
 def _resolve_tie(group, h2h_wins, h2h_pd, overall_pd):
-    """Resolve a tie among `group` (list of team indices) using Euroleague rules:
+    """Resolve a tie among `group` (list of team indices) using EuroLeague rules:
     1. H2H win-loss record among all tied teams (mini-table)
     2. H2H point differential among tied teams
     3. Overall point differential
@@ -142,7 +142,7 @@ def _resolve_tie(group, h2h_wins, h2h_pd, overall_pd):
 
 
 def _rank_with_h2h(sim_wins, sim_pd, sim_h2h_wins, sim_h2h_pd, num_teams, num_simulations):
-    """Rank all teams per simulation using Euroleague tiebreaker rules."""
+    """Rank all teams per simulation using EuroLeague tiebreaker rules."""
     team_ranks = np.zeros((num_simulations, num_teams), dtype=int)
 
     for sim in range(num_simulations):
@@ -210,7 +210,7 @@ def load_rs_fixtures(items, name_to_code):
 
 
 def run_monte_carlo(num_simulations=10000):
-    print("--- 🏀 Euroleague Monte Carlo Playoff Matrix 🏀 ---")
+    print("--- 🏀 EuroLeague Monte Carlo Playoff Matrix 🏀 ---")
     print(f"Running {num_simulations} simulations of the remaining season...")
 
     from team_aliases import NAME_TO_CODE as name_to_code

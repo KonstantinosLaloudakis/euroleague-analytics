@@ -80,7 +80,7 @@ def analyze_lineups(df_season):
         else:
             print(f"DEBUG: Missing columns for map. Found: {game_df.columns}")
             
-        # Whitelist for Euroleague 2025 Teams
+        # Whitelist for EuroLeague 2025 Teams
         EL_TEAMS_2025 = {
             'ber', 'ist', 'mco', 'bas', 'red', 'mil', 'bar', 'mun', 'ulk', 'asv', 
             'tel', 'oly', 'pan', 'prs', 'par', 'mad', 'vir', 'zal'
@@ -102,7 +102,7 @@ def analyze_lineups(df_season):
         team_a_code = lineup_cols[0].replace('Lineup_', '')
         team_b_code = lineup_cols[1].replace('Lineup_', '')
         
-        # FILTER: Strict Euroleague Only
+        # FILTER: Strict EuroLeague Only
         if START_SEASON >= 2025:
              if team_a_code not in EL_TEAMS_SET or team_b_code not in EL_TEAMS_SET:
                  continue

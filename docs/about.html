@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f1117">
-    <title>About & Methodology — Euroleague Analytics</title>
+    <title>About & Methodology — EuroLeague Analytics</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="description"
-        content="Data sources, metrics, models, and methodology behind the Euroleague Analytics dashboard.">
-    <meta property="og:title" content="About & Methodology — Euroleague Analytics">
-    <meta property="og:description" content="Data sources, metrics, models, and methodology behind 20 seasons of Euroleague analytics.">
+        content="Data sources, metrics, models, and methodology behind the EuroLeague Analytics dashboard.">
+    <meta property="og:title" content="About & Methodology — EuroLeague Analytics">
+    <meta property="og:description" content="Data sources, metrics, models, and methodology behind 20 seasons of EuroLeague analytics.">
     <meta property="og:image" content="og-image.png">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
@@ -324,9 +324,9 @@
         <div class="about-section" id="data-sources">
             <h3>Data Sources</h3>
             <p>
-                All data is sourced from the official <strong style="color:var(--text-primary)">Euroleague Basketball API</strong>
+                All data is sourced from the official <strong style="color:var(--text-primary)">EuroLeague Basketball API</strong>
                 via the <code style="color:var(--text-blue)">euroleague-api</code> Python package. No scraping is involved
-                — every data point comes from Euroleague's official endpoints.
+                — every data point comes from EuroLeague's official endpoints.
             </p>
 
             <div class="data-stats-row">
@@ -363,14 +363,14 @@
             <h3>Dashboard Pages</h3>
             <ul>
                 <li><span class="metric-name">Menus &amp; Search</span> — The top menu groups every page under Season, Teams, Players, and History. The search box finds any player or head coach since 2007-08 and any of the current season's teams. It ignores capitals and accents, and you can type words in any order or only part of a name ("sasha vez"). Team codes like "oly" work too. Players and coaches open their career page and teams open the Team Deep-Dive; someone who did both is listed twice. Player names across the site open that player's career page. Press <kbd>/</kbd> on any page to jump to the search box; on phones, use the search button next to Menu. Pages that would otherwise open empty show this round's highlights instead: the Head-to-Head headline matchup, the standings leader on Team Deep-Dive and Playmaking, the game of the round on Replay, the MVP #1 vs #2 on Compare, and the top performers on Careers.</li>
-                <li><span class="metric-name">Season Hub</span> — Opens with the latest round: every result (each score links to its recap) and the game of the round, with a one-line story of how it was decided (a last-second winner, a comeback or the margin), a win-probability sparkline and a replay link. Below that: league standings, power ratings scatter plot (Adj Off vs Adj Def), MVP race top 10, remaining schedule difficulty, and standings race timeline. Standings positions (the table order and the standings race after every round) are the official Euroleague standings, taken from the Euroleague API. Three cards follow the results: <strong>Milestones</strong> (career totals reached last round and coming up, counted since 2007-08), <strong>Hot streaks</strong> (this season; a missed game does not end a streak) and <strong>On this day</strong> (the best performances on today's date in past seasons, plus birthdays). Includes the Oracle Forecast tab with game predictions, player forecasts, and accuracy tracking.</li>
+                <li><span class="metric-name">Season Hub</span> — Opens with the latest round: every result (each score links to its recap) and the game of the round, with a one-line story of how it was decided (a last-second winner, a comeback or the margin), a win-probability sparkline and a replay link. Below that: league standings, power ratings scatter plot (Adj Off vs Adj Def), MVP race top 10, remaining schedule difficulty, and standings race timeline. Standings positions (the table order and the standings race after every round) are the official EuroLeague standings, taken from the EuroLeague API. Three cards follow the results: <strong>Milestones</strong> (career totals reached last round and coming up, counted since 2007-08), <strong>Hot streaks</strong> (this season; a missed game does not end a streak) and <strong>On this day</strong> (the best performances on today's date in past seasons, plus birthdays). Includes the Oracle Forecast tab with game predictions, player forecasts, and accuracy tracking.</li>
                 <li><span class="metric-name">Team Deep-Dive</span> — Select any team to see adjusted ratings, four factors breakdown, Elo history, home/away splits, round-by-round results, roster stats, and Monte Carlo playoff probability distributions. The header links to the page of the team's coach.</li>
                 <li><span class="metric-name">Coaches</span> — The career record of every head coach since 2007-08: wins and losses, playoffs, Final Fours and titles, season by season, by situation and against other coaches, then how their teams played compared with the league. The list also answers whether changing coach during a season helps. Coach names on Timeouts and Team Deep-Dive open these pages. <a href="#coaches">Method</a>.</li>
-                <li><span class="metric-name">Pace</span> — How fast Euroleague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</li>
+                <li><span class="metric-name">Pace</span> — How fast EuroLeague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</li>
                 <li><span class="metric-name">Player Stats</span> — Sortable league-wide player statistics with per-game averages, shooting splits, and advanced metrics (RAPM, WPA, TPM, WIR). Filter by team or search by name.</li>
                 <li><span class="metric-name">Player Comparison</span> — Pick any two players from the 20-season dataset and compare career averages side-by-side via a dual-bar Tale of the Tape (PPG, RPG, APG, SPG, BPG, PIR, FG%), plus full per-season stat tables for each. Shareable via URL params.</li>
                 <li><span class="metric-name">Championship Chase</span> — Tracks how every team's title probability evolved through the most recent playoffs, round by round. Line chart, hero stat strip, and a scrollable odds table.</li>
-                <li><span class="metric-name">Head-to-Head</span> — Compare any two teams: Rivalry Notes (the all-time Euroleague series since 2007-08 and a few ranked facts about the matchup, each with a Copy button that adds a link back to the page), season series results, rating differentials, recent form, and Oracle predictions for upcoming matchups.</li>
+                <li><span class="metric-name">Head-to-Head</span> — Compare any two teams: Rivalry Notes (the all-time EuroLeague series since 2007-08 and a few ranked facts about the matchup, each with a Copy button that adds a link back to the page), season series results, rating differentials, recent form, and Oracle predictions for upcoming matchups.</li>
                 <li><span class="metric-name">Game Recap</span> — Round-by-round game results with box scores, Oracle prediction accuracy, and key player performances.</li>
                 <li><span class="metric-name">Shot Lab</span> — Interactive shot charts with heatmaps by court location, zone breakdown tables (At Rim, Paint, Mid-Range, 3PT), shot distribution analysis, and paint finishing profiles showing how players and teams score inside.</li>
                 <li><span class="metric-name">Playmaking Network</span> — Interactive chord diagrams showing who assists whom within each team. Top 8 players by assist involvement connected by ribbons proportional to assist frequency. Hover for rich tooltips (count, 2PT/3PT split, per-game rate, percentage breakdowns). Click to pin a player and see detailed assist given/received breakdowns. League-wide tables for top 20 assist combos and top 20 playmakers.</li>
@@ -381,7 +381,7 @@
                 <li><span class="metric-name">Game Finder</span> — Search every player box score since 2007-08 by season range, phase, team, opponent, home/away, result, starter/bench, player and up to six stat conditions (for example 30+ points and 10+ rebounds), with double-double and triple-double switches. Shows matching games or players, and every search is a shareable link.</li>
                 <li><span class="metric-name">Game Control</span> — How teams win, not just that they win. The Game Control Index (GCI) uses Win Probability trajectory analysis to measure dominance, drama, comeback resilience, crunch-time performance, and killer instinct for every game and team.</li>
                 <li><span class="metric-name">Timeouts</span> — Do timeouts stop opponent runs? Teams that called timeout against the same situation without one, by run size, plus each coach's timeout habits, whether the play drawn up after a timeout scores, and whether icing a free-throw shooter works. <a href="#timeouts">Method</a>.</li>
-                <li><span class="metric-name">GCI History</span> — 20 seasons of Euroleague evolution through the GCI lens. Hero trend cards with sparklines show how drama, comebacks, and GCI spread changed from 2007 to 2026. Interactive team comparison chart across all 33 historical teams, era breakdown (Expansion, Contraction, Modern), and all-time superlatives for most dramatic game, biggest comeback, most dominant game, and highest single-season GCI.</li>
+                <li><span class="metric-name">GCI History</span> — 20 seasons of EuroLeague evolution through the GCI lens. Hero trend cards with sparklines show how drama, comebacks, and GCI spread changed from 2007 to 2026. Interactive team comparison chart across all 33 historical teams, era breakdown (Expansion, Contraction, Modern), and all-time superlatives for most dramatic game, biggest comeback, most dominant game, and highest single-season GCI.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
@@ -421,7 +421,7 @@
                     <span class="metric-name">WIR</span>
                     <span class="metric-tag player">Player</span>
                     <br>
-                    <strong>Weighted Impact Rating</strong> — An efficiency-adjusted alternative to Euroleague's official PIR.
+                    <strong>Weighted Impact Rating</strong> — An efficiency-adjusted alternative to EuroLeague's official PIR.
                     Reweights box-score stats to better reflect modern basketball value: playmaking (1.5x), steals (1.8x),
                     blocks (1.2x), while penalizing inefficiency (missed shots, turnovers). Normalized per 40 minutes.
                 </li>
@@ -441,7 +441,7 @@
                     <br>
                     <strong>Composite MVP Ranking</strong> — A weighted blend of per-game performance (PIR), win probability added (WPA),
                     team success (win %), consistency (inverse coefficient of variation), and clutch efficiency.
-                    Designed to approximate how the Euroleague MVP award is actually voted on.
+                    Designed to approximate how the EuroLeague MVP award is actually voted on.
                     Missed games count against a player: the score is multiplied by the square root of games played
                     divided by 80% of his team's games, capped at 1. A player who plays 80% or more of his team's games
                     keeps his full score; one who has played 6 of 16 keeps about 68%. Games where a player was listed
@@ -649,7 +649,7 @@
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Historical GCI Trends</h4>
             <p>
                 The <a href="gci-history.html" style="color:var(--accent-teal);">GCI History</a> page extends
-                the Game Control Index across all 20 Euroleague seasons (2007–2026), covering 5,000+ games.
+                the Game Control Index across all 20 EuroLeague seasons (2007–2026), covering 5,000+ games.
                 The same six sub-metrics and GCI Rating formula are applied to each historical season independently,
                 with z-normalization computed within each season (so a GCI of 70 in 2007 means the same relative
                 dominance as 70 in 2024).
@@ -668,15 +668,15 @@
         <div class="about-section" id="player-career-pages">
             <h3>Player Career Pages</h3>
             <p>
-                Every player who has appeared in the Euroleague since the 2007-08 season has a dedicated career profile page.
-                Season-by-season statistics are sourced from the official Euroleague API via <code style="color:var(--text-blue)">PlayerStats.get_player_stats_all_seasons</code>,
+                Every player who has appeared in the EuroLeague since the 2007-08 season has a dedicated career profile page.
+                Season-by-season statistics are sourced from the official EuroLeague API via <code style="color:var(--text-blue)">PlayerStats.get_player_stats_all_seasons</code>,
                 covering traditional stats in PerGame mode across all phases.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Metrics shown</h4>
             <ul>
                 <li><span class="metric-name">PPG / RPG / APG / SPG / BPG / TPG</span> — per-game averages from the official feed</li>
                 <li><span class="metric-name">2P% / 3P% / FT%</span> — two-point, three-point, and free-throw percentages</li>
-                <li><span class="metric-name">PIR</span> — Performance Index Rating, Euroleague's official efficiency metric</li>
+                <li><span class="metric-name">PIR</span> — Performance Index Rating, EuroLeague's official efficiency metric</li>
             </ul>
             <p>
                 Career totals use GP-weighted averages for rate statistics and true sums for games played.
@@ -726,7 +726,7 @@
         <div class="about-section" id="all-time-records">
             <h3>All-Time Records</h3>
             <p>
-                The All-Time Records page ranks every player across all 20 Euroleague seasons (2007–08 to 2026–27) for career leaders and single-season bests. Data comes from <code style="color:var(--text-blue)">player_career_stats.json</code>, which is refreshed weekly; the top-25 lists are worked out once per refresh, so the page loads only the lists it shows.
+                The All-Time Records page ranks every player across all 20 EuroLeague seasons (2007–08 to 2026–27) for career leaders and single-season bests. Data comes from <code style="color:var(--text-blue)">player_career_stats.json</code>, which is refreshed weekly; the top-25 lists are worked out once per refresh, so the page loads only the lists it shows.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Career Leaders</h4>
             <p>
@@ -761,7 +761,7 @@
         <div class="about-section" id="game-finder">
             <h3>Game Finder</h3>
             <p>
-                The Game Finder answers "has anyone ever...?" It searches every player box score since 2007&ndash;08 (about 110,000 player-games), taken from the official Euroleague box scores (<code style="color:var(--text-blue)">data_cache/player_games_{S}.csv</code> &rarr; <code style="color:var(--text-blue)">docs/data/finder/</code>, rebuilt by <code style="color:var(--text-blue)">build_player_pages.py</code> with each data refresh).
+                The Game Finder answers "has anyone ever...?" It searches every player box score since 2007&ndash;08 (about 110,000 player-games), taken from the official EuroLeague box scores (<code style="color:var(--text-blue)">data_cache/player_games_{S}.csv</code> &rarr; <code style="color:var(--text-blue)">docs/data/finder/</code>, rebuilt by <code style="color:var(--text-blue)">build_player_pages.py</code> with each data refresh).
             </p>
             <p>
                 Filters: a season range; phase (Regular season, Top 16, Play-in, Playoffs, Final Four; none checked means any phase); team and opponent; home or away; win or loss; starter or bench; a single player; and up to six stat conditions, each &ge; or &le; a value on points, rebounds, offensive and defensive rebounds, assists, steals, blocks, turnovers, fouls, PIR, 2- and 3-point and free-throw makes and attempts, minutes or plus/minus. Double-double and triple-double switches count points, rebounds, assists, steals and blocks at 10 or more.
@@ -811,7 +811,7 @@
             <div class="pipeline-grid">
                 <div class="pipeline-step">
                     <div class="pipeline-step-num">1</div>
-                    <div class="pipeline-step-label">Fetch latest data from Euroleague API</div>
+                    <div class="pipeline-step-label">Fetch latest data from EuroLeague API</div>
                 </div>
                 <div class="pipeline-step">
                     <div class="pipeline-step-num">2</div>
@@ -845,7 +845,7 @@
                 <li><span class="metric-name">scikit-learn</span> — Ridge/Logistic regression, Gradient Boosting, cross-validation, calibration</li>
                 <li><span class="metric-name">Frontend</span> — Vanilla JavaScript, HTML, CSS with Plotly.js for interactive charts. No frameworks — fast, lightweight, zero dependencies.</li>
                 <li><span class="metric-name">Data</span> — CSV and JSON flat files with incremental caching. No database required.</li>
-                <li><span class="metric-name">euroleague-api</span> — Official Python package for Euroleague data access</li>
+                <li><span class="metric-name">euroleague-api</span> — Official Python package for EuroLeague data access</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
@@ -1034,7 +1034,7 @@
         <div class="about-section" id="coaches">
             <h3>Coaches</h3>
             <p>
-                The <a href="coaches.html">Coaches</a> page has every head coach with a Euroleague game since 2007-08: a list you can sort, and a page for each coach with the career record first and the style of play below. Earlier seasons and other competitions are not included, so the record of a coach who started before 2007-08 is only part of the story. There is no overall score of how good a coach is: results depend too much on the players.
+                The <a href="coaches.html">Coaches</a> page has every head coach with a EuroLeague game since 2007-08: a list you can sort, and a page for each coach with the career record first and the style of play below. Earlier seasons and other competitions are not included, so the record of a coach who started before 2007-08 is only part of the story. There is no overall score of how good a coach is: results depend too much on the players.
             </p>
             <ul>
                 <li><span class="metric-name">Who coached a game</span> &mdash; The league&rsquo;s official game record names the head coach of both teams, with a personal code that stays the same when the spelling of a name changes. The coach listed gets the game, and that coach was sometimes missing on the night. A stand-in the league does list gets those games. When the record names nobody, or the same coach for both teams, the game counts for no coach.</li>
@@ -1054,7 +1054,7 @@
         <div class="footer-links">
             <a href="about.html">About & Methodology</a>
             <span class="footer-sep">·</span>
-            <a href="https://github.com/giasemidis/euroleague_api" target="_blank" rel="noopener">Data: Euroleague API</a>
+            <a href="https://github.com/giasemidis/euroleague_api" target="_blank" rel="noopener">Data: EuroLeague API</a>
             <span class="footer-sep">·</span>
             <a href="https://github.com/KonstantinosLaloudakis" target="_blank" rel="noopener">GitHub</a>
         </div>

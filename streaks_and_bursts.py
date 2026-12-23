@@ -63,7 +63,7 @@ def analyze_heat_check(df, threshold=8):
     # Process each game separately
     for (season, game_code), game_df in df.groupby(['Season', 'Gamecode']):
         # Sort by Period, Time (descending usually in PBP but we want chronological for processing loops often)
-        # Euroleague PBP 'Time' is usually time REMAINING. So 10:00 is start. 00:00 is end.
+        # EuroLeague PBP 'Time' is usually time REMAINING. So 10:00 is start. 00:00 is end.
         # So sorting by Period (asc) and Time (desc) gives chronological order.
         if 'MARKERTIME' in game_df.columns:
              game_df['SecondsRemaining'] = game_df['MARKERTIME'].apply(get_seconds_from_time)

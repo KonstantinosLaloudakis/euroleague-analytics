@@ -1,4 +1,4 @@
-"""Fetch and cache the Euroleague season schedule (date + tip-off time per game).
+"""Fetch and cache the EuroLeague season schedule (date + tip-off time per game).
 
 Used by export_dashboard_data.py to populate scheduled dates/times for upcoming
 playoff games on the Series page.
@@ -68,7 +68,7 @@ def fetch_and_cache_schedule(season=CURRENT_SEASON, out_dir='.'):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Fetch Euroleague schedule')
+    parser = argparse.ArgumentParser(description='Fetch EuroLeague schedule')
     parser.add_argument('--season', type=int, default=CURRENT_SEASON, help='Season year (default: current season)')
     parser.add_argument('--force', action='store_true', help='Force re-fetch even if cached')
     args = parser.parse_args()

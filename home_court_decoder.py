@@ -156,7 +156,7 @@ def build_home_court_decoder():
 
     # ── Print summary ──────────────────────────────────────────
     print("=" * 80)
-    print("  HOME COURT DECODER v2 — Euroleague 2025-26")
+    print("  HOME COURT DECODER v2 — EuroLeague 2025-26")
     print("=" * 80)
     print()
 

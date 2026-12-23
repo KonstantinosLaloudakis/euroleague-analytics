@@ -129,7 +129,7 @@ test('cardHtml escapes names and has download and footer', () => {
   assert.ok(html.includes('TEST A&lt;B'));
   assert.ok(!html.includes('A<B'));
   assert.ok(html.includes('Download image'));
-  assert.ok(html.includes('Euroleague Analytics · since 2007-08'));
+  assert.ok(html.includes('EuroLeague Analytics · since 2007-08'));
   assert.ok(html.includes('<button type="button" class="pct-download" data-pct-download>'));
 });
 

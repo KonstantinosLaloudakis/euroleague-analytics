@@ -70,8 +70,8 @@ def simulate_round_29():
         known_codes = sorted(list(ratings.keys()))
         print(f"Dataset Team Keys ({len(known_codes)}): {known_codes}")
         
-        # Refined Map based on typical Euroleague codes
-        # Refined Map based on typical Euroleague codes
+        # Refined Map based on typical EuroLeague codes
+        # Refined Map based on typical EuroLeague codes
         name_to_code = {
             'ALBA BERLIN': 'BER', 'ANADOLU EFES ISTANBUL': 'IST', 'AS MONACO': 'MCO',
             'BASKONIA VITORIA-GASTEIZ': 'BAS', 'KOSNER BASKONIA VITORIA-GASTEIZ': 'BAS',

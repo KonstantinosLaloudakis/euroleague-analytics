@@ -95,7 +95,7 @@ def build_quarter_heatmap():
 
     # ── Print summary ──────────────────────────────────────────
     print("=" * 70)
-    print("  QUARTER-BY-QUARTER PERFORMANCE — Euroleague 2025-26")
+    print("  QUARTER-BY-QUARTER PERFORMANCE — EuroLeague 2025-26")
     print("=" * 70)
     print()
     print(f"  {'Team':<6} {'Q1':>6} {'Q2':>6} {'Q3':>6} {'Q4':>6} {'Total':>7} {'Closer':>7}")
