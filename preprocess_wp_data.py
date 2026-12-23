@@ -11,6 +11,7 @@ import numpy as np
 import json
 import os
 import argparse
+import functools
 from bisect import bisect_right
 
 from pbp_order import in_play_order
@@ -342,11 +343,31 @@ def extract_advanced_stats(game_df, team_a, team_b):
     return stats
 
 
+@functools.lru_cache(maxsize=1)
+def season_shots(year):
+    """One season's shot rows, or None without a shot file."""
+    path = f'data/shot_data_{year}_{year}.csv'
+    return pd.read_csv(path, low_memory=False) if os.path.exists(path) else None
+
+
+def minute_period(minute):
+    """Period of a game minute as the shot feed counts it (1-40, then five a period of overtime)."""
+    return (minute - 1) // 10 + 1 if minute <= 40 else 5 + (minute - 41) // 5
+
+
+def published_shots(game_file):
+    """The shots in the game file already on disk: kept when the shot data lacks the game."""
+    try:
+        with open(game_file, encoding='utf-8') as f:
+            return json.load(f)['adv']['s']
+    except (OSError, ValueError, KeyError):
+        return []
+
+
 def extract_shot_data(year, gamecode, team_a, team_b):
     try:
-        shot_path = f'data/shot_data_{year}_{year}.csv'
-        if not os.path.exists(shot_path): return []
-        shots_df = pd.read_csv(shot_path, low_memory=False)
+        shots_df = season_shots(year)
+        if shots_df is None: return []
         shots_df = shots_df[shots_df['Gamecode'] == gamecode]
         if shots_df.empty: return []
         
@@ -368,8 +389,7 @@ def extract_shot_data(year, gamecode, team_a, team_b):
                 'x': float(r['COORD_X']),
                 'y': float(r['COORD_Y']),
                 'm': int(r['MADE']),
-                'q': int(r.get('PERIOD', 1)),
-                'clk': str(r.get('MARKERTIME', ''))
+                'q': minute_period(int(r['MINUTE'])),      # the feed has no period column
             })
         return shots_list
     except Exception as e:
@@ -404,7 +424,8 @@ def process_season(year):
             timeline, team_a, team_b, score_a, score_b = process_game(game, teams, edge)
             adv = extract_advanced_stats(game, team_a, team_b)
             adv['r'] = scoring_runs(timeline, team_a, team_b)
-            shots = extract_shot_data(year, gc, team_a, team_b)
+            shots = (extract_shot_data(year, gc, team_a, team_b)
+                     or published_shots(os.path.join(out_dir, f'{gc}.json')))
             if shots: adv['s'] = shots
             
             

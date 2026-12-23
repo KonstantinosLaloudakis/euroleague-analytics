@@ -980,14 +980,14 @@ function renderChart(data, taName, tbName) {
                         mode: 'markers', type: 'scatter', name: 'Made',
                         marker: { size: 10, color: '#10b981', symbol: 'circle', line: { color: 'white', width: 1 }, opacity: 0.85 },
                         hoverinfo: 'text',
-                        hovertext: makes.map(s => `<b>${s.n}</b><br>Made (Q${s.q})`),
+                        hovertext: makes.map(s => `<b>${s.n}</b><br>Made (${periodLabel(s.q)})`),
                     },
                     {
                         x: misses.map(s => s.x), y: misses.map(s => s.y),
                         mode: 'markers', type: 'scatter', name: 'Missed',
                         marker: { size: 8, color: '#ef4444', symbol: 'x', line: { width: 1.5 }, opacity: 0.6 },
                         hoverinfo: 'text',
-                        hovertext: misses.map(s => `<b>${s.n}</b><br>Missed (Q${s.q})`),
+                        hovertext: misses.map(s => `<b>${s.n}</b><br>Missed (${periodLabel(s.q)})`),
                     },
                 ];
 

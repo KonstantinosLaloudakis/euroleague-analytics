@@ -144,4 +144,4 @@ Static site deployed via GitHub Pages from the `docs/` folder.
 
 Two GitHub Actions workflows:
 - `refresh_data.yml` — Runs Wed–Sat 01:00 UTC: full pipeline + auto-commit
-- `wp_replay_update.yml` — Daily 03:00 UTC: fetches all-seasons PBP, preprocesses WP replay data
+- `wp_replay_update.yml` — Daily 03:00 UTC: fetches all-seasons PBP and this season's shots (`fetch_shot_data.py`, kept in its own `replay-shots-{S}` CI cache), preprocesses WP replay data. A Replay file keeps its published shots (`adv.s`, `q` = period from the shot's `MINUTE`) when the shot data lacks the game

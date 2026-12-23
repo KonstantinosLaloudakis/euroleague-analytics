@@ -63,3 +63,40 @@ def test_seasons_json_keeps_unprocessed_seasons(tmp_path, monkeypatch):
 def test_seasons_arg_parsing():
     assert preprocess_wp_data.parse_args([]).seasons is None
     assert preprocess_wp_data.parse_args(['--seasons', '2025', '2026']).seasons == [2025, 2026]
+
+
+def _shot_csv(rows):
+    os.makedirs('data', exist_ok=True)
+    pd.DataFrame([{'Gamecode': gc, 'TEAM': t, 'PLAYER': 'JONES, CHRIS', 'ID_ACTION': a, 'COORD_X': 10, 'COORD_Y': 20,
+                   'MINUTE': m, 'CONSOLE': '05:00'} for gc, t, a, m in rows]
+                 ).to_csv('data/shot_data_2026_2026.csv', index=False)
+    preprocess_wp_data.season_shots.cache_clear()
+
+
+def test_replay_shots_carry_the_period_they_were_taken_in(tmp_path, monkeypatch):
+    # the shot feed has no PERIOD column, so every shot used to say Q1
+    monkeypatch.chdir(tmp_path)
+    minutes = [1, 10, 11, 20, 21, 30, 31, 40, 41, 45, 46, 51]
+    _shot_csv([(7, 'ZAL', '3FGM', m) for m in minutes] + [(7, 'ZAL', 'FTM', 5), (8, 'ZAL', '2FGA', 5)])
+    shots = preprocess_wp_data.extract_shot_data(2026, 7, 'ZAL', 'RED')
+    assert [s['q'] for s in shots] == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7]
+    assert shots[0] == {'t': 'ZAL', 'n': 'Jones', 'x': 10.0, 'y': 20.0, 'm': 1, 'q': 1}
+
+
+def test_a_rebuild_without_shot_data_keeps_the_shots_already_published(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    game_file = tmp_path / '7.json'
+    assert preprocess_wp_data.published_shots(str(game_file)) == []
+    game_file.write_text('{broken')
+    assert preprocess_wp_data.published_shots(str(game_file)) == []
+    old = [{'t': 'ZAL', 'n': 'Jones', 'x': 1.0, 'y': 2.0, 'm': 1, 'q': 2}]
+    game_file.write_text(json.dumps({'adv': {'s': old}}))
+    assert preprocess_wp_data.published_shots(str(game_file)) == old
+
+
+def test_the_daily_replay_run_downloads_shots_before_building():
+    root = os.path.join(os.path.dirname(__file__), '..')
+    text = open(os.path.join(root, '.github', 'workflows', 'wp_replay_update.yml'), encoding='utf-8').read()
+    assert 0 < text.index('actions/cache/restore') < text.index('python fetch_shot_data.py') \
+        < text.index('python preprocess_wp_data.py')
+    assert text.index('python fetch_shot_data.py') < text.index('actions/cache/save')

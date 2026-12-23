@@ -38,6 +38,9 @@ game since 2007, but exports only the top lines. A full player-game table is the
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
   Idea: distrust such stamps. Also left: 2026-27 games 34, 75, 125 (misstamped shot, ~48 interleaved late subs,
   late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
+- **Four games missing from the shot files.** 2007-08 game 63, 2018-19 game 236, 2022-23 game 30 and 2024-25 game 258 have no rows in
+  `shot_data_{S}_{S}.csv`, but the league now serves them (Replay got them one-off on 2026-12-23 and keeps them). Adding
+  them to the files needs `build_shot_quality.py --all` and the numbers quoted in About checked.
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 
@@ -155,6 +158,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   distance. `twins.py`, `build_twins.py` (Phase 2) write `docs/data/twins/`; a card on Careers pages
   (`docs/twins-core.js`). Career paths (ages) left out: birth dates cover 71% of players.
   Spec: `superpowers/specs/2026-12-19-historical-twins-design.md`.
+- **Replay shot charts** (2026-12-23): this season had none (the daily run never fetched shots) and every shot in every
+  season said Q1; both fixed, all 5,224 Replay files have shots.
 - **Rotation charts** (2026-12-20, merge `2db1b694`): a Rotation card on Replay for every game since 2007-08 with
   lineup data covering 90%+ of the game (5,098 games): bars when each player was on court, quarter/OT ticks,
   garbage-time band, per-run clock times and +/- on hover or tap, minutes and +/- per player; approximate for

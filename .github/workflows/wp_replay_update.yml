@@ -31,6 +31,37 @@ jobs:
       run: |
         python fetch_all_seasons.py
 
+    # This season's shots for the Replay shot charts. The file is not committed, so it is kept
+    # between runs in a cache of its own; only new, recent and long-unfetched games are requested.
+    - name: Resolve current season
+      id: season
+      run: echo "season=$(python -c 'import season_config as s; print(s.CURRENT_SEASON)')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore shot cache
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}.csv
+          data/shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}_fetched.json
+        key: replay-shots-${{ steps.season.outputs.season }}-${{ github.run_id }}
+        restore-keys: replay-shots-${{ steps.season.outputs.season }}-
+
+    # Without new shot data the Replay files keep the shots they already have.
+    - name: Fetch shot data
+      continue-on-error: true
+      timeout-minutes: 20
+      run: |
+        python fetch_shot_data.py
+
+    - name: Save shot cache
+      if: ${{ !cancelled() && hashFiles('data/shot_data_*_fetched.json') != '' }}
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          data/shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}.csv
+          data/shot_data_${{ steps.season.outputs.season }}_${{ steps.season.outputs.season }}_fetched.json
+        key: replay-shots-${{ steps.season.outputs.season }}-${{ github.run_id }}
+
     - name: Preprocess WP JSON Data (current season only)
       run: |
         python team_strength.py   # both teams' strength going into the new games
