@@ -185,3 +185,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   not change coach then (se 0.7), so no measurable difference. Coaches now come from the league's v2 game stats with a stable code for every game
   (`fetch_coaches.py`), which replaced the game-header spellings and takes the Timeouts coach table back to 2007-08.
   Follow-up idea: end-of-game timeouts.
+- **Club pages** (2026-12-23, `feat/club-pages`): `clubs.html`, one page per club since 2007-08 (66) and one per team-season (412):
+  a story written by rules from the data, best seasons (by finish, then rating), rating chart, leaders, records, coaches; per season
+  the roster, team stats with ranks, rotation, lineups and games. Linked from Team, Careers, Coaches, Playoff Series and the search.
+  Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2, a page per season, is next).
+  Follow-ups: 2017-18 game 14 (Khimki-Zalgiris, corrected to 85-77) still has the old box score in the shot and impact files:
+  run `build_shot_quality.py --all` and `build_impact.py --all` locally. Four rosters list one person under two league codes
+  (MAD 2007 Aguilar, PAR 2008 Milosevic, SOP 2007 Shakur, ULK 2015 Yurtseven), as Careers does.

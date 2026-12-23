@@ -104,6 +104,12 @@
     .stat-table td { padding: 8px 10px; text-align: right; color: var(--text-secondary); }
     .stat-table td:first-child { text-align: left; }
     .stat-table td:nth-child(2) { text-align: left; color: var(--text-muted); font-size: 11px; }
+    .szn-clubs { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    #table-wrap .club-link { display: inline-block; }
+    /* tap areas on phones: inside the row, and not over the player's other club */
+    #table-wrap .club-link::after { inset: -8px -6px; }
+    #table-wrap .szn-clubs > :not(:last-child) .club-link::after { bottom: -2px; }
+    #table-wrap .szn-clubs > :not(:first-child) .club-link::after { top: -2px; }
     .szn-link { color: var(--text-blue); font-weight: 600; font-size: 11px; }
     .career-row { background: var(--bg-primary) !important; font-weight: 700; border-top: 1px solid var(--border) !important; }
     .career-row td { color: var(--text-secondary); }
@@ -249,6 +255,7 @@
   <script src="team-logos.js"></script>
   <script src="career-games.js"></script>
   <script src="player-links.js"></script>
+  <script src="club-links.js"></script>
   <script src="moments-core.js"></script>
   <script src="shotquality-core.js"></script>
   <script src="error-state.js"></script>

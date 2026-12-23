@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadCurrentSeasonCode();
     let player;
     try {
-        player = await CareerData.player(code);
+        [player] = await Promise.all([CareerData.player(code), ClubLinks.ready]);
     } catch (e) {
         console.error('player data load failed', e);
         showError(ErrorState.loadFailed()); return;
@@ -154,6 +154,18 @@ function renderTableSection(player) {
     </div>`;
 }
 
+// A season's club, linked to its page of that season. A player with two clubs has "BAS;MIL" and "Baskonia;Milan"
+// (" / " between the names in rows from box scores): one link each.
+function clubCell(s) {
+    const codes = String(s.team_code || '').split(/[;/]/).filter(Boolean);
+    let names = String(s.team_name || '').split(/;| \/ /).filter(Boolean);
+    if (codes.length && names.length !== codes.length) names = codes.map(c => TEAM_NAMES[c] || c);
+    if (!names.length) return '\u2014';
+    const year = Number(String(s.season_code).slice(1));
+    const cells = names.map((n, i) => ClubLinks.link(codes[i], year, gcEsc(n)));
+    return cells.length === 1 ? cells[0] : `<span class="szn-clubs">${cells.map(c => `<span>${c}</span>`).join('')}</span>`;
+}
+
 function buildTable(player, tabKey) {
     const cols = TABS[tabKey].cols;
     const fmt  = (v) => (v != null ? v.toFixed(1) : '<span style="color:var(--text-muted)">—</span>');
@@ -167,7 +179,7 @@ function buildTable(player, tabKey) {
         const cells = cols.map(c => `<td class="${hl(c)}">${fmt(s[c])}</td>`).join('');
         return `<tr class="${isCur ? 'current-szn' : ''}">
           <td><span class="szn-link">${s.season}${s.source === 'box' ? '\u2020' : ''}</span></td>
-          <td>${s.team_name || s.team_code}</td>
+          <td>${clubCell(s)}</td>
           <td style="text-align:right">${s.gp ?? '—'}</td>${cells}</tr>`;
     }).join('');
 

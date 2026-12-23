@@ -133,3 +133,40 @@ test('normalizeText folds letters NFD cannot decompose', () => {
   assert.deepEqual(nav.tokens('Łukasz'), ['lukasz']);
   assert.equal(nav.normalizeText('Weiß Ørn Iı'), 'weiss orn ii');
 });
+
+/* ── Clubs ────────────────────────────────────────────────────── */
+
+const CLUBS = [
+  { c: 'OLY', f: 2007, l: 2026, a: true }, { c: 'SIE', f: 2007, l: 2013, a: false }, { c: 'BIL', f: 2011, l: 2011, a: false },
+  { c: 'DYR', f: 2019, l: 2021, a: false }, { c: 'CTU', f: 2011, l: 2012, a: false }, { c: 'NEW', f: 2020, l: 2020, a: false },
+];
+function withClubs(fn) {
+  globalThis.TEAM_NAMES = { OLY: 'Olympiacos', SIE: 'Montepaschi Siena', BIL: 'Bilbao Basket', DYR: 'Zenit St Petersburg', CTU: 'Cantù' };
+  try { fn({ ...INDEX, clubs: CLUBS }); } finally { delete globalThis.TEAM_NAMES; }
+}
+
+test('search finds a club of earlier seasons by name or code, with its years', () => withClubs(index => {
+  assert.deepEqual(nav.search(index, 'siena'), [{ type: 'club', href: 'clubs.html?team=SIE', label: 'Montepaschi Siena', detail: 'Club · 2007–2013' }]);
+  assert.equal(nav.search(index, 'bilbao')[0].detail, 'Club · 2011');
+  for (const q of ['SIENA monte', 'siéna', 'sie']) assert.equal(nav.search(index, q)[0].href, 'clubs.html?team=SIE', q);
+  assert.equal(nav.search(index, 'petersburg zenit')[0].href, 'clubs.html?team=DYR');
+  for (const q of ['cantu', 'Cantù']) assert.equal(nav.search(index, q)[0].label, 'Cantù', q);
+  assert.equal(nav.search(index, 'new')[0].label, 'NEW');   // a club without a name yet
+}));
+
+test('a current team is listed once and opens the Team page', () => withClubs(index => {
+  assert.deepEqual(nav.search(index, 'olympiacos').map(r => r.href), ['team.html?team=OLY']);
+  const gone = { ...index, teams: index.teams.filter(t => t.c !== 'OLY') };
+  assert.deepEqual(nav.search(gone, 'olympiacos').map(r => r.href), ['clubs.html?team=OLY']);
+}));
+
+test('current teams come before former clubs, former clubs before people', () => withClubs(index => {
+  const more = { ...index, clubs: CLUBS.concat({ c: 'BAR2', f: 2008, l: 2009 }), players: INDEX.players.concat([P('1', 'BARTON, WILL', 'OLY', 2020, 2026, 5)]) };
+  assert.deepEqual(nav.search(more, 'bar').map(r => r.type).slice(0, 3), ['team', 'club', 'player']);
+}));
+
+test('search works when the club index or the team names did not load', () => {
+  assert.equal(nav.search({ ...INDEX, clubs: null }, 'vez').length, 1);
+  assert.deepEqual(nav.search({ ...INDEX, clubs: null }, 'oly').map(r => r.type)[0], 'team');
+  assert.equal(nav.search({ ...INDEX, clubs: CLUBS }, 'sie')[0].href, 'clubs.html?team=SIE');
+});

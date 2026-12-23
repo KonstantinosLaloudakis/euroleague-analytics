@@ -154,7 +154,7 @@ function seasonCard(p) {
   const cur = co.index.season;
   const body = p.seasons.map(s => {
     const note = C.seasonNote(s, cur), fin = C.finishTxt(s, co.index);
-    return '<tr><td class="l">' + C.season(s.season) + '</td><td class="l"><div class="co-team">' + logo(s.team) + '<span class="co-tname">' + esc(teamName(s.team)) + '</span><span class="co-tcode">' + esc(s.team) + '</span></div></td>'
+    return '<tr><td class="l">' + C.season(s.season) + '</td><td class="l"><div class="co-team">' + ClubLinks.link(s.team, s.season, logo(s.team) + '<span class="co-tname">' + esc(teamName(s.team)) + '</span><span class="co-tcode">' + esc(s.team) + '</span>', 'co-link co-team') + '</div></td>'
       + '<td>' + s.w + '–' + s.l + '</td><td class="l' + (note ? ' wrap' : '') + '">'
       + (s.finish === 'title' ? '<span class="co-champ">' + fin + '</span>' : fin) + (note ? '<small>' + note + '</small>' : '') + '</td><td>' + C.pctTxt(C.pct(s.w, s.gp)) + '</td>' + signedCell(s.margin)
       + '<td>' + (s.po_w + s.po_l ? s.po_w + '–' + s.po_l : '–') + '</td></tr>';
@@ -264,7 +264,10 @@ async function init() {
       showList();
       if (location.hash === '#co-bounce-h') $('co-bounce-h').scrollIntoView();
     } else if (!co.rows.some(r => r.code === code)) showUnknown();
-    else showCoach(await fetchJSON(CO_DIR + code + '.json'));
+    else {
+      const [coach] = await Promise.all([fetchJSON(CO_DIR + code + '.json'), ClubLinks.ready]);
+      showCoach(coach);
+    }
   } catch (e) {
     console.error('Coaches failed to load:', e);
     $('co-body').innerHTML = ErrorState.loadFailed();

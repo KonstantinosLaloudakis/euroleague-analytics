@@ -102,6 +102,7 @@ function renderDeepDive(team) {
     document.getElementById('dd-net').style.color     = team.adj_net >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
 
     renderCoach(team.team);
+    renderClubLink(team.team);
 
     // KPIs — fix 1: add league rank sub-label
     document.getElementById('kpi-adjoff').textContent  = team.adj_off;
@@ -161,6 +162,18 @@ function renderCoach(teamCode) {
         const coach = code && index.coaches.find(c => c.c === code);
         if (!coach || _selected !== teamCode) return;   // unknown, or another team was picked meanwhile
         el.innerHTML = `Coach:&nbsp;<a href="coaches.html?code=${encodeURIComponent(code)}">${PlayerNames.escape(coach.n)}</a>`;
+        el.hidden = false;
+    });
+}
+
+// "Club history": the club's page with every season since 2007-08; hidden when it has none.
+function renderClubLink(teamCode) {
+    const el = document.getElementById('dd-club');
+    el.hidden = true;
+    ClubLinks.ready.then(() => {
+        const href = ClubLinks.url(teamCode);
+        if (!href || _selected !== teamCode) return;
+        el.setAttribute('href', href);
         el.hidden = false;
     });
 }

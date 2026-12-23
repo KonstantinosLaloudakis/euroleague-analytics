@@ -108,3 +108,116 @@ def test_opponent_column_is_as_wide_as_its_longest_word():
     """A max-width let single long words run over the next column on phones."""
     css = re.search(r"\.cl-games td\.opp \{([^}]*)\}", _phone_css()).group(1)
     assert "white-space: normal" in css and "max-width" not in css
+
+
+# ── Links to the club pages ──────────────────────────────────────────────────
+
+def _pages():
+    """{club: seasons with a page} from the files on disk."""
+    return {p.name: {int(f.stem) for f in p.glob("*.json")} for p in CLUBS.iterdir() if p.is_dir()}
+
+
+def test_club_index_and_season_files_agree():
+    """club-links.js links a season between a club's first and last one."""
+    pages = _pages()
+    clubs = json.loads(_read(CLUBS / "index.json"))["clubs"]
+    assert {c["c"] for c in clubs} == set(pages) == {p.stem for p in CLUBS.glob("[A-Z][A-Z][A-Z].json")}
+    for c in clubs:
+        assert (min(pages[c["c"]]), max(pages[c["c"]]), len(pages[c["c"]])) == (c["f"], c["l"], c["n"]), c["c"]
+
+
+def test_every_season_the_other_pages_link_exists():
+    """The index does not say which seasons a club missed, so the rows that get a link must not name one."""
+    pages, linked = _pages(), set()
+    for p in (DOCS / "data" / "careers").glob("*.json"):
+        for s in json.loads(_read(p))["seasons"]:
+            linked |= {("career", t, int(s["season_code"][1:])) for t in re.split("[;/]", s["team_code"])}
+    for p in (DOCS / "data" / "coaches").glob("*.json"):
+        if p.stem != "index":
+            linked |= {("coach", s["team"], s["season"]) for s in json.loads(_read(p))["seasons"]}
+    for p in (DOCS / "data" / "series").glob("[0-9]*.json"):
+        d = json.loads(_read(p))
+        linked |= {("series", e[side]["team"], d["season"]) for e in d["series"].values() for side in ("high_seed", "low_seed") if e.get(side)}
+    assert {kind for kind, _, _ in linked} == {"career", "coach", "series"}
+    # a current season the club has not played yet ends after `l`, so it gets no link
+    assert [x for x in sorted(linked) if x[2] in season_config.COMPLETED_SEASONS and x[2] not in pages.get(x[1], ())] == []
+
+
+def test_pages_load_the_link_helper_before_they_use_it():
+    users = set()
+    for page in sorted(DOCS.glob("*.html")):
+        srcs = re.findall(r'<script\s+src="([^"/:?]+\.js)"', _read(page))
+        for i, src in enumerate(srcs):
+            if src != "club-links.js" and (DOCS / src).exists() and "ClubLinks" in _read(DOCS / src):
+                assert "club-links.js" in srcs[:i], f"{page.name}: {src}"
+                users.add(page.name)
+    assert {"team.html", "player.html", "coaches.html", "series.html"} <= users
+
+
+def test_search_has_club_names_on_every_page():
+    """nav.js takes the names of former clubs from constants.js."""
+    for page in sorted(DOCS.glob("*.html")):
+        html = _read(page)
+        if 'src="nav.js"' in html:
+            assert 'src="constants.js"' in html, page.name
+
+
+def test_nothing_links_to_a_page_that_is_not_built():
+    for p in [*DOCS.glob("*.html"), *DOCS.glob("*.js")]:
+        assert "seasons.html" not in _read(p), p.name
+
+
+# ── Documentation ────────────────────────────────────────────────────────────
+
+def _about(section):
+    html = _read(DOCS / "about.html")
+    sec = html[html.index(f'id="{section}"'):]
+    return html, sec[:sec.index("about-back")]
+
+
+def _names():
+    block = _read(DOCS / "constants.js").split("const TEAM_NAMES", 1)[1].split("};", 1)[0]
+    return dict(re.findall(r"\b([A-Z]{3}):\s*'([^']+)'", block))
+
+
+def test_about_has_the_clubs_entry_and_section():
+    html, sec = _about("clubs")
+    assert 'href="#clubs"' in html
+    entry = next(line for line in html.splitlines() if ">Clubs</span>" in line)
+    assert 'href="clubs.html"' in entry and 'href="#clubs"' in entry
+    assert "former clubs" in next(line for line in html.splitlines() if "Menus &amp; Search" in line)
+    for text in ("Rating", "home court", "Best seasons", "2019-20", "2021-22", "Coaches", "Careers", "Player totals", "since 2007-08", "Wikipedia"):
+        assert text in sec, text
+    assert not re.search(rf"\b{season_config.CURRENT_SEASON}\b|{season_config.season_label(season_config.CURRENT_SEASON)}", sec)
+
+
+def test_about_facts_match_the_code():
+    import clubs
+    import club_history
+    _, sec = _about("clubs")
+    names = _names()
+    (void_season, expelled), = clubs.VOID.items()
+    for code in expelled:
+        assert names[code] in sec, code
+    assert season_config.season_label(void_season) in sec
+    assert season_config.season_label(clubs.STOPPED) in sec
+    ((season, team), wins), = clubs.PENALTIES.items()
+    row = next(r for r in json.loads(_read(CLUBS / f"{team}.json"))["seasons"] if r["season"] == season)
+    table = json.loads(_read(ROOT / "data_cache" / "final_standings.json"))[str(season)]["RS"]
+    official = next(r for r in table if r["code"] == team)
+    assert (official["w"], official["l"]) == (row["w"] - wins, row["l"])
+    assert f"{row['w']}&ndash;{row['l']}" in sec and f"{official['w']}&ndash;{official['l']}" in sec
+    assert names[team] in sec and season_config.season_label(season) in sec
+    assert f"{['', 'one', 'two', 'three', 'four'][clubs.MIN_RANKED]} or more" in sec
+    # the same split of the sources as in club_history.py
+    assert "2000-01 to 2006-07" in club_history.__doc__ and "Wikipedia" in club_history.__doc__
+    assert "2000-01 to 2006-07" in sec and club_history.NOTES[("TEL", 2000)] in sec
+
+
+def test_claude_md_documents_the_clubs():
+    md = _read(ROOT / "CLAUDE.md")
+    for text in ("clubs.html", "build_clubs.py", "docs/data/clubs/", "final_standings.json", "clubs.VOID", "clubs.PENALTIES", "club_history.py", "WRONG_LIVE",
+                 "club-links.js"):
+        assert text in md, text
+    rollover = md[md.index("**Annual season rollover:**"):md.index("### Round Suffixing")]
+    assert "fetch_final_standings.py" in rollover

@@ -2294,20 +2294,26 @@ footer {
 th.sticky-col { z-index: 2; }
 .can-scroll-left .sticky-col-last, .can-scroll-right .sticky-col-last { box-shadow: inset -1px 0 0 var(--border); }
 
+/* Club names that open the club's page (club-links.js). */
+.club-link { color: inherit; text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
+.club-link:hover,
+.club-link:focus-visible { color: var(--text-purple); text-decoration-color: currentColor; }
+
 /* Phone tap targets: 44px minimum where there is room (Replay toggle, "View career" links, playoff series arrow).
    Links inside tables and lists keep their size; an invisible ::after makes the area around them tappable. */
 @media (max-width: 640px) {
   .site-nav-brand { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-links { row-gap: 0; }
   .footer-links a, .back-link, .hub-replay { display: inline-flex; align-items: center; min-height: 44px; }
-  .player-link:not(.player-link--cta), td > a:not([class]), .imp-title a, .imp-line a { position: relative; }
-  .player-link:not(.player-link--cta)::after, td > a:not([class])::after, .imp-title a::after, .imp-line a::after {
+  .player-link:not(.player-link--cta), .club-link, td > a:not([class]), .imp-title a, .imp-line a { position: relative; }
+  .player-link:not(.player-link--cta)::after, .club-link::after, td > a:not([class])::after, .imp-title a::after, .imp-line a::after {
     content: ''; position: absolute; inset: -12px -6px; }
   /* several names in one sentence or line-up: areas would overlap and open the wrong player */
   .hub-hook-list .player-link::after, .players-cell .player-link::after { content: none !important; }
   .chart-mode-toggle button { min-height: 44px; }
   .player-link--cta { display: inline-flex; align-items: center; min-height: 44px; }
   .error-state-actions a, .error-state-actions button { display: inline-flex; align-items: center; min-height: 44px; }
+  .series-team-name .club-link { display: block; line-height: 44px; overflow: hidden; text-overflow: ellipsis; }
   .series-hub-link::after { content: ''; position: absolute; top: -4px; right: -10px; bottom: -17px; left: -14px; }
 }
 

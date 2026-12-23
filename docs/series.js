@@ -132,7 +132,7 @@ async function route() {
   root.setAttribute('aria-busy', 'true');
   let rows, view;
   try {
-    rows = await indexRows();
+    [rows] = await Promise.all([indexRows(), ClubLinks.ready]);
     view = await pick(state, rows);
   } catch (e) {
     if (run !== _run) return;
@@ -220,7 +220,7 @@ function renderHero(container, entry, season) {
       <div class="series-team-logo-wrap">${TeamLogos.html(s.team, { size: 48 })}</div>
       <div class="series-team-info">
         ${seed ? `<div class="series-team-seed">${esc(seed)}</div>` : ''}
-        <div class="series-team-name">${esc(nameOf(s.team))}</div>
+        <div class="series-team-name">${ClubLinks.link(s.team, season, esc(nameOf(s.team)))}</div>
         ${showProb ? `<div class="series-team-prob">${fmtOdds(prob)}</div>` : ''}
         ${isWinner ? '<div class="series-team-winner-tag">✓ Winner</div>' : ''}
       </div>
@@ -269,7 +269,7 @@ function renderPlayers(container, entry) {
   const one = S.single(entry);
   const cols = [['gp', 'GP'], ['min', 'Min'], ['pts', 'Pts'], ['reb', 'Reb'], ['ast', 'Ast'], ['pir', 'PIR']].filter(c => !(one && c[0] === 'gp'));
   const val = (p, k) => (p[k] == null ? '–' : k === 'gp' ? String(p[k]) : Number(p[k]).toFixed(one && k !== 'min' ? 0 : 1));
-  const table = t => `<div class="sr-players"><h3>${TeamLogos.html(t, { size: 22 })}${esc(nameOf(t))}</h3>
+  const table = t => `<div class="sr-players"><h3>${TeamLogos.html(t, { size: 22 })}${ClubLinks.link(t, _dashSeason, esc(nameOf(t)))}</h3>
     <div class="scroll-x"><table><thead><tr><th scope="col">Player</th>${cols.map(c => `<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>
     ${entry.players[t].map(p => `<tr><td>${PlayerLinks.link(p.name, null, { code: p.code })}</td>${cols.map(c => `<td>${val(p, c[0])}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div></div>`;

@@ -87,6 +87,11 @@
         ? w.toUpperCase() : w.split('-').map(capitalizePart).join('-')).join(' ');
   }
 
+  // constants.js (loaded after this file) has the club names; read them at call time.
+  function clubLabel(code) {
+    return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || code;
+  }
+
   function matchesAll(queryTokens, nameTokens) {
     return queryTokens.every(q => nameTokens.some(t => t.startsWith(q)));
   }
@@ -97,13 +102,25 @@
     return 'Coach · ' + teams + ' · ' + (c.f === c.l ? c.f : c.f + '–' + c.l);
   }
 
-  // index.coaches is optional: the search works without it.
+  // Row of docs/data/clubs/index.json: c = team code, f/l = first and last season.
+  function clubItem(c) {
+    return { type: 'club', href: 'clubs.html?team=' + encodeURIComponent(c.c), label: clubLabel(c.c),
+      detail: 'Club \u00b7 ' + (c.f === c.l ? c.f : c.f + '\u2013' + c.l) };
+  }
+
+  // index.coaches and index.clubs are optional: the search works without them.
   function search(index, query, limit = 8) {
     const q = tokens(query);
     if (!q.length) return [];
     const teams = (index.teams || [])
       .filter(t => matchesAll(q, tokens(t.n).concat(tokens(t.c))))
       .map(t => ({ type: 'team', href: 'team.html?team=' + encodeURIComponent(t.c), label: formatTeamName(t.n), detail: 'Team' }));
+
+    // This season's teams open the Team page and are in the list above already.
+    const current = new Set((index.teams || []).map(t => t.c));
+    const clubs = (index.clubs || [])
+      .filter(c => !current.has(c.c) && matchesAll(q, tokens(clubLabel(c.c)).concat(tokens(c.c))))
+      .map(clubItem);
 
     const scored = [];
     for (const p of index.players || []) {
@@ -138,13 +155,13 @@
     scored.sort((a, b) =>
       (b.surnameHit - a.surnameHit) || (b.active - a.active) || (a.coach - b.coach) ||
       (b.seasons - a.seasons) || a.name.localeCompare(b.name));
-    return teams.concat(scored.map(s => s.item)).slice(0, limit);
+    return teams.concat(clubs, scored.map(s => s.item)).slice(0, limit);
   }
 
   /* ── DOM: rendering ─────────────────────────────────────────────── */
 
   const SEARCH_INDEX_URL = 'data/current/search_index.json';
-  const COACH_INDEX_URL = 'data/coaches/index.json';
+  const EXTRA_INDEX_URLS = { coaches: 'data/coaches/index.json', clubs: 'data/clubs/index.json' };
   const SEARCH_ICON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" ' +
     'stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>' +
     '<path d="m20 20-4-4"/></svg>';
@@ -280,8 +297,8 @@
   function setupSearch(ui, bar) {
     const { input, list, status, message, panel } = ui;
     let index = null;
-    let coaches = null;       // optional: without it the search covers players and teams
-    let coachesAsked = false;
+    const extra = {};         // optional lists by name; without them the search covers players and teams
+    const asked = new Set();
     let failed = false;
     let pending = null;
     let results = [];
@@ -289,21 +306,21 @@
 
     // Fetched on first use only; if the user typed meanwhile, their current
     // query runs when the index lands.
-    function loadCoaches() {
-      if (coachesAsked) return;
-      coachesAsked = true;
-      fetch(COACH_INDEX_URL)
+    function loadExtra(name) {
+      if (asked.has(name)) return;
+      asked.add(name);
+      fetch(EXTRA_INDEX_URLS[name])
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(data => {
-          coaches = Array.isArray(data.coaches) ? data.coaches : null;
+          extra[name] = Array.isArray(data[name]) ? data[name] : null;
           // Refresh open results, unless the user is already moving through them.
           if (index && !panel.hidden && active <= 0) update();
         })
-        .catch(() => { coachesAsked = false; });
+        .catch(() => { asked.delete(name); });
     }
 
     function loadIndex() {
-      loadCoaches();
+      Object.keys(EXTRA_INDEX_URLS).forEach(loadExtra);
       if (index || pending) return;
       pending = fetch(SEARCH_INDEX_URL)
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -357,7 +374,7 @@
       if (!q) return close();
       if (failed) return showMessage('Search is unavailable right now.');
       if (!index) { loadIndex(); return showMessage('Loading…'); }
-      const items = search(Object.assign({}, index, { coaches }), q);
+      const items = search(Object.assign({}, index, extra), q);
       if (!items.length) return showMessage('No players, teams or coaches match "' + q + '"');
       showResults(items);
     }

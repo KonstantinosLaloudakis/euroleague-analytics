@@ -84,6 +84,10 @@
         .dd-coach a { display: inline-flex; align-items: center; min-height: 44px; }
         .dd-coach[hidden] { display: none; }
 
+        .dd-club { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+        .dd-club:hover, .dd-club:focus-visible { text-decoration: underline; }
+        .dd-club[hidden] { display: none; }
+
         .dd-rank-badge {
             background: var(--bg-input);
             border: 1px solid var(--border);
@@ -333,6 +337,7 @@
                 </div>
                 <span class="dd-rank-badge" id="dd-rank"></span>
                 <span class="dd-rank-badge" id="dd-net"></span>
+                <a class="dd-club" id="dd-club" hidden>Club history &rarr;</a>
             </div>
 
             <!-- KPIs -->
@@ -420,6 +425,7 @@
     <script src="team-logos.js"></script>
     <script src="chip-row.js"></script>
 <script src="player-links.js"></script>
+<script src="club-links.js"></script>
 <script src="rotation-heat-core.js"></script>
 <script src="rotation-heat.js"></script>
 <script src="pace-core.js"></script>
