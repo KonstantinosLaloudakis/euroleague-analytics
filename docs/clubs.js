@@ -132,6 +132,12 @@ function bestCard(club) {
       + (r.top ? '<span class="who"><small>Best player</small>' + esc(PlayerNames.full(r.top.name)) + '</span>' : '') + '</a></li>').join('') + '</ol>');
 }
 
+/* In place of the list on phones: a stack of names there makes rows tall while the column itself is off screen. */
+function mainCoachHtml(coaches) {
+  const { coach, more } = C.coachSplit(coaches);
+  return '<span class="cl-coach-main">' + coachLink(coach) + ' ' + more + '</span>';
+}
+
 function seasonRow(club, r) {
   const note = C.penaltyText(r, teamName(club.code));
   const many = r.coaches.length > 1;
@@ -139,7 +145,8 @@ function seasonRow(club, r) {
     + '<td class="l' + (note ? ' wrap' : '') + '">' + finishHtml(r) + (note ? '<small>' + esc(note) + '</small>' : '') + '</td>'
     + '<td class="l">' + C.placeText(r) + '</td><td>' + C.signed(r.rating) + (r.rank ? '<small>' + C.rankText(r) + '</small>' : '') + '</td>'
     + '<td>' + (r.po[0] + r.po[1] ? C.wl(r.po[0], r.po[1]) : '–') + '</td>'
-    + '<td class="l"><div class="cl-names">' + (r.coaches.map(c => '<span>' + coachLink(c) + (many ? '<small>' + C.count(c.gp, 'game') + '</small>' : '') + '</span>').join('') || '–') + '</div></td>'
+    + '<td class="l"><div class="cl-names' + (many ? ' cl-coach-all' : '') + '">' + (r.coaches.map(c => '<span>' + coachLink(c) + (many ? '<small>' + C.count(c.gp, 'game') + '</small>' : '') + '</span>').join('') || '–') + '</div>'
+    + (many ? mainCoachHtml(r.coaches) : '') + '</td>'
     + '<td class="l">' + (r.top ? playerLink(r.top) + '<small>' + r.top.pts.toFixed(1) + ' points a game</small>' : '–') + '</td></tr>';
 }
 
@@ -250,7 +257,7 @@ function recordsCard(club) {
   const r = C.recordRows(club.records);
   const game = (g, score) => '<a class="game" href="' + esc(C.replayUrl(g)) + '">' + (score ? C.wl(g.score[0], g.score[1]) + ' ' : '') + 'vs ' + esc(teamName(g.opp)) + ', ' + C.date(g.date) + '</a>';
   const li = (label, value, detail) => '<li><span class="what">' + label + '</span><span class="val">' + value + '</span>' + detail + '</li>';
-  const team = r.team.map(x => li(x.label, x.value, '<div>' + game(x.game, !x.value.includes('–')) + '</div>')).join('')
+  const team = r.team.map(x => li(x.label, x.value, '<div>' + game(x.game, x.showScore) + '</div>')).join('')
     + r.runs.map(x => li(x.label, x.value, '<div><span class="game">' + x.detail + '</span></div>')).join('');
   const players = r.players.map(x => li(x.label, x.value, '<div class="who">' + playerLink(x) + '</div><div>' + game(x.game, false) + '</div>')).join('');
   return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.SINCE + '. Each game opens in Replay.</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team

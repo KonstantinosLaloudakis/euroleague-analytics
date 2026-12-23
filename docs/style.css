@@ -2331,4 +2331,4 @@ th.sticky-col { z-index: 2; }
 .rh-toggle[hidden] { display:none; }
 .rh-readout { margin:0.5rem 0 0; min-height:1.2rem; font-size:0.82rem; color:var(--text-primary); }
 select.rh-season { width:auto; background:var(--bg-card, transparent); color:inherit; border:1px solid var(--border); border-radius:6px; padding:0.2rem 0.4rem; font-size:0.8rem; }
-@media (max-width: 600px) { .rh-toggle { min-height:44px; } select.rh-season { font-size:16px; } .rh-row { grid-template-columns: 4.2rem minmax(0,1fr) 5.8rem; gap:0.25rem; } }
+@media (max-width: 600px) { .rh-toggle { min-height:44px; } select.rh-season { font-size:16px; min-height:44px; } .rh-row { grid-template-columns: 4.2rem minmax(0,1fr) 5.8rem; gap:0.25rem; } }

@@ -29,13 +29,17 @@ const INDEX = { OLY: [2008, 2025, 2026], PAN: [2026] };
 const DATA = { 2008: season(true, 'OLD'), 2025: season(false, 'LAST'), 2026: season(false, 'NOW') };
 const held = new Map();   // url -> release function, for loads that must finish late
 const holds = new Set();
+const broken = new Set();   // urls that fail while listed (looked up when the answer is due)
+const asked = [];
 
 global.RotationHeat = require('../../docs/rotation-heat-core.js');
 global.fetchJSON = url => {
     const m = url.match(/teams\/(\d+|index)\.json$/);
     const value = m[1] === 'index' ? INDEX : DATA[m[1]];
-    if (!holds.has(url)) return Promise.resolve(value);
-    return new Promise(resolve => held.set(url, () => resolve(value)));
+    asked.push(url);
+    const answer = () => (broken.has(url) ? Promise.reject(new Error('HTTP 503')) : Promise.resolve(value));
+    if (!holds.has(url)) return answer();
+    return new Promise(resolve => held.set(url, () => resolve(answer())));
 };
 global.TEAM_NAMES = { OLY: 'Olympiacos', PAN: 'Panathinaikos' };
 global.teamInk = () => '#ff0000';
@@ -138,4 +142,76 @@ test('mounting again adds no listeners; show all and the readout follow the curr
     const rect = { dataset: { m: '4' }, closest: q => (q === 'rect[data-m]' ? rect : q === '.rh-row' ? { dataset: { i: '0' } } : null) };
     root.fire('mouseover', rect);
     assert.match(root.querySelector('.rh-readout').textContent, /^NOW · minute 5 /);
+});
+
+const pickSeason = (root, s) => {
+    const sel = root.querySelector('.rh-season');
+    sel.value = String(s);
+    root.fire('change', { closest: q => (q === '.rh-season' ? sel : null) });
+};
+
+test('a season that failed to load says so and is asked for again on the next try', async () => {
+    const api = load(), root = fakeRoot();
+    await api.mount(root, { team: 'OLY' });
+    broken.add(url(2008));
+    asked.length = 0;
+    pickSeason(root, 2008);
+    await tick();
+    assert.match(grid(root), /Olympiacos in 2008-09 is unavailable/);
+    broken.clear();
+    pickSeason(root, 2025);
+    await tick();
+    pickSeason(root, 2008);
+    await tick();
+    assert.match(grid(root), /OLD/);
+    pickSeason(root, 2025);
+    await tick();
+    assert.match(grid(root), /LAST/);
+    assert.deepStrictEqual(asked, [url(2008), url(2025), url(2008)]);   // what did load is kept
+});
+
+test('a late failure never overwrites a newer choice', async () => {
+    const api = load(), root = fakeRoot();
+    await api.mount(root, { team: 'OLY' });
+    holds.add(url(2008));
+    broken.add(url(2008));
+    pickSeason(root, 2008);
+    pickSeason(root, 2025);
+    await tick();
+    assert.match(grid(root), /LAST/);
+    held.get(url(2008))();
+    holds.clear();
+    await tick();
+    broken.clear();
+    assert.strictEqual(root.dataset.season, '2025');
+    assert.match(grid(root), /LAST/);
+});
+
+test('without the picker there is nothing else to choose: a failed or empty season hides the card', async () => {
+    const api = load(), root = fakeRoot();
+    broken.add(url(2025));
+    await api.mount(root, { team: 'OLY', season: 2025, picker: false });
+    assert.strictEqual(root.hidden, true);
+    await api.mount(root, { team: 'OLY', season: 2025 });
+    assert.strictEqual(root.hidden, false);
+    assert.match(grid(root), /unavailable/);
+    broken.clear();
+    await api.mount(root, { team: 'OLY', season: 2025, picker: false });
+    assert.strictEqual(root.hidden, false);
+    INDEX.PAN.push(2007);
+    DATA[2007] = { teams: {} };
+    await api.mount(root, { team: 'PAN', season: 2007, picker: false });
+    assert.strictEqual(root.hidden, true);
+});
+
+test('a failed player index leaves the card with plain names', async () => {
+    const links = global.PlayerLinks, root = fakeRoot();
+    const ready = Promise.reject(new Error('index'));
+    ready.catch(() => {});
+    global.PlayerLinks = Object.assign({}, links, { ready });
+    try {
+        await load().mount(root, { team: 'OLY' });
+    } finally { global.PlayerLinks = links; }
+    assert.strictEqual(root.hidden, false);
+    assert.match(grid(root), /NOW/);
 });

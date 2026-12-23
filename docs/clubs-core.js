@@ -113,10 +113,17 @@
 
   const rankText = row => (row.rank == null ? '' : (row.rank === 1 ? 'best' : ordinal(row.rank)) + ' of ' + row.teams);
 
-  /* The coach with the most games of a season; the table names the others. */
+  /* The coach with the most games of a season, and how many others there were ('' when none). */
+  function coachSplit(coaches) {
+    return {
+      coach: coaches.reduce((a, b) => (b.gp > a.gp ? b : a)),
+      more: coaches.length > 1 ? 'and ' + (coaches.length - 1) + '\u00a0more' : '',
+    };
+  }
+
   function mainCoach(coaches) {
-    const top = coaches.reduce((a, b) => (b.gp > a.gp ? b : a));
-    return (top.name || 'Unknown') + (coaches.length > 1 ? ' and ' + (coaches.length - 1) + '\u00a0more' : '');
+    const { coach, more } = coachSplit(coaches);
+    return (coach.name || 'Unknown') + (more && ' ' + more);
   }
 
   /* ── Story ──────────────────────────────────────────────────── */
@@ -212,11 +219,11 @@
   }
 
   const MIN_RUN = 3;
-  const TEAM_RECORDS = [
-    ['biggest_win', 'Biggest win', g => wl(g.score[0], g.score[1])],
-    ['biggest_loss', 'Biggest loss', g => wl(g.score[0], g.score[1])],
-    ['most_points', 'Most points', g => String(g.score[0])],
-    ['fewest_allowed', 'Fewest points allowed', g => String(g.score[1])],
+  const TEAM_RECORDS = [   // the last one: is the value only part of the score, so that the page prints the score too?
+    ['biggest_win', 'Biggest win', g => wl(g.score[0], g.score[1]), false],
+    ['biggest_loss', 'Biggest loss', g => wl(g.score[0], g.score[1]), false],
+    ['most_points', 'Most points', g => String(g.score[0]), true],
+    ['fewest_allowed', 'Fewest points allowed', g => String(g.score[1]), true],
   ];
   const PLAYER_RECORDS = [['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['fg3m', 'Three-pointers'], ['pir', 'PIR']];
 
@@ -225,7 +232,7 @@
     const run = (r, label) => (r && r.n >= MIN_RUN
       ? [{ label, value: r.n + ' games', detail: date(r.from.date) + ' to ' + date(r.to.date) }] : []);
     return {
-      team: TEAM_RECORDS.filter(([k]) => rec[k]).map(([k, label, value]) => ({ label, value: value(rec[k]), game: rec[k] })),
+      team: TEAM_RECORDS.filter(([k]) => rec[k]).map(([k, label, value, showScore]) => ({ label, value: value(rec[k]), showScore, game: rec[k] })),
       runs: run(rec.win_run, 'Longest winning run').concat(run(rec.loss_run, 'Longest losing run')),
       players: PLAYER_RECORDS.filter(([k]) => rec.players[k])
         .map(([k, label]) => ({ label, value: rec.players[k].v, code: rec.players[k].code, name: rec.players[k].name, game: rec.players[k] })),
@@ -234,7 +241,7 @@
 
   const api = {
     SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
-    finishText, headline, earlierText, penaltyText, placeText, rankText, mainCoach, storyHtml, mark, chart, bestFinish, tiles, bestRows,
+    finishText, headline, earlierText, penaltyText, placeText, rankText, coachSplit, mainCoach, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;

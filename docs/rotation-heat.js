@@ -5,7 +5,8 @@
 //     season missing = the club's newest season with rotation data
 //     picker false = no season select
 //     note   plain text shown under the card's lead
-//   root stays hidden when the club has no rotation data (for the asked season).
+//   root stays hidden when the club has no rotation data (for the asked season). A season that fails to load says so in
+//   the card when there is a picker to choose another; without the picker the card stays hidden.
 (function () {
     const DIR = 'data/rotations/teams/';
     const seasonCache = new Map();   // season -> Promise<summary|null>
@@ -14,7 +15,10 @@
 
     function loadSeason(s) {
         if (!seasonCache.has(s)) {
-            seasonCache.set(s, fetchJSON(`${DIR}${s}.json`).catch(() => null));
+            seasonCache.set(s, fetchJSON(`${DIR}${s}.json`).catch(() => {
+                seasonCache.delete(s);   // so that the next try asks again
+                return null;
+            }));
         }
         return seasonCache.get(s);
     }
@@ -37,7 +41,7 @@
             const first = season == null ? seasons[0] : Number(season);
             if (stale() || !seasons.includes(first)) return;
             const summary = await loadSeason(first);
-            if (stale()) return;
+            if (stale() || (!picker && !RotationHeat.rows(summary, team).length)) return;
             try { await PlayerLinks.ready; } catch (e) { /* plain names */ }
             if (stale()) return;
             build(root, picker ? seasons : null, first, note);

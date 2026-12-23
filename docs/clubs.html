@@ -106,7 +106,7 @@
     .cl-names { display: flex; flex-direction: column; align-items: flex-start; }
     .cl-names > span { display: inline-flex; align-items: center; gap: 6px; }
 
-    .cl-tabs { display: flex; gap: 8px; margin: 8px 0 10px; }
+    .cl-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
     .cl-tab {
       min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
       color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -124,6 +124,8 @@
     .cl-rec .game { color: var(--text-secondary); font-size: 13px; text-decoration: none; }
     .cl-rec a.game { text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
     .cl-rec a.game:hover, .cl-rec a.game:focus-visible { color: var(--text-purple); }
+
+    .cl-coach-main { display: none; }
 
     @media (max-width: 760px) { .cl-two { grid-template-columns: minmax(0, 1fr); gap: 20px 0; } }
     @media (max-width: 640px) {
@@ -146,11 +148,15 @@
       .cl-table .cl-finish.long { white-space: normal; width: 136px; line-height: 1.3; }
       .cl-list td.l { max-width: 170px; white-space: normal; }
       .cl-link { min-height: 44px; min-width: 44px; line-height: 1.25; }
-      .cl-names > span:not(:only-child) .cl-link { min-height: 36px; }
+      .cl-table td { height: 44px; }
+      .cl-coach-all { display: none; }
+      .cl-coach-main { display: inline; }
       .cl-tabs { gap: 6px; }
       .cl-tab { flex: 1 1 auto; padding: 0 4px; }
       .cl-rec a.game { display: inline-flex; align-items: center; min-height: 44px; }
       .cl-rec li { padding: 8px 0 2px; }
+      /* the player's tap area grows upwards only: below it is the link to the game */
+      .cl-rec .player-link::after { inset: -24px -6px 0; }
     }
   </style>
 </head>

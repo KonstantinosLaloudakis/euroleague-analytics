@@ -244,3 +244,13 @@ test('mainCoach: the one with most games, and how many others', () => {
   assert.equal(C.mainCoach([{ name: 'A', gp: 30 }]), 'A');
   assert.equal(C.mainCoach([{ name: null, gp: 30 }]), 'Unknown');
 });
+
+test('recordRows: says itself which values need the score printed next to the opponent', () => {
+  const r = C.recordRows(RECORDS);
+  assert.deepEqual(r.team.map(x => x.showScore), [false, false, true, true]);
+});
+
+test('coachSplit: the main coach and how many others', () => {
+  assert.deepEqual(C.coachSplit([{ name: 'A', gp: 1 }, { name: 'B', gp: 17 }]), { coach: { name: 'B', gp: 17 }, more: 'and 1\u00a0more' });
+  assert.equal(C.coachSplit([{ name: 'A', gp: 30 }]).more, '');
+});

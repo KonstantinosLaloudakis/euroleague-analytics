@@ -65,6 +65,25 @@ def test_phone_controls_are_44px_and_tables_scroll_inside():
     assert js.count("data-sticky-cols") >= 1 and 'class="scroll-x"' in js
 
 
+def _phone_css():
+    html = _read(DOCS / "clubs.html")
+    return html[html.index("@media (max-width: 640px)"):]
+
+
+def test_phone_details_of_the_club_page():
+    html, phone = _read(DOCS / "clubs.html"), _phone_css()
+    assert re.search(r"\.cl-tabs \{[^}]*flex-wrap: wrap", html)
+    # one line instead of a stack of coaches
+    assert re.search(r"\.cl-coach-all \{ display: none", phone) and re.search(r"\.cl-coach-main \{ display: inline", phone)
+    # the player's tap area ends where the link to the game begins
+    assert re.search(r"\.cl-rec \.player-link::after \{ inset: -\d+px -6px 0; \}", phone)
+
+
+def test_season_picker_of_the_rotation_card_is_44px_on_phones():
+    css = _read(DOCS / "style.css")
+    assert re.search(r"@media \(max-width: 600px\) \{[^@]*select\.rh-season \{[^}]*min-height:\s*44px", css)
+
+
 def test_every_record_of_a_completed_season_has_a_replay():
     """The page links each record to Replay without asking whether the file exists."""
     missing = []
