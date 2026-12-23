@@ -31,12 +31,6 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
-- **Next xPTS candidates, through the scoring check** (`evaluate_xpts.py`): putbacks (shot within ~3 s of the
-  team's own offensive rebound), transition (within ~6 s of a defensive rebound or steal) and end-of-quarter heaves,
-  derived from play-by-play timing (second-level clocks from 2011-12; never the shot file's FASTBREAK /
-  SECOND_CHANCE / POINTS_OFF_TURNOVER flags, which are set only on made shots); then a smooth model in place of
-  30 cm bins. Adopt only what beats the current model on held-out shots and on first-half → second-half prediction.
-
 - **Late substitution stamps about a minute off.** Lineup repairs place late substitution rows at their own
   stamp; in 7 already-valid games (e.g. 2025-26 game 116) that stamp is ~60 s off (round-minute stamps, or after an
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
@@ -126,6 +120,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   r 0.402 vs 0.462 for the current measure, 5 of 20 seasons. Also found: actual margin predicts later results better
   than expected margin (0.65 vs 0.46; leftover persists at r 0.48), so W − xW is described as not just luck.
   Report: `superpowers/reports/2026-12-13-xpts-scoring-check.md`. Spec: `superpowers/specs/2026-12-13-xpts-scoring-design.md`.
+- **Shot quality with timing: tested, not adopted** (2026-12-23): putbacks, fast breaks, late clock, buzzer shots and a
+  smooth location model all predict held-out shots better, but none predicts the second half of a season better, so the
+  location-only model stays. Report: `superpowers/reports/2026-12-23-shot-timing-check.md`.
 - **Lineup repairs** (2026-12-13, merge `10e3ee23`): the feed writes many substitution rows late with their true
   stamp, so `lineup_rebuild` places same-period late runs at their own stamp (under checks; the minutes guard
   unchanged): games valid all game 4,971 → 5,091 of 5,197 (2026-27: 144 → 157 of 160). Short stints keep their real
