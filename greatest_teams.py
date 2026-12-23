@@ -21,6 +21,16 @@ def _two(v):
     return round(v, 2) + 0.0
 
 
+def _above_the_best(ratings, team):
+    """In each row i of `ratings` (one column per team): the value of column team[i] minus the mean of the OTHERS highest
+    of the other columns, all of them when there are fewer."""
+    row = np.arange(len(ratings))
+    others = np.array(ratings, dtype=float)
+    others[row, team] = -np.inf
+    best = np.sort(others, axis=1)[:, -min(OTHERS, others.shape[1] - 1):]
+    return ratings[row, team] - best.mean(axis=1)
+
+
 def strengths(rows):
     """{(season, team): rating minus the mean of the OTHERS highest ratings of the season's other teams}. With fewer other
     teams all of them count; a season with one rated team gives none."""
@@ -31,33 +41,43 @@ def strengths(rows):
                 by_season.setdefault(r['season'], {})[team] = r['rating']
     out = {}
     for season, ratings in by_season.items():
-        for team, rating in ratings.items():
-            others = sorted((v for t, v in ratings.items() if t != team), reverse=True)[:OTHERS]
-            if others:
-                out[season, team] = rating - sum(others) / len(others)
+        if len(ratings) > 1:
+            values = np.array(list(ratings.values()), dtype=float)
+            found = _above_the_best(np.tile(values, (len(values), 1)), np.arange(len(values)))
+            out.update({(season, team): float(v) for team, v in zip(ratings, found)})
     return out
 
 
-def margin_sd(tg, seasons):
-    """How far real margins fall from the margins expected by ratings that did not see the game: the root mean square of
-    the leave-one-out residuals over the games of `seasons`.
+def gap_sd(tg, seasons):
+    """The `sd` of the odds: Phi(strength gap / sd) is the chance on a neutral court.
 
-    The ridge is that of clubs.ratings with one row per game (so half of RIDGE), where the residual without a game is
-    e / (1 - h) with its leverage h. The home edge stays that of all the season's games."""
-    residuals = []
+    Over the games of `seasons`, one row each: x = the strength gap from ratings that did not see the game, y = the margin
+    without the home edge. Real margins are smaller than such gaps, y = k x + error with s the root mean square of the
+    error, so the sd in strength points is s / k.
+
+    The ridge is that of clubs.ratings with one row per game (so half of RIDGE). The ratings without game i are then
+    r - A x_i e_i / (1 - h_i): A the inverse, e_i the residual, h_i the leverage. The home edge stays that of all the
+    season's games."""
+    gaps, margins = [], []
     for _, g in clubs.counted(tg[tg['season'].isin(seasons)]).groupby('season'):
         venue = g['phase'] != 'FF'
         edge = g.loc[venue & g['home'], 'margin'].mean() if venue.any() else 0.0
         games = g.drop_duplicates('gamecode')
-        y = games['margin'] - np.where(games['phase'] != 'FF', np.where(games['home'], edge, -edge), 0.0)
+        y = (games['margin'] - np.where(games['phase'] != 'FF', np.where(games['home'], edge, -edge), 0.0)).to_numpy()
         at = {t: i for i, t in enumerate(sorted(set(games['team']) | set(games['opp'])))}
+        home, away = games['team'].map(at).to_numpy(), games['opp'].map(at).to_numpy()
         x = np.zeros((len(games), len(at)))
-        x[np.arange(len(games)), games['team'].map(at)] = 1
-        x[np.arange(len(games)), games['opp'].map(at)] = -1
+        x[np.arange(len(games)), home] = 1
+        x[np.arange(len(games)), away] = -1
         inverse = np.linalg.inv(x.T @ x + clubs.RIDGE / 2 * np.eye(len(at)))
-        e = y.to_numpy() - x @ (inverse @ (x.T @ y.to_numpy()))
-        residuals.append(e / (1 - np.einsum('ij,jk,ik->i', x, inverse, x)))
-    return float(np.sqrt(np.mean(np.concatenate(residuals) ** 2)))
+        r = inverse @ (x.T @ y)
+        xa = x @ inverse                                            # row i = A x_i (A is symmetric)
+        without = r - xa * ((y - x @ r) / (1 - (xa * x).sum(axis=1)))[:, None]
+        gaps.append(_above_the_best(without, home) - _above_the_best(without, away))
+        margins.append(y)
+    x, y = np.concatenate(gaps), np.concatenate(margins)
+    k = (x @ y) / (x @ x)
+    return float(np.sqrt(np.mean((y - k * x) ** 2)) / k)
 
 
 def ranked(rows, strength, without):

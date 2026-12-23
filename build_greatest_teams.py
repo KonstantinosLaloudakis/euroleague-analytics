@@ -12,8 +12,9 @@ so ratings, records and finishes equal the club pages: a completed season withou
 give a warning.
 
 In the file: `teams` in score order, `a` = place by score, `b` = by strength alone, `r` = rating place of `n` teams in the
-season; the current season is in once it has a champion. `now` = its teams so far while it has none. `sd` = the spread of
-real margins around the expected ones (completed seasons), for the odds of one team-season against another.
+season; the current season is in once it has a champion. `now` = its teams so far while it has none. `sd` = how many points of
+strength gap make one standard deviation of a game (greatest_teams.gap_sd, completed seasons), for the odds of one team-season
+against another: Phi(gap / sd).
 """
 import argparse
 import os
@@ -37,7 +38,7 @@ def build(pg, codes, schedule, cache_dir):
     strength = greatest_teams.strengths(rows)
     waiting = clubs.open_season(tg, CURRENT_SEASON)
     teams = greatest_teams.ranked(rows, strength, waiting)
-    sd = greatest_teams.margin_sd(tg, [s for s in played if s != CURRENT_SEASON])
+    sd = greatest_teams.gap_sd(tg, [s for s in played if s != CURRENT_SEASON])
     return {'seasons': [min(r['s'] for r in teams), max(r['s'] for r in teams)], 'bonus': greatest_teams.BONUS,
             'sd': round(sd, 2), 'teams': teams, 'now': greatest_teams.now(rows, strength, teams, waiting)}
 

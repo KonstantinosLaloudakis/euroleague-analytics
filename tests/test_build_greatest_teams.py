@@ -160,7 +160,7 @@ def test_the_committed_file_is_small_and_in_order(built):
     teams = built['teams']
     rows = len(teams) + len((built['now'] or {}).get('teams', []))
     assert os.path.getsize(os.path.join(DATA, 'greatest_teams.json')) < 110 * rows   # about 90 bytes a row
-    assert 11 < built['sd'] < 12.5
+    assert 12.5 < built['sd'] < 16                             # strength gap points, not margin points
     assert [r['a'] for r in teams] == list(range(1, len(teams) + 1)) and sorted(r['b'] for r in teams) == [r['a'] for r in teams]
     assert [r['sc'] for r in teams] == sorted((r['sc'] for r in teams), reverse=True)
 

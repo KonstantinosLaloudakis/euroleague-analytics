@@ -123,7 +123,7 @@ def test_now_is_none_without_games_or_with_too_few():
     assert gt.now(rows, gt.strengths(rows), past, 2020) is None
 
 
-# ── margin_sd ──
+# ── gap_sd ──
 
 def games(year, results, first=1):
     """Team-game rows of [(home, away, margin of the home team, phase)]."""
@@ -140,35 +140,50 @@ RESULTS = [('AAA', 'BBB', 12, 'RS'), ('BBB', 'CCC', 3, 'RS'), ('CCC', 'AAA', -7,
            ('BBB', 'DDD', 15, 'RS'), ('CCC', 'DDD', -4, 'RS'), ('AAA', 'CCC', 20, 'PO'), ('DDD', 'BBB', -9, 'RS'),
            ('AAA', 'EEE', 30, 'RS'), ('BBB', 'AAA', 5, 'FF'), ('CCC', 'BBB', 6, 'RS')]
 
+# ten teams, so that only the best seven of the nine others count; every pair twice, better teams tend to win
+TEN = [(f'T{h}', f'T{a}', 3 * (a - h) + (7 * h + 11 * a) % 13 - 4 or 1, 'RS') for h in range(10) for a in range(10) if h != a]
+
 
 def refits(tg):
-    """The residual of every game from clubs.ratings without it, the home edge of all games held fixed."""
+    """(strength gap, margin without the home edge) of every game: the gap from clubs.ratings without that game, the home
+    edge of all games held fixed. A team left without games is average."""
     venue = tg['phase'] != 'FF'
     edge = tg.loc[venue & tg['home'], 'margin'].mean()
     flat = tg.assign(margin=tg['margin'] - np.where(venue, np.where(tg['home'], edge, -edge), 0.0), phase='FF')
+    teams = sorted(set(tg['team']))
     out = []
     for gc, g in flat.groupby('gamecode'):
         rated = clubs.ratings(flat[flat['gamecode'] != gc])
         game = g.iloc[0]
-        a, b = (rated.get((game['season'], t), {}).get('rating', 0.0) for t in (game['team'], game['opp']))
-        out.append(game['margin'] - (a - b))
-    return np.array(out)
+        fit = {t: rated.get((game['season'], t), {}).get('rating', 0.0) for t in teams}
+
+        def strength(team):
+            others = sorted((v for t, v in fit.items() if t != team), reverse=True)[:gt.OTHERS]
+            return fit[team] - sum(others) / len(others)
+        out.append((strength(game['team']) - strength(game['opp']), game['margin']))
+    return out
 
 
-def test_margin_sd_is_the_error_of_refits_without_each_game():
-    tg = games(2010, RESULTS)
-    assert gt.margin_sd(tg, [2010]) == pytest.approx(np.sqrt((refits(tg) ** 2).mean()), abs=1e-9)
+def brute(pairs):
+    x, y = np.array(pairs).T
+    k = (x * y).sum() / (x * x).sum()
+    return np.sqrt(((y - k * x) ** 2).mean()) / k
 
 
-def test_margin_sd_pools_the_games_of_the_asked_seasons():
-    a, b = games(2010, RESULTS), games(2011, RESULTS[:6])
+@pytest.mark.parametrize('results', [RESULTS, TEN])
+def test_gap_sd_is_that_of_refits_without_each_game(results):
+    tg = games(2010, results)
+    assert gt.gap_sd(tg, [2010]) == pytest.approx(brute(refits(tg)), abs=1e-6)
+
+
+def test_gap_sd_pools_the_games_of_the_asked_seasons():
+    a, b = games(2010, RESULTS), games(2011, TEN)
     both = pd.concat([a, b, games(2020, [('AAA', 'BBB', 80, 'RS')])], ignore_index=True)
-    res = np.concatenate([refits(a), refits(b)])
-    assert gt.margin_sd(both, [2010, 2011]) == pytest.approx(np.sqrt((res ** 2).mean()), abs=1e-9)
+    assert gt.gap_sd(both, [2010, 2011]) == pytest.approx(brute(refits(a) + refits(b)), abs=1e-6)
 
 
-def test_margin_sd_leaves_annulled_games_out(monkeypatch):
+def test_gap_sd_leaves_annulled_games_out(monkeypatch):
     monkeypatch.setattr(clubs, 'VOID', {2010: {'EEE'}})
     tg = games(2010, RESULTS)
     kept = tg[(tg['team'] != 'EEE') & (tg['opp'] != 'EEE')]
-    assert gt.margin_sd(tg, [2010]) == pytest.approx(np.sqrt((refits(kept) ** 2).mean()), abs=1e-9)
+    assert gt.gap_sd(tg, [2010]) == pytest.approx(brute(refits(kept)), abs=1e-6)
