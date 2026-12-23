@@ -10,9 +10,7 @@ current (season), active (plays in it), names ({coach code: name})}
 import re
 
 from clubs import LAST_TOP16, ORDER, STOPPED
-from season_config import FIRST_SEASON, season_label
-
-SINCE = f'since {season_label(FIRST_SEASON)}'
+from story_text import SINCE, _and, _count, _n, _nth, _s, _t
 
 MAX_FACTS = 7
 MIN_FACTS = 2
@@ -38,36 +36,10 @@ FIRST = ('return', 'swing')     # told before the season's other sentences
 
 STAGE = {'title': 'the title', 'final': 'the final', 'ff': 'the Final Four', 'po': 'the playoffs', 'pi': 'the play-in',
          'ts': 'the Top 16'}
-WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth']
 
 
-# ── Wording ──────────────────────────────────────────────────────────────────
-
-def _s(season):
-    return '{s:%d}' % season
-
-
-def _t(code):
-    return '{t:%s}' % code
-
-
-def _n(n):
-    return WORDS[n] if n < len(WORDS) else str(n)
-
-
-def _nth(n):
-    """1 -> '1st', 12 -> '12th'."""
-    return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
-
-
-def _count(n, word):
-    return f"{n:,} {word}{'' if n == 1 else 's'}"
-
-
-def _and(items):
-    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
-
+# ── The club's own wording ──────────────────────────────────────────────────
 
 def _wl(r):
     return f"{r['w']}-{r['l']}"

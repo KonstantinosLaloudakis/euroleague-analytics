@@ -1,0 +1,162 @@
+"""Season pages: final standings, format, leaders, best games and trends of every season (pure functions).
+
+What the club pages show too (finish, rating, rank, results without annulled games) comes from `clubs`, so the pages agree.
+`pg` and `tg` are those of clubs.py, of all seasons; `pg` also needs `stl` and `blk`. `rows` = `clubs.season_rows`, `tables`
+= final_standings.json. Every function picks its `season` (start year) from them.
+
+Player numbers (leaders, best games) include the annulled games of 2021-22, as on the Careers pages.
+"""
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
+
+import clubs
+from coach_pages import STAGES
+
+LEADERS = ['pts', 'reb', 'ast', 'stl', 'blk', 'pir']        # per game; `impact` comes with them
+EXPELLED = 'expelled'
+
+
+def _rating(r):
+    """The rating as the club pages show it."""
+    return None if r.get('rating') is None else round(r['rating'], 2) + 0.0
+
+
+# ── Teams ────────────────────────────────────────────────────────────────────
+
+def teams(season, rows):
+    """The season's rows with their `code`, best rating first and expelled clubs last."""
+    found = [{'code': t, **r} for t, rs in rows.items() for r in rs if r['season'] == season]
+    return sorted(found, key=lambda r: (r['rating'] is None, -(r['rating'] or 0), r['code']))
+
+
+def standings(season, tables, rows):
+    """{'RS': [{group, rows}], 'TS': [...], 'expelled': [{code, w, l}]}: one table per group with the official places, wins
+    and losses. `group` is None for a single table. `penalty` = wins the league took off (they are missing in `w`), in the
+    regular season only. Expelled clubs are in no table; theirs are the results before they were annulled."""
+    by = {r['code']: r for r in teams(season, rows)}
+    out = {'RS': [], 'TS': []}
+    for phase, found in out.items():
+        groups = {}
+        for e in tables.get(str(season), {}).get(phase, []):
+            r = by.get(e['code'], {})
+            if r.get('finish') != EXPELLED:
+                groups.setdefault(e['group'], []).append({
+                    **{k: e[k] for k in ('code', 'pos', 'w', 'l')}, 'finish': r.get('finish'), 'rating': _rating(r),
+                    'rank': r.get('rank'), 'penalty': r.get('penalty') if phase == 'RS' else None})
+        found += [{'group': g if len(groups) > 1 or phase == 'TS' else None, 'rows': sorted(groups[g], key=lambda r: r['pos'])}
+                  for g in sorted(groups)]
+    gone = sorted((r for r in by.values() if r['finish'] == EXPELLED), key=lambda r: (-r['w'], r['l'], r['code']))
+    return {**out, 'expelled': [{k: r[k] for k in ('code', 'w', 'l')} for r in gone]}
+
+
+def format_facts(season, tables, series):
+    """{teams, groups, top16, playin, qf, final_four}. teams = all that started the season, expelled clubs too; None without
+    a table. groups = regular-season tables, 1 = everybody in one. The playoffs are described once `series` (the season's
+    entries of docs/data/series) has any."""
+    table = tables.get(str(season), {})
+    regular = table.get('RS', [])
+    return {'teams': len({r['code'] for r in regular} | clubs.VOID.get(season, set())) if regular else None,
+            'groups': len({r['group'] for r in regular}), 'top16': bool(table.get('TS')),
+            'playin': bool(series) and season >= clubs.FIRST_PLAYIN,
+            'qf': next((e['format'] for e in series.values() if e['round'] == 'qf'), None),
+            'final_four': any(e['round'] in ('sf', 'final') for e in series.values())}
+
+
+# ── Players ──────────────────────────────────────────────────────────────────
+
+def _average(total, games):
+    """One decimal; an exact half goes to the even digit, as in the league's averages on the Careers pages."""
+    return float((Decimal(int(total)) / int(games)).quantize(Decimal('0.1'), ROUND_HALF_EVEN))
+
+
+def leaders(pg, tg, impact, season, n=10):
+    """{stat: top `n`, [{code, name, team, teams, gp, v}]} for LEADERS (per game) and `impact`.
+
+    A player needs half of the games of his main club: the one he played most games for, the later one if level. v is over
+    all his games, whichever club. On a tie more games come first. `teams`: main club first. impact = the rows of the
+    season's impact file, which mark who qualifies (`q`)."""
+    g = pg[pg['season'] == season].sort_values(['date', 'gamecode'], kind='stable', ignore_index=True)
+    if g.empty:
+        return {k: [] for k in LEADERS + ['impact']}
+    spells = {}
+    for (code, team), s in g.groupby(['player_id', 'team']):
+        spells.setdefault(code, []).append((-len(s), -s.index.max(), team))
+    clubs_of = {code: [t for _, _, t in sorted(found)] for code, found in spells.items()}
+    played = tg[tg['season'] == season].groupby('team').size()
+    t = g.groupby('player_id')[LEADERS].sum()
+    t['gp'] = g.groupby('player_id').size()
+    t = t[2 * t['gp'] >= played.reindex([clubs_of[c][0] for c in t.index]).to_numpy()]
+
+    top = {}
+    for k in LEADERS:
+        by = t[t[k] > 0].assign(v=lambda d: d[k] / d['gp']).sort_values(['v', 'gp', 'player_id'], ascending=[False, False, True])
+        top[k] = [(c, gp, _average(total, gp)) for c, gp, total in zip(by.index[:n], by['gp'], by[k])]
+    gp = g.groupby('player_id').size()
+    rated = [(r['code'], gp[r['code']], r['rapm']) for r in impact if r['q'] and r['code'] in gp.index]
+    top['impact'] = sorted(rated, key=lambda r: (-r[2], -r[1], r[0]))[:n]
+    names = clubs.player_names(pg, {c for found in top.values() for c, _, _ in found})
+    return {k: [{'code': c, 'name': names[c], 'team': clubs_of[c][0], 'teams': clubs_of[c], 'gp': int(games), 'v': float(v)}
+                for c, games, v in found] for k, found in top.items()}
+
+
+def best_games(pg, season, n=5):
+    """{stat: the `n` highest single games, [{code, name, team, opp, home, v, gamecode, date, score: [own, opponent's]}]}, the
+    earlier one first on a tie."""
+    g = pg[(pg['season'] == season) & (pg['minutes'] > 0)]
+    top = {k: g[g[k] > 0].sort_values([k, 'date', 'gamecode', 'player_id'], ascending=[False, True, True, True])[:n]
+           for k in clubs.BESTS}
+    names = clubs.player_names(pg, {c for d in top.values() for c in d['player_id']})
+    return {k: [{'code': r['player_id'], 'name': names[r['player_id']], 'team': r['team'], 'opp': r['opp'], 'home': bool(r['home']),
+                 'v': int(r[k]), 'gamecode': int(r['gamecode']), 'date': r['date'], 'score': [int(r['team_pts']), int(r['opp_pts'])]}
+                for r in d.to_dict('records')] for k, d in top.items()}
+
+
+# ── The league ───────────────────────────────────────────────────────────────
+
+def _shown(v):
+    """The number as a page shows it with one decimal (toFixed)."""
+    return Decimal(v).quantize(Decimal('0.1'), ROUND_HALF_UP)
+
+
+def trend(season, pace_league, pg):
+    """{pace, pts, fg3_rate}, each {v, prev, diff}: the season, the one before (None without it) and the difference between
+    the two as shown with one decimal. pace_league = `league` of pace.json; fg3_rate = three-pointers per 100 shots tried."""
+    pace = {r['season']: r for r in pace_league}
+    shots = pg[pg['season'].isin([season - 1, season])].groupby('season')[['fg2a', 'fg3a']].sum()
+    share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), 1) for s, r in shots.iterrows()
+             if r['fg2a'] + r['fg3a'] > 0}
+
+    def change(value):
+        v, prev = value(season), value(season - 1)
+        return {'v': v, 'prev': prev, 'diff': None if None in (v, prev) else float(_shown(v) - _shown(prev)) + 0.0}
+    return {'pace': change(lambda s: pace.get(s, {}).get('pace')), 'pts': change(lambda s: pace.get(s, {}).get('pts_per_game')),
+            'fg3_rate': change(share.get)}
+
+
+def status(season, tg, current):
+    """'stopped', 'playing' (the current season until it has a champion) or 'done'."""
+    if season == clubs.STOPPED:
+        return 'stopped'
+    return 'playing' if season == current and clubs.open_season(tg, current) == season else 'done'
+
+
+def final(season, pg, tg):
+    """{winner, loser, score: [winner's, loser's], date, gamecode, ot (overtimes)}; None while there was no final."""
+    won = tg[(tg['season'] == season) & (tg['stage'] == STAGES.index('title'))]
+    if won.empty:
+        return None
+    r = won.iloc[0]
+    box = pg[(pg['season'] == season) & (pg['gamecode'] == r['gamecode']) & (pg['team'] == r['team'])].iloc[0]
+    return {'winner': r['team'], 'loser': r['opp'], 'score': [int(box['team_pts']), int(box['opp_pts'])], 'date': r['date'],
+            'gamecode': int(r['gamecode']), 'ot': int(r['ot'])}
+
+
+def index_row(season, tg, rows, final, leaders, current):
+    """The season's line in the list of seasons. final, leaders: from the functions above. teams = all that started the
+    season; games = those that count."""
+    mine = teams(season, rows)
+    scorer = next(iter(leaders['pts']), None)
+    return {'season': season, 'status': status(season, tg, current), 'champion': final and final['winner'],
+            'runner_up': final and final['loser'], 'score': final and final['score'], 'teams': len(mine),
+            'games': int(clubs.counted(tg[tg['season'] == season])['gamecode'].nunique()),
+            'scorer': scorer and {k: scorer[k] for k in ('code', 'name', 'team', 'v')},
+            'top': next(({'code': r['code'], 'rating': _rating(r)} for r in mine if r['rating'] is not None), None)}

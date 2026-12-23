@@ -423,7 +423,7 @@ def real():
         path = os.path.join(CACHE, f'player_games_{s}.csv')
         if s == CURRENT_SEASON and not (os.path.exists(path) and os.path.getsize(path)):
             continue
-        season = pd.read_csv(path, dtype=player_games.DTYPES, usecols=clubs.USECOLS)
+        season = pd.read_csv(path, dtype=player_games.DTYPES, usecols=clubs.USECOLS + ['stl', 'blk'])
         if s == CURRENT_SEASON and (season.empty or not season['phase'].isin(cp.PHASES).all()):
             continue        # nothing to test yet, or a phase the builders wait for
         frames_.append(season)
