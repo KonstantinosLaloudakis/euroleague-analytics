@@ -28,6 +28,12 @@ def teams(season, rows):
     return sorted(found, key=lambda r: (r['rating'] is None, -(r['rating'] or 0), r['code']))
 
 
+def ratings(season, rows):
+    """[{code, rating, rank, w, l, finish}] of all teams with a rating, best first; w and l = all games as played."""
+    return [{'code': r['code'], 'rating': _rating(r), **{k: r[k] for k in ('rank', 'w', 'l', 'finish')}}
+            for r in teams(season, rows) if r['rating'] is not None]
+
+
 def standings(season, tables, rows):
     """{'RS': [{group, rows}], 'TS': [...], 'expelled': [{code, w, l}]}: one table per group with the official places, wins
     and losses. `group` is None for a single table. `penalty` = wins the league took off (they are missing in `w`), in the
@@ -59,6 +65,43 @@ def format_facts(season, tables, series):
             'playin': bool(series) and season >= clubs.FIRST_PLAYIN,
             'qf': next((e['format'] for e in series.values() if e['round'] == 'qf'), None),
             'final_four': any(e['round'] in ('sf', 'final') for e in series.values())}
+
+
+# ── Playoffs ─────────────────────────────────────────────────────────────────
+
+ROUNDS = ['pi', 'qf', 'sf', 'third', 'final']       # in the order they are played
+
+
+def _one_game(line, g):
+    return {**line, 'home': g['home'], 'away': g['away'], 'score': [g['home_score'], g['away_score']], 'winner': g['winner'],
+            'best_of': 1, 'gamecode': g['gamecode'], 'date': g['date']}
+
+
+def playoffs(series, playin):
+    """One line per series, first round first: [{id, round, label, home, away, score, winner, best_of, gamecode, date}].
+
+    series = entries of docs/data/series/{S}.json; playin = the play-in games (`series_history.game_rows`), which have no
+    series, so their `id` is None. score = wins, or points when it was one game (`best_of` 1); only then there is a gamecode
+    and a date. home = the host of game 1. winner is None while a series goes on."""
+    out = [_one_game({'id': None, 'round': 'pi', 'label': 'Play-in'}, g) for g in playin]
+    for e in series:
+        line = {k: e[k] for k in ('id', 'round', 'label')}
+        if e['format'] == 'single_game':
+            out.append(_one_game(line, {**e['games'][0], 'winner': e['winner']}))
+        else:
+            out.append({**line, 'home': e['high_seed']['team'], 'away': e['low_seed']['team'],
+                        'score': [e['wins']['high'], e['wins']['low']], 'winner': e['winner'],
+                        'best_of': int(e['format'].rsplit('_', 1)[1]), 'gamecode': None, 'date': None})
+    return sorted(out, key=lambda r: (ROUNDS.index(r['round']), r['id'] or ''))
+
+
+def notes(season, rows):
+    """What the page has to explain: {'key': 'stopped'}, {'key': 'annulled', 'teams'} (expelled clubs) and
+    {'key': 'penalty', 'team', 'wins'} (wins the league took off)."""
+    mine = sorted(teams(season, rows), key=lambda r: r['code'])
+    gone = [r['code'] for r in mine if r['finish'] == EXPELLED]
+    return ([{'key': 'stopped'}] if season == clubs.STOPPED else []) + ([{'key': 'annulled', 'teams': gone}] if gone else []) \
+        + [{'key': 'penalty', 'team': r['code'], 'wins': r['penalty']} for r in mine if r['penalty']]
 
 
 # ── Players ──────────────────────────────────────────────────────────────────

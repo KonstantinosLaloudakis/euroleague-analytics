@@ -250,6 +250,11 @@ def main():
             'Computing all-time game records (comebacks, game highs, game-winners, pace)',
             'calculate_game_records.py'
         )))
+        # After the club pages and the game records, which write the league's pace.
+        results.append(('Season Pages', run_step(
+            'Building the season pages (standings, playoffs, leaders)',
+            'build_seasons.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping compute engines{RESET}")
 
@@ -303,8 +308,8 @@ def main():
         files_to_add = glob.glob(f"*{round_suffix}.png") + glob.glob(f"*{round_suffix}.json")
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
-        # Per-season files, player, club and coach pages and Game Finder data (git add takes directories)
-        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/series', 'docs/data/timeouts', 'docs/data/twins') if os.path.isdir(d)]
+        # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)
+        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/series', 'docs/data/timeouts', 'docs/data/twins') if os.path.isdir(d)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")

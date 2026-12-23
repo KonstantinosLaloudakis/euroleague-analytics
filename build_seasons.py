@@ -1,0 +1,112 @@
+"""Build the season pages: one file per EuroLeague season with games, and the index.
+
+Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (as build_clubs.py does), data_cache/final_standings.json,
+        standings_{S}.json (current season), schedule_{S}.json, docs/data/series/{S}.json, docs/data/impact/{S}.json,
+        docs/data/current/pace.json (from calculate_game_records.py), dashboard.json (archived and current: numbering of the
+        series), docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons)
+Writes: docs/data/season_pages/index.json, docs/data/season_pages/{S}.json
+
+  python build_seasons.py [--cache-dir D] [--data-dir D] [--out D]
+
+Every season is read on each run; files are rewritten only when their bytes change. The rules are those of build_clubs.py,
+so both pages always show the same: a completed season without box scores or coach codes is an error (exit 1, nothing
+written), and here also one without a final, except the stopped season. Trouble with the current season keeps the old files (a
+message, exit 0). A missing standings, series, impact or pace file only leaves gaps (a warning).
+
+In the files: `score` of a final is [winner's, loser's]; `summary` has {t:CODE} and {p:code} tokens, and every player in it
+is in leaders.pts; `min_gp` = the games a player needs to be in `leaders`.
+"""
+import argparse
+import os
+import sys
+
+import clubs
+import coach_pages
+import season_story
+import seasons
+import series_history
+from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, read_json, replay_check,
+                       write_files)
+from season_config import ALL_SEASONS, CURRENT_SEASON
+
+USECOLS = clubs.USECOLS + ['round', 'stl', 'blk']
+
+
+def _league(d):
+    return [{k: r[k] for k in ('season', 'pace', 'pts_per_game')} for r in d['league']]
+
+
+def check_finals(played, status, finals):
+    """Raises ValueError (`seasons` = where) for a season that is over but has no final."""
+    missing = [s for s in played if status[s] == 'done' and s not in finals]
+    if missing:
+        e = ValueError(f"the box scores of {', '.join(map(str, missing))} have no final")
+        e.seasons = missing
+        raise e
+
+
+def build(pg, codes, schedule, cache_dir, data_dir):
+    """{path below the output folder: payload}, the index last."""
+    tg = coach_pages.add_coaches(coach_pages.team_games(pg), codes)
+    played = sorted(int(s) for s in tg['season'].unique())
+    status = {s: seasons.status(s, tg, CURRENT_SEASON) for s in played}
+    finals = {s: f for s in played for f in [seasons.final(s, pg, tg)] if f}
+    check_finals(played, status, finals)
+    playing = coach_pages.still_playing(tg, CURRENT_SEASON, schedule)
+    tables = load_standings(cache_dir, CURRENT_SEASON, CURRENT_SEASON in played)
+    rows = clubs.season_rows(tg, tables, CURRENT_SEASON, playing)
+    pace = read_json(os.path.join(data_dir, 'current', 'pace.json'), _league, [])
+    replay = replay_check(data_dir, CURRENT_SEASON)
+
+    files, index = {}, []
+    for i, s in enumerate(played):
+        final, series = finals.get(s), load_series(s, data_dir, CURRENT_SEASON)
+        if not tables.get(str(s), {}).get('RS'):
+            print(f'WARNING {s}: no official table' + ('' if s == CURRENT_SEASON else '; run fetch_final_standings.py'))
+        if final and not series:
+            print(f'WARNING {s}: no playoff series; run build_series.py')
+        leaders = seasons.leaders(pg, tg, load_impact(s, data_dir), s)
+        row = seasons.index_row(s, tg, rows, final, leaders, CURRENT_SEASON)
+        lines = seasons.playoffs(series, series_history.game_rows(pg[(pg['season'] == s) & (pg['phase'] == 'PI')]))
+        best_games = seasons.best_games(pg, s)
+        for g in lines + [g for top in best_games.values() for g in top]:
+            g['replay'] = g['gamecode'] is not None and replay(s, g['gamecode'])
+        files[f'{s}.json'] = {
+            'season': s, 'status': status[s], 'prev': played[i - 1] if i else None,
+            'next': played[i + 1] if i + 1 < len(played) else None,
+            'format': seasons.format_facts(s, tables, {e['id']: e for e in series}),
+            'champion': row['champion'], 'runner_up': row['runner_up'],
+            'final': final and {**final, 'replay': replay(s, final['gamecode'])},
+            'summary': season_story.summary({
+                'season': s, 'status': status[s], 'teams': seasons.teams(s, rows), 'finals': finals,
+                'scorers': seasons.scorers(pg, tg, s), 'regular': clubs.regular_records(tg, s)}),
+            'standings': seasons.standings(s, tables, rows), 'series': lines, 'ratings': seasons.ratings(s, rows),
+            'min_gp': seasons.min_gp(tg, s), 'leaders': leaders, 'best_games': best_games,
+            'trend': seasons.trend(s, pace, pg), 'notes': seasons.notes(s, rows)}
+        index.append(row)
+    files['index.json'] = {'season': played[-1], 'current': CURRENT_SEASON if CURRENT_SEASON in played else None,
+                           'seasons': index[::-1]}
+    return files
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--cache-dir', default='data_cache')
+    ap.add_argument('--data-dir', default=DATA_DIR)
+    ap.add_argument('--out', help='default: season_pages/ in the data folder')
+    args = ap.parse_args(argv)
+    try:
+        loaded = load_games(args.cache_dir, ALL_SEASONS, CURRENT_SEASON, USECOLS)
+        if not loaded:
+            return 0
+        files = build(*loaded, args.cache_dir, args.data_dir)
+    except ValueError as e:
+        print(f'build_seasons: {e}; nothing written', file=sys.stderr)
+        return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1
+    changed, removed = write_files(args.out or os.path.join(args.data_dir, 'season_pages'), files)
+    print(f'{len(files) - 1} seasons; {changed} file(s) changed, {removed} removed')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

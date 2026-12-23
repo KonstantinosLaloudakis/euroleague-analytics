@@ -64,10 +64,11 @@ def root(tmp_path, monkeypatch):
     put(tmp_path / 'data_cache' / 'final_standings.json',
         {'2018': {'RS': [{'group': 'A', 'pos': 1, 'code': 'AAA', 'w': 4, 'l': 0}]}})
     put(tmp_path / 'standings_2020.json', {'season': 2020, 'rounds': {
-        '9': [{'code': 'AAA', 'position': 3}], '10': [{'code': 'AAA', 'position': 2}, {'code': 'BBB', 'position': 1}]}})
+        '9': [{'code': 'AAA', 'position': 3, 'wins': 1, 'losses': 0}],
+        '10': [{'code': 'AAA', 'position': 2, 'wins': 1, 'losses': 0}, {'code': 'BBB', 'position': 1, 'wins': 1, 'losses': 0}]}})
     data = tmp_path / 'docs' / 'data'
     put(data / 'series' / 'index.json', {'seasons': [{'season': 2017, 'played': False}]})
-    put(data / 'impact' / '2018.json', {'rows': [{'code': 'AAA0', 'rapm': 4.5, 'wins': 1.25}]})
+    put(data / 'impact' / '2018.json', {'rows': [{'code': 'AAA0', 'rapm': 4.5, 'wins': 1.25, 'q': True}]})
     put(data / '2018' / '1.json', {})
     return tmp_path
 
