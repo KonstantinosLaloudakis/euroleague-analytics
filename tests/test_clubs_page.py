@@ -21,7 +21,7 @@ def _clubs():
 def test_page_shell_and_scripts_in_order():
     html = _read(DOCS / "clubs.html")
     order = ["names.js", "nav.js", "constants.js", "team-logos.js", "player-links.js", "scroll-hint.js", "error-state.js",
-             "rotation-heat-core.js", "rotation-heat.js", "clubs-core.js", "club-ui.js", "clubs.js", "updated-stamp.js"]
+             "rotation-heat-core.js", "rotation-heat.js", "season-links.js", "clubs-core.js", "club-ui.js", "clubs.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
     assert 'id="last-updated"' in html

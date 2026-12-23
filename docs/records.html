@@ -120,6 +120,10 @@
     }
     .show-more-btn:hover { color: var(--text-blue); }
 
+    /* season links */
+    .p-meta a.season-link { text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 2px; }
+    @media (max-width: 640px) { .p-meta a.season-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }
+
     .error-msg { color: var(--text-muted); text-align: center; padding: 60px; }
   </style>
 </head>
@@ -145,6 +149,7 @@
   <script src="constants.js"></script>
   <script src="error-state.js"></script>
   <script src="player-links.js"></script>
+  <script src="season-links.js"></script>
   <script src="records.js"></script>
 <script src="updated-stamp.js"></script>
 </body>

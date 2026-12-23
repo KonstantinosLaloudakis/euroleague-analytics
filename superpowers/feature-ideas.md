@@ -31,6 +31,8 @@ game since 2007, but exports only the top lines. A full player-game table is the
 
 ## Later
 
+- **Greatest teams ever.** Next idea: rank every team-season since 2007-08 (rating against its own season, how far it got) on one page,
+  linking to the team-season and season pages.
 - **Late substitution stamps about a minute off.** Lineup repairs place late substitution rows at their own
   stamp; in 7 already-valid games (e.g. 2025-26 game 116) that stamp is ~60 s off (round-minute stamps, or after an
   End of Period not at full length), leaving 2–4 players a minute off official minutes, still inside the guard.
@@ -193,3 +195,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   but not yet in what reads box scores or results of every season: run `build_impact.py --all` and `build_shot_quality.py --all`
   locally (its win model was fitted with Zalgiris as the winner). Lineup, on/off and rotation files were right already. Four rosters list one person under two league codes
   (MAD 2007 Aguilar, PAR 2008 Milosevic, SOP 2007 Shakur, ULK 2015 Yurtseven), as Careers does.
+- **Season pages** (2026-12-23, `feat/season-pages`): `seasons.html`, one page per season since 2007-08: champion and
+  final, a summary written by rules from the data, playoffs, official standings, team ratings, stat leaders, best games,
+  pace and scoring against the season before; linked from the Season Hub, Series, Records and team-season pages.
+  Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2).

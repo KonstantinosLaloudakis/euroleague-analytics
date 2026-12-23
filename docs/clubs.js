@@ -24,6 +24,7 @@ function setHead({ title, sub, team, earlier }) {
   $('cl-logo').hidden = !team;
   $('cl-earlier').textContent = earlier || '';
   $('cl-earlier').hidden = !earlier;
+  $('cl-season').hidden = true;
   document.title = title + ' — EuroLeague Analytics';
 }
 
@@ -306,6 +307,10 @@ async function renderSeason(club, season) {
   const d = await fetchJSON(CL_DIR + club.code + '/' + season + '.json');
   const note = C.hasAnnulled(d.games) ? ANNULLED : '';
   $('cl-sub').textContent = C.finishText(d.row.finish, d.row.reached);
+  if (SeasonLinks.url(season)) {
+    $('cl-season').innerHTML = SeasonLinks.link(season, 'The ' + esc(C.season(season)) + ' season, all clubs &rarr;', 'cl-season-link');
+    $('cl-season').hidden = false;
+  }
   $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), steps(d.prev, d.next, s => C.url(club.code, s))) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
     + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
   RotationHeatCard.mount($('cl-rotation'), {
@@ -341,7 +346,7 @@ async function init() {
     if (!team) showList();
     else if (!cl.rows.some(r => r.code === team)) showUnknownClub();
     else {
-      [cl.club] = await Promise.all([fetchJSON(CL_DIR + team + '.json'), PlayerLinks.ready]);
+      [cl.club] = await Promise.all([fetchJSON(CL_DIR + team + '.json'), PlayerLinks.ready, SeasonLinks.ready]);
       document.querySelector('.cl-page').style.setProperty('--team', teamInk(team));
       if (season == null) showClub(cl.club);
       else if (cl.club.seasons.some(r => r.season === season)) await renderSeason(cl.club, season);

@@ -26,6 +26,8 @@
             border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 16px;
         }
         .sr-champion { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 17px; font-weight: 600; color: var(--text-primary); }
+        .sr-season-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-blue); font-weight: 600; font-size: 14px; }
+        .series-title .sr-season-link { font-size: inherit; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
         .sr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         .sr-card {
             display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; text-decoration: none; color: var(--text-primary);
@@ -306,6 +308,7 @@
     <script src="team-logos.js"></script>
     <script src="player-links.js"></script>
     <script src="club-links.js"></script>
+    <script src="season-links.js"></script>
     <script src="series-core.js"></script>
     <script src="series.js"></script>
 <script src="updated-stamp.js"></script>

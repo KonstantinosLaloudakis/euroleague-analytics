@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="club-ui.css">
   <style>
+    .cl-season { margin: 0; }
+    .cl-season-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+    .cl-season-link:hover, .cl-season-link:focus-visible { text-decoration: underline; }
     .cl-earlier { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
 
 
@@ -125,6 +128,7 @@
       </div>
       <p class="subtitle" id="cl-sub">Every EuroLeague club since 2007-08</p>
       <p class="cl-earlier" id="cl-earlier" hidden></p>
+      <p class="cl-season" id="cl-season" hidden></p>
     </header>
 
     <div id="cl-body" aria-busy="true"></div>
@@ -137,6 +141,7 @@
   <script src="error-state.js"></script>
   <script src="rotation-heat-core.js"></script>
   <script src="rotation-heat.js"></script>
+  <script src="season-links.js"></script>
   <script src="clubs-core.js"></script>
   <script src="club-ui.js"></script>
   <script src="clubs.js"></script>

@@ -98,17 +98,20 @@ function pickerHTML(rows, season, champ) {
     + (o.selected ? ' selected' : '') + (o.disabled ? ' disabled' : '') + '>' + esc(o.text) + '</option>').join('') + '</select></label>';
 }
 
+/* The season's own page, next to the picker; nothing when there is none. */
+const seasonPageHTML = season => (SeasonLinks.url(season) ? SeasonLinks.link(season, 'The ' + S.seasonTxt(season) + ' season &rarr;', 'sr-season-link') : '');
+
 function renderList(root, view, rows) {
   const champ = S.champion(view.series, nameOf);
   root.innerHTML = (view.banner || '') + '<div class="sr-top">' + pickerHTML(rows, view.season, champ)
-    + (champ ? '<p class="sr-champion">' + TeamLogos.html(champ.winner, { size: 32 }) + '<span>' + esc(champ.text) + '</span></p>' : '') + '</div>'
+    + (champ ? '<p class="sr-champion">' + TeamLogos.html(champ.winner, { size: 32 }) + '<span>' + esc(champ.text) + '</span></p>' : '') + seasonPageHTML(view.season) + '</div>'
     + S.groups(view.series).map(g => '<section class="series-section"><h2 class="series-section-title">' + g.title + '</h2><div class="sr-grid">'
       + g.cards.map(c => cardHTML(c, view.season)).join('') + '</div></section>').join('');
   document.title = S.seasonTxt(view.season) + ' ' + TITLE;
 }
 
 function renderNone(root, season, rows) {
-  root.innerHTML = '<div class="sr-top">' + pickerHTML(rows, season, null) + '</div><p class="series-empty">' + esc(S.noPlayoffsTxt(season)) + '</p>';
+  root.innerHTML = '<div class="sr-top">' + pickerHTML(rows, season, null) + seasonPageHTML(season) + '</div><p class="series-empty">' + esc(S.noPlayoffsTxt(season)) + '</p>';
   document.title = TITLE;
 }
 
@@ -132,7 +135,7 @@ async function route() {
   root.setAttribute('aria-busy', 'true');
   let rows, view;
   try {
-    [rows] = await Promise.all([indexRows(), ClubLinks.ready]);
+    [rows] = await Promise.all([indexRows(), ClubLinks.ready, SeasonLinks.ready]);
     view = await pick(state, rows);
   } catch (e) {
     if (run !== _run) return;
@@ -242,7 +245,7 @@ function renderHero(container, entry, season) {
   container.innerHTML = `
     <div class="series-hero">
       <div class="series-hero-top">
-        <h2 class="series-title">${esc(S.roundTitle(entry))} · ${S.seasonTxt(season)}</h2>
+        <h2 class="series-title">${esc(S.roundTitle(entry))} · ${SeasonLinks.link(season, S.seasonTxt(season), 'sr-season-link')}</h2>
         <div class="series-hero-meta">
           <span class="series-status-chip ${chip[0]}">${esc(chip[1])}</span>
           <span class="series-format-chip">${S.formatTxt(entry)}</span>

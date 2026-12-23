@@ -23,6 +23,9 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
+    .hub-season { margin: 0; }
+    .hub-season-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+    .hub-season-link:hover, .hub-season-link:focus-visible { text-decoration: underline; }
     .hub-latest { margin: 1rem 0 1.5rem; }
     .hub-hooks { margin: 0 0 1.5rem; }
     .hub-hooks-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -89,6 +92,7 @@
             <p id="last-updated" class="last-updated" hidden></p>
         </div>
         <p class="subtitle">Independent analytics for 20 seasons of EuroLeague basketball</p>
+        <p class="hub-season" id="hub-season" hidden></p>
         </header>
         <section id="hub-latest" class="hub-latest" aria-label="Latest round"></section>
         <section id="hub-hooks" class="hub-hooks" aria-label="Milestones, streaks and history"></section>
@@ -244,6 +248,7 @@
     <script src="constants.js"></script>
     <script src="team-logos.js"></script>
     <script src="player-links.js"></script>
+    <script src="season-links.js"></script>
     <script src="hub-latest.js"></script>
     <script src="hub-hooks.js"></script>
 <script src="heat-shade.js"></script>

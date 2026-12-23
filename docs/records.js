@@ -31,7 +31,7 @@ const TABS = [
 // ── Entry point ────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        _data = await fetch(DATA_URL).then(r => r.json());
+        [_data] = await Promise.all([fetch(DATA_URL).then(r => r.json()), SeasonLinks.ready]);
     } catch (e) {
         console.error('records data load failed', e);
         document.getElementById('records-content').innerHTML = ErrorState.loadFailed();
@@ -130,7 +130,7 @@ function renderCard(rows, title, sub, type, fmt) {
 
     const trows = rows.map((r, i) => {
         const cls = [rankCls(i), i >= TOP_INITIAL ? 'hidden' : ''].filter(Boolean).join(' ');
-        const meta   = isCareer ? `${r.seasons} season${r.seasons !== 1 ? 's' : ''}` : r.season;
+        const meta   = isCareer ? `${r.seasons} season${r.seasons !== 1 ? 's' : ''}` : seasonLink(parseInt(r.season, 10), r.season);
         const col3   = isCareer ? r.seasons : (r.team_name || r.team_code || '—');
         return `<tr class="${cls}">
           <td class="${rankCls(i)}">${i + 1}</td>
@@ -194,6 +194,11 @@ function playerLink(r) {
     return r.player && PlayerLinks.url(null, { code: r.player }) ? `<a class="player-link" href="player.html?code=${encodeURIComponent(r.player)}">${name}</a>` : name;
 }
 
+/* The season's label, linked to its page where it has one. */
+function seasonLink(season, label) {
+    return label ? SeasonLinks.link(season, esc(label)) : '';
+}
+
 function showMoreBtn(n, all) {
     if (n <= TOP_INITIAL) return '';
     return `<button class="show-more-btn">${all ? `Show all ${n}` : `Show top ${Math.min(n, TOP_EXTENDED)}`} ↓</button>`;
@@ -229,7 +234,7 @@ function renderComebackCard(rows, title, sub, titleCls, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${esc(teamName(r.winner, r.winner_name))} ${sep} ${esc(teamName(r.loser, r.loser_name))}`, esc(`${r.winner_name} ${sep} ${r.loser_name}`));
-        const meta = [r.season_label, stageLabel(r)].filter(Boolean).join(' · ');
+        const meta = [seasonLink(r.season, r.season_label), stageLabel(r)].filter(Boolean).join(' · ');
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
@@ -272,7 +277,7 @@ function renderHighCard(rows, c, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${sep} ${esc(teamName(r.opp))}`, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
-        const meta = [esc(teamName(r.team)), r.season_label, stageLabel(r)].filter(Boolean).join(' · ');
+        const meta = [esc(teamName(r.team)), seasonLink(r.season, r.season_label), stageLabel(r)].filter(Boolean).join(' · ');
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
@@ -307,7 +312,7 @@ function renderShotCard(rows, title, sub, titleCls, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep    = r.home ? 'vs' : '@';
         const game   = replayLink(r, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`), esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
-        const meta   = [game, r.season_label, stageLabel(r)].filter(Boolean).join(' · ');
+        const meta   = [game, seasonLink(r.season, r.season_label), stageLabel(r)].filter(Boolean).join(' · ');
         const buzzer = r.buzzer ? '<span class="gw-buzzer">BUZZER</span>' : '';
         return `<tr class="${rowCls(r, i)}">
           <td>

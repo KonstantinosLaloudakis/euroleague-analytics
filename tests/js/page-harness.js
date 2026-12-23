@@ -20,16 +20,18 @@ function element() {
       if (!parts.has(sel)) parts.set(sel, element());
       return parts.get(sel);
     },
-    querySelectorAll: () => [], scrollIntoView() {}, focus() { el.focused = true; },
+    querySelectorAll: () => [], scrollIntoView() {}, remove() {}, focus() { el.focused = true; },
   };
   return el;
 }
 
-/* Loads `spec.page` at `search` and waits until it stops asking for files. spec = {page, body, title, sub}: the file in docs/ and
-   the ids of its parts; the page sets .cl-page properties. files: path under data/ -> replacement, or null for a failed request. */
+/* Loads `spec.page` at `search` and waits until it stops asking for files. spec = {page, body, title, sub, busy}: the file in docs/
+   and the ids of its parts; the page sets .cl-page properties. busy: false for a page that never marks its body as loading.
+   files: path under data/ -> replacement, or null for a failed request. Scripts waiting for DOMContentLoaded are started.
+   `global` = the page's window, to call what its scripts define. */
 async function open(spec, search, files = {}) {
   const html = fs.readFileSync(path.join(DOCS, spec.page), 'utf8');
-  const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s));
+  const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s) && !/^https?:/.test(s));   // outside libraries are not run
   const els = new Map(), asked = [], errors = [];
   const get = id => {   // an element exists once its tag is in the HTML file or in something the page wrote
     if (els.has(id)) return els.get(id);
@@ -38,15 +40,16 @@ async function open(spec, search, files = {}) {
     els.set(id, Object.assign(element(), { hidden: / hidden[ >]/.test(tag[0]), textContent: tag[1] }));
     return els.get(id);
   };
-  get(spec.body).attrs['aria-busy'] = 'true';
-  const page = element();
+  if (spec.busy !== false) get(spec.body).attrs['aria-busy'] = 'true';
+  const page = element(), loaded = [];
   const document = {
     title: '', readyState: 'complete', body: element(), getElementById: get, querySelector: s => (s === '.cl-page' ? page : get(spec.body).querySelector(s)),
-    querySelectorAll: () => [], addEventListener() {},
+    querySelectorAll: () => [], addEventListener: (t, fn) => { if (t === 'DOMContentLoaded') loaded.push(fn); },
   };
   const sandbox = {
     document, location: { search, hash: '' }, URLSearchParams, innerWidth: 1280, addEventListener() {},
     setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
+    setInterval: () => 0, clearInterval() {},
     console: { error: (...a) => errors.push(a), warn() {}, log() {} },
     fetch: async url => {
       const f = url.replace(/^data\//, '');
@@ -58,12 +61,13 @@ async function open(spec, search, files = {}) {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(DOCS, s), 'utf8'), sandbox, { filename: s });
+  loaded.forEach(fn => fn());
   for (let quiet = 0, n = asked.length; quiet < 5; n = asked.length) {
     await new Promise(r => setImmediate(r));
     quiet = asked.length === n && get(spec.body).attrs['aria-busy'] === undefined ? quiet + 1 : 0;
   }
   const text = id => (get(id) ? get(id).textContent : null);
-  return { body: get(spec.body).innerHTML, el: get, title: text(spec.title), sub: text(spec.sub), docTitle: document.title, asked, errors };
+  return { body: get(spec.body).innerHTML, el: get, title: text(spec.title), sub: text(spec.sub), docTitle: document.title, asked, errors, global: sandbox };
 }
 
 module.exports = { DOCS, json, open };

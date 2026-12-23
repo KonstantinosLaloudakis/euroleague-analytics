@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -78,3 +80,34 @@ def test_group_tables_side_by_side_on_wide_screens_only():
     assert re.search(r"\.sn-blocks\.two \.sn-under\s*\{ display: block", wide)
     assert re.search(r"\.sn-blocks\.two td\.team\s*\{[^}]*white-space: normal", wide)
     assert html.count(".sn-blocks.two {") == 1
+
+
+@pytest.mark.parametrize("page, script", [("index.html", "season.js"), ("records.html", "records.js"),
+                                          ("series.html", "series.js"), ("clubs.html", "clubs.js")])
+def test_pages_that_link_to_seasons_load_the_helper_first(page, script):
+    html = _read(DOCS / page)
+    assert html.index('src="season-links.js"') < html.index(f'src="{script}"')
+
+
+def test_the_hub_has_a_place_for_the_current_season():
+    html = _read(DOCS / "index.html")
+    assert re.search(r'<p class="hub-season" id="hub-season" hidden></p>', html)
+    assert html.index('id="hub-season"') < html.index('id="hub-latest"')
+
+
+@pytest.mark.parametrize("page, selector", [("index.html", r"\.hub-season-link"), ("series.html", r"\.sr-season-link"),
+                                            ("clubs.html", r"\.cl-season-link")])
+def test_new_links_are_44px(page, selector):
+    assert re.search(selector + r"\s*\{[^}]*min-height: 44px", _read(DOCS / page)), page
+
+
+def test_season_links_in_records_are_44px_on_phones():
+    html = _read(DOCS / "records.html")
+    phone = html[html.index("/* season links */"):]
+    assert re.search(r"@media \(max-width: 640px\)[^@]*\.season-link\s*\{[^}]*min-height: 44px", phone)
+
+
+def test_about_has_a_seasons_section():
+    about = _read(DOCS / "about.html")
+    assert '<li><a href="#seasons">Seasons</a></li>' in about and 'id="seasons"' in about
+    assert 'href="seasons.html"' in about
