@@ -133,10 +133,10 @@ def open_season(tg, current):
     return None if g.empty or (g['stage'] == STAGES.index('title')).any() else current
 
 
-def best(rows, limit=5, open_season=None):
+def best(rows, limit=5, without=None):
     """The club's best seasons, by finish and then rating; [] with fewer than MIN_RANKED seasons to rank.
-    `open_season` (from the function above) is left out, also for clubs that are already eliminated."""
-    ranked = [r for r in rows if r['finish'] not in UNRANKED and r['season'] != open_season]
+    The season `without` is left out: give it `open_season`, which matters for clubs that are already eliminated."""
+    ranked = [r for r in rows if r['finish'] not in UNRANKED and r['season'] != without]
     if len(ranked) < MIN_RANKED:
         return []
     ranked.sort(key=lambda r: (-ORDER[r['finish']], -r['rating'], -r['season']))
@@ -226,14 +226,17 @@ def coaches_at(tg, team, current=None, playing=()):
     """The club's head coaches, most games first: [{code, seasons, gp, w, l, finish, reached}].
 
     `seasons` = how many; `finish` = the best finish with the club, from the coach's own games; `reached` = the furthest
-    stage of those games, also in a season in progress. An expelled season counts as a season, its results do not.
-    current, playing: as in `season_rows`."""
-    mine = tg[tg['team'] == team].dropna(subset=['coach'])
+    stage of those games, also in a season in progress. Annulled games are left out, except that a season in which the
+    club itself was expelled counts as a season. current, playing: as in `season_rows`; only the coach of the club's
+    latest game (with a known coach) is still playing."""
+    mine = tg[tg['team'] == team]
+    mine = mine[~_void(mine) | _expelled(mine)].dropna(subset=['coach'])
+    now = mine[mine['season'] == current]['coach'].tail(1).tolist()
     out = []
     for code, g in mine.groupby('coach'):
         valid = counted(g)
         w, l = _wl(valid)
-        finishes = [_finish(int(s), team, stage, current, playing)
+        finishes = [_finish(int(s), team, stage, current, playing if code in now else ())
                     for s, stage in g.groupby('season')['stage'].max().items()]
         # of a full season and a stopped one with the same rank, the full one
         out.append({'code': code, 'seasons': g['season'].nunique(), 'gp': len(valid), 'w': w, 'l': l,
