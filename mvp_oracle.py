@@ -8,10 +8,13 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 import matplotlib.image as mpimg
 from PIL import Image
 import os
+from datetime import date, datetime
 
 from calculate_adjusted_ratings import load_game_data
 from oracle_model import (STARTING_ELO, add_season_threes, forecast_net, game_forecast, home_advantage,
                           team_split_stats)
+from oracle_accuracy_tracker import load_schedule
+from oracle_forecasts import round_to_forecast
 from predict_round_mvp import predict_round_mvp, print_mvp_leaderboard
 from predict_player_performance import predict_round as predict_player_round, print_leaderboard as print_player_leaderboard
 
@@ -173,12 +176,11 @@ def run_oracle(target_round=None):
         try:
             with open('mvp_standings_derived.json', 'r') as f:
                 standings_data = json.load(f)
-            gp_values = [t.get('GP', 0) for t in standings_data.values() if t.get('GP', 0) > 0]
-            # Use mode (most common GP) to avoid makeup games skewing the round detection
-            from collections import Counter
-            current_round = Counter(gp_values).most_common(1)[0][0] if gp_values else 0
-            target_round = current_round + 1
-            print(f"Auto-detected next round from standings: Round {target_round} (modal GP: {current_round}, max GP: {max(gp_values)})")
+            gp_values = [t.get('GP', 0) for t in standings_data.values()]
+            rounds, dates = load_schedule(f'schedule_{CURRENT_SEASON}.json')
+            target_round = round_to_forecast(gp_values, rounds, dates, set(played['GameCode'].astype(int)),
+                                             datetime.combine(date.today(), datetime.min.time()))
+            print(f"Auto-detected round to forecast: Round {target_round} (max GP: {max(gp_values, default=0)})")
         except Exception as e:
             print(f"Warning: Could not read standings for round detection: {e}")
             target_round = 38
