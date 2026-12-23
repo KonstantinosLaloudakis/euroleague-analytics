@@ -64,14 +64,17 @@ function heroCard(d) {
     + '<div>' + body + '</div></section>';
 }
 
-/* 2021-22: who is left out of what. */
+/* 2021-22: who is left out of what. It follows the summary, which tells of the expulsion; without that sentence the clubs are
+   named here. */
 function annulledCard(d) {
   const note = d.notes.find(n => n.key === 'annulled');
   if (!note) return '';
   const names = note.teams.map(t => textLink(t, d.season));
-  return '<section class="cl-card sn-notice" aria-label="Annulled results"><p class="cl-lead">The league expelled '
-    + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' : '') + names[names.length - 1]
-    + ' during the season and annulled all their results. They are not in the table or the ratings, and games against them count in no team’s record.</p>'
+  const who = d.summary.some(s => s.kind === 'expelled') ? 'Those clubs are'
+    : 'The league expelled ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' : '') + names[names.length - 1]
+      + ' during the season and annulled their results. They are';
+  return '<section class="cl-card sn-notice" aria-label="Annulled results"><p class="cl-lead">' + who
+    + ' not in the table or the ratings, and games against them count in no team’s record.</p>'
     + '<p class="cl-lead">Players’ numbers still count those games, as on the Careers pages. Pace and points a game, as on the Pace page, '
     + 'and the three-point share include the annulled games too.</p></section>';
 }
@@ -110,11 +113,16 @@ function standingsCard(d) {
   const head = [['#'], ['Team', 1], ['W–L']].concat(finish ? [['<span class="sn-fin-h">Finish</span>', 1]] : [], [['Rating']]);
   const penalties = d.standings.RS.flatMap(g => g.rows).filter(r => r.penalty).map(r => '<p class="cl-note">' + esc(S.penaltyNote(r, teamName(r.code))) + '</p>').join('');
   const gone = d.standings.expelled;
-  const expelled = gone.length ? '<p class="cl-note">Not in the table: ' + gone.map(e => textLink(e.code, d.season) + ' (' + esc(C.wl(e.w, e.l)) + ' before the results were annulled)').join(', ') + '.</p>' : '';
+  const expelled = gone.length ? '<p class="cl-note">Not in the table, with their records before the results were annulled: '
+    + gone.map(e => textLink(e.code, d.season) + ' (' + esc(C.wl(e.w, e.l)) + ')').join(', ') + '.</p>' : '';
+  /* The tables of one stage; two or more sit side by side on wide screens (seasons.html). */
+  const part = list => (list.length ? '<div class="sn-blocks' + (list.length > 1 ? ' two' : '') + '">' + list.map(b => '<div>'
+    + (b.title ? '<h3>' + esc(b.title) + '</h3>' : '') + table(head, b.rows.map(row).join(''), 'sn-stand' + (finish ? ' has-finish' : ''), 2)
+    + '</div>').join('') + '</div>' : '');
   const title = d.status === 'playing' ? 'Standings so far' : d.status === 'stopped' ? 'Standings when it stopped' : 'Final standings';
   return card('sn-standings-h', title, '<p class="cl-lead">Official places and records, ' + (d.standings.TS.length ? 'group by group' : 'regular season')
     + (d.series.length ? '. Playoff games are not in them.' : '.') + '</p>'
-    + blocks.map(b => (b.title ? '<h3>' + esc(b.title) + '</h3>' : '') + table(head, b.rows.map(row).join(''), 'sn-stand' + (finish ? ' has-finish' : ''), 2)).join('')
+    + part(blocks.slice(0, d.standings.RS.length)) + part(blocks.slice(d.standings.RS.length))
     + penalties + expelled);
 }
 
@@ -126,7 +134,7 @@ function ratingsCard(d) {
     + '<span class="bar" aria-hidden="true"><i style="left:' + bars.zero + '%"></i><b class="' + r.side + '" style="left:' + r.left + '%;width:' + r.width + '%"></b></span>'
     + '<span class="val">' + C.signed(r.rating) + '</span></li>';
   return card('sn-ratings-h', 'Team ratings' + (d.status === 'playing' ? ' so far' : ''), '<p class="cl-lead">' + RATING_NOTE
-    + '. The record under each team counts all its games, playoffs too, as played.</p><ol class="sn-rate">' + bars.rows.map(row).join('') + '</ol>');
+    + '. The record under each team counts all its games' + (d.series.length ? ', playoffs too,' : ',') + ' as played.</p><ol class="sn-rate">' + bars.rows.map(row).join('') + '</ol>');
 }
 
 function leadersCard(d) {
@@ -166,14 +174,17 @@ function bestTable(key) {
 function leagueCard(d) {
   const tiles = S.trendTiles(d.trend, d.season).map(t => ({ value: esc(t.value), label: t.label, small: esc(t.change ? t.change + ' · ' + t.detail : t.detail) }));
   if (!tiles.length) return '';
-  return card('sn-league-h', d.status === 'playing' ? 'The league this season' : 'The league that season', tilesHtml(tiles)
+  const now = d.status === 'playing';
+  const part = now && Object.values(d.trend).some(t => t.diff != null)
+    ? '<p class="cl-note">This season’s numbers come from the games played so far and are compared with the whole of ' + esc(C.season(d.season - 1)) + '.</p>' : '';
+  return card('sn-league-h', now ? 'The league so far' : 'The league that season', tilesHtml(tiles) + part
     + '<p class="cl-note">Pace and points a game as on the <a href="pace.html">Pace page</a>.</p>');
 }
 
 function showSeason(d) {
   sn.page = d;
   setHead(C.season(d.season) + ' season', S.formatLine(d.format));
-  $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + annulledCard(d) + storyCard(d) + playoffsCard(d)
+  $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d) + annulledCard(d) + playoffsCard(d)
     + standingsCard(d) + ratingsCard(d) + leadersCard(d) + bestCard(d) + leagueCard(d);
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);

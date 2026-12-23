@@ -90,6 +90,50 @@ test('the shown numbers are those of the file', async () => {
   const best = rowsOf(p.el('sn-best').innerHTML);
   d.best_games.pts.forEach((x, i) => assert.ok(best[i].includes('>' + x.v + '<') && best[i].includes(x.score.join('–')) && best[i].includes('game=' + x.gamecode), x.name));
   assert.equal(best.length, d.best_games.pts.length);
+  const signed = v => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v).toFixed(1);
+  const rows = cardOf(p.body, 'sn-standings-h').match(/<tr><td[\s\S]*?<\/tr>/g);   // several tables
+  const want = d.standings.RS.concat(d.standings.TS).flatMap(g => g.rows);
+  assert.equal(rows.length, want.length);
+  want.forEach((r, i) => {
+    assert.ok(rows[i].includes('team=' + r.code + '&') && rows[i].includes('class="rk">' + r.pos + '<'), r.code);
+    assert.ok(rows[i].includes('>' + r.w + '–' + r.l + '<') && rows[i].includes('>' + signed(r.rating) + '<'), r.code);
+  });
+  const tiles = cardOf(p.body, 'sn-league-h').split('<div class="cl-tile">').slice(1);
+  const keys = [['pace', ''], ['pts', ''], ['fg3_rate', '%']];
+  assert.equal(tiles.length, keys.length);
+  keys.forEach(([key, unit], i) => {
+    const t = d.trend[key];
+    assert.ok(tiles[i].includes('<b>' + t.v.toFixed(1) + unit + '</b>'), key);
+    assert.ok(textOf(tiles[i]).includes((t.diff > 0 ? 'up ' : t.diff < 0 ? 'down ' : 'the same') + (t.diff ? Math.abs(t.diff).toFixed(1) : '')), key);
+  });
+});
+
+test('the league card: a season being played is called so far and compared as such', async () => {
+  const now = cardOf((await open('?season=2012', unfinished(2012))).body, 'sn-league-h');
+  assert.match(now, />The league so far</);
+  assert.match(textOf(now), /This season’s numbers come from the games played so far and are compared with the whole of 2011-12\./);
+  const then = cardOf((await open('?season=2012')).body, 'sn-league-h');
+  assert.match(then, />The league that season</);
+  assert.doesNotMatch(then, /so far/);
+});
+
+test('“playoffs too” only once the season has had playoff games', async () => {
+  const note = async (q, files) => cardOf((await open(q, files)).body, 'sn-ratings-h');
+  assert.match(await note('?season=2012'), /counts all its games, playoffs too, as played/);
+  for (const html of [await note('?season=2019'), await note('?season=2012', unfinished(2012))]) {
+    assert.match(html, /counts all its games, as played/);
+    assert.doesNotMatch(html, /playoffs too/);
+  }
+  const semis = unfinished(2012, d => { d.series = season(2012).series.filter(s => s.round === 'sf'); });
+  assert.match(await note('?season=2012', semis), /playoffs too/);
+});
+
+test('group tables are marked to sit side by side, each table of a season with one alone is not', async () => {
+  const card = async s => cardOf((await open('?season=' + s)).body, 'sn-standings-h');
+  const parts = html => html.split('<div class="sn-blocks').slice(1).map(x => ({ two: x.startsWith(' two"'), tables: (x.match(/<table /g) || []).length }));
+  assert.deepEqual(parts(await card(2012)), [{ two: true, tables: 4 }, { two: true, tables: 2 }]);
+  assert.deepEqual(parts(await card(2007)), [{ two: true, tables: 3 }, { two: true, tables: 4 }]);
+  assert.deepEqual(parts(await card(2016)), [{ two: false, tables: 1 }]);
 });
 
 test('tabs: arrows move along them and fill the panel', async () => {
@@ -139,7 +183,12 @@ test('2019-20: stopped, no champion, no playoffs, nobody missed them; the rest s
 
 test('2021-22: expelled clubs out of the table with their note, player and league numbers explained', async () => {
   const p = await open('?season=2021'), d = season(2021), t = textOf(p.body);
-  assert.match(t, /expelled CSKA Moscow[ ,].*annulled all their results/);
+  // told once, by the summary; the notice under it adds what that leaves out
+  assert.equal((t.match(/expelled/g) || []).length, 1);
+  assert.match(t, /expelled CSKA Moscow[ ,].*annulled their results/);
+  assert.ok(p.body.indexOf('sn-story-h') < p.body.indexOf('sn-notice'), 'the notice follows the summary');
+  assert.match(t, /Those clubs are not in the table or the ratings/);
+  assert.equal((t.match(/before the results were annulled/g) || []).length, 1);
   assert.match(t, /Players’ numbers still count those games/);
   assert.match(t, /[Pp]ace and points.*(Pace page).*include the annulled games/);
   const table = cardOf(p.body, 'sn-standings-h');
@@ -148,6 +197,13 @@ test('2021-22: expelled clubs out of the table with their note, player and leagu
     assert.ok(cardOf(p.body, 'sn-ratings-h').split('<li').every(r => !r.includes('team=' + e.code + '&')), e.code);
     assert.ok(t.includes(e.w + '–' + e.l), e.code);
   }
+});
+
+test('2021-22 without the sentence in the summary: the notice names the clubs', async () => {
+  const d = season(2021);
+  d.summary = d.summary.filter(x => x.kind !== 'expelled');
+  const t = textOf((await open('?season=2021', { 'season_pages/2021.json': d })).body);
+  assert.match(t, /The league expelled CSKA Moscow[ ,].* during the season and annulled their results\./);
 });
 
 test('2022-23: the official record in the table and a note with the record as played', async () => {

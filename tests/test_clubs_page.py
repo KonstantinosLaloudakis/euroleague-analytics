@@ -43,11 +43,12 @@ def test_page_handles_bad_addresses_and_failures():
 
 
 def test_page_uses_the_shared_helpers():
-    js = _read(DOCS / "clubs.js") + _read(DOCS / "club-ui.js")
-    for text in ("TeamLogos.html(", "PlayerLinks.link(", "PlayerNames.", "teamInk(", "teamName(", "ClubsCore"):
+    js, ui = _read(DOCS / "clubs.js"), _read(DOCS / "club-ui.js")
+    for text in ("TeamLogos.html(", "PlayerNames.escape(", "about.html#clubs", "window.ClubUI"):
+        assert text in ui, text
+    for text in ("= ClubUI;", "PlayerLinks.link(", "PlayerNames.", "teamInk(", "teamName(", "ClubsCore", "document.title", "RATING_NOTE"):
         assert text in js, text
-    assert "about.html#clubs" in js
-    assert "document.title" in js
+    assert "TeamLogos.html(" not in js      # logos come from the shared helper
 
 
 def test_club_sections_in_the_agreed_order():

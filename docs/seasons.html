@@ -45,6 +45,17 @@
 
     .sn-stand td.team .cl-link, .sn-list td.team .cl-link { line-height: 1.25; }
     /* equal columns from group to group, where the longest name still fits */
+    /* two or more group tables: two columns once there is room, the finish under the name as on phones */
+    @media (min-width: 900px) {
+      .sn-blocks.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-items: start; }
+      .sn-blocks.two > div { min-width: 0; }
+      .sn-blocks.two .sn-stand th:nth-child(1) { width: 34px; }
+      .sn-blocks.two .sn-stand th:nth-child(3) { width: 56px; }
+      .sn-blocks.two .sn-stand th:last-child { width: 66px; }
+      .sn-blocks.two .fin, .sn-blocks.two th:has(.sn-fin-h) { display: none; }
+      .sn-blocks.two .sn-under { display: block; padding-left: 32px; margin-top: -6px; }
+      .sn-blocks.two td.team { white-space: normal; }
+    }
     @media (min-width: 800px) {
       .sn-stand { table-layout: fixed; }
       .sn-stand th:nth-child(1) { width: 44px; }

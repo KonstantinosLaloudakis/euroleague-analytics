@@ -63,8 +63,18 @@ def test_every_team_of_a_season_has_a_name_a_logo_and_a_club_season():
             assert (clubs / code / f"{path.stem}.json").exists(), (code, path.stem)
 
 
-def test_the_finish_under_a_team_name_is_for_phones_only():
+def test_the_finish_under_a_team_name_is_hidden_beside_its_own_column():
     """`.cl-table small` shows as a block, so the rule that hides it elsewhere has to outrank that."""
     html = _read(DOCS / "seasons.html")
     wide = html[html.index("<style>"):html.index("@media (max-width: 640px)")]
     assert re.search(r"\.sn-stand \.sn-under \{ display: none", wide)
+
+
+def test_group_tables_side_by_side_on_wide_screens_only():
+    html = _read(DOCS / "seasons.html")
+    wide = html[html.index("@media (min-width: 900px)"):html.index("@media (max-width: 640px)")]
+    assert re.search(r"\.sn-blocks\.two\s*\{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)", wide)
+    # half a card has no room for a finish column: the finish goes under the name, names wrap
+    assert re.search(r"\.sn-blocks\.two \.sn-under\s*\{ display: block", wide)
+    assert re.search(r"\.sn-blocks\.two td\.team\s*\{[^}]*white-space: normal", wide)
+    assert html.count(".sn-blocks.two {") == 1
