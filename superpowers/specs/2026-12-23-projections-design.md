@@ -72,6 +72,19 @@ to go on"; "back after a year away". No pronouns for players.
 Careers card "Projection 2026-27": for each stat expected (range), now, rest of season; one sentence with the reason; link to the page.
 Hidden for players without a projection.
 
+## Settled after the design review (builder's calls)
+- **Who is listed.** "This season": players with a projection and at least one game this season, under their latest club. "Next season":
+  players with a regular season in the season just finished, under that season's club; the page says transfers are not known.
+- **Careers card.** While the season is played: expected, now, rest of season. Once it is over: next season's projection with last season's
+  numbers beside it. Never both.
+- **A season that is over trains everything at once** (fit, k, ranges, the test, the misses), before the rollover too. "Done" seasons =
+  the completed ones plus the current one once it has a champion.
+- **"Last season" / "same as last year"** = the raw per-game numbers of the latest *regular* season within the three before. It is the
+  baseline of the test, the "last season" column, the change and the directions.
+- **Test:** target seasons from 2012-13, each fitted on all earlier target seasons (the first is 2008-09); ranges tested from 2015-16.
+- **The page and About publish what the builder measures.** The formulas above rule. A builder result more than 2 points away
+  from the improvements quoted here means a mistake to find first (assists least certain).
+
 ## Data
 - `data_cache/birth_dates.json` (exists: `{code: {name, birthDate}}`, 1,649 players, no script writes it) gets a script,
   `fetch_birth_dates.py`: the league's per-season people list (one request a season). Default: current season, in Phase 1; `--all` once now
