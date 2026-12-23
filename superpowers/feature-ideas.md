@@ -191,9 +191,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   a story written by rules from the data, best seasons (by finish, then rating), rating chart, leaders, records, coaches; per season
   the roster, team stats with ranks, rotation, lineups and games. Linked from Team, Careers, Coaches, Playoff Series and the search.
   Spec: `superpowers/specs/2026-12-23-club-season-pages-design.md` (Part 2: the season pages).
-  Follow-ups: 2017-18 game 14 (Khimki-Zalgiris, corrected to 85-77) is in the shot battle files (`build_shot_quality.py --games`)
-  but not yet in what reads box scores or results of every season: run `build_impact.py --all` and `build_shot_quality.py --all`
-  locally (its win model was fitted with Zalgiris as the winner). Lineup, on/off and rotation files were right already. Four rosters list one person under two league codes
+  2017-18 game 14 (Khimki-Zalgiris, corrected to 85-77) is in every file since the full rebuild of impact and shot quality on 2026-12-23,
+  which also took in the box score of 2018-19 game 21 (Khimki-Efes). Lineup, on/off and rotation files were right already.
+  Follow-up: Four rosters list one person under two league codes
   (MAD 2007 Aguilar, PAR 2008 Milosevic, SOP 2007 Shakur, ULK 2015 Yurtseven), as Careers does.
 - **Season pages** (2026-12-23, `feat/season-pages`): `seasons.html`, one page per season since 2007-08: champion and
   final, a summary written by rules from the data, playoffs, official standings, team ratings, stat leaders, best games,
