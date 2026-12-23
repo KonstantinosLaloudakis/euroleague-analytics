@@ -20,7 +20,7 @@ function element() {
       if (!parts.has(sel)) parts.set(sel, element());
       return parts.get(sel);
     },
-    querySelectorAll: () => [], scrollIntoView() {}, remove() {}, focus() { el.focused = true; },
+    querySelectorAll: () => [], scrollIntoView(how) { (el.scrolls || (el.scrolls = [])).push(how); }, remove() {}, focus() { el.focused = true; },
   };
   return el;
 }
@@ -28,8 +28,8 @@ function element() {
 /* Loads `spec.page` at `search` and waits until it stops asking for files. spec = {page, body, title, sub, busy}: the file in docs/
    and the ids of its parts; the page sets .cl-page properties. busy: false for a page that never marks its body as loading.
    files: path under data/ -> replacement, or null for a failed request. Scripts waiting for DOMContentLoaded are started.
-   `global` = the page's window, to call what its scripts define. */
-async function open(spec, search, files = {}) {
+   `global` = the page's window, to call what its scripts define. extra = further properties of that window. */
+async function open(spec, search, files = {}, extra = {}) {
   const html = fs.readFileSync(path.join(DOCS, spec.page), 'utf8');
   const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s) && !/^https?:/.test(s));   // outside libraries are not run
   const els = new Map(), asked = [], errors = [], replaced = [];
@@ -58,6 +58,7 @@ async function open(spec, search, files = {}) {
       return fs.existsSync(path.join(DOCS, 'data', f)) ? { ok: true, json: async () => json(f) } : { ok: false, status: 404 };
     },
   };
+  Object.assign(sandbox, extra);
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(DOCS, s), 'utf8'), sandbox, { filename: s });

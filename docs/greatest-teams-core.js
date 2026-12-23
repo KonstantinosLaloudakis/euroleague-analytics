@@ -6,7 +6,7 @@
   const C = typeof window !== 'undefined' ? window.ClubsCore : require('./clubs-core.js');
 
   const PAGE = 'greatest-teams.html';
-  const DEFAULTS = { by: 'score', team: null, era: null, a: 'OLY-2011', b: 'PAN-2023' };
+  const DEFAULTS = { by: 'score', team: null, era: null, a: 'OLY-2011', b: 'PAN-2023', match: false };
   const LAST_OLD = 2015;   // the last season with a Top 16 (clubs.LAST_TOP16)
 
   const name = t => (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[t]) || t;
@@ -35,20 +35,27 @@
   function parseQuery(search, data) {
     const p = new URLSearchParams(search);
     const team = (p.get('team') || '').toUpperCase(), era = p.get('era');
-    const pick = id => (find(data, p.get(id)) ? p.get(id) : DEFAULTS[id]);
+    const pick = id => {
+      const k = (p.get(id) || '').toUpperCase();
+      return find(data, k) ? k : null;
+    };
+    const a = pick('a'), b = pick('b');
     return {
       by: p.get('by') === 'strength' ? 'strength' : DEFAULTS.by,
       team: data.teams.some(r => r.t === team) ? team : null,
       era: era === 'old' || era === 'new' ? era : null,
-      a: pick('a'),
-      b: pick('b'),
+      a: a || DEFAULTS.a,
+      b: b || DEFAULTS.b,
+      match: Boolean(a || b),   // the address asks for a match-up
     };
   }
 
-  /* Only what differs from the default, so the plain page has a clean address. */
+  /* Only what differs from the default, so the plain page has a clean address. A match-up that was asked for (`match`) is
+     written with both sides, so that the link says which two teams. */
   function query(state) {
     const p = new URLSearchParams();
-    Object.keys(DEFAULTS).forEach(k => { if (state[k] !== DEFAULTS[k]) p.set(k, state[k]); });
+    ['by', 'team', 'era'].forEach(k => { if (state[k] !== DEFAULTS[k]) p.set(k, state[k]); });
+    if (state.match) ['a', 'b'].forEach(k => p.set(k, state[k]));
     const s = p.toString();
     return s && '?' + s;
   }
@@ -77,7 +84,8 @@
   }
 
   /* Whole percentages from two strengths, on a neutral court: never 0 or 100, always 100 together. Only the gap's size is
-     rounded, so that swapping the teams swaps the numbers. */
+     rounded, so that swapping the teams swaps the numbers. `sd` = the strength gap that makes one standard deviation of a
+     game: real margins are smaller than strength gaps, and `sd` allows for it (greatest_teams.gap_sd). */
   function odds(a, b, sd) {
     const high = Math.min(99, Math.round(100 * phi(Math.abs(a - b) / sd)));
     return a >= b ? [high, 100 - high] : [100 - high, high];
@@ -108,12 +116,12 @@
   /* Strength = points a game above the average of the seven best other teams of the season (greatest_teams.py). */
   function strengthSentence(r) {
     const points = Math.abs(r.st).toFixed(1);
-    if (Number(points) === 0) return 'They were level with the average of the season\u2019s seven other best teams.';
+    if (Number(points) === 0) return 'They were level with the average of the season\u2019s seven best other teams.';
     if (r.st < 0) {
-      return 'Over the season they were ' + points + ' points a game behind the average of the seven other best teams'
+      return 'Over the season they were ' + points + ' points a game behind the average of the seven best other teams'
         + (r.f === 'title' ? ', and won it anyway.' : '.');
     }
-    return 'They were ' + points + ' points a game better than the average of the season\u2019s seven other best teams'
+    return 'They were ' + points + ' points a game better than the average of the season\u2019s seven best other teams'
       + (r.b === 1 ? ', the most ' + C.SINCE : '') + '.';
   }
 

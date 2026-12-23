@@ -35,7 +35,7 @@ const data = make([
   { t: 'OLY', s: 2026, w: 4, l: 2, r: 2, n: 20, st: 1.0, b: 9 },
 ] });
 const row = (t, s) => data.teams.find(r => r.t === t && r.s === s);
-const DEFAULTS = { by: 'score', team: null, era: null, a: 'OLY-2011', b: 'PAN-2023' };
+const DEFAULTS = { by: 'score', team: null, era: null, a: 'OLY-2011', b: 'PAN-2023', match: false };
 const state = change => Object.assign({}, DEFAULTS, change);
 const keys = rows => rows.map(r => r.t + '-' + r.s);
 
@@ -45,27 +45,31 @@ test('parseQuery: the defaults', () => {
 
 test('parseQuery: good values', () => {
   assert.deepEqual(G.parseQuery('?by=strength&team=oly&era=old&a=BAR-2009&b=PAM-2026', data),
-    { by: 'strength', team: 'OLY', era: 'old', a: 'BAR-2009', b: 'PAM-2026' });
+    { by: 'strength', team: 'OLY', era: 'old', a: 'BAR-2009', b: 'PAM-2026', match: true });
+  assert.deepEqual(G.parseQuery('?a=bar-2009&b=Pam-2026', data), state({ a: 'BAR-2009', b: 'PAM-2026', match: true }));
 });
 
 test('parseQuery: a bad value falls back by itself, the others stay', () => {
   const bad = ['?by=luck', '?team=XXX', '?team=PAM', '?era=middle', '?a=OLY-1999', '?a=x', '?a=BAR-2009-1', '?b=%3Cscript%3E', '?a=', '?zz=1'];
   for (const q of bad) assert.deepEqual(G.parseQuery(q, data), DEFAULTS, q);
-  assert.deepEqual(G.parseQuery('?a=BAR-2009', data), state({ a: 'BAR-2009' }));
+  assert.deepEqual(G.parseQuery('?a=BAR-2009', data), state({ a: 'BAR-2009', match: true }));
   assert.deepEqual(G.parseQuery('?a=x&b=x', data), DEFAULTS);
-  assert.deepEqual(G.parseQuery('?team=XXX&era=new&b=MAD-2013', data), state({ era: 'new', b: 'MAD-2013' }));
-  assert.deepEqual(G.parseQuery('?a=BAR-2009&b=BAR-2009', data), state({ a: 'BAR-2009', b: 'BAR-2009' }));
+  assert.deepEqual(G.parseQuery('?team=XXX&era=new&b=MAD-2013', data), state({ era: 'new', b: 'MAD-2013', match: true }));
+  assert.deepEqual(G.parseQuery('?a=BAR-2009&b=BAR-2009', data), state({ a: 'BAR-2009', b: 'BAR-2009', match: true }));
+  assert.deepEqual(G.parseQuery('?b=PAN-2023', data), state({ match: true }));   // a shared default pair
 });
 
-test('query: only what differs from the default, and back again', () => {
+test('query: only what differs from the default, both sides of a chosen match-up, and back again', () => {
   assert.equal(G.query(DEFAULTS), '');
   assert.equal(G.query(state({ team: 'OLY' })), '?team=OLY');
-  assert.equal(G.query(state({ by: 'strength', era: 'new', a: 'BAR-2009' })), '?by=strength&era=new&a=BAR-2009');
+  assert.equal(G.query(state({ match: true })), '?a=OLY-2011&b=PAN-2023');
+  assert.equal(G.query(state({ by: 'strength', era: 'new', a: 'BAR-2009', match: true })), '?by=strength&era=new&a=BAR-2009&b=PAN-2023');
   for (const by of ['score', 'strength']) {
     for (const team of [null, 'BAR']) {
       for (const era of [null, 'old', 'new']) {
-        const s = state({ by, team, era, a: 'PAM-2026', b: 'BAR-2008' });
-        assert.deepEqual(G.parseQuery(G.query(s), data), s);
+        for (const s of [state({ by, team, era }), state({ by, team, era, match: true }), state({ by, team, era, a: 'PAM-2026', b: 'BAR-2008', match: true })]) {
+          assert.deepEqual(G.parseQuery(G.query(s), data), s);
+        }
       }
     }
   }
@@ -110,9 +114,9 @@ test('surprises: five champions, the weakest first', () => {
 
 test('sentence: the title, and "the most" only for the strongest of all', () => {
   assert.equal(G.sentence(row('BAR', 2009), DEFAULTS, data),
-    'FC Barcelona went 20–2 and won the title. They were 8.8 points a game better than the average of the season’s seven other best teams, the most since 2007-08.');
+    'FC Barcelona went 20–2 and won the title. They were 8.8 points a game better than the average of the season’s seven best other teams, the most since 2007-08.');
   assert.equal(G.sentence(row('MAD', 2013), DEFAULTS, data),
-    'Real Madrid went 20–2 and lost the final. They were 8.7 points a game better than the average of the season’s seven other best teams.');
+    'Real Madrid went 20–2 and lost the final. They were 8.7 points a game better than the average of the season’s seven best other teams.');
 });
 
 test('sentence: every other finish', () => {
@@ -128,9 +132,9 @@ test('sentence: every other finish', () => {
 
 test('sentence: a strength below zero, and one that rounds to zero', () => {
   assert.equal(G.sentence(row('PAN', 2023), DEFAULTS, data),
-    'Panathinaikos went 20–2 and won the title. Over the season they were 0.3 points a game behind the average of the seven other best teams, and won it anyway.');
-  assert.match(G.sentence(row('CED', 2014), DEFAULTS, data), /they were 5\.0 points a game behind the average of the seven other best teams\.$/);
-  assert.match(G.sentence(Object.assign({}, row('MAD', 2016), { st: -0.04 }), DEFAULTS, data), /They were level with the average of the season’s seven other best teams\.$/);
+    'Panathinaikos went 20–2 and won the title. Over the season they were 0.3 points a game behind the average of the seven best other teams, and won it anyway.');
+  assert.match(G.sentence(row('CED', 2014), DEFAULTS, data), /they were 5\.0 points a game behind the average of the seven best other teams\.$/);
+  assert.match(G.sentence(Object.assign({}, row('MAD', 2016), { st: -0.04 }), DEFAULTS, data), /They were level with the average of the season’s seven best other teams\.$/);
 });
 
 test('sentence: under a filter it says what it is the best of', () => {

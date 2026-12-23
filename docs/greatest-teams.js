@@ -6,6 +6,8 @@
 const GT_FILE = 'data/greatest_teams.json';
 const SHOWN = 25;
 const NOW_SHOWN = 5;
+const SETTLE = 4000;   // ms in which late fonts and logos may still move a shared match-up
+const INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'click', 'change'];
 
 const gt = { data: null, state: null, all: false };
 
@@ -52,7 +54,7 @@ function surprisesCard() {
   const body = G.surprises(gt.data).map(r => '<tr><td class="l team">' + teamSeason(r) + '</td><td><b>' + C.signed(r.st) + '</b></td>'
     + '<td>' + C.ordinal(r.r) + ' of ' + r.n + '</td><td>' + C.ordinal(gt.state.by === 'score' ? r.a : r.b) + '</td></tr>').join('');
   return card('gt-surprise-h', 'Greatest surprises', '<p class="cl-lead">The five champions with the lowest strength. A low number is no criticism: they won it anyway.</p>'
-    + table([['Champions', 1], ['Strength'], ['Rating that season'], ['All-time place']], body, 'gt-surprise'));
+    + table([['Champions', 1], ['Strength'], ['Rating that season'], ['Place in the list']], body, 'gt-surprise'));
 }
 
 function draw() {
@@ -122,9 +124,35 @@ function controls() {
 
 function intro() {
   const { bonus } = gt.data;
-  return '<p class="gt-intro">Every team of every finished season ' + C.SINCE + '. <b>Strength</b> is how many points a game a team was better than the average of the '
+  return '<p class="gt-intro">Every finished team-season ' + C.SINCE + '. <b>Strength</b> is how many points a game a team was better than the average of the '
     + 'seven best other teams of its season. A bonus for how far it got is added to make the score: ' + bonus.title + ' for the title, ' + bonus.final
-    + ' for a lost final, ' + bonus.ff + ' for a Final Four. Gaps under about 2 points mean little. <a href="about.html#greatest-teams">How it works</a></p>';
+    + ' for a lost final, ' + bonus.ff + ' for a Final Four. Gaps under about 2 points mean little. <a href="about.html#greatest-teams">How it works</a></p>'
+    + '<p class="gt-jump"><a class="cl-btn" id="gt-jump" href="#gt-match-h">Who wins? Match any two teams <span aria-hidden="true">&darr;</span></a></p>';
+}
+
+/* ── Going to the match-up ────────────────────────────────────── */
+
+/* The heading's scroll margin keeps it below the sticky menu. */
+const showMatch = () => $('gt-match-h').scrollIntoView({ block: 'start', behavior: 'instant' });
+
+function goToMatch() {
+  $('gt-match-h').focus({ preventScroll: true });
+  showMatch();
+}
+
+/* A shared match-up opens at the match-up, and stays there while the page above still changes its height, until the
+   visitor does something or it has had time to settle. */
+function openAtMatch() {
+  goToMatch();
+  if (typeof ResizeObserver === 'undefined') return;
+  const watch = new ResizeObserver(showMatch);
+  const stop = () => {
+    watch.disconnect();
+    INPUT.forEach(t => removeEventListener(t, stop, true));
+  };
+  INPUT.forEach(t => addEventListener(t, stop, true));
+  watch.observe(document.body);
+  setTimeout(stop, SETTLE);
 }
 
 /* Saves the change in the address, so that what is on screen can be shared. */
@@ -134,6 +162,10 @@ function change(patch) {
 }
 
 function bind() {
+  $('gt-jump').addEventListener('click', e => {
+    e.preventDefault();
+    goToMatch();
+  });
   $('gt-by').addEventListener('click', e => {
     const b = e.target.closest('button[data-by]');
     if (!b) return;
@@ -152,7 +184,7 @@ function bind() {
     if (link) link.focus();
   });
   ['a', 'b'].forEach(side => {
-    const show = k => { change({ [side]: k }); $('gt-result').innerHTML = resultHtml(); };
+    const show = k => { change({ [side]: k, match: true }); $('gt-result').innerHTML = resultHtml(); };
     $('gt-' + side + '-team').addEventListener('change', () => {
       const k = G.switchClub(gt.data, gt.state[side], $('gt-' + side + '-team').value);
       $('gt-' + side + '-season').innerHTML = seasonOptions(k);
@@ -170,11 +202,14 @@ async function init() {
       + '<section class="cl-card gt-card-list" aria-labelledby="gt-list-h"><h2 id="gt-list-h">The list</h2><div id="gt-list"></div></section>' + nowCard() + matchCard() + '<div id="gt-surprises"></div>';
     draw();
     bind();
+    $('gt-match-h').setAttribute('tabindex', '-1');
+    if (gt.state.match) change({});   // both sides into the address, also from a link with one
   } catch (e) {
     console.error('Greatest Teams failed to load:', e);
     $('gt-body').innerHTML = ErrorState.loadFailed();
   }
   $('gt-body').removeAttribute('aria-busy');
+  if (gt.state && gt.state.match && $('gt-match-h')) openAtMatch();
 }
 
 init();

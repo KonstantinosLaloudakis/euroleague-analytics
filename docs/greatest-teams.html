@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117">
   <title>Greatest Teams — EuroLeague Analytics</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="description" content="Every EuroLeague team since 2007-08 ranked by strength and results, and a neutral-court estimate of who would win between any two of them.">
+  <meta name="description" content="Every finished EuroLeague team-season since 2007-08 ranked by strength and results, and a neutral-court estimate of who would win between any two of them.">
   <meta property="og:title" content="Greatest Teams — EuroLeague Analytics">
   <meta property="og:description" content="The best EuroLeague teams since 2007-08, and who would win between any two of them.">
   <meta property="og:image" content="og-image.png">
@@ -19,6 +19,9 @@
     .gt-intro { font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 75ch; margin: 0 0 16px; }
     .gt-intro b { color: var(--text-primary); }
     .gt-intro a { color: var(--text-blue); }
+    .gt-jump { margin: 0 0 16px; }
+    .gt-jump .cl-btn { gap: 6px; }
+    #gt-match-h:focus { outline: none; }   /* focused by script, so that reading goes on from here; not a control */
 
     .gt-controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; margin-bottom: 18px; }
     #gt-by { display: flex; gap: 8px; }
@@ -52,7 +55,7 @@
     .gt-odds b { display: block; font-family: 'Outfit', sans-serif; font-size: 34px; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .gt-odds span { display: block; font-size: 13px; color: var(--text-secondary); }
     .gt-bar { display: flex; gap: 2px; height: 12px; margin: 10px 0; }
-    .gt-bar i:first-child { background: #3b82f6; border-radius: 4px 0 0 4px; }
+    .gt-bar i:first-child { background: var(--accent-blue); border-radius: 4px 0 0 4px; }
     .gt-bar i:last-child { flex: 1; background: var(--accent-gold); border-radius: 0 4px 4px 0; }
     .gt-odds .one b { color: var(--text-blue); }
     .gt-odds .two b { color: var(--accent-gold); }
@@ -67,12 +70,12 @@
       .gt-name { font-size: 22px; }
       .gt-picks { grid-template-columns: minmax(0, 1fr); }
       .cl-table td.team { white-space: normal; }
-      .cl-table td.team .cl-link { gap: 6px; }
+      .cl-table td.team .cl-link { gap: 4px; }
       .gt-list, .gt-now { font-size: 13px; }
-      .gt-list th, .gt-list td, .gt-now th:not(:first-child), .gt-now td:not(:first-child), .gt-surprise th:not(:first-child), .gt-surprise td:not(:first-child) { padding-left: 3px; padding-right: 3px; }
+      .cl-table.gt-list th, .gt-list td, .gt-now th:not(:first-child), .gt-now td:not(:first-child), .gt-surprise th:not(:first-child), .gt-surprise td:not(:first-child) { padding-left: 3px; padding-right: 3px; }
       /* the finish goes under the team's name, so that the whole table fits */
       .gt-list .fin, .gt-list th:has(.gt-fin-h) { display: none; }
-      .gt-list small.gt-under { display: block; padding-left: 28px; margin-top: -4px; padding-bottom: 4px; white-space: nowrap; }
+      .gt-list small.gt-under { display: block; padding-left: 26px; margin-top: -4px; padding-bottom: 4px; white-space: nowrap; }
       .gt-list th, .gt-surprise th, .gt-now th { letter-spacing: 0; }
       .gt-surprise th { white-space: normal; }
       .gt-card-list { padding-left: 10px; padding-right: 10px; }
@@ -81,6 +84,7 @@
     @media (max-width: 389px) {
       .gt-list .team-logo-wrap { display: none; }
       .gt-list small.gt-under { padding-left: 0; }
+      .gt-card-list { padding-left: 8px; padding-right: 8px; }
     }
   </style>
 </head>

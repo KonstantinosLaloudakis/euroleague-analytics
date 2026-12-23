@@ -32,11 +32,14 @@ pages; the odds are presented as fact; the nightly refresh breaks.
 - **Order**: score, then strength, then the newer season. Unrounded values decide; shown with one decimal.
 - **Who is in**: every team-season of a season that is over. A current season joins, all its teams at once, when it has a champion
   (`clubs.open_season`). 2019-20 is in without any bonus, marked "Season stopped". Expelled clubs are out.
-- **Odds on a neutral court** = Phi((strength A - strength B) / sd). `sd` = the spread of real margins around the margin expected from
-  ratings that did not see that game (leave-one-out over all completed seasons; the same ridge as `clubs.ratings`), computed by the builder:
-  now 11.6. Checked on 4,972 games: teams given 50-60 / 60-70 / 70-80 / 80-90 / 90+ percent (mean 55, 65, 75, 85, 94) won 54, 65, 73, 84 and
-  94 percent; the same sd before and after 2016-17. Between two seasons it assumes that the top eight of both leagues were equally good.
-  Nobody can check that, so the page calls the result a fun estimate.
+- **Odds on a neutral court** = Phi((strength A - strength B) / sd). `sd` = the strength gap that makes one standard deviation of a game, computed
+  by the builder over all completed seasons, one row per game: x = the strength gap from ratings that did not see that game (leave-one-out, closed
+  form, the ridge of `clubs.ratings`), y = the margin without the home edge; k is fitted in y = k x, s is the root mean square of y - k x, and
+  `sd` = s / k (December 2026: k 0.81, s 11.5, `sd` 14.2). Why: real margins are smaller than strength gaps (the first version, 11.6 from margins
+  around rating gaps, was a few points too confident and had checked something other than what the page shows). Checked on 4,972 games with the
+  home edge added, Phi((k x + home edge) / s): teams given 50-60 / 60-70 / 70-80 / 80-90 / 90+ percent (mean 55, 65, 75, 84, 93) won 54, 67, 75,
+  87 and 96 percent. Between two seasons it assumes that the seven best opponents were equally good in both. Nobody can check that, so the page
+  calls the result a fun estimate.
 - A rating is uncertain by about 2 points a game (standard error), so neighbours in the list are practically level. The page says so.
 
 First list, to check against: 1 BAR 2009 (20-2, title, 8.8 / 12.8), 2 MAD 2013 (8.7 / 10.7), 3 MAD 2014 (6.4 / 10.4), 4 CSK 2007 (6.2 / 10.2),
@@ -58,7 +61,7 @@ Menu: "Greatest Teams" under History, right after "Greatest Players". Built with
 2. **Controls**: "Strength + results | Strength only"; club (all clubs with a ranked season, by name); era (All seasons, 2007-08 to 2015-16,
    Since 2016-17). They live in the address (`by=strength`, `team=OLY`, `era=old|new`), so a filtered list can be shared.
 3. **Number one card**: the first team of the current list, with a sentence built from its numbers, for example "Barcelona went 20-2 and won
-   the title. They were 8.8 points a game better than the season's seven other best teams, the most since 2007-08." With a filter it is that
+   the title. They were 8.8 points a game better than the season's seven best other teams, the most since 2007-08." With a filter it is that
    club's or era's best, and says so.
 4. **The list**: place, team and season (link), record, finish mark, strength, score. The place is always the all-time one, also under a
    filter. 25 rows, then "Show all N". On phones the finish goes under the name. In "Strength only" the score column goes away.
