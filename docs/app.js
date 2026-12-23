@@ -1,5 +1,5 @@
 /**
- * Euroleague Win Probability Replay — Client-side app
+ * EuroLeague Win Probability Replay — Client-side app
  * Loads pre-computed game data from JSON and renders interactive Plotly charts.
  */
 

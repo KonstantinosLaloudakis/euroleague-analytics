@@ -24,8 +24,8 @@ def build_xfg_model(shots_df):
     Build Expected FG% by zone/distance.
     Uses the ZONE column (A-J) and shot distance from basket.
     """
-    # Calculate distance from basket (basket is roughly at x=0, y=0 in Euroleague coords)
-    # Euroleague court: basket at ~(0, 0), half court at ~(0, 700)
+    # Calculate distance from basket (basket is roughly at x=0, y=0 in EuroLeague coords)
+    # EuroLeague court: basket at ~(0, 0), half court at ~(0, 700)
     shots_df = shots_df.copy()
     shots_df['COORD_X'] = pd.to_numeric(shots_df['COORD_X'], errors='coerce')
     shots_df['COORD_Y'] = pd.to_numeric(shots_df['COORD_Y'], errors='coerce')

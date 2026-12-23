@@ -13,7 +13,7 @@
   };
   const PLURAL = { Guard: 'guards', Forward: 'forwards', Center: 'centers' };
   const PLURAL_CAP = { Guard: 'Guards', Forward: 'Forwards', Center: 'Centers' };
-  const SITE = 'Euroleague Analytics · since 2007-08';
+  const SITE = 'EuroLeague Analytics · since 2007-08';
   const SITE_URL = 'konstantinoslaloudakis.github.io/euroleague-analytics';
   const DASH = '–';
   const NOTE_ATTEMPTS = 'Too few attempts to rank';

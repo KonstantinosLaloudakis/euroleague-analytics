@@ -1,4 +1,4 @@
-"""Fetch all best-of-5 PO phase games from Euroleague API (2007–2025, excluding 2019 COVID)."""
+"""Fetch all best-of-5 PO phase games from EuroLeague API (2007–2025, excluding 2019 COVID)."""
 from euroleague_api import game_stats
 import time, json, pandas as pd
 

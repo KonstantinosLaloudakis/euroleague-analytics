@@ -7,7 +7,7 @@ def draw_court(ax=None, color='black', lw=2):
     if ax is None:
         ax = plt.gca()
         
-    # Euroleague Court Dimensions (cm)
+    # EuroLeague Court Dimensions (cm)
     # Hoop is at (0, 0) usually in these APIs, but let's see.
     # If Y goes to 1400 (14m), then 0,0 is likely the center of the hoop projected on floor.
     
@@ -54,7 +54,7 @@ def draw_court(ax=None, color='black', lw=2):
     import numpy as np
     
     # 3pt Line
-    # Euroleague: R=675cm. Corners min 0.9m from sideline.
+    # EuroLeague: R=675cm. Corners min 0.9m from sideline.
     # Sideline X = 750 (15m width). Corner 3 X = 750 - 90 = 660cm.
     # Intersection: 660^2 + y^2 = 675^2  => y approx 141.5
     corner_x = 660

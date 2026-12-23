@@ -1,5 +1,5 @@
 """
-Player Performance Forecaster for Euroleague.
+Player Performance Forecaster for EuroLeague.
 
 Predicts per-player PIR and PTS for an upcoming round using:
   1. Season average baseline (from current-season game logs)

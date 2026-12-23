@@ -70,7 +70,7 @@ def plot_mvp_ladder():
         
     # Add Titles and Labels
     round_label = round_suffix.lstrip('_') if round_suffix else 'Current'
-    plt.title(f'Euroleague {season_label()} MVP Ladder ({round_label})', fontsize=16, fontweight='bold', pad=20)
+    plt.title(f'EuroLeague {season_label()} MVP Ladder ({round_label})', fontsize=16, fontweight='bold', pad=20)
     plt.xlabel('MVP Score (PIR 45% · WPA 25% · Team 15% · Clutch 10% · Consistency 5%)', fontsize=10)
     plt.ylabel('Player', fontsize=12)
     

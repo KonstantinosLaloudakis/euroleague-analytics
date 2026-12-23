@@ -71,7 +71,7 @@ def create_wir_visualization():
     # Labels and title
     ax.set_xlabel('PIR per 40 Minutes', fontsize=13, color='#e6edf3', fontweight='bold')
     ax.set_ylabel('Weighted Impact Rating (WIR) per 40', fontsize=13, color='#e6edf3', fontweight='bold')
-    ax.set_title('WIR vs PIR: Finding the True Impact Players\n(All-Time Euroleague Data)', 
+    ax.set_title('WIR vs PIR: Finding the True Impact Players\n(All-Time EuroLeague Data)', 
                  fontsize=16, color='#e6edf3', fontweight='bold', pad=20)
                  
     # Style

@@ -38,7 +38,7 @@ def fetch_and_cache_shot_data(season=CURRENT_SEASON):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Fetch Euroleague shot data')
+    parser = argparse.ArgumentParser(description='Fetch EuroLeague shot data')
     parser.add_argument('--season', type=int, default=CURRENT_SEASON,
                         help=f'Season year to fetch (default: {CURRENT_SEASON})')
     parser.add_argument('--force', action='store_true', help='No-op (kept for compatibility)')

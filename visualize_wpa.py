@@ -38,7 +38,7 @@ def create_wpa_chart():
                 va='center', fontsize=10, color='#e6edf3', fontweight='bold')
                 
     # Formatting
-    ax.set_title(f"Action Win Probability Added (WPA) Leaders\nEuroleague {season_label()} Season", 
+    ax.set_title(f"Action Win Probability Added (WPA) Leaders\nEuroLeague {season_label()} Season", 
                  fontsize=16, color='#e6edf3', fontweight='bold', pad=20)
     ax.set_xlabel('Total Expected Wins Added (via Individual Actions)', fontsize=12, color='#8b949e', fontweight='bold')
     ax.set_ylabel('')

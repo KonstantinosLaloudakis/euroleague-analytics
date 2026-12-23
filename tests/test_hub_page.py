@@ -8,7 +8,7 @@ INDEX = (DOCS / "index.html").read_text(encoding="utf-8")
 def test_index_has_hub_latest_and_new_subtitle():
     assert 'id="hub-latest"' in INDEX
     assert "hero-stats" not in INDEX and "hero-intro" not in INDEX
-    assert "Independent analytics for 20 seasons of Euroleague basketball" in INDEX
+    assert "Independent analytics for 20 seasons of EuroLeague basketball" in INDEX
 
 
 def test_hub_latest_loaded_after_logos_and_links():

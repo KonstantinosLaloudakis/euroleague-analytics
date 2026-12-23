@@ -92,11 +92,11 @@ def main():
         )))
         results.append(('Fetch Standings', run_step('Fetching official standings per round', 'fetch_standings.py')))
         results.append(('Fetch Game Stats', run_step(
-            'Fetching game stats from Euroleague API',
+            'Fetching game stats from EuroLeague API',
             'fetch_mvp_data_v2.py'
         )))
         results.append(('Fetch Play-By-Play', run_step(
-            'Fetching play-by-play data from Euroleague API',
+            'Fetching play-by-play data from EuroLeague API',
             'fetch_pbp.py',
             ['--force']
         )))
@@ -110,7 +110,7 @@ def main():
             'fetch_lineups.py'
         )))
         results.append(('Fetch Player Career Stats', run_step(
-            'Fetching all-season player career stats from Euroleague API',
+            'Fetching all-season player career stats from EuroLeague API',
             'fetch_player_career_stats.py',
             ['--force']
         )))

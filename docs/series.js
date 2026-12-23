@@ -6,7 +6,7 @@
 
 const S = SeriesCore;
 const SR_DIR = 'data/series/';
-const TITLE = 'Playoff Series — Euroleague Analytics';
+const TITLE = 'Playoff Series — EuroLeague Analytics';
 
 let _dashSeason = 2025;
 let _run = 0;                   // the latest route() call; an older one still loading must not draw
@@ -145,7 +145,7 @@ async function route() {
   root.removeAttribute('aria-busy');
   setBack('playoffs.html', 'Playoff bracket');
   if (view.unknown) {
-    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every Euroleague playoffs since 2007-08.',
+    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since 2007-08.',
       S.url(null, null), 'See all playoff series');
   } else if (view.early != null) {
     renderNotFound(root, 'Not started yet', 'The ' + S.seasonTxt(view.early) + ' playoffs start in April.', S.url(null, null), 'See the latest playoffs');
@@ -174,7 +174,7 @@ window.addEventListener('popstate', route);
 function renderSeries(root, entry, view) {
   _dashSeason = view.season;
   const [high, low] = S.teamsOf(entry);
-  document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + S.seasonTxt(view.season) + ' playoffs — Euroleague Analytics';
+  document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + S.seasonTxt(view.season) + ' playoffs — EuroLeague Analytics';
   const ids = ['hero', 'timeline', 'players', 'tale', 'momentum', 'simulate', 'h2h', 'recaps'];
   root.innerHTML = (view.banner || '') + ids.map(id => `<section id="series-${id}" class="series-section"></section>`).join('');
   const box = id => document.getElementById('series-' + id);

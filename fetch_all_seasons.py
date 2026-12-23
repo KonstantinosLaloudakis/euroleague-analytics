@@ -1,5 +1,5 @@
 """
-Fetch PBP data for all Euroleague seasons from 2007-08 to the current season.
+Fetch PBP data for all EuroLeague seasons from 2007-08 to the current season.
 Saves each season as data_cache/pbp_{year}.csv.
 
 Completed seasons never change: they are fetched only if the cache file is

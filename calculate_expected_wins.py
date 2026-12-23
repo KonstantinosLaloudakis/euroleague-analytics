@@ -1,5 +1,5 @@
 """
-Expected Wins (xW) Model for Euroleague.
+Expected Wins (xW) Model for EuroLeague.
 Like xG in football: calculates how many wins each team DESERVES
 based on their game-by-game point margins and opponent quality.
 
@@ -170,7 +170,7 @@ def calculate_expected_wins():
     
     # === PRINT RESULTS ===
     print(f"\n{'='*75}")
-    print(f"  EXPECTED WINS (xW) MODEL — Euroleague 2025-26")
+    print(f"  EXPECTED WINS (xW) MODEL — EuroLeague 2025-26")
     print(f"{'='*75}")
     print(f"  {'Team':<14} {'W':>3} {'L':>3} {'xW':>6} {'xL':>6} {'Luck':>6} {'Close':>8} {'AvgMar':>7}")
     print(f"  {'-'*62}")

@@ -92,7 +92,7 @@ test('renderHubHooks full render', () => {
   assert.ok(html.includes('<span class="hub-hook-year">2009</span>') && html.includes('34 pts 16 reb 1 ast</strong> · '));
   assert.ok(html.includes('>Partizan vs Anadolu Efes</a>'));
   assert.ok(html.includes('replay.html?season=2009&amp;game=7'));
-  assert.ok(html.includes('Euroleague Analytics · since 2007-08'));
+  assert.ok(html.includes('EuroLeague Analytics · since 2007-08'));
 });
 
 test('phase headings', () => {

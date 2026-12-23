@@ -89,7 +89,7 @@ def create_tpm_wir_chart():
                 ensure_inside_axes=False, time_lim=5)
     
     # Formatting
-    ax.set_title(f"True Plus-Minus (TPM) vs Weighted Impact Rating (WIR)\nEuroleague {season_label()} Season (>15 MPG)", 
+    ax.set_title(f"True Plus-Minus (TPM) vs Weighted Impact Rating (WIR)\nEuroLeague {season_label()} Season (>15 MPG)", 
                  fontsize=16, color='#e6edf3', fontweight='bold', pad=20)
     ax.set_xlabel('True Plus-Minus per 40 mins (Team Point Differential)', fontsize=12, color='#8b949e', fontweight='bold')
     ax.set_ylabel('Weighted Impact Rating per 40 (Individual Efficiency)', fontsize=12, color='#8b949e', fontweight='bold')

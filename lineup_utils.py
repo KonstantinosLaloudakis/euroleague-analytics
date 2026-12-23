@@ -31,7 +31,7 @@ def parse_lineup(val):
 
 
 def infer_team_a(game_df, teams):
-    """Team whose baskets move POINTS_A (the home side in the Euroleague feed).
+    """Team whose baskets move POINTS_A (the home side in the EuroLeague feed).
 
     Votes over every scoring event: a basket by team T that raises only
     POINTS_A means T is side A; one that raises only POINTS_B means the other

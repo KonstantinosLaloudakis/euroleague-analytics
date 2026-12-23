@@ -1,5 +1,5 @@
 """
-Round MVP Predictor for Euroleague.
+Round MVP Predictor for EuroLeague.
 
 Uses current-season per-game player stats (mvp_parsed_games.json) combined
 with oracle win probabilities to rank Round MVP candidates.

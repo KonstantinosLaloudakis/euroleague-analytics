@@ -124,7 +124,7 @@ def create_sunburst(team_code):
         title=dict(
             text=(f"<b>Possession DNA — {team_code}</b><br>"
                   f"<span style='font-size:14px;color:#6b7280'>"
-                  f"Euroleague 2025-26 | {total} Possessions<br>"
+                  f"EuroLeague 2025-26 | {total} Possessions<br>"
                   f"Inner Ring: How possession started | Outer Ring: How it ended</span>"),
             font=dict(size=22, color='#1f2937'),
             x=0.5,

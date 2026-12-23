@@ -11,7 +11,7 @@ def classify_zone(x, y):
         return "Restricted Area", "red"
         
     # 2. Paint (Non-RA)
-    # Euroleague Paint: 4.9m wide (-245 to 245), 5.8m long (-157.5 to 422.5)
+    # EuroLeague Paint: 4.9m wide (-245 to 245), 5.8m long (-157.5 to 422.5)
     in_paint_width = -245 <= x <= 245
     in_paint_length = -157.5 <= y <= 422.5
     if in_paint_width and in_paint_length:

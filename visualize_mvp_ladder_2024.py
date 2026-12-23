@@ -34,7 +34,7 @@ def plot_mvp_ladder_2024():
         bar.set_color(team_colors.get(team, '#888888'))
         
     # Add Titles and Labels
-    plt.title('Euroleague 2024-25 MVP Validation (RETROSPECTIVE)', fontsize=16, fontweight='bold', pad=20)
+    plt.title('EuroLeague 2024-25 MVP Validation (RETROSPECTIVE)', fontsize=16, fontweight='bold', pad=20)
     plt.xlabel('MVP Score (Weighted: Base 65% + Team 20% + Clutch 15%)', fontsize=12)
     plt.ylabel('Player', fontsize=12)
     

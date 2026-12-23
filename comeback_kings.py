@@ -283,7 +283,7 @@ def main():
             )
             
             sns.barplot(data=plot_data, x='MaxDeficit', y='Label', palette='magma')
-            plt.title(f"Greatest Comebacks in Euroleague History (2007-2024)\nLargest Deficit Overcome by the Winning Team (Min 15 pts)", fontsize=16)
+            plt.title(f"Greatest Comebacks in EuroLeague History (2007-2024)\nLargest Deficit Overcome by the Winning Team (Min 15 pts)", fontsize=16)
             plt.xlabel("Max Point Deficit", fontsize=12)
             plt.ylabel("Matchup", fontsize=12)
             plt.tight_layout()

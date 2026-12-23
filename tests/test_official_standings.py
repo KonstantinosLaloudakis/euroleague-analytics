@@ -1,4 +1,4 @@
-"""Official Euroleague standings order after each round."""
+"""Official EuroLeague standings order after each round."""
 import os
 import sys
 

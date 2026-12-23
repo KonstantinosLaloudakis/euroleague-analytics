@@ -1,4 +1,4 @@
-"""Single source of truth for which Euroleague season the pipeline processes.
+"""Single source of truth for which EuroLeague season the pipeline processes.
 
 Bump CURRENT_SEASON each autumn when the new season tips off, or set the
 EUROLEAGUE_SEASON env var for a one-off run against another season.

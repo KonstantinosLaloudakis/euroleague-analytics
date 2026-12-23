@@ -76,7 +76,7 @@ function setTitle() {
     const lg = _pace.league;
     const cur = leagueRow(_latest);
     const faster = cur && lg.every(r => r.pace <= cur.pace);
-    setHTML('pace-title', faster ? 'Euroleague is playing faster than ever' : 'Euroleague pace, season by season');
+    setHTML('pace-title', faster ? 'EuroLeague is playing faster than ever' : 'EuroLeague pace, season by season');
 }
 
 function renderCards() {

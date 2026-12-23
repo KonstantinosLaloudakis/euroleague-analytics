@@ -1,13 +1,13 @@
-# 🏀 Euroleague Analytics
+# 🏀 EuroLeague Analytics
 
-A comprehensive Euroleague basketball analytics suite built in Python. This project analyzes 19 seasons (2007–2025) of play-by-play and shot data to produce advanced metrics, custom visualizations, and data-driven narratives.
+A comprehensive EuroLeague basketball analytics suite built in Python. This project analyzes 19 seasons (2007–2025) of play-by-play and shot data to produce advanced metrics, custom visualizations, and data-driven narratives.
 
 ---
 
 ## 📊 Analytics Modules
 
 ### The Gravity Map (`the_gravity_map.py`)
-Shot chart heatmaps using hexbin density plots on an accurate Euroleague half-court diagram.
+Shot chart heatmaps using hexbin density plots on an accurate EuroLeague half-court diagram.
 
 - **Team Heatmaps** — Per-team shot distribution with FG%, shot count, and zone breakdown (Paint / Mid-Range / 3PT)
 - **Head-to-Head Comparisons** — Side-by-side shot maps for any two teams
@@ -56,7 +56,7 @@ Game volatility analysis — finds the most dramatic, back-and-forth games.
 ---
 
 ### Comeback Kings (`comeback_kings.py`)
-Identifies the largest comebacks in Euroleague history.
+Identifies the largest comebacks in EuroLeague history.
 
 - Detects the maximum deficit overcome by the winning team in each game
 - Tracks the exact moment of maximum deficit and the final margin
@@ -239,7 +239,7 @@ Same comprehensive analysis for the rival club.
 - **Python 3.x** with virtual environment (`.venv`)
 - **Data:** `pandas`, `numpy`
 - **Visualization:** `matplotlib`, `seaborn`
-- **API:** [`euroleague_api`](https://pypi.org/project/euroleague-api/) — Official Euroleague data access
+- **API:** [`euroleague_api`](https://pypi.org/project/euroleague-api/) — Official EuroLeague data access
 - **Caching:** Local CSV/JSON caching to minimize API calls
 
 ---
@@ -273,4 +273,4 @@ Configure seasons in each script's `SEASON` / `START_SEASON` / `END_SEASON` vari
 
 ## 📝 License
 
-This project is for educational and analytical purposes. Euroleague data is sourced via the official API.
+This project is for educational and analytical purposes. EuroLeague data is sourced via the official API.

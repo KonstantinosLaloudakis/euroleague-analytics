@@ -13,7 +13,7 @@
   const STAT_WORDS = { pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes', gp: 'games' };
   const PHASES = { RS: null, PI: 'Play-in', PO: 'Playoffs', FF: 'Final Four', TS: 'Top 16' };
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const SITE = 'Euroleague Analytics';
+  const SITE = 'EuroLeague Analytics';
   const MAX_LINES = 5, MAX_GAMES = 3, MAX_BIRTHDAYS = 5;
 
   const num = n => Number(n).toLocaleString('en-US');

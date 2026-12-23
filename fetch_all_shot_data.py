@@ -1,5 +1,5 @@
 """
-Fetch Euroleague shot data for all historical seasons (2007-2024).
+Fetch EuroLeague shot data for all historical seasons (2007-2024).
 Run: python fetch_all_shot_data.py
 
 After this completes, run:

@@ -1,6 +1,6 @@
 """
 Weighted Impact Rating (WIR) Calculator — Current Season Only
-Replaces Euroleague's flawed PIR metric with an efficiency-adjusted, 
+Replaces EuroLeague's flawed PIR metric with an efficiency-adjusted, 
 per-minute normalized impact score. Uses local game-by-game data.
 """
 
@@ -141,7 +141,7 @@ def calculate_wir():
     
     # === PRINT RESULTS ===
     print(f"\n{'='*90}")
-    print(f"  WEIGHTED IMPACT RATING (WIR) vs PIR per 40 mins — Euroleague {season_label()}")
+    print(f"  WEIGHTED IMPACT RATING (WIR) vs PIR per 40 mins — EuroLeague {season_label()}")
     print(f"{'='*90}")
     print(f"  {'Rank':<4} {'Player':<20} {'Team':<5} {'WIR/40':>8} {'PIR/40':>8} {'TS%':>6}  {'PIR Rank':>8}  {'Diff':>6}")
     print(f"  {'-'*76}")

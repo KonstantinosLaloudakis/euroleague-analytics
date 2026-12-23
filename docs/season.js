@@ -1,5 +1,5 @@
 /**
- * season.js — Euroleague Season Hub
+ * season.js — EuroLeague Season Hub
  * Renders standings, power scatter, MVP race, playoff grid,
  * oracle predictions, player forecasts, and accuracy stats.
  */

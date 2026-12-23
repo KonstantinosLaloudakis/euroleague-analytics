@@ -1,5 +1,5 @@
 """
-Win Probability Game Replay — Replay any Euroleague game as a WP curve.
+Win Probability Game Replay — Replay any EuroLeague game as a WP curve.
 Outputs both PNG (static) and HTML (interactive Plotly).
 
 Usage:

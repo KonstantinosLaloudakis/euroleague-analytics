@@ -1,5 +1,5 @@
 """
-KenPom-Style Adjusted Net Rating Engine for Euroleague (current season).
+KenPom-Style Adjusted Net Rating Engine for EuroLeague (current season).
 Calculates Adjusted Offensive, Defensive, and Net Ratings for all teams
 using an iterative convergence algorithm that accounts for Strength of Schedule.
 

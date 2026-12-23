@@ -1,5 +1,5 @@
 """
-Train an ML-based Win Probability model for Euroleague basketball.
+Train an ML-based Win Probability model for EuroLeague basketball.
 
 Uses every completed season's play-by-play data to learn how margin,
 time remaining, team strength, momentum, and game context affect the

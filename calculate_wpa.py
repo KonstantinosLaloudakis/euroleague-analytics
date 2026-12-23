@@ -132,7 +132,7 @@ def calculate_action_wpa():
     res_df = summarize_wpa(play_wpa(df))
 
     print(f"\n{'='*65}")
-    print(f"  ACTION WIN PROBABILITY ADDED (WPA) — Euroleague {season_label()}")
+    print(f"  ACTION WIN PROBABILITY ADDED (WPA) — EuroLeague {season_label()}")
     print(f"{'='*65}")
     print(f"  {'Rank':<4} {'Player':<25} {'Team':<5} {'Total WPA':>10}")
     print(f"  {'-'*55}")

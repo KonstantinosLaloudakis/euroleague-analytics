@@ -17,7 +17,7 @@ def test_page_shell_and_scripts_in_order():
              "series-core.js", "series.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
-    assert "<title>Playoff Series — Euroleague Analytics</title>" in html
+    assert "<title>Playoff Series — EuroLeague Analytics</title>" in html
 
 
 def test_old_name_and_list_markup_are_gone():

@@ -224,7 +224,7 @@
     }, h('span', { 'aria-hidden': 'true' }, '☰'), ' Menu');
     const search = renderSearchBox();
     nav.replaceChildren(
-      h('a', { href: 'index.html', class: 'site-nav-brand' }, '🏀 Euroleague Analytics'),
+      h('a', { href: 'index.html', class: 'site-nav-brand' }, '🏀 EuroLeague Analytics'),
       searchBtn,
       toggle,
       ...NAV_GROUPS.map((g, i) => renderGroup(g, i, page)),

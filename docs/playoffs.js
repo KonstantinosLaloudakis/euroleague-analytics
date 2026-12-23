@@ -1,5 +1,5 @@
 /**
- * playoffs.js — Interactive Euroleague Playoff Bracket Simulator
+ * playoffs.js — Interactive EuroLeague Playoff Bracket Simulator
  *
  * Format:
  *   Play-In:
@@ -187,7 +187,7 @@ async function init() {
         _currentRound = data.round || 0;
         _dashSeason = dashboardSeason(data);
         const _ph = document.getElementById('playoffs-heading');
-        if (_ph) _ph.textContent = `${seasonLabel(_dashSeason)} Euroleague Playoffs`;
+        if (_ph) _ph.textContent = `${seasonLabel(_dashSeason)} EuroLeague Playoffs`;
         // Before the regular season ends the seeds are just today's table:
         // label everything as a what-if, not a forecast. Older dashboards
         // have no flag — treat them as complete.
@@ -1701,7 +1701,7 @@ function renderChampionshipFinals(data) {
     section.style.display = '';
     const desc = document.getElementById('championship-finals-desc');
     const first = Math.min(...data.map(e => e.season));
-    if (desc) desc.textContent = `All ${data.length} Euroleague championship finals since ${seasonLabel(first)}, ranked by lead changes — the most contested games at the top.`;
+    if (desc) desc.textContent = `All ${data.length} EuroLeague championship finals since ${seasonLabel(first)}, ranked by lead changes — the most contested games at the top.`;
 
     let html = '';
     data.forEach((entry, i) => {
