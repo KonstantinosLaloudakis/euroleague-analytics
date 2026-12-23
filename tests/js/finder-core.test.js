@@ -16,7 +16,8 @@ function row(o) {
 function search(o) {
   return Object.assign({
     from: 2020, to: 2020, phases: [], team: '', opp: '', ha: '', res: '', role: '', dd: false,
-    td: false, player: '', conds: [], view: 'games', sort: null,
+    td: false, player: '', conds: [], view: 'games', sort: null, who: 'player', mode: 'games', one: false,
+    active: false,
   }, o);
 }
 function cond(stat, op, val) { return { stat, op, val }; }
@@ -160,7 +161,7 @@ const FULL = {
   from: 2012, to: 2018, phases: ['PO', 'FF'], team: 'OLY', opp: 'PAN', ha: 'away', res: 'W',
   role: 'starter', dd: true, td: true, player: 'P123',
   conds: [cond('pts', 'ge', 30), cond('tov', 'le', 2), cond('pm', 'le', -10.5)],
-  view: 'players', sort: { key: 'pts', dir: 'asc' },
+  view: 'players', sort: { key: 'pts', dir: 'asc' }, who: 'player', mode: 'games', one: false, active: false,
 };
 
 test('URL round trip', () => {
@@ -280,4 +281,175 @@ test('summarizeSearch lists conditions, filters and seasons', () => {
 
 test('summarizeSearch with only a single season', () => {
   assert.strictEqual(FC.summarizeSearch(search({ from: 2020, to: 2020 })), '2020');
+});
+
+/* ---------- teams and streaks ---------- */
+
+const decode = q => FC.decodeSearch(q, SEASONS, 2026);
+
+test('links shared before teams and streaks round-trip unchanged', () => {
+  const old = [
+    'from=2026&to=2026&c=pts%3Age%3A30',
+    'from=2007&to=2026&ph=PI%2CPO%2CFF&c=pts%3Age%3A25&view=players',
+    'from=2015&to=2026&opp=MAD&c=pts%3Age%3A20&c=reb%3Age%3A10&sort=reb%3Adesc',
+    'from=2007&to=2026&ha=away&res=W&role=bench&c=ast%3Age%3A10',
+    'from=2010&to=2012&team=OLY&dd=1&p=P123&c=min%3Ale%3A20&c=pm%3Age%3A-5&sort=date%3Aasc',
+  ];
+  old.forEach(q => assert.strictEqual(FC.encodeSearch(decode(q)), q));
+});
+
+test('team streak links round-trip', () => {
+  const q = 'who=team&mode=streaks&from=2010&to=2020&res=W&c=mar%3Age%3A10&one=1&active=1';
+  const s = decode(q);
+  assert.deepStrictEqual([s.who, s.mode, s.one, s.active], ['team', 'streaks', true, true]);
+  assert.strictEqual(FC.encodeSearch(s), q);
+});
+
+test('unknown who, mode, one and active fall back', () => {
+  const s = decode('who=x&mode=y&one=2&active=yes');
+  assert.deepStrictEqual([s.who, s.mode, s.one, s.active], ['player', 'games', false, false]);
+  const streak = decode('mode=streaks&one=2&active=1');
+  assert.deepStrictEqual([streak.one, streak.active], [false, true]);
+});
+
+test('one and active are dropped without mode=streaks', () => {
+  const s = decode('one=1&active=1&c=pts:ge:10');
+  assert.deepStrictEqual([s.one, s.active], [false, false]);
+});
+
+test('teams drop what only players have', () => {
+  const s = decode('who=team&role=bench&dd=1&td=1&p=P1&c=min:ge:30&c=pm:ge:5&c=op:le:60&c=mar:ge:10');
+  assert.deepStrictEqual([s.role, s.dd, s.td, s.player], ['', false, false, '']);
+  assert.deepStrictEqual(s.conds, [cond('op', 'le', 60), cond('mar', 'ge', 10)]);
+});
+
+test('players drop the team-only stats', () => {
+  assert.deepStrictEqual(decode('c=op:le:60&c=mar:ge:10&c=pts:ge:5').conds, [cond('pts', 'ge', 5)]);
+});
+
+test('sort keys and views are checked against the subject', () => {
+  assert.deepStrictEqual(decode('who=team&sort=mar:desc').sort, { key: 'mar', dir: 'desc' });
+  assert.deepStrictEqual(decode('who=team&sort=ot:desc').sort, { key: 'ot', dir: 'desc' });
+  assert.strictEqual(decode('who=team&sort=min:desc').sort, null);
+  assert.strictEqual(decode('who=team&sort=st:desc').sort, null);
+  assert.strictEqual(decode('sort=mar:desc').sort, null);
+  assert.strictEqual(decode('sort=ot:desc').sort, null);
+  assert.strictEqual(decode('who=team&view=teams').view, 'teams');
+  assert.strictEqual(decode('who=team&view=players').view, 'games');
+  assert.strictEqual(decode('view=teams').view, 'games');
+  assert.strictEqual(FC.encodeSearch(search({ who: 'team', view: 'teams' })), 'who=team&from=2020&to=2020&view=teams');
+});
+
+test('hasSearchParams knows the new keys', () => {
+  assert.strictEqual(FC.hasSearchParams('who=team'), true);
+  assert.strictEqual(FC.hasSearchParams('mode=streaks'), true);
+  assert.strictEqual(FC.hasSearchParams('who=team&c=op:le:60'), true);
+  ['who=player', 'who=x', 'mode=games', 'one=1', 'active=1', 'view=teams', 'c=op:le:60', 'sort=mar:desc']
+    .forEach(q => assert.strictEqual(FC.hasSearchParams(q), false, q));
+});
+
+test('a Final Four game is neither home nor away', () => {
+  [1, 0].forEach(home => {
+    const ff = row({ ph: 'FF', home });
+    assert.strictEqual(FC.isNeutral(ff), true);
+    assert.strictEqual(FC.matchRow(ff, search({ ha: 'home' })), false);
+    assert.strictEqual(FC.matchRow(ff, search({ ha: 'away' })), false);
+    assert.strictEqual(FC.matchRow(ff, search()), true);
+  });
+  assert.strictEqual(FC.isNeutral(row({ ph: 'PO' })), false);
+  assert.strictEqual(FC.matchRow(row({ home: 1 }), search({ ha: 'home' })), true);
+  assert.strictEqual(FC.matchRow(row({ home: 0 }), search({ ha: 'away' })), true);
+});
+
+const TEAM_COLS = ['gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'ot', 'fg2m', 'fg2a',
+  'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov', 'blk', 'pf', 'pir'];
+
+test('decodeTeamSeason maps columns and adds subject, points and margin', () => {
+  const values = { gc: 7, date: '2015-01-02', ph: 'RS', rd: 3, team: 'OLY', opp: 'PAN', home: 1, won: 0, tp: 70, op: 81, ot: 2 };
+  const data = TEAM_COLS.map((c, j) => [c in values ? values[c] : j]);
+  const [r] = FC.decodeTeamSeason({ season: 2015, cols: TEAM_COLS, data });
+  assert.deepStrictEqual(Object.keys(r).sort(), TEAM_COLS.concat('season', 'p', 'pts', 'mar').sort());
+  TEAM_COLS.forEach((c, j) => assert.strictEqual(r[c], data[j][0], c));
+  assert.deepStrictEqual([r.season, r.p, r.pts, r.mar, r.ot], [2015, 'OLY', 70, -11, 2]);
+});
+
+test('team stats in order, readable from a team row', () => {
+  assert.deepStrictEqual(Object.keys(FC.TEAM_STATS), ['pts', 'op', 'mar', 'reb', 'oreb', 'dreb', 'ast', 'stl',
+    'blk', 'tov', 'pf', 'pir', 'fg3m', 'fg3a', 'fg2m', 'fg2a', 'ftm', 'fta']);
+  assert.strictEqual(FC.TEAM_STATS.op.label, 'Opp PTS');
+  assert.strictEqual(FC.TEAM_STATS.mar.label, 'Margin');
+  assert.strictEqual(FC.statsFor('team'), FC.TEAM_STATS);
+  assert.strictEqual(FC.statsFor('player'), FC.STATS);
+  const r = row({ team: 'OLY', tp: 90, op: 60, pts: 90, mar: 30 });
+  assert.strictEqual(FC.matchRow(r, search({ who: 'team', conds: [cond('op', 'le', 60), cond('mar', 'ge', 30)] })), true);
+  assert.strictEqual(FC.matchRow(r, search({ who: 'team', conds: [cond('mar', 'ge', 31)] })), false);
+});
+
+test('groupBySubject groups team rows, and keeps its old name', () => {
+  const rows = [row({ p: 'OLY', mar: 5 }), row({ p: 'OLY', mar: 20 }), row({ p: 'PAN', mar: 9 })];
+  const got = FC.groupBySubject(rows, search({ who: 'team', conds: [cond('mar', 'ge', 1)] }));
+  assert.deepStrictEqual(got.map(g => [g.p, g.games, g.best]), [['OLY', 2, 20], ['PAN', 1, 9]]);
+  assert.strictEqual(FC.groupByPlayer, FC.groupBySubject);
+});
+
+test('defaults of the four combinations', () => {
+  const d = (who, mode) => FC.defaultSearch(SEASONS, 2026, who, mode);
+  assert.deepStrictEqual(d('player', 'games'), FC.defaultSearch(SEASONS, 2026));
+  assert.deepStrictEqual(d('team', 'games'),
+    search({ who: 'team', from: 2026, to: 2026, conds: [cond('pts', 'ge', 110)] }));
+  assert.deepStrictEqual(d('team', 'streaks'),
+    search({ who: 'team', mode: 'streaks', from: 2007, to: 2026, res: 'W' }));
+  assert.deepStrictEqual(d('player', 'streaks'),
+    search({ mode: 'streaks', from: 2007, to: 2026, conds: [cond('pts', 'ge', 20)] }));
+});
+
+test('isDefault knows the default and its fallback, whatever the view and sort', () => {
+  const is = s => FC.isDefault(s, SEASONS, 2026);
+  ['player', 'team'].forEach(who => ['games', 'streaks'].forEach(mode => {
+    assert.strictEqual(is(FC.defaultSearch(SEASONS, 2026, who, mode)), true, who + ' ' + mode);
+  }));
+  const d = FC.defaultSearch(SEASONS, 2026);
+  assert.strictEqual(is(FC.fallbackSearch(d, SEASONS)), true);
+  assert.strictEqual(is(Object.assign({}, d, { view: 'players', sort: { key: 'pts', dir: 'asc' } })), true);
+  assert.strictEqual(is(Object.assign({}, d, { team: 'OLY' })), false);
+  assert.strictEqual(is(Object.assign({}, d, { from: 2024, to: 2024 })), false);
+  assert.strictEqual(is(search({ from: 2026, to: 2026, conds: [cond('pts', 'ge', 31)] })), false);
+});
+
+test('a switch on an untouched default opens the other default', () => {
+  const d = FC.defaultSearch(SEASONS, 2026);
+  const teams = FC.defaultSearch(SEASONS, 2026, 'team', 'games');
+  assert.deepStrictEqual(FC.switchSearch(d, 'team', 'games', SEASONS, 2026), teams);
+  assert.deepStrictEqual(FC.switchSearch(FC.fallbackSearch(d, SEASONS), 'team', 'games', SEASONS, 2026), teams);
+});
+
+test('a switch on a changed search keeps what still applies', () => {
+  const s = search({
+    from: 2012, to: 2018, phases: ['PO'], team: 'OLY', opp: 'PAN', ha: 'away', res: 'L', role: 'bench', dd: true,
+    td: true, player: 'P1', conds: [cond('pts', 'ge', 10), cond('min', 'ge', 20), cond('reb', 'le', 4)],
+    view: 'players', sort: { key: 'pts', dir: 'asc' },
+  });
+  assert.deepStrictEqual(FC.switchSearch(s, 'team', 'games', SEASONS, 2026), search({
+    who: 'team', from: 2012, to: 2018, phases: ['PO'], team: 'OLY', opp: 'PAN', ha: 'away', res: 'L',
+    conds: [cond('pts', 'ge', 10), cond('reb', 'le', 4)],
+  }));
+  const streaks = FC.switchSearch(s, 'player', 'streaks', SEASONS, 2026);
+  assert.deepStrictEqual(streaks, Object.assign({}, s, { mode: 'streaks', view: 'games', sort: null }));
+});
+
+test('leaving teams drops margin, leaving streaks drops one and active', () => {
+  const s = search({ who: 'team', mode: 'streaks', one: true, active: true, team: 'OLY',
+    conds: [cond('mar', 'ge', 10), cond('op', 'le', 70)] });
+  const players = FC.switchSearch(s, 'player', 'streaks', SEASONS, 2026);
+  assert.deepStrictEqual([players.conds, players.one, players.active], [[], true, true]);
+  const games = FC.switchSearch(s, 'team', 'games', SEASONS, 2026);
+  assert.deepStrictEqual([games.mode, games.one, games.active, games.conds.length], ['games', false, false, 2]);
+});
+
+test('summarizeSearch names the combination and the streak switches', () => {
+  const sum = o => FC.summarizeSearch(search(o));
+  assert.strictEqual(sum({ who: 'team', conds: [cond('mar', 'ge', 30)] }), 'Team games \u00B7 Margin \u2265 30 \u00B7 2020');
+  assert.strictEqual(sum({ who: 'team', mode: 'streaks', res: 'W', one: true, active: true }),
+    'Team streaks \u00B7 Wins \u00B7 2020 \u00B7 Within one season \u00B7 Active only');
+  assert.strictEqual(sum({ mode: 'streaks', conds: [cond('pts', 'ge', 20)] }), 'Player streaks \u00B7 PTS \u2265 20 \u00B7 2020');
 });

@@ -1,10 +1,19 @@
 import copy
+from pathlib import Path
 
 import pandas as pd
+import pytest
 
+import coach_pages
 import player_games
 from fetch_player_career_stats import career_summary
-from player_pages import FINDER_COLS, GAME_COLS, box_season_row, fill_gaps, find_aliases, finder_season, game_file, season_mismatches
+from player_pages import (
+    FINDER_COLS, FINDER_TEAM_COLS, GAME_COLS, box_season_row, fill_gaps, find_aliases, finder_season,
+    finder_team_season, game_file, season_mismatches,
+)
+from season_config import COMPLETED_SEASONS
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _g(**kw):
@@ -210,3 +219,63 @@ def test_records_rankings_keeps_top_25():
     players = {f'P{i:02d}': _rec_player(f'P{i}', 100, [], ppg=float(i)) for i in range(30)}
     avg = records_rankings(players)['career']['0']['scoring']['avg']
     assert len(avg) == 25 and avg[0] == ['P29', 29.0] and avg[-1] == ['P05', 5.0]
+
+
+def _team_rows(gamecode=1, season=2008, minutes=(100.0, 100.0), teams=('IST', 'BAR'), date='2008-10-20'):
+    """One game, two players a team; the home side scored 85, one point more than its players."""
+    rows = []
+    for team, opp, home, m in ((teams[0], teams[1], True, minutes[0]), (teams[1], teams[0], False, minutes[1])):
+        for i in (1, 2):
+            rows.append(dict(season=season, gamecode=gamecode, date=date, team=team, opp=opp, home=home, won=home,
+                             team_pts=85 if home else 70, opp_pts=70 if home else 85, player_id=f'{team}{i}',
+                             minutes=m, pts=42 if home else 35, reb=3 * i, ast=i, fg3m=i))
+    return rows
+
+
+def _column(f, name):
+    return f['data'][f['cols'].index(name)]
+
+
+def test_finder_team_season_sums_players_and_keeps_the_official_score():
+    f = finder_team_season(2008, _df(*_team_rows()))
+    assert f['season'] == 2008 and f['cols'] == FINDER_TEAM_COLS and len(f['data']) == len(FINDER_TEAM_COLS)
+    assert _column(f, 'team') == ['IST', 'BAR']                 # one row a team, home first
+    assert _column(f, 'opp') == ['BAR', 'IST']
+    assert _column(f, 'home') == [1, 0] and _column(f, 'won') == [1, 0]
+    assert _column(f, 'tp') == [85, 70] and _column(f, 'op') == [70, 85]      # IST's players have 84
+    assert _column(f, 'reb') == [9, 9] and _column(f, 'ast') == [3, 3] and _column(f, 'fg3m') == [3, 3]
+    assert all(type(v) is int for v in _column(f, 'reb') + _column(f, 'gc') + _column(f, 'ot'))
+
+
+def test_finder_team_season_orders_by_date_then_gamecode():
+    rows = (_team_rows(gamecode=3, date='2008-10-27') + _team_rows(gamecode=2, teams=('PAN', 'OLY'))
+            + _team_rows(gamecode=1))
+    f = finder_team_season(2008, _df(*rows))
+    assert _column(f, 'gc') == [1, 1, 2, 2, 3, 3]
+    assert _column(f, 'team') == ['IST', 'BAR', 'PAN', 'OLY', 'IST', 'BAR']
+
+
+@pytest.mark.parametrize('minutes,ot', [((100.0, 100.0), 0), ((112.5, 112.5), 1), ((112.5, 107.5), 1),
+                                        ((125.0, 100.0), 0)])
+def test_finder_team_season_counts_overtimes(minutes, ot):
+    # two players a team, so the team totals are twice these; the shorter total counts, as in coach_pages
+    f = finder_team_season(2008, _df(*_team_rows(minutes=minutes)))
+    assert _column(f, 'ot') == [ot, ot]
+
+
+def test_finder_team_season_leaves_out_annulled_games():
+    rows = (_team_rows(gamecode=1, season=2021, teams=('CSK', 'BAR'))
+            + _team_rows(gamecode=2, season=2021, teams=('PAN', 'CSK'))
+            + _team_rows(gamecode=3, season=2021, teams=('PAN', 'BAR')))
+    f = finder_team_season(2021, _df(*rows))
+    assert _column(f, 'gc') == [3, 3]
+
+
+def test_finder_team_overtimes_match_coach_pages():
+    season = COMPLETED_SEASONS[-1]
+    games = pd.read_csv(ROOT / 'data_cache' / f'player_games_{season}.csv', dtype=player_games.DTYPES)
+    f = finder_team_season(season, games)
+    got = dict(zip(zip(_column(f, 'gc'), _column(f, 'team')), _column(f, 'ot')))
+    tg = coach_pages.team_games(games[coach_pages.USECOLS])
+    want = {(int(g), t): int(o) for g, t, o in zip(tg['gamecode'], tg['team'], tg['ot'])}
+    assert got == want and any(got.values())

@@ -216,7 +216,9 @@ def test_build_writes_finder_files(tmp_path):
     index = json.loads((fdir / 'index.json').read_text(encoding='utf-8'))
     assert index['seasons'] == [2008] and index['teams'] == ['BAR', 'IST']   # team and opp codes
     assert index['current'] == CURRENT_SEASON
-    assert rep['finder_written'] == 3
+    teams = json.loads((fdir / 'teams' / '2008.json').read_text(encoding='utf-8'))
+    assert teams['season'] == 2008 and teams['data'][teams['cols'].index('team')] == ['IST']
+    assert rep['finder_written'] == 4
 
 
 def test_finder_index_has_team_names(tmp_path):
@@ -242,10 +244,13 @@ def test_finder_uses_aliased_codes(tmp_path):
 def test_finder_files_are_byte_identical_on_rerun(tmp_path):
     kw = _setup(tmp_path, ROWS)
     build(**kw)
-    before = {p.name: p.read_bytes() for p in (tmp_path / 'finder').iterdir()}
+    def files():
+        return {p.relative_to(tmp_path).as_posix(): p.read_bytes() for p in (tmp_path / 'finder').rglob('*.json')}
+    before = files()
+    assert 'finder/teams/2008.json' in before
     rep = build(**kw)
-    assert {p.name: p.read_bytes() for p in (tmp_path / 'finder').iterdir()} == before
-    assert rep['finder_written'] == 0 and rep['finder_unchanged'] == 3
+    assert files() == before
+    assert rep['finder_written'] == 0 and rep['finder_unchanged'] == 4
 
 
 def test_finder_not_written_when_required_csv_missing(tmp_path):

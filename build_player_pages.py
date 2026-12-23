@@ -10,7 +10,9 @@ import player_games
 from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
-from player_pages import fill_gaps, find_aliases, finder_season, game_file, records_rankings
+from player_pages import (
+    fill_gaps, find_aliases, finder_season, finder_team_season, game_file, records_rankings,
+)
 from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
@@ -212,7 +214,8 @@ def _write_careers(careers_dir, players, report):
 
 
 def _write_finder(finder_dir, games, new_players, report, names_by_season):
-    """Per-season finder files, players.json (code -> name) and index.json, from the alias-remapped games."""
+    """Per-season player and team finder files, players.json (code -> name) and index.json, from the
+    alias-remapped games."""
     def put(name, obj):
         key = 'finder_written' if _write_if_changed(os.path.join(finder_dir, name), _dump(obj)) \
             else 'finder_unchanged'
@@ -220,7 +223,9 @@ def _write_finder(finder_dir, games, new_players, report, names_by_season):
 
     seasons = sorted({int(s) for s in games['season'].dropna()})
     for season in seasons:
-        put(f'{season}.json', finder_season(season, games[games['season'] == season]))
+        sg = games[games['season'] == season]
+        put(f'{season}.json', finder_season(season, sg))
+        put(os.path.join('teams', f'{season}.json'), finder_team_season(season, sg))
 
     latest = games.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
     csv_names = dict(zip(latest['player_id'], latest['player_name']))

@@ -6,6 +6,8 @@ import re
 
 import pandas as pd
 
+import clubs
+import coach_pages
 from fetch_player_career_stats import (
     build_name_index, career_summary, normalize_name, season_label,
 )
@@ -27,6 +29,12 @@ _BOOL = {'home', 'won', 'st'}
 FINDER_COLS = ['p', 'gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'sec', 'pts',
                'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov',
                'blk', 'pf', 'pir', 'pm']
+
+# Game Finder team files: one row per team per game, the official score and the players' box scores added up
+FINDER_TEAM_COLS = ['gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'ot', 'fg2m', 'fg2a',
+                    'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov', 'blk', 'pf', 'pir']
+_TEAM_FIRST = ['date', 'ph', 'rd', 'opp', 'home', 'won', 'tp', 'op']
+_TEAM_SUMS = FINDER_TEAM_COLS[FINDER_TEAM_COLS.index('fg2m'):]
 
 
 def _pct(made, att):
@@ -183,6 +191,21 @@ def finder_season(season, sg):
         else:
             data.append([_cell(c, v) for v in g[_SRC[c]]])
     return {'season': int(season), 'cols': list(FINDER_COLS), 'data': data}
+
+
+def finder_team_season(season, sg):
+    """Column-major team file for one season's player rows, without annulled games: {'season', 'cols', 'data'},
+    rows ordered by date, gamecode, home team first."""
+    g = clubs.counted(sg)
+    tg = g.groupby(['gamecode', 'team'], as_index=False).agg(
+        **{c: (_SRC[c], 'first') for c in _TEAM_FIRST},
+        **{c: (_SRC[c], 'sum') for c in _TEAM_SUMS}, minutes=('minutes', 'sum'))
+    other = tg[['gamecode', 'team', 'minutes']].rename(columns={'team': 'opp', 'minutes': 'o_minutes'})
+    tg = tg.merge(other, on=['gamecode', 'opp'], how='left').rename(columns={'gamecode': 'gc'})
+    tg['ot'] = coach_pages.overtimes(tg['minutes'], tg['o_minutes'])
+    tg = tg.sort_values(['date', 'gc', 'home'], ascending=[True, True, False], kind='stable')
+    return {'season': int(season), 'cols': list(FINDER_TEAM_COLS),
+            'data': [[_cell(c, v) for v in tg[c]] for c in FINDER_TEAM_COLS]}
 
 
 # ── All-Time Records (records.html) ───────────────────────────────────────────

@@ -1,5 +1,5 @@
-/* Pure logic for the Game Finder: decode season files, filter, sort, group and
-   encode/decode the search as a URL query. No DOM, no fetch.
+/* Pure logic for the Game Finder: decode season files, filter, sort, group, switch between
+   players and teams or games and streaks, and encode/decode the search as a URL query. No DOM, no fetch.
    Defines one browser global, FinderCore; also exported for Node. */
 
 (function () {
@@ -11,17 +11,28 @@
     ['fg3m', '3PM'], ['fg3a', '3PA'], ['fg2m', '2PM'], ['fg2a', '2PA'], ['ftm', 'FTM'],
     ['fta', 'FTA'], ['min', 'MIN'], ['pm', '+/-'],
   ];
-  const STATS = {};
-  STAT_DEFS.forEach(([k, label]) => {
-    STATS[k] = k === 'min'
-      ? { label, get: r => r.sec / 60 }
-      : { label, get: r => r[k] };
-  });
+  const TEAM_STAT_DEFS = [
+    ['pts', 'PTS'], ['op', 'Opp PTS'], ['mar', 'Margin'], ['reb', 'REB'], ['oreb', 'OREB'], ['dreb', 'DREB'],
+    ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK'], ['tov', 'TOV'], ['pf', 'PF'], ['pir', 'PIR'],
+    ['fg3m', '3PM'], ['fg3a', '3PA'], ['fg2m', '2PM'], ['fg2a', '2PA'], ['ftm', 'FTM'], ['fta', 'FTA'],
+  ];
+  function statTable(defs) {
+    const out = {};
+    defs.forEach(([k, label]) => {
+      out[k] = k === 'min'
+        ? { label, get: r => r.sec / 60 }
+        : { label, get: r => r[k] };
+    });
+    return out;
+  }
+  const STATS = statTable(STAT_DEFS);
+  const TEAM_STATS = statTable(TEAM_STAT_DEFS);
+  const statsFor = who => (who === 'team' ? TEAM_STATS : STATS);
 
   const PHASES = ['RS', 'TS', 'PI', 'PO', 'FF'];
   const PHASE_LABELS = { RS: 'Regular season', TS: 'Top 16', PI: 'Play-in', PO: 'Playoffs', FF: 'Final Four' };
   const MAX_CONDS = 6;
-  const RAW_SORT_KEYS = ['date', 'team', 'opp', 'won', 'st'];
+  const RAW_SORT_KEYS = { player: ['date', 'team', 'opp', 'won', 'st'], team: ['date', 'team', 'opp', 'won', 'ot'] };
   const TEN_STATS = ['pts', 'reb', 'ast', 'stl', 'blk'];
 
   const FINDER_COLS = ['p', 'gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'sec',
@@ -50,6 +61,26 @@
     return out;
   }
 
+  // One row per team per game; `p` is the team code, so sorting and grouping work as for players.
+  function decodeTeamSeason(file) {
+    const cols = file.cols;
+    const n = (file.data[0] || []).length;
+    const d = {};
+    cols.forEach((c, j) => { d[c] = file.data[j]; });
+    const out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      out[i] = {
+        season: file.season,
+        p: d.team[i], gc: d.gc[i], date: d.date[i], ph: d.ph[i], rd: d.rd[i], team: d.team[i], opp: d.opp[i],
+        home: d.home[i], won: d.won[i], tp: d.tp[i], op: d.op[i], ot: d.ot[i], pts: d.tp[i], mar: d.tp[i] - d.op[i],
+        fg2m: d.fg2m[i], fg2a: d.fg2a[i], fg3m: d.fg3m[i], fg3a: d.fg3a[i], ftm: d.ftm[i], fta: d.fta[i],
+        oreb: d.oreb[i], dreb: d.dreb[i], reb: d.reb[i], ast: d.ast[i], stl: d.stl[i], tov: d.tov[i],
+        blk: d.blk[i], pf: d.pf[i], pir: d.pir[i],
+      };
+    }
+    return out;
+  }
+
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // Same output as the career game log's date (player.js gcDate); unparseable input comes back as text.
   function formatDate(iso) {
@@ -61,11 +92,17 @@
     return TEN_STATS.reduce((n, k) => n + (row[k] >= 10 ? 1 : 0), 0);
   }
 
+  // The Final Four is played on neutral ground, whoever is listed as the home team.
+  function isNeutral(row) {
+    return row.ph === 'FF';
+  }
+
   function matchRow(row, s) {
     if (row.season != null && (row.season < s.from || row.season > s.to)) return false;
     if (s.phases.length && s.phases.indexOf(row.ph) < 0) return false;
     if (s.team && row.team !== s.team) return false;
     if (s.opp && row.opp !== s.opp) return false;
+    if (s.ha && isNeutral(row)) return false;
     if (s.ha === 'home' && !row.home) return false;
     if (s.ha === 'away' && row.home) return false;
     if (s.res === 'W' && !row.won) return false;
@@ -74,8 +111,9 @@
     if (s.role === 'bench' && row.st) return false;
     if (s.player && row.p !== s.player) return false;
     if (s.td ? tens(row) < 3 : (s.dd && tens(row) < 2)) return false;
+    const stats = statsFor(s.who);
     for (const c of s.conds) {
-      const v = STATS[c.stat].get(row);
+      const v = stats[c.stat].get(row);
       if (c.op === 'ge' ? !(v >= c.val) : !(v <= c.val)) return false;
     }
     return true;
@@ -105,13 +143,15 @@
       || cmp(b.date, a.date) || cmp(a.gc, b.gc) || cmp(a.p, b.p));
   }
 
-  function groupByPlayer(rows, s) {
+  // Matching games per player, or per team.
+  function groupBySubject(rows, s) {
     const c = s.conds[0];
     const stat = c ? c.stat : 'pts';
     const higher = !c || c.op === 'ge';
     const by = new Map();
+    const def = statsFor(s.who)[stat];
     rows.forEach(r => {
-      const v = STATS[stat].get(r);
+      const v = def.get(r);
       const g = by.get(r.p);
       if (!g) {
         by.set(r.p, { p: r.p, games: 1, first: r.date, last: r.date, best: v });
@@ -134,15 +174,20 @@
   function baseSearch(from, to) {
     return {
       from, to, phases: [], team: '', opp: '', ha: '', res: '', role: '', dd: false, td: false,
-      player: '', conds: [], view: 'games', sort: null,
+      player: '', conds: [], view: 'games', sort: null, who: 'player', mode: 'games', one: false, active: false,
     };
   }
 
-  function defaultSearch(seasons, current) {
+  // Games open on the latest season, streaks on all of them.
+  function defaultSearch(seasons, current, who = 'player', mode = 'games') {
     const ok = seasons.filter(y => y <= current);
     const y = ok.length ? Math.max.apply(null, ok) : Math.max.apply(null, seasons);
-    const s = baseSearch(y, y);
-    s.conds = [{ stat: 'pts', op: 'ge', val: 30 }];
+    const streaks = mode === 'streaks';
+    const s = baseSearch(streaks ? Math.min.apply(null, seasons) : y, streaks ? Math.max.apply(null, seasons) : y);
+    s.who = who;
+    s.mode = mode;
+    if (who === 'team' && streaks) s.res = 'W';
+    else s.conds = [{ stat: 'pts', op: 'ge', val: who === 'team' ? 110 : streaks ? 20 : 30 }];
     return s;
   }
 
@@ -153,8 +198,30 @@
     return Object.assign({}, s, { from: y, to: y });
   }
 
+  // Is this still a default (or the season it fell back to), whatever the view and sort?
+  function isDefault(s, seasons, current) {
+    const key = x => encodeSearch(Object.assign({}, x, { view: 'games', sort: null }));
+    const dflt = defaultSearch(seasons, current, s.who, s.mode);
+    const fb = fallbackSearch(dflt, seasons);
+    return key(s) === key(dflt) || (!!fb && key(s) === key(fb));
+  }
+
+  // The search after a switch: an untouched default gives the other default, a changed search keeps what applies.
+  function switchSearch(s, who, mode, seasons, current) {
+    if (isDefault(s, seasons, current)) return defaultSearch(seasons, current, who, mode);
+    const stats = statsFor(who);
+    const out = Object.assign({}, s, {
+      who, mode, view: 'games', sort: null, conds: s.conds.filter(c => has(stats, c.stat)),
+    });
+    if (who === 'team') Object.assign(out, { role: '', dd: false, td: false, player: '' });
+    if (mode !== 'streaks') Object.assign(out, { one: false, active: false });
+    return out;
+  }
+
   function encodeSearch(s) {
     const q = new URLSearchParams();
+    if (s.who === 'team') q.set('who', 'team');
+    if (s.mode === 'streaks') q.set('mode', 'streaks');
     q.set('from', String(s.from));
     q.set('to', String(s.to));
     if (s.phases.length) q.set('ph', s.phases.join(','));
@@ -167,22 +234,36 @@
     if (s.td) q.set('td', '1');
     if (s.player) q.set('p', s.player);
     s.conds.forEach(c => q.append('c', c.stat + ':' + c.op + ':' + c.val));
-    if (s.view === 'players') q.set('view', 'players');
+    if (s.one) q.set('one', '1');
+    if (s.active) q.set('active', '1');
+    if (s.view !== 'games') q.set('view', s.view);
     if (s.sort) q.set('sort', s.sort.key + ':' + s.sort.dir);
     return q.toString();
   }
 
-  function parseCond(text) {
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+  function parseCond(text, stats) {
     const parts = String(text).split(':');
     if (parts.length !== 3) return null;
     const [stat, op, raw] = parts;
-    if (!Object.prototype.hasOwnProperty.call(STATS, stat)) return null;
+    if (!has(stats, stat)) return null;
     if (op !== 'ge' && op !== 'le') return null;
     if (raw.trim() === '') return null;
     const val = Number(raw);
     if (!Number.isFinite(val)) return null;
     return { stat, op, val };
   }
+
+  function parseSort(text, who) {
+    const [key, dir, extra] = String(text || '').split(':');
+    if ((dir !== 'asc' && dir !== 'desc') || extra !== undefined) return null;
+    return has(statsFor(who), key) || RAW_SORT_KEYS[who].indexOf(key) >= 0 ? { key, dir } : null;
+  }
+
+  const whoOf = q => (q.get('who') === 'team' ? 'team' : 'player');
+  // The name of the grouped view: games by player, or by team.
+  const groupView = who => (who === 'team' ? 'teams' : 'players');
 
   function decodeSearch(query, seasons, current) {
     const q = new URLSearchParams(String(query || '').replace(/^\?/, ''));
@@ -199,6 +280,8 @@
     from = Math.min(Math.max(from, lo), hi);
     to = Math.min(Math.max(to, lo), hi);
     const s = baseSearch(from, to);
+    s.who = whoOf(q);
+    s.mode = q.get('mode') === 'streaks' ? 'streaks' : 'games';
 
     const ph = (q.get('ph') || '').split(',');
     s.phases = PHASES.filter(p => ph.indexOf(p) >= 0);
@@ -208,18 +291,20 @@
     s.ha = ha === 'home' || ha === 'away' ? ha : '';
     const res = q.get('res');
     s.res = res === 'W' || res === 'L' ? res : '';
-    const role = q.get('role');
-    s.role = role === 'starter' || role === 'bench' ? role : '';
-    s.dd = q.get('dd') === '1';
-    s.td = q.get('td') === '1';
-    s.player = q.get('p') || '';
-    s.conds = q.getAll('c').map(parseCond).filter(Boolean).slice(0, MAX_CONDS);
-    s.view = q.get('view') === 'players' ? 'players' : 'games';
-    const sort = (q.get('sort') || '').split(':');
-    if (sort.length === 2 && (sort[1] === 'asc' || sort[1] === 'desc')
-        && (Object.prototype.hasOwnProperty.call(STATS, sort[0]) || RAW_SORT_KEYS.indexOf(sort[0]) >= 0)) {
-      s.sort = { key: sort[0], dir: sort[1] };
+    if (s.who === 'player') {
+      const role = q.get('role');
+      s.role = role === 'starter' || role === 'bench' ? role : '';
+      s.dd = q.get('dd') === '1';
+      s.td = q.get('td') === '1';
+      s.player = q.get('p') || '';
     }
+    s.conds = q.getAll('c').map(c => parseCond(c, statsFor(s.who))).filter(Boolean).slice(0, MAX_CONDS);
+    if (s.mode === 'streaks') {
+      s.one = q.get('one') === '1';
+      s.active = q.get('active') === '1';
+    }
+    s.view = q.get('view') === groupView(s.who) ? groupView(s.who) : 'games';
+    s.sort = parseSort(q.get('sort'), s.who);
     return s;
   }
 
@@ -228,23 +313,28 @@
   function hasSearchParams(query) {
     const q = new URLSearchParams(String(query || '').replace(/^\?/, ''));
     const num = v => v != null && v.trim() !== '' && Number.isFinite(Number(v));
-    const sort = (q.get('sort') || '').split(':');
-    return num(q.get('from')) || num(q.get('to'))
+    const who = whoOf(q);
+    return who === 'team' || q.get('mode') === 'streaks'
+      || num(q.get('from')) || num(q.get('to'))
       || (q.get('ph') || '').split(',').some(p => PHASES.indexOf(p) >= 0)
       || !!q.get('team') || !!q.get('opp') || !!q.get('p')
       || ['home', 'away'].indexOf(q.get('ha')) >= 0
       || ['W', 'L'].indexOf(q.get('res')) >= 0
       || ['starter', 'bench'].indexOf(q.get('role')) >= 0
       || FLAG_KEYS.some(k => q.get(k) === '1')
-      || q.getAll('c').some(c => parseCond(c))
-      || q.get('view') === 'players'
-      || (sort.length === 2 && (sort[1] === 'asc' || sort[1] === 'desc')
-          && (Object.prototype.hasOwnProperty.call(STATS, sort[0]) || RAW_SORT_KEYS.indexOf(sort[0]) >= 0));
+      || q.getAll('c').some(c => parseCond(c, statsFor(who)))
+      || q.get('view') === groupView(who)
+      || !!parseSort(q.get('sort'), who);
   }
 
   const HA_LABELS = { home: 'Home', away: 'Away' };
   const RES_LABELS = { W: 'Wins', L: 'Losses' };
   const ROLE_LABELS = { starter: 'Starters', bench: 'Bench' };
+
+  function condText(c, who) {
+    const def = statsFor(who)[c.stat];
+    return (def ? def.label : c.stat) + ' ' + (c.op === 'le' ? '\u2264' : '\u2265') + ' ' + c.val;
+  }
 
   // One-line description of a search, for the collapsed form on phones.
   // `names` supplies display text: { season(y), team(code), player(code) }.
@@ -254,11 +344,10 @@
     const team = n.team || String;
     const player = n.player || String;
     const parts = [];
+    if (s.who === 'team') parts.push(s.mode === 'streaks' ? 'Team streaks' : 'Team games');
+    else if (s.mode === 'streaks') parts.push('Player streaks');
     if (s.player) parts.push(player(s.player));
-    s.conds.forEach(c => {
-      const def = STATS[c.stat];
-      parts.push((def ? def.label : c.stat) + ' ' + (c.op === 'le' ? '\u2264' : '\u2265') + ' ' + c.val);
-    });
+    s.conds.forEach(c => parts.push(condText(c, s.who)));
     if (s.dd) parts.push('Double-double');
     if (s.td) parts.push('Triple-double');
     if (s.team) parts.push(team(s.team));
@@ -268,13 +357,16 @@
     if (ROLE_LABELS[s.role]) parts.push(ROLE_LABELS[s.role]);
     if (s.phases.length) parts.push(s.phases.map(p => PHASE_LABELS[p] || p).join(', '));
     parts.push(s.from === s.to ? season(s.from) : season(s.from) + ' to ' + season(s.to));
+    if (s.one) parts.push('Within one season');
+    if (s.active) parts.push('Active only');
     return parts.join(' \u00B7 ');
   }
 
   const api = {
-    STATS, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, tens, matchRow, filterRows,
-    defaultSort, sortRows, groupByPlayer, encodeSearch, decodeSearch, defaultSearch,
-    fallbackSearch, seasonsInRange, hasSearchParams, formatDate, summarizeSearch,
+    STATS, TEAM_STATS, statsFor, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, decodeTeamSeason, tens,
+    isNeutral, matchRow, filterRows, defaultSort, sortRows, groupBySubject, groupByPlayer: groupBySubject,
+    encodeSearch, decodeSearch, defaultSearch, isDefault, switchSearch, fallbackSearch, seasonsInRange,
+    hasSearchParams, formatDate, condText, summarizeSearch,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

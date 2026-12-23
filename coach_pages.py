@@ -48,11 +48,16 @@ def _r(x, nd):
 
 # ── Team-games ───────────────────────────────────────────────────────────────
 
-def team_games(pg):
-    """One row per team per game in playing order: result, stage, overtime flag and the style metrics.
+def overtimes(minutes, o_minutes):
+    """Overtimes of each game from the two teams' player minutes.
 
-    Overtimes come from the shorter of the two teams' player minutes: some old box scores miss players or credit
-    too many minutes to one team, and the shorter total always matches the play-by-play."""
+    The shorter total counts: some old box scores miss players or credit too many minutes to one team, and the
+    shorter total always matches the play-by-play."""
+    return ((np.fmin(minutes, o_minutes) / 5 - 40) / 5).round().clip(lower=0).astype(int)
+
+
+def team_games(pg):
+    """One row per team per game in playing order: result, stage, overtime flag and the style metrics."""
     pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES, _bench=pg['minutes'].where(~pg['starter'].astype(bool), 0.0))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
@@ -65,8 +70,7 @@ def team_games(pg):
         tg[c] = tg[c].astype(float)
     tg['home'], tg['won'] = tg['home'].astype(bool), tg['won'].astype(bool)
     tg['margin'] = tg['team_pts'] - tg['opp_pts']
-    shorter = tg[['minutes', 'o_minutes']].min(axis=1)
-    tg['ot'] = ((shorter / 5 - 40) / 5).round().clip(lower=0).astype(int)
+    tg['ot'] = overtimes(tg['minutes'], tg['o_minutes'])
 
     def poss(p):
         return tg[p + 'fg2a'] + tg[p + 'fg3a'] + 0.44 * tg[p + 'fta'] - tg[p + 'oreb'] + tg[p + 'tov']
