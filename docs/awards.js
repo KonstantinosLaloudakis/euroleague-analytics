@@ -5,7 +5,6 @@
 
 const AW_DIR = 'data/awards/';
 const MOST_SHOWN = 25;
-const RS_TROPHY = 2024;   // since then the Top Scorer trophy is given after the regular season (awards.RS_TROPHY)
 
 const aw = { index: null, details: null, all: false, rows: {} };
 
@@ -44,8 +43,7 @@ function who(row) {
 /* The numbers beside a winner. Under the first line: impact for MVP and All-EuroLeague winners, a coach's rating. */
 function numbersHtml(row, x) {
   if (row.s < aw.index.numbers_from) return '<div class="aw-nums"><span class="aw-none">before our data</span></div>';
-  let main = A.numbers(row.a, x), second = row.a === 'mvp' || row.a === 'first' || row.a === 'second' ? A.numbers('impact', x) : '';
-  if (row.a === 'coach') [main, second = ''] = main.split(/ \u00b7 (?=rating )/);
+  const [main, second] = A.lines(row.a, x);
   return '<div class="aw-nums">' + (main ? '<span>' + esc(main) + '</span>' : '<span class="aw-none">&ndash;</span>')
     + (second ? '<span class="aw-second">' + esc(second) + '</span>' : '') + '</div>';
 }
@@ -118,15 +116,15 @@ function seasonList(key) {
 /* ── What the numbers count ───────────────────────────────────── */
 
 const VOTERS = 'Voters also weigh team success, defence and big moments, which PIR does not show.';
-const PIR = 'PIR is the league&rsquo;s performance index, a game: regular season and Top 16. Impact includes the playoffs.';
+const PIR = 'PIR, the league&rsquo;s performance index, is averaged over the regular season and Top 16. Impact also counts the playoffs.';
 
 const NOTES = {
   mvp: PIR, all: PIR,
   f4mvp: 'Points and PIR are a game in that Final Four. The place is by PIR, among everyone who played in it.',
   defender: 'Defensive impact estimates the points a player saves the team per 100 possessions. Impact includes the playoffs.',
   rising: 'PIR a game in the regular season and Top 16. The place is among players under 22 on 1 July before the season.',
-  scorer: 'Points a game count the regular season, Top 16, play-in and playoffs, not the Final Four. From '
-    + C.season(RS_TROPHY) + ' the trophy is given after the regular season, so only the regular season counts.',
+  scorer: () => 'Points a game count the regular season, Top 16, play-in and playoffs, not the Final Four. From '
+    + C.season(aw.index.rs_trophy) + ' the trophy is given after the regular season, so only the regular season counts.',
   coach: 'Record and finish are the club&rsquo;s whole season. ' + RATING_NOTE,
 };
 
@@ -134,7 +132,7 @@ function awardTab(key) {
   const headline = key === 'mvp' ? A.headline(aw.rows.mvp) : '';
   return (headline ? '<p class="aw-headline">' + esc(headline) + '</p>' : '')
     + (key === 'mvp' || key === 'all' ? '<p class="cl-lead aw-voters">' + VOTERS + '</p>' : '')
-    + '<p class="cl-lead">' + NOTES[key] + '</p>' + seasonList(key);
+    + '<p class="cl-lead">' + (typeof NOTES[key] === 'function' ? NOTES[key]() : NOTES[key]) + '</p>' + seasonList(key);
 }
 
 /* ── Most honours ─────────────────────────────────────────────── */

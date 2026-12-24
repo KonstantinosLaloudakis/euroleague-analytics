@@ -75,8 +75,9 @@ def stamps(root):
 def test_the_index(root):
     assert ba.main([]) == 0
     d = read(root, 'index.json')
-    assert list(d) == ['first', 'numbers_from', 'not_awarded', 'rows', 'titles', 'names']
+    assert list(d) == ['first', 'numbers_from', 'not_awarded', 'rs_trophy', 'rows', 'titles', 'names']
     assert (d['first'], d['numbers_from'], d['not_awarded']) == (2004, 2016, [2019])
+    assert d['rs_trophy'] == ba.awards.RS_TROPHY
     assert d['rows'][0] == {'s': 2020, 'a': 'mvp', 'n': 'AAA, P0', 'c': 'AAA0', 't': 'AAA'}
     assert [r['a'] for r in d['rows'] if r['s'] == 2018] == [
         'mvp', 'f4mvp', 'first', 'first', 'defender', 'rising', 'scorer', 'coach']

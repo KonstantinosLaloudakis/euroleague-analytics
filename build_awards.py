@@ -12,7 +12,8 @@ listed club, is an error (exit 1, nothing written); such trouble with the curren
 A missing impact file or birth-date file only gives a warning.
 
 index.json: `rows` = every winner, newest season first (`n` = name: "LAST, FIRST" for a player, "First Last" for a coach as
-on the coach pages; `c` = code or null; `t` = club code, or its name; `one` = named by one source only), `titles` =
+on the coach pages; `c` = code or null; `t` = club code, or its name; `one` = named by one source only), `rs_trophy` =
+the first season whose Top Scorer counts the regular season only, `titles` =
 {player: [[season, club]]} from `numbers_from` on, `names` = theirs.
 details.json: per season with numbers, `lists` (the best five of each) and `win` = {award: [numbers]} in the order of the
 rows of `index.json`; a value is [number, place or null] and is left out when we have none.
@@ -84,11 +85,11 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     details = {}
     for s in played:
         if s in awards_history.WINNERS:
-            details[str(s)] = season_details(
-                s, pg[pg['season'] == s], [w for w in winners if w[0] == s], born, load_impact(s, data_dir, ('code', 'rapm', 'drapm', 'q', 'gp'), ('rapm', 'drapm')) or None, names,
-                {t: r for t, rs in team_rows.items() for r in rs if r['season'] == s})
+            impact = load_impact(s, data_dir, ('code', 'rapm', 'drapm', 'q', 'gp'), ('rapm', 'drapm')) or None
+            details[str(s)] = season_details(s, pg[pg['season'] == s], [w for w in winners if w[0] == s], born, impact, names,
+                                             {t: r for t, rs in team_rows.items() for r in rs if r['season'] == s})
     index = {'first': awards_history.FIRST, 'numbers_from': ALL_SEASONS[0],
-             'not_awarded': sorted(awards_history.NOT_AWARDED), 'rows': rows, 'titles': titles,
+             'not_awarded': sorted(awards_history.NOT_AWARDED), 'rs_trophy': awards.RS_TROPHY, 'rows': rows, 'titles': titles,
              'names': {c: names[c] for c in titles}}
     return {'index.json': index, 'details.json': details}
 

@@ -79,6 +79,15 @@ test('numbers: value and place, per award', () => {
   assert.equal(A.numbers('coach', { w: 3, l: 2, finish: 'po', rating: null, place: null, of: 20 }), '3–2 · Playoffs');
 });
 
+test('lines: what stands beside a winner, the second line apart', () => {
+  assert.deepEqual(A.lines('mvp', { gp: 15, pir: [15.7, 13], impact: [5.66, 2] }), ['15.7 PIR · 13th', 'Impact +5.66 · 2nd']);
+  assert.deepEqual(A.lines('defender', { gp: 15, def: [4.85, 1] }), ['Defensive impact +4.85 · 1st', '']);
+  assert.deepEqual(A.lines('coach', { w: 31, l: 12, finish: 'title', rating: 7.73, place: 1, of: 20 }), ['31–12 · Champions', 'rating +7.7, 1st of 20']);
+  assert.deepEqual(A.lines('coach', { w: 3, l: 2, finish: 'po', rating: null, place: null, of: 20 }), ['3–2 · Playoffs', '']);
+  assert.deepEqual(A.lines('coach', null), ['', '']);
+  assert.deepEqual(A.lines('mvp', null), ['', '']);
+});
+
 test('numbers: nothing for a missing number', () => {
   for (const key of ['mvp', 'first', 'impact', 'defender', 'rising', 'scorer', 'f4mvp', 'coach']) {
     for (const x of [null, undefined, {}, { gp: 0 }]) assert.equal(A.numbers(key, x), '', key);
@@ -89,12 +98,17 @@ test('most honours: awards and titles by player, coaches apart', () => {
   const list = A.mostHonours(INDEX);
   assert.deepEqual(list.map(p => [p.code, p.name, p.total, p.titles]), [
     ['P2', 'TWO, B', 4, 2],        // 1 MVP, 1 First Team, 2 titles
-    [null, 'Old Player', 2, 0],    // 1 MVP: as many as P1, and before it by name
     ['P1', 'ONE, A', 2, 0],
+    [null, 'Old Player', 2, 0],    // 1 MVP: as many as P1, and after it by surname
     ['P9', 'NINE, I', 1, 1],       // a champion without an award
     ['P3', 'THREE, C', 1, 0],
   ]);
   assert.deepEqual(list[0].counts, { mvp: 1, f4mvp: 0, first: 1, second: 0, defender: 0, rising: 0, scorer: 0 });
+});
+
+test('most honours: a name without a code sorts by surname, like the others', () => {
+  const index = { rows: [row(2020, 'mvp', null, 'Aaron Zulu'), row(2019, 'mvp', 'B', 'BAKER, C')], titles: {}, names: {} };
+  assert.deepEqual(A.mostHonours(index).map(p => p.name), ['BAKER, C', 'Aaron Zulu']);
 });
 
 test('most honours: on an equal total the MVPs decide first', () => {

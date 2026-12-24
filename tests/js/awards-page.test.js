@@ -5,7 +5,7 @@ const { open: openPage } = require('./page-harness.js');
 
 const row = (s, a, c, n, t, more) => ({ s, a, c, n, t, ...more });
 const INDEX = {
-  first: 2004, numbers_from: 2007, not_awarded: [2019],
+  first: 2004, numbers_from: 2007, not_awarded: [2019], rs_trophy: 2021,
   rows: [
     row(2025, 'mvp', '003469', 'VEZENKOV, SASHA', 'OLY'), row(2025, 'f4mvp', '013380', 'FOURNIER, EVAN', 'OLY'),
     row(2025, 'first', '003469', 'VEZENKOV, SASHA', 'OLY'), row(2025, 'second', '005791', 'TAVARES, WALTER', 'MAD'),
@@ -81,7 +81,7 @@ test('the MVP tab: headline, notes, seasons newest first, links', async () => {
   const html = panel(p), text = textOf(html);
   assert.match(text, /1 of 1 MVP since 2025-26 also led the league in PIR, and 0 of 1 was in the top ten by impact\./);
   assert.match(text, /Voters also weigh team success, defence and big moments, which PIR does not show\./);
-  assert.match(text, /Impact includes the playoffs\./);
+  assert.match(text, /PIR, the league’s performance index, is averaged over the regular season and Top 16\. Impact also counts the playoffs\./);
   assert.match(text, /2025-26 .*2019-20 Not awarded: the season was stopped .*2004-05/);
   assert.match(html, /href="player\.html\?code=003469"/);
   assert.match(html, /href="clubs\.html\?team=OLY&amp;season=2025"/);
@@ -172,4 +172,9 @@ test('the real files: every tab renders without an error', async () => {
     assert.deepEqual(p.errors, [], key);
     if (key !== 'most') assert.match(textOf(panel(p)), /2004-05/, key);
   }
+});
+
+test('the Top Scorer note takes the first regular-season trophy from the file', async () => {
+  const p = await open('?award=scorer');
+  assert.match(textOf(panel(p)), /From 2021-22 the trophy is given after the regular season/);
 });

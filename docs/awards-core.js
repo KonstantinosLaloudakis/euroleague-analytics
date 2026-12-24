@@ -78,22 +78,32 @@
   /* award, or 'impact' for the second number of an MVP or All-EuroLeague winner -> its list in x */
   const LIST = { mvp: 'pir', first: 'pir', second: 'pir', impact: 'impact', defender: 'def', rising: 'young', scorer: 'pts' };
 
-  function coachNumbers(x) {
-    if (x.w === undefined) return '';
+  /* [record and finish, rating] of a winning coach's club. */
+  function coachParts(x) {
+    if (!x || x.w === undefined) return ['', ''];
     const rating = x.rating === null ? '' : 'rating ' + C.signed(x.rating) + (x.place === null ? '' : ', ' + C.ordinal(x.place) + ' of ' + x.of);
-    return [C.wl(x.w, x.l), x.finish ? C.finishText(x.finish) : '', rating].filter(Boolean).join(' \u00b7 ');
+    return [[C.wl(x.w, x.l), x.finish ? C.finishText(x.finish) : ''].filter(Boolean).join(' \u00b7 '), rating];
   }
 
   /* The numbers beside a winner as one line; '' when we have none. */
   function numbers(key, x) {
     if (!x) return '';
-    if (key === 'coach') return coachNumbers(x);
+    if (key === 'coach') return coachParts(x).filter(Boolean).join(' \u00b7 ');
     if (key === 'f4mvp') return x.f4 ? x.pts.toFixed(1) + ' points, ' + x.f4[0].toFixed(1) + ' PIR' + placed(x.f4[1]) : '';
     const list = LIST[key], v = x[list];
     return v ? VALUE[list](v[0]) + placed(v[1]) : '';
   }
 
+  /* The same as [first line, second line]; the second is a coach's rating, or the impact of an MVP or All-EuroLeague winner. */
+  function lines(key, x) {
+    if (key === 'coach') return coachParts(x);
+    return [numbers(key, x), key === 'mvp' || TEAMS.includes(key) ? numbers('impact', x) : ''];
+  }
+
   /* ── Most honours ───────────────────────────────────────────── */
+
+  /* "LAST, FIRST" to sort by; a winner without a code is stored as "First Last". */
+  const surnameFirst = name => (name.includes(',') ? name : name.replace(/^(.*) (\S+)$/, '$2, $1'));
 
   /* Players by their awards and titles together, then MVPs, then name. A winner without a code is known by name. */
   function mostHonours(index) {
@@ -116,10 +126,11 @@
       p.titles = won.length;
       p.total += won.length;
     }
-    return [...players.values()].sort((a, b) => b.total - a.total || b.counts.mvp - a.counts.mvp || a.name.localeCompare(b.name));
+    return [...players.values()].sort((a, b) => b.total - a.total || b.counts.mvp - a.counts.mvp
+      || surnameFirst(a.name).localeCompare(surnameFirst(b.name)));
   }
 
-  const api = { AWARDS, TABS, parseAward, url, rows, headline, impact, numbers, mostHonours };
+  const api = { AWARDS, TABS, parseAward, url, rows, headline, impact, numbers, lines, mostHonours };
   if (typeof window !== 'undefined') window.AwardsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
