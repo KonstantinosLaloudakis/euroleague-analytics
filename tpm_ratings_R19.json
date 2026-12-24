@@ -10,6 +10,16 @@
         "TPM_Rank":1
     },
     {
+        "player.code":"011217",
+        "player.name":"TAYLOR, KAMERON",
+        "player.team.code":"PAM",
+        "gamesPlayed":19,
+        "mins_played":24.1394736842,
+        "Total_PM":184.0,
+        "TPM_40":16.0470947345,
+        "TPM_Rank":2
+    },
+    {
         "player.code":"013380",
         "player.name":"FOURNIER, EVAN",
         "player.team.code":"OLY",
@@ -17,17 +27,17 @@
         "mins_played":27.3125,
         "Total_PM":165.0,
         "TPM_40":15.1029748284,
-        "TPM_Rank":2
+        "TPM_Rank":3
     },
     {
-        "player.code":"011217",
-        "player.name":"TAYLOR, KAMERON",
+        "player.code":"010581",
+        "player.name":"OSETKOWSKI, DYLAN",
         "player.team.code":"PAM",
-        "gamesPlayed":18,
-        "mins_played":23.9555555556,
-        "Total_PM":159.0,
-        "TPM_40":14.7495361781,
-        "TPM_Rank":3
+        "gamesPlayed":19,
+        "mins_played":20.4754385965,
+        "Total_PM":134.0,
+        "TPM_40":13.7777396967,
+        "TPM_Rank":4
     },
     {
         "player.code":"011085",
@@ -37,17 +47,17 @@
         "mins_played":12.88,
         "Total_PM":44.0,
         "TPM_40":13.6645962733,
-        "TPM_Rank":4
+        "TPM_Rank":5
     },
     {
-        "player.code":"013385",
-        "player.name":"DIOP, OUSMANE",
-        "player.team.code":"MIL",
-        "gamesPlayed":12,
-        "mins_played":11.5541666667,
-        "Total_PM":47.0,
-        "TPM_40":13.5593220339,
-        "TPM_Rank":5
+        "player.code":"012608",
+        "player.name":"SHORTS, TJ",
+        "player.team.code":"PAM",
+        "gamesPlayed":19,
+        "mins_played":23.1271929825,
+        "Total_PM":143.0,
+        "TPM_40":13.017257728,
+        "TPM_Rank":6
     },
     {
         "player.code":"015400",
@@ -57,7 +67,7 @@
         "mins_played":19.8636363636,
         "Total_PM":70.0,
         "TPM_40":12.8146453089,
-        "TPM_Rank":6
+        "TPM_Rank":7
     },
     {
         "player.code":"003469",
@@ -67,27 +77,7 @@
         "mins_played":27.4088235294,
         "Total_PM":146.0,
         "TPM_40":12.5335336409,
-        "TPM_Rank":7
-    },
-    {
-        "player.code":"010581",
-        "player.name":"OSETKOWSKI, DYLAN",
-        "player.team.code":"PAM",
-        "gamesPlayed":18,
-        "mins_played":20.5787037037,
-        "Total_PM":116.0,
-        "TPM_40":12.5264341957,
         "TPM_Rank":8
-    },
-    {
-        "player.code":"012608",
-        "player.name":"SHORTS, TJ",
-        "player.team.code":"PAM",
-        "gamesPlayed":18,
-        "mins_played":23.0685185185,
-        "Total_PM":130.0,
-        "TPM_40":12.5230793931,
-        "TPM_Rank":9
     },
     {
         "player.code":"002968",
@@ -97,7 +87,7 @@
         "mins_played":11.8385416667,
         "Total_PM":58.0,
         "TPM_40":12.2481302244,
-        "TPM_Rank":10
+        "TPM_Rank":9
     },
     {
         "player.code":"014316",
@@ -107,17 +97,7 @@
         "mins_played":20.987962963,
         "Total_PM":113.0,
         "TPM_40":11.9645299334,
-        "TPM_Rank":11
-    },
-    {
-        "player.code":"004007",
-        "player.name":"DOBRIC, OGNJEN",
-        "player.team.code":"RED",
-        "gamesPlayed":17,
-        "mins_played":12.2009803922,
-        "Total_PM":62.0,
-        "TPM_40":11.95660908,
-        "TPM_Rank":12
+        "TPM_Rank":10
     },
     {
         "player.code":"014006",
@@ -127,7 +107,17 @@
         "mins_played":18.2725490196,
         "Total_PM":91.0,
         "TPM_40":11.7179954931,
-        "TPM_Rank":13
+        "TPM_Rank":11
+    },
+    {
+        "player.code":"013385",
+        "player.name":"DIOP, OUSMANE",
+        "player.team.code":"MIL",
+        "gamesPlayed":13,
+        "mins_played":11.3371794872,
+        "Total_PM":43.0,
+        "TPM_40":11.6702476535,
+        "TPM_Rank":12
     },
     {
         "player.code":"007027",
@@ -137,7 +127,27 @@
         "mins_played":22.884375,
         "Total_PM":105.0,
         "TPM_40":11.4707087259,
+        "TPM_Rank":13
+    },
+    {
+        "player.code":"004007",
+        "player.name":"DOBRIC, OGNJEN",
+        "player.team.code":"RED",
+        "gamesPlayed":18,
+        "mins_played":12.4351851852,
+        "Total_PM":64.0,
+        "TPM_40":11.4370811616,
         "TPM_Rank":14
+    },
+    {
+        "player.code":"007960",
+        "player.name":"DAVIDOVAC, DEJAN",
+        "player.team.code":"RED",
+        "gamesPlayed":16,
+        "mins_played":11.8583333333,
+        "Total_PM":53.0,
+        "TPM_40":11.1735769501,
+        "TPM_Rank":15
     },
     {
         "player.code":"014733",
@@ -147,7 +157,7 @@
         "mins_played":13.9884615385,
         "Total_PM":50.0,
         "TPM_40":10.9980753368,
-        "TPM_Rank":15
+        "TPM_Rank":16
     },
     {
         "player.code":"008987",
@@ -157,7 +167,7 @@
         "mins_played":21.0736842105,
         "Total_PM":110.0,
         "TPM_40":10.989010989,
-        "TPM_Rank":16
+        "TPM_Rank":17
     },
     {
         "player.code":"008384",
@@ -167,7 +177,7 @@
         "mins_played":15.0654761905,
         "Total_PM":57.0,
         "TPM_40":10.8099565389,
-        "TPM_Rank":17
+        "TPM_Rank":18
     },
     {
         "player.code":"002849",
@@ -177,7 +187,7 @@
         "mins_played":20.2466666667,
         "Total_PM":53.0,
         "TPM_40":10.4708594007,
-        "TPM_Rank":18
+        "TPM_Rank":19
     },
     {
         "player.code":"012610",
@@ -187,7 +197,17 @@
         "mins_played":25.2412280702,
         "Total_PM":124.0,
         "TPM_40":10.3423110339,
-        "TPM_Rank":19
+        "TPM_Rank":20
+    },
+    {
+        "player.code":"011218",
+        "player.name":"EVANS, KEENAN",
+        "player.team.code":"ZAL",
+        "gamesPlayed":12,
+        "mins_played":17.3513888889,
+        "Total_PM":53.0,
+        "TPM_40":10.181701753,
+        "TPM_Rank":21
     },
     {
         "player.code":"003941",
@@ -197,26 +217,6 @@
         "mins_played":14.9820512821,
         "Total_PM":49.0,
         "TPM_40":10.0633236351,
-        "TPM_Rank":20
-    },
-    {
-        "player.code":"013384",
-        "player.name":"BROOKS, ARMONI",
-        "player.team.code":"PAM",
-        "gamesPlayed":18,
-        "mins_played":21.6527777778,
-        "Total_PM":97.0,
-        "TPM_40":9.9550994227,
-        "TPM_Rank":21
-    },
-    {
-        "player.code":"011218",
-        "player.name":"EVANS, KEENAN",
-        "player.team.code":"ZAL",
-        "gamesPlayed":11,
-        "mins_played":17.2393939394,
-        "Total_PM":46.0,
-        "TPM_40":9.7029354895,
         "TPM_Rank":22
     },
     {
@@ -260,6 +260,16 @@
         "TPM_Rank":26
     },
     {
+        "player.code":"011706",
+        "player.name":"SAINT-SUPERY, MARIO",
+        "player.team.code":"PAM",
+        "gamesPlayed":16,
+        "mins_played":14.678125,
+        "Total_PM":53.0,
+        "TPM_40":9.0270385352,
+        "TPM_Rank":27
+    },
+    {
         "player.code":"007032",
         "player.name":"LO, MAODO",
         "player.team.code":"ZAL",
@@ -267,7 +277,7 @@
         "mins_played":11.5483333333,
         "Total_PM":26.0,
         "TPM_40":9.0056285178,
-        "TPM_Rank":27
+        "TPM_Rank":28
     },
     {
         "player.code":"011196",
@@ -277,17 +287,17 @@
         "mins_played":13.8277777778,
         "Total_PM":56.0,
         "TPM_40":8.9995982322,
-        "TPM_Rank":28
+        "TPM_Rank":29
     },
     {
-        "player.code":"005844",
-        "player.name":"PAPAGIANNIS, GEORGIOS",
-        "player.team.code":"IST",
-        "gamesPlayed":10,
-        "mins_played":12.135,
-        "Total_PM":27.0,
-        "TPM_40":8.8998763906,
-        "TPM_Rank":29
+        "player.code":"001518",
+        "player.name":"RICCI, GIAMPAOLO",
+        "player.team.code":"MIL",
+        "gamesPlayed":15,
+        "mins_played":13.6766666667,
+        "Total_PM":46.0,
+        "TPM_40":8.9690470388,
+        "TPM_Rank":30
     },
     {
         "player.code":"011194",
@@ -297,7 +307,7 @@
         "mins_played":15.7361111111,
         "Total_PM":63.0,
         "TPM_40":8.8967343336,
-        "TPM_Rank":30
+        "TPM_Rank":31
     },
     {
         "player.code":"012606",
@@ -307,7 +317,7 @@
         "mins_played":24.2,
         "Total_PM":86.0,
         "TPM_40":8.8842975207,
-        "TPM_Rank":31
+        "TPM_Rank":32
     },
     {
         "player.code":"011981",
@@ -317,7 +327,7 @@
         "mins_played":14.7592592593,
         "Total_PM":59.0,
         "TPM_40":8.8833124216,
-        "TPM_Rank":32
+        "TPM_Rank":33
     },
     {
         "player.code":"003842",
@@ -327,7 +337,7 @@
         "mins_played":22.8780701754,
         "Total_PM":95.0,
         "TPM_40":8.7419960891,
-        "TPM_Rank":33
+        "TPM_Rank":34
     },
     {
         "player.code":"007527",
@@ -337,17 +347,17 @@
         "mins_played":14.9981481481,
         "Total_PM":59.0,
         "TPM_40":8.7418199778,
-        "TPM_Rank":34
+        "TPM_Rank":35
     },
     {
-        "player.code":"007960",
-        "player.name":"DAVIDOVAC, DEJAN",
-        "player.team.code":"RED",
-        "gamesPlayed":15,
-        "mins_played":11.9833333333,
-        "Total_PM":39.0,
-        "TPM_40":8.6787204451,
-        "TPM_Rank":35
+        "player.code":"005844",
+        "player.name":"PAPAGIANNIS, GEORGIOS",
+        "player.team.code":"IST",
+        "gamesPlayed":11,
+        "mins_played":11.2560606061,
+        "Total_PM":27.0,
+        "TPM_40":8.7225736977,
+        "TPM_Rank":36
     },
     {
         "player.code":"009863",
@@ -357,7 +367,7 @@
         "mins_played":23.887962963,
         "Total_PM":93.0,
         "TPM_40":8.6514981201,
-        "TPM_Rank":36
+        "TPM_Rank":37
     },
     {
         "player.code":"007975",
@@ -367,7 +377,17 @@
         "mins_played":23.4894736842,
         "Total_PM":96.0,
         "TPM_40":8.6040779745,
-        "TPM_Rank":37
+        "TPM_Rank":38
+    },
+    {
+        "player.code":"013384",
+        "player.name":"BROOKS, ARMONI",
+        "player.team.code":"PAM",
+        "gamesPlayed":19,
+        "mins_played":21.6780701754,
+        "Total_PM":86.0,
+        "TPM_40":8.3518795776,
+        "TPM_Rank":39
     },
     {
         "player.code":"007200",
@@ -377,7 +397,7 @@
         "mins_played":20.2523809524,
         "Total_PM":59.0,
         "TPM_40":8.3235363273,
-        "TPM_Rank":38
+        "TPM_Rank":40
     },
     {
         "player.code":"014108",
@@ -387,7 +407,7 @@
         "mins_played":19.6122807018,
         "Total_PM":76.0,
         "TPM_40":8.158153681,
-        "TPM_Rank":39
+        "TPM_Rank":41
     },
     {
         "player.code":"014124",
@@ -397,7 +417,7 @@
         "mins_played":20.4833333333,
         "Total_PM":79.0,
         "TPM_40":8.1195666138,
-        "TPM_Rank":40
+        "TPM_Rank":42
     },
     {
         "player.code":"005791",
@@ -407,7 +427,7 @@
         "mins_played":20.6271929825,
         "Total_PM":77.0,
         "TPM_40":7.8588135233,
-        "TPM_Rank":41
+        "TPM_Rank":43
     },
     {
         "player.code":"006760",
@@ -417,7 +437,7 @@
         "mins_played":19.1931372549,
         "Total_PM":63.0,
         "TPM_40":7.7233488277,
-        "TPM_Rank":42
+        "TPM_Rank":44
     },
     {
         "player.code":"012712",
@@ -427,17 +447,7 @@
         "mins_played":16.2489583333,
         "Total_PM":48.0,
         "TPM_40":7.3850887877,
-        "TPM_Rank":43
-    },
-    {
-        "player.code":"012515",
-        "player.name":"TARPEY, TERRY",
-        "player.team.code":"PRS",
-        "gamesPlayed":14,
-        "mins_played":16.2988095238,
-        "Total_PM":42.0,
-        "TPM_40":7.362500913,
-        "TPM_Rank":44
+        "TPM_Rank":45
     },
     {
         "player.code":"004888",
@@ -447,7 +457,7 @@
         "mins_played":22.6192982456,
         "Total_PM":76.0,
         "TPM_40":7.0736058326,
-        "TPM_Rank":45
+        "TPM_Rank":46
     },
     {
         "player.code":"012788",
@@ -457,27 +467,7 @@
         "mins_played":21.6333333333,
         "Total_PM":72.0,
         "TPM_40":7.0067310032,
-        "TPM_Rank":46
-    },
-    {
-        "player.code":"012201",
-        "player.name":"MONEKE, CHIMA",
-        "player.team.code":"RED",
-        "gamesPlayed":16,
-        "mins_played":21.36875,
-        "Total_PM":57.0,
-        "TPM_40":6.6686165545,
         "TPM_Rank":47
-    },
-    {
-        "player.code":"011706",
-        "player.name":"SAINT-SUPERY, MARIO",
-        "player.team.code":"PAM",
-        "gamesPlayed":15,
-        "mins_played":14.3711111111,
-        "Total_PM":35.0,
-        "TPM_40":6.4945105922,
-        "TPM_Rank":48
     },
     {
         "player.code":"006896",
@@ -487,27 +477,27 @@
         "mins_played":13.3404761905,
         "Total_PM":30.0,
         "TPM_40":6.425129395,
+        "TPM_Rank":48
+    },
+    {
+        "player.code":"012201",
+        "player.name":"MONEKE, CHIMA",
+        "player.team.code":"RED",
+        "gamesPlayed":17,
+        "mins_played":21.5058823529,
+        "Total_PM":57.0,
+        "TPM_40":6.2363238512,
         "TPM_Rank":49
     },
     {
-        "player.code":"012640",
-        "player.name":"HIFI, NADIR",
-        "player.team.code":"PRS",
-        "gamesPlayed":15,
-        "mins_played":25.3544444444,
-        "Total_PM":61.0,
-        "TPM_40":6.4157062097,
+        "player.code":"010545",
+        "player.name":"SAKO, NEAL",
+        "player.team.code":"PAM",
+        "gamesPlayed":19,
+        "mins_played":17.9385964912,
+        "Total_PM":53.0,
+        "TPM_40":6.2200488998,
         "TPM_Rank":50
-    },
-    {
-        "player.code":"002328",
-        "player.name":"GRIGONIS, MARIUS",
-        "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":18.6814814815,
-        "Total_PM":52.0,
-        "TPM_40":6.1855670103,
-        "TPM_Rank":51
     },
     {
         "player.code":"012731",
@@ -517,7 +507,7 @@
         "mins_played":17.0885964912,
         "Total_PM":50.0,
         "TPM_40":6.1598480571,
-        "TPM_Rank":52
+        "TPM_Rank":51
     },
     {
         "player.code":"014802",
@@ -527,17 +517,17 @@
         "mins_played":15.1754385965,
         "Total_PM":44.0,
         "TPM_40":6.1040462428,
-        "TPM_Rank":53
+        "TPM_Rank":52
     },
     {
-        "player.code":"010391",
-        "player.name":"WEILER-BABB, NICK",
+        "player.code":"010568",
+        "player.name":"JONES, CHRIS",
         "player.team.code":"RED",
         "gamesPlayed":18,
-        "mins_played":19.4009259259,
-        "Total_PM":50.0,
-        "TPM_40":5.7271035174,
-        "TPM_Rank":54
+        "mins_played":21.0111111111,
+        "Total_PM":57.0,
+        "TPM_40":6.0285563194,
+        "TPM_Rank":53
     },
     {
         "player.code":"014731",
@@ -547,7 +537,7 @@
         "mins_played":12.1333333333,
         "Total_PM":17.0,
         "TPM_40":5.6043956044,
-        "TPM_Rank":55
+        "TPM_Rank":54
     },
     {
         "player.code":"011212",
@@ -557,7 +547,7 @@
         "mins_played":25.8938596491,
         "Total_PM":68.0,
         "TPM_40":5.5286425692,
-        "TPM_Rank":56
+        "TPM_Rank":55
     },
     {
         "player.code":"011204",
@@ -567,17 +557,7 @@
         "mins_played":13.9058823529,
         "Total_PM":31.0,
         "TPM_40":5.2453468697,
-        "TPM_Rank":57
-    },
-    {
-        "player.code":"010545",
-        "player.name":"SAKO, NEAL",
-        "player.team.code":"PAM",
-        "gamesPlayed":18,
-        "mins_played":17.8259259259,
-        "Total_PM":42.0,
-        "TPM_40":5.2358196551,
-        "TPM_Rank":58
+        "TPM_Rank":56
     },
     {
         "player.code":"009862",
@@ -587,7 +567,17 @@
         "mins_played":23.5375,
         "Total_PM":36.0,
         "TPM_40":5.0982474774,
-        "TPM_Rank":59
+        "TPM_Rank":57
+    },
+    {
+        "player.code":"010391",
+        "player.name":"WEILER-BABB, NICK",
+        "player.team.code":"RED",
+        "gamesPlayed":19,
+        "mins_played":19.5157894737,
+        "Total_PM":47.0,
+        "TPM_40":5.0701186624,
+        "TPM_Rank":58
     },
     {
         "player.code":"011247",
@@ -597,17 +587,7 @@
         "mins_played":22.6956140351,
         "Total_PM":54.0,
         "TPM_40":5.0090828277,
-        "TPM_Rank":60
-    },
-    {
-        "player.code":"010568",
-        "player.name":"JONES, CHRIS",
-        "player.team.code":"RED",
-        "gamesPlayed":17,
-        "mins_played":20.5529411765,
-        "Total_PM":43.0,
-        "TPM_40":4.9227246709,
-        "TPM_Rank":61
+        "TPM_Rank":59
     },
     {
         "player.code":"011231",
@@ -617,7 +597,7 @@
         "mins_played":18.5263157895,
         "Total_PM":42.0,
         "TPM_40":4.7727272727,
-        "TPM_Rank":62
+        "TPM_Rank":60
     },
     {
         "player.code":"005928",
@@ -627,17 +607,17 @@
         "mins_played":19.3,
         "Total_PM":32.0,
         "TPM_40":4.7372316802,
-        "TPM_Rank":63
+        "TPM_Rank":61
     },
     {
-        "player.code":"001518",
-        "player.name":"RICCI, GIAMPAOLO",
-        "player.team.code":"MIL",
-        "gamesPlayed":14,
-        "mins_played":13.5107142857,
-        "Total_PM":21.0,
-        "TPM_40":4.4409199048,
-        "TPM_Rank":64
+        "player.code":"012640",
+        "player.name":"HIFI, NADIR",
+        "player.team.code":"PRS",
+        "gamesPlayed":16,
+        "mins_played":25.40625,
+        "Total_PM":47.0,
+        "TPM_40":4.6248462485,
+        "TPM_Rank":62
     },
     {
         "player.code":"012774",
@@ -647,17 +627,17 @@
         "mins_played":24.2923076923,
         "Total_PM":35.0,
         "TPM_40":4.4331855605,
-        "TPM_Rank":65
+        "TPM_Rank":63
     },
     {
-        "player.code":"012403",
-        "player.name":"FAYE, MOUHAMED",
-        "player.team.code":"PRS",
-        "gamesPlayed":18,
-        "mins_played":17.4731481481,
-        "Total_PM":34.0,
-        "TPM_40":4.3240951725,
-        "TPM_Rank":66
+        "player.code":"015396",
+        "player.name":"KOLOKO, CHRISTIAN",
+        "player.team.code":"RED",
+        "gamesPlayed":12,
+        "mins_played":18.5222222222,
+        "Total_PM":24.0,
+        "TPM_40":4.3191361728,
+        "TPM_Rank":64
     },
     {
         "player.code":"013855",
@@ -667,17 +647,7 @@
         "mins_played":16.6435897436,
         "Total_PM":23.0,
         "TPM_40":4.2520412879,
-        "TPM_Rank":67
-    },
-    {
-        "player.code":"015396",
-        "player.name":"KOLOKO, CHRISTIAN",
-        "player.team.code":"RED",
-        "gamesPlayed":11,
-        "mins_played":18.0303030303,
-        "Total_PM":21.0,
-        "TPM_40":4.2352941176,
-        "TPM_Rank":68
+        "TPM_Rank":65
     },
     {
         "player.code":"009048",
@@ -687,17 +657,37 @@
         "mins_played":22.037037037,
         "Total_PM":42.0,
         "TPM_40":4.2352941176,
-        "TPM_Rank":69
+        "TPM_Rank":66
     },
     {
-        "player.code":"014782",
-        "player.name":"BURNELL, JASON",
-        "player.team.code":"MIL",
-        "gamesPlayed":18,
-        "mins_played":16.2527777778,
-        "Total_PM":30.0,
-        "TPM_40":4.1018629294,
-        "TPM_Rank":70
+        "player.code":"002328",
+        "player.name":"GRIGONIS, MARIUS",
+        "player.team.code":"ZAL",
+        "gamesPlayed":19,
+        "mins_played":18.6728070175,
+        "Total_PM":36.0,
+        "TPM_40":4.0588152393,
+        "TPM_Rank":67
+    },
+    {
+        "player.code":"012515",
+        "player.name":"TARPEY, TERRY",
+        "player.team.code":"PRS",
+        "gamesPlayed":15,
+        "mins_played":16.5066666667,
+        "Total_PM":25.0,
+        "TPM_40":4.0387722132,
+        "TPM_Rank":68
+    },
+    {
+        "player.code":"011982",
+        "player.name":"OJELEYE, SEMI",
+        "player.team.code":"RED",
+        "gamesPlayed":17,
+        "mins_played":21.9362745098,
+        "Total_PM":37.0,
+        "TPM_40":3.9687150838,
+        "TPM_Rank":69
     },
     {
         "player.code":"014742",
@@ -707,37 +697,27 @@
         "mins_played":18.9697916667,
         "Total_PM":28.0,
         "TPM_40":3.6900774257,
-        "TPM_Rank":71
+        "TPM_Rank":70
     },
     {
         "player.code":"011305",
         "player.name":"CARTER, TYSON",
         "player.team.code":"RED",
-        "gamesPlayed":18,
-        "mins_played":20.5259259259,
+        "gamesPlayed":19,
+        "mins_played":20.8350877193,
         "Total_PM":34.0,
-        "TPM_40":3.6809815951,
-        "TPM_Rank":72
+        "TPM_40":3.4355001684,
+        "TPM_Rank":71
     },
     {
-        "player.code":"000796",
-        "player.name":"MIROTIC, NIKOLA",
-        "player.team.code":"PAM",
-        "gamesPlayed":14,
-        "mins_played":17.2904761905,
-        "Total_PM":22.0,
-        "TPM_40":3.6353621592,
-        "TPM_Rank":73
-    },
-    {
-        "player.code":"012611",
-        "player.name":"HERRERA, SEBASTIAN",
+        "player.code":"012403",
+        "player.name":"FAYE, MOUHAMED",
         "player.team.code":"PRS",
-        "gamesPlayed":18,
-        "mins_played":20.0027777778,
-        "Total_PM":32.0,
-        "TPM_40":3.555061797,
-        "TPM_Rank":74
+        "gamesPlayed":19,
+        "mins_played":17.3210526316,
+        "Total_PM":28.0,
+        "TPM_40":3.4032209055,
+        "TPM_Rank":72
     },
     {
         "player.code":"012796",
@@ -747,7 +727,7 @@
         "mins_played":22.9684210526,
         "Total_PM":37.0,
         "TPM_40":3.3913840513,
-        "TPM_Rank":75
+        "TPM_Rank":73
     },
     {
         "player.code":"014737",
@@ -757,7 +737,7 @@
         "mins_played":22.0192982456,
         "Total_PM":35.0,
         "TPM_40":3.3463469046,
-        "TPM_Rank":76
+        "TPM_Rank":74
     },
     {
         "player.code":"009846",
@@ -767,7 +747,7 @@
         "mins_played":28.4403508772,
         "Total_PM":45.0,
         "TPM_40":3.3310714947,
-        "TPM_Rank":77
+        "TPM_Rank":75
     },
     {
         "player.code":"013367",
@@ -777,7 +757,7 @@
         "mins_played":17.0460784314,
         "Total_PM":24.0,
         "TPM_40":3.3128199229,
-        "TPM_Rank":78
+        "TPM_Rank":76
     },
     {
         "player.code":"014163",
@@ -787,17 +767,7 @@
         "mins_played":16.7178571429,
         "Total_PM":19.0,
         "TPM_40":3.2471694082,
-        "TPM_Rank":79
-    },
-    {
-        "player.code":"011982",
-        "player.name":"OJELEYE, SEMI",
-        "player.team.code":"RED",
-        "gamesPlayed":16,
-        "mins_played":22.2885416667,
-        "Total_PM":28.0,
-        "TPM_40":3.1406271907,
-        "TPM_Rank":80
+        "TPM_Rank":77
     },
     {
         "player.code":"015140",
@@ -807,37 +777,27 @@
         "mins_played":15.1740740741,
         "Total_PM":21.0,
         "TPM_40":3.0754210398,
-        "TPM_Rank":81
+        "TPM_Rank":78
     },
     {
-        "player.code":"011214",
-        "player.name":"RIVERO, JASIEL",
-        "player.team.code":"PAM",
-        "gamesPlayed":17,
-        "mins_played":15.9617647059,
-        "Total_PM":19.0,
-        "TPM_40":2.800810761,
-        "TPM_Rank":82
+        "player.code":"012611",
+        "player.name":"HERRERA, SEBASTIAN",
+        "player.team.code":"PRS",
+        "gamesPlayed":19,
+        "mins_played":20.1,
+        "Total_PM":29.0,
+        "TPM_40":3.0374443572,
+        "TPM_Rank":79
     },
     {
-        "player.code":"014735",
-        "player.name":"DUARTE, CHRIS",
-        "player.team.code":"BAS",
-        "gamesPlayed":15,
-        "mins_played":20.3422222222,
-        "Total_PM":21.0,
-        "TPM_40":2.7528949093,
-        "TPM_Rank":83
-    },
-    {
-        "player.code":"014107",
-        "player.name":"JOKSIMOVIC, STEFAN",
-        "player.team.code":"BAS",
-        "gamesPlayed":16,
-        "mins_played":15.3458333333,
-        "Total_PM":16.0,
-        "TPM_40":2.6065707304,
-        "TPM_Rank":84
+        "player.code":"014782",
+        "player.name":"BURNELL, JASON",
+        "player.team.code":"MIL",
+        "gamesPlayed":19,
+        "mins_played":16.3622807018,
+        "Total_PM":23.0,
+        "TPM_40":2.9593094945,
+        "TPM_Rank":80
     },
     {
         "player.code":"015139",
@@ -847,7 +807,17 @@
         "mins_played":14.2815789474,
         "Total_PM":17.0,
         "TPM_40":2.5059885756,
-        "TPM_Rank":85
+        "TPM_Rank":81
+    },
+    {
+        "player.code":"008985",
+        "player.name":"BOLMARO, LEANDRO",
+        "player.team.code":"MIL",
+        "gamesPlayed":18,
+        "mins_played":23.7583333333,
+        "Total_PM":26.0,
+        "TPM_40":2.4318952414,
+        "TPM_Rank":82
     },
     {
         "player.code":"008962",
@@ -857,7 +827,7 @@
         "mins_played":27.7177777778,
         "Total_PM":25.0,
         "TPM_40":2.4051952217,
-        "TPM_Rank":86
+        "TPM_Rank":83
     },
     {
         "player.code":"010390",
@@ -867,7 +837,27 @@
         "mins_played":19.8479166667,
         "Total_PM":19.0,
         "TPM_40":2.3931982786,
-        "TPM_Rank":87
+        "TPM_Rank":84
+    },
+    {
+        "player.code":"000796",
+        "player.name":"MIROTIC, NIKOLA",
+        "player.team.code":"PAM",
+        "gamesPlayed":15,
+        "mins_played":16.9666666667,
+        "Total_PM":15.0,
+        "TPM_40":2.3575638507,
+        "TPM_Rank":85
+    },
+    {
+        "player.code":"012597",
+        "player.name":"BALDWIN, KAMAR",
+        "player.team.code":"MUN",
+        "gamesPlayed":12,
+        "mins_played":17.9333333333,
+        "Total_PM":12.0,
+        "TPM_40":2.2304832714,
+        "TPM_Rank":86
     },
     {
         "player.code":"005637",
@@ -877,7 +867,7 @@
         "mins_played":19.0480392157,
         "Total_PM":18.0,
         "TPM_40":2.2234803644,
-        "TPM_Rank":88
+        "TPM_Rank":87
     },
     {
         "player.code":"009992",
@@ -887,7 +877,7 @@
         "mins_played":19.2049019608,
         "Total_PM":18.0,
         "TPM_40":2.2053193119,
-        "TPM_Rank":89
+        "TPM_Rank":88
     },
     {
         "player.code":"012710",
@@ -897,17 +887,7 @@
         "mins_played":15.5904761905,
         "Total_PM":12.0,
         "TPM_40":2.199144777,
-        "TPM_Rank":90
-    },
-    {
-        "player.code":"005368",
-        "player.name":"YUSTA, SANTI",
-        "player.team.code":"IST",
-        "gamesPlayed":17,
-        "mins_played":13.95,
-        "Total_PM":13.0,
-        "TPM_40":2.192705039,
-        "TPM_Rank":91
+        "TPM_Rank":89
     },
     {
         "player.code":"006540",
@@ -917,17 +897,7 @@
         "mins_played":19.6708333333,
         "Total_PM":12.0,
         "TPM_40":2.0334674857,
-        "TPM_Rank":92
-    },
-    {
-        "player.code":"002329",
-        "player.name":"ULANOVAS, EDGARAS",
-        "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":15.3009259259,
-        "Total_PM":14.0,
-        "TPM_40":2.0332829047,
-        "TPM_Rank":93
+        "TPM_Rank":90
     },
     {
         "player.code":"013402",
@@ -937,17 +907,7 @@
         "mins_played":21.7464912281,
         "Total_PM":21.0,
         "TPM_40":2.0329958453,
-        "TPM_Rank":94
-    },
-    {
-        "player.code":"006482",
-        "player.name":"KRAMER, DAVID",
-        "player.team.code":"RED",
-        "gamesPlayed":16,
-        "mins_played":14.5979166667,
-        "Total_PM":11.0,
-        "TPM_40":1.8838304553,
-        "TPM_Rank":95
+        "TPM_Rank":91
     },
     {
         "player.code":"010357",
@@ -957,7 +917,27 @@
         "mins_played":22.3092592593,
         "Total_PM":18.0,
         "TPM_40":1.7929775048,
-        "TPM_Rank":96
+        "TPM_Rank":92
+    },
+    {
+        "player.code":"006482",
+        "player.name":"KRAMER, DAVID",
+        "player.team.code":"RED",
+        "gamesPlayed":17,
+        "mins_played":14.7284313725,
+        "Total_PM":11.0,
+        "TPM_40":1.757305465,
+        "TPM_Rank":93
+    },
+    {
+        "player.code":"002329",
+        "player.name":"ULANOVAS, EDGARAS",
+        "player.team.code":"ZAL",
+        "gamesPlayed":19,
+        "mins_played":14.7122807018,
+        "Total_PM":12.0,
+        "TPM_40":1.717147627,
+        "TPM_Rank":94
     },
     {
         "player.code":"013369",
@@ -967,17 +947,7 @@
         "mins_played":28.7763157895,
         "Total_PM":23.0,
         "TPM_40":1.6826703246,
-        "TPM_Rank":97
-    },
-    {
-        "player.code":"011927",
-        "player.name":"SLEVA, DUSTIN",
-        "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":17.7018518519,
-        "Total_PM":13.0,
-        "TPM_40":1.6319698713,
-        "TPM_Rank":98
+        "TPM_Rank":95
     },
     {
         "player.code":"006739",
@@ -987,6 +957,36 @@
         "mins_played":20.7868421053,
         "Total_PM":14.0,
         "TPM_40":1.4179010001,
+        "TPM_Rank":96
+    },
+    {
+        "player.code":"005368",
+        "player.name":"YUSTA, SANTI",
+        "player.team.code":"IST",
+        "gamesPlayed":18,
+        "mins_played":14.2101851852,
+        "Total_PM":9.0,
+        "TPM_40":1.4074411937,
+        "TPM_Rank":97
+    },
+    {
+        "player.code":"011927",
+        "player.name":"SLEVA, DUSTIN",
+        "player.team.code":"ZAL",
+        "gamesPlayed":19,
+        "mins_played":17.9754385965,
+        "Total_PM":12.0,
+        "TPM_40":1.4054265079,
+        "TPM_Rank":98
+    },
+    {
+        "player.code":"014107",
+        "player.name":"JOKSIMOVIC, STEFAN",
+        "player.team.code":"BAS",
+        "gamesPlayed":17,
+        "mins_played":15.212745098,
+        "Total_PM":9.0,
+        "TPM_40":1.3920216537,
         "TPM_Rank":99
     },
     {
@@ -1000,13 +1000,13 @@
         "TPM_Rank":100
     },
     {
-        "player.code":"008985",
-        "player.name":"BOLMARO, LEANDRO",
-        "player.team.code":"MIL",
-        "gamesPlayed":17,
-        "mins_played":24.1509803922,
-        "Total_PM":14.0,
-        "TPM_40":1.3639684988,
+        "player.code":"014735",
+        "player.name":"DUARTE, CHRIS",
+        "player.team.code":"BAS",
+        "gamesPlayed":16,
+        "mins_played":20.3197916667,
+        "Total_PM":11.0,
+        "TPM_40":1.3533603322,
         "TPM_Rank":101
     },
     {
@@ -1020,6 +1020,16 @@
         "TPM_Rank":102
     },
     {
+        "player.code":"011214",
+        "player.name":"RIVERO, JASIEL",
+        "player.team.code":"PAM",
+        "gamesPlayed":18,
+        "mins_played":16.1842592593,
+        "Total_PM":9.0,
+        "TPM_40":1.2357686366,
+        "TPM_Rank":103
+    },
+    {
         "player.code":"015029",
         "player.name":"FRAZIER, TRENT",
         "player.team.code":"VIR",
@@ -1027,7 +1037,7 @@
         "mins_played":22.2771929825,
         "Total_PM":12.0,
         "TPM_40":1.1340368562,
-        "TPM_Rank":103
+        "TPM_Rank":104
     },
     {
         "player.code":"015153",
@@ -1037,7 +1047,7 @@
         "mins_played":19.0977777778,
         "Total_PM":8.0,
         "TPM_40":1.1170584128,
-        "TPM_Rank":104
+        "TPM_Rank":105
     },
     {
         "player.code":"001926",
@@ -1047,7 +1057,7 @@
         "mins_played":12.23,
         "Total_PM":3.0,
         "TPM_40":0.9811937858,
-        "TPM_Rank":105
+        "TPM_Rank":106
     },
     {
         "player.code":"015141",
@@ -1057,7 +1067,17 @@
         "mins_played":14.9954545455,
         "Total_PM":4.0,
         "TPM_40":0.9699909063,
-        "TPM_Rank":106
+        "TPM_Rank":107
+    },
+    {
+        "player.code":"013929",
+        "player.name":"COLE, RJ",
+        "player.team.code":"MIL",
+        "gamesPlayed":19,
+        "mins_played":17.6289473684,
+        "Total_PM":8.0,
+        "TPM_40":0.9553664726,
+        "TPM_Rank":108
     },
     {
         "player.code":"003458",
@@ -1067,7 +1087,7 @@
         "mins_played":11.6196969697,
         "Total_PM":3.0,
         "TPM_40":0.9388446994,
-        "TPM_Rank":107
+        "TPM_Rank":109
     },
     {
         "player.code":"011286",
@@ -1077,17 +1097,7 @@
         "mins_played":25.1868421053,
         "Total_PM":10.0,
         "TPM_40":0.835858322,
-        "TPM_Rank":108
-    },
-    {
-        "player.code":"012597",
-        "player.name":"BALDWIN, KAMAR",
-        "player.team.code":"MUN",
-        "gamesPlayed":11,
-        "mins_played":17.4984848485,
-        "Total_PM":4.0,
-        "TPM_40":0.8312408001,
-        "TPM_Rank":109
+        "TPM_Rank":110
     },
     {
         "player.code":"010393",
@@ -1097,27 +1107,7 @@
         "mins_played":15.6368421053,
         "Total_PM":6.0,
         "TPM_40":0.8078088186,
-        "TPM_Rank":110
-    },
-    {
-        "player.code":"008099",
-        "player.name":"STRAZEL, MATTHEW",
-        "player.team.code":"IST",
-        "gamesPlayed":18,
-        "mins_played":23.3185185185,
-        "Total_PM":8.0,
-        "TPM_40":0.7623888183,
         "TPM_Rank":111
-    },
-    {
-        "player.code":"014741",
-        "player.name":"CARDENAS, ALVARO",
-        "player.team.code":"PAM",
-        "gamesPlayed":16,
-        "mins_played":13.4760416667,
-        "Total_PM":4.0,
-        "TPM_40":0.7420576641,
-        "TPM_Rank":112
     },
     {
         "player.code":"003958",
@@ -1127,17 +1117,17 @@
         "mins_played":20.7210526316,
         "Total_PM":7.0,
         "TPM_40":0.7112014224,
-        "TPM_Rank":113
+        "TPM_Rank":112
     },
     {
-        "player.code":"013929",
-        "player.name":"COLE, RJ",
-        "player.team.code":"MIL",
-        "gamesPlayed":18,
-        "mins_played":17.5657407407,
-        "Total_PM":5.0,
-        "TPM_40":0.6325444099,
-        "TPM_Rank":114
+        "player.code":"011987",
+        "player.name":"EDWARDS, CARSEN",
+        "player.team.code":"ZAL",
+        "gamesPlayed":19,
+        "mins_played":22.6535087719,
+        "Total_PM":7.0,
+        "TPM_40":0.6505324298,
+        "TPM_Rank":113
     },
     {
         "player.code":"002939",
@@ -1147,27 +1137,7 @@
         "mins_played":22.0055555556,
         "Total_PM":5.0,
         "TPM_40":0.5049229992,
-        "TPM_Rank":115
-    },
-    {
-        "player.code":"008192",
-        "player.name":"TUBELIS, AZUOLAS",
-        "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":24.0601851852,
-        "Total_PM":5.0,
-        "TPM_40":0.4618048874,
-        "TPM_Rank":116
-    },
-    {
-        "player.code":"006591",
-        "player.name":"NTILIKINA, FRANK",
-        "player.team.code":"PRS",
-        "gamesPlayed":10,
-        "mins_played":17.1383333333,
-        "Total_PM":1.0,
-        "TPM_40":0.2333949237,
-        "TPM_Rank":117
+        "TPM_Rank":114
     },
     {
         "player.code":"012613",
@@ -1177,37 +1147,27 @@
         "mins_played":18.5805555556,
         "Total_PM":1.0,
         "TPM_40":0.1793990133,
-        "TPM_Rank":118
+        "TPM_Rank":115
     },
     {
-        "player.code":"009754",
-        "player.name":"LOYD, JORDAN",
+        "player.code":"008099",
+        "player.name":"STRAZEL, MATTHEW",
         "player.team.code":"IST",
-        "gamesPlayed":18,
-        "mins_played":25.7212962963,
-        "Total_PM":2.0,
-        "TPM_40":0.1727923971,
-        "TPM_Rank":119
+        "gamesPlayed":19,
+        "mins_played":23.0149122807,
+        "Total_PM":0.0,
+        "TPM_40":0.0,
+        "TPM_Rank":116
     },
     {
-        "player.code":"014783",
-        "player.name":"MATHEWS, GARRISON",
-        "player.team.code":"MIL",
-        "gamesPlayed":17,
-        "mins_played":13.8264705882,
-        "Total_PM":1.0,
-        "TPM_40":0.1701765582,
-        "TPM_Rank":120
-    },
-    {
-        "player.code":"011987",
-        "player.name":"EDWARDS, CARSEN",
+        "player.code":"008192",
+        "player.name":"TUBELIS, AZUOLAS",
         "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":22.7185185185,
-        "Total_PM":-2.0,
-        "TPM_40":-0.1956309097,
-        "TPM_Rank":121
+        "gamesPlayed":19,
+        "mins_played":23.8166666667,
+        "Total_PM":0.0,
+        "TPM_40":0.0,
+        "TPM_Rank":117
     },
     {
         "player.code":"002580",
@@ -1217,7 +1177,7 @@
         "mins_played":26.9766666667,
         "Total_PM":-2.0,
         "TPM_40":-0.1977017175,
-        "TPM_Rank":122
+        "TPM_Rank":118
     },
     {
         "player.code":"015151",
@@ -1227,7 +1187,17 @@
         "mins_played":11.6819444444,
         "Total_PM":-1.0,
         "TPM_40":-0.2853406254,
-        "TPM_Rank":123
+        "TPM_Rank":119
+    },
+    {
+        "player.code":"005713",
+        "player.name":"KURUCS, RODIONS",
+        "player.team.code":"BAS",
+        "gamesPlayed":14,
+        "mins_played":18.1119047619,
+        "Total_PM":-2.0,
+        "TPM_40":-0.3154988826,
+        "TPM_Rank":120
     },
     {
         "player.code":"015168",
@@ -1237,7 +1207,17 @@
         "mins_played":19.7527777778,
         "Total_PM":-2.0,
         "TPM_40":-0.3375052735,
-        "TPM_Rank":124
+        "TPM_Rank":121
+    },
+    {
+        "player.code":"014741",
+        "player.name":"CARDENAS, ALVARO",
+        "player.team.code":"PAM",
+        "gamesPlayed":17,
+        "mins_played":13.5303921569,
+        "Total_PM":-2.0,
+        "TPM_40":-0.347800884,
+        "TPM_Rank":122
     },
     {
         "player.code":"015163",
@@ -1247,7 +1227,7 @@
         "mins_played":21.8897435897,
         "Total_PM":-3.0,
         "TPM_40":-0.4216938034,
-        "TPM_Rank":125
+        "TPM_Rank":123
     },
     {
         "player.code":"012707",
@@ -1257,6 +1237,26 @@
         "mins_played":21.0787037037,
         "Total_PM":-4.0,
         "TPM_40":-0.421699978,
+        "TPM_Rank":124
+    },
+    {
+        "player.code":"006591",
+        "player.name":"NTILIKINA, FRANK",
+        "player.team.code":"PRS",
+        "gamesPlayed":11,
+        "mins_played":17.003030303,
+        "Total_PM":-2.0,
+        "TPM_40":-0.4277312422,
+        "TPM_Rank":125
+    },
+    {
+        "player.code":"014783",
+        "player.name":"MATHEWS, GARRISON",
+        "player.team.code":"MIL",
+        "gamesPlayed":18,
+        "mins_played":14.4546296296,
+        "Total_PM":-3.0,
+        "TPM_40":-0.4612132471,
         "TPM_Rank":126
     },
     {
@@ -1270,6 +1270,16 @@
         "TPM_Rank":127
     },
     {
+        "player.code":"009754",
+        "player.name":"LOYD, JORDAN",
+        "player.team.code":"IST",
+        "gamesPlayed":19,
+        "mins_played":26.2157894737,
+        "Total_PM":-6.0,
+        "TPM_40":-0.4818309576,
+        "TPM_Rank":128
+    },
+    {
         "player.code":"013363",
         "player.name":"NWORA, JORDAN",
         "player.team.code":"RED",
@@ -1277,16 +1287,6 @@
         "mins_played":23.7450980392,
         "Total_PM":-5.0,
         "TPM_40":-0.4954582989,
-        "TPM_Rank":128
-    },
-    {
-        "player.code":"012720",
-        "player.name":"BROWN, STERLING",
-        "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":18.3481481481,
-        "Total_PM":-5.0,
-        "TPM_40":-0.6055712556,
         "TPM_Rank":129
     },
     {
@@ -1340,16 +1340,6 @@
         "TPM_Rank":134
     },
     {
-        "player.code":"013667",
-        "player.name":"FERNANDO, BRUNO",
-        "player.team.code":"IST",
-        "gamesPlayed":15,
-        "mins_played":18.9633333333,
-        "Total_PM":-5.0,
-        "TPM_40":-0.7031112674,
-        "TPM_Rank":135
-    },
-    {
         "player.code":"001255",
         "player.name":"PAPANIKOLAOU, KOSTAS",
         "player.team.code":"OLY",
@@ -1357,27 +1347,7 @@
         "mins_played":13.240625,
         "Total_PM":-4.0,
         "TPM_40":-0.7552513571,
-        "TPM_Rank":136
-    },
-    {
-        "player.code":"000898",
-        "player.name":"VALANCIUNAS, JONAS",
-        "player.team.code":"ZAL",
-        "gamesPlayed":18,
-        "mins_played":20.2712962963,
-        "Total_PM":-7.0,
-        "TPM_40":-0.7673685653,
-        "TPM_Rank":137
-    },
-    {
-        "player.code":"005713",
-        "player.name":"KURUCS, RODIONS",
-        "player.team.code":"BAS",
-        "gamesPlayed":13,
-        "mins_played":18.4487179487,
-        "Total_PM":-5.0,
-        "TPM_40":-0.8339124392,
-        "TPM_Rank":138
+        "TPM_Rank":135
     },
     {
         "player.code":"011823",
@@ -1387,17 +1357,7 @@
         "mins_played":13.8240740741,
         "Total_PM":-7.0,
         "TPM_40":-1.1252511721,
-        "TPM_Rank":139
-    },
-    {
-        "player.code":"003112",
-        "player.name":"SARIC, DARIO",
-        "player.team.code":"IST",
-        "gamesPlayed":18,
-        "mins_played":26.3111111111,
-        "Total_PM":-14.0,
-        "TPM_40":-1.1824324324,
-        "TPM_Rank":140
+        "TPM_Rank":136
     },
     {
         "player.code":"012609",
@@ -1407,7 +1367,7 @@
         "mins_played":25.1364583333,
         "Total_PM":-13.0,
         "TPM_40":-1.2929426878,
-        "TPM_Rank":141
+        "TPM_Rank":137
     },
     {
         "player.code":"015143",
@@ -1417,7 +1377,27 @@
         "mins_played":19.6861111111,
         "Total_PM":-8.0,
         "TPM_40":-1.3545929166,
-        "TPM_Rank":142
+        "TPM_Rank":138
+    },
+    {
+        "player.code":"013667",
+        "player.name":"FERNANDO, BRUNO",
+        "player.team.code":"IST",
+        "gamesPlayed":16,
+        "mins_played":19.3260416667,
+        "Total_PM":-11.0,
+        "TPM_40":-1.4229504662,
+        "TPM_Rank":139
+    },
+    {
+        "player.code":"014029",
+        "player.name":"IZUNDU, EBUKA",
+        "player.team.code":"RED",
+        "gamesPlayed":14,
+        "mins_played":13.2357142857,
+        "Total_PM":-7.0,
+        "TPM_40":-1.5110631409,
+        "TPM_Rank":140
     },
     {
         "player.code":"004132",
@@ -1427,17 +1407,17 @@
         "mins_played":17.9538461538,
         "Total_PM":-9.0,
         "TPM_40":-1.5424164524,
-        "TPM_Rank":143
+        "TPM_Rank":141
     },
     {
-        "player.code":"014102",
-        "player.name":"JONES, KAI",
-        "player.team.code":"IST",
-        "gamesPlayed":18,
-        "mins_played":14.5361111111,
-        "Total_PM":-11.0,
-        "TPM_40":-1.681635773,
-        "TPM_Rank":144
+        "player.code":"012720",
+        "player.name":"BROWN, STERLING",
+        "player.team.code":"ZAL",
+        "gamesPlayed":19,
+        "mins_played":18.5096491228,
+        "Total_PM":-14.0,
+        "TPM_40":-1.5923415952,
+        "TPM_Rank":142
     },
     {
         "player.code":"009733",
@@ -1447,7 +1427,7 @@
         "mins_played":17.2844444444,
         "Total_PM":-11.0,
         "TPM_40":-1.6970943687,
-        "TPM_Rank":145
+        "TPM_Rank":143
     },
     {
         "player.code":"014416",
@@ -1457,7 +1437,17 @@
         "mins_played":21.0412280702,
         "Total_PM":-17.0,
         "TPM_40":-1.7009213324,
-        "TPM_Rank":146
+        "TPM_Rank":144
+    },
+    {
+        "player.code":"003112",
+        "player.name":"SARIC, DARIO",
+        "player.team.code":"IST",
+        "gamesPlayed":19,
+        "mins_played":26.7140350877,
+        "Total_PM":-22.0,
+        "TPM_40":-1.7337623957,
+        "TPM_Rank":145
     },
     {
         "player.code":"015103",
@@ -1467,7 +1457,7 @@
         "mins_played":13.1350877193,
         "Total_PM":-11.0,
         "TPM_40":-1.7630559637,
-        "TPM_Rank":147
+        "TPM_Rank":146
     },
     {
         "player.code":"013290",
@@ -1477,7 +1467,7 @@
         "mins_played":17.1,
         "Total_PM":-15.0,
         "TPM_40":-1.9493177388,
-        "TPM_Rank":148
+        "TPM_Rank":147
     },
     {
         "player.code":"015166",
@@ -1487,27 +1477,17 @@
         "mins_played":23.2615384615,
         "Total_PM":-15.0,
         "TPM_40":-1.9841269841,
-        "TPM_Rank":149
+        "TPM_Rank":148
     },
     {
-        "player.code":"015160",
-        "player.name":"JOHNSON, ALIZE",
-        "player.team.code":"PRS",
-        "gamesPlayed":16,
-        "mins_played":14.8395833333,
-        "Total_PM":-12.0,
-        "TPM_40":-2.0216201039,
-        "TPM_Rank":150
-    },
-    {
-        "player.code":"012742",
-        "player.name":"DOZIER, PJ",
+        "player.code":"014102",
+        "player.name":"JONES, KAI",
         "player.team.code":"IST",
-        "gamesPlayed":14,
-        "mins_played":15.2154761905,
-        "Total_PM":-11.0,
-        "TPM_40":-2.0655660746,
-        "TPM_Rank":151
+        "gamesPlayed":19,
+        "mins_played":14.4526315789,
+        "Total_PM":-14.0,
+        "TPM_40":-2.0393299345,
+        "TPM_Rank":149
     },
     {
         "player.code":"015244",
@@ -1517,7 +1497,7 @@
         "mins_played":12.0416666667,
         "Total_PM":-10.0,
         "TPM_40":-2.3727137914,
-        "TPM_Rank":152
+        "TPM_Rank":150
     },
     {
         "player.code":"015142",
@@ -1527,7 +1507,7 @@
         "mins_played":16.0102564103,
         "Total_PM":-13.0,
         "TPM_40":-2.4983984625,
-        "TPM_Rank":153
+        "TPM_Rank":151
     },
     {
         "player.code":"011924",
@@ -1537,7 +1517,17 @@
         "mins_played":19.7166666667,
         "Total_PM":-19.0,
         "TPM_40":-2.5697379544,
-        "TPM_Rank":154
+        "TPM_Rank":152
+    },
+    {
+        "player.code":"012742",
+        "player.name":"DOZIER, PJ",
+        "player.team.code":"IST",
+        "gamesPlayed":15,
+        "mins_played":15.8611111111,
+        "Total_PM":-16.0,
+        "TPM_40":-2.6900175131,
+        "TPM_Rank":153
     },
     {
         "player.code":"014009",
@@ -1547,16 +1537,26 @@
         "mins_played":21.9083333333,
         "Total_PM":-18.0,
         "TPM_40":-2.7386839102,
+        "TPM_Rank":154
+    },
+    {
+        "player.code":"008186",
+        "player.name":"BLAZEVIC, MAREK",
+        "player.team.code":"ZAL",
+        "gamesPlayed":11,
+        "mins_played":10.0803030303,
+        "Total_PM":-8.0,
+        "TPM_40":-2.8859161281,
         "TPM_Rank":155
     },
     {
-        "player.code":"014029",
-        "player.name":"IZUNDU, EBUKA",
-        "player.team.code":"RED",
-        "gamesPlayed":13,
-        "mins_played":13.0179487179,
-        "Total_PM":-13.0,
-        "TPM_40":-3.072680717,
+        "player.code":"000898",
+        "player.name":"VALANCIUNAS, JONAS",
+        "player.team.code":"ZAL",
+        "gamesPlayed":19,
+        "mins_played":20.3052631579,
+        "Total_PM":-29.0,
+        "TPM_40":-3.0067392431,
         "TPM_Rank":156
     },
     {
@@ -1580,23 +1580,23 @@
         "TPM_Rank":158
     },
     {
-        "player.code":"007230",
-        "player.name":"SEDEKERSKIS, TADAS",
-        "player.team.code":"BAS",
-        "gamesPlayed":10,
-        "mins_played":19.7133333333,
-        "Total_PM":-16.0,
-        "TPM_40":-3.246533649,
-        "TPM_Rank":159
-    },
-    {
         "player.code":"014213",
         "player.name":"PAYNE, CAMERON",
         "player.team.code":"IST",
-        "gamesPlayed":15,
-        "mins_played":20.9533333333,
-        "Total_PM":-27.0,
-        "TPM_40":-3.4362074451,
+        "gamesPlayed":16,
+        "mins_played":21.13125,
+        "Total_PM":-29.0,
+        "TPM_40":-3.4309375924,
+        "TPM_Rank":159
+    },
+    {
+        "player.code":"015160",
+        "player.name":"JOHNSON, ALIZE",
+        "player.team.code":"PRS",
+        "gamesPlayed":17,
+        "mins_played":14.7676470588,
+        "Total_PM":-22.0,
+        "TPM_40":-3.5052778331,
         "TPM_Rank":160
     },
     {
@@ -1640,6 +1640,16 @@
         "TPM_Rank":164
     },
     {
+        "player.code":"007230",
+        "player.name":"SEDEKERSKIS, TADAS",
+        "player.team.code":"BAS",
+        "gamesPlayed":11,
+        "mins_played":19.296969697,
+        "Total_PM":-21.0,
+        "TPM_40":-3.9572864322,
+        "TPM_Rank":165
+    },
+    {
         "player.code":"014027",
         "player.name":"DIAKITE, MAMADI",
         "player.team.code":"DUB",
@@ -1647,16 +1657,6 @@
         "mins_played":10.6291666667,
         "Total_PM":-17.0,
         "TPM_40":-3.9984319875,
-        "TPM_Rank":165
-    },
-    {
-        "player.code":"011205",
-        "player.name":"HALL, DEVON",
-        "player.team.code":"MIL",
-        "gamesPlayed":18,
-        "mins_played":25.4166666667,
-        "Total_PM":-48.0,
-        "TPM_40":-4.1967213115,
         "TPM_Rank":166
     },
     {
@@ -1690,6 +1690,16 @@
         "TPM_Rank":169
     },
     {
+        "player.code":"011078",
+        "player.name":"THOMPSON, DARIUS",
+        "player.team.code":"MIL",
+        "gamesPlayed":19,
+        "mins_played":19.851754386,
+        "Total_PM":-42.0,
+        "TPM_40":-4.4540674296,
+        "TPM_Rank":170
+    },
+    {
         "player.code":"007464",
         "player.name":"PARRA, JOEL",
         "player.team.code":"BAR",
@@ -1697,7 +1707,7 @@
         "mins_played":24.3574074074,
         "Total_PM":-49.0,
         "TPM_40":-4.4704630122,
-        "TPM_Rank":170
+        "TPM_Rank":171
     },
     {
         "player.code":"006661",
@@ -1707,7 +1717,7 @@
         "mins_played":23.5640350877,
         "Total_PM":-52.0,
         "TPM_40":-4.6457953319,
-        "TPM_Rank":171
+        "TPM_Rank":172
     },
     {
         "player.code":"013506",
@@ -1717,17 +1727,17 @@
         "mins_played":15.8296296296,
         "Total_PM":-34.0,
         "TPM_40":-4.7730463266,
-        "TPM_Rank":172
+        "TPM_Rank":173
     },
     {
-        "player.code":"011949",
-        "player.name":"HOMMES, DAULTON",
-        "player.team.code":"PRS",
-        "gamesPlayed":10,
-        "mins_played":13.0683333333,
-        "Total_PM":-16.0,
-        "TPM_40":-4.8973345237,
-        "TPM_Rank":173
+        "player.code":"011205",
+        "player.name":"HALL, DEVON",
+        "player.team.code":"MIL",
+        "gamesPlayed":19,
+        "mins_played":25.1885964912,
+        "Total_PM":-59.0,
+        "TPM_40":-4.9312206164,
+        "TPM_Rank":174
     },
     {
         "player.code":"015138",
@@ -1737,7 +1747,7 @@
         "mins_played":22.3570175439,
         "Total_PM":-53.0,
         "TPM_40":-4.9907796131,
-        "TPM_Rank":174
+        "TPM_Rank":175
     },
     {
         "player.code":"001133",
@@ -1747,7 +1757,17 @@
         "mins_played":16.2953703704,
         "Total_PM":-37.0,
         "TPM_40":-5.0457412353,
-        "TPM_Rank":175
+        "TPM_Rank":176
+    },
+    {
+        "player.code":"012878",
+        "player.name":"WRIGHT, MOSES",
+        "player.team.code":"MIL",
+        "gamesPlayed":19,
+        "mins_played":25.0219298246,
+        "Total_PM":-61.0,
+        "TPM_40":-5.1323400526,
+        "TPM_Rank":177
     },
     {
         "player.code":"007736",
@@ -1757,17 +1777,37 @@
         "mins_played":12.0431372549,
         "Total_PM":-27.0,
         "TPM_40":-5.2751546727,
-        "TPM_Rank":176
+        "TPM_Rank":178
     },
     {
-        "player.code":"008173",
-        "player.name":"SPAGNOLO, MATTEO",
+        "player.code":"013373",
+        "player.name":"CAVALIERE, LEOPOLD",
+        "player.team.code":"PRS",
+        "gamesPlayed":18,
+        "mins_played":12.7314814815,
+        "Total_PM":-32.0,
+        "TPM_40":-5.5854545455,
+        "TPM_Rank":179
+    },
+    {
+        "player.code":"014734",
+        "player.name":"LAWSON, A.J.",
         "player.team.code":"BAS",
-        "gamesPlayed":17,
-        "mins_played":13.4333333333,
-        "Total_PM":-31.0,
-        "TPM_40":-5.4298642534,
-        "TPM_Rank":177
+        "gamesPlayed":19,
+        "mins_played":22.2587719298,
+        "Total_PM":-60.0,
+        "TPM_40":-5.6748768473,
+        "TPM_Rank":180
+    },
+    {
+        "player.code":"011949",
+        "player.name":"HOMMES, DAULTON",
+        "player.team.code":"PRS",
+        "gamesPlayed":11,
+        "mins_played":13.3757575758,
+        "Total_PM":-21.0,
+        "TPM_40":-5.7091073856,
+        "TPM_Rank":181
     },
     {
         "player.code":"013374",
@@ -1777,7 +1817,7 @@
         "mins_played":14.5929824561,
         "Total_PM":-40.0,
         "TPM_40":-5.770617937,
-        "TPM_Rank":178
+        "TPM_Rank":182
     },
     {
         "player.code":"009035",
@@ -1787,17 +1827,17 @@
         "mins_played":19.962745098,
         "Total_PM":-49.0,
         "TPM_40":-5.7754640998,
-        "TPM_Rank":179
+        "TPM_Rank":183
     },
     {
         "player.code":"014010",
         "player.name":"DOKOSSI, ALLAN",
         "player.team.code":"PRS",
-        "gamesPlayed":18,
-        "mins_played":18.512037037,
-        "Total_PM":-49.0,
-        "TPM_40":-5.8820587206,
-        "TPM_Rank":180
+        "gamesPlayed":19,
+        "mins_played":18.698245614,
+        "Total_PM":-53.0,
+        "TPM_40":-5.9673484706,
+        "TPM_Rank":184
     },
     {
         "player.code":"013370",
@@ -1807,17 +1847,17 @@
         "mins_played":21.3196078431,
         "Total_PM":-55.0,
         "TPM_40":-6.0700818541,
-        "TPM_Rank":181
+        "TPM_Rank":185
     },
     {
-        "player.code":"011078",
-        "player.name":"THOMPSON, DARIUS",
-        "player.team.code":"MIL",
-        "gamesPlayed":18,
-        "mins_played":19.4907407407,
-        "Total_PM":-55.0,
-        "TPM_40":-6.270783848,
-        "TPM_Rank":182
+        "player.code":"010431",
+        "player.name":"MORGAN, JEREMY",
+        "player.team.code":"PRS",
+        "gamesPlayed":19,
+        "mins_played":13.0280701754,
+        "Total_PM":-40.0,
+        "TPM_40":-6.4637759224,
+        "TPM_Rank":186
     },
     {
         "player.code":"013284",
@@ -1827,37 +1867,7 @@
         "mins_played":18.000877193,
         "Total_PM":-56.0,
         "TPM_40":-6.5493884314,
-        "TPM_Rank":183
-    },
-    {
-        "player.code":"014734",
-        "player.name":"LAWSON, A.J.",
-        "player.team.code":"BAS",
-        "gamesPlayed":18,
-        "mins_played":22.3583333333,
-        "Total_PM":-66.0,
-        "TPM_40":-6.5598210958,
-        "TPM_Rank":184
-    },
-    {
-        "player.code":"012878",
-        "player.name":"WRIGHT, MOSES",
-        "player.team.code":"MIL",
-        "gamesPlayed":18,
-        "mins_played":24.7342592593,
-        "Total_PM":-76.0,
-        "TPM_40":-6.8281361135,
-        "TPM_Rank":185
-    },
-    {
-        "player.code":"013373",
-        "player.name":"CAVALIERE, LEOPOLD",
-        "player.team.code":"PRS",
-        "gamesPlayed":17,
-        "mins_played":12.6676470588,
-        "Total_PM":-37.0,
-        "TPM_40":-6.8725330857,
-        "TPM_Rank":186
+        "TPM_Rank":187
     },
     {
         "player.code":"015161",
@@ -1867,7 +1877,7 @@
         "mins_played":14.1962962963,
         "Total_PM":-44.0,
         "TPM_40":-6.8875554396,
-        "TPM_Rank":187
+        "TPM_Rank":188
     },
     {
         "player.code":"015164",
@@ -1877,7 +1887,27 @@
         "mins_played":18.7453703704,
         "Total_PM":-59.0,
         "TPM_40":-6.9943195851,
-        "TPM_Rank":188
+        "TPM_Rank":189
+    },
+    {
+        "player.code":"008173",
+        "player.name":"SPAGNOLO, MATTEO",
+        "player.team.code":"BAS",
+        "gamesPlayed":18,
+        "mins_played":13.0462962963,
+        "Total_PM":-42.0,
+        "TPM_40":-7.1540099361,
+        "TPM_Rank":190
+    },
+    {
+        "player.code":"013699",
+        "player.name":"CLARK III, JIMMY",
+        "player.team.code":"TEL",
+        "gamesPlayed":19,
+        "mins_played":22.1929824561,
+        "Total_PM":-77.0,
+        "TPM_40":-7.3043478261,
+        "TPM_Rank":191
     },
     {
         "player.code":"011980",
@@ -1887,27 +1917,17 @@
         "mins_played":16.0622807018,
         "Total_PM":-56.0,
         "TPM_40":-7.3398503632,
-        "TPM_Rank":189
-    },
-    {
-        "player.code":"010431",
-        "player.name":"MORGAN, JEREMY",
-        "player.team.code":"PRS",
-        "gamesPlayed":18,
-        "mins_played":13.05,
-        "Total_PM":-45.0,
-        "TPM_40":-7.662835249,
-        "TPM_Rank":190
+        "TPM_Rank":192
     },
     {
         "player.code":"014152",
         "player.name":"SIMMONS, KOBI",
         "player.team.code":"BAS",
-        "gamesPlayed":17,
-        "mins_played":23.5784313725,
-        "Total_PM":-77.0,
-        "TPM_40":-7.683991684,
-        "TPM_Rank":191
+        "gamesPlayed":18,
+        "mins_played":23.875,
+        "Total_PM":-82.0,
+        "TPM_40":-7.6323443863,
+        "TPM_Rank":193
     },
     {
         "player.code":"002676",
@@ -1917,7 +1937,17 @@
         "mins_played":20.0083333333,
         "Total_PM":-62.0,
         "TPM_40":-7.7467721783,
-        "TPM_Rank":192
+        "TPM_Rank":194
+    },
+    {
+        "player.code":"014127",
+        "player.name":"BRISSETT, O'SHAE J",
+        "player.team.code":"TEL",
+        "gamesPlayed":19,
+        "mins_played":24.0043859649,
+        "Total_PM":-89.0,
+        "TPM_40":-7.8055910835,
+        "TPM_Rank":195
     },
     {
         "player.code":"014736",
@@ -1927,17 +1957,7 @@
         "mins_played":17.9717948718,
         "Total_PM":-46.0,
         "TPM_40":-7.875588529,
-        "TPM_Rank":193
-    },
-    {
-        "player.code":"013699",
-        "player.name":"CLARK III, JIMMY",
-        "player.team.code":"TEL",
-        "gamesPlayed":18,
-        "mins_played":22.1796296296,
-        "Total_PM":-79.0,
-        "TPM_40":-7.9151707439,
-        "TPM_Rank":194
+        "TPM_Rank":196
     },
     {
         "player.code":"001288",
@@ -1947,7 +1967,17 @@
         "mins_played":18.8604166667,
         "Total_PM":-60.0,
         "TPM_40":-7.9531646968,
-        "TPM_Rank":195
+        "TPM_Rank":197
+    },
+    {
+        "player.code":"006835",
+        "player.name":"HOARD, JAYLEN",
+        "player.team.code":"TEL",
+        "gamesPlayed":19,
+        "mins_played":25.6140350877,
+        "Total_PM":-97.0,
+        "TPM_40":-7.9726027397,
+        "TPM_Rank":198
     },
     {
         "player.code":"011052",
@@ -1957,7 +1987,7 @@
         "mins_played":21.6009259259,
         "Total_PM":-79.0,
         "TPM_40":-8.1272236272,
-        "TPM_Rank":196
+        "TPM_Rank":199
     },
     {
         "player.code":"003091",
@@ -1967,7 +1997,7 @@
         "mins_played":12.9638888889,
         "Total_PM":-32.0,
         "TPM_40":-8.2279837154,
-        "TPM_Rank":197
+        "TPM_Rank":200
     },
     {
         "player.code":"014732",
@@ -1977,7 +2007,7 @@
         "mins_played":20.7930555556,
         "Total_PM":-52.0,
         "TPM_40":-8.3361164919,
-        "TPM_Rank":198
+        "TPM_Rank":201
     },
     {
         "player.code":"011244",
@@ -1987,17 +2017,7 @@
         "mins_played":17.3254901961,
         "Total_PM":-63.0,
         "TPM_40":-8.5559076505,
-        "TPM_Rank":199
-    },
-    {
-        "player.code":"014127",
-        "player.name":"BRISSETT, O'SHAE J",
-        "player.team.code":"TEL",
-        "gamesPlayed":18,
-        "mins_played":23.8944444444,
-        "Total_PM":-92.0,
-        "TPM_40":-8.5561497326,
-        "TPM_Rank":200
+        "TPM_Rank":202
     },
     {
         "player.code":"005763",
@@ -2007,7 +2027,17 @@
         "mins_played":13.9583333333,
         "Total_PM":-36.0,
         "TPM_40":-8.5970149254,
-        "TPM_Rank":201
+        "TPM_Rank":203
+    },
+    {
+        "player.code":"009783",
+        "player.name":"COLSON, BONZIE",
+        "player.team.code":"TEL",
+        "gamesPlayed":19,
+        "mins_played":19.1850877193,
+        "Total_PM":-79.0,
+        "TPM_40":-8.6690137625,
+        "TPM_Rank":204
     },
     {
         "player.code":"011219",
@@ -2017,7 +2047,7 @@
         "mins_played":18.0916666667,
         "Total_PM":-74.0,
         "TPM_40":-9.0895132811,
-        "TPM_Rank":202
+        "TPM_Rank":205
     },
     {
         "player.code":"001844",
@@ -2027,17 +2057,7 @@
         "mins_played":14.3541666667,
         "Total_PM":-54.0,
         "TPM_40":-9.404934688,
-        "TPM_Rank":203
-    },
-    {
-        "player.code":"009783",
-        "player.name":"COLSON, BONZIE",
-        "player.team.code":"TEL",
-        "gamesPlayed":18,
-        "mins_played":19.3638888889,
-        "Total_PM":-83.0,
-        "TPM_40":-9.525175728,
-        "TPM_Rank":204
+        "TPM_Rank":206
     },
     {
         "player.code":"015162",
@@ -2047,7 +2067,7 @@
         "mins_played":21.7344444444,
         "Total_PM":-79.0,
         "TPM_40":-9.6927559941,
-        "TPM_Rank":205
+        "TPM_Rank":207
     },
     {
         "player.code":"009680",
@@ -2057,37 +2077,27 @@
         "mins_played":19.1254385965,
         "Total_PM":-89.0,
         "TPM_40":-9.7968169518,
-        "TPM_Rank":206
-    },
-    {
-        "player.code":"006835",
-        "player.name":"HOARD, JAYLEN",
-        "player.team.code":"TEL",
-        "gamesPlayed":18,
-        "mins_played":25.2824074074,
-        "Total_PM":-112.0,
-        "TPM_40":-9.8443508515,
-        "TPM_Rank":207
-    },
-    {
-        "player.code":"014740",
-        "player.name":"CORBALAN, GONZALO",
-        "player.team.code":"PAM",
-        "gamesPlayed":15,
-        "mins_played":13.72,
-        "Total_PM":-51.0,
-        "TPM_40":-9.9125364431,
         "TPM_Rank":208
+    },
+    {
+        "player.code":"014015",
+        "player.name":"BACOT JR., ARMANDO",
+        "player.team.code":"TEL",
+        "gamesPlayed":16,
+        "mins_played":12.6864583333,
+        "Total_PM":-52.0,
+        "TPM_40":-10.247146728,
+        "TPM_Rank":209
     },
     {
         "player.code":"008829",
         "player.name":"PETERS, ALEC",
         "player.team.code":"MIL",
-        "gamesPlayed":14,
-        "mins_played":20.530952381,
-        "Total_PM":-72.0,
-        "TPM_40":-10.0197147165,
-        "TPM_Rank":209
+        "gamesPlayed":15,
+        "mins_played":20.0077777778,
+        "Total_PM":-77.0,
+        "TPM_40":-10.2626756261,
+        "TPM_Rank":210
     },
     {
         "player.code":"009025",
@@ -2097,7 +2107,7 @@
         "mins_played":20.6092592593,
         "Total_PM":-96.0,
         "TPM_40":-10.3513343517,
-        "TPM_Rank":210
+        "TPM_Rank":211
     },
     {
         "player.code":"004508",
@@ -2107,7 +2117,7 @@
         "mins_played":25.8219298246,
         "Total_PM":-129.0,
         "TPM_40":-10.5173760913,
-        "TPM_Rank":211
+        "TPM_Rank":212
     },
     {
         "player.code":"014786",
@@ -2117,7 +2127,17 @@
         "mins_played":20.6422222222,
         "Total_PM":-82.0,
         "TPM_40":-10.5931747228,
-        "TPM_Rank":212
+        "TPM_Rank":213
+    },
+    {
+        "player.code":"012700",
+        "player.name":"STEWART, DJ",
+        "player.team.code":"BAS",
+        "gamesPlayed":19,
+        "mins_played":23.3666666667,
+        "Total_PM":-123.0,
+        "TPM_40":-11.0819130565,
+        "TPM_Rank":214
     },
     {
         "player.code":"006643",
@@ -2127,7 +2147,7 @@
         "mins_played":13.6916666667,
         "Total_PM":-69.0,
         "TPM_40":-11.1990261716,
-        "TPM_Rank":213
+        "TPM_Rank":215
     },
     {
         "player.code":"004554",
@@ -2137,17 +2157,7 @@
         "mins_played":15.8177083333,
         "Total_PM":-71.0,
         "TPM_40":-11.2216002634,
-        "TPM_Rank":214
-    },
-    {
-        "player.code":"014015",
-        "player.name":"BACOT JR., ARMANDO",
-        "player.team.code":"TEL",
-        "gamesPlayed":15,
-        "mins_played":12.1011111111,
-        "Total_PM":-51.0,
-        "TPM_40":-11.238637407,
-        "TPM_Rank":215
+        "TPM_Rank":216
     },
     {
         "player.code":"006832",
@@ -2157,7 +2167,7 @@
         "mins_played":13.0416666667,
         "Total_PM":-37.0,
         "TPM_40":-11.3482428115,
-        "TPM_Rank":216
+        "TPM_Rank":217
     },
     {
         "player.code":"003526",
@@ -2167,17 +2177,17 @@
         "mins_played":10.965625,
         "Total_PM":-51.0,
         "TPM_40":-11.6272442291,
-        "TPM_Rank":217
+        "TPM_Rank":218
     },
     {
-        "player.code":"012700",
-        "player.name":"STEWART, DJ",
+        "player.code":"014026",
+        "player.name":"FRISCH, CLEMENT",
         "player.team.code":"BAS",
-        "gamesPlayed":18,
-        "mins_played":22.9,
-        "Total_PM":-121.0,
-        "TPM_40":-11.7418728772,
-        "TPM_Rank":218
+        "gamesPlayed":12,
+        "mins_played":15.2958333333,
+        "Total_PM":-54.0,
+        "TPM_40":-11.767910651,
+        "TPM_Rank":219
     },
     {
         "player.code":"007519",
@@ -2187,7 +2197,7 @@
         "mins_played":19.0935185185,
         "Total_PM":-106.0,
         "TPM_40":-12.3369380728,
-        "TPM_Rank":219
+        "TPM_Rank":220
     },
     {
         "player.code":"013250",
@@ -2197,17 +2207,17 @@
         "mins_played":19.2552083333,
         "Total_PM":-97.0,
         "TPM_40":-12.5939951312,
-        "TPM_Rank":220
+        "TPM_Rank":221
     },
     {
-        "player.code":"014026",
-        "player.name":"FRISCH, CLEMENT",
-        "player.team.code":"BAS",
-        "gamesPlayed":11,
-        "mins_played":15.3878787879,
-        "Total_PM":-54.0,
-        "TPM_40":-12.7609294998,
-        "TPM_Rank":221
+        "player.code":"014740",
+        "player.name":"CORBALAN, GONZALO",
+        "player.team.code":"PAM",
+        "gamesPlayed":16,
+        "mins_played":13.646875,
+        "Total_PM":-69.0,
+        "TPM_40":-12.640256469,
+        "TPM_Rank":222
     },
     {
         "player.code":"014785",
@@ -2217,7 +2227,7 @@
         "mins_played":19.18,
         "Total_PM":-62.0,
         "TPM_40":-12.9301355579,
-        "TPM_Rank":222
+        "TPM_Rank":223
     },
     {
         "player.code":"014115",
@@ -2227,7 +2237,17 @@
         "mins_played":10.7525641026,
         "Total_PM":-46.0,
         "TPM_40":-13.1632288065,
-        "TPM_Rank":223
+        "TPM_Rank":224
+    },
+    {
+        "player.code":"015085",
+        "player.name":"WALLACE, KEATON",
+        "player.team.code":"TEL",
+        "gamesPlayed":19,
+        "mins_played":15.7359649123,
+        "Total_PM":-101.0,
+        "TPM_40":-13.5124588885,
+        "TPM_Rank":225
     },
     {
         "player.code":"013900",
@@ -2237,7 +2257,7 @@
         "mins_played":22.3315789474,
         "Total_PM":-144.0,
         "TPM_40":-13.5753004949,
-        "TPM_Rank":224
+        "TPM_Rank":226
     },
     {
         "player.code":"013278",
@@ -2247,27 +2267,17 @@
         "mins_played":15.7323529412,
         "Total_PM":-91.0,
         "TPM_40":-13.6100205646,
-        "TPM_Rank":225
+        "TPM_Rank":227
     },
     {
         "player.code":"011284",
         "player.name":"FARIED, KENNETH",
         "player.team.code":"BAS",
-        "gamesPlayed":12,
-        "mins_played":21.5097222222,
-        "Total_PM":-90.0,
-        "TPM_40":-13.9471815071,
-        "TPM_Rank":226
-    },
-    {
-        "player.code":"015085",
-        "player.name":"WALLACE, KEATON",
-        "player.team.code":"TEL",
-        "gamesPlayed":18,
-        "mins_played":15.7175925926,
-        "Total_PM":-104.0,
-        "TPM_40":-14.7039764359,
-        "TPM_Rank":227
+        "gamesPlayed":13,
+        "mins_played":20.4602564103,
+        "Total_PM":-97.0,
+        "TPM_40":-14.5873801617,
+        "TPM_Rank":228
     },
     {
         "player.code":"012618",
@@ -2277,17 +2287,17 @@
         "mins_played":14.2929824561,
         "Total_PM":-122.0,
         "TPM_40":-17.9698048361,
-        "TPM_Rank":228
+        "TPM_Rank":229
     },
     {
         "player.code":"006904",
         "player.name":"AYAYI, JOEL",
         "player.team.code":"PRS",
-        "gamesPlayed":14,
-        "mins_played":14.205952381,
-        "Total_PM":-93.0,
-        "TPM_40":-18.7044330847,
-        "TPM_Rank":229
+        "gamesPlayed":15,
+        "mins_played":13.8744444444,
+        "Total_PM":-94.0,
+        "TPM_40":-18.066789461,
+        "TPM_Rank":230
     },
     {
         "player.code":"015165",
@@ -2297,7 +2307,7 @@
         "mins_played":19.0064814815,
         "Total_PM":-169.0,
         "TPM_40":-19.7593413553,
-        "TPM_Rank":230
+        "TPM_Rank":231
     },
     {
         "player.code":"014134",
@@ -2307,16 +2317,16 @@
         "mins_played":15.6855555556,
         "Total_PM":-120.0,
         "TPM_40":-20.4009350429,
-        "TPM_Rank":231
+        "TPM_Rank":232
     },
     {
         "player.code":"014012",
         "player.name":"LEAF, TJ",
         "player.team.code":"TEL",
-        "gamesPlayed":13,
-        "mins_played":10.6564102564,
-        "Total_PM":-84.0,
-        "TPM_40":-24.2540904716,
-        "TPM_Rank":232
+        "gamesPlayed":14,
+        "mins_played":10.480952381,
+        "Total_PM":-83.0,
+        "TPM_40":-22.626079055,
+        "TPM_Rank":233
     }
 ]
