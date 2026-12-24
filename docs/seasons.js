@@ -118,6 +118,18 @@ function fillAwards(season) {
   box.hidden = false;
 }
 
+/* Every club on the offence / defence map, game by game; the card stays away without its file. */
+async function fillReplay(d) {
+  const box = $('sn-replay');
+  try {
+    const data = await fetchJSON('data/starts/' + d.season + '.json');
+    SeasonReplay.mount(box, data, { champion: d.champion, playing: d.status === 'playing', season: d.season, top16: d.format.top16 });
+  } catch (e) {
+    box.innerHTML = '';
+    box.hidden = true;
+  }
+}
+
 function standingsCard(d) {
   const blocks = S.standingsBlocks(d.standings);
   if (!blocks.length) return '';
@@ -202,10 +214,12 @@ function showSeason(d) {
   sn.page = d;
   setHead(C.season(d.season) + ' season', S.formatLine(d.format));
   $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d) + annulledCard(d) + playoffsCard(d)
-    + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d) + leadersCard(d) + bestCard(d) + leagueCard(d);
+    + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d)
+    + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d);
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);
   Honours.ready.then(() => fillAwards(d.season));
+  fillReplay(d);
 }
 
 function showUnknownSeason() {
