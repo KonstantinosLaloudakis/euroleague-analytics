@@ -323,6 +323,7 @@
                 <li><a href="#greatest-teams">Greatest Teams</a></li>
                 <li><a href="#projections">Projections</a></li>
                 <li><a href="#awards">Awards</a></li>
+                <li><a href="#transfers">Transfers</a></li>
             </ul>
         </nav>
 
@@ -332,7 +333,7 @@
             <p>
                 All data is sourced from the official <strong style="color:var(--text-primary)">EuroLeague Basketball API</strong>
                 via the <code style="color:var(--text-blue)">euroleague-api</code> Python package. No scraping is involved
-                — every data point comes from EuroLeague's official endpoints.
+                — every data point comes from EuroLeague's official endpoints. The exceptions are listed where they are used: <a href="#awards">Awards</a> and <a href="#transfers">Transfers</a> also use Wikipedia, and Awards other published reports.
             </p>
 
             <div class="data-stats-row">
@@ -375,6 +376,7 @@
                 <li><span class="metric-name">Seasons</span> — <a href="seasons.html">Every season</a> since 2007-08 on a page of its own: the champion and the final, the season in a few sentences, the playoffs, the final standings, team ratings, stat leaders, best games and how pace and scoring changed. The Season Hub, the Series page, All-Time Records and each club's season pages link to it. <a href="#seasons">Method</a>.</li>
                 <li><span class="metric-name">Greatest Teams</span> — <a href="greatest-teams.html">Every finished team-season</a> since 2007-08 in one list, ordered by how strong it was and how far it got, or by strength alone, for one club or one era if you like. &ldquo;Who wins?&rdquo; gives the chances between any two of them on a neutral court. Also the champions with the lowest strength, and where this season&rsquo;s teams stand so far. Each club&rsquo;s season pages link to it. <a href="#greatest-teams">Method</a>.</li>
                 <li><span class="metric-name">Awards</span> &mdash; <a href="awards.html">Who won what</a> since 2004-05: MVP, Final Four MVP, the two All-EuroLeague teams, Best Defender, Rising Star, Top Scorer and Coach of the Year, each winner beside our numbers, and the players with the most honours. <a href="#awards">Method</a>.</li>
+                <li><span class="metric-name">Transfers</span> &mdash; <a href="transfers.html">Who each club signed and who left</a>, season by season since 2008-09, clubs outside the EuroLeague included, with each signing&rsquo;s projection beside what the player did and a look at what happens after a move. <a href="#transfers">Method</a>.</li>
                 <li><span class="metric-name">Coaches</span> — The career record of every head coach since 2007-08: wins and losses, playoffs, Final Fours and titles, season by season, by situation and against other coaches, then how their teams played compared with the league. The list also answers whether changing coach during a season helps. Coach names on Timeouts and Team Deep-Dive open these pages. <a href="#coaches">Method</a>.</li>
                 <li><span class="metric-name">Pace</span> — How fast EuroLeague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</li>
                 <li><span class="metric-name">Player Stats</span> — Sortable league-wide player statistics with per-game averages, shooting splits, and advanced metrics (RAPM, WPA, TPM, WIR). Filter by team or search by name.</li>
@@ -1196,6 +1198,21 @@
                 <li><span class="metric-name">Too few games to rank</span> &mdash; For PIR and points, a place needs at least half as many games as the most any club played in the games counted, rounded up. For impact it needs enough time on court, as on <a href="greatest.html">Greatest Players</a>. Such a winner keeps the number but has no place. The Final Four has no minimum.</li>
                 <li><span class="metric-name">Titles and Most honours</span> &mdash; A player counts as champion when the champion was the last EuroLeague club he or she played for that season, with at least one game. A player who left during the season for a club outside the EuroLeague still counts. Titles count since 2007-08, awards since 2004-05. Coach of the Year is not counted among players&rsquo; honours.</li>
                 <li><span class="metric-name">2019-20</span> &mdash; The season was stopped and no awards were given.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="transfers">
+            <h3>Transfers</h3>
+            <p>
+                The <a href="transfers.html">Transfers</a> page lists each club&rsquo;s arrivals and departures since 2008-09, and sets each signing&rsquo;s projection beside what the player did. It is a record, not a grade: no fees, contracts or rumours.
+            </p>
+            <ul>
+                <li><span class="metric-name">What counts as a move</span> &mdash; An arrival played for the club this season and was neither in its games nor on its EuroLeague or EuroCup roster the season before. A departure is the first season a player is no longer on the club&rsquo;s roster after playing for it, so a season spent registered without playing counts as staying. When a club is new to the EuroLeague, players it already had are listed as &ldquo;already at the club&rdquo;. A player with two EuroLeague clubs in one season leaves one and joins the other, marked &ldquo;during the season&rdquo;. Players who never played a EuroLeague game that season are not listed, and stays of under 5 games are folded away. Clubs that dropped out have their departures in a last block.</li>
+                <li><span class="metric-name">Sources</span> &mdash; Four, combined by fixed rules: our EuroLeague box scores (which decide every move between EuroLeague clubs), the league&rsquo;s EuroLeague and EuroCup rosters, the league&rsquo;s player bios, and Wikipedia&rsquo;s <a href="https://en.wikipedia.org/wiki/List_of_2025%E2%80%9326_EuroLeague_transactions">lists of EuroLeague transactions</a> (from 2016-17, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). The sources can disagree and can be wrong.</li>
+                <li><span class="metric-name">Not known</span> &mdash; When no source names a club, the page says &ldquo;not known&rdquo;. Nothing is guessed. A next club that is first known from a later season is shown with that season.</li>
+                <li><span class="metric-name">How it turned out</span> &mdash; A summer signing with a <a href="#projections">projection</a> and at least 10 games at 10 or more minutes for the club shows the projected PIR, what the player averaged and the difference. Each season is projected only from earlier ones, so this starts in 2012-13. Signings during the season, or with an unknown date, are not compared.</li>
+                <li><span class="metric-name">What happens after a move</span> &mdash; Finished seasons only, players with one club that season: those who changed EuroLeague club, those who stayed, and those who came from outside after an earlier EuroLeague spell, each against their projections. The two lists of surprises are the ten summer signings furthest above and furthest below. We don&rsquo;t know why any player moved, so the averages show what happened, not what a move causes.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

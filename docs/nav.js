@@ -21,6 +21,7 @@
       { href: 'team.html', text: 'Team Deep-Dive' },
       { href: 'clubs.html', text: 'Clubs' },
       { href: 'coaches.html', text: 'Coaches' },
+      { href: 'transfers.html', text: 'Transfers' },
       { href: 'pace.html', text: 'Pace' },
       { href: 'h2h.html', text: 'Head-to-Head' },
       { href: 'game-control.html', text: 'Game Control' },

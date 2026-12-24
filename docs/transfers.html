@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Transfers — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Who every EuroLeague club signed and who left since 2008-09, where they came from, and how the signings turned out.">
+  <meta property="og:title" content="Transfers — EuroLeague Analytics">
+  <meta property="og:description" content="Every EuroLeague club's arrivals and departures since 2008-09, and how signings turned out.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .tr-intro { font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 95ch; margin: 0 0 10px; }
+    #tr-panel a, .tr-intro a { color: var(--text-blue); }
+    .tr-pickers { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 4px; }
+    .tr-pickers[hidden] { display: none; }
+    .tr-pickers label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); min-width: 0; }
+    .tr-pickers select { min-height: 44px; min-width: 0; max-width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-primary); font: inherit; font-size: 14px; padding: 0 10px; }
+    .tr-season { font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 700; margin: 4px 0 8px; }
+    .tr-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; scroll-margin-top: 5rem; }
+    #tr-panel .tr-up { display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; font-weight: 600; text-decoration: none; }
+    #tr-panel .tr-jump a { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 76px; padding: 0 10px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--bg-secondary); color: var(--text-secondary); font-size: 12px; font-weight: 600; text-decoration: none; }
+    #tr-panel .tr-jump a:hover, #tr-panel .tr-jump a:focus-visible { border-color: var(--border-hover); color: var(--text-primary); }
+
+    .tr-club { scroll-margin-top: 5rem; }
+    .tr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
+    .tr-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; }
+    #tr-panel .tr-clublink { color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; }
+    #tr-panel .tr-clublink:hover { text-decoration: underline; }
+    #tr-panel .tr-only { display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; font-weight: 600; text-decoration: none; }
+    .tr-part { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 8px; border-top: 1px solid var(--border); padding: 6px 0; }
+    .tr-part > h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin: 0; padding-top: 9px; }
+    .tr-part ul { list-style: none; margin: 0; padding: 0; }
+    .tr-ins .tr-row { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 12px; align-items: center; padding: 3px 0; font-size: 14px; }
+    .tr-name { min-width: 0; overflow-wrap: anywhere; }
+    #tr-panel .tr-player { display: inline-flex; align-items: center; min-height: 28px; color: var(--text-primary); font-weight: 600; text-decoration: none; }
+    #tr-panel .tr-player::after { content: none; }   /* the link itself is 44px high on phones */
+    #tr-panel .tr-player:hover, #tr-panel .tr-player:focus-visible { color: var(--text-purple); text-decoration: underline; }
+    .tr-from, .tr-to { color: var(--text-secondary); font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+    .tr-from small, .tr-to small { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .tr-unknown { color: var(--text-muted); font-style: italic; }
+    .tr-nums { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; font-variant-numeric: tabular-nums; min-width: 0; }
+    .tr-stats { font-size: 12px; color: var(--text-secondary); }
+    .tr-stats b { color: var(--text-primary); font-weight: 700; }
+    .tr-none { font-size: 11px; color: var(--text-muted); }
+    .tr-diff { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; }
+    .tr-part ul.tr-outs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 16px; }
+    .tr-outs li { font-size: 14px; min-width: 0; padding: 1px 0; }
+    .tr-outs .tr-to { margin-left: 4px; }
+    .tr-more summary { cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; font-weight: 600; color: var(--text-blue); list-style: none; }
+    .tr-more summary::-webkit-details-marker, .tr-inline summary::-webkit-details-marker { display: none; }
+    .tr-more summary::before { content: '\25B8'; }
+    .tr-more[open] summary::before { content: '\25BE'; }
+    .tr-more summary small { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+    .tr-empty { font-size: 13px; color: var(--text-muted); margin: 0; min-height: 28px; display: flex; align-items: center; }
+    .tr-already { border-top: 1px solid var(--border); padding-top: 8px; margin: 0; font-size: 13px; line-height: 2; color: var(--text-secondary); }
+    .tr-already b { font-weight: 600; }
+    #tr-panel .tr-already .tr-player { min-height: 0; font-weight: 500; }
+    .tr-inline { display: inline; }
+    .tr-inline summary { display: inline-block; cursor: pointer; color: var(--text-blue); font-weight: 600; list-style: none; }
+    .tr-left { font-family: 'Outfit', sans-serif; font-size: 20px; margin: 26px 0 4px; }
+    .tr-absent { margin: 0; font-size: 15px; line-height: 1.7; }
+    #tr-panel .tr-absent a { display: inline-block; padding: 8px 0; }
+    .tr-credit { margin-top: 4px; }
+
+    .tr-groups td.tr-who { white-space: normal; font-weight: 600; }
+    .tr-finding { font-size: 15px; line-height: 1.65; max-width: 75ch; margin: 14px 0 0; }
+    .tr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    .tr-surprises { list-style: none; margin: 0; padding: 0; }
+    .tr-surprises li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; border-top: 1px solid var(--border); padding: 6px 0; font-size: 14px; }
+    .tr-rank { font-size: 12px; color: var(--text-muted); }
+    .tr-main { display: block; min-width: 0; }
+    .tr-main > span { display: block; }
+    .tr-move { font-size: 13px; color: var(--text-secondary); }
+    .tr-move a { display: inline-block; padding: 4px 0; }
+
+    @media (max-width: 760px) {
+      .tr-two { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .tr-intro a, #tr-panel .cl-note a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+      .tr-pickers { gap: 8px; }
+      .tr-pickers label { flex: 1 1 100%; }
+      .tr-pickers label select { flex: 1; }
+      #tr-panel .tr-jump a { min-width: 0; flex: 1 0 22%; justify-content: center; padding: 0 4px; }
+      #tr-panel .tr-clublink, #tr-panel .tr-only, #tr-panel .tr-up { min-height: 44px; }
+      .tr-part { grid-template-columns: minmax(0, 1fr); }
+      .tr-part > h3 { padding: 4px 0 0; }
+      /* two lines a player: name and previous club, then the numbers */
+      .tr-ins .tr-row { display: flex; flex-wrap: wrap; column-gap: 8px; padding: 2px 0 8px; }
+      .tr-ins .tr-row + .tr-row { border-top: 1px solid var(--border); }
+      .tr-ins .tr-from { flex: 1 1 0; min-width: 130px; }
+      .tr-ins .tr-nums { flex: 1 0 100%; margin-top: -6px; }
+      #tr-panel .tr-player { min-height: 44px; min-width: 44px; line-height: 1.25; }
+      .tr-part ul.tr-outs { grid-template-columns: minmax(0, 1fr); }
+      .tr-outs li { display: flex; align-items: center; flex-wrap: wrap; column-gap: 4px; }
+      .tr-more summary { min-height: 44px; }
+      .tr-already { line-height: 44px; }
+      #tr-panel .tr-already .tr-player { display: inline-block; min-height: 44px; line-height: 44px; }
+      .tr-inline summary { min-height: 44px; }
+      .tr-move a { padding: 14px 4px; margin: -10px -4px; }
+      .tr-surprises li { padding: 8px 0; }
+      .cl-table.tr-groups th { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="tr-title">Transfers</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">Who came, who left, and how the signings turned out</p>
+    </header>
+
+    <div id="tr-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="transfers-core.js"></script>
+  <script src="transfers.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
