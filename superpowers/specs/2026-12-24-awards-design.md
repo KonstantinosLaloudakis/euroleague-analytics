@@ -1,6 +1,6 @@
 # Awards and honours: design
 
-Status: waiting for the owner's approval. Chosen by the owner: the topic, and option B (the official record leads, our
+Status: approved by the owner on 2026-12-24. Chosen by the owner: the topic, and option B (the official record leads, our
 numbers stand beside it). Everything marked *(call)* was decided by the builder and can be changed.
 
 ## Why
