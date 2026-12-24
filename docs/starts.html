@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Is It Real Yet? — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="What EuroLeague teams with a similar start to the season did next: games won, playoffs, Final Four and titles.">
+  <meta property="og:title" content="Is It Real Yet? — EuroLeague Analytics">
+  <meta property="og:description" content="What EuroLeague teams with similar starts did next.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    #similar { scroll-margin-top: 5rem; }
+    .st-picks { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 14px; }
+    .st-picks label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .st-picks select {
+      width: 160px; min-height: 44px; padding: 0 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .cl-table a.st-see { color: var(--text-blue); text-decoration: underline; text-underline-offset: 3px; }
+    .st-say { font-size: 16px; line-height: 1.6; max-width: 72ch; margin: 0 0 12px; }
+    .st-all { margin-top: 12px; width: 100%; justify-content: center; }
+    .cl-table small.st-under { display: none; }
+    .st-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+    .st-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .st-legend i { width: 16px; height: 3px; border-radius: 2px; }
+    .st-svg { display: block; width: 100%; font-size: 12px; fill: var(--text-muted); }
+    .st-grid { stroke: var(--border); }
+    .st-grid.half { stroke: var(--border-hover); stroke-dasharray: 4 4; }
+    .st-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .st-band { opacity: .18; }
+    .st-end { fill: var(--text-primary); font-weight: 600; }
+    .st-dot { stroke: var(--bg-card); stroke-width: 2; }
+    .st-hit { fill: transparent; }
+    .st-hit:hover { fill: rgba(255, 255, 255, .06); }
+    .st-rec { --series: #3b82f6; }
+    .st-net { --series: #d97706; }
+    .st-svg .st-line { stroke: var(--series); }
+    .st-svg .st-band, .st-svg .st-dot { fill: var(--series); }
+    .st-legend i { background: var(--series); }
+    .st-words { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 10px 0 0; }
+
+    @media (max-width: 640px) {
+      .subtitle a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .st-picks > div { flex: 1; min-width: 0; }
+      .st-picks select { width: 100%; }
+      .cl-table.st-now, .cl-table.st-list { font-size: 13px; }
+      .cl-table.st-now th, .cl-table.st-now td, .cl-table.st-list th, .cl-table.st-list td { padding-left: 3px; padding-right: 3px; letter-spacing: 0; }
+      .cl-table.st-now th { white-space: normal; vertical-align: bottom; font-size: 12px; text-transform: none; }
+      .st-of { display: block; font-size: 12px; color: var(--text-muted); }   /* "22" over "of 23", so that six columns fit */
+      .st-now td.team, .st-list td.team { white-space: normal; }
+      .st-now .cl-link, .st-list .cl-link { gap: 4px; }
+      /* the finish goes under the club's name, so that the whole table fits */
+      .st-list .fin { display: none; }
+      .st-list small.st-under { display: block; margin-top: -6px; padding-bottom: 4px; }
+    }
+    /* phones: the logos make way for the numbers */
+    @media (max-width: 429px) {
+      .st-now .team-logo-wrap, .st-list .team-logo-wrap { display: none; }
+      .cl-table.st-now { font-size: 12px; }
+      .cl-table.st-now th, .cl-table.st-now td { padding-left: 2px; padding-right: 2px; }
+      .cl-card:has(.st-now) { padding-left: 8px; padding-right: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="st-title">Is It Real Yet?</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">What teams with similar starts did next<span id="st-since"></span>. These are past teams, not a forecast: for this season&rsquo;s odds see <a href="title-race.html">Title Race</a>.</p>
+    </header>
+
+    <div id="st-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="season-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="starts-core.js"></script>
+  <script src="starts.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
