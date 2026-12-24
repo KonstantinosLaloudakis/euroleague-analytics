@@ -36,13 +36,13 @@ test('currentPage', () => {
 test('NAV_GROUPS', () => {
   assert.deepEqual(nav.NAV_GROUPS.map(g => g.label), ['Season', 'Teams', 'Players', 'History']);
   const links = nav.NAV_GROUPS.flatMap(g => g.links);
-  assert.equal(links.length, 30);
+  assert.equal(links.length, 31);
   const players = nav.NAV_GROUPS.find(g => g.label === 'Players').links.map(l => l.href);
   assert.equal(players[players.indexOf('compare.html') + 1], 'projections.html');
   assert.ok(nav.NAV_GROUPS.find(g => g.label === 'Teams').links.some(l => l.href === 'coaches.html' && l.text === 'Coaches'));
   assert.deepEqual(nav.NAV_GROUPS.find(g => g.label === 'Teams').links[1], { href: 'clubs.html', text: 'Clubs' });
   const history = nav.NAV_GROUPS.find(g => g.label === 'History').links;
-  assert.deepEqual(history.slice(0, 3), [{ href: 'seasons.html', text: 'Seasons' }, { href: 'records.html', text: 'All-Time Records' }, { href: 'series.html', text: 'Playoff Series' }]);
+  assert.deepEqual(history.slice(0, 3), [{ href: 'seasons.html', text: 'Seasons' }, { href: 'records.html', text: 'All-Time Records' }, { href: 'awards.html', text: 'Awards' }]);
   assert.deepEqual(nav.NAV_ABOUT, { href: 'about.html', text: 'About' });
 });
 

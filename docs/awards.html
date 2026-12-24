@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Awards — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Every EuroLeague award winner since 2004-05, from MVP to Coach of the Year, and where each one stood by the numbers.">
+  <meta property="og:title" content="Awards — EuroLeague Analytics">
+  <meta property="og:description" content="Who won the EuroLeague's awards since 2004-05, beside the numbers.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .aw-intro { font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 95ch; margin: 0 0 8px; }
+    .aw-intro a { color: var(--text-blue); }
+    #aw-panel-tabs { gap: 6px; }
+    #aw-panel-tabs .cl-tab { padding: 0 12px; }
+    #aw-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+    .aw-headline { font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 700; line-height: 1.4; margin: 0 0 4px; max-width: 60ch; }
+    .aw-voters { margin-bottom: 2px; }
+    #aw-panel .cl-note a, #aw-panel .cl-lead a { color: var(--text-blue); }
+
+    .aw-list, .aw-list ul, .aw-more ol { list-style: none; margin: 0; padding: 0; }
+    .aw-row { display: grid; grid-template-columns: 70px 26px minmax(0, 1fr) 210px 96px; column-gap: 10px; align-items: center;
+      padding: 6px 0; border-top: 1px solid var(--border); font-size: 14px; }
+    .aw-season { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .aw-logo { display: flex; justify-content: center; width: 26px; }
+    .aw-name { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 10px; align-items: center; min-width: 0; }
+    .aw-person { font-weight: 600; overflow-wrap: anywhere; }
+    .aw-club { color: var(--text-secondary); font-size: 13px; }
+    .aw-short { display: none; }
+    .aw-one { display: inline-block; font-size: 11px; font-weight: 400; color: var(--text-muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+    .aw-link { display: inline-flex; align-items: center; min-height: 28px; color: var(--text-primary); text-decoration: none; }
+    .aw-club .aw-link { color: var(--text-secondary); }
+    #aw-body .aw-link::after { content: none; }   /* the link itself is 44px high on phones; a wider area would scroll the tables */
+    .aw-link:hover, .aw-link:focus-visible { color: var(--text-purple); text-decoration: underline; }
+    .aw-nums { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; min-width: 0; }
+    .aw-second, .aw-none { font-size: 12px; color: var(--text-muted); }
+    .aw-act { justify-self: end; }
+    .aw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; min-width: 44px; padding: 0 10px; background: none;
+      border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .aw-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+    .aw-btn i { width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+    .aw-btn[aria-expanded=true] i { transform: translateY(1px) rotate(225deg); }
+    .aw-skip p { grid-column: 3 / -1; margin: 0; min-height: 28px; display: flex; align-items: center; color: var(--text-muted); font-size: 13px; }
+
+    .aw-more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px;
+      background: var(--bg-secondary); border-radius: var(--radius); padding: 10px 14px; margin: 6px 0 4px; }
+    .aw-more h3, .aw-teams h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin: 0 0 2px; }
+    .aw-more ol { counter-reset: place; }
+    .aw-more li { counter-increment: place; display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 28px; }
+    .aw-more li::before { content: counter(place); width: 12px; flex-shrink: 0; color: var(--text-muted); font-size: 12px; }
+    .aw-more li > span:first-child { flex: 1; min-width: 0; }
+    .aw-more small { color: var(--text-muted); font-size: 11px; font-weight: 400; }
+    .aw-more b { font-weight: 800; }
+    .aw-more b .aw-link, .aw-more b { color: var(--accent-gold); }
+    .aw-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .aw-block { border-top: 1px solid var(--border); padding: 8px 0 10px; }
+    .aw-block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+    .aw-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+    .aw-pick { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 44px; padding: 3px 0; font-size: 14px; }
+    .aw-pick .aw-name { display: block; }
+    .aw-pick .aw-person, .aw-pick .aw-club { display: block; line-height: 1.3; }
+    .aw-pick .aw-link { min-height: 18px; }
+    .aw-pick .aw-nums { text-align: right; font-size: 13px; }
+    .aw-block > .aw-more { margin-bottom: 8px; }
+    #aw-panel [hidden] { display: none; }
+
+    .aw-most { font-size: 13px; }
+    .cl-table.aw-most th, .cl-table.aw-most td { padding-left: 6px; padding-right: 6px; }
+    .aw-showall { margin-top: 12px; width: 100%; justify-content: center; }
+
+    @media (max-width: 640px) {
+      #aw-panel { padding: 12px; }
+      #aw-panel-tabs .cl-tab { padding: 0 6px; }
+      .aw-intro a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .aw-headline { font-size: 17px; }
+      .aw-long { display: none; }
+      .aw-short { display: inline; }
+      .aw-more .aw-long { display: inline; }   /* a list line has room for the whole name */
+      .aw-more .aw-short { display: none; }
+      /* two lines a winner: season, name and club; then the numbers */
+      .aw-row { grid-template-columns: 60px 24px minmax(0, 1fr) 44px; column-gap: 6px; padding: 2px 0 6px; }
+      .aw-season { font-size: 13px; }
+      .aw-logo { width: 24px; }
+      .aw-name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+      .aw-link { min-height: 44px; min-width: 44px; line-height: 1.25; }
+      #aw-panel .cl-lead a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+      .aw-row > .aw-act { grid-column: 4; grid-row: 1; }
+      .aw-row > .aw-nums { grid-column: 3 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; column-gap: 12px; align-items: baseline; font-size: 13px; }
+      .aw-btn { min-height: 44px; }
+      .aw-skip p { grid-column: 3 / -1; }
+      .aw-teams { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .aw-pick { grid-template-columns: 24px minmax(0, 1fr) auto; }
+      .aw-pick .aw-link { min-height: 44px; }
+      .aw-pick .aw-person, .aw-pick .aw-club { display: inline-block; margin-right: 6px; line-height: 44px; }
+      .aw-pick .aw-name { grid-column: 2 / -1; }
+      .aw-pick .aw-nums { grid-column: 2 / -1; text-align: left; display: flex; flex-direction: row; flex-wrap: wrap; column-gap: 12px; align-items: baseline; }
+      .aw-more { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
+      .aw-more li { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="aw-title">Awards</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">The EuroLeague&rsquo;s award winners, beside the numbers</p>
+    </header>
+
+    <div id="aw-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="season-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="awards-core.js"></script>
+  <script src="awards.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

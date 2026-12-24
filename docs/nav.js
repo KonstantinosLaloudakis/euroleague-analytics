@@ -40,6 +40,7 @@
     { label: 'History', links: [
       { href: 'seasons.html', text: 'Seasons' },
       { href: 'records.html', text: 'All-Time Records' },
+      { href: 'awards.html', text: 'Awards' },
       { href: 'series.html', text: 'Playoff Series' },
       { href: 'moments.html', text: 'Big Moments' },
       { href: 'greatest.html', text: 'Greatest Players' },
