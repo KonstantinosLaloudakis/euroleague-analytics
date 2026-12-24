@@ -1,7 +1,7 @@
 """Coach pages: career records, style of play and the new-coach bounce (pure functions).
 
-Everything starts from `team_games` (one row per team per game, from the player box scores) with the coach codes
-added by `add_coaches`. An unknown coach is None: the game counts for the teams and the league averages, not for any
+Everything starts from `team_games` (one row per team per game, from the player box scores and the official team totals)
+with the coach codes added by `add_coaches`. An unknown coach is None: the game counts for the teams and the league averages, not for any
 coach's record.
 """
 import math
@@ -56,13 +56,25 @@ def overtimes(minutes, o_minutes):
     return ((np.fmin(minutes, o_minutes) / 5 - 40) / 5).round().clip(lower=0).astype(int)
 
 
-def team_games(pg):
-    """One row per team per game in playing order: result, stage, overtime flag and the style metrics."""
+def _official(tg, totals):
+    """`tg` with BOX from the official team totals (`team_totals.frame`), which also count the rebounds and turnovers
+    credited to no player. A team game they lack, or have with another score, keeps the sum of its players."""
+    keys = ['season', 'gamecode', 'team']
+    t = tg[keys].merge(totals[keys + ['pts'] + BOX], on=keys, how='left').set_index(tg.index)
+    use = (t['pts'] == tg['team_pts'].astype(float)).to_numpy()
+    return tg.assign(**{c: tg[c].astype(float).where(~use, t[c]) for c in BOX})
+
+
+def team_games(pg, totals=None):
+    """One row per team per game in playing order: result, stage, overtime flag, effective shooting (`efg`) and the
+    style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without."""
     pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES, _bench=pg['minutes'].where(~pg['starter'].astype(bool), 0.0))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
         **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'))
+    if totals is not None:
+        tg = _official(tg, totals)
     other = tg[['season', 'gamecode', 'team', 'minutes'] + BOX].rename(
         columns={'team': 'opp', **{c: 'o_' + c for c in BOX + ['minutes']}})
     tg = tg.merge(other, on=['season', 'gamecode', 'opp'], how='left')
@@ -79,6 +91,7 @@ def team_games(pg):
     tg['pace'] = ps * 40 / (40 + 5 * tg['ot'])
     tg['ortg'] = 100 * tg['team_pts'] / ps
     tg['drtg'] = 100 * tg['opp_pts'] / ps
+    tg['efg'] = (tg['fg2m'] + 1.5 * tg['fg3m']) / fga.where(fga > 0)
     tg['fg3_rate'] = tg['fg3a'] / fga.where(fga > 0)
     tg['ast_rate'] = tg['ast'] / fgm.where(fgm > 0)
     tg['tov_rate'] = tg['tov'] / ps
@@ -91,7 +104,7 @@ def team_games(pg):
     tg = tg.sort_values(['season', 'date', 'gamecode', 'home'], ascending=[True, True, True, False], kind='stable')
     tg = tg.reset_index(drop=True)
     tg['stage'] = _stages(tg)
-    return tg[['season', 'gamecode', 'date', 'phase', 'stage', 'team', 'opp', 'home', 'won', 'margin', 'ot']
+    return tg[['season', 'gamecode', 'date', 'phase', 'stage', 'team', 'opp', 'home', 'won', 'margin', 'ot', 'efg']
               + list(METRICS)]
 
 

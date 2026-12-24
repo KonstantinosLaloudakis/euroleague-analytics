@@ -68,6 +68,26 @@ def test_team_games_metrics():
     assert r['margin'] == 10 and bool(r['won']) and r['ot'] == 0 and r['stage'] == cp.STAGES.index('rs')
 
 
+def test_metrics_use_the_official_team_totals():
+    shot = dict(fg2m=20, fg2a=50, fg3m=10, fg3a=20, fta=0, ast=15, pf=10)
+    pg = join(box(**shot, oreb=8, dreb=20, tov=10), box(team='BBB', opp='AAA', home=False, pts=70, opp_pts=80, **shot,
+                                                      oreb=6, dreb=20, tov=12))
+
+    def total(team, pts, **kw):
+        return {'season': 2020, 'gamecode': 1, 'team': team, 'pts': pts, **{c: 0 for c in cp.BOX}, **shot, **kw}
+    a, b = total('AAA', 80, oreb=10, dreb=22, tov=11), total('BBB', 70, oreb=8, dreb=30, tov=14)
+    r = cp.team_games(pg, pd.DataFrame([a, b])).iloc[0]
+    poss = ((70 - 10 + 11) + (70 - 8 + 14)) / 2
+    assert r['pace'] == pytest.approx(poss) and r['tov_rate'] == pytest.approx(11 / poss)
+    assert r['oreb_rate'] == pytest.approx(10 / 40) and r['efg'] == pytest.approx(35 / 70)
+    # totals of another score (a half-filled download), none for the game, or none at all: the sum of the players
+    summed = cp.team_games(pg)
+    for totals in ([{**a, 'pts': 60}, {**b, 'pts': 60}], [{**a, 'gamecode': 2}], []):
+        frame = pd.DataFrame(totals, columns=list(a))
+        pd.testing.assert_frame_equal(cp.team_games(pg, frame), summed)
+    assert summed.iloc[0]['oreb_rate'] == pytest.approx(8 / 28)
+
+
 @pytest.mark.parametrize('a, b, ot', [(200, 200, 0), (225, 225, 1), (250, 250, 2), (300, 299.9, 4), (205, 204, 0),
                                       (160, 200, 0), (200, 240, 0), (245, 225, 1)])
 def test_overtime_from_the_shorter_minutes(a, b, ot):

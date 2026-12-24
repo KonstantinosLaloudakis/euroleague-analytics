@@ -361,7 +361,7 @@ def boxes(rows, season=2012):
 def test_team_stats():
     a = dict(fg2m=20, fg2a=40, fg3m=10, fg3a=20, fta=15, oreb=10, dreb=20, tov=10)
     b = dict(fg2m=25, fg2a=50, fg3m=5, fg3a=10, fta=30, oreb=5, dreb=30, tov=20)
-    st = clubs.team_stats(*boxes([('AAA', 'BBB', True, 80, a), ('BBB', 'AAA', False, 70, b)]))
+    st = clubs.team_stats(boxes([('AAA', 'BBB', True, 80, a), ('BBB', 'AAA', False, 70, b)])[1])
     s, o = st[2012, 'AAA'], st[2012, 'BBB']
     assert list(s) == ['ortg', 'drtg', 'pace', 'fg3_rate', 'efg', 'opp_efg', 'tov_rate', 'opp_tov_rate', 'oreb_rate',
                        'dreb_rate', 'fta_rate', 'opp_fta_rate']
@@ -381,7 +381,7 @@ def test_team_stats_are_means_over_counted_games_and_expelled_clubs_have_no_rank
     pg, tg = boxes([('BAR', 'MAD', True, 80, shot), ('MAD', 'BAR', False, 70, shot),
                     ('BAR', 'MAD', True, 60, {**shot, 'fg2m': 25}), ('MAD', 'BAR', False, 70, shot),
                     ('BAR', 'CSK', True, 60, {**shot, 'fg2m': 50}), ('CSK', 'BAR', False, 70, shot)], 2021)
-    st = clubs.team_stats(pg, tg)
+    st = clubs.team_stats(tg)
     assert st[2021, 'BAR']['efg'] == {'v': 45.0, 'rank': 1, 'teams': 2}
     assert st[2021, 'CSK']['opp_efg'] == {'v': 100.0, 'rank': None, 'teams': None}
     assert st[2021, 'BAR']['fta_rate'] == {'v': 0.0, 'rank': 1, 'teams': 2} == st[2021, 'MAD']['fta_rate']      # level
@@ -389,7 +389,7 @@ def test_team_stats_are_means_over_counted_games_and_expelled_clubs_have_no_rank
 
 def test_team_stats_without_shots():
     pg, tg = boxes([('AAA', 'BBB', True, 80, {}), ('BBB', 'AAA', False, 70, {})])
-    assert set(map(str, clubs.team_stats(pg, tg)[2012, 'AAA'].values())) == {str({'v': None, 'rank': None, 'teams': None})}
+    assert set(map(str, clubs.team_stats(tg)[2012, 'AAA'].values())) == {str({'v': None, 'rank': None, 'teams': None})}
 
 
 def test_rosters():

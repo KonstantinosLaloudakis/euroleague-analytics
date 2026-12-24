@@ -7,6 +7,7 @@ import pytest
 
 import build_clubs as bc
 import clubs
+import team_totals
 from season_config import COMPLETED_SEASONS
 
 DATA = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
@@ -131,6 +132,22 @@ def test_club_file(root):
     assert last['coaches'] == [{'code': 'X1', 'name': 'John Smith', 'gp': 2, 'w': 2},
                                {'code': 'Y1', 'name': 'Ann Roe', 'gp': 2, 'w': 2}]
     assert [(c['code'], c['name'], c['gp']) for c in club['coaches']] == [('X1', 'John Smith', 8), ('Y1', 'Ann Roe', 8)]
+
+
+def test_team_stats_use_the_official_totals(root):
+    pg = pd.DataFrame(round_robin(2018))
+    box = pg.groupby(['gamecode', 'team'])[list(team_totals.COLS[1:8]) + ['oreb', 'dreb', 'tov']].sum()
+    games = {}
+    for (gc, team), r in box.iterrows():
+        points = int(pg[(pg['gamecode'] == gc) & (pg['team'] == team)]['team_pts'].iloc[0])
+        extra = {'oreb': 30} if team == 'AAA' else {}
+        games.setdefault(int(gc), {})[team] = {**{c: 0 for c in team_totals.COLS}, **{c: int(v) for c, v in r.items()},
+                                               'pts': points, **extra}
+    team_totals.save(2018, games, str(root / 'data_cache'))
+    assert bc.main([]) == 0
+    a, b = read(root, 'AAA/2018.json')['stats'], read(root, 'AAA/2017.json')['stats']
+    assert a['oreb_rate']['v'] == 60.0 and b['oreb_rate']['v'] == 33.3      # 30 + 20 rebounds; the players have 10 + 20
+    assert a['efg'] == b['efg'] and a['pace']['v'] < b['pace']['v']
 
 
 def test_every_token_of_a_story_has_a_name(root):

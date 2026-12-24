@@ -45,6 +45,12 @@ def load(season, cache_dir=CACHE_DIR):
     return {int(gc): {t: dict(zip(data['cols'], v)) for t, v in teams.items()} for gc, teams in data['games'].items()}
 
 
+def frame(seasons, cache_dir=CACHE_DIR):
+    """The totals of `seasons` as one frame: season, gamecode, team and COLS. Empty without any file."""
+    return pd.DataFrame([(s, gc, t, *(v[c] for c in COLS)) for s in seasons for gc, teams in load(s, cache_dir).items()
+                         for t, v in teams.items()], columns=['season', 'gamecode', 'team'] + COLS)
+
+
 def save(season, games, cache_dir=CACHE_DIR):
     """Write {gamecode: {team: {column: value}}}, only when the file changes. Returns True if written."""
     lines = [f'{json.dumps(str(gc))}: ' + json.dumps({t: [games[gc][t][c] for c in COLS] for t in sorted(games[gc])},

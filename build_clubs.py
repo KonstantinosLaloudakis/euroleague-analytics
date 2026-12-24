@@ -30,6 +30,7 @@ import club_story
 import clubs
 import coach_pages
 import coaches
+import team_totals
 from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, read_json, replay_check,
                        write_files)
 from season_config import ALL_SEASONS, CURRENT_SEASON
@@ -74,13 +75,13 @@ def index_page(pages, tg):
 
 def build(pg, codes, schedule, cache_dir, data_dir):
     """{path below the output folder: payload}, the index last."""
-    tg = coach_pages.add_coaches(coach_pages.team_games(pg), codes)
+    tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(ALL_SEASONS, cache_dir)), codes)
     seasons = sorted(int(s) for s in tg['season'].unique())
     names = coaches.coach_names(cache_dir)
     playing = coach_pages.still_playing(tg, CURRENT_SEASON, schedule)
     rows = clubs.season_rows(tg, load_standings(cache_dir, CURRENT_SEASON, CURRENT_SEASON in seasons), CURRENT_SEASON, playing)
     finals = read_json(os.path.join(data_dir, 'series', 'index.json'), _finals, {})
-    rosters, stats, games = clubs.rosters(pg), clubs.team_stats(pg, tg), clubs.game_lists(pg, tg)
+    rosters, stats, games = clubs.rosters(pg), clubs.team_stats(tg), clubs.game_lists(pg, tg)
     series = {}
     for s in seasons:
         for e in load_series(s, data_dir, CURRENT_SEASON):
