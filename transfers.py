@@ -35,9 +35,14 @@ Z = 1.96
 SURPRISES = 10
 
 # (season, player, 'from' | 'to' | 'via') -> (club text, or 'retired' for 'to'; source URL): checked by hand, beats every
-# source. 'via' = a club between two EuroLeague clubs, keyed by the season of the arrival: both rows of the move get it.
+# source. 'via' = a club between two EuroLeague clubs: the arrival and the departure each look it up with their own season,
+# the same one for a move straight from club to club.
 # The checks behind them: superpowers/reports/2026-12-24-transfers-check.md.
 FIXES = {
+    (2011, '000753', 'to'): ('Houston Rockets',                                                     # Jaaber
+                             'https://basketball.realgm.com/player/Ibrahim-Jaaber/Summary/1741'),
+    (2012, '000753', 'from'): ('Houston Rockets',
+                               'https://basketball.realgm.com/player/Ibrahim-Jaaber/Summary/1741'),
     (2011, 'BAE', 'from'): ('Spartak St Petersburg',                                                # Antic
                             'https://www.proballers.com/basketball/player/17680/pero-antic'),
     (2015, '004840', 'from'): ('Alaska Aces',                                                       # R. Travis

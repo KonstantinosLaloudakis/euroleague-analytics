@@ -1,13 +1,13 @@
 # Transfers: 60 random moves checked against independent reports (2026-12-24)
 
-**Result: 59 right, 1 wrong, 0 without a report.** More than three wrong would have meant a fix and a new sample;
-there was one, so there was no redraw. The one wrong row is corrected.
+**Result: 58 right, 2 wrong, 0 without a report.** More than three wrong would have meant a fix and a new sample;
+there were two, so there was no redraw. Both wrong rows are corrected.
 
 | | checked | right | wrong | no report |
 |---|---|---|---|---|
-| Arrivals (`in`) | 30 | 29 | 1 | 0 |
+| Arrivals (`in`) | 30 | 28 | 2 | 0 |
 | Departures (`out`) | 30 | 30 | 0 | 0 |
-| All | 60 | 59 | 1 | 0 |
+| All | 60 | 58 | 2 | 0 |
 
 ## Method
 
@@ -19,8 +19,24 @@ there was one, so there was no redraw. The one wrong row is corrected.
   from (arrivals) or went to (departures) around that time; a sponsor name, a rename or a loan counts. Wrong = another club, or a club in
   between that we left out. Each link is marked with its kind.
 - **Limits:** many pages refuse automated reading, so most verdicts rest on the search tool's extract of the linked page, not on a full
-  reading of it. 12 of the 60 rest on a statistics page or roster list rather than on news or an announcement. The check is of the club
+  reading of it. 13 of the 60 rest on a statistics page or roster list rather than on news or an announcement. The check is of the club
   only, not of the date or the "during the season" mark.
+- **Looked up twice:** every row was looked up a second time by a different checker (16 in the task's review, 43 in a second pass; row 10
+  was already wrong). What changed: row 16 went from right to wrong, the links of rows 23, 35, 41 and 42 were replaced because they did not
+  support their rows, and rows 22 and 55 got the notes below. A very short spell could still be hidden.
+
+## A club in between
+
+A player counts as having been at a club once he joined it; a training camp counts (Bacon, Jaaber, Exum), and so does Ponitka's contract in
+Reggio Emilia. A trade that held his contract for days does not (Milwaukee for Hayes-Davis, Detroit and Chicago for Saric, Toronto for
+Vezenkov), and neither does a deal ended before he joined (Will Thomas with UNICS).
+
+- **Row 55** stays right, but: Alpha Diallo had agreed a deal with Dubai Basketball in summer 2026 and used its NBA opt-out before joining
+  ([Basketnews](https://basketnews.com/news-251908-alpha-diallo-walked-away-from-millions-in-europe-to-sign-with-nuggets.html),
+  [Hoops Rumors](https://www.hoopsrumors.com/2026/07/nuggets-showing-strong-interest-in-alpha-diallo.html)). Counting it as wrong would
+  make 57 right and 3 wrong, still within the limit of three.
+- **Row 22:** Kyle Wiltjer also had a Raptors camp deal (waived 7 October 2017) before Raptors 905, which is their own G League side.
+- **Rows 2, 34 and 40** (Valanciunas, Van Den Spiegel, Samardziski) were moves made during the season before the one we list.
 
 ## The 60
 
@@ -41,14 +57,14 @@ there was one, so there was no redraw. The one wrong row is corrected.
 | 13 | in | Andrew James Ogilvy | 2012-13 | Brose Bamberg | Valencia Basket | Valencia | [news](https://www.schwaebische.de/sport/ueberregionaler-sport_artikel,-bamberg-holt-center-ogilvy-aus-valencia-_arid,5299901.html) | right |
 | 14 | in | Brian Randle | 2014-15 | Maccabi Tel Aviv | Maccabi Haifa | Maccabi Haifa | [club announcement](https://www.maccabi.co.il/News.asp?id=4440&lang=en) | right |
 | 15 | in | Matt Walsh | 2012-13 | Brose Bamberg | Charleroi | Spirou Charleroi | [club announcement](https://www.wiesentbote.de/2013/02/21/brose-baskets-matt-walsh-verstaerkt-die-brose-baskets/) | right |
-| 16 | in | Ibrahim Jaaber | 2012-13 | Zalgiris | EA7 Milan | Olimpia Milano (then a year without a club) | [news](https://www.eurohoops.net/en/one-on-one/11605/the-prophet-of-zalgiris/) | right |
+| 16 | in | Ibrahim Jaaber | 2012-13 | Zalgiris | EA7 Milan | Houston Rockets (signed and waived in December 2011), after Olimpia Milano | [statistics page](https://basketball.realgm.com/player/Ibrahim-Jaaber/Summary/1741) | wrong |
 | 17 | in | Victor Rudd | 2016-17 | Maccabi Tel Aviv | Nizhny Novgorod | Nizhny Novgorod | [news](https://piratasdelbasket.net/el-maccabi-anuncia-el-fichaje-de-victor-rudd/) | right |
 | 18 | in | Nikola Jovanovic | 2017-18 | Crvena Zvezda | Westchester Knicks | Westchester Knicks | [statistics page](https://www.proballers.com/basketball/player/69360/nikola-jovanovic) | right |
 | 19 | in | Jacob Wiley | 2018-19 | Gran Canaria | Adelaide 36ers | Adelaide 36ers | [club announcement](https://cbgrancanaria.net/news/jacob-wiley-refuerza-al-herbalife-gran-canaria/) | right |
 | 20 | in | Christopher Evans | 2018-19 | Gran Canaria | AS Monaco | AS Monaco | [news](https://www.eurohoops.net/en/euroleague/721026/gran-canaria-announces-the-signing-of-chris-evans/) | right |
 | 21 | in | Kevin Punter | 2019-20 | Olympiacos | Virtus Bologna | Virtus Bologna | [news](https://www.talkbasket.net/46048-olympiacos-acquired-kevin-punter) | right |
 | 22 | in | Kyle Wiltjer | 2017-18 | Olympiacos | Raptors 905 | Raptors 905 | [club announcement](https://www.olympiacosbc.gr/en/news/announcements/4498-olympiacos-inks-kyle-wiltjer.html) | right |
-| 23 | in | Georgios Kalaitzakis | 2020-21 | Panathinaikos | Nevezis | Nevezis (loan) | [club announcement](https://www.paobc.gr/en/press-releases/103189_georgios-kalaitzakis-back) | right |
+| 23 | in | Georgios Kalaitzakis | 2020-21 | Panathinaikos | Nevezis | Nevezis (loan) | [news](https://www.eurohoops.net/en/euroleague/1089541/panathinaikos-extends-giorgos-kalaitzakis-contract-for-two-seasons/) | right |
 | 24 | in | Aleksa Avramovic | 2025-26 | Dubai Basketball | CSKA Moscow | CSKA Moscow | [club announcement](https://www.dubaibasketball.com/media-article/aleksa-avramovic-joins-dubai-basketball-club) | right |
 | 25 | in | Deividas Sirvydis | 2024-25 | Zalgiris | Lietkabelis | Lietkabelis | [news](https://www.eurohoops.net/en/euroleague/1686631/deividas-sirvydis-joins-zalgiris-i-worked-hard-to-be-in-the-euroleague/) | right |
 | 26 | in | Kyle Alexander | 2022-23 | Valencia Basket | Fuenlabrada | Fuenlabrada | [league news](https://acb.com/es/liga/noticias/kyle-alexander-nuevo-refuerzo-para-el-valencia-basket-136388) | right |
@@ -60,14 +76,14 @@ there was one, so there was no redraw. The one wrong row is corrected.
 | 32 | out | Willie Solomon | 2008-09 | Fenerbahce | Toronto Raptors | Toronto Raptors | [news](https://clemsontigers.com/will-solomon-signs-with-nbas-toronto-raptors/) | right |
 | 33 | out | Brian Greene | 2011-12 | Charleroi | Orleans | Orleans | [statistics page](https://www.basketball-reference.com/international/players/brian-greene-1.html) | right |
 | 34 | out | Tomas Van Den Spiegel | 2011-12 | EA7 Milan | Oostende | Oostende; signed March 2011, during 2010-11 | [statistics page](https://basketball.eurobasket.com/player/Tomas-Van-Den-Spiegel/Belgium/Filou-Oostende/13111) | right |
-| 35 | out | Ermal Kuqo | 2008-09 | Anadolu Efes | Valencia Basket | Pamesa Valencia | [fan news](https://pamesa-valencia.blogspot.com/) | right |
+| 35 | out | Ermal Kuqo | 2008-09 | Anadolu Efes | Valencia Basket | Pamesa Valencia | [club page](https://valenciabasket.com/en-2008-09) | right |
 | 36 | out | Andrea Michelori | 2008-09 | Virtus Bologna | Caserta | Juvecaserta | [statistics page](https://www.playbasket.it/campania/profile.php?exteid=4&subj=1&season=2009&obj=14023&extobj=837&mod=ws&action=view&eid=5) | right |
 | 37 | out | Vedran Vukusic | 2010-11 | Cibona Zagreb | Cedevita Zagreb | Cedevita | [news](http://thehoopsmarket.blogspot.com/2010/07/cedevita-releases-ricardo-marsh.html) | right |
 | 38 | out | Matt Nielsen | 2011-12 | Olympiacos | Khimki | Khimki | [club announcement](https://bckhimki.com/news/clubnews/2011/august/1899/) | right |
 | 39 | out | Nikita Kurbanov | 2012-13 | CSKA Moscow | Spartak St Petersburg | Spartak St Petersburg | [club page](https://cskabasket.ru/en/team/player/456/) | right |
 | 40 | out | Predrag Samardziski | 2013-14 | Lietuvos Rytas | Crvena Zvezda | Crvena zvezda; January 2013, during 2012-13 | [news](https://sportsport.ba/kosarka/predrag-samardziski-novi-igrac-crvene-zvezde/97064) | right |
-| 41 | out | Milovan Rakovic | 2012-13 | Zalgiris | Bilbao Basket | Bilbao | [news](https://www.teinteresa.es/baloncesto/Rakovic-presentado-Gescrap-Bizkaia-decision_0_736127862.html) | right |
-| 42 | out | Maxim Grigoryev | 2015-16 | Lokomotiv Kuban | Nizhny Novgorod | Nizhny Novgorod | [statistics page](https://basketball.realgm.com/player/Maxim-Grigoryev/Summary/26103) | right |
+| 41 | out | Milovan Rakovic | 2012-13 | Zalgiris | Bilbao Basket | Bilbao | [statistics page](https://www.basketball-reference.com/international/players/milovan-rakovic-1.html) | right |
+| 42 | out | Maxim Grigoryev | 2015-16 | Lokomotiv Kuban | Nizhny Novgorod | Nizhny Novgorod | [club page](https://nn-basket.ru/team/maksim-grigorev/) | right |
 | 43 | out | Ksistof Lavrinovic | 2013-14 | Zalgiris | Valencia Basket | Valencia | [statistics page](https://basketball.realgm.com/player/Ksystof-Lavrinovic/Summary/2902) | right |
 | 44 | out | Omar Cook | 2014-15 | Lietuvos Rytas | Buducnost | Buducnost | [news](https://www.latestbasketballnews.com/omar-sharif-cook-heads-buducnost/) | right |
 | 45 | out | Hrvoje Peric | 2012-13 | Unicaja Malaga | KK Zagreb | KK Zagreb | [statistics page](https://www.proballers.com/basketball/player/21792/hrvoje-peric) | right |
@@ -87,8 +103,10 @@ there was one, so there was no redraw. The one wrong row is corrected.
 | 59 | out | Danielius Lavrinovicius | 2024-25 | Zalgiris | Lietkabelis | Lietkabelis | [news](https://www.eurohoops.net/en/eurocup/1696428/danielius-lavrinovicius-signs-with-lietkabelis-eurocup/) | right |
 | 60 | out | Isaiah Canaan | 2026-27 | Crvena Zvezda | Trabzonspor | Trabzonspor | [news](https://www.eurohoops.net/en/fiba-champions-league/1999601/isaiah-canaan-moves-to-trabzonspor/) | right |
 
-The wrong one: Romeo Travis played for Alaska Aces in the Philippines (April to July 2015) between Krasny Oktyabr and Strasbourg. No
-source of ours lists that spell: the player bios and EuroCup rosters miss short summer contracts outside Europe.
+The two wrong ones are spells no source of ours lists. Romeo Travis played for Alaska Aces in the Philippines (April to July 2015) between
+Krasny Oktyabr and Strasbourg. Ibrahim Jaaber signed with Houston on 12 December 2011 and was waived on 19 December, between Milan and
+Zalgiris ([RealGM](https://basketball.realgm.com/player/Ibrahim-Jaaber/Summary/1741); [The Daily
+Pennsylvanian](https://www.thedp.com/blog/buzz/2011/12/ibrahim-jaaber-to-join-the-rockets) reported that he was going to their camp).
 
 ## Disagreements between our sources
 
@@ -143,22 +161,24 @@ A contract the player signed (Bacon's camp deal, Ponitka's in Reggio Emilia, Exu
 
 ## Fixes
 
-Five rows in `transfers.FIXES`, each with its source there. `FIXES` got a `via` side, for a club between two EuroLeague clubs: a `from` fix
+Seven rows in `transfers.FIXES`, each with its source there. `FIXES` got a `via` side, for a club between two EuroLeague clubs: a `from` fix
 would have replaced the EuroLeague end of the move. Both rows of such a move get the club.
 
 | season | player | field | was | now |
 |---|---|---|---|---|
 | 2011 | Pero Antic | from | Academic Sofia | Spartak St Petersburg |
+| 2011 | Ibrahim Jaaber | to (Milan) | Zalgiris, first seen in 2012 | Houston Rockets |
+| 2012 | Ibrahim Jaaber | from (Zalgiris) | Milan | Houston Rockets |
 | 2015 | Romeo Travis | from | Krasny Oktyabr Volgograd | Alaska Aces |
 | 2021 | Dante Exum | from | Cleveland Cavaliers | Houston Rockets |
 | 2022 | Dwayne Bacon | via | none | Los Angeles Lakers |
 | 2022 | Mateusz Ponitka | via | none | Reggio Emilia |
 
 The other side of each move was checked: Bacon and Ponitka change on the departure too; for the other three the other club was outside
-the EuroLeague and has no page.
+the EuroLeague and has no page. Jaaber's two rows are two fixes, `to` and `from`: the same club is on both sides.
 
 ## Still open
 
 - `FIXES` cannot move a row to another season or add one, so Hollatz's and Adreian Payne's timing stays as it is.
-- Short contracts outside Europe (summer leagues in the Philippines, Puerto Rico, Venezuela) can be missing elsewhere too.
+- Very short spells (an NBA camp, summer leagues in the Philippines, Puerto Rico, Venezuela) can be missing elsewhere too.
 - NBA and G League affiliates are shown as separate clubs, whichever a source names.
