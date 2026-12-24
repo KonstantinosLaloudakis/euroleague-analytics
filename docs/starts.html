@@ -24,6 +24,8 @@
       color: var(--text-primary); font: inherit; font-size: 14px;
     }
     .cl-table a.st-see { color: var(--text-blue); text-decoration: underline; text-underline-offset: 3px; }
+    .cl-table.st-now th, .cl-table.st-list th { font-size: 12px; }
+    .cl-table.st-now th { white-space: normal; vertical-align: bottom; }
     .st-say { font-size: 16px; line-height: 1.6; max-width: 72ch; margin: 0 0 12px; }
     .st-all { margin-top: 12px; width: 100%; justify-content: center; }
     .cl-table small.st-under { display: none; }
@@ -52,12 +54,12 @@
       .st-picks select { width: 100%; }
       .cl-table.st-now, .cl-table.st-list { font-size: 13px; }
       .cl-table.st-now th, .cl-table.st-now td, .cl-table.st-list th, .cl-table.st-list td { padding-left: 3px; padding-right: 3px; letter-spacing: 0; }
-      .cl-table.st-now th { white-space: normal; vertical-align: bottom; font-size: 12px; text-transform: none; }
+      .cl-table.st-now th { text-transform: none; }
       .st-of { display: block; font-size: 12px; color: var(--text-muted); }   /* "22" over "of 23", so that six columns fit */
       .st-now td.team, .st-list td.team { white-space: normal; }
       .st-now .cl-link, .st-list .cl-link { gap: 4px; }
       /* the finish goes under the club's name, so that the whole table fits */
-      .st-list .fin { display: none; }
+      .st-list .fin, .st-list th:has(.fin) { display: none; }
       .st-list small.st-under { display: block; margin-top: -6px; padding-bottom: 4px; }
     }
     /* phones: the logos make way for the numbers */

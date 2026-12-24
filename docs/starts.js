@@ -4,7 +4,7 @@
    (club-ui.js); data from build_starts.py. */
 
 const ST_FILE = 'data/starts/index.json';
-const SHOWN = 10;
+const SHOWN = 15;
 const SERIES = [['rec', 'Record'], ['net', 'Net rating']];
 
 const st = { data: null, start: null, all: false, width: 0 };

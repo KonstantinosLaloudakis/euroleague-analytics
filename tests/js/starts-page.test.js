@@ -112,7 +112,7 @@ test('the sentence and the table of a start', async () => {
   assert.equal(say(p), out.n + ' teams had a record within one win of 10\u20139 after 19 games since 2016-17. They then won ' + pct(out.pct)
     + ' of their remaining games; 8 in 10 of them won between ' + pct(out.lo) + ' and ' + pct(out.hi) + '. ' + out.playoffs[0] + ' of ' + out.playoffs[1]
     + ' reached the playoffs, ' + out.ff[0] + ' the Final Four, ' + out.titles[0] + ' won the title.');
-  assert.equal(rows(list(p)).length, 10);
+  assert.equal(rows(list(p)).length, 15);
   assert.ok(list(p).includes('Show all ' + out.n));
   assert.ok(rows(list(p))[0].includes('href="seasons.html?season=' + found[0].s + '"'));
   assert.ok(rows(list(p))[0].includes('href="clubs.html?team=' + found[0].t + '&amp;season=' + found[0].s + '"'));
@@ -121,7 +121,7 @@ test('the sentence and the table of a start', async () => {
   assert.equal(rows(list(p)).length, out.n);
   assert.doesNotMatch(list(p), /Show all/);
   choose(p, 'st-wins', '11');   // another start begins short again
-  assert.equal(rows(list(p)).length, 10);
+  assert.equal(rows(list(p)).length, 15);
 });
 
 test('few similar teams: the count and how far they got, no percentage', async () => {
