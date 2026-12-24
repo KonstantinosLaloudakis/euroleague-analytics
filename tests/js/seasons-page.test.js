@@ -358,3 +358,197 @@ test('a missing, broken or hanging pace.json leaves the page as its own file has
 test('a finished or stopped season and the list do not ask for pace.json', async () => {
   for (const q of ['', '?season=2012', '?season=2019']) assert.ok(!(await open(q)).asked.includes(PACE), q);
 });
+
+/* ── The season replay card (season-replay.js) ── */
+
+const starts = s => json('starts/' + s + '.json');
+const clubsDrawn = p => (p.el('rp-svg').innerHTML.match(/<g class="rp-club"/g) || []).length;
+const fire = (p, id, type, e) => p.el(id).listeners[type].forEach(fn => fn(e || {}));
+const shown = (p, i) => p.el('rp-c-' + i);
+
+/* The page with its timer in hand: tick() is one step of playback, running() whether there is a timer. */
+async function replay(files, s = 2024) {
+  let step = null;
+  const p = await openPage({ page: 'seasons.html', body: 'sn-body', title: 'sn-title', sub: 'sn-sub' }, '?season=' + s, files,
+    { setInterval: fn => { step = fn; return 1; }, clearInterval: () => { step = null; } });
+  return { p, tick: () => step(), running: () => step !== null, to: n => { p.el('rp-range').value = String(n); fire(p, 'rp-range', 'input'); },
+    of: () => p.el('rp-range').attrs['aria-valuetext'] };
+}
+
+test('replay: after the ratings card, every club, the champion followed, opened on the last game', async () => {
+  const { p, of, running } = await replay();
+  const d = starts(2024), champ = d.teams.find(t => t.t === season(2024).champion), n = Math.max(...d.teams.map(t => t.w.length));
+  assert.match(p.body, /sn-ratings-h[\s\S]*<section[^>]* id="sn-replay"[\s\S]*sn-leaders-h/);
+  const card = p.el('sn-replay');
+  assert.equal(card.hidden, false);
+  assert.match(card.innerHTML, />The season, game by game</);
+  assert.match(card.innerHTML, /Each logo is a club: further right = better offence, higher = better defence, in points per 100 possessions\. Not adjusted for opponents\./);
+  assert.match(card.innerHTML, /Regular season only\. Step = each club’s own games\./);
+  assert.match(card.innerHTML, /<p class="cl-note">[^<]*<a href="about\.html#starts">How it works<\/a>/);
+  assert.equal(d.teams.length, 18);
+  assert.equal(clubsDrawn(p), 18);
+  assert.equal(of(), 'Game ' + n + ' of ' + n);
+  assert.match(p.el('rp-say').textContent, new RegExp(' after ' + champ.w.length + ' games: .*offence ' + champ.o.at(-1).toFixed(1)));
+  assert.equal(running(), false);
+  assert.deepEqual(p.errors, []);
+});
+
+test('replay: Play starts from game 1, stops at the end and can be paused', async () => {
+  const { p, tick, running, of, to } = await replay();
+  const n = Math.max(...starts(2024).teams.map(t => t.w.length));
+  fire(p, 'rp-play', 'click');
+  assert.equal(of(), 'Game 1 of ' + n);
+  assert.equal(p.el('rp-play').textContent, 'Pause');
+  tick();
+  assert.equal(of(), 'Game 2 of ' + n);
+  fire(p, 'rp-play', 'click');
+  assert.equal(running(), false);
+  assert.equal(p.el('rp-play').textContent, 'Play');
+  fire(p, 'rp-play', 'click');
+  assert.equal(of(), 'Game 2 of ' + n, 'on from where it was paused');
+  to(n - 1);
+  assert.equal(running(), false, 'dragging the slider pauses');
+  assert.equal(p.el('rp-play').textContent, 'Play');
+  fire(p, 'rp-play', 'click');
+  tick();
+  assert.equal(of(), 'Game ' + n + ' of ' + n);
+  assert.equal(running(), false);
+  assert.equal(p.el('rp-play').textContent, 'Play');
+});
+
+test('replay: the first games are faded with a line that says why', async () => {
+  const { p, to } = await replay();
+  assert.equal(p.el('rp-early').style.visibility, 'hidden');
+  to(4);
+  assert.equal(p.el('rp-early').style.visibility, 'visible');
+  assert.match(shown(p, 0).attrs.class, /faded/);
+  to(5);
+  assert.equal(p.el('rp-early').style.visibility, 'hidden');
+  assert.doesNotMatch(shown(p, 0).attrs.class, /faded/);
+});
+
+test('replay: the logos move, with a trail for the followed club, chosen in the list or by its logo', async () => {
+  const { p, to } = await replay();
+  const d = starts(2024);
+  const points = () => (p.el('rp-trail').attrs.points || '').split(' ').filter(Boolean);
+  to(6);
+  const early = shown(p, 0).style.transform;
+  assert.match(early, /^translate\([\d.]+px, [\d.]+px\)$/);
+  assert.equal(points().length, 2, 'from game 5 on');
+  to(20);
+  assert.notEqual(shown(p, 0).style.transform, early);
+  assert.equal(points().length, 16);
+  to(4);
+  assert.equal(points().length, 0, 'no trail in the first games');
+  to(20);
+  p.el('rp-follow').value = d.teams[1].t;
+  fire(p, 'rp-follow', 'change');
+  assert.ok(p.el('rp-say').textContent.startsWith(p.global.ClubUI.teamName(d.teams[1].t)));
+  const g = { getAttribute: () => '2' };
+  fire(p, 'rp-svg', 'click', { target: { closest: () => g } });
+  assert.equal(p.el('rp-follow').value, d.teams[2].t);
+  assert.ok(p.el('rp-say').textContent.startsWith(p.global.ClubUI.teamName(d.teams[2].t)));
+  assert.match(shown(p, 2).attrs.class, /followed/);
+  assert.doesNotMatch(shown(p, 1).attrs.class, /followed/);
+});
+
+test('replay: following another club lifts its group without drawing the chart again', async () => {
+  const { p, tick } = await replay();
+  const d = starts(2024);
+  fire(p, 'rp-play', 'click');
+  tick();
+  const svg = p.el('rp-svg'), drawn = svg.innerHTML;
+  p.el('rp-follow').value = d.teams[1].t;
+  fire(p, 'rp-follow', 'change');
+  assert.equal(svg.innerHTML, drawn, 'the glides go on');
+  assert.equal(svg.appended.at(-1), shown(p, 1), 'on top of the others');
+  assert.match(shown(p, 1).attrs.class, /followed/);
+});
+
+test('replay: the sentence is read out for a new followed club and when playback ends or pauses, not for the slider', async () => {
+  const { p, tick, to } = await replay();
+  const card = p.el('sn-replay').innerHTML, n = Math.max(...starts(2024).teams.map(t => t.w.length));
+  const live = () => p.el('rp-live').textContent, say = () => p.el('rp-say').textContent;
+  assert.doesNotMatch(card, /id="rp-say"[^>]*aria-live/);
+  assert.match(card, /class="sr-only" id="rp-live" aria-live="polite"/);
+  to(8);
+  assert.equal(live(), '');
+  p.el('rp-follow').value = starts(2024).teams[1].t;
+  fire(p, 'rp-follow', 'change');
+  assert.equal(live(), say());
+  fire(p, 'rp-play', 'click');
+  tick();
+  assert.equal(live(), '', 'not at every step');
+  fire(p, 'rp-play', 'click');
+  assert.equal(live(), say(), 'paused');
+  to(n - 1);
+  assert.equal(live(), '');
+  fire(p, 'rp-play', 'click');
+  tick();
+  assert.equal(live(), say(), 'ended');
+});
+
+test('replay: the line about the first games stands below the chart', async () => {
+  const { p } = await replay();
+  const card = p.el('sn-replay').innerHTML;
+  assert.ok(card.indexOf('id="rp-early"') > card.indexOf('id="rp-svg"'));
+});
+
+test('replay: a club that is out stays where it was, faded; in the season being played it stays as it is', async () => {
+  const d = starts(2012), n = Math.max(...d.teams.map(t => t.w.length)), out = d.teams.findIndex(t => t.w.length < n);
+  assert.ok(out >= 0);
+  const done = await replay({}, 2012);
+  assert.match(shown(done.p, out).attrs.class, /faded/);
+  assert.match(done.p.el('sn-replay').innerHTML, /Regular season and Top 16 only\./);
+  const open = await replay(unfinished(2012), 2012);
+  assert.match(open.p.el('sn-replay').innerHTML, />The season, game by game so far</);
+  assert.doesNotMatch(shown(open.p, out).attrs.class, /faded/);
+});
+
+test('replay: a club without a rating yet is not drawn at that game', async () => {
+  const d = starts(2024);
+  d.teams[0].o[0] = d.teams[0].d[0] = null;
+  const { p, to } = await replay({ 'starts/2024.json': d });
+  to(1);
+  assert.equal(shown(p, 0).style.display, 'none');
+  assert.equal(shown(p, 1).style.display, '');
+  to(2);
+  assert.equal(shown(p, 0).style.display, '');
+});
+
+test('replay: one game, no Play button and no slider', async () => {
+  const d = { season: 2024, teams: [{ t: 'OLY', w: 'W', o: [110], d: [100] }, { t: 'PAN', w: 'L', o: [100], d: [110] }] };
+  const p = await open('?season=2024', { 'starts/2024.json': d });
+  assert.equal(clubsDrawn(p), 2);
+  assert.doesNotMatch(p.el('sn-replay').innerHTML, /rp-play|rp-range/);
+  assert.deepEqual(p.errors, []);
+});
+
+test('replay: a file that is missing, broken or empty leaves the page as it was, without a word', async () => {
+  for (const bad of [null, {}, { season: 2024, teams: [] }]) {
+    const p = await open('?season=2024', { 'starts/2024.json': bad });
+    assert.equal(p.el('sn-replay').hidden, true);
+    assert.equal(p.el('sn-replay').innerHTML, '');
+    assert.deepEqual(heads(p.body), SECTIONS);
+    assert.deepEqual(p.errors, []);
+  }
+});
+
+test('replay: names and codes are escaped', async () => {
+  const d = starts(2024), bad = '<img src=x>';
+  d.teams[0].t = bad;
+  const p = await open('?season=2024', { 'starts/2024.json': d });
+  const all = p.el('sn-replay').innerHTML + p.el('rp-svg').innerHTML;
+  assert.equal(clubsDrawn(p), 18);
+  assert.doesNotMatch(all, /<img src=x/i);
+  assert.match(all, /&lt;img src=x&gt;/);
+});
+
+test('replay: every season on disk draws', async () => {
+  for (const f of fs.readdirSync(path.join(DOCS, 'data/starts')).filter(f => /^\d/.test(f))) {
+    const p = await open('?season=' + f.slice(0, 4));
+    assert.equal(clubsDrawn(p), starts(f.slice(0, 4)).teams.length, f);
+    assert.doesNotMatch(p.el('sn-replay').innerHTML + p.el('rp-svg').innerHTML + p.el('rp-say').textContent, /undefined|NaN|Infinity|>null/, f);
+    assert.deepEqual(p.errors, [], f);
+  }
+});

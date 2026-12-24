@@ -40,6 +40,18 @@ game since 2007, but exports only the top lines. A full player-game table is the
   late share over 2%). See `superpowers/reports/2026-12-13-lineup-repairs-validation.md`.
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
+- From the December list (2026-12-24):
+  - **How possessions start.** Possible; first merge the possession starts of `possessions.py` and `shot_timing.py`.
+  - **Homegrown index.** Possible: the league's people list has birthCountry, country, height and position, and the birth
+    country is known for 99%+ of minutes. Local players' share of minutes, by country of birth, fell from 31.5% in
+    2007-08 to 16.9% in 2026-27 so far.
+  - **Luck label.** Worth doing as a small label: 1 of 153 players in 2025-26 and 50 of 166 careers are beyond chance
+    after correction. Say "beyond chance", not "proven", because xPTS knows only the location.
+  - **Assist value.** Possible; the linker must accept LAYUPMD/DUNK before 2015-16.
+  - **Scoring clock.** Possible: the rotation files have on-court times for nearly every game; points per block still
+    have to be counted from play-by-play, with overtime as its own block.
+  - **Teammate lift.** Shot quality only: half against half of a season r 0.18; shot-making r -0.03, which is noise.
+  - **Role evolution.** Twins scales within a season, which hides trends.
 
 ## Skipped for now
 
@@ -231,3 +243,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   since 2008-09 with clubs outside the EuroLeague, and how signings turned out against their projections; moves on Careers
   and club-season pages, links from Seasons and Projections. `fetch_transfers.py` / `transfers.py` / `build_transfers.py`
   write `docs/data/transfers/`. Spec: `superpowers/specs/2026-12-24-transfers-design.md`.
+- **Is it real yet? and Season replay** (2026-12-24, branch `feat/starts`): `starts.html` in the Season menu (what teams
+  with a similar start since 2016-17 did next, and how much of a start lasts) and an offence / defence map, game by game,
+  on every season page. `starts.py` / `build_starts.py` write `docs/data/starts/`.
+  Spec: `superpowers/specs/2026-12-24-starts-design.md`.

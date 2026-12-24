@@ -16,6 +16,7 @@
       { href: 'mvp.html', text: 'MVP Race' },
       { href: 'playoffs.html', text: 'Playoffs' },
       { href: 'title-race.html', text: 'Title Race' },
+      { href: 'starts.html', text: 'Is It Real Yet?' },
     ] },
     { label: 'Teams', links: [
       { href: 'team.html', text: 'Team Deep-Dive' },

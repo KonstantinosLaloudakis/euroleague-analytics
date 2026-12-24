@@ -321,6 +321,7 @@
                 <li><a href="#clubs">Clubs</a></li>
                 <li><a href="#seasons">Seasons</a></li>
                 <li><a href="#greatest-teams">Greatest Teams</a></li>
+                <li><a href="#starts">Is It Real Yet?</a></li>
                 <li><a href="#projections">Projections</a></li>
                 <li><a href="#awards">Awards</a></li>
                 <li><a href="#transfers">Transfers</a></li>
@@ -371,6 +372,7 @@
             <ul>
                 <li><span class="metric-name">Menus &amp; Search</span> — The top menu groups every page under Season, Teams, Players, and History. The search box finds any player, head coach or club since 2007-08. It ignores capitals and accents, and you can type words in any order or only part of a name ("sasha vez"). Team codes like "oly" work too. Players and coaches open their career page (someone who did both is listed twice), the current season's teams open the Team Deep-Dive and former clubs their club page. Player names across the site open that player's career page. Press <kbd>/</kbd> on any page to jump to the search box; on phones, use the search button next to Menu. Pages that would otherwise open empty show this round's highlights instead: the Head-to-Head headline matchup, the standings leader on Team Deep-Dive and Playmaking, the game of the round on Replay, the MVP #1 vs #2 on Compare, and the top performers on Careers.</li>
                 <li><span class="metric-name">Season Hub</span> — Opens with the latest round: every result (each score links to its recap) and the game of the round, with a one-line story of how it was decided (a last-second winner, a comeback or the margin), a win-probability sparkline and a replay link. Below that: league standings, power ratings scatter plot (Adj Off vs Adj Def), MVP race top 10, remaining schedule difficulty, and standings race timeline. Standings positions (the table order and the standings race after every round) are the official EuroLeague standings, taken from the EuroLeague API. Three cards follow the results: <strong>Milestones</strong> (career totals reached last round and coming up, counted since 2007-08), <strong>Hot streaks</strong> (this season; a missed game does not end a streak) and <strong>On this day</strong> (the best performances on today's date in past seasons, plus birthdays). Includes the Oracle Forecast tab with game predictions, player forecasts, and accuracy tracking.</li>
+                <li><span class="metric-name">Is It Real Yet?</span> &mdash; <a href="starts.html">What teams with a similar start did next</a>: this season&rsquo;s teams beside past teams that started like them, any start you pick, and how much of a start lasts. <a href="#starts">Method</a>.</li>
                 <li><span class="metric-name">Team Deep-Dive</span> — Select any team to see adjusted ratings, four factors breakdown, Elo history, home/away splits, round-by-round results, roster stats, and Monte Carlo playoff probability distributions. The header links to the page of the team's coach and to the club's history.</li>
                 <li><span class="metric-name">Clubs</span> — <a href="clubs.html">Every club</a> that has played in the EuroLeague since 2007-08. A club page opens with the club's story and its best seasons, then every season with its rating, the greatest players, the club records and the coaches. Each season has its own page with the roster, team stats, rotation, most used lineups and all games. Team names in the season tables of Careers and Coaches and on each playoff series open that season. <a href="#clubs">Method</a>.</li>
                 <li><span class="metric-name">Seasons</span> — <a href="seasons.html">Every season</a> since 2007-08 on a page of its own: the champion and the final, the season in a few sentences, the playoffs, the final standings, team ratings, stat leaders, best games and how pace and scoring changed. The Season Hub, the Series page, All-Time Records and each club's season pages link to it. <a href="#seasons">Method</a>.</li>
@@ -1114,6 +1116,7 @@
                 <li><span class="metric-name">2019-20</span> &mdash; The season was stopped after 28 rounds. Its page has the table as it stood, the ratings, leaders and best games, and no playoffs or champion.</li>
                 <li><span class="metric-name">2021-22</span> &mdash; The league expelled CSKA Moscow, UNICS Kazan and Zenit St Petersburg and annulled their results. Those three are left out of the table and the ratings, and games against them count in no team&rsquo;s record. The games stay in the players&rsquo; numbers (leaders and best games), as on Careers, and in the pace, points a game and three-point share of the season.</li>
                 <li><span class="metric-name">The league that season</span> &mdash; Pace and points a game are the numbers of the <a href="pace.html">Pace page</a> (<a href="#pace-and-possessions">method</a>): regular season only, which includes the Top 16 in the seasons that had one. The three-point share is the part of all shots from the field that were threes, from the box scores of every game. Each is compared with the season before; 2007-08 has none.</li>
+                <li><span class="metric-name">The season, game by game</span> &mdash; A chart of every club&rsquo;s offence against its defence, one game at a time. <a href="#starts">Method</a>.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
@@ -1134,6 +1137,39 @@
                 <li><span class="metric-name">Best seasons on the club pages</span> &mdash; Those are ordered by how far the club got first and by rating second. Here strength and bonus are added up, so a very strong team that fell short can stand above a champion, and the two orders can differ.</li>
                 <li><span class="metric-name">This season</span> &mdash; The page shows only the five strongest of this season&rsquo;s teams with at least 5 games, with the place each would take by strength alone, so far and before any bonus. Every team with 5 games can be picked in &ldquo;Who wins?&rdquo;.</li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── Is It Real Yet? ───────────────────────────────────── -->
+        <div class="about-section" id="starts">
+            <h3>Is It Real Yet?</h3>
+            <p>
+                The <a href="starts.html">Is It Real Yet?</a> page looks at how a team started and what teams with a similar start did next. They are past teams, not a forecast: for this season&rsquo;s odds see <a href="title-race.html">Title Race</a>.
+            </p>
+            <ul>
+                <li><span class="metric-name">Past teams</span> &mdash; The past teams are the 173 team-seasons from 2016-17 to 2025-26. Earlier seasons are left out: before 2016-17 the teams were split into several first groups, so the teams of a season did not have the same opponents. The season being played joins when it has a champion. Clubs the league expelled are not in it, and annulled games are not counted.</li>
+                <li><span class="metric-name">Start</span> &mdash; A team&rsquo;s record after its first games of the regular season, in the order they were played. A similar start is the same number of games, with wins within one. You can pick from 3 games up to the longest start for which at least 80 past team-seasons still have 8 games left; a team of this season with more games is shown after that many.</li>
+                <li><span class="metric-name">Then won</span> &mdash; The average share of their remaining regular-season games those teams won. A team needs at least 8 games after its start to count. The small range holds the middle 8 in 10 of them. With fewer than 5 similar teams there is no percentage and no range, only the list.</li>
+                <li><span class="metric-name">Playoffs, Final Four, title</span> &mdash; How many of the similar teams got there. Playoffs means the quarterfinals or further; the play-in is not enough. 2019-20 was stopped early, so its teams count for games won, not for playoffs.</li>
+                <li><span class="metric-name">How much lasts</span> &mdash; For 1 to 20 games played, how much of a team&rsquo;s edge was still there, on average, in the rest of its season. The edge is its win share above or below .500, or its net rating (points scored minus points allowed per 100 possessions). For example, 50% means that half of the edge was still there.
+                    <br>Record: 29% after 5 games, 50% after 10 and 69% after 20.
+                    <br>Net rating: 36% after 5 games, 59% after 10 and 70% after 20.
+                    <br>More of the net rating edge lasts than of the record edge, at every point from 1 to 20 games. The lines are not smooth, so more games do not always give a higher share: at 14 games the record&rsquo;s share is lower than at 12.</li>
+                <li><span class="metric-name">The shaded bands</span> &mdash; The past team-seasons are drawn again at random, 1,000 times, and the band holds the middle 8 in 10 results. Teams of a season play each other, so their results depend on one another. The bands ignore that: take them as a rough guide.</li>
+                <li><span class="metric-name">What it leaves out</span> &mdash; Which opponents a team has played or still has to play, injuries, and changes to the roster or the coach.</li>
+            </ul>
+            <h4>The season, game by game</h4>
+            <p>
+                Each <a href="seasons.html">season page</a> has a chart of every club&rsquo;s offence against its defence, one game at a time.
+            </p>
+            <ul>
+                <li><span class="metric-name">Ratings</span> &mdash; Offence and defence are points scored and allowed per 100 possessions, averaged over the club&rsquo;s games so far. Not adjusted for opponents. A step is each club&rsquo;s own game number, not the round.</li>
+                <li><span class="metric-name">Which games</span> &mdash; The regular season and, in the seasons that had one, the Top 16. Playoff games are left out, so for a team that played in the play-in or playoffs the last position can differ from its <a href="#clubs">club page</a>, which counts every game.</li>
+                <li><span class="metric-name">Reading it</span> &mdash; The first 4 games swing a lot, so the logos are faded and the followed club&rsquo;s trail starts at game 5. In a finished season, a club that played fewer games stays where it ended, faded.</li>
+            </ul>
+            <p>
+                The idea of asking when a season&rsquo;s numbers settle, and of a moving map of teams, comes from GN Basketball Intelligence. Every number here is worked out from our own data.
+            </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 

@@ -85,6 +85,30 @@
 
     .sn-code, .sn-stand .sn-under { display: none; }
 
+    /* the season replay card (season-replay.js) */
+    .rp-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+    .rp-controls .cl-btn { min-width: 84px; min-height: 44px; justify-content: center; }
+    .rp-slider { display: flex; flex: 1 1 220px; align-items: center; gap: 8px; min-width: 0; }
+    .rp-slider input { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent-blue); }
+    .rp-slider #rp-of { min-width: 56px; font-variant-numeric: tabular-nums; }
+    .rp-pick { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .rp-pick select { min-height: 44px; min-width: 0; padding: 0 8px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-primary); font: inherit; }
+    .rp-early { font-size: 12px; color: var(--accent-gold); margin-top: 4px; }
+    .rp-svg { display: block; width: 100%; margin-top: 8px; font-size: 12px; fill: var(--text-muted); }
+    .rp-bg { fill: var(--bg-primary); }
+    .rp-mean { stroke: var(--border-hover); stroke-dasharray: 2 4; }
+    .rp-trail { fill: none; stroke: var(--text-blue); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .rp-club { cursor: pointer; transition: transform .6s ease, opacity .3s; }
+    .rp-club circle { fill: #fff; stroke: var(--bg-secondary); }
+    .rp-club text { font-size: 12px; font-weight: 700; fill: var(--bg-primary); display: none; }
+    .rp-club.no-logo text { display: inline; }
+    .rp-club.no-logo image { display: none; }
+    .rp-club.faded { opacity: .4; }
+    .rp-club.followed circle { stroke: var(--text-blue); stroke-width: 3; }
+    .rp-say { font-size: 14px; margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { .rp-club { transition: none; } }
+
     @media (max-width: 640px) {
       .sn-hero { gap: 12px; }
       .sn-hero > .team-logo-wrap .team-logo { width: 44px; height: 44px; }
@@ -135,6 +159,8 @@
   <script src="clubs-core.js"></script>
   <script src="club-ui.js"></script>
   <script src="seasons-core.js"></script>
+  <script src="season-replay-core.js"></script>
+  <script src="season-replay.js"></script>
   <script src="awards-core.js"></script>
   <script src="honours.js"></script>
   <script src="transfers-core.js"></script>
