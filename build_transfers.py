@@ -8,6 +8,10 @@ Writes: docs/data/transfers/{S}.json, index.json, players.json, results.json
 
 --review prints where the sources disagree (since 2016-17), the largest players first.
 
+The season file: {season, clubs: [{c, in, out, there}], left: [{c, out}]}; players.json: {player: [[season, 'in' | 'out',
+club, k, other code, other name, w, via]]}. `via` (rows of both sides) = [code, name] of a club between two EuroLeague
+clubs, or null. Rows: transfers.moves.
+
 Every season is read on each run; files are rewritten only when their bytes change. A completed season without box
 scores, rosters or (since 2016-17) its Wikipedia file, or missing bios, is an error (exit 1, nothing written). Trouble
 with the current season keeps the old files (a message, exit 0).

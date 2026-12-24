@@ -7,6 +7,10 @@ A player is "with" a club at the end of a season when he played for it last, or 
 He arrives when he plays for a club he was not with the season before, and leaves it the first season he is no longer
 with it. Box scores decide moves between EuroLeague clubs; for other clubs the sources vote (`vote`). Nothing is guessed:
 without a source the club is unknown.
+
+A move between two EuroLeague clubs keeps its two ends, and `via` = [code, name] of a club a source puts in between
+(`clubs_between`): on the departure the first one, on the arrival the last one, else None. Rows: `moves`; the player's
+list: `players`.
 """
 import re
 import unicodedata
@@ -106,9 +110,15 @@ def person(name):
 
 def match_player(name, names, clubs_of, row_clubs):
     """The player a Wikipedia name stands for, or None: of those with the name, the only one, else the only one who had
-    anything to do with a club of the row."""
-    found = names.get(person(name), set())
-    if len(found) > 1:
+    anything to do with a club of the row. Nobody of that name: the only one with the surname and a first name starting
+    with the same three letters (Matt, Matthew) who had to do with a club of the row."""
+    key_ = person(name)
+    found = names.get(key_, set())
+    if not found and ' ' in key_:
+        first, last = key_.split()[0][:3], key_.split()[-1]
+        found = {p for other, players_ in names.items() if other.split()[-1:] == [last] and other[:3] == first
+                 for p in players_ if clubs_of.get(p, set()) & row_clubs}
+    elif len(found) > 1:
         found = [p for p in found if clubs_of.get(p, set()) & row_clubs]
     return next(iter(found)) if len(found) == 1 else None
 
@@ -180,6 +190,11 @@ class Facts:
             season = int(season)
             names, clubs_of = {}, {}
             for s in (season - 1, season):
+                for comp in (self.E, self.U):           # registered without playing is a player too
+                    for p, entries in comp.get(s, {}).items():
+                        if p in self.names:
+                            names.setdefault(person(self.names[p]), set()).add(p)
+                            clubs_of.setdefault(p, set()).update(e[0] for e in entries)
                 if s in by_season:
                     g = by_season[s]
                     for p, name, team in zip(g['player_id'], g['player_name'], g['team']):
@@ -300,11 +315,17 @@ def also_registered(f, season, player):
 
 # ── The club before ──────────────────────────────────────────────────────────
 
-def arrival_row(rows, season, club):
-    """Index of the bio row that names his joining `club` for `season`, or None."""
-    for i, (s, month, text) in enumerate(rows):
-        if (s == season or (s == season - 1 and month == 6)) and names_club(text, s, club):
+def arrival_row(rows, season, club, late=True):
+    """Index of the bio row that names his joining `club` for `season`, or None: the first of that season, else the last
+    of the season before (he signed, did not play and may have been lent out) when no other club of that season follows
+    it. Not `late`: of the season before only a June row, which is a signing for this one."""
+    found = [i for i, (s, month, text) in enumerate(rows)
+             if (s == season or s == season - 1 and (late or month == 6)) and names_club(text, s, club)]
+    for i in found:
+        if rows[i][0] == season:
             return i
+    if found and all(s >= season or names_club(text, s, club) for s, _, text in rows[found[-1] + 1:]):
+        return found[-1]
     return None
 
 
@@ -321,22 +342,25 @@ def known_elsewhere(f, player, after, season, c):
     return False
 
 
-def bio_previous(f, season, player, club, spell_at, spell):
-    """The bio's club before he joined, or None. It is closer to the move than the EuroCup spell (`spell_at` = its
-    (season, month), `spell` = its claim) when the bio dates it later or lists it after the spell's club."""
+def bio_previous(f, season, player, club, spell_at, spell, returning):
+    """The bio's club before he joined, or None. `returning` = the club was in the EuroLeague the season before, so a
+    bio row that names it for that season or this one is part of the new spell, not the club before. It is closer to the
+    move than the EuroCup spell (`spell_at` = its (season, month), `spell` = its claim) when the bio dates it later or
+    lists it after the spell's club."""
     rows = f.bio_rows(player)
-    i = arrival_row(rows, season, club)
+    i = arrival_row(rows, season, club, late=returning)     # for a new club an earlier row means he was there
     if i is None:       # the bio does not know of this arrival: only its latest news, and not old news
-        earlier = [r for r in rows if season - 2 <= r[0] < season]
-        row = earlier[-1] if earlier else None
+        earlier = [k for k, r in enumerate(rows) if season - 2 <= r[0] < season]
+        k = earlier[-1] if earlier else -1
     else:
-        row = rows[i - 1] if i else None
-    if not row:
+        k = i - 1
+    while returning and k >= 0 and rows[k][0] >= season - 1 and names_club(rows[k][2], rows[k][0], club):
+        k -= 1
+    if k < 0 or (i is None and rows[k][0] < season - 2):
         return None
-    s, month, text = row
-    earlier = rows[:rows.index(row)]
+    s, month, text = rows[k]
     closer = spell_at is not None and ((s, season_month(month)) > spell_at or any(
-        names_club_of(r[2], r[0], spell) for r in earlier))
+        names_club_of(r[2], r[0], spell) for r in rows[:k]))
     c = claim('bio', text, s, CLOSER if closer else BIO, own_of=club, at=f'{s}-{season_month(month):02d}')
     if c is None or known_elsewhere(f, player, s, season, c):
         return None
@@ -365,33 +389,89 @@ def previous_claims(f, season, player, club, debut):
     for row in f.wiki_rows(season, player):
         if row['kind'] != 'retired' and names_club(row['to'], season, club):
             claims.append(claim('wiki', row['from'], season, CLOSER, own_of=club, at=row['date']))
-    claims.append(bio_previous(f, season, player, club, spell_at, spell))
+    returning = club in f.clubs.get(season - 1, ())
+    claims.append(bio_previous(f, season, player, club, spell_at, spell, returning))
     return [c for c in claims if c]
 
 
-def find_via(f, season, player, before, club, after, until):
-    """(code, name) of a club a source dates between his last game for `before` (`after`) and his first one for `club`
-    (`until`), else None."""
-    found = []
+def known_before(f, season, player, before, c):
+    """Was he with the club of `c` before his time at `before`? Then a source that only says he once came from there
+    does not put it in between."""
+    rows = f.bio_rows(player)
+    at = max((i for i, (s, _, text) in enumerate(rows) if s <= season and names_club(text, s, before)), default=None)
+    if at is not None and any(names_club_of(r[2], r[0], c) for r in rows[at + 1:] if r[0] <= season):
+        return False
+    if at is not None and any(names_club_of(r[2], r[0], c) for r in rows[:at]):
+        return True
+    for year in range(min(f.stints, default=season), season):
+        if year < season - 1 and any(r[0] == c.code for r in f.played(year, player)):
+            return True
+        for code, name, start, _, _ in f.entries('U', year, player):
+            spell = claim('eurocup', name, year, SPELL)
+            if spell and key(spell) == key(c) and (year < season - 1 or start <= f'{year}-09-01'):
+                return True
+    return False
 
-    def add(text, day):
-        c = tc.club(text, season)
-        if c and c[0] not in (before, club) and not tc.is_own(text, before) and not tc.is_own(text, club):
-            found.append((day, c))
+
+def clubs_between(f, season, player, before, club, after, debut):
+    """(first, last) [code, name] of the clubs the sources put between his last game for `before` (`after`) and his first
+    one for `club` (`debut`), (None, None) without one. In between are: a club the bio lists between the two (dated or
+    not) or dates there, a Wikipedia move there or from there, a EuroCup registration that starts in between, and the
+    last team of his registration with `club`. The sources that only say where he came from (that last team, the "from"
+    of a move to `club`) must name a club the table knows: an unknown spelling is more likely the club he left, under a
+    sponsor's name."""
+    found = []                  # (date, place in the bio, claim)
+
+    def is_between(c):
+        return c and not c.own and c.code not in (before, club)
+
+    def add(source, text, year, day, place=0):
+        c = claim(source, text, year, CLOSER, own_of=club)
+        if is_between(c) and not tc.is_own(text, before):
+            found.append((day, place, c))
+            return True
+        return False
 
     rows = f.bio_rows(player)
     i = arrival_row(rows, season, club)
-    for s, month, text in rows[:i]:
-        if month and month != 6 and next_month_start(s, month) > after and month_start(s, month) <= until:
-            add(text, month_start(s, month))
-    for s in (season - 1, season):
-        for row in f.wiki_rows(s, player):
-            if row['kind'] != 'retired' and after < row['date'] < until:
-                add(row['to'], row['date'])
+    left = max((k for k, (s, _, text) in enumerate(rows[:i]) if s <= season and names_club(text, s, before)),
+               default=None)
+    latest = ''
+    for k, (s, month, text) in enumerate(rows[:i]):
+        dated = month and month != 6
+        day = month_start(s, month) if dated else f'{s}-07-01'
+        if day > debut or (dated and next_month_start(s, month) <= after):
+            continue
+        listed = i is not None and s >= season - 1 and (k > left if left is not None else s == season)
+        if listed or (dated and s >= season - 1 and (left is None or k > left)):
+            latest = max(latest, day)
+            add('bio', text, s, latest, k)
+    for year in (season - 1, season):
+        for row in f.wiki_rows(year, player):
+            if row['kind'] == 'retired' or not after < row['date'] <= debut:
+                continue
+            if row['date'] < debut:
+                add('wiki', row['to'], season, row['date'])
+            c = claim('wiki', row['from'], season, CLOSER)
+            if (names_club(row['to'], season, club) and c and not tc.unknown([row['from']])
+                    and not known_before(f, season, player, before, c)):
+                add('wiki', row['from'], season, row['date'])
+    signed = [e[2] for e in f.entries('E', season, player) if e[0] == club and e[2] > after]
+    for year in (season - 1, season):
+        for _, name, start, _, _ in f.entries('U', year, player):
+            if after < start < debut and (year < season or not signed or start <= min(signed)):
+                add('eurocup', name, year, start)
+    named = {key(c) for _, _, c in found}
+    for comp in ('E', 'U'):
+        for code, _, _, _, last in f.entries(comp, season, player):
+            c = claim('feed', last, season, FEED, own_of=club) if code == club else None
+            if (is_between(c) and key(c) not in named and not tc.unknown([last])
+                    and not known_before(f, season, player, before, c)):
+                add('feed', last, season, debut, len(rows))
     if not found:
-        return None
-    code, name = max(found)[1]
-    return [code, name]
+        return None, None
+    first, last = (pick(found, key=lambda x: x[:2])[2] for pick in (min, max))
+    return [first.code, first.name], [last.code, last.name]
 
 
 # ── Arrivals ─────────────────────────────────────────────────────────────────
@@ -458,7 +538,7 @@ def arrival(f, season, player, club, index, review):
     chosen = fix_claim(season, player, 'from', club) if not index else None
     if chosen is None and before:
         chosen = Claim('box', CLOSER, False, before, tc.team_name(before), '')
-        via = find_via(f, season, player, before, club, after, debut)
+        via = clubs_between(f, season, player, before, club, after, debut)[1]
         note(f, review, season, player, club, 'from', [chosen, *claims], chosen)
     elif chosen is None:
         claims = claims if new else [c for c in claims if c.own or c.code != club]
@@ -481,6 +561,15 @@ def arrival(f, season, player, club, index, review):
 
 # ── The club after ───────────────────────────────────────────────────────────
 
+def late_rows(f, season, player, club):
+    """The rows of `season`'s Wikipedia article dated after the club's last game of it: summer moves already."""
+    games = f.games.get((season, club))
+    if not games or season >= f.current:
+        return []
+    until = f.span[season][1] if club in clubs.VOID.get(season, ()) else games[-1]
+    return [row for row in f.wiki_rows(season, player) if row['date'] > until]
+
+
 def next_claims(f, season, year, player, club, gone):
     """What the sources say about where he was in `year`, after leaving `club` in `season`. `gone` = None for a summer
     departure, else `leaving` of the season."""
@@ -498,7 +587,7 @@ def next_claims(f, season, year, player, club, gone):
             claims.append(claim('roster', name, year, SPELL, at=start))
     if year == season:
         if summer:
-            for row in f.wiki_rows(season, player):
+            for row in [*late_rows(f, season - 1, player, club), *f.wiki_rows(season, player)]:
                 if row['kind'] != 'retired' and names_club(row['from'], season, club):
                     closer = spell_at is not None and row['date'] < spell_at
                     claims.append(claim('wiki', row['to'], season, CLOSER if closer else WIKI, at=row['date']))
@@ -511,19 +600,22 @@ def next_claims(f, season, year, player, club, gone):
 
 
 def bio_next(f, season, year, player, club, spells):
-    """The first club the bio names in `year` after `club`: [claim] or []. It is closer to the move than a EuroCup or
-    EuroLeague spell (`spells`) when the bio dates it before the spell's start or lists the spell's club after it."""
+    """The first club the bio names in `year` after his time at `club`: [claim] or []. A later row naming `club` is a
+    return: in the season he left it is passed over, in a later one it ends the search. The claim is closer to the move
+    than a EuroCup or EuroLeague spell (`spells`) when the bio dates it before the spell's start or lists the spell's
+    club after it."""
     rows = f.bio_rows(player)
-    at = max((i for i, (s, _, text) in enumerate(rows) if s <= season and names_club(text, s, club)), default=None)
+    at = max((i for i, (s, _, text) in enumerate(rows) if s < season and names_club(text, s, club)), default=None)
     for i, (s, month, text) in enumerate(rows):
         if at is not None and i <= at:
             continue
         early = year == season and s == season - 1 and (month == 6 or (at is not None and month in (0, 1, 2, 3, 4, 5)))
-        if s == year or early:
-            closer = any((month and c.at and month_start(s, month) < c.at[:7]) or any(
-                names_club_of(r[2], r[0], c) for r in rows[i + 1:]) for c in spells)
-            c = claim('bio', text, s, CLOSER if closer else BIO, at=f'{s}-{season_month(month):02d}')
-            return [c] if c else []
+        if (s != year and not early) or (year == season and names_club(text, s, club)):
+            continue
+        closer = any((month and c.at and month_start(s, month) < c.at[:7]) or any(
+            names_club_of(r[2], r[0], c) for r in rows[i + 1:]) for c in spells)
+        c = claim('bio', text, s, CLOSER if closer else BIO, at=f'{s}-{season_month(month):02d}')
+        return [c] if c else []
     return []
 
 
@@ -536,9 +628,9 @@ def retired(f, season, player, club):
 
 
 def departure(f, season, player, club, gone, review):
-    """{k, t, tn, ts} of where he went after leaving `club` in `season`."""
-    def found(k, t=None, tn=None, year=season):
-        return {'k': k, 't': t, 'tn': tn, 'ts': year if year > season else None}
+    """{k, t, tn, ts, via} of where he went after leaving `club` in `season`."""
+    def found(k, t=None, tn=None, year=season, via=None):
+        return {'k': k, 't': t, 'tn': tn, 'ts': year if year > season else None, 'via': via}
 
     def of(c, year):
         el = c.source in ('box', 'roster', 'fix') and c.code in f.clubs.get(year, ())
@@ -548,8 +640,11 @@ def departure(f, season, player, club, gone, review):
     if fixed:
         return found('retired') if fixed == 'retired' else of(fixed, season)
     runs = f.played(season, player)
-    if gone is None and runs and runs[0][0] != club:
-        return of(Claim('box', CLOSER, False, runs[0][0], tc.team_name(runs[0][0]), ''), season)
+    if gone is None and runs and runs[0][0] != club:       # straight to another EuroLeague club
+        to, debut = runs[0][0], runs[0][1]
+        last = f.played(season - 1, player)
+        after = last[-1][2] if last and last[-1][0] == club else f'{season}-06-30'
+        return found('el', to, via=clubs_between(f, season, player, club, to, after, debut)[0])
 
     for year in range(season, f.current + 1):
         later = f.played(year, player) if year > season else []
@@ -634,8 +729,10 @@ def _player_season(f, data, season, player, review):
         else:
             data['stayed'].add((player, club))
         if i + 1 < len(runs):
+            to, debut = runs[i + 1][0], runs[i + 1][1]
+            via = clubs_between(f, season, player, club, to, last_game, debut)[0]
             row = {'c': player, 'n': f.names[player], 'gp': int(f.stats[(season, player, club)]['gp']),
-                   'k': 'el', 't': runs[i + 1][0], 'tn': None, 'ts': None, 'w': 'during'}
+                   'k': 'el', 't': to, 'tn': None, 'ts': None, 'via': via, 'w': 'during'}
             _add(data, club, 'out', row)
             data['log'].append((player, 'out', club, row))
 
@@ -652,7 +749,8 @@ def _player_season(f, data, season, player, review):
 
 def moves(pg, sources, current, review=None):
     """{season: {'clubs': {code: {'in', 'out', 'there'}}, 'left': {code: [out]}, 'stayed': {(player, club)},
-    'log': [(player, 'in' | 'out', club, row)]}} from FIRST on. Players without a name (never played a EuroLeague game)
+    'log': [(player, 'in' | 'out', club, row)]}} from FIRST on. An arrival or `there` row is {c, n, gp, mpg, pts, reb,
+    pir, k, f, fn, via, w, p, d}, a departure {c, n, gp, k, t, tn, ts, via, w}. Players without a name (never played a EuroLeague game)
     are not listed. `review` = a list to collect the disagreements between sources in."""
     f = Facts(pg, sources, current)
     out = {}
@@ -672,12 +770,13 @@ def moves(pg, sources, current, review=None):
 
 
 def players(data):
-    """{player: [[season, 'in' | 'out', club, k, other club's code, other club's name, w]]}, oldest first."""
+    """{player: [[season, 'in' | 'out', club, k, other club's code, other club's name, w, via]]}, oldest first;
+    `via` = [code, name] of a club in between, or None."""
     out = {}
     for season in sorted(data):
         for player, side, club, row in sorted(data[season]['log'], key=lambda x: x[3]['w'] == 'during'):
             code, name = ('f', 'fn') if side == 'in' else ('t', 'tn')
-            out.setdefault(player, []).append([season, side, club, row['k'], row[code], row[name], row['w']])
+            out.setdefault(player, []).append([season, side, club, row['k'], row[code], row[name], row['w'], row['via']])
     return out
 
 

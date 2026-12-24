@@ -273,14 +273,14 @@ def test_a_fix_beats_everything(monkeypatch):
     assert one(lg.moves(), 2010, PAN, 'out', 'p')['k'] == 'retired'
 
 
-def test_via_between_two_euroleague_clubs_only_when_dated():
+def test_via_between_two_euroleague_clubs_only_when_the_club_is_in_between():
     def moved(*rows):
         lg = league(OLY, PAN)
         lg.play(2009, PAN, 'p')
         lg.bio('p', *rows)
         return arrival(lg)
 
-    assert moved((2010, 0, 'Sigma Town'), (2010, 0, 'Olympiacos'))['via'] is None
+    assert moved((2008, 0, 'Sigma Town'), (2010, 0, 'Olympiacos'))['via'] is None
     new = moved((2010, 8, 'Sigma Town'), (2010, 9, 'Olympiacos'))
     assert (new['k'], new['f'], new['via']) == ('el', PAN, [None, 'Sigma Town'])
 
@@ -482,8 +482,9 @@ def test_the_moves_of_each_player():
     lg.play(2010, PAN, 'p', games=range(4))
     lg.play(2010, OLY, 'p', games=range(5, 10))
     got = tr.players(lg.moves())['p']
-    assert got == [[2010, 'out', OLY, 'el', PAN, None, None], [2010, 'in', PAN, 'el', OLY, None, None],
-                   [2010, 'out', PAN, 'el', OLY, None, 'during'], [2010, 'in', OLY, 'el', PAN, None, 'during']]
+    assert got == [[2010, 'out', OLY, 'el', PAN, None, None, None], [2010, 'in', PAN, 'el', OLY, None, None, None],
+                   [2010, 'out', PAN, 'el', OLY, None, 'during', None],
+                   [2010, 'in', OLY, 'el', PAN, None, 'during', None]]
 
 
 def test_an_in_season_move_from_a_club_new_that_season_is_from_the_euroleague():
@@ -529,3 +530,138 @@ def test_the_bios_order_dates_one_club_closer_than_a_spell_elsewhere():
     lg.reg(2009, 'p', 'XXX', comp='U', name='Omega City')
     lg.bio('p', (2008, 0, 'Omega City'), (2009, 0, 'Sigma Town'), (2010, 0, 'Olympiacos'))
     assert arrival(lg)['fn'] == 'Sigma Town'
+
+
+# ── A club in between two EuroLeague clubs ───────────────────────────────────
+
+OMEGA, SIGMA = [None, 'Omega City'], [None, 'Sigma Town']
+TELEKOM = [None, 'Turk Telekom']      # a club the table knows
+
+
+def pan_to_oly(games=range(10)):
+    """'p' played for PAN in 2009 and for OLY in 2010."""
+    lg = league(OLY, PAN)
+    lg.play(2009, PAN, 'p')
+    lg.play(2010, OLY, 'p', games=games)
+    return lg
+
+
+def both_sides(lg):
+    """(via of the OUT row, via of the IN row)."""
+    data = lg.moves()
+    return one(data, 2010, PAN, 'out', 'p')['via'], one(data, 2010, OLY, 'in', 'p')['via']
+
+
+def test_via_on_both_sides_when_wikipedia_the_feed_and_the_bio_name_a_club():
+    lg = pan_to_oly(games=range(8, 10))
+    lg.row(2010, 'X p', 'Panathinaikos', 'Omega City', day='2010-08-17')
+    lg.row(2010, 'X p', 'Omega City', 'Olympiacos', day='2010-11-21')
+    lg.reg(2010, 'p', OLY, start='2010-11-24', last='Omega City')
+    lg.bio('p', (2009, 0, 'Panathinaikos'), (2010, 0, 'Omega City'), (2010, 12, 'Olympiacos'))
+    assert both_sides(lg) == (OMEGA, OMEGA)
+    moves = tr.players(lg.moves())['p']
+    assert moves == [[2010, 'out', PAN, 'el', OLY, None, None, OMEGA], [2010, 'in', OLY, 'el', PAN, None, 'during', OMEGA]]
+
+
+def test_via_a_club_the_bio_lists_without_a_month():
+    lg = pan_to_oly()
+    lg.bio('p', (2009, 0, 'Panathinaikos'), (2010, 0, 'Omega City'), (2010, 11, 'Olympiacos'))
+    assert both_sides(lg) == (OMEGA, OMEGA)
+
+
+def test_via_a_eurocup_spell_of_the_same_season():
+    lg = pan_to_oly()
+    lg.reg(2010, 'p', 'XXX', comp='U', name='Omega City')
+    lg.reg(2010, 'p', OLY)
+    assert both_sides(lg) == (OMEGA, OMEGA)
+
+
+def test_via_a_third_club_as_last_team():
+    lg = pan_to_oly()
+    lg.reg(2010, 'p', OLY, last='Turk Telekom')
+    assert both_sides(lg) == (TELEKOM, TELEKOM)
+
+
+def test_no_via_from_a_came_from_source_with_a_name_the_table_does_not_know():
+    lg = pan_to_oly()                       # more likely the club he left, under a sponsor's name
+    lg.reg(2010, 'p', OLY, last='Omega City')
+    lg.row(2010, 'X p', 'Sigma Town', 'Olympiacos', day='2010-09-02')
+    assert both_sides(lg) == (None, None)
+
+
+def test_a_last_team_from_before_the_first_club_is_not_in_between():
+    lg = pan_to_oly()
+    lg.reg(2010, 'p', OLY, last='Turk Telekom')
+    lg.bio('p', (2008, 0, 'Turk Telekom'), (2009, 0, 'Panathinaikos'), (2010, 0, 'Olympiacos'))
+    assert both_sides(lg) == (None, None)
+
+
+def test_two_clubs_in_between_the_first_on_the_way_out_the_last_on_the_way_in():
+    lg = pan_to_oly()
+    lg.bio('p', (2009, 0, 'Panathinaikos'), (2010, 0, 'Omega City'), (2010, 0, 'Sigma Town'), (2010, 0, 'Olympiacos'))
+    assert both_sides(lg) == (OMEGA, SIGMA)
+    lg = pan_to_oly()
+    lg.row(2010, 'X p', 'Panathinaikos', 'Omega City', day='2010-07-10')
+    lg.row(2010, 'X p', 'Turk Telekom', 'Olympiacos', day='2010-09-10')
+    assert both_sides(lg) == (OMEGA, TELEKOM)
+
+
+def test_no_via_from_a_bio_that_lists_nothing_in_between():
+    lg = pan_to_oly()
+    lg.bio('p', (2008, 0, 'Omega City'), (2009, 0, 'Panathinaikos'), (2010, 0, 'Olympiacos'))
+    assert both_sides(lg) == (None, None)
+
+
+def test_a_loan_and_a_return_do_not_hide_the_club():
+    lg = league(OLY, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.play(2011, OLY, 'p')
+    lg.bio('p', (2009, 0, 'Olympiacos'), (2010, 0, 'Omega City'), (2010, 5, 'Olympiacos'))
+    data = lg.moves()
+    assert one(data, 2010, OLY, 'out', 'p')['tn'] == 'Omega City'
+    assert one(data, 2011, OLY, 'in', 'p')['fn'] == 'Omega City'
+
+
+def test_a_new_clubs_player_the_bio_has_there_the_season_before_was_already_there():
+    lg = new_club()
+    lg.bio('p', (2008, 0, 'Omega City'), (2009, 0, 'Panathinaikos'))
+    assert one(lg.moves(), 2010, PAN, 'there', 'p')['f'] == PAN
+
+
+# ── Wikipedia rows the first pass missed ─────────────────────────────────────
+
+def test_a_wikipedia_short_first_name_matches_with_the_surname_and_a_club_of_the_row():
+    lg = league(OLY)
+    lg.names['p'] = 'COSTELLO, MATTHEW'
+    lg.play(2009, OLY, 'p')
+    lg.row(2010, 'Matt Costello', 'Olympiacos', 'Omega City', day='2010-07-13', kind='out')
+    assert left(lg)['tn'] == 'Omega City'
+
+
+def test_a_short_first_name_that_fits_two_players_or_no_club_of_the_row_is_no_match():
+    lg = league(OLY)
+    lg.names.update({'p': 'COSTELLO, MATTHEW', 'q': 'COSTELLO, MATTIAS'})
+    lg.play(2009, OLY, 'p', 'q')
+    lg.row(2010, 'Matt Costello', 'Olympiacos', 'Omega City', day='2010-07-13', kind='out')
+    assert left(lg)['k'] == 'unknown'
+
+    lg = league(OLY)
+    lg.names['p'] = 'COSTELLO, MATTHEW'
+    lg.play(2009, OLY, 'p')
+    lg.row(2010, 'Matt Costello', 'Sigma Town', 'Omega City', day='2010-07-13', kind='out')
+    assert left(lg)['k'] == 'unknown'
+
+
+def test_a_wikipedia_row_of_a_player_who_was_only_registered():
+    lg = league(OLY, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.reg(2010, 'p', OLY)
+    lg.row(2011, 'X p', 'Olympiacos', 'Omega City', day='2011-07-13', kind='out')
+    assert one(lg.moves(), 2011, OLY, 'out', 'p')['tn'] == 'Omega City'
+
+
+def test_a_summer_move_on_the_season_befores_article():
+    lg = league(OLY)
+    lg.play(2009, OLY, 'p')
+    lg.row(2009, 'X p', 'Olympiacos', 'Omega City', day='2010-05-20', kind='out')
+    assert left(lg)['tn'] == 'Omega City'
