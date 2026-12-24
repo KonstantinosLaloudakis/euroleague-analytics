@@ -114,11 +114,11 @@ def load_series(season, data_dir, current):
     return out
 
 
-def load_impact(season, data_dir):
-    """The players of the season's impact file: [{code, rapm, wins, q}], without those who have no rating."""
+def load_impact(season, data_dir, keys=('code', 'rapm', 'wins', 'q'), ratings=('rapm',)):
+    """The players of the season's impact file: [{`keys`}], without those who lack one of the `ratings`."""
     path = os.path.join(data_dir, 'impact', f'{season}.json')
-    rows = read_json(path, lambda d: [{k: r[k] for k in ('code', 'rapm', 'wins', 'q')} for r in d['rows']], [])
-    bad = [r['code'] for r in rows if not isinstance(r['rapm'], (int, float))]
+    rows = read_json(path, lambda d: [{k: r[k] for k in keys} for r in d['rows']], [])
+    bad = [r['code'] for r in rows if not all(isinstance(r[k], (int, float)) for k in ratings)]
     if bad:
         print(f"WARNING {path}: no rating for {', '.join(map(str, bad))}; left out")
     return [r for r in rows if r['code'] not in bad]

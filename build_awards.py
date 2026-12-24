@@ -28,15 +28,8 @@ import coach_pages
 import coaches
 import fetch_birth_dates
 import seasons
-from page_data import DATA_DIR, load_games, read_json, write_files
+from page_data import DATA_DIR, load_games, load_impact, write_files
 from season_config import ALL_SEASONS, CURRENT_SEASON
-
-
-def load_impact(season, data_dir):
-    """The rows of the season's impact file, None and a warning without a usable one."""
-    return read_json(os.path.join(data_dir, 'impact', f'{season}.json'),
-                     lambda d: [{'code': r['code'], 'rapm': float(r['rapm']), 'drapm': float(r['drapm']), 'q': r['q'],
-                                 'gp': r['gp']} for r in d['rows']], None)
 
 
 def _numbers(award, code, club, lists, played, club_rows):
@@ -92,7 +85,7 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     for s in played:
         if s in awards_history.WINNERS:
             details[str(s)] = season_details(
-                s, pg[pg['season'] == s], [w for w in winners if w[0] == s], born, load_impact(s, data_dir), names,
+                s, pg[pg['season'] == s], [w for w in winners if w[0] == s], born, load_impact(s, data_dir, ('code', 'rapm', 'drapm', 'q', 'gp'), ('rapm', 'drapm')) or None, names,
                 {t: r for t, rs in team_rows.items() for r in rs if r['season'] == s})
     index = {'first': awards_history.FIRST, 'numbers_from': ALL_SEASONS[0],
              'not_awarded': sorted(awards_history.NOT_AWARDED), 'rows': rows, 'titles': titles,

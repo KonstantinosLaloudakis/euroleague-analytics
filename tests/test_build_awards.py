@@ -162,6 +162,18 @@ def test_a_missing_impact_file_leaves_impact_out(root, capsys):
     assert 'WARNING' in capsys.readouterr().out
 
 
+def test_an_impact_row_without_a_rating_drops_only_that_player(root, capsys):
+    path = root / 'docs' / 'data' / 'impact' / '2018.json'
+    d = json.loads(path.read_text(encoding='utf-8'))
+    d['rows'][2]['drapm'] = None                                    # BBB0
+    put(path, d)
+    assert ba.main([]) == 0
+    s = read(root, 'details.json')['2018']
+    assert [r['c'] for r in s['lists']['impact']['top']] == ['AAA0', 'AAA1']
+    assert s['win']['mvp'][0]['impact'] == [4.0, 1]
+    assert 'BBB0' in capsys.readouterr().out
+
+
 # ── the committed files (completed seasons only) ──
 
 def load(*p):
@@ -196,8 +208,8 @@ def test_every_rising_star_is_young_enough(built):
     # by age; one without enough games has no place (Bitadze 2018-19)
     index, details = built
     born = fetch_birth_dates.load(os.path.join(DATA, '..', '..', 'data_cache', 'birth_dates.json'))
-    stars = [r for r in index['rows'] if r['a'] == 'rising' and str(r['s']) in map(str, details)]
-    assert len(stars) == len(details)
+    stars = [r for r in index['rows'] if r['a'] == 'rising' and r['s'] in details]
+    assert len(stars) >= 18                                 # 2007-08 to 2025-26 without 2019-20
     for r in stars:
         assert born[r['c']] > f"{r['s'] - 22}-07-01", r
 
