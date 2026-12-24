@@ -3,7 +3,7 @@
 /* Numbers behind the season replay card (season-replay.js); data from build_starts.py: a club is {t, w: 'WLW…', o, d} with the
    offence and defence after each game, null before the first rating. One browser global, SeasonReplayCore; also exported for Node. */
 (function () {
-  const EARLY = 5;   // before this game the ratings swing too much to set the axes by
+  const EARLY = 5;   // before this game the ratings swing too much: no axes set by them, no trail
 
   const games = data => Math.max(0, ...data.teams.map(t => t.w.length));
 
@@ -15,9 +15,22 @@
     return { n: k, o, d, w, l: k - w, over: team.w.length < n };
   }
 
-  /* Fixed axes for a season: every position from game EARLY on (all of them in a shorter season), 1 point of room on each side. */
+  /* The first game that counts: EARLY, or 1 in a season with fewer games than that. */
+  const start = data => (games(data) < EARLY ? 1 : EARLY);
+
+  /* The club's positions from start(data) up to game n. */
+  function trail(data, team, n) {
+    const out = [];
+    for (let k = start(data); k <= Math.min(n, team.w.length); k++) {
+      const p = at(team, k);
+      if (p) out.push(p);
+    }
+    return out;
+  }
+
+  /* Fixed axes for a season: every position from start(data) on, 1 point of room on each side. */
   function ranges(data) {
-    const from = games(data) < EARLY ? 1 : EARLY;
+    const from = start(data);
     const range = key => {
       const v = data.teams.flatMap(t => t[key].slice(from - 1)).filter(x => x != null);
       return [Math.min(...v) - 1, Math.max(...v) + 1];
@@ -47,7 +60,7 @@
       + ', offence ' + p.o.toFixed(1) + ', defence ' + p.d.toFixed(1) : '';
   }
 
-  const api = { EARLY, games, at, ranges, place, follow, sentence };
+  const api = { EARLY, games, at, start, trail, ranges, place, follow, sentence };
   if (typeof window !== 'undefined') window.SeasonReplayCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

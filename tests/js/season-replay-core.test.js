@@ -44,6 +44,22 @@ test('ranges: a 3-game season uses all its games', () => {
   assert.deepEqual(R.ranges({ teams: [t, u] }), { o: [59, 86], d: [89, 111] });
 });
 
+test('trail: the club\u2019s positions from game 5 on, none before it', () => {
+  const t = club('AAA', 'WWWWWWW', [60, 70, 80, 90, 100, 112, 104], [90, 90, 90, 90, 95, 99, 90]);
+  const data = { teams: [t] };
+  assert.equal(R.start(data), 5);
+  assert.deepEqual(R.trail(data, t, 4), []);
+  assert.deepEqual(R.trail(data, t, 6).map(p => p.o), [100, 112]);
+  const out = flat('BBB', 6, 1, 1);
+  assert.deepEqual(R.trail({ teams: [t, out] }, out, 7).map(p => p.n), [5, 6]);
+});
+
+test('trail: from game 1 in a season with fewer than 5 games', () => {
+  const t = club('AAA', 'WWW', [60, null, 80], [90, null, 90]);
+  assert.equal(R.start({ teams: [t] }), 1);
+  assert.deepEqual(R.trail({ teams: [t] }, t, 3).map(p => p.o), [60, 80]);
+});
+
 test('place: better offence to the right, better (lower) defence on top, outside points at the edge', () => {
   const r = { o: [100, 120], d: [90, 110] };
   assert.deepEqual(R.place({ o: 115, d: 95 }, r), { x: 0.75, y: 0.25 });

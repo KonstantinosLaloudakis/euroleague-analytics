@@ -33,9 +33,9 @@
     box.innerHTML = '<h2 id="sn-replay-h">The season, game by game' + (playing ? ' so far' : '') + '</h2>'
       + '<p class="cl-lead">Each logo is a club: further right = better offence, higher = better defence, in points per 100 possessions. '
       + 'Not adjusted for opponents.</p><div class="rp-controls">' + controls + '</div>'
-      + '<p class="rp-early" id="rp-early">The first games swing a lot: treat these positions with care.</p>'
       + '<div id="rp-plot"><svg id="rp-svg" class="rp-svg" role="img"></svg></div>'
-      + '<p class="rp-say" id="rp-say" aria-live="polite"></p>'
+      + '<p class="rp-say" id="rp-say"></p><p class="sr-only" id="rp-live" aria-live="polite"></p>'
+      + '<p class="rp-early" id="rp-early">The first games swing a lot: treat these positions with care.</p>'
       + '<p class="cl-note">' + (top16 ? 'Regular season and Top 16 only' : 'Regular season only') + '. Step = each club’s own games.</p>';
     box.hidden = false;
 
@@ -83,14 +83,10 @@
         g.style.transform = 'translate(' + at.x + 'px, ' + at.y + 'px)';
       });
       const team = teams.find(t => t.t === followed);
-      const path = [];
-      for (let k = 1; k <= Math.min(n, team.w.length); k++) {
-        const p = R.at(team, k);
-        if (p) path.push(xy(p));
-      }
-      $('rp-trail').setAttribute('points', path.map(p => p.x + ',' + p.y).join(' '));
+      $('rp-trail').setAttribute('points', R.trail(data, team, n).map(xy).map(p => p.x + ',' + p.y).join(' '));
       $('rp-svg').setAttribute('aria-label', 'Clubs by offence and defence after game ' + n + ' of ' + last);
       $('rp-say').textContent = R.sentence(teamName(followed), team, n);
+      $('rp-live').textContent = '';
       $('rp-early').style.visibility = n < R.EARLY ? 'visible' : 'hidden';
       $('rp-follow').value = followed;
       if (last > 1) {
@@ -100,23 +96,29 @@
       }
     }
 
-    /* Playing or not; the sentence is not read out at every step. */
+    /* Read the sentence out: only for a new followed club and when playback pauses or ends (the slider speaks for itself). */
+    const announce = () => { $('rp-live').textContent = $('rp-say').textContent; };
+
     function setPlaying(on) {
       if (timer !== null) clearInterval(timer);
       timer = on ? setInterval(step, STEP_MS) : null;
       $('rp-play').textContent = on ? 'Pause' : 'Play';
-      $('rp-say').setAttribute('aria-live', on ? 'off' : 'polite');
     }
 
     function step() {
       n += 1;
-      if (n >= last) setPlaying(false);
       show();
+      if (n >= last) {
+        setPlaying(false);
+        announce();
+      }
     }
 
     function followClub(code) {
       followed = code;
-      draw();   // again, to lift it above the others
+      $('rp-svg').appendChild($('rp-c-' + teams.findIndex(t => t.t === code)));   // on top, without stopping the other glides
+      show();
+      announce();
     }
 
     draw();
@@ -127,11 +129,12 @@
     });
     if (last > 1) {
       $('rp-play').addEventListener('click', () => {
-        if (timer !== null) return setPlaying(false);
-        if (n === last) {
-          n = 1;
-          show();
+        if (timer !== null) {
+          setPlaying(false);
+          return announce();
         }
+        if (n === last) n = 1;
+        show();
         setPlaying(true);
       });
       $('rp-range').addEventListener('input', () => {
@@ -140,7 +143,10 @@
         show();
       });
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && timer !== null) setPlaying(false);
+        if (document.hidden && timer !== null) {
+          setPlaying(false);
+          announce();
+        }
       });
     }
     if (typeof ResizeObserver !== 'undefined') {

@@ -45,7 +45,8 @@ Numbers come from Python (one definition of the ratings), not from box scores in
   position from game 5 on (every position in a season shorter than 5 games); earlier points outside sit at the edge. Before
   game 5 the logos are faded and a line says why. In a finished season a team with fewer than n games stays at its last
   position, faded (eliminated after the first group stage); in the open season it just stays. Opens on the last game;
-  play from there starts at game 1. One followed club with a trail and a sentence: the champion, else the best net rating.
+  play from there starts at game 1. One followed club with a trail from game 5 on (from
+  game 1 in a shorter season; before that no trail) and a sentence: the champion, else the best net rating.
   `prefers-reduced-motion`: jumps, no gliding.
 
 ## Files

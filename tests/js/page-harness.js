@@ -14,6 +14,7 @@ function element() {
     innerHTML: '', textContent: '', hidden: false, dataset: {}, clientWidth: 0, attrs: {}, listeners: {},
     style: { setProperty(k, v) { el.style[k] = v; } },
     setAttribute(k, v) { el.attrs[k] = v; }, removeAttribute(k) { delete el.attrs[k]; },
+    appendChild(child) { (el.appended || (el.appended = [])).push(child); return child; },
     addEventListener(t, fn) { (el.listeners[t] || (el.listeners[t] = [])).push(fn); },
     querySelector(sel) {
       if (!new RegExp('class="(?:[^"]* )?' + sel.slice(1) + '[ "]').test(el.innerHTML)) return null;

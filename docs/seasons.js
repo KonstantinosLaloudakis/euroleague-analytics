@@ -123,7 +123,7 @@ async function fillReplay(d) {
   const box = $('sn-replay');
   try {
     const data = await fetchJSON('data/starts/' + d.season + '.json');
-    SeasonReplay.mount(box, data, { champion: d.champion, playing: d.status === 'playing', season: d.season, top16: d.format.top16 });
+    SeasonReplay.mount(box, data, { champion: d.champion, playing: d.status === 'playing', top16: d.format.top16 });
   } catch (e) {
     box.innerHTML = '';
     box.hidden = true;

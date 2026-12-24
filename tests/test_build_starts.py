@@ -1,4 +1,5 @@
 import json
+import math
 import os
 
 import pytest
@@ -115,7 +116,9 @@ def test_every_season_page_has_its_file():
 def test_the_committed_index():
     d = load('starts', 'index.json')
     assert d['last'] >= 20 and [p['n'] for p in d['curve']] == list(range(1, 21))
-    assert all(lo <= share <= hi for p in d['curve'] for share, lo, hi in (p['rec'], p['net']))
+    # a percentile bootstrap range need not contain the point value
+    assert all(lo <= hi and all(map(math.isfinite, (share, lo, hi)))
+               for p in d['curve'] for share, lo, hi in (p['rec'], p['net']))
     assert d['seasons'] == sorted({t['s'] for t in d['teams']}) and d['seasons'][0] == 2016
 
 

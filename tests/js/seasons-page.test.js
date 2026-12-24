@@ -433,10 +433,13 @@ test('replay: the logos move, with a trail for the followed club, chosen in the 
   to(6);
   const early = shown(p, 0).style.transform;
   assert.match(early, /^translate\([\d.]+px, [\d.]+px\)$/);
-  assert.equal(points().length, 6);
+  assert.equal(points().length, 2, 'from game 5 on');
   to(20);
   assert.notEqual(shown(p, 0).style.transform, early);
-  assert.equal(points().length, 20);
+  assert.equal(points().length, 16);
+  to(4);
+  assert.equal(points().length, 0, 'no trail in the first games');
+  to(20);
   p.el('rp-follow').value = d.teams[1].t;
   fire(p, 'rp-follow', 'change');
   assert.ok(p.el('rp-say').textContent.startsWith(p.global.ClubUI.teamName(d.teams[1].t)));
@@ -446,6 +449,48 @@ test('replay: the logos move, with a trail for the followed club, chosen in the 
   assert.ok(p.el('rp-say').textContent.startsWith(p.global.ClubUI.teamName(d.teams[2].t)));
   assert.match(shown(p, 2).attrs.class, /followed/);
   assert.doesNotMatch(shown(p, 1).attrs.class, /followed/);
+});
+
+test('replay: following another club lifts its group without drawing the chart again', async () => {
+  const { p, tick } = await replay();
+  const d = starts(2024);
+  fire(p, 'rp-play', 'click');
+  tick();
+  const svg = p.el('rp-svg'), drawn = svg.innerHTML;
+  p.el('rp-follow').value = d.teams[1].t;
+  fire(p, 'rp-follow', 'change');
+  assert.equal(svg.innerHTML, drawn, 'the glides go on');
+  assert.equal(svg.appended.at(-1), shown(p, 1), 'on top of the others');
+  assert.match(shown(p, 1).attrs.class, /followed/);
+});
+
+test('replay: the sentence is read out for a new followed club and when playback ends or pauses, not for the slider', async () => {
+  const { p, tick, to } = await replay();
+  const card = p.el('sn-replay').innerHTML, n = Math.max(...starts(2024).teams.map(t => t.w.length));
+  const live = () => p.el('rp-live').textContent, say = () => p.el('rp-say').textContent;
+  assert.doesNotMatch(card, /id="rp-say"[^>]*aria-live/);
+  assert.match(card, /class="sr-only" id="rp-live" aria-live="polite"/);
+  to(8);
+  assert.equal(live(), '');
+  p.el('rp-follow').value = starts(2024).teams[1].t;
+  fire(p, 'rp-follow', 'change');
+  assert.equal(live(), say());
+  fire(p, 'rp-play', 'click');
+  tick();
+  assert.equal(live(), '', 'not at every step');
+  fire(p, 'rp-play', 'click');
+  assert.equal(live(), say(), 'paused');
+  to(n - 1);
+  assert.equal(live(), '');
+  fire(p, 'rp-play', 'click');
+  tick();
+  assert.equal(live(), say(), 'ended');
+});
+
+test('replay: the line about the first games stands below the chart', async () => {
+  const { p } = await replay();
+  const card = p.el('sn-replay').innerHTML;
+  assert.ok(card.indexOf('id="rp-early"') > card.indexOf('id="rp-svg"'));
 });
 
 test('replay: a club that is out stays where it was, faded; in the season being played it stays as it is', async () => {

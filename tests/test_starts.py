@@ -72,8 +72,8 @@ def test_last_start_needs_80_teams_with_8_games_left():
     assert starts.last_start([entry(34)] * 79) == 0 and starts.last_start([]) == 0
 
 
-def curve_of(results):
-    g = frame(teams(results))
+def curve_of(results, rows=None):
+    g = frame(rows or teams(results))
     return starts.curve(g, starts.sample(g, {(2020, f'T{i:03d}'): 'rs' for i in range(len(results))}, [2020]))
 
 
@@ -83,6 +83,14 @@ def test_curve_recovers_a_known_share():
     c = curve_of(results)
     assert [p['n'] for p in c] == [1, 2, 3, 4]          # 12 games: 8 are left up to the 4th
     assert c[3]['rec'] == [0.5, 0.5, 0.5]
+
+
+def test_curve_recovers_a_known_share_of_net_rating():
+    # +4w a game in the first 4, then +w: a quarter of the edge stays
+    results = ['W' * w + 'L' * (4 - w) + 'W' * (w + 2) + 'L' * (6 - w) for w in range(5)]
+    rows = [row(f'T{w:03d}', gc, c == 'W', 2020, f'2020-{gc:03d}', ortg=100.0 + (4 * w if gc <= 4 else w), drtg=100.0)
+            for w, r in enumerate(results) for gc, c in enumerate(r, 1)]
+    assert curve_of(results, rows)[3]['net'] == [0.25, 0.25, 0.25]
 
 
 def test_curve_has_a_fixed_range_and_stops_at_the_shortest_team_and_at_20():
