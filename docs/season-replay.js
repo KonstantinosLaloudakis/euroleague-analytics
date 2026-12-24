@@ -36,7 +36,7 @@
       + '<div id="rp-plot"><svg id="rp-svg" class="rp-svg" role="img"></svg></div>'
       + '<p class="rp-say" id="rp-say"></p><p class="sr-only" id="rp-live" aria-live="polite"></p>'
       + '<p class="rp-early" id="rp-early">The first games swing a lot: treat these positions with care.</p>'
-      + '<p class="cl-note">' + (top16 ? 'Regular season and Top 16 only' : 'Regular season only') + '. Step = each club’s own games.</p>';
+      + '<p class="cl-note">' + (top16 ? 'Regular season and Top 16 only' : 'Regular season only') + '. Step = each club’s own games. <a href="about.html#starts">How it works</a></p>';
     box.hidden = false;
 
     /* The chart at the box's width: axes, the trail and one group per club, the followed one last so that it lies on top. */

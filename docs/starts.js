@@ -6,6 +6,7 @@
 const ST_FILE = 'data/starts/index.json';
 const SHOWN = 15;
 const SERIES = [['rec', 'Record'], ['net', 'Net rating']];
+const HOW = '<a href="about.html#starts">How it works</a>';
 
 const st = { data: null, start: null, all: false, width: 0 };
 
@@ -48,7 +49,7 @@ function nowCard() {
     + '<p class="cl-note">Similar = the same number of games, wins within one. Then won = the average share of their remaining games those teams won; '
     + 'the small range holds the middle 8 in 10 of them. Playoffs = quarterfinals or further, the play-in is not enough.'
     + (data.seasons.includes(data.stopped) ? ' ' + C.season(data.stopped) + ' was stopped early, so its teams count for games won, not for playoffs.' : '')
-    + (cut ? ' A team with more than ' + data.last + ' games is shown after its first ' + data.last + '.' : '') + '</p>');
+    + (cut ? ' A team with more than ' + data.last + ' games is shown after its first ' + data.last + '.' : '') + ' ' + HOW + '</p>');
 }
 
 /* ── Pick a start ─────────────────────────────────────────────── */
@@ -114,7 +115,7 @@ function curveCard() {
     + '<div class="st-legend" aria-hidden="true">' + SERIES.map(([k, name]) => '<span><i class="st-' + k + '"></i>' + name + '</span>').join('') + '</div>'
     + '<div id="st-plot"><svg id="st-svg" class="st-svg" role="img"></svg></div>'
     + '<p class="st-words" id="st-curve"></p>'
-    + '<p class="cl-note">The shaded bands show how far each share moves when the past team-seasons are drawn again at random, 1,000 times: the middle 8 in 10.</p>');
+    + '<p class="cl-note">The shaded bands show how far each share moves when the past team-seasons are drawn again at random, 1,000 times: the middle 8 in 10. ' + HOW + '</p>');
 }
 
 /* The chart at the box's width: a grid, then for each series its band, its line and its name at the line's end. */

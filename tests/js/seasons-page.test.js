@@ -384,6 +384,7 @@ test('replay: after the ratings card, every club, the champion followed, opened 
   assert.match(card.innerHTML, />The season, game by game</);
   assert.match(card.innerHTML, /Each logo is a club: further right = better offence, higher = better defence, in points per 100 possessions\. Not adjusted for opponents\./);
   assert.match(card.innerHTML, /Regular season only\. Step = each club’s own games\./);
+  assert.match(card.innerHTML, /<p class="cl-note">[^<]*<a href="about\.html#starts">How it works<\/a>/);
   assert.equal(d.teams.length, 18);
   assert.equal(clubsDrawn(p), 18);
   assert.equal(of(), 'Game ' + n + ' of ' + n);

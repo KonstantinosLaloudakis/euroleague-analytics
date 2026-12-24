@@ -35,6 +35,13 @@ test('the real file loads: no errors, nothing missing in the output, no words of
   assert.equal(p.sub, ', since 2016-17');
 });
 
+test('the notes of the first card and of the curve link to About', async () => {
+  const p = await open('');
+  const how = /href="about\.html#starts">How it works<\/a>/g;
+  assert.equal((p.body.match(how) || []).length, 2);
+  assert.match(nowCard(p), how);
+});
+
 test('the three cards in order', async () => {
   const p = await open('');
   const at = ['st-now-h', 'st-pick-h', 'st-curve-h'].map(id => p.body.indexOf('id="' + id + '"'));
