@@ -131,16 +131,6 @@ test('names are escaped', () => {
   for (const tag of ['<b>', '<i>', '<u>', '<s>', '<e>', '"Q"']) assert.ok(!out.includes(tag), tag);
 });
 
-test('the note on team totals shows only under team results with a summed stat', () => {
-  const cond = stat => [{ stat, op: 'ge', val: 1 }];
-  assert.ok(FT.teamNote(team()).includes('add up the players'));
-  assert.strictEqual(FT.teamNote(search()), '');
-  assert.strictEqual(FT.teamNote(team({ view: 'teams', conds: cond('pts') })), '');
-  assert.ok(FT.teamNote(team({ view: 'teams', conds: cond('oreb') })));
-  assert.strictEqual(FT.teamNote(team({ mode: 'streaks', res: 'W' })), '');
-  assert.ok(FT.teamNote(team({ mode: 'streaks', conds: cond('tov') })));
-});
-
 const NOTE_HELPERS = {
   esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'),
   seasonLabel: y => y + '-' + String((y + 1) % 100).padStart(2, '0'),

@@ -247,6 +247,16 @@ def test_finder_team_season_sums_players_and_keeps_the_official_score():
     assert all(type(v) is int for v in _column(f, 'reb') + _column(f, 'gc') + _column(f, 'ot'))
 
 
+def test_finder_team_season_takes_the_official_totals():
+    cols = [c for c in FINDER_TEAM_COLS if c in player_games.STAT_COLUMNS]
+    ist = {**dict.fromkeys(player_games.STAT_COLUMNS, 0), 'pts': 85, 'reb': 12, 'tov': 4, 'fg3m': 5}
+    bar = {**ist, 'pts': 71}                                    # not this game's score: the players are added up
+    f = finder_team_season(2008, _df(*_team_rows()), {1: {'IST': ist, 'BAR': bar}})
+    assert _column(f, 'reb') == [12, 9] and _column(f, 'tov') == [4, 2] and _column(f, 'fg3m') == [5, 3]
+    assert all(type(v) is int for c in cols for v in _column(f, c))
+    assert _column(f, 'tp') == [85, 70]
+
+
 def test_finder_team_season_orders_by_date_then_gamecode():
     rows = (_team_rows(gamecode=3, date='2008-10-27') + _team_rows(gamecode=2, teams=('PAN', 'OLY'))
             + _team_rows(gamecode=1))

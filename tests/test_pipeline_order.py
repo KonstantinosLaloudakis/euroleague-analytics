@@ -31,6 +31,7 @@ def test_both_workflows_keep_team_strength_current():
     assert replay.index('fetch_all_seasons.py') < replay.index('team_strength.py') < replay.index('preprocess_wp_data.py')
     refresh = open(os.path.join(flows, 'refresh_data.yml'), encoding='utf-8').read()
     assert 'data_cache/team_strength.json' in next(x for x in refresh.splitlines() if 'git add docs/data/' in x)
+    assert 'data_cache/team_totals_*.json' in next(x for x in refresh.splitlines() if 'git add docs/data/' in x)
 
 
 def test_player_games_fetched_after_schedule():

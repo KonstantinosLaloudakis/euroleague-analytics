@@ -10,8 +10,6 @@
 
   const PLAYER_STATS = ['pts', 'reb', 'ast', 'stl', 'blk', 'fg3m', 'pir', 'pm'];
   const TEAM_STATS = ['mar', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fg3m', 'pir'];
-  // Team stats added up from the players, which leaves out what is credited to no player.
-  const SUMMED = ['reb', 'oreb', 'dreb', 'tov', 'pir'];
 
   function fmtMin(sec) {
     if (sec == null) return '\u2014';
@@ -183,16 +181,6 @@
     return card(head, body, runs.length, shown, 'class="finder-table streak-table"');
   }
 
-  // The note under a team result that rests on a summed stat; '' for any other.
-  function teamNote(s) {
-    if (s.who !== 'team') return '';
-    const summed = keys => keys.some(k => SUMMED.indexOf(k) >= 0);
-    const shows = s.mode === 'streaks' ? summed(s.conds.map(c => c.stat))
-      : s.view === 'games' || summed([groupStat(s)]);
-    return shows ? '<p class="result-note">Team rebounds, turnovers and PIR add up the players. ' +
-      'Official team totals also count a few credited to no player.</p>' : '';
-  }
-
   const resultNote = html => '<p class="result-note">' + html + '</p>';
 
   function joinNames(names) {
@@ -233,7 +221,7 @@
     return text;
   }
 
-  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, teamNote, annulledNote, streakRules, streakNote,
+  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, streakRules, streakNote,
     noStreaksText, count };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

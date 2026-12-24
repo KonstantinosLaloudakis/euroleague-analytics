@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.dirname(__file__))
+import team_totals
 from fetch_player_games import WRONG_LIVE, drop_games, fetch_season, schedule_path
 from player_games import COLUMNS
 from season_config import ALL_SEASONS, CURRENT_SEASON
@@ -84,6 +85,7 @@ def _seed_numeric_ids(path):
 def test_resume_preserves_ids_and_integer_columns(season_dir):
     path = os.path.join('data_cache', f'player_games_{PAST}.csv')
     _seed_numeric_ids(path)
+    team_totals.save(PAST, {1: {'OLY': dict.fromkeys(team_totals.COLS, 88)}})       # or game 1 is fetched again
     fetch_season(PAST, box=FakeBox(), sleep=no_sleep)
     with open(path, encoding='utf-8', newline='') as f:
         rows = list(csv.DictReader(f))                     # raw text, no pandas dtype inference
@@ -213,3 +215,33 @@ def test_game_with_a_wrong_live_box_score_is_read_from_v2(season_dir, monkeypatc
 
 def test_the_known_wrong_game_is_listed():
     assert (2017, 14) in WRONG_LIVE
+
+
+def _totals_file(season=PAST):
+    return team_totals.load(season)
+
+
+def test_the_official_team_totals_are_kept(season_dir):
+    fetch_season(PAST, box=FakeBox(), sleep=no_sleep)
+    totals = _totals_file()
+    assert set(totals) == {1, 2} and set(totals[1]) == {'OLY', 'PAN'}
+    assert totals[1]['OLY']['pts'] == 88            # the Total row; the players listed have 24
+
+
+def test_a_cached_game_without_team_totals_is_fetched_again(season_dir):
+    fake = FakeBox()
+    fetch_season(PAST, box=fake, sleep=no_sleep)
+    os.remove(team_totals.path(PAST))
+    fetch_season(PAST, box=fake, sleep=no_sleep)
+    assert fake.calls == 4 and set(_totals_file()) == {1, 2}
+    assert len(pd.read_csv(os.path.join('data_cache', f'player_games_{PAST}.csv'))) == 6      # replaced, not doubled
+
+
+def test_v2_fallback_gives_team_totals_too(season_dir):
+    def side(team, points):
+        s = _v2_side(team, points)
+        s['total'] = {**s['players'][0]['stats'], 'totalRebounds': 9.0}
+        return s
+    fetch_season(PAST, box=FakeBox(empty_for=[2]), sleep=no_sleep,
+                 fallback=lambda s, g: {'local': side('KHI', 84), 'road': side('IST', 85)})
+    assert _totals_file()[2]['KHI']['reb'] == 9 and _totals_file()[2]['IST']['pts'] == 85

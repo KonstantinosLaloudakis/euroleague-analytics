@@ -118,14 +118,14 @@ def _write_atomic(df, cache_path):
 def fetch_missing_games(cache_path, gamecodes, fetch_one, gamecode_col='Gamecode',
                         delay=0.5, max_retries=4, sleep=time.sleep, flush_every=10, dtype=None,
                         refresh_dates=None, today=None,
-                        recent_days=RECENT_DAYS, stale_per_run=STALE_PER_RUN):
+                        recent_days=RECENT_DAYS, stale_per_run=STALE_PER_RUN, also=()):
     """Fetch games in `gamecodes` that aren't in the CSV at `cache_path`.
 
     `dtype` is passed to read_csv when re-reading the cache (keeps ids as text, nullable ints).
     With `refresh_dates` ({gamecode: date played}), cached games chosen by
     `refetch_gamecodes` are fetched again and replace their rows; a refetch that
     fails or comes back with far fewer rows keeps the cached rows. Fetch dates
-    are kept in `fetch_log_path(cache_path)`.
+    are kept in `fetch_log_path(cache_path)`. The cached games in `also` are fetched again too.
     Returns (full DataFrame, list of gamecodes not in the cache that still failed).
     """
     existing = pd.DataFrame()
@@ -149,8 +149,9 @@ def fetch_missing_games(cache_path, gamecodes, fetch_one, gamecode_col='Gamecode
         log = load_fetch_log(log_path)
         refetch = refetch_gamecodes([gc for gc in gamecodes if gc in have], refresh_dates, log,
                                     today, recent_days, stale_per_run)
-        if refetch:
-            print(f"  refreshing {len(refetch)} cached games: {refetch[:10]}{'...' if len(refetch) > 10 else ''}")
+    refetch = sorted(set(refetch) | (set(also) & have & set(gamecodes)))
+    if refetch:
+        print(f"  refreshing {len(refetch)} cached games: {refetch[:10]}{'...' if len(refetch) > 10 else ''}")
 
     def flush(frames):
         nonlocal existing

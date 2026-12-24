@@ -377,7 +377,7 @@
       if (!st.sorted) st.sorted = FC.sortRows(st.rows, sort);
       html += FT.gamesTable(st.sorted, s, sort, st.shown, helpers);
     }
-    return html + FT.teamNote(s) + annulledNote;
+    return html + annulledNote;
   }
 
   function streakResults(st) {
@@ -401,7 +401,7 @@
     }
     html += '<div class="result-status">' + esc([plural(st.runs.length, 'streak', 'streaks'), FT.streakRules(s)].filter(Boolean).join('. ')) + '</div></div></div>';
     return html + FT.streaksTable(st.runs, s, st.shown, st.open, helpers) +
-      FT.streakNote(seasonLabel(Math.min(...seasons)), helpers) + FT.teamNote(s) + annulledNote;
+      FT.streakNote(seasonLabel(Math.min(...seasons)), helpers) + annulledNote;
   }
 
   // The button goes away while loading: keep the keyboard focus on the results, then on a new Retry button.

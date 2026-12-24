@@ -7,7 +7,8 @@ import sys
 import pandas as pd
 
 import player_games
-from clubs import VOID
+import team_totals
+from clubs import VOID, counted
 from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
@@ -117,11 +118,12 @@ def strip_box_rows(players, index):
 
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
           schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None,
-          finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR, records_path=RECORDS_PATH):
+          finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR, records_path=RECORDS_PATH,
+          totals_loader=team_totals.load):
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
               'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
               'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0,
-              'careers_written': 0, 'careers_unchanged': 0, 'careers_removed': 0}
+              'summed_games': {}, 'careers_written': 0, 'careers_unchanged': 0, 'careers_removed': 0}
 
     required = list(COMPLETED_SEASONS if required_seasons is None else required_seasons)
     missing = [s for s in required
@@ -196,7 +198,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
             report['files_unchanged'] += 1
 
     if finder_dir:
-        _write_finder(finder_dir, games, new_players, report, names_by_season)
+        _write_finder(finder_dir, games, new_players, report, names_by_season, totals_loader)
     return report
 
 
@@ -214,7 +216,7 @@ def _write_careers(careers_dir, players, report):
             report['careers_removed'] += 1
 
 
-def _write_finder(finder_dir, games, new_players, report, names_by_season):
+def _write_finder(finder_dir, games, new_players, report, names_by_season, totals_loader):
     """Per-season player and team finder files, players.json (code -> name) and index.json, from the
     alias-remapped games."""
     def put(name, obj):
@@ -226,7 +228,12 @@ def _write_finder(finder_dir, games, new_players, report, names_by_season):
     for season in seasons:
         sg = games[games['season'] == season]
         put(f'{season}.json', finder_season(season, sg))
-        put(os.path.join('teams', f'{season}.json'), finder_team_season(season, sg))
+        totals = totals_loader(season)
+        without = sorted(gc for gc, score in team_totals.scores(counted(sg)).items()
+                         if not team_totals.matches(totals.get(gc), score))
+        if without:
+            report['summed_games'][season] = without
+        put(os.path.join('teams', f'{season}.json'), finder_team_season(season, sg, totals))
 
     latest = games.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
     csv_names = dict(zip(latest['player_id'], latest['player_name']))
@@ -250,6 +257,8 @@ if __name__ == '__main__':
     print(f"Player pages: {rep['files_written']} written, {rep['files_unchanged']} unchanged, "
           f"{rep['gap_rows']} gap rows, {rep['new_players']} new players")
     print(f"Finder: {rep['finder_written']} written, {rep['finder_unchanged']} unchanged")
+    for season, gcs in rep['summed_games'].items():
+        print(f"  WARNING: {season}: {len(gcs)} games without official team totals add up the players: {gcs[:10]}")
     print(f"Careers: {rep['careers_written']} written, {rep['careers_unchanged']} unchanged, "
           f"{rep['careers_removed']} removed")
     if rep['aliases']:

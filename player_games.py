@@ -103,7 +103,8 @@ def v2_box(payload):
                    'Plusminus': stats['plusMinus']}
             row.update({src: stats[src[0].lower() + src[1:]] for src in STAT_COLUMNS.values()})
             rows.append(row)
-        rows.append({'Home': home, 'Team': team, 'Player_ID': 'Total', 'Points': total})
+        rows.append({'Home': home, 'Team': team, 'Player_ID': 'Total',
+                     **{src: data['total'].get(src[0].lower() + src[1:]) for src in STAT_COLUMNS.values()}})
     return pd.DataFrame(rows)
 
 

@@ -8,6 +8,9 @@ A game whose live box score is blank or broken is read from the league's v2 game
 (2018-19 game 21, Khimki - Efes, exists only there). So are the games of WRONG_LIVE, whose live box score looks
 complete but is wrong.
 
+The download also carries the official team totals, which count what is credited to no player: they go to
+data_cache/team_totals_{season}.json (team_totals.py). A cached game without them is fetched again.
+
 Usage: python fetch_player_games.py [--season S] [--all] [--rebuild] [--refetch GC [GC ...]]
 """
 import argparse
@@ -18,6 +21,7 @@ import pandas as pd
 import requests
 from euroleague_api.boxscore_data import BoxScoreData
 
+import team_totals
 from fetch_schedule import fetch_and_cache_schedule
 from incremental_fetch import fetch_log_path, fetch_missing_games, played_game_dates, played_gamecodes
 from player_games import COLUMNS, DTYPES, game_rows, schedule_context, v2_box
@@ -93,6 +97,7 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
     if box is None:
         box, fallback = BoxScoreData('E'), fallback or fetch_v2_stats
     print(f"Player games {season}: {len(gamecodes)} played games in schedule")
+    totals = {}
 
     def fetch_one(gc):
         try:
@@ -109,6 +114,7 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
                 print(f"    game {gc}: box score from the v2 game stats")
         if raw is None or raw.empty:
             return pd.DataFrame(columns=COLUMNS)
+        totals[gc] = team_totals.from_box(raw)
         return game_rows(raw, season, gc, context.get(gc))
 
     os.makedirs(CACHE_DIR, exist_ok=True)
@@ -117,7 +123,12 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
         # the league corrects box scores after the game: also refetch recent and longest-unfetched games
         kwargs['refresh_dates'] = played_game_dates(path)
     df, failed = fetch_missing_games(cache_path(season), gamecodes, fetch_one, gamecode_col='gamecode',
-                                    dtype=DTYPES, **kwargs)
+                                    dtype=DTYPES, also=set(gamecodes) - set(team_totals.load(season, CACHE_DIR)),
+                                    **kwargs)
+    kept = team_totals.update(season, totals, df, CACHE_DIR)
+    without = sorted(set() if df.empty else set(df['gamecode'].astype(int)) - set(kept))
+    if without:
+        print(f"  WARNING: no official team totals for {len(without)} games, will retry next run: {without[:10]}")
     return df, failed
 
 

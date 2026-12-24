@@ -193,13 +193,19 @@ def finder_season(season, sg):
     return {'season': int(season), 'cols': list(FINDER_COLS), 'data': data}
 
 
-def finder_team_season(season, sg):
+def finder_team_season(season, sg, totals=None):
     """Column-major team file for one season's player rows, without annulled games: {'season', 'cols', 'data'},
-    rows ordered by date, gamecode, home team first."""
+    rows ordered by date, gamecode, home team first. The box score is the official team total in `totals`
+    (`team_totals.load`); a team game it lacks, or has with another score, adds up the players."""
     g = clubs.counted(sg)
     tg = g.groupby(['gamecode', 'team'], as_index=False).agg(
         **{c: (_SRC[c], 'first') for c in _TEAM_FIRST},
         **{c: (_SRC[c], 'sum') for c in _TEAM_SUMS}, minutes=('minutes', 'sum'))
+    if totals:
+        for i, gc, team, pts in tg[['gamecode', 'team', 'tp']].itertuples():
+            official = totals.get(int(gc), {}).get(team)
+            if official and pd.notna(pts) and official['pts'] == pts:
+                tg.loc[i, _TEAM_SUMS] = [official[_SRC[c]] for c in _TEAM_SUMS]
     other = tg[['gamecode', 'team', 'minutes']].rename(columns={'team': 'opp', 'minutes': 'o_minutes'})
     tg = tg.merge(other, on=['gamecode', 'opp'], how='left').rename(columns={'gamecode': 'gc'})
     tg['ot'] = coach_pages.overtimes(tg['minutes'], tg['o_minutes'])
