@@ -89,7 +89,7 @@ def test_main_takes_the_current_season_or_all(path, monkeypatch):
 
 
 def kept(path, before):
-    return path.read_bytes() == before and os.listdir(path.parent) == [path.name]
+    return path.read_bytes() == before and not [f for f in os.listdir(path.parent) if f.endswith('.tmp')]
 
 
 @pytest.mark.parametrize('content', ['[]', '"x"', '{"BBB": "x"}', '{"AAA": null, "BBB": 1}'])
@@ -152,3 +152,85 @@ def test_a_date_giving_an_impossible_age_is_not_stored_and_replaces_nothing(path
 def test_the_ages_at_the_ends_are_stored(path, born):
     assert fb.fetch([2019], str(path), session=people(person('BBB', born + 'T00:00:00'))) == 1
     assert read(path)['BBB']['birthDate'] == born + 'T00:00:00'
+
+
+# ── birth countries and nationalities ──
+
+def born_in(code, birth=None, nat=None, born='2000-03-04T00:00:00', name='NEW, ONE'):
+    """One person with the league's two countries; None = not given."""
+    p = person(code, born, name)
+    for key, value in (('birthCountry', birth), ('country', nat)):
+        p['person'][key] = None if value is None else {'code': value, 'name': 'x'}
+    return p
+
+
+@pytest.fixture
+def origins(path):
+    return path.parent / 'origins.json'          # beside the birth dates, unless another path is given
+
+
+def test_countries_of_everyone_with_a_code_from_the_same_request(path, origins):
+    s = people(born_in('ZZZ', 'UK ', 'ENG', born=None, name='LAST,  X'), born_in('BBB'), {'person': {}})
+    fb.fetch([2019], str(path), session=s)
+    assert len(s.calls) == 1
+    assert list(read(origins)) == ['BBB', 'ZZZ']
+    assert read(origins)['ZZZ'] == {'name': 'LAST, X', 'birth': 'UK ', 'nat': 'ENG'}     # raw, as the league has them
+    assert read(origins)['BBB'] == {'name': 'NEW, ONE', 'birth': '', 'nat': ''}
+
+
+def test_the_origins_path_is_an_argument(path, tmp_path):
+    other = tmp_path / 'other.json'
+    fb.main([], str(path), session=people(born_in('BBB', 'LTU', 'LTU')), origins_path=str(other))
+    assert list(read(other)) == ['BBB'] and not (tmp_path / 'origins.json').exists()
+    assert fb.ORIGINS_PATH == os.path.join('data_cache', 'origins.json')
+
+
+def test_a_changed_country_is_corrected_and_a_blank_one_keeps_the_known(path, origins):
+    fb.fetch([2019], str(path), session=people(born_in('BBB', 'LTU', 'LTU'), born_in('CCC', 'ESP', 'ESP')))
+    later = people(born_in('BBB', 'LAT', '', name=''), born_in('CCC', ' ', None))
+    fb.fetch([2020], str(path), session=later)
+    assert read(origins) == {'BBB': {'name': 'NEW, ONE', 'birth': 'LAT', 'nat': 'LTU'},
+                             'CCC': {'name': 'NEW, ONE', 'birth': 'ESP', 'nat': 'ESP'}}
+
+
+def test_a_blank_in_a_later_season_of_the_same_run_keeps_the_known(path, origins):
+    s = Session(None, [Resp({'data': [born_in('BBB', 'LTU', 'LTU')]}), Resp({'data': [born_in('BBB', '', 'LAT')]})])
+    fb.fetch([2019, 2020], str(path), session=s)
+    assert read(origins)['BBB'] == {'name': 'NEW, ONE', 'birth': 'LTU', 'nat': 'LAT'}
+
+
+def test_a_person_the_answer_does_not_list_stays(path, origins):
+    fb.fetch([2019], str(path), session=people(born_in('BBB', 'LTU', 'LTU')))
+    fb.fetch([2020], str(path), session=people(born_in('CCC', 'ESP', 'ESP')))
+    assert list(read(origins)) == ['BBB', 'CCC']
+
+
+def test_a_second_run_does_not_rewrite_the_countries(path, origins):
+    s = people(born_in('BBB', 'LTU', 'LTU'))
+    fb.fetch([2019], str(path), session=s)
+    written = origins.stat().st_mtime_ns, origins.read_bytes()
+    fb.fetch([2019, 2020], str(path), session=s)
+    assert (origins.stat().st_mtime_ns, origins.read_bytes()) == written
+
+
+def test_a_failed_request_leaves_both_files(path, origins):
+    origins.write_text('{}', encoding='utf-8')
+    before = path.read_bytes(), origins.read_bytes()
+    s = Session(None, [Resp({'data': [born_in('BBB', 'LTU')]})] + [Resp(None, 500)] * fc.TRIES)
+    fb.fetch([2019, 2020], str(path), session=s)
+    assert (path.read_bytes(), origins.read_bytes()) == before
+
+
+@pytest.mark.parametrize('content', ['{', '[]', '{"BBB": 1}'])
+def test_trouble_with_the_countries_file_does_not_stop_the_birth_dates(path, origins, capsys, content):
+    origins.write_text(content, encoding='utf-8')
+    assert fb.fetch([2019], str(path), session=people(born_in('BBB', 'LTU'))) == 1
+    assert origins.read_text(encoding='utf-8') == content and 'BBB' in read(path)
+    assert 'origins.json kept as it is' in capsys.readouterr().out
+
+
+def test_trouble_with_the_birth_dates_does_not_stop_the_countries(path, origins, capsys):
+    path.write_text('{', encoding='utf-8')
+    assert fb.fetch([2019], str(path), session=people(born_in('BBB', 'LTU'))) == 0
+    assert path.read_text(encoding='utf-8') == '{' and read(origins)['BBB']['birth'] == 'LTU'
+    assert 'birth_dates.json kept as it is' in capsys.readouterr().out

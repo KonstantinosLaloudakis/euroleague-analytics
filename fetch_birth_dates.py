@@ -1,8 +1,10 @@
-"""Keep data_cache/birth_dates.json up to date: {code: {name, birthDate}} of players, from the league's people list
-(one request a season).
+"""Keep data_cache/birth_dates.json ({code: {name, birthDate}} of players) and data_cache/origins.json ({code: {name,
+birth, nat}}: the league's codes of the birth country and the nationality, '' = none) up to date, from the league's people
+list (one request a season for both).
 
-Only adds players and corrects dates. A date that gives an age outside 14 to 50 in the fetched season (a placeholder) is
-taken as unknown. When a request or the file fails, the file is kept as it is (a warning, exit 0).
+Only adds players and corrects values. A date that gives an age outside 14 to 50 in the fetched season (a placeholder) is
+taken as unknown, and a blank country or name never replaces a known one. When a request fails both files are kept as they
+are; trouble with one file does not stop the other (a warning, exit 0).
 
 Usage: python fetch_birth_dates.py [--all]        (default: the current season)
 """
@@ -18,6 +20,7 @@ from projections import whole_age
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 PATH = os.path.join('data_cache', 'birth_dates.json')
+ORIGINS_PATH = os.path.join('data_cache', 'origins.json')
 LIMIT = 1000
 AGES = range(14, 51)     # on 1 October of the fetched season
 
@@ -60,6 +63,38 @@ def _people(season, session, budget):
     return [r.get('person') or {} for r in rows]
 
 
+def _name(person):
+    return ' '.join((person.get('name') or '').split())
+
+
+def _birth_dates(seasons):
+    """{code: (name, day)} of the persons in [(season, persons)] with a believable birth date."""
+    found = {}
+    for season, people in seasons:
+        for p in people:
+            code, day = p.get('code'), _day(p.get('birthDate'))
+            if code and day and whole_age(day, season) in AGES:
+                found[code] = _name(p), day
+    return found
+
+
+def _country(value):
+    """The league's code as it is ('UK ' has its space), '' for none."""
+    code = (value or {}).get('code') or ''
+    return code if code.strip() else ''
+
+
+def _origins(seasons):
+    """{code: {name, birth, nat}} of everyone with a code in [(season, persons)]; a later blank keeps the earlier value."""
+    found = {}
+    for _, people in seasons:
+        for p in people:
+            if code := p.get('code'):
+                new = {'name': _name(p), 'birth': _country(p.get('birthCountry')), 'nat': _country(p.get('country'))}
+                found[code] = {k: v or found.get(code, {}).get(k, '') for k, v in new.items()}
+    return found
+
+
 def _merge(data, found):
     """Put the fetched (name, day) of each code into `data`; returns how many were added or corrected."""
     changed = 0
@@ -76,6 +111,21 @@ def _merge(data, found):
     return changed
 
 
+def _merge_origins(data, found):
+    """Put the fetched countries into `data`, kept in order of code; returns how many persons were added or corrected."""
+    changed = 0
+    for code, new in found.items():
+        old = data.get(code)
+        merged = new if old is None else {**old, **{k: v for k, v in new.items() if v}}
+        if merged != old:
+            data[code] = merged
+            changed += 1
+    ordered = sorted(data.items())
+    data.clear()
+    data.update(ordered)
+    return changed
+
+
 def _write(path, data):
     tmp = path + '.tmp'
     try:
@@ -87,36 +137,48 @@ def _write(path, data):
             os.remove(tmp)
 
 
-def fetch(seasons, path=PATH, session=None, budget=None):
-    """Add the players of `seasons` and correct their birth dates; returns how many were added or corrected. Never
-    raises for trouble with the requests, the answers or the file: a warning, and the file stays as it was."""
-    session = session or requests.Session()
+def _update(path, merge):
+    """Read `path`, let merge(data) change it and write it when something did. Returns (changes, persons); None and a
+    warning, with the file as it was, for any trouble: this step must never stop the refresh."""
     try:
         data = _read(path)
         if not isinstance(data, dict):
             raise ValueError('not an object of players')
-        found = {}
-        for season in seasons:
-            for p in _people(season, session, budget):
-                code, day = p.get('code'), _day(p.get('birthDate'))
-                if code and day and whole_age(day, season) in AGES:
-                    found[code] = ' '.join((p.get('name') or '').split()), day
-        changed = _merge(data, found)
+        changed = merge(data)
         if changed:
             _write(path, data)
-    except Exception as e:  # noqa: BLE001 - this step must never stop the refresh
+        return changed, len(data)
+    except Exception as e:  # noqa: BLE001
         print(f'WARNING fetch_birth_dates: {type(e).__name__}: {e}; {path} kept as it is')
+        return None
+
+
+def fetch(seasons, path=PATH, session=None, budget=None, origins_path=None):
+    """Add the players of `seasons` to both files and correct their values; returns how many birth dates were added or
+    corrected. origins_path: default origins.json beside `path`. Never raises for trouble with the requests, the answers
+    or the files."""
+    session = session or requests.Session()
+    origins_path = origins_path or os.path.join(os.path.dirname(path), os.path.basename(ORIGINS_PATH))
+    try:
+        people = [(season, _people(season, session, budget)) for season in seasons]
+    except Exception as e:  # noqa: BLE001
+        print(f'WARNING fetch_birth_dates: {type(e).__name__}: {e}; {path} and {origins_path} kept as they are')
         return 0
-    print(f'birth dates: {changed} added or corrected, {len(data)} players')
-    return changed
+    born = _update(path, lambda data: _merge(data, _birth_dates(people)))
+    if born:
+        print(f'birth dates: {born[0]} added or corrected, {born[1]} players')
+    countries = _update(origins_path, lambda data: _merge_origins(data, _origins(people)))
+    if countries:
+        print(f'countries: {countries[0]} added or corrected, {countries[1]} players')
+    return born[0] if born else 0
 
 
-def main(argv=None, path=PATH, session=None):
+def main(argv=None, path=PATH, session=None, origins_path=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--all', action='store_true', help='every season')
     args = ap.parse_args(argv)
     budget = fetch_coaches.Budget(None if args.all else fetch_coaches.WAIT_BUDGET)
-    fetch(ALL_SEASONS if args.all else [CURRENT_SEASON], path, session, budget)
+    fetch(ALL_SEASONS if args.all else [CURRENT_SEASON], path, session, budget, origins_path)
     return 0
 
 
