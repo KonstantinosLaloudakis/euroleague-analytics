@@ -80,16 +80,19 @@
 
   /* A club entry of {S}.json (also one of `left`, which has only `out`):
      ins = signings by minutes a game, then from the club's own ranks, then from a club nobody names;
-     outs = departures by games; already = players of a club new to the EuroLeague who were there before. */
+     outs = departures by games; for a club new to the EuroLeague, already = players who were there before and
+     unsure = players no source places either way. Neither counts as an arrival. */
   function clubLists(entry) {
     const there = entry.there || [];
+    const unsure = there.filter(r => r.k === 'unknown');
     const already = there.filter(r => r.k !== 'unknown' && r.f === entry.c);
-    const arrivals = (entry.in || []).concat(there.filter(r => !already.includes(r)));
+    const arrivals = (entry.in || []).concat(there.filter(r => !already.includes(r) && !unsure.includes(r)));
     const rank = r => (r.k === 'own' ? 1 : r.k === 'unknown' ? 2 : 0);
     return {
       ins: arrivals.sort((a, b) => rank(a) - rank(b) || minutes(a, b)),
       outs: (entry.out || []).slice().sort((a, b) => b.gp - a.gp),
       already: already.sort(minutes),
+      unsure: unsure.sort(minutes),
     };
   }
 
@@ -115,7 +118,9 @@
   /* ── What happens after a move ──────────────────────────────── */
 
   const inChance = g => g.low == null || (g.low <= 0 && g.high >= 0);
-  const side = mean => (mean > 0 ? 'better' : 'worse');
+  const SMALL = 0.5;   // PIR a game: an average gap under this is called small
+  const small = g => Math.abs(g.mean) < SMALL;
+  const side = g => (small(g) ? 'a little ' : '') + (g.mean > 0 ? 'better' : 'worse');
   const WHO = { move: 'Players who changed EuroLeague clubs', stay: 'Players who stayed', back: 'Players who came back from outside' };
 
   /* The sentences under the results table, from results.json's `groups`; [] without any mover. */
@@ -123,8 +128,8 @@
     const { move, stay, back } = groups;
     if (!move || !move.n) return [];
     const out = [inChance(move)
-      ? WHO.move + ' did about as well as projected on average: the gap (' + signed(move.mean) + ' PIR) is within what chance alone would give.'
-      : WHO.move + ' did a little ' + side(move.mean) + ' than projected on average (' + signed(move.mean) + ' PIR), more than chance would easily explain.'];
+      ? WHO.move + ' did about as well as projected on average: the gap (' + signed(move.mean) + ' PIR) is ' + (small(move) ? 'small and ' : '') + 'within what chance alone would give.'
+      : WHO.move + ' did ' + side(move) + ' than projected on average (' + signed(move.mean) + ' PIR), more than chance would easily explain.'];
     if (stay && stay.n) {
       if (move.miss > stay.miss) {
         out.push((inChance(move) ? 'They are harder to predict, though' : 'They are also harder to predict')
@@ -135,7 +140,7 @@
     }
     for (const [key, g] of [['stay', stay], ['back', back]]) {
       if (!g || !g.n) continue;
-      if (!inChance(g)) out.push(WHO[key] + ' did a little ' + side(g.mean) + ' than projected (' + signed(g.mean) + ').');
+      if (!inChance(g)) out.push(WHO[key] + ' did ' + side(g) + ' than projected (' + signed(g.mean) + ').');
     }
     out.push('These are averages of many players, and we don\u2019t know why any of them moved.');
     return out;

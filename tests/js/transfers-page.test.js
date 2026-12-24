@@ -14,7 +14,7 @@ const S2025 = {
         inn('c', 'CARTER, CY', 'unknown'), inn('d', 'DIAZ, DI', 'out', { fn: 'Tiny Club', gp: 2, w: 'during' }),
         inn('e', 'EVANS, ED', 'own', { p: 5, d: 0, pir: 5 })],
       out: [out('f', 'FOX, FA', 'out', { tn: 'Dubai' }), out('g', 'GRAY, GI', 'unknown'), out('h', 'HILL, HU', 'retired', { gp: 1 })],
-      there: [inn('i', 'IVES, IO', 'out', { f: 'PAN' })] },
+      there: [inn('i', 'IVES, IO', 'out', { f: 'PAN' }), inn('m', 'MOSS, MO', 'unknown')] },
     { c: 'OLY', in: [], out: [], there: [] },
   ],
   left: [{ c: 'BER', out: [out('j', 'JAY, JO', 'out', { tn: 'Ulm <b>' })] }],
@@ -64,6 +64,9 @@ test('a finished season: who came, from where, and who left', async () => {
   assert.match(pan, /to Dubai/);
   assert.match(pan, /not known/);
   assert.match(pan, /Already at the club:.*Io Ives/);
+  assert.match(pan, /Not known whether they were already at the club:.*Mo Moss/);
+  assert.ok(pan.indexOf('Mo Moss') > pan.indexOf(' Out '));   // not among the arrivals
+  assert.match(pan, /5 in · 3 out/);
   assert.match(pan, /and 1 more/);
   assert.match(pan, /during the season/);
   // order: signings by minutes, then own ranks, then not known
@@ -133,6 +136,83 @@ test('the results tab: three groups, sentences and both lists', async () => {
   assert.doesNotMatch(text, /flop|bust|steal|good signing|bad signing/i);
   assert.deepEqual(p.errors, []);
   clean(p);
+});
+
+test('an open season does not state that a club has no arrivals', async () => {
+  const none = { season: 2026, clubs: [{ c: 'PAN', in: [], out: [out('f', 'FOX, FA', 'out', { tn: 'Dubai' })], there: [] },
+    { c: 'OLY', in: [], out: [], there: [] }], left: [] };   // rosters, but no game yet
+  const p = await open('?season=2026', { 'transfers/2026.json': none });
+  for (const c of ['PAN', 'OLY']) {
+    assert.match(textOf(block(panel(p), c)), /No new player has played yet/, c);
+    assert.doesNotMatch(textOf(block(panel(p), c)), /No arrivals/, c);
+  }
+  assert.match(textOf(panel(p)), /Fa Fox/);
+  const done = await open('?season=2025');
+  assert.match(textOf(block(panel(done), 'OLY')), /No arrivals\./);
+  clean(p);
+});
+
+test('names of links and buttons hold the words on them; clubs that left sit below their heading', async () => {
+  const p = await open('?season=2025');
+  assert.match(panel(p), /aria-label="Only this club: Panathinaikos"/);
+  assert.match(panel(p), /aria-label="PAN, Panathinaikos"/);
+  assert.match(block(panel(p), 'BER'), /<h3 id="tr-h-BER">[\s\S]*<h4>Out<\/h4>/);
+  assert.match(block(panel(p), 'PAN'), /<h2 id="tr-h-PAN">[\s\S]*<h3>In<\/h3>/);
+  const r = await open('?view=results');
+  assert.match(panel(r), /aria-label="2025-26 moves of Panathinaikos"/);
+  assert.match(textOf(panel(r)), /95% interval/);
+  assert.match(textOf(panel(r)), /would have been/);
+  assert.doesNotMatch(textOf(panel(r)), /we project every|could easily lie/);
+  assert.match(textOf(panel(r)), /1,289/);
+});
+
+test('the open season note names both conditions for a comparison', async () => {
+  const p = await open('');
+  assert.match(textOf(panel(p)), /10 games.*10 minutes a game/);
+});
+
+test('all clubs: each club has a button for phones with its counts; a chip opens its club without adding history', async () => {
+  const p = await open('?season=2025');
+  const html = block(panel(p), 'PAN');
+  assert.match(html, /<button type="button" class="tr-toggle" id="tr-b-PAN" data-club="PAN" aria-expanded="false" aria-controls="tr-f-PAN">/);
+  assert.match(textOf(block(panel(p), 'BER')), /1 out/);
+  const press = (selector, el) => fire(p, 'tr-panel', 'click', { closest: s => (s === selector ? el : null) });
+  press('.tr-toggle', { dataset: { club: 'PAN' } });
+  assert.equal(p.el('tr-b-PAN').attrs['aria-expanded'], 'true');
+  assert.equal(p.el('tr-c-PAN').attrs['data-open'], 'true');
+  press('.tr-toggle', { dataset: { club: 'PAN' } });
+  assert.equal(p.el('tr-b-PAN').attrs['aria-expanded'], 'false');
+  let stopped = false;
+  p.el('tr-panel').listeners.click.forEach(fn => fn({ preventDefault: () => { stopped = true; },
+    target: { closest: s => (s === 'a[href^="#"]' ? { getAttribute: () => '#tr-c-OLY' } : null) } }));
+  assert.ok(stopped);
+  assert.equal(p.el('tr-b-OLY').attrs['aria-expanded'], 'true');
+  assert.ok(p.el('tr-c-OLY').scrolls.length);
+  assert.deepEqual(p.replaced, []);
+});
+
+test('one club arrives open and has a way back to all clubs', async () => {
+  for (const q of ['?season=2025&team=PAN', '?season=2025&team=BER']) {
+    const p = await open(q);
+    assert.doesNotMatch(panel(p), /tr-toggle|data-open="false"/, q);
+    assert.match(panel(p), /<a class="tr-all" href="transfers\.html\?season=2025">/, q);
+  }
+});
+
+test('a number that is missing shows a dash and the page still draws', async () => {
+  const data = { season: 2025, clubs: [{ c: 'PAN', in: [inn('a', 'ALPHA, AL', 'el', { pir: null, pts: null, reb: null }),
+    inn('b', 'BRAVO, BO', 'el', { p: 10, d: null, pir: null })], out: [], there: [] }], left: [] };
+  const p = await open('?season=2025', { 'transfers/2025.json': data });
+  assert.match(textOf(panel(p)), /– PTS · – REB · – PIR/);
+  assert.match(textOf(panel(p)), /got –/);
+  assert.doesNotMatch(textOf(panel(p)), /±0\.0/);
+  clean(p);
+});
+
+test('under 5 games only: the count without "and"', async () => {
+  const data = { season: 2025, clubs: [{ c: 'PAN', in: [], out: [], there: [inn('i', 'IVES, IO', 'out', { f: 'PAN', gp: 2 })] }], left: [] };
+  const p = await open('?season=2025', { 'transfers/2025.json': data });
+  assert.match(textOf(panel(p)), /Already at the club: 1 more/);
 });
 
 test('no season data yet is one plain sentence; a missing file says it could not load', async () => {

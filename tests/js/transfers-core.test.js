@@ -66,10 +66,11 @@ test('order in a club: signings by minutes, then own ranks, then not known; depa
     there: [inn('out', { c: 't', f: 'OLY' }), inn('unknown', { c: 'v', mpg: 33 })],
     out: [out('el', { c: 'few', gp: 2 }), out('el', { c: 'many', gp: 30 })],
   });
-  assert.deepEqual(lists.ins.map(r => r.c), ['b', 'a', 'w', 'v', 'u']);
+  assert.deepEqual(lists.ins.map(r => r.c), ['b', 'a', 'w', 'u']);
+  assert.deepEqual(lists.unsure.map(r => r.c), ['v']);   // a new club and no source either way: not an arrival
   assert.deepEqual(lists.outs.map(r => r.c), ['many', 'few']);
   assert.deepEqual(lists.already.map(r => r.c), ['t']);
-  assert.deepEqual(T.clubLists({ c: 'OLY', out: [] }), { ins: [], outs: [], already: [] });   // a club that left
+  assert.deepEqual(T.clubLists({ c: 'OLY', out: [] }), { ins: [], outs: [], already: [], unsure: [] });   // a club that left
 });
 
 test('rows under 5 games are folded, unless the whole season is too young', () => {
@@ -104,13 +105,22 @@ test('the results sentences follow the numbers: a gap within chance', () => {
   assert.doesNotMatch(text, /good|bad|flop|steal|bust/i);
 });
 
+test('a gap is called small only while it is', () => {
+  const say = (mean, low, high) => T.findings({ move: group(mean, low, high, 2.95), stay: group(0.0, -0.1, 0.1, 2.4), back: group(0, -1, 1, 2) })[0];
+  assert.match(say(-0.2, -0.51, 0.11), /is small and within what chance/);
+  assert.match(say(-0.8, -1.7, 0.1), /\(−0\.8 PIR\) is within what chance/);
+  assert.doesNotMatch(say(-0.8, -1.7, 0.1), /small/);
+  assert.match(say(-1.2, -1.5, -0.9), /did worse than projected/);
+  assert.doesNotMatch(say(-1.2, -1.5, -0.9), /a little|small/);
+});
+
 test('the results sentences follow the numbers: a gap beyond chance, and no harder to predict', () => {
-  const text = T.findings({ move: group(-0.6, -0.9, -0.3, 2.0), stay: group(0.0, -0.1, 0.1, 2.4), back: group(null, null, null, null, 0) }).join(' ');
+  const text = T.findings({ move: group(-0.4, -0.7, -0.1, 2.0), stay: group(0.0, -0.1, 0.1, 2.4), back: group(null, null, null, null, 0) }).join(' ');
   assert.match(text, /changed EuroLeague clubs did a little worse than projected/i);
   assert.match(text, /more than chance/);
   assert.doesNotMatch(text, /about as well|harder to predict/);
   assert.match(text, /don’t know why/);
-  const up = T.findings({ move: group(0.6, 0.3, 0.9, 2.95), stay: group(0.2, 0.1, 0.3, 2.4), back: group(0.1, -1, 1, 2) }).join(' ');
+  const up = T.findings({ move: group(0.4, 0.1, 0.7, 2.95), stay: group(0.2, 0.1, 0.3, 2.4), back: group(0.1, -1, 1, 2) }).join(' ');
   assert.match(up, /changed EuroLeague clubs did a little better than projected/i);
   assert.deepEqual(T.findings({ move: group(null, null, null, null, 0) }), []);
 });
