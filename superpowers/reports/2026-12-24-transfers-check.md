@@ -155,8 +155,8 @@ A contract the player signed (Bacon's camp deal, Ponitka's in Reggio Emilia, Exu
 | Nigel Hayes-Davis, 2019 Zalgiris | from Galatasaray | [from Galatasaray](https://www.eurohoops.net/en/euroleague/892412/zalgiris-adds-nigel-hayes/) | right |
 | Ismael Bako, 2022 Virtus | from Manresa | [from Manresa](https://sportando.basketball/en/virtus-bologna-signs-ismael-bako/) | right |
 | Justus Hollatz, 2023 Efes | from Olimpija Ljubljana | [loaned by Olimpija](https://www.eurohoops.net/en/euroleague/1542262/justus-hollatz-anadolu-efes-leo-westermann-cedevita-olimpija-euroleague/) | right |
-| Justus Hollatz, Efes to Bayern | in 2025-26 | [moved in January 2025](https://www.eurohoops.net/en/euroleague/1775175/justus-hollatz-returns-to-germany-for-bayern/) | clubs right, a season late; not fixed |
-| Adreian Payne, Panathinaikos | one stay, 2017-19 | [left, played in Nanjing and returned in January 2019](https://www.eurohoops.net/en/euroleague/810232/panathinaikos-finalizes-adreian-paynes-return/) | a departure and a return are missing; not fixed |
+| Justus Hollatz, Efes to Bayern | in 2025-26 | [moved in January 2025](https://www.eurohoops.net/en/euroleague/1775175/justus-hollatz-returns-to-germany-for-bayern/) | clubs right, a season late; fixed afterwards (see below) |
+| Adreian Payne, Panathinaikos | one stay, 2017-19 | [left, played in Nanjing and returned in January 2019](https://www.eurohoops.net/en/euroleague/810232/panathinaikos-finalizes-adreian-paynes-return/) | a departure and a return were missing; fixed afterwards (see below) |
 | Cameron Payne, 2026 Efes | Partizan, via Philadelphia | not searched again: the league's rosters and Wikipedia agree on the order | no change |
 
 ## Fixes
@@ -179,6 +179,13 @@ the EuroLeague and has no page. Jaaber's two rows are two fixes, `to` and `from`
 
 ## Still open
 
-- `FIXES` cannot move a row to another season or add one, so Hollatz's and Adreian Payne's timing stays as it is.
+- `FIXES` cannot move a row to another season or add one. Hollatz and Adreian Payne were fixed the same day in the rules of `transfers.py`:
+  - a departure dated during a season counts when the club took the player off its EuroLeague roster before its last game (Hollatz
+    January 2025, Payne March 2019);
+  - a player who starts a season elsewhere and comes back to the same club during it now has a departure and an arrival. This was missing
+    for ten players: Salenga 2011-12, Shermadini 2013-14, Harari 2014-15, Diagne 2016-17, Mike James 2017-18, Payne 2018-19, Ferrando
+    2022-23, Topic and Lukosiunas 2023-24, McKissic 2026-27.
+- Eight older moves that only a player bio dates during a season (2007-08 to 2013-14, e.g. Oleson and Garbajosa) are still listed under
+  the next one: no roster date from those years backs the bio.
 - Very short spells (an NBA camp, summer leagues in the Philippines, Puerto Rico, Venezuela) can be missing elsewhere too.
 - NBA and G League affiliates are shown as separate clubs, whichever a source names.

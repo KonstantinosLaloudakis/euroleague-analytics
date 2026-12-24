@@ -497,6 +497,63 @@ def test_a_dated_departure_with_another_club_between_stays_two_moves():
     assert one(data, 2009, PAN, 'out', 'p')['tn'] == 'Sigma Town'
 
 
+def test_a_dated_departure_counts_when_the_club_took_him_off_its_roster_then():
+    lg = darden((2009, 11, 'Olympiacos'))
+    lg.reg(2009, 'p', PAN, end='2009-11-20')
+    data = lg.moves()
+    out = one(data, 2009, PAN, 'out', 'p')
+    assert (out['t'], out['w']) == (OLY, 'during')
+    nobody(data, 2010, PAN, 'out', 'p')
+    assert one(data, 2010, OLY, 'in', 'p')['f'] == PAN
+
+
+# ── Away at the start of a season and back during it ─────────────────────────
+
+def boomerang(start='2010-11-20', games=range(8, 10)):
+    """Played 2009 for PAN and again late in 2010."""
+    lg = league(OLY, PAN)
+    lg.play(2009, PAN, 'p')
+    lg.play(2010, PAN, 'p', games=games)
+    lg.reg(2010, 'p', PAN, start=start)
+    return lg
+
+
+def test_away_at_the_start_and_back_during_the_season_is_a_departure_and_an_arrival():
+    lg = boomerang()
+    lg.bio('p', (2009, 0, 'Panathinaikos'), (2010, 0, 'Sigma Town'), (2010, 1, 'Omega City'), (2010, 11, 'Panathinaikos'))
+    data = lg.moves()
+    out = one(data, 2010, PAN, 'out', 'p')
+    assert (out['k'], out['tn'], out['w'], out['gp']) == ('out', 'Sigma Town', None, 10)
+    new = one(data, 2010, PAN, 'in', 'p')
+    assert (new['k'], new['fn'], new['w'], new['gp']) == ('out', 'Omega City', 'during', 2)
+
+
+def test_wikipedia_alone_can_date_the_return_and_names_the_club_on_both_sides():
+    lg = boomerang()
+    lg.names['p'] = 'SMITH, JOHN'
+    lg.play(2009, PAN, 'p')
+    lg.play(2010, PAN, 'p', games=range(8, 10))
+    lg.rows = [r for r in lg.rows if r['player_name'] != 'p, X']
+    lg.row(2010, 'John Smith', 'Sigma Town', 'Panathinaikos', day='2010-11-18', kind='in')
+    data = lg.moves()
+    assert one(data, 2010, PAN, 'out', 'p')['tn'] == 'Sigma Town'
+    assert one(data, 2010, PAN, 'in', 'p')['fn'] == 'Sigma Town'
+
+
+@pytest.mark.parametrize('rows, games', [
+    ([], range(8, 10)),                                                                    # no club named: an injury, say
+    ([(2009, 0, 'Panathinaikos'), (2010, 0, 'Panathinaikos'), (2010, 11, 'Sigma Town')], range(8, 10)),   # left after it
+    ([(2009, 0, 'Panathinaikos'), (2010, 0, 'Sigma Town'), (2010, 0, 'Panathinaikos')], range(10)),       # there from the start
+])
+def test_a_late_first_game_alone_is_no_return(rows, games):
+    lg = boomerang(start='2010-09-01', games=games)
+    if rows:
+        lg.bio('p', *rows)
+    data = lg.moves()
+    nobody(data, 2010, PAN, 'in', 'p')
+    assert not [r for r in side(data, 2010, PAN, 'out') if r['c'] == 'p' and r['w'] is None]
+
+
 # ── How it turned out ────────────────────────────────────────────────────────
 
 def history_league():
