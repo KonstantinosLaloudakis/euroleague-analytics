@@ -28,7 +28,6 @@ import pandas as pd
 import requests
 
 import fetch_coaches
-from build_onoff import write_if_changed
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
@@ -81,6 +80,8 @@ _TYPOS = ((re.compile(r'<'), ''), (re.compile(r'\b(?:SIgned|Sgned|ssigned)\b'), 
 # a country (or the NBA) is where he went, not a club
 _COUNTRY = (r'(?:USA|United States|Spain|France|Italy|Greece|Turkey|Turkiye|Russia|Serbia|Germany|Lithuania|Israel|China'
             r'|Poland|Croatia|Puerto Rico|Japan|Australia|Ukraine|NBA)')
+# "the main team" names no club
+_TEAM_ONLY = re.compile(r'(?:the )?(?:(?:main|first|senior|youth|junior|espoirs|reserve|second|2nd) )+team', re.I)
 _NOT_STINT = re.compile(r'college basketball|high[- ]school|^Assigned\b|\bDraft\b', re.I)
 _CUT = re.compile(
     r',|\s\(|\)|\s+-\s'
@@ -132,7 +133,7 @@ def _clean(captured):
     name = re.sub(r'(?:[’\']s (?:first|senior)| main) team$', '', name)
     if re.search(r'\b[A-Z]\.[A-Z]$', name):
         name += '.'
-    if len(name) < 2 or _NOT_CLUB.match(name) or re.fullmatch(_COUNTRY, name):
+    if len(name) < 2 or _NOT_CLUB.match(name) or re.fullmatch(_COUNTRY, name) or _TEAM_ONLY.fullmatch(name):
         return None
     return name
 
@@ -299,6 +300,16 @@ def _last_team(cell):
     return best
 
 
+def _transaction(get, kind, season, in_season):
+    """The stored row of a table row's cells, None without a player."""
+    player = _value(get('player'))
+    if not player:
+        return None
+    return {'date': _date(_value(get('date')), season, in_season), 'player': player,
+            'from': _last_team(get('team')) if kind == 'retired' else _value(get('from')),
+            'to': '' if kind == 'retired' else _value(get('to')), 'kind': kind}
+
+
 def _parse_table(table, kind, season):
     out, cols, pending, in_season = [], None, {}, False
     for cells in _table_rows(table):
@@ -332,14 +343,13 @@ def _parse_table(table, kind, season):
                     pending[col] = (_span(attrs, 'rowspan') - 1, value)
                 col += 1
 
-        def get(name):
-            return grid.get(cols.get(name), '')
-        player = _value(get('player'))
-        if not player:
+        try:
+            row = _transaction(lambda name: grid.get(cols.get(name), ''), kind, season, in_season)
+        except (AttributeError, TypeError, ValueError) as e:
+            print(f'WARNING Wikipedia {season}: a row skipped ({type(e).__name__}: {e})')
             continue
-        out.append({'date': _date(_value(get('date')), season, in_season), 'player': player,
-                    'from': _last_team(get('team')) if kind == 'retired' else _value(get('from')),
-                    'to': '' if kind == 'retired' else _value(get('to')), 'kind': kind})
+        if row:
+            out.append(row)
     return out
 
 
@@ -391,11 +401,14 @@ class Polite:
             raise Refused(urlsplit(url).netloc)
         r = self.session.get(url, params=params, headers={**(headers or {}), 'User-Agent': USER_AGENT},
                              timeout=timeout)
-        if r.status_code == 403 or (r.status_code != 429 and 'text/html' in r.headers.get('Content-Type', '')):
+        if r.status_code == 404:
+            return _Empty()
+        page = 200 <= r.status_code < 300 and 'text/html' in r.headers.get('Content-Type', '')
+        if r.status_code == 403 or page:
             self.hosts.add(urlsplit(url).netloc)
             print(f'WARNING {urlsplit(url).netloc} refuses (status {r.status_code}): left alone', flush=True)
             raise Refused(urlsplit(url).netloc)
-        return _Empty() if r.status_code == 404 else r
+        return r
 
 
 def _get(web, url, params=None, budget=None):
@@ -409,9 +422,40 @@ def _read(path, default):
         return json.load(f)
 
 
+def _write(path, text):
+    """Replace the file through a temporary one, so a killed run cannot leave it cut off; only when the text differs."""
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            if f.read() == text:
+                return
+    tmp = path + '.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8', newline='') as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def _compact(value):
+    return json.dumps(value, separators=(',', ':'), ensure_ascii=False)
+
+
+def _registration(r):
+    """(player, [club code, club name, start, end, last team]) of a people-list row, None when it is not a player's."""
+    code, club = (r.get('person') or {}).get('code'), r.get('club') or {}
+    if r.get('type') != 'J' or not code or not club.get('code'):
+        return None
+    if not isinstance(code, str) or not isinstance(club['code'], str):
+        raise TypeError('a code that is not text')
+    return code, [club['code'], ' '.join((club.get('name') or '').split()), (r.get('startDate') or '')[:10],
+                  (r.get('endDate') or '')[:10], ' '.join((r.get('lastTeam') or '').split())]
+
+
 def _registrations(payload):
     """{player: [[club code, club name, start, end, last team]]} of a people list; ValueError when it is missing,
-    empty or cut off."""
+    cut off or holds no usable player. A malformed row is skipped."""
     rows = payload.get('data') if isinstance(payload, dict) else payload
     if not rows:
         raise ValueError('no list of people')
@@ -419,13 +463,15 @@ def _registrations(payload):
         raise ValueError(f'{ROSTER_LIMIT} or more people, the list is cut off')
     out = {}
     for r in rows:
-        code, club = (r.get('person') or {}).get('code'), r.get('club') or {}
-        if r.get('type') != 'J' or not code or not club.get('code'):
+        try:
+            found = _registration(r)
+        except (AttributeError, TypeError) as e:
+            print(f'WARNING roster row skipped ({type(e).__name__}: {e})')
             continue
-        entry = [club['code'], ' '.join((club.get('name') or '').split()), (r.get('startDate') or '')[:10],
-                 (r.get('endDate') or '')[:10], ' '.join((r.get('lastTeam') or '').split())]
-        if entry not in out.setdefault(code, []):
-            out[code].append(entry)
+        if found and found[1] not in out.setdefault(found[0], []):
+            out[found[0]].append(found[1])
+    if not out:
+        raise ValueError(f'no player among {len(rows)} rows')
     return {code: sorted(out[code], key=lambda e: (e[2], e[3], e[0])) for code in sorted(out)}
 
 
@@ -440,7 +486,7 @@ def fetch_rosters(season, folder, web, budget=None):
             print(f'WARNING rosters {comp}{season}: {e}; file kept as it is')
             return
         time.sleep(fetch_coaches.PAUSE)
-    write_if_changed(os.path.join(folder, f'rosters_{season}.json'), data)
+    _write(os.path.join(folder, f'rosters_{season}.json'), _compact(data))
 
 
 def fetch_wiki(seasons, folder, web, budget=None):
@@ -459,7 +505,7 @@ def fetch_wiki(seasons, folder, web, budget=None):
             print(f'WARNING Wikipedia {season}: no transactions read; file kept as it is')
             continue
         url = 'https://en.wikipedia.org/wiki/' + quote(page['title'].replace(' ', '_'))
-        write_if_changed(os.path.join(folder, f'wiki_{season}.json'), {'url': url, 'rows': rows})
+        _write(os.path.join(folder, f'wiki_{season}.json'), _compact({'url': url, 'rows': rows}))
 
 
 def players(cache_dir):
@@ -482,16 +528,9 @@ def bios_due(codes, bios, every):
 
 
 def _write_bios(path, bios):
-    """One player a line, so a run changes only the lines it read; rewritten only when the content differs."""
-    def compact(value):
-        return json.dumps(value, separators=(',', ':'), ensure_ascii=False)
-    text = '{\n' + ',\n'.join(f'{compact(c)}:{compact(bios[c])}' for c in sorted(bios)) + '\n}\n'
-    if os.path.exists(path):
-        with open(path, encoding='utf-8') as f:
-            if f.read() == text:
-                return
-    with open(path, 'w', encoding='utf-8', newline='') as f:
-        f.write(text)
+    """One player a line, so a run changes only the lines it read."""
+    lines = ',\n'.join(f'{_compact(c)}:{_compact(bios[c])}' for c in sorted(bios))
+    _write(path, '{\n' + lines + '\n}\n')
 
 
 def fetch_bios(cache_dir, folder, web, budget=None, every=False):

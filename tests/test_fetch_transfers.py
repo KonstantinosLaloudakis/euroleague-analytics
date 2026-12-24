@@ -101,6 +101,11 @@ def test_bio_season_and_month_dates():
     ("In October'16, signed for the remainder of the 2015-16 season by Giessen 46ers.", [2015, 10, 'Giessen 46ers']),
     ("In January'12 signed by X BC for the 2012-13 season.", [2012, 0, 'X BC']),
     ("In November'12 signed by X BC for the 2011-12 season.", [2011, 0, 'X BC']),
+    ('Made his debut with the main team during the 2010-11 season.', None),
+    ('Made his debut with main team during the 2010-11 season.', None),
+    ('Signed for the 2014-15 season by the espoirs team.', None),
+    ('Made his senior debut with first team in February 2025.', None),
+    ('Made his debut with the 2nd team during the 2010-11 season.', None),
 ])
 def test_bio_sentences(text, row):
     assert ft.parse_bio(text) == ([row] if row else [], None)
@@ -334,6 +339,8 @@ def test_only_players_are_kept(cache):
     {'wiki': Resp(None, 500)}, {'wiki': {'query': {'pages': [{'title': 'List of x', 'missing': True}]}}},
     {'wiki': wiki_payload(text='vandalised')},
     {'bio': Resp(None, 500)}, {'bio': Resp(None, 403)},
+    {'roster': {'data': [member('001', kind='E')]}}, {'roster': {'data': [member(None)]}},
+    {'roster': {'data': [member('001', club=None)]}},
 ])
 def test_a_failed_request_keeps_the_old_file(cache, broken):
     ft.main([], str(cache), Web())
@@ -425,3 +432,49 @@ def test_bios_are_stored_one_player_a_line(cache):
     after = path.read_text(encoding='utf-8').splitlines()
     assert len(after) == len(lines)
     assert [i for i, (a, b) in enumerate(zip(lines, after)) if a != b] == [2]
+
+HTML = {'Content-Type': 'text/html; charset=utf-8'}
+
+
+def test_an_html_404_is_one_player_without_a_bio(cache):
+    box_scores(cache, ['001', '002'])
+    web = Web(bio=lambda url: Resp('<html>', 404, HTML) if '/001/' in url else {'bio': ''})
+    assert ft.main([], str(cache), web) == 0
+    assert web.bios() == ['001', '002']
+    assert set(read(cache, 'bios.json')) == {'001', '002'}
+
+
+def test_an_html_502_is_retried_and_does_not_drop_the_host(cache):
+    web = Web(roster=Resp('<html>', 502, HTML))
+    assert ft.main([], str(cache), web) == 0
+    assert sum(u.endswith('/people') for u in web.urls) == fc.TRIES       # the first list, then the file is kept
+    assert web.bios() == ['001']
+
+
+def test_a_killed_write_keeps_the_old_file(cache, monkeypatch):
+    ft.main([], str(cache), Web())
+    before = {p.name: p.read_bytes() for p in (cache / 'transfers').iterdir()}
+
+    def killed(*a):
+        raise OSError('killed')
+    monkeypatch.setattr(ft.os, 'replace', killed)
+    assert ft.main([], str(cache), Web(roster={'data': [member('002')]})) == 0
+    assert {p.name: p.read_bytes() for p in (cache / 'transfers').iterdir()} == before
+
+
+def test_a_malformed_roster_row_is_skipped(cache):
+    bad = ['nonsense', {'type': 'J', 'person': 'x'}, {**member('003'), 'lastTeam': 7}, member(5)]
+    ft.main([], str(cache), Web(roster={'data': [*bad, member('001')]}))
+    assert set(read(cache, f'rosters_{S}.json')['E']) == {'001'}
+
+
+def test_a_malformed_article_row_is_skipped(monkeypatch):
+    real = ft._date
+
+    def date_of(value, *a):
+        if 'April 2' in value:
+            raise ValueError('bad row')
+        return real(value, *a)
+    monkeypatch.setattr(ft, '_date', date_of)
+    assert [r['player'] for r in ft.parse_wiki(ARTICLE)] == [
+        'Nando de Colo', 'Luca Vildoza', 'Mike Scott', 'In Player', 'Out Player']
