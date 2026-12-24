@@ -253,6 +253,10 @@ def main():
             'Building the season pages (standings, playoffs, leaders)',
             'build_seasons.py'
         )))
+        results.append(('Awards', run_step(
+            'Putting our numbers beside every award winner',
+            'build_awards.py'
+        )))
         results.append(('Greatest Teams', run_step(
             'Ranking every team-season',
             'build_greatest_teams.py'
@@ -315,7 +319,7 @@ def main():
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)
-        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/series', 'docs/data/timeouts', 'docs/data/twins') if os.path.isdir(d)]
+        files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/finder', 'docs/data/onoff', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/awards', 'docs/data/series', 'docs/data/timeouts', 'docs/data/twins') if os.path.isdir(d)]
         files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json') if os.path.isfile(f)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')

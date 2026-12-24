@@ -66,7 +66,7 @@ def test_refresh_workflow_commits_the_coach_caches():
 def test_commit_flag_stages_the_history_pages():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     staged = re.findall(r"'docs/data/([a-z_]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
-    assert {'clubs', 'coaches', 'season_pages', 'series', 'timeouts', 'twins'} <= set(staged)
+    assert {'awards', 'clubs', 'coaches', 'season_pages', 'series', 'timeouts', 'twins'} <= set(staged)
 
 
 def test_impact_ratings_run_before_rapm():
@@ -87,3 +87,10 @@ def test_season_pages_run_after_everything_they_read():
     for step in ('fetch_standings.py', 'fetch_coaches.py', 'build_impact.py', 'build_series.py', 'build_clubs.py',
                  'calculate_game_records.py'):
         assert order.index(step) < order.index('build_seasons.py')
+
+
+def test_awards_run_after_everything_they_read():
+    order = _step_order()
+    for step in ('fetch_player_games.py', 'fetch_coaches.py', 'fetch_birth_dates.py', 'build_impact.py',
+                 'build_seasons.py'):
+        assert order.index(step) < order.index('build_awards.py')

@@ -113,6 +113,10 @@ def test_the_lavrinovic_brothers_keep_their_own_codes():
     assert codes == {('Darjus Lavrinovic', 'BWK'), ('Ksystof Lavrinovic', 'BLH')}
 
 
+def test_only_anthony_parker_has_no_page():
+    assert {name for _, _, name, code, *_ in rows() if code is None} == {'Anthony Parker'}
+
+
 def test_names_are_plain_first_last():
     for _, _, name, *_ in rows():
         assert name.isascii() and ',' not in name and len(name.split()) >= 2, name

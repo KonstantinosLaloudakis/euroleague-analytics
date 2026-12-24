@@ -447,7 +447,7 @@ WINNERS = {
         ],
         'second': [
             ('Shane Larkin', '007200', 'IST', TEAM2_2020, True),
-            ('Nando De Colo', '002100', 'ULK', TEAM2_2020, True),
+            ('Nando de Colo', '002100', 'ULK', TEAM2_2020, True),
             ('Will Clyburn', '004888', 'CSK', TEAM2_2020, True),
             ('Shavon Shields', '007831', 'MIL', TEAM2_2020, True),
             ('Brandon Davies', '007870', 'BAR', TEAM2_2020, True),
