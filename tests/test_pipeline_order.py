@@ -57,11 +57,17 @@ def test_projections_run_after_the_box_scores_birth_dates_and_impact():
         assert order.index(step) < order.index('build_projections.py')
 
 
+def test_transfer_sources_are_fetched_after_the_box_scores():
+    order = _step_order()
+    assert order.index('fetch_player_games.py') < order.index('fetch_birth_dates.py') < order.index('fetch_transfers.py')
+
+
 def test_refresh_workflow_commits_the_coach_caches():
     src = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
     assert 'data_cache/coaches_*.json' in add and 'data_cache/coach_people.json' in add
     assert 'data_cache/birth_dates.json' in add
+    assert 'data_cache/transfers/*.json' in add
 
 
 def test_commit_flag_stages_the_history_pages():
