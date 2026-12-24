@@ -274,6 +274,17 @@ def test_a_fix_beats_everything(monkeypatch):
     assert one(lg.moves(), 2010, PAN, 'out', 'p')['k'] == 'retired'
 
 
+def test_a_via_fix_names_a_club_between_two_euroleague_clubs_on_both_sides(monkeypatch):
+    lg = league(OLY, PAN)
+    lg.play(2009, OLY, 'p')
+    lg.play(2010, PAN, 'p')
+    monkeypatch.setitem(tr.FIXES, (2010, 'p', 'via'), ('Sigma Town', 'https://example.org'))
+    data = lg.moves()
+    new, old = one(data, 2010, PAN, 'in', 'p'), one(data, 2010, OLY, 'out', 'p')
+    assert (new['k'], new['f'], new['via']) == ('el', OLY, [None, 'Sigma Town'])
+    assert (old['k'], old['t'], old['via']) == ('el', PAN, [None, 'Sigma Town'])
+
+
 def test_via_between_two_euroleague_clubs_only_when_the_club_is_in_between():
     def moved(*rows):
         lg = league(OLY, PAN)

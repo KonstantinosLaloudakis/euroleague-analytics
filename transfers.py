@@ -34,8 +34,24 @@ IN_SEASON = (11, 12, 1, 2, 3, 4, 5)         # bio months inside a season; June t
 Z = 1.96
 SURPRISES = 10
 
-# (season, player, 'from' | 'to') -> (club text, or 'retired'; source URL): checked by hand, beats every source
-FIXES = {}
+# (season, player, 'from' | 'to' | 'via') -> (club text, or 'retired' for 'to'; source URL): checked by hand, beats every
+# source. 'via' = a club between two EuroLeague clubs, keyed by the season of the arrival: both rows of the move get it.
+# The checks behind them: superpowers/reports/2026-12-24-transfers-check.md.
+FIXES = {
+    (2011, 'BAE', 'from'): ('Spartak St Petersburg',                                                # Antic
+                            'https://www.proballers.com/basketball/player/17680/pero-antic'),
+    (2015, '004840', 'from'): ('Alaska Aces',                                                       # R. Travis
+                               'https://sports.inquirer.net/186674/alaska-import-romeo-travis-beats-az-reid-for-'
+                               'best-import-award'),
+    (2021, '011302', 'from'): ('Houston Rockets',                                                   # Exum
+                               'https://www.hoopsrumors.com/2021/12/dante-exum-close-to-joining-spanish-team.html'),
+    (2022, '011286', 'via'): ('Los Angeles Lakers',                                               # Bacon
+                                'https://www.hoopsrumors.com/2022/10/lakers-waive-bacon-mccoy-sign-harrison-'
+                                'figueroa.html'),
+    (2022, '004172', 'via'): ('Reggio Emilia',                                                  # M. Ponitka
+                                  'https://basketnews.com/news-178306-mateusz-ponitka-officially-transfers-from-'
+                                  'reggio-emilia-to-panathinaikos.html'),
+}
 
 # Which claim wins when no two sources agree, best first. A claim dated closer to the move than the EuroCup spell is
 # CLOSER; SPELL = the EuroCup (or an unplayed EuroLeague) registration.
@@ -536,6 +552,12 @@ def fix_claim(season, player, side, club=None):
     return 'retired' if text == 'retired' else claim('fix', text, season, CLOSER, own_of=club)
 
 
+def via_fix(season, player, club):
+    """[code, name] of the reviewed club between, or None."""
+    c = fix_claim(season, player, 'via', club)
+    return [c.code, c.name] if c else None
+
+
 def from_fields(f, season, chosen):
     """(k, f, fn) of the club a player came from."""
     if chosen.own:
@@ -566,7 +588,7 @@ def arrival(f, season, player, club, index, review):
     chosen = fix_claim(season, player, 'from', club) if not index else None
     if chosen is None and before:
         chosen = Claim('box', CLOSER, False, before, tc.team_name(before), '')
-        via = clubs_between(f, season, player, before, club, after, debut)[1]
+        via = via_fix(season, player, club) or clubs_between(f, season, player, before, club, after, debut)[1]
         note(f, review, season, player, club, 'from', [chosen, *claims], chosen)
     elif chosen is None:
         claims = claims if new else [c for c in claims if c.own or c.code != club]
@@ -672,7 +694,8 @@ def departure(f, season, player, club, gone, review):
         to, debut = runs[0][0], runs[0][1]
         last = f.played(season - 1, player)
         after = last[-1][2] if last and last[-1][0] == club else f'{season}-06-30'
-        return found('el', to, via=clubs_between(f, season, player, club, to, after, debut)[0])
+        via = via_fix(season, player, to) or clubs_between(f, season, player, club, to, after, debut)[0]
+        return found('el', to, via=via)
 
     for year in range(season, f.current + 1):
         later = f.played(year, player) if year > season else []
