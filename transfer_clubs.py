@@ -70,9 +70,8 @@ DAR:  Darussafaka | DARUSSAFAKA BASKETBOL | Darussafaka Dogus | Darussafaka Dogu
     DARUSSAFAKA S.K. | DARUSSAFAKA SPOR KULUBU DERMEGI | Darussafaka Tekfen | Darussafaka Tekfen Istanbul |
     DOGUS DARUSSAFAKKA ISTANBUL
 DUB:  Dubai | DUBAI BASKET | Dubai Basketball
-DYR:  Zenit | BC Triumph Lyubertsy | Triumoh Lyubersty | Triumph | Trumph Lyubertsy | Zenit Saint Petersburg |
-    ZENIT SAN PETERSBURGO | ZENIT SANT PETERSBURGO | Zenit St Petersburg | ZENIT ST. PETERBURG | ZENIT ST.PITERSBURG |
-    ZENIT, SANKT- PETERBURG | ZENITH
+DYR:  Zenit | Zenit Saint Petersburg | ZENIT SAN PETERSBURGO | ZENIT SANT PETERSBURGO | Zenit St Petersburg |
+    ZENIT ST. PETERBURG | ZENIT ST.PITERSBURG | ZENIT, SANKT- PETERBURG | ZENITH
 GAL:  Galatasaray | BC GALATASARAY ODEBANK | Galatasaray Cafe Crown | Galatasaray Cafe Crown Istanbul |
     Galatasaray Doga Sigorta | Galatasaray Doga Sigorta Istanbul | GALATASARAY EKMAS | GALATASARAY ISTAMBUL |
     Galatasaray Istanbul | Galatasaray Liv Hospital Istanbul | Galatasaray Medical Park | GALATASARAY NEF |
@@ -120,14 +119,13 @@ NOV:  Nizhny Novgorod | BC Nizhny Novgord | BC Nizhny Novogord | NBA Nizhny Novg
 NTR:  Nanterre | BC NNANTERRE 92 | JSF Nanaterre | JSF Nanterre | Nanterre 92 | Nanterre JSF | NANTERRE92
 OLD:  EWE Baskets | BASKETS OLDENBURG | EWE Baskets Oldenburg | EWE OLDENBOURG | EWE Oldenburg
 OLY:  Olympiacos | OLIMPIACOS PIRAEUS | Olympaicos Piraeus | Olympiacos Piraeus | Olympiacos Piraues |
-    OLYMPIACOS PIREUS | OLYMPIACOS SFP BC | OLYMPIAKOS | OLYMPIAKOS ATHENS | OLYMPIOCOS PIREUS | Oympiacos Piraeus |
-    Paleo Faliro Piraeus
+    OLYMPIACOS PIREUS | OLYMPIACOS SFP BC | OLYMPIAKOS | OLYMPIAKOS ATHENS | OLYMPIOCOS PIREUS | Oympiacos Piraeus
 ORL:  Orleans | Entente Orelans | Entente Orleanaise | Entente Orleans | Orleans Loiret Basket
 PAM:  Valencia | Pamesa Valencia | Power Electronics Valencia | VALECIA BASKET CLUB | Valencia Basket |
     Valencia Basket Club | VALENCIA BC SAD
 PAN:  Panathinaikos | Panathianikos Athens | PANATHINAIKOS A.C. ATHENS | Panathinaikos AKTOR Athens |
     Panathinaikos Athens | PANATHINAIKOS BC OPAP | PANATHINAIKOS BC SUPERFOODS | PANATHINAIKOS BSA |
-    Panathinaikos OPAP Athens | Panathinaikos Superfoods Athens | Panathiniakos Athens
+    Panathinaikos OPAP Athens | Panathinaikos Superfoods Athens | Panathiniakos Athens | PAO ATHENS
 PAR:  Partizan | BC PARTIZAN NIS | KK PARTIZAN MOZZART BET BEOGRAD | Partizan Belgrade | PARTIZAN BELGRADO |
     Partizan Igokea | Partizan Mozzart Bet | Partizan Mozzart Bet Belgrade | Partizan mt:s Belgrade |
     Partizan NIS Belgrade
@@ -165,6 +163,8 @@ ZGO:  PGE Turow Zgorzelec | BOT Turow Zgorzelec | PGE Turow | Turow | Turow Zgor
 
 _OUTSIDE = """
 Aalst: BBC Aalst | OKAPI AALST | Okapi Aalstar
+Abejas de Leon: ABAJAS DE LEON
+Academic Sofia: Lukoil Academic | Lukoil Academic Sofia | PBC Academic Sofia | PBC Lukoil Academic
 Acibadem University: ACIBADEM UNIVERSITESI | Acidabem Universitesi
 ADA Blois: ADA Blois Basket | Blois
 Adelaide 36ers: ADELAIDE
@@ -180,10 +180,9 @@ Agrigento: FORTITUDO AGRIGENTO
 Agua Caliente Clippers: Agua Caliente Clippers of Ontario | Agua Cliente Clippers of Ontario |
     AGUAS CALIENTES CLIPPERS
 Aisciai Kaunas: Asciai Kaunas
-Akasvayu Girona: CB Girona
-Akasvayu Vic: Akasvayu Ferrer Vic | CB Vic
-Al Manama: Al-Ahli Manama
+Al Manama:
 Al Riyadi: Sporting Al Riyadi Beirut | SPORTING AL RIYADI BEIRUT,LEBANON
+Al-Ahli Manama:
 Alaska Aces:
 Alba Fehervar: Albacomp-UPC Szekesfehervar
 Albuquerque Thunderbirds:
@@ -226,7 +225,9 @@ Atlas Belgrade: KK Atlas Novi Beograd
 Atletas Kaunas:
 Atleticos de San German:
 Audentes: Audentese SG/Noortekoondis
-Aurora Jesi: Aurora Basket Jesi | Aurora Desio | BPA Jesi | Fileni Jesi | Jesi | SICC Jesi
+Auna Canarias:
+Aurora Desio:
+Aurora Jesi: Aurora Basket Jesi | BPA Jesi | Fileni Jesi | Jesi | SICC Jesi
 Austin Spurs:
 Austin Toros:
 Australian Institute of Sport:
@@ -250,12 +251,13 @@ Bandirma Kirmizi: Bandirma Kirmazi
 Banvit: BANDIRMOS BANVIT | Bandit BK | Bandit BK Bandirma | Banvit Bandirma | Banvit Basket Club |
     BANVIT BASKETBALL KULUBU | BANVIT BASKETBOL KULUBU | BANVIT KULUBU | BANVIT S.C. | BANVIT SK
 Barons Riga: BARONS KVARTALS | Barons Kvartals Riga | Barons/LMT | Barons/LMT Riga | BK Barons
-Basket Livorno: Don Bosco Livorno | Livorno Basket | Pallacanestro Livorno
+Basket Livorno: Livorno Basket | Pallacanestro Livorno
 Basket Mestre: BASKET MESTRE 1958
 Basket Napoli: Eldo Napoli | Napoli | SS Basket Napoli | SS Napoli Basket | SS NAPOLIBASKET SRL
 Basket Rimini: Rimini Basket | RIMINI CRABS
 Basquet Girona: CLUB BASQUET GIRONA
 Basquet Mallorca:
+Bassano: ORANGE1 BASKET BASSANO | Orange1 Bassano
 Batumi: Basketball Club Batumi
 Baunach Young Pikes: Baunach Basket | BCM Baunach
 Bayer Leverkusen: BAYER GIANTS LEVERKUSEN | Giants Leverkusen
@@ -267,10 +269,7 @@ BC Ryazan: BC RYAZAN, RYAZAN, RUSSIA
 BC Samara:
 BC Vienna: VIENNA AUSTRIA | VIENNA HALLMANN
 Beijing Ducks: Beijing Dragons | BEIJING JINYU DUCKS | Shougang Beijing Ducks
-Beijing Royal Fighters: Bejing Royal Fighters
-Beikong Fly Dragons:
-Benetton Treviso: Benetton | Benetton Basket | Benetton Basket Treviso | Benetton Tamoil | Pallacanestro Treviso |
-    Treviso
+Beijing Royal Fighters: Beijing Fly Dragons | Beikong Fly Dragons | Bejing Royal Fighters
 Benston Zagreb:
 Besancon: Besancon Basket
 Biancoblu Bologna:
@@ -308,11 +307,11 @@ Brindisi: Basket Brindisi | Brindisi Basket | Enel Basket Brindisi | ENEL BRINDI
     HAPPYCASA BRINDISI | NEW BASKET BRINDIDI SPA | NEW BASKET BRINDISI | Pallacanestro Brindisi |
     Pallacanetsro Brindisi
 Brisbane Bullets:
-Brooklyn Nets: Brookly Nets | Brooklyn | Brooklyn Ntes
+Brooklyn Nets: Brookly Nets | Brooklyn | Brooklyn Ntes | NETS
 Brujos de Guayama:
 Brussels: Basic-Fit Brussels
 Bucaneros de La Guaira: BUCANEROS DE LA GUAIRA (VENEZUELA) | Bucaneros del Guaira | Bucaneros del La Guaira
-Burgos: Baloncesto Burgos | Basket Burgos | CB Miraflores Burgos | CB Tizona Burgos | CLUB BALONCESTO SAN PABLO BURGOS |
+Burgos: Baloncesto Burgos | Basket Burgos | CB Miraflores Burgos | CLUB BALONCESTO SAN PABLO BURGOS |
     Recoletas Salud San Pablo Burgos | San Pablo Burgos | SAN PABLO INMOBILIARIA BURGOS
 Bursaspor: BURSASPOR BASKETBOL | Bursaspor Durmazlar | Bursaspor Info Yatirim | Frutti Extra Bursaspor
 Buyukcekmece: AREL UNIVERSITESI BUYUKCEKMECE | AREL UNIVERSITESI BUYUKCEKMECE BASKETBOL | BUTUKCEKMECE BASKETBOL |
@@ -332,17 +331,19 @@ Capitanes de Ciudad de Mexico: Capitanes Ciudad de Mexico | Capitanes de la Ciud
 Cariduros de Fajardo:
 Casale Monferrato: JB Casale Monferrato | Junior Casale | Junior Casale Monferrato | NOVIPIU JB MONFERRATO
 Caserta: Juve Caserta | Pepsi Caserta
+Castellon: Pamesa Castellon
 CB Cornella: WTC Cornella
+CB Girona: Akasvayu Girona
+CB Granada:
 CB L'Hospitalet: CB Hospitalet
 CB Prat: CB Prat Juventud
 CB Valls: CB Valls Felix Hotel
+CB Vic: Akasvayu Ferrer Vic | Akasvayu Vic
 Ceba Guadalajara:
 Celik Zenica:
 Central Hoops Berlin:
 Centre Federal: Centre Federal de Basketball | Centre Federal du Basket-Ball | Centre Federal du Basketball |
     Centre Fedral du Basket-Ball | CFBB | INSEP | Pole France INSEP
-CEZ Nymburk: Basketball Nymburk | CEZ Basketball Nymburk | CEZ Nymburk Basketball | ERA BASKETBALL NYMBURK |
-    ERA NYMBURK | Nymburk
 Champagne Chalons-Reims: CHALON REIMS | Chalons-Reims | Champagne Chalons-Reims Basket
 Champville:
 Changwon LG Sakers: Changwon Sakers
@@ -355,7 +356,7 @@ Ciudad de Huelva: Huelva CB
 Cleveland Cavaliers: CLEVELEND CAVALIERS
 Cleveland Charge:
 College Park Skyhawks: COLLEGE PARK SHYHAWKS
-Cologne: Cologne 99ers | Koeln 99ers | RheinEnergie | RheinEnergie Cologne | RHEINSTARS KOELN | RHEINSTARS KOLN
+Cologne: Cologne 99ers | Koeln 99ers | RheinEnergie | RheinEnergie Cologne
 Colorado 14ers:
 Columbus Riverdragons:
 Crailsheim Merlins: CRAILSHEIM MERLINS GMBH | Crailsheim Merllns | Cralisheim Merlins | HAKRO MERLINS CRAILSHEIM |
@@ -385,8 +386,9 @@ Dijon: JDA Dijon | JDA Dijon Bourgogne
 DJK Wurzburg:
 Dnipro: Dnipro Dnepropetrovsk | Dnipro Dnipropetrovsk
 Dnipro Azot: SK Dnipro Azot
+Don Bosco Livorno:
 Donetsk:
-DongGuan New Century Leopards: DonGuan New Century Leopards
+Dongguan New Century Leopards: DonGuan New Century Leopards
 Drac Inca: Drac Inca Mallorca
 Dubrava Zagreb: Dubrava | KK Dona Dubrava Zagreb
 Dubrovnik:
@@ -439,10 +441,12 @@ Frisco Texas Legends:
 Fuenlabrada: Baloncesto Fuenlabrada | Fuenlabarada | Montakit Fuenlabrada
 Fujian Sturgeons:
 Fundacion 5+11: Foundation 5+11
+Fundacion CB Granada: COVIRAN GRANADA
 G League Ignite: GLeague Ignite | IGNITE G-LEAGUE | NBA G League Ignite
 Gary Steelheads:
 Gaziantep: Gaziantep Basket | Gaziantep Basketball | GAZIANTEP BASKETBOL | Gaziantep BB | GAZIANTEP BSB |
     Roayl Hali Gaziantep | Royal Hali Gaziantep | Royal Hali Gaziatep
+Getafe: Viten Getafe
 Giessen 46ers: Giessen | GIESSEN46ERS | Gießen 46ers | JOBSTAIRS GIESSEN 46ERS | LTi Giessen 46ers | MTV 1846 Giessen
 Gigantes de Carolina:
 Gijon: Gijon Baloncesto
@@ -457,7 +461,6 @@ Golden State Warriors: Golden St. Warriors | Golden State | Golden State Warrioi
 Gornik Walbrzych:
 Goyang Orions:
 Goyang Sono Skygunners:
-Granada: COVIRAN GRANADA
 Grand Rapids Drive: Grand Rapid Drive
 Grand Rapids Gold:
 Grand Rapids Hoops:
@@ -483,8 +486,8 @@ Hapoel Afula:
 Hapoel Beer Sheva: HAPOEL BE ER SHEVA | ISRAEL HAPOEL SHEVA
 Hapoel Eilat: HAPOEL FATTAL EILAT
 Hapoel Galil Elyon: Galil Elyon | HAPOEL GALIL ELION
-Hapoel Gilboa Galil: Galil Gilboa | Galil Gilboa Elyon | Gilboa Galil | Hapoel Galil Gilboa |
-    Hapoel Galil Gilboa Elion | Hapoel Galil Gilboa Elyon
+Hapoel Galil Gilboa Elyon: Galil Gilboa Elyon | Hapoel Galil Gilboa Elion
+Hapoel Gilboa Galil: Galil Gilboa | Gilboa Galil | Hapoel Galil Gilboa
 Hapoel Haifa:
 Hapoel Holon: HAPOEL ATSMON HOLON | HAPOEL HULON
 Hapoel Jerusalem: HAPOEL BANK JAHAV JERUSALEM | Hapoel Bank Yahav Jerusalem | HAPOEL IERUSALIM | Hapoel Jerualem |
@@ -514,7 +517,8 @@ Incheon ET Land Black Slamer: Inchon ET Land Black SLamer
 Indiana Mad Ants:
 Indiana Pacers:
 Indios de Mayaguez:
-Ionikos Nikaias: AO Ionikos Nikaias | AO Ionikos Nikalas | Ionikos Basketball | IONIKOS BC | Ionikos NF
+Ionikos Nea Filadelfeia: Ionikos NF
+Ionikos Nikaias: AO Ionikos Nikaias | AO Ionikos Nikalas | Ionikos Basketball | IONIKOS BC
 Iowa Energy:
 Iowa Wolves:
 Irakleio: Irakleio Crete
@@ -528,12 +532,12 @@ Istanbul BB: Buyuksehir Istanbul | ISTANBUL BBSK | ISTANBUL BSB. | ISTANBUL BUYU
 ITU Istanbul: ITU Basket Istanbul
 Jena: Science City Jena
 Jiangsu Dragons: Dragons Nanjing | Jiangsu Nangang Dragons Nanjing
-Jiangsu Tongxi:
 Jilin Northeast Tigers: JILIN NORTHEASTERN TIGER BASKETBALL CLUB | Jilin Tigers
 Jonava: CBet Jonava | PETROCHEMA JONAVA
 JSA Bordeaux:
 Juventus Utena: Juventus | Juventus Stenos | JUVENTUS UTENA LITHUANIA | Juventus Utenas | Juventus Utenos |
     Juventus-LKSK Utenos | UNICLUB CASINO JUVENTUS UTENOS | Utenos Juventus
+JuVi Cremona:
 Kager Gdynia:
 Kalev Tallinn: BC KALEV/CRAMO | BC Kalev/Cramo Talinn | KALEV | Kalev Cramo Tallinn
 Kansas City Knights:
@@ -543,7 +547,7 @@ Karlovac: Sanac Karlovac | SKK Karlovac
 Karlsruhe: BG Karlsruhe
 Kaunas Triobet:
 Kavala: EK Kavalas | Kavala/panorama | Panorama GS Kavala
-Kepez Antalya: Bld Antalya | Kepez Bld Antalya
+Kepez Antalya: Kepez Bld Antalya
 Keravnos: Keranvos Strovolou | KERAVNOS STROVOLOU
 Khimik Engels:
 Khimik Yuzhne: Khimik OPZ Yuzny | Khimik Yuzny
@@ -553,6 +557,7 @@ Klaipeda LCC: Klaipedos LCC TU
 Kolossos Rhodes: BC KOLOSSOS | Colossos Rhodes | Colossus Rhode | Colossus Rhodes | Colossus Rhodou | Colossus Rodou |
     KOLOSOS RHODES | Kolosso Rhodou | KOLOSSOS H HOTELS | KOLOSSOS H. HOTELS RODOU | Kolossos Rodou | Kolossou Rhodes |
     VAP Kolossos | VAP Kolossos Rodou
+Konyaspor: Konyaspor Basketball | Torku Konyaspor | Torku Konyasport
 Koper Primorska: KK Koper | KOPAR PRIMORSKA | Primorska | Primorska Koper
 Koping Stars:
 Kortrijk Spurs: HOUSE OF TALENTS KORTRIJK SPURS
@@ -566,7 +571,7 @@ Krka Novo Mesto: Kirk Novo Mesto | KK KRKA-SLOVENIA | Krka
 Krusevac:
 Kuwait SC: AI KUWAIT SC | KUWAIT CLUB
 La Coruna: BASKET CORUNA | Basquet Coruna | Coruna | Leyma Coruna
-La Palma: AB La Palma | Palma Air Europe | Palma Aqua Magica | UB La Palma
+La Palma: AB La Palma | UB La Palma
 Laivite Klaipeda:
 Lakeland Magic:
 Larissa BC:
@@ -578,8 +583,9 @@ Le Portel: ESSM Le Portal Cote d’Opale | ESSM Le Portel | ESSM Le Portel Cote 
 Legia Warsaw: LEGIA WARSZAWA
 Leiden: Zorg and Zekerheid Leiden | ZZ Leiden
 LenVo St Petersburg:
-Leon: ABAJAS DE LEON | Baloncesto Leon | Leon Caja España
-Leones de Ponce: LEONS DE PONSE | LIONES DE SANTO DOMINGO
+Leon: Baloncesto Leon | Leon Caja España
+Leones de Ponce: LEONS DE PONSE
+Leones de Santo Domingo: LIONES DE SANTO DOMINGO
 Leuven Bears: Basket Groot Leuven | Basket Leuvem | Basket Leuven | Lueven Bears
 Levallois SCB:
 Levanga Hokkaido: Levanga Hokkaido Sapporo
@@ -610,7 +616,6 @@ Los Angeles Lakers: LA LAKERS, NBA | Lakers
 Lovcen Cetinje: KK Cetinije Lovcen | Lovcen
 Ludwigsburg: EnBW Ludwigsburg | EnBW Lugdwigsburg | LUDWIGSBURG RIESEN | LUDWISBURG | MHP LUDWISBURG |
     MHP RIESEN Ludwigsburg | MHP RIESEN LUDWIGSWURG | MHP Risen Ludwigsburg | Neckar Ludwigsburg | RIESEN LUDWIGSBURG
-Lukoil Academic Sofia: Academic Sofia | Lukoil Academic | PBC Academic Sofia | PBC Lukoil Academic
 Maccabi Ashdod: Maccabi Ashod
 Maccabi Haifa: Maccabi Haifa Bazan | MACCABI HUNTER HAIFA
 Maccabi Raanana: Maccabi Ironi Raanana
@@ -665,14 +670,15 @@ Motor City Cruise:
 Murcia: Polaris Murcia | UCAM Murcia | UCAM Murica | UNIVERSIDAD CATOLICA DE MURCIA CB
 MZT Skopje: MZT Skopje Aerodrom | MZT Sopje
 Namika Lahti:
-Nanjing Monkey Kings: Nanjing Monkey King
+Nanjing Monkey Kings: Jiangsu Tongxi | Jiangsu Tongxi Monkey Kings | Nanjing Monkey King | Nanjing Tong Monkey Kings |
+    Nanjing Tongxi Monkey Kings
 Nantes: HERMINE DE NANTES | Nantes Atlantique | Nantes Basket
 Napoli Basket: GEVI NAPOLI | Napoli Basketball
 Nea Kifisia: AE Nea Kifisia Athens | AO Nea Kifisia Athens
 Near East:
 Nevezis: Kedainiai Nevezis | KEDAINIU NEVEZIS | KEDAINIU NEVEZIS-OPTIBET | Kedainiu Nevezys | Nevezis Kaidenai |
     Nevezis Kedainai | Nevezis Kedainiai | NEVEZIS-OPTIBET | NEVEZIS-OPTIBET KEDAINIAI | Vevezis Kedainiai
-New Jersey Nets: NETS
+New Jersey Nets:
 New Mexico Slam:
 New Mexico Thunderbirds:
 New Orleans Hornets:
@@ -686,6 +692,8 @@ North Charleston Lowgators:
 Northern Arizona Suns:
 Notec Inowroclaw: Inowroclaw | ITK Inowroclaw | ITK INowroclw
 Novum Lublin: KKS Novum Lublin
+Nymburk: Basketball Nymburk | CEZ Basketball Nymburk | CEZ Nymburk | CEZ Nymburk Basketball | ERA BASKETBALL NYMBURK |
+    ERA NYMBURK
 Obradoiro: CAB OBRADOIRO | MOMBUS OBRADOIRO | MONBUS OBRADOIRO | MONBUS OBRADOIRO SANTIAGO | Obradoiro CAB |
     OBRADOIRO CAB SAD | Obradorio CAB | OBRAIDORO CAB SPAIN | Rio Natura Monbus |
     SANTJAGO DE KOMPOSTELOS MONBUS OBRADOIRO | Xacobeo Obradoiro | Xacobeo Oradoiro
@@ -700,7 +708,6 @@ Olympia Larissa: Olimpia Larissa
 Ontario Clippers:
 Oostende: FILOU OOSTENDE | Telenet Oostende | Telenet Ostend | Telindus Oostende
 Orange Academy Ulm: Orange Academy | Orange Academy Ullm | OrangeAcademy Ulm
-Orange1 Bassano: ORANGE1 BASKET BASSANO
 Orlandina: BETALAND CAPO D ORLANDO | Capo d'Orlando Basket | Orlandina Basket | Orlandina Basket Capo d'Orlando |
     Orlandina Capo d'Orlando | Upea Capo D'Orlando
 Orlando Magic:
@@ -715,14 +722,17 @@ Oyak Bursa:
 Ozzano: Ozzano Basket
 Palencia: ALimoentos de Palencia | CHOCOLATES TRAPA PALENCIA | Faymasa Palencia | Palencia Baloncesto |
     Palencia Basket | ZUNDER PALENCIA
-Pamesa Castellon:
+Paleo Faliro: Paleo Faliro Piraeus | Paleous Faliro
+Pallacanestro Treviso: Benetton | Benetton Basket | Benetton Basket Treviso | Benetton Tamoil | Benetton Treviso |
+    Treviso
+Palma: Palma Air Europe | Palma Aqua Magica
 Panelefsiniakos: Panelefsiniakos AOK Eleusina | Panelefsiniakos Eleusina | Panelesfsiniakos AOK Eleusina
 Panellinios: Panellinios Athens | Panellinios GS Athens | Panellinios OPAP Athens | Panellinos BC Athens |
     Panellnios Athens
 Panevezio Sporto Centras: PANEVEZIO SC
 PAOK Thessaloniki: PAOK | PAOK Thassaloniki | PAOK Thesaloniki | SALONIKI PAOK
-Papagou: PAO ATHENS | Papagou Athens
-Paris Racing: Paris Basket Racing | Paris Racing Basket
+Papagou: Papagou Athens
+Paris Racing: Paris Basket Racing | Paris Racing Basket | Paris RB | PRB | PSG Racing Paris | Racing Paris Basket
 Parklji Bezigrad:
 Parma Perm: Parma | Parma Basket Perm | PARMA PERI-PERM | PARMA-PARI PERM
 Pau-Orthez: EB Pau-Lacq-Orthez | EB Pau-Orhtez | EB Pau-Ortehz | EB Pau-Orthez | ELAN BARNAIS PAU LACQ ORTHEZ |
@@ -758,12 +768,12 @@ Poitiers: Poitiers Basket | POITIERS BASKET 86 | Union Poitiers | Union Poitiers
 Polet Keramika Novi Becej:
 Politechnika Warszawa: AZS Politechnika Warszawa
 Politekhnika Halychyna:
-Polonia Warszawa: PEC Polonia Wrszawa | Polonia 2011 Warszawa | Polonia Warbud Warszaw | Polonia Warszaw
+Polonia 2011 Warszawa:
+Polonia Warszawa: PEC Polonia Wrszawa | Polonia Warbud Warszaw | Polonia Warszaw
 Polpak Swiecie:
 Polzela: Hoopsi Polzela | Hopsi Polzela | KK Kovinotehna Savinjska Polzela | Savinski Hopsi Polzela
 Portland Trail Blazers: Portland TrailBlazers
 Postojna: PJ Postojina | Postojina
-PRB:
 Prienai: CBET PRIENAI | CBET PRINAI | Labas GAS Prienai | Prienai CBet | Prienai Rudupis | Prienu-Birstono Vytautas |
     Rudupis Pirenai | Rudupis Prienai | Rudupis Prienu | Skycoop Prienu | Tonybet Prienai | Vytautas Prienu
 Prometey: Prometey Slobozhanske | SC PROMETEY KAMIANSKE
@@ -789,6 +799,7 @@ Reggio Emilia: EMILIO REDZIO GRISSIN BON | Grissin Bon Reggio Emilia | Pallacane
 Reno Bighorns:
 Reyer Venezia: REYER VENEZIA MESTRE | Reyer Venica | Reyer Venice | S.S.P. REYER VENEZIA MESTRE | UMANA REYER VENEZIA |
     Umana Reyer Venice | VENEZIA | Venice
+RheinStars Cologne: RHEINSTARS KOELN | RHEINSTARS KOLN
 Ribola Kastela:
 Rieti: AMG Sebastiani Rieti | NS Rieti | Rieti Basket | Sebastiani Rieti
 Rigas Zelli: Riga Zelli
@@ -862,6 +873,7 @@ Sokhumi Tbilisi:
 South Bay Lakers:
 South East Melbourne Phoenix:
 Spars Sarajevo: KK SPARS | KK Spars Sarejevo | OKK Spars Sarajevo | Spar Sarajevo | SPARS-REALWAY
+Sparta Prague:
 Spartak:
 Spartak Pleven:
 Spartak Primorye: Spartak Primorie Vladivostok | Spartak Primorje Vladivostok | Spartak Vladivostok
@@ -892,15 +904,15 @@ TED Ankara: Ankara Ted Kolejliler | Aykon TED Ankara Kolejliler | Kolejliler Ank
     Ted Koleililer Ankara | TED Kolejliler Ankara
 Tekelspor: Tekelspor Istanbul
 Teksut Bandirma:
-Tenerife: Auna Canarias | CANARIAS 1939 BC | CB 1939 Canarias | CB 1939 CANARIAS SAD | CB Canarias |
-    CB Canarias Tenerife | Iberostar Canarias Tenerife | IBEROSTAR TENERIFE | IBEROSTAR TENERIFFA | La Laguna Tenerife |
-    LALAGUNA TENERIFE | LENOVO TENERIFA | LENOVO TENERIFFA | NAUTICO TENERIFE | TENERIF | Tenerife Baloncesto |
-    Tenerife CB Canarias | Tenerife Rural | Unelco Tenerife
+Tenerife: CANARIAS 1939 BC | CB 1939 Canarias | CB 1939 CANARIAS SAD | CB Canarias | CB Canarias Tenerife |
+    Iberostar Canarias Tenerife | IBEROSTAR TENERIFE | IBEROSTAR TENERIFFA | La Laguna Tenerife | LALAGUNA TENERIFE |
+    LENOVO TENERIFA | LENOVO TENERIFFA | NAUTICO TENERIFE | TENERIF | Tenerife Baloncesto | Tenerife CB Canarias
+Tenerife Rural:
 Teramo: BancaTercas Teramo | Teramo Basket
 Texas Legends: Texas Legend | TEXAS LEGENGS
 Tianjin Gold Lions: TianJin Steel
+Tizona Burgos: Grupo Ureta Tizona Burgos | UBU TIZONA BURGOS
 Tofas Bursa: Tofas | TOFAS SK | TOFAS SPORTS | TOFAS SPORTS CLUB | TUFAS
-Torku Konyaspor: Konyaspor Basketball | Torku Konyasport
 Toronto Raptors: NBA - TORONTO RAPTORS | TORONTO TAPTORS
 Trabzonspor: Trabzonspor Basketball | Trabzonspor Basketbol | Trabzonspor Medical Park | Trbzonspor Basketball
 Trapani Shark: Basket Trapani | LIGHTHOUSE TRAPANI | PALL TRAPANI | Pallacanestro Trapani | Trapani | TRAPANI SHARKS
@@ -912,6 +924,7 @@ Trier: GLADIATORS TRIER | TBB Trier | TVG Baskets Trier | VET-CONCEPT GLADIATORS
 Trieste: ALLIANZ PALLACANESTRO TRIESTE | ALLIANZ TRIESTE | ALMA TRIESTE | NP Trieste | PALL. TRIESTE |
     Pallacanestro Trieste
 Triglav Kranj: KK Kranj | TRIGLAV
+Triumph Lyubertsy: Triumoh Lyubersty | Triumph | Trumph Lyubertsy
 Trotamundos de Carabobo: Cocodrilos de Carabobo
 TSG GhostHawks:
 Tsmoki Minsk:
@@ -926,6 +939,7 @@ U-BT Cluj-Napoca: Cluj | Cluj-Napoca | U-BANCA TRANSILVANIA | U-BANCA TRANSILVAN
 Udine: Amatori Basket Udine | Amatori Udine | Snaidero Udine
 Ulkerspor: Ulker | Ulker Istanbul | Ulker Sports Club Istanbul
 Ulm: ratiopharm Ulm | SSV Ulm | ULM RATIOPHARM
+Unelco Tenerife:
 Unia Tarnow:
 Unicaja Macias:
 Universitet Surgut: Universitet Yugra Surgut | University Surgut
@@ -935,7 +949,7 @@ Ural Great Perm:
 Usak Sportif: MURATBEY USAK SPORTIF | Usaf Sportlif | Usak Sportif Basketball | USAK SPORTIF TURQUIA | Usak Sportlif |
     Usak Sportlif Basketball | Usak Sportlif Basketbol
 Usce Belgrade:
-USK Prague: BC Sparta Prague | USK PRAGA
+USK Prague: USK PRAGA
 Utah Flash:
 Utah Jazz:
 Utah Snowbears:
@@ -943,8 +957,7 @@ Valladolid: CB Vallaolid | Forum Valladolid | GC Valladolid | Grupo Capitol Vall
 Valley Suns:
 Valmiera: BK Vlamiera | SK Valmiera | VALMIERA GLASS VIA | Valmiera/ORDO
 Vancouver Bandits:
-Vanoli Cremona: Cremona | GUERINO VANOLI BASKET | Juvi Cremona | Vanoli Basket | Vanoli Basket Cremona |
-    Vanoli Soresiina
+Vanoli Cremona: Cremona | GUERINO VANOLI BASKET | Vanoli Basket | Vanoli Basket Cremona | Vanoli Soresiina
 Vaqueros de Bayamon:
 Varese: Cimberio Varese | OPENJOBMETIS VARESE | PALACANESTRO VARESE | PALL. VARESE | Pallacanestro Varese |
     VARESE, ITALY | Whirlpool Varese
@@ -956,7 +969,6 @@ Vichy: JA Vichy | JA Vichy Basket | Vichy Basket
 Vigo: Gestiberica Vigo
 Viola Reggio Calabria: NB Viola Reggio Calabria | Nuova Viola Reggio Calabria | Nuovo Basket Viola Reggio Calabria
 Vita Tbilisi:
-Viten Getafe:
 Vizura Belgrade:
 Vojvodina Novi Sad: BC Novi Sad | NIS Vojvodina | Vojovodina Novi Sad | Vojvodina | Vojvodina Srbijagas
 Vrsac:
@@ -979,8 +991,6 @@ Yokohama B-Corsairs: YOKAHAMA B-CORSAIRS
 Zabok:
 Zadar: Borik Puntamica Zadar | Pudmika Zadar
 Zaglebie Sosnowiec:
-Zalgiris-Sabonis Kaunas: Zalgirio-Sabonis | Zalgiris-Sabonio | Zalgiris-Sabonio Kaunas |
-    Zalgiris-Sabonio mokykla Kaunas
 Zaragoza: Baloncesto Zaragoza | BASKET ZARAGOZA | BASKET ZARAGOZA 2002 | BASKET ZARAGOZA 2002 SAD CASADEMONT ZARAGOZA |
     BASKET ZARAGOZA 2002, SAD | CAI Zaragoza | CASADEMONT ZARAGOZA | TECNICONTA ZARAGOZA | TECNYCONTA ZARAGOZA |
     Zaragoza Basket | ZARAGOZA, SPAIN | Zaragzoa CB
@@ -992,18 +1002,22 @@ Zrinjevac Zagreb: Zrinjevac
 """
 
 # Reserve teams that don't carry their club's name
-OWN = {'MAL': ('Clinicas Rincon', 'CB Clinicas Rincon', 'Clinica Rincon Axarquia', 'Clinica Rincon Azarquia',
+OWN = {'ZAL': ('Zalgiris-Sabonis Kaunas', 'Zalgiris-Sabonio Kaunas', 'Zalgiris-Sabonio mokykla Kaunas',
+               'Zalgiris-Sabonio',
+               'Zalgirio-Sabonis'),
+       'MAL': ('Clinicas Rincon', 'CB Clinicas Rincon', 'Clinica Rincon Axarquia', 'Clinica Rincon Azarquia',
                'Clinicas Rincon Axarquia', 'Clnicas Rincon Axaerquia', 'Clnicas Rincon Axarquia', 'CB Rincon',
                'CB Axarquia')}
 
 # A bare name two clubs have worn: {folded: (first season of the later one, before, from then on)}
 SPLITS = {
     'cedevita': (2019, 'CED', 'LJU'),  # merged into Cedevita Olimpija in 2019
-    'girona': (2014, 'Akasvayu Girona', 'Basquet Girona'),
+    'girona': (2014, 'CB Girona', 'Basquet Girona'),
+    'granada': (2012, 'CB Granada', 'Fundacion CB Granada'),  # refounded in 2012
     'lleida': (2012, 'Lleida Basquet', 'Forca Lleida'),
     'napoli': (2016, 'Basket Napoli', 'Napoli Basket'),
     'paris': (2018, None, 'PRS'),  # before Paris Basketball it was one of the older Paris clubs
-    'treviso': (2012, 'Benetton Treviso', 'Treviso Basket'),
+    'treviso': (2012, 'Pallacanestro Treviso', 'Treviso Basket'),
 }
 
 FORM_WORDS = {'bc', 'kk', 'cb', 'bk', 'jk'}

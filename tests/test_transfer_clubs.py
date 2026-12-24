@@ -94,6 +94,8 @@ def test_a_bare_name_two_clubs_have_worn_is_read_by_season():
     ('VALENCIA BASKET CLUB - LIGA EBA', 'PAM'),
     ('CEDEVITA JUNIOR', 'CED'),
     ('UNICS-2', 'UNK'),
+    ('Zalgiris-Sabonio mokykla Kaunas', 'ZAL'),
+    ('Zalgiris-Sabonis Kaunas', 'ZAL'),
     ('Clinicas Rincon Axarquia', 'MAL'),
 ])
 def test_own_youth_and_second_teams(text, code):
@@ -109,6 +111,72 @@ def test_is_own_needs_a_youth_team_of_that_very_club():
     assert tc.club('KK Hemofarm Vrsac junior team') == (None, 'Hemofarm Vrsac (youth or second team)')
     assert not tc.is_own(None, 'PAR')
     assert not tc.is_own('Zalgiris Kaunas', None) and not tc.is_own('Some Club', None)
+
+
+@pytest.mark.parametrize('a, b', [
+    ('Palma Air Europe', 'UB La Palma'),
+    ('Palma Aqua Magica', 'AB La Palma'),
+    ('Ionikos NF', 'Ionikos Nikaias'),
+    ('LIONES DE SANTO DOMINGO', 'Leones de Ponce'),
+    ('BC Sparta Prague', 'USK Prague'),
+    ('Juvi Cremona', 'Vanoli Cremona'),
+    ('CB Tizona Burgos', 'San Pablo Burgos'),
+    ('CB Tizona Burgos', 'CB Miraflores Burgos'),
+    ('Aurora Desio', 'Aurora Jesi'),
+    ('Al-Ahli Manama', 'Al Manama'),
+    ('Paleo Faliro Piraeus', 'Olympiacos Piraeus'),
+    ('ABAJAS DE LEON', 'Leon CB'),
+    ('Unelco Tenerife', 'CB Canarias'),
+    ('Tenerife Rural', 'CB Canarias'),
+    ('Auna Canarias', 'CB Canarias'),
+    ('RHEINSTARS KOELN', 'RheinEnergie Cologne'),
+    ('Galil Gilboa Elyon', 'Hapoel Gilboa Galil'),
+    ('Galil Gilboa Elyon', 'Hapoel Galil Elyon'),
+    ('Don Bosco Livorno', 'Basket Livorno'),
+    ('Polonia 2011 Warszawa', 'Polonia Warszawa'),
+    ('Bld Antalya', 'Kepez Bld Antalya'),
+])
+def test_look_alikes_stay_apart(a, b):
+    x, y = tc.club(a), tc.club(b)
+    assert x and y and not tc.same(x, y), (x, y)
+
+
+@pytest.mark.parametrize('a, b', [
+    ('PAO ATHENS', 'Panathinaikos'),
+    ('NETS', 'Brooklyn Nets'),
+    ('Jiangsu Tongxi', 'Nanjing Monkey Kings'),
+    ('Jiangsu Tongxi Monkey Kings', 'Nanjing Tong Monkey Kings'),
+    ('Beikong Fly Dragons', 'Beijing Royal Fighters'),
+    ('PRB', 'Paris Racing Basket'),
+])
+def test_a_new_name_is_not_a_new_club(a, b):
+    assert tc.same(tc.club(a), tc.club(b)), (tc.club(a), tc.club(b))
+
+
+def test_triumph_is_not_shown_as_the_club_it_later_became():
+    assert tc.club('BC Triumph Lyubertsy', 2010) == (None, 'Triumph Lyubertsy')
+    assert not tc.same(tc.club('Triumph Lyubertsy'), tc.club('Zenit'))
+
+
+def test_granada_is_read_by_season():
+    assert tc.club('CB Granada', 2010) == (None, 'CB Granada')
+    assert tc.club('Granada', 2024) == (None, 'Fundacion CB Granada') == tc.club('COVIRAN GRANADA', 2024)
+
+
+@pytest.mark.parametrize('text, name', [
+    ('Akasvayu Girona', 'CB Girona'),
+    ('Akasvayu Ferrer Vic', 'CB Vic'),
+    ('ORANGE1 BASKET BASSANO', 'Bassano'),
+    ('Lukoil Academic', 'Academic Sofia'),
+    ('DonGuan New Century Leopards', 'Dongguan New Century Leopards'),
+    ('Benetton Basket', 'Pallacanestro Treviso'),
+    ('Torku Konyaspor', 'Konyaspor'),
+    ('Pamesa Castellon', 'Castellon'),
+    ('VITEN GETAFE', 'Getafe'),
+    ('CEZ Nymburk', 'Nymburk'),
+])
+def test_names_carry_no_sponsor(text, name):
+    assert tc.club(text) == (None, name)
 
 
 def test_unknown_counts_only_names_in_neither_table():
@@ -137,6 +205,8 @@ def test_our_table_only_has_codes_the_site_knows():
 def test_every_roster_name_of_a_euroleague_code_resolves_to_it():
     codes = {row[0] for r in rosters().values() for rows in r.get('E', {}).values() for row in rows}
     assert codes <= set(tc.EUROLEAGUE)
-    wrong = {(row[0], row[1]) for season in rosters().values() for comp in season.values() for rows in comp.values()
-             for row in rows if row[0] in codes and tc.club(row[1])[0] != row[0]}
-    assert wrong == set()
+    wrong = {(row[0], tc.club(row[1])[1]) for season in rosters().values() for comp in season.values()
+             for rows in comp.values() for row in rows if row[0] in codes and tc.club(row[1])[0] != row[0]}
+    # The one exception: the EuroCup rosters give Triumph Lyubertsy the code of Zenit, which it became in 2014,
+    # years before Zenit played in the EuroLeague. "Zenit" for a move of 2010 would mislead.
+    assert wrong == {('DYR', 'Triumph Lyubertsy')}
