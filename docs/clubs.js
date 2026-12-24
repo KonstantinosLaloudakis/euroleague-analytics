@@ -339,6 +339,18 @@ async function fillLineups(d, note) {
   }
 }
 
+/* Arrivals and departures; no card without the file, or before the first season that has them. */
+function fillMoves(entry, season) {
+  try {
+    const html = entry && Moves.clubHtml(entry, season);
+    if (!html) return;
+    $('cl-moves').innerHTML = html;
+    $('cl-moves').hidden = false;
+  } catch (e) {
+    console.warn('Moves failed to show:', e);
+  }
+}
+
 /* Where the season stands on the Greatest Teams page. No line without that file or for a season that is not ranked. */
 async function fillPlace(d) {
   try {
@@ -361,13 +373,15 @@ async function renderSeason(club, season) {
     $('cl-season').innerHTML = SeasonLinks.link(season, 'The ' + esc(C.season(season)) + ' season, all clubs &rarr;', 'cl-season-link');
     $('cl-season').hidden = false;
   }
-  $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), steps(d.prev, d.next, s => C.url(club.code, s))) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d) + statsCard(d)
+  $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), steps(d.prev, d.next, s => C.url(club.code, s))) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d)
+    + '<section class="cl-card" id="cl-moves" aria-labelledby="cl-moves-h" hidden></section>' + statsCard(d)
     + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
   RotationHeatCard.mount($('cl-rotation'), {
     team: club.code, season, picker: false, heading: 2, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
   });
   fillLineups(d, note);
   fillPlace(d);
+  Moves.clubSeason(club.code, season).then(entry => fillMoves(entry, season));
   Honours.ready.then(() => fillSeasonHonours(club.code, season));
 }
 

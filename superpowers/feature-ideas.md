@@ -227,3 +227,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   beside our numbers from 2007-08, plus a Most honours table; honours on Careers, Coaches, Clubs and Seasons pages.
   `awards_history.py` / `awards.py` / `build_awards.py` write `docs/data/awards/`; new winners are added each May.
   Spec: `superpowers/specs/2026-12-24-awards-design.md`.
+- **Transfers** (2026-12-24, branch `feat/transfers`): `transfers.html` under Teams, every club's arrivals and departures
+  since 2008-09 with clubs outside the EuroLeague, and how signings turned out against their projections; moves on Careers
+  and club-season pages, links from Seasons and Projections. `fetch_transfers.py` / `transfers.py` / `build_transfers.py`
+  write `docs/data/transfers/`. Spec: `superpowers/specs/2026-12-24-transfers-design.md`.

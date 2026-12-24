@@ -235,11 +235,19 @@ function render() {
   const panel = !views.length ? '<p class="cl-lead">No projections yet. They appear once there is a season to project.</p>'
     : tabbed ? ClubUI.tabs('pj-panel', 'pj-tab-', views.map(v => [v, v === 'next' ? 'Next season' : 'This season']), 'Season')
       : '<div id="pj-panel"></div>';
-  $('pj-body').innerHTML = intro() + panel + testCard() + noneCard();
+  $('pj-body').innerHTML = intro() + '<p class="pj-moves" id="pj-moves" hidden></p>' + panel + testCard() + noneCard();
   if (!views.length) return;
   if (tabbed) ClubUI.bindTabs('pj-panel', 'pj-tab-', views, openView, pj.state.view);
   else $('pj-panel').innerHTML = openView(views[0]);
   bind();
+}
+
+/* The one link to the Transfers page, when that page has data. */
+function fillMoves(there) {
+  const box = $('pj-moves');
+  if (!there || !box) return;
+  box.innerHTML = '<a class="cl-link" href="' + esc(TransfersCore.url({})) + '">Who changed clubs: the Transfers page &rarr;</a>';
+  box.hidden = false;
 }
 
 async function init() {
@@ -247,6 +255,7 @@ async function init() {
     [pj.data] = await Promise.all([fetchJSON(PJ_FILE), PlayerLinks.ready, ClubLinks.ready]);
     pj.state = P.parseQuery(location.search, pj.data);
     render();
+    Moves.has().then(fillMoves);
   } catch (e) {
     console.error('Projections failed to load:', e);
     $('pj-body').innerHTML = ErrorState.loadFailed();

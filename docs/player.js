@@ -31,10 +31,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${PlayerNames.full(player.name)} — EL Analytics`;
 
     const el = document.getElementById('player-content');
-    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
+    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + '<div class="card" id="moves-card" hidden></div>';
     setupTabs(player);
     setupSort(player);
     Honours.ready.then(() => fillHonours(code));   // not awaited
+    Moves.ready.then(() => fillMoves(code));   // not awaited
     loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
@@ -391,6 +392,14 @@ function fillHonours(code) {
     if (!since || !note) return;
     note.textContent = since;
     note.hidden = false;
+}
+
+// Moves into, within and out of the EuroLeague, under the season table; no card for a player without any.
+function fillMoves(code) {
+    const html = Moves.careerHtml(code), box = document.getElementById('moves-card');
+    if (!html || !box) return;
+    box.innerHTML = html;
+    box.hidden = false;
 }
 
 // "On/off" link in the hero when the on/off page covers him; silent if the index fails to load.

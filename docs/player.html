@@ -37,6 +37,15 @@
       .hero-card .hero-honours, .hero-honours:not([hidden]) ~ :is(p, a) { margin-left: -108px; }   /* avatar + gap; the links below line up with them */
     }
     .hero-honours { margin-top: 12px; }
+    #moves-card { margin-top: 20px; }
+    #moves-card[hidden] { display: none; }
+    #moves-card .card-title { margin-top: 0; }
+    .mv-list { list-style: none; margin: 0; padding: 0; }
+    .mv-list li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+    .mv-list li span:first-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #moves-card summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-blue); }
+    #moves-card summary::before { content: '\25B8'; }
+    #moves-card details[open] summary::before { content: '\25BE'; }
     .hero-since { margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
     .hero-avatar {
       width: 88px; height: 88px; border-radius: 50%;
@@ -288,6 +297,8 @@
   <script src="clubs-core.js"></script>
   <script src="awards-core.js"></script>
   <script src="honours.js"></script>
+  <script src="transfers-core.js"></script>
+  <script src="moves.js"></script>
   <script src="player.js"></script>
 <script src="updated-stamp.js"></script>
 </body>

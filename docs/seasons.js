@@ -118,6 +118,14 @@ function fillAwards(season) {
   box.hidden = false;
 }
 
+/* The link to the season on the Transfers page, when that page has it. */
+function fillMoves(season, there) {
+  const box = $('sn-moves');
+  if (!there || !box) return;
+  box.innerHTML = cellLink(TransfersCore.url({ season }), 'Who signed whom in ' + esc(C.season(season)) + ' &rarr;');
+  box.hidden = false;
+}
+
 function standingsCard(d) {
   const blocks = S.standingsBlocks(d.standings);
   if (!blocks.length) return '';
@@ -201,11 +209,13 @@ function leagueCard(d) {
 function showSeason(d) {
   sn.page = d;
   setHead(C.season(d.season) + ' season', S.formatLine(d.format));
-  $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d) + annulledCard(d) + playoffsCard(d)
+  $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d)
+    + '<p class="sn-links" id="sn-moves" hidden></p>' + annulledCard(d) + playoffsCard(d)
     + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d) + leadersCard(d) + bestCard(d) + leagueCard(d);
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);
   Honours.ready.then(() => fillAwards(d.season));
+  Moves.has(d.season).then(there => fillMoves(d.season, there));
 }
 
 function showUnknownSeason() {

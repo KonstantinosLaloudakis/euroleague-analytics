@@ -68,6 +68,21 @@
 
     .cl-coach-main { display: none; }
 
+    /* In and out */
+    .mv-moves { list-style: none; margin: 0; padding: 0; }
+    .mv-moves li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; min-height: 36px; padding: 2px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .mv-moves li > span { color: var(--text-secondary); min-width: 0; }
+    .mv-moves small { color: var(--text-muted); font-size: 12px; }
+    #cl-moves .cl-lead a { color: var(--text-blue); }
+    #cl-moves .player-link { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; }
+    .mv-more summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-blue); }
+    .mv-more summary::before { content: '\25B8'; }
+    .mv-more[open] summary::before { content: '\25BE'; }
+    .mv-more small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+    .mv-also { margin-top: 12px; font-size: 14px; }
+    .mv-also ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 18px; }
+    .mv-also li { display: flex; align-items: center; min-height: 36px; }
+
     /* Team-season page */
     .cl-facts dl { display: grid; gap: 10px; margin: 0; }
     .cl-facts dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 0 12px; align-items: baseline; font-size: 14px; }
@@ -119,6 +134,9 @@
       .cl-rec li { padding: 8px 0 2px; }
       /* the player's tap area grows upwards only: below it is the link to the game */
       .cl-rec .player-link::after { inset: -24px -6px 0; }
+      /* In and out: names are 44px tall themselves, so no added tap area */
+      #cl-moves .player-link, #cl-moves .cl-lead a { display: inline-flex; align-items: center; min-height: 44px; }
+      #cl-moves .player-link::after { content: none; }
     }
   </style>
 </head>
@@ -155,6 +173,8 @@
   <script src="greatest-teams-core.js"></script>
   <script src="awards-core.js"></script>
   <script src="honours.js"></script>
+  <script src="transfers-core.js"></script>
+  <script src="moves.js"></script>
   <script src="clubs.js"></script>
   <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->
