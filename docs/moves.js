@@ -61,42 +61,65 @@
     /* ── Careers ── */
 
     const via = v => (Array.isArray(v) ? v : null);
-    const toRow = r => ({ k: r[3], t: r[4], tn: r[5], ts: null, via: via(r[7]) });
+    const toRow = r => ({ k: r[3], t: r[4], tn: r[5], ts: r[8] || null, via: via(r[7]) });
     const fromRow = r => ({ k: r[3], f: r[4], fn: r[5], via: via(r[7]) });
     const club = code => C.clubName(code, null);
     const during = (...rows) => (rows.some(r => r[6] === 'during') ? ' (during the season)' : '');
 
+    /* TransfersCore's words, with the side that is not known said. `row` = as toRow, `from` = the code of the club left. */
+    const nextText = (row, from) => {
+      const text = C.toText(row, undefined, from);
+      return text === C.toText({ k: 'unknown' }) ? 'next club not known' : text;
+    };
+    const previousText = row => {
+      const text = C.fromText(row);
+      return text === C.fromText({ k: 'unknown' }) ? 'previous club not known' : text;
+    };
+
+    /* A later next club is named with its season, not as the place he went straight to. */
     function departure(r) {
-      const to = C.toText(toRow(r));
-      if (r[3] === 'retired') return 'Left ' + club(r[2]) + ', ' + to + during(r);
-      if (to === C.toText({ k: 'unknown' })) return 'Left ' + club(r[2]) + ', next club not known' + during(r);
-      return 'Left ' + club(r[2]) + ' ' + to + during(r);
+      const row = toRow(r), left = 'Left ' + club(r[2]);
+      if (row.ts) return left + ', next at ' + C.clubName(r[4], r[5]) + ' in ' + T.season(row.ts) + during(r);
+      const text = nextText(row, r[2]);
+      if (row.k === 'retired' || text === 'next club not known') return left + ', ' + text + during(r);
+      return left + ' ' + text.replace(/^to /, 'for ') + during(r);
     }
 
-    function arrival(r) {
-      const from = C.fromText(fromRow(r));
-      return 'Joined ' + club(r[2])
-        + (from === C.fromText({ k: 'unknown' }) ? ', previous club not known' : ' ' + from) + during(r);
+    /* `before` = the row of the line above: when that already says he left for the club in between, the arrival names only it. */
+    function arrival(r, before) {
+      let row = fromRow(r);
+      const between = row.via;
+      if (between && before && before[1] === 'out' && before[2] === row.f
+          && C.clubName(before[4], before[5]) === C.clubName(between[0], between[1])) {
+        row = { k: 'out', f: between[0], fn: between[1], via: null };
+      }
+      const text = previousText(row);
+      return 'Joined ' + club(r[2]) + (text === 'previous club not known' ? ', ' : ' ') + text + during(r);
     }
 
     /* A player's career in moves, oldest first: [{season, text}]. A move between two EuroLeague clubs is stored as a departure
-       and an arrival of the same season, and is one line. */
+       and an arrival of the same season, and is one line; the two need not have the same `k`, when one of the clubs was not in
+       the EuroLeague the season before. */
     function lines(code) {
       const rows = player(code), used = new Set();
       const partner = (r, at) => rows.findIndex((q, j) => j !== at && !used.has(j) && q[1] !== r[1] && q[0] === r[0]
-        && q[3] === 'el' && q[2] === r[4] && q[4] === r[2]);
+        && q[2] === r[4] && q[4] === r[2]);
       const out = [];
+      let before = null;   // the row of the line above, when that line is a departure on its own
       rows.forEach((r, i) => {
         if (used.has(i)) return;
         used.add(i);
-        const j = r[3] === 'el' ? partner(r, i) : -1;
+        const j = r[4] ? partner(r, i) : -1;
         if (j < 0) {
-          out.push({ season: r[0], text: r[1] === 'out' ? departure(r) : arrival(r) });
+          out.push({ season: r[0], text: r[1] === 'out' ? departure(r) : arrival(r, before) });
+          before = r[1] === 'out' ? r : null;
           return;
         }
         used.add(j);
+        before = null;
         const [left, joined] = r[1] === 'out' ? [r, rows[j]] : [rows[j], r];
-        out.push({ season: r[0], text: club(left[2]) + ' ' + C.toText(toRow(left)) + during(left, joined) });
+        const row = toRow(left);
+        out.push({ season: r[0], text: club(left[2]) + ' ' + C.toText({ ...row, via: row.via || via(joined[7]) }) + during(left, joined) });
       });
       return out;
     }
@@ -130,9 +153,10 @@
       const open = !!index && season === index.season && !index.over;
       const keepAll = open && C.tooYoung([entry]);
       const item = text => r => '<li>' + playerLink(r) + ' <span>' + esc(text(r)) + when(r) + '</span></li>';
-      const part = (label, rows, text, none) => {
+      const arrived = item(previousText), left = item(r => nextText(r, entry.c));
+      const part = (label, rows, item, none) => {
         const { shown, more } = C.fold(rows, keepAll);
-        const list = items => '<ul class="mv-moves">' + items.map(item(text)).join('') + '</ul>';
+        const list = items => '<ul class="mv-moves">' + items.map(item).join('') + '</ul>';
         return '<div><h3>' + label + ' (' + rows.length + ')</h3>' + (shown.length ? list(shown) : '')
           + (more.length ? '<details class="mv-more"><summary>' + (shown.length ? 'and ' : '') + more.length + ' more <small>under ' + C.FOLD_UNDER
             + ' games</small></summary>' + list(more) + '</details>' : '')
@@ -141,8 +165,8 @@
       const names = (label, rows) => (rows.length ? '<div class="mv-also"><b>' + label + ':</b><ul>' + rows.map(r => '<li>' + playerLink(r) + '</li>').join('') + '</ul></div>' : '');
       return '<h2 id="cl-moves-h">In and out</h2><p class="cl-lead">Who arrived for ' + T.season(season) + ' and who had gone' + (open ? ', so far' : '') + '. '
         + '<a href="' + esc(C.url({ season, team: entry.c })) + '">On the Transfers page &rarr;</a></p>'
-        + '<div class="cl-two">' + part('In', ins, r => C.fromText(r), 'No arrivals.')
-        + part('Out', outs, r => C.toText(r), 'No departures listed' + (open ? ' yet.' : '.')) + '</div>'
+        + '<div class="cl-two">' + part('In', ins, arrived, C.noArrivals(open))
+        + part('Out', outs, left, 'No departures listed' + (open ? ' yet.' : '.')) + '</div>'
         + names('Already at the club', already) + names('Not known whether already at the club', unsure);
     }
 

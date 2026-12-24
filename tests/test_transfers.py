@@ -558,9 +558,15 @@ def test_the_moves_of_each_player():
     lg.play(2010, PAN, 'p', games=range(4))
     lg.play(2010, OLY, 'p', games=range(5, 10))
     got = tr.players(lg.moves())['p']
-    assert got == [[2010, 'out', OLY, 'el', PAN, None, None, None], [2010, 'in', PAN, 'el', OLY, None, None, None],
-                   [2010, 'out', PAN, 'el', OLY, None, 'during', None],
-                   [2010, 'in', OLY, 'el', PAN, None, 'during', None]]
+    assert got == [[2010, 'out', OLY, 'el', PAN, None, None, None, None], [2010, 'in', PAN, 'el', OLY, None, None, None, None],
+                   [2010, 'out', PAN, 'el', OLY, None, 'during', None, None],
+                   [2010, 'in', OLY, 'el', PAN, None, 'during', None, None]]
+
+
+def test_the_players_list_keeps_the_season_of_a_later_next_club():
+    row = {'k': 'out', 't': None, 'tn': 'Bilbao', 'ts': 2012, 'w': None, 'via': None}
+    got = tr.players({2010: {'log': [('p', 'out', PAN, row)]}})['p']
+    assert got == [[2010, 'out', PAN, 'out', None, 'Bilbao', None, None, 2012]]
 
 
 def test_an_in_season_move_from_a_club_new_that_season_is_from_the_euroleague():
@@ -636,7 +642,8 @@ def test_via_on_both_sides_when_wikipedia_the_feed_and_the_bio_name_a_club():
     lg.bio('p', (2009, 0, 'Panathinaikos'), (2010, 0, 'Omega City'), (2010, 12, 'Olympiacos'))
     assert both_sides(lg) == (OMEGA, OMEGA)
     moves = tr.players(lg.moves())['p']
-    assert moves == [[2010, 'out', PAN, 'el', OLY, None, None, OMEGA], [2010, 'in', OLY, 'el', PAN, None, 'during', OMEGA]]
+    assert moves == [[2010, 'out', PAN, 'el', OLY, None, None, OMEGA, None],
+                     [2010, 'in', OLY, 'el', PAN, None, 'during', OMEGA, None]]
 
 
 def test_via_a_club_the_bio_lists_without_a_month():

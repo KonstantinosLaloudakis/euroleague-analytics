@@ -40,6 +40,11 @@ test('where a player went, for every k', () => {
   assert.equal(T.toText(out('out', { tn: 'Dubai' }), NAMES), 'to Dubai');
   assert.equal(T.toText(out('el', { t: 'DUB' }), NAMES), 'to Dubai Basketball');
   assert.equal(T.toText(out('retired'), NAMES), 'retired');
+  const youth = out('out', { tn: 'Dubai Basketball (youth or second team)' });
+  assert.equal(T.toText(youth, NAMES, 'DUB'), 'to the club\u2019s own youth or second team');
+  assert.equal(T.toText(youth, NAMES, 'MAD'), 'to Dubai Basketball (youth or second team)');
+  assert.equal(T.toText(youth, NAMES), 'to Dubai Basketball (youth or second team)');
+  assert.deepEqual([T.noArrivals(true), T.noArrivals(false)], ['No new player has played yet.', 'No arrivals.']);
   assert.equal(T.toText(out('unknown'), NAMES), 'not known');
   assert.equal(T.toText(out('out', { tn: 'Bilbao', ts: 2021 }), NAMES), '2021-22: Bilbao');
   assert.equal(T.toText(out('out', { tn: 'Buducnost', via: [null, 'Avellino'] }), NAMES), 'to Buducnost, via Avellino');

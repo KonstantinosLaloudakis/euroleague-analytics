@@ -134,9 +134,11 @@
       .cl-rec li { padding: 8px 0 2px; }
       /* the player's tap area grows upwards only: below it is the link to the game */
       .cl-rec .player-link::after { inset: -24px -6px 0; }
-      /* In and out: names are 44px tall themselves, so no added tap area */
-      #cl-moves .player-link, #cl-moves .cl-lead a { display: inline-flex; align-items: center; min-height: 44px; }
-      #cl-moves .player-link::after { content: none; }
+      /* In and out: a name's words stay with it, so its 44px tap area is added around it (style.css) */
+      #cl-moves .cl-lead a, #cl-moves .mv-also .player-link { display: inline-flex; align-items: center; min-height: 44px; }
+      #cl-moves .mv-also .player-link::after { content: none; }
+      .mv-moves li { display: block; padding: 12px 0; line-height: 20px; }
+      #cl-moves .mv-moves .player-link { display: inline-block; min-height: 0; line-height: 20px; margin-right: 8px; }
     }
   </style>
 </head>

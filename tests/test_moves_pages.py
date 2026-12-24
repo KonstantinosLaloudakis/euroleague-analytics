@@ -30,7 +30,8 @@ def test_no_page_waits_for_the_moves_before_it_draws():
 def test_the_wording_of_a_move_is_written_once():
     text = _read("moves.js")
     assert "fromText" in text and "toText" in text
-    assert "not known" not in re.sub(r"(previous|next) club not known|Not known whether[^'\"]*", "", text)
+    code = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    assert "not known" not in re.sub(r"(previous|next) club not known|Not known whether[^'\"]*", "", code)
 
 
 def test_moves_never_call_a_signing_good_or_bad():

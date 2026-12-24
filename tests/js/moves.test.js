@@ -101,13 +101,13 @@ test('lines: a move between two EuroLeague clubs once, oldest first, in words', 
     [2008, 'Joined Panathinaikos from Outside <Club>'],
     [2010, 'Panathinaikos to Olympiacos'],
     [2011, 'Olympiacos to Real Madrid, via Phoenix Suns (during the season)'],
-    [2012, 'Left Real Madrid to Bilbao'],
+    [2012, 'Left Real Madrid for Bilbao'],
     [2013, 'Joined Barcelona from the club’s own ranks'],
     [2014, 'Left Barcelona, next club not known'],
     [2015, 'Joined Barcelona, previous club not known'],
     [2016, 'Left Barcelona, retired'],
   ]);
-  assert.deepEqual(moves.lines('SHORT').map(l => l.text), ['Left Olympiacos to Real Madrid']);
+  assert.deepEqual(moves.lines('SHORT').map(l => l.text), ['Left Olympiacos for Real Madrid']);
   delete global.TEAM_NAMES;
 });
 
@@ -119,7 +119,7 @@ test('lines: two moves of one season stay two', async () => {
     move(2012, 'out', 'OLY', 'el', 'BAR', null, 'during'), move(2012, 'in', 'BAR', 'el', 'OLY', null, 'during'),
   ] } });
   await moves.ready;
-  assert.deepEqual(moves.lines('X').map(l => l.text), ['Left Olympiacos to Bilbao', 'Panathinaikos to Olympiacos', 'Olympiacos to Barcelona (during the season)']);
+  assert.deepEqual(moves.lines('X').map(l => l.text), ['Left Olympiacos for Bilbao', 'Panathinaikos to Olympiacos', 'Olympiacos to Barcelona (during the season)']);
   delete global.TEAM_NAMES;
 });
 
@@ -133,6 +133,65 @@ test('groups: a player nobody can place is never an arrival, whether or not club
     const g = createMoves(async () => null, { ...core, clubLists }).groups(ENTRY);
     assert.deepEqual([g.ins.map(r => r.c), g.already.map(r => r.c), g.unsure.map(r => r.c)], [['A', 'B', 'C'], ['G'], ['H']]);
   }
+});
+
+test('lines: a pair is one line when the two sides say el and out', async () => {
+  global.TEAM_NAMES = { LIE: 'Rytas', ASV: 'ASVEL' };
+  const { moves } = helper({ 'transfers/players.json': {
+    A: [move(2009, 'out', 'LIE', 'el', 'ASV'), move(2009, 'in', 'ASV', 'out', 'LIE')],
+    B: [move(2009, 'in', 'ASV', 'el', 'LIE'), move(2009, 'out', 'LIE', 'out', 'ASV')],
+  } });
+  await moves.ready;
+  for (const code of ['A', 'B']) assert.deepEqual(moves.lines(code).map(l => l.text), ['Rytas to ASVEL'], code);
+  delete global.TEAM_NAMES;
+});
+
+test('lines: a later next club is named with its season, without saying he went straight there', async () => {
+  global.TEAM_NAMES = { OLY: 'Olympiacos', PAN: 'Panathinaikos' };
+  const { moves } = helper({ 'transfers/players.json': { X: [
+    [...move(2019, 'out', 'OLY', 'out', null, 'Bilbao'), 2021], [...move(2022, 'out', 'PAN', 'el', 'OLY'), null],
+  ] } });
+  await moves.ready;
+  assert.deepEqual(moves.lines('X').map(l => l.text), ['Left Olympiacos, next at Bilbao in 2021-22', 'Left Panathinaikos for Olympiacos']);
+  delete global.TEAM_NAMES;
+});
+
+test('lines: after "Left X for Y", the return from there is not told again', async () => {
+  global.TEAM_NAMES = { OLY: 'Olympiacos', PAN: 'Panathinaikos', BAR: 'Barcelona' };
+  const back = move(2025, 'in', 'OLY', 'el', 'PAN', null, null, [null, 'Murcia']);
+  const { moves } = helper({ 'transfers/players.json': {
+    A: [move(2024, 'out', 'PAN', 'out', null, 'Murcia', 'during'), back],
+    B: [move(2024, 'out', 'BAR', 'out', null, 'Murcia'), back],
+    C: [move(2024, 'out', 'PAN', 'out', null, 'Aris'), back],
+  } });
+  await moves.ready;
+  assert.equal(moves.lines('A')[1].text, 'Joined Olympiacos from Murcia');
+  for (const code of ['B', 'C']) assert.equal(moves.lines(code)[1].text, 'Joined Olympiacos from Panathinaikos, via Murcia', code);
+  delete global.TEAM_NAMES;
+});
+
+test('lines: his club’s own youth side is not named after the club', async () => {
+  global.TEAM_NAMES = { ULK: 'Fenerbahce', BAR: 'Barcelona' };
+  const gone = club => move(2024, 'out', club, 'out', null, 'Fenerbahce (youth or second team)');
+  const { moves } = helper({ 'transfers/players.json': { A: [gone('ULK')], B: [gone('BAR')] } });
+  await moves.ready;
+  assert.equal(moves.lines('A')[0].text, 'Left Fenerbahce for the club’s own youth or second team');
+  assert.equal(moves.lines('B')[0].text, 'Left Barcelona for Fenerbahce (youth or second team)');
+  delete global.TEAM_NAMES;
+});
+
+test('lines, real file: no move is told twice', async () => {
+  const players = json('transfers/players.json');
+  const moves = createMoves(async () => players);
+  await moves.ready;
+  const name = c => c;   // no TEAM_NAMES: clubs read as their codes
+  const doubled = Object.keys(players).filter(code => {
+    const lines = moves.lines(code);
+    return moves.player(code).some(r => r[1] === 'out' && r[4] && moves.player(code).some(q => q[1] === 'in' && q[0] === r[0]
+      && q[2] === r[4] && q[4] === r[2]) && lines.some(l => l.season === r[0] && l.text.startsWith('Left ' + name(r[2]) + ' for ' + name(r[4])))
+      && lines.some(l => l.season === r[0] && l.text.startsWith('Joined ' + name(r[4]) + ' from ' + name(r[2]))));
+  });
+  assert.deepEqual(doubled, []);
 });
 
 /* ── Careers ──────────────────────────────────────────────────── */
@@ -208,6 +267,20 @@ test('Clubs: a team-season has "In and out", with a link to the Transfers page',
   assert.ok(p.body.indexOf('cl-roster-h') < p.body.indexOf('id="cl-moves"'));
   assert.deepEqual(p.errors, []);
   clean(box.innerHTML);
+});
+
+test('Clubs: an unknown club is said for which side; own youth side; an open season with no arrivals', async () => {
+  const entry = { c: 'OLY', in: [row('A', 'ADAMS, AL', 20, { k: 'unknown' })], there: [],
+    out: [gone('F', 'FOX, FA', 20, { k: 'unknown' }), gone('D', 'DAVIS, DI', 9, { tn: 'Olympiacos (youth or second team)' })] };
+  const p = await open(CLUB, SEASON, { ...FILES, 'transfers/2012.json': season([entry]) });
+  const [ins, outs] = p.el('cl-moves').innerHTML.split(/<h3>Out/);
+  assert.match(textOf(ins), /Adams.* previous club not known/);
+  assert.match(textOf(outs), /Fox.* next club not known .*Davis.* to the club’s own youth or second team/);
+  const none = { c: 'OLY', in: [], there: [], out: entry.out };
+  const now = await open(CLUB, SEASON, { ...FILES, 'transfers/2012.json': season([none]), 'transfers/index.json': { ...INDEX, season: 2012 } });
+  assert.match(textOf(now.el('cl-moves').innerHTML), /No new player has played yet\./);
+  const past = await open(CLUB, SEASON, { ...FILES, 'transfers/2012.json': season([none]) });
+  assert.match(textOf(past.el('cl-moves').innerHTML), /No arrivals\./);
 });
 
 test('Clubs: a player nobody can place is not an arrival', async () => {

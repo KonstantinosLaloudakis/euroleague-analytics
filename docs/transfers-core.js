@@ -52,13 +52,20 @@
     return row.k === 'unknown' || !club ? 'not known' : 'from ' + club + via(row.via, names);
   }
 
-  /* A departure's next club. row = {k, t, tn, ts, via}; `ts` = the season of the next club when it is a later one. */
-  function toText(row, names) {
+  /* A departure's next club. row = {k, t, tn, ts, via}; `ts` = the season of the next club when it is a later one;
+     `from` = the code of the club left, whose own youth side is then not named after it. */
+  function toText(row, names, from) {
     if (row.k === 'retired') return 'retired';
     const club = clubName(row.t, row.tn, names);
     if (row.k === 'unknown' || !club) return 'not known';
+    if (from && club === clubName(from, null, names) + ' (youth or second team)') {
+      return (row.ts ? season(row.ts) + ': ' : 'to ') + 'the club\u2019s own youth or second team';
+    }
     return (row.ts ? season(row.ts) + ': ' : 'to ') + club + via(row.via, names);
   }
+
+  /* A club without a single arrival; `open` = the season is still being played. */
+  const noArrivals = open => (open ? 'No new player has played yet.' : 'No arrivals.');
 
   const whenText = w => (w === 'during' ? 'during the season' : '');
 
@@ -146,7 +153,7 @@
     return out;
   }
 
-  const api = { FIRST, FOLD_UNDER, season, parse, url, clubName, fromText, toText, whenText, diffText, signed, clubLists, fold, tooYoung,
+  const api = { FIRST, FOLD_UNDER, season, parse, url, clubName, fromText, toText, noArrivals, whenText, diffText, signed, clubLists, fold, tooYoung,
     pickSeason, nearest, findings };
   if (typeof window !== 'undefined') window.TransfersCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

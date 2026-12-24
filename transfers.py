@@ -821,13 +821,13 @@ def moves(pg, sources, current, review=None):
 
 
 def players(data):
-    """{player: [[season, 'in' | 'out', club, k, other club's code, other club's name, w, via]]}, oldest first;
-    `via` = [code, name] of a club in between, or None."""
+    """{player: [[season, 'in' | 'out', club, k, other club's code, other club's name, w, via, ts]]}, oldest first;
+    `via` = [code, name] of a club in between, or None; `ts` = as on a departure row, None on arrivals."""
     out = {}
     for season in sorted(data):
         for player, side, club, row in sorted(data[season]['log'], key=lambda x: x[3]['w'] == 'during'):
             code, name = ('f', 'fn') if side == 'in' else ('t', 'tn')
-            out.setdefault(player, []).append([season, side, club, row['k'], row[code], row[name], row['w'], row['via']])
+            out.setdefault(player, []).append([season, side, club, row['k'], row[code], row[name], row['w'], row['via'], row.get('ts')])
     return out
 
 

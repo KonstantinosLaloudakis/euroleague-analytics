@@ -37,11 +37,11 @@ function inRow(r, compared) {
     + esc(T.fromText(r)) + (when ? ' <small>' + when + '</small>' : '') + '</span><span class="tr-nums">' + numbers + '</span></li>';
 }
 
-function outItem(r) {
+const outItem = club => r => {
   const when = T.whenText(r.w);
-  return '<li>' + player(r) + ' <span class="tr-to' + (r.k === 'unknown' ? ' tr-unknown' : '') + '">' + esc(T.toText(r))
+  return '<li>' + player(r) + ' <span class="tr-to' + (r.k === 'unknown' ? ' tr-unknown' : '') + '">' + esc(T.toText(r, undefined, club))
     + (when ? ' <small>' + when + '</small>' : '') + '</span></li>';
-}
+};
 
 /* A list with its short stays folded away. `item(row)` = one <li>. */
 function folded(rows, keepAll, cls, item) {
@@ -84,11 +84,10 @@ function clubBlock(entry, season, keepAll, gone) {
   const none = text => '<p class="tr-empty">' + text + '</p>';
   const links = folds ? '<p class="tr-links">' + (link && !gone ? '<a href="' + esc(link) + '">Club page</a>' : '') + (gone ? '' : only())
     + '<a class="tr-up" href="#tr-jump">&uarr; All clubs</a></p>' : '';
-  const noArrivals = isOpen(season) ? 'No new player has played yet.' : 'No arrivals.';
   return '<section class="cl-card tr-club" id="tr-c-' + id + '" aria-labelledby="tr-h-' + id + '"'
     + (folds ? ' data-open="' + open + '"' : '') + '>' + head + '<div class="tr-fold" id="tr-f-' + id + '">'
-    + (gone ? '' : part('In', ins.length ? folded(ins, keepAll, 'tr-ins', r => inRow(r, compared)) : none(noArrivals)))
-    + part('Out', outs.length ? folded(outs, keepAll, 'tr-outs', outItem) : none('No departures listed' + (isOpen(season) ? ' yet.' : '.')))
+    + (gone ? '' : part('In', ins.length ? folded(ins, keepAll, 'tr-ins', r => inRow(r, compared)) : none(T.noArrivals(isOpen(season)))))
+    + part('Out', outs.length ? folded(outs, keepAll, 'tr-outs', outItem(c)) : none('No departures listed' + (isOpen(season) ? ' yet.' : '.')))
     + stayedLine('Already at the club', already, keepAll) + stayedLine('Not known whether they were already at the club', unsure, keepAll)
     + links + '</div></section>';
 }
