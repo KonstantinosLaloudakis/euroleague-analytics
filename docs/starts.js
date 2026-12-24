@@ -21,6 +21,13 @@ const since = () => 'since ' + C.season(st.data.seasons[0]);
 /* A club in a season: logo and name, linked to its page where there is one. */
 const club = (team, season) => ClubLinks.link(team, season, logo(team) + '<span>' + esc(teamName(team)) + '</span>', 'cl-link');
 
+/* What the playoff counts mean. Said once: under the first card's table, or in the pick card when there is none. */
+function playoffNote() {
+  const data = st.data;
+  return 'Playoffs = quarterfinals or further, the play-in is not enough.'
+    + (data.seasons.includes(data.stopped) ? ' ' + C.season(data.stopped) + ' was stopped early, so its teams count for games won, not for playoffs.' : '');
+}
+
 /* ── This season's starts ─────────────────────────────────────── */
 
 /* "after 19 games", "after 18 or 19 games", "after 17 to 19 games" */
@@ -46,9 +53,8 @@ function nowCard() {
   const cut = data.now.teams.some(t => t.r.length > data.last);
   return card('st-now-h', title, '<p class="cl-lead">Each team&rsquo;s record ' + gamesText(rows) + ', and what teams with a similar one did next.</p>'
     + table([['Team', 1], ['W–L'], ['Similar starts'], ['Then won'], ['Playoffs'], ['Final Four']], rows.map(nowRow).join(''), 'st-now')
-    + '<p class="cl-note">Similar = the same number of games, wins within one. Then won = the average share of their remaining games those teams won; '
-    + 'the small range holds the middle 8 in 10 of them. Playoffs = quarterfinals or further, the play-in is not enough.'
-    + (data.seasons.includes(data.stopped) ? ' ' + C.season(data.stopped) + ' was stopped early, so its teams count for games won, not for playoffs.' : '')
+    + '<p class="cl-note">Similar = the same number of games, wins within one, and at least ' + data.min_left + ' games still to play. Then won = the average share of their remaining games those teams won; '
+    + 'the small range holds the middle 8 in 10 of them. ' + playoffNote()
     + (cut ? ' A team with more than ' + data.last + ' games is shown after its first ' + data.last + '.' : '') + ' ' + HOW + '</p>');
 }
 
@@ -56,11 +62,12 @@ function nowCard() {
 
 function sentence(rows) {
   const { games, wins } = st.start;
-  if (!rows.length) return 'No team ' + since() + ' has started like that.';
+  const left = 'with at least ' + st.data.min_left + ' games still to play';
+  if (!rows.length) return 'No team ' + since() + ' had a start like that ' + left + '.';
   const out = S.summary(rows, st.data);
-  const who = C.count(out.n, 'team') + ' had a record within one win of ' + C.wl(wins, games - wins) + ' after ' + games + ' games ' + since();
+  const who = C.count(out.n, 'team') + ' ' + left + ' had a record within one win of ' + C.wl(wins, games - wins) + ' after ' + games + ' games ' + since();
   const then = out.pct === null ? who + ', too few for a percentage.'
-    : who + '. They then won ' + percent(out.pct) + ' of their remaining games; 8 in 10 of them won between ' + percent(out.lo) + ' and ' + percent(out.hi) + '.';
+    : who + '. They then won ' + percent(out.pct) + ' of their remaining games; the middle 8 in 10 won between ' + percent(out.lo) + ' and ' + percent(out.hi) + '.';
   const [made, of] = out.playoffs;
   return then + (of ? ' ' + made + ' of ' + of + ' reached the playoffs, ' + out.ff[0] + ' the Final Four, ' + out.titles[0] + ' won the title.' : '');
 }
@@ -76,6 +83,16 @@ function listHtml(rows) {
     + (!st.all && rows.length > SHOWN ? '<button type="button" class="cl-btn st-all" data-all="1">Show all ' + rows.length + '</button>' : '');
 }
 
+/* Seasons that cannot be among the similar ones, whatever the wins: '' when there are none. */
+function shortNote() {
+  const { games } = st.start;
+  const short = S.shortSeasons(st.data, games).map(C.season);
+  if (!short.length) return '';
+  const names = short.length < 2 ? short[0] : short.slice(0, -1).join(', ') + ' and ' + short[short.length - 1];
+  return '<p class="cl-note">' + esc((short.length < 2 ? 'The season ' + names + ' was' : 'The seasons ' + names + ' were')
+    + ' too short for a start of ' + C.count(games, 'game') + '.') + '</p>';
+}
+
 /* The options of both selects: every number of games, and every number of wins up to the chosen one. */
 function fillPicks() {
   const { games, wins } = st.start;
@@ -84,17 +101,21 @@ function fillPicks() {
 }
 
 function pickCard() {
+  const unsaid = !(st.data.now && S.nowRows(st.data).length);   // no table above to explain the playoff counts
   const field = (id, label) => '<div><label for="' + id + '">' + label + '</label><select id="' + id + '"></select></div>';
   return '<section class="cl-card" id="similar" aria-labelledby="st-pick-h"><h2 id="st-pick-h">Pick a start</h2>'
     + '<div class="st-picks">' + field('st-games', 'Games') + field('st-wins', 'Wins') + '</div>'
     + '<p class="st-say" id="st-say" aria-live="polite"></p><div id="st-list"></div>'
-    + '<p class="cl-note">Start = the record after that many games. Rest = the record in the games after them.</p></section>';
+    + '<div id="st-short"></div>'
+    + '<p class="cl-note">Start = the record after that many games. Rest = the record in the games after them.'
+    + (unsaid ? ' ' + playoffNote() : '') + '</p></section>';
 }
 
 function drawStart() {
   const rows = S.similar(st.data, st.start.games, st.start.wins);
   $('st-say').innerHTML = esc(sentence(rows));
   $('st-list').innerHTML = listHtml(rows);
+  $('st-short').innerHTML = shortNote();
 }
 
 /* A new start: in the address too, so that what is on screen can be shared. */
@@ -111,7 +132,7 @@ function pick(games, wins) {
 function curveCard() {
   if (!st.data.curve.length) return '';
   return card('st-curve-h', 'How much of a start lasts', '<p class="cl-lead">How much of a team&rsquo;s edge over an average record (.500), or of its net rating, '
-    + 'was still there in the rest of the season, by the number of games played.</p>'
+    + 'was still there, on average, in the rest of the season, by the number of games played.</p>'
     + '<div class="st-legend" aria-hidden="true">' + SERIES.map(([k, name]) => '<span><i class="st-' + k + '"></i>' + name + '</span>').join('') + '</div>'
     + '<div id="st-plot"><svg id="st-svg" class="st-svg" role="img"></svg></div>'
     + '<p class="st-words" id="st-curve"></p>'

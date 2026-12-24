@@ -1,7 +1,7 @@
 """Is it real yet? and Season replay: what teams did after a similar start (pure functions).
 
 A start is a team's first n games of the regular season and the second group stage, in order of date, without annulled
-games. The sample begins in 2016-17: before that, seasons began with first groups of 10 games, so the teams of a season
+games. The sample begins in 2016-17: before that, the teams were split into several first groups, so the teams of a season
 did not have the same opponents.
 
 `g` = `games(tg)`: one row per team per game, with `won` and the ratings of `coach_pages.team_games`.

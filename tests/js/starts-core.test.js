@@ -32,6 +32,19 @@ test('similar: closest wins first, then the newer season, then the code', () => 
   assert.deepEqual(S.similar(data, 4, 2).map(r => r.s + r.t), ['2018CCC', '2018ZZZ', '2016BBB', '2018DDD', '2017AAA']);
 });
 
+test('seasons too short for a start: no team of theirs has 8 games left after it', () => {
+  const data = make([
+    team(2017, 'AAA', res(0, 4, 4, 9)),    // 13 games
+    team(2016, 'BBB', res(0, 4, 4, 8)),    // 12 games
+    team(2016, 'CCC', res(0, 4, 4, 7)),    // the season's longest counts
+    team(2018, 'DDD', res(0, 4, 4, 7)),    // 11 games
+  ]);
+  assert.deepEqual(S.shortSeasons(data, 3), []);
+  assert.deepEqual(S.shortSeasons(data, 4), [2018]);
+  assert.deepEqual(S.shortSeasons(data, 5), [2016, 2018]);
+  assert.deepEqual(S.shortSeasons(data, 6), [2016, 2017, 2018]);
+});
+
 test('summary: mean of the later win percentages, and the 10th and 90th percentile, linear', () => {
   const data = make([0, 2, 4, 6, 8].map((rw, i) => team(2016, 'T' + i, res(2, 4, rw, 8))));
   const out = S.summary(S.similar(data, 4, 2), data);

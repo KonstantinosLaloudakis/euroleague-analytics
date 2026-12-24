@@ -29,8 +29,8 @@ Numbers come from Python (one definition of the ratings), not from box scores in
   n-th game, never the round number.
 - **Ratings**: `ortg`/`drtg` of `coach_pages.team_games(pg, team_totals.frame(...))`; "after n games" = mean of the first n
   games, as on the club pages. Not adjusted for opponents.
-- **Sample of the starts**: finished seasons from 2016-17 on (before that, first groups of 10 games). The current season joins
-  when it has a champion. Expelled clubs are not in it. 2019-20 (stopped) counts for later wins, not for playoffs.
+- **Sample of the starts**: finished seasons from 2016-17 on (before that, the teams were split into several first groups, so
+  the teams of a season did not have the same opponents). The current season joins when it has a champion. Expelled clubs are not in it. 2019-20 (stopped) counts for later wins, not for playoffs.
 - **Similar start**: same number of games n, wins within one. For later wins a team needs at least 8 games after its n-th.
 - **Picker**: n from 3 to `last` = the largest n at which at least 80 team-seasons have 8 games left.
 - **Shown for a start**: number of similar teams; mean win percentage of their remaining games and the range of the middle 8 in

@@ -24,6 +24,13 @@
       .sort((a, b) => Math.abs(a.w - wins) - Math.abs(b.w - wins) || b.s - a.s || a.t.localeCompare(b.t));
   }
 
+  /* The seasons of the sample in which no team has enough games after `games`, so none of theirs can be similar. */
+  function shortSeasons(data, games) {
+    const longest = new Map();
+    data.teams.forEach(t => longest.set(t.s, Math.max(longest.get(t.s) || 0, t.r.length)));
+    return [...longest.keys()].filter(s => longest.get(s) - games < data.min_left).sort((a, b) => a - b);
+  }
+
   /* The value below which the share `q` of the sorted values lies, linear between two of them (as numpy does). */
   function percentile(sorted, q) {
     const at = q * (sorted.length - 1), i = Math.floor(at);
@@ -92,7 +99,7 @@
     return shares + ' ' + passes;
   }
 
-  const api = { parseQuery, url, similar, summary, nowRows, defaultStart, curveText };
+  const api = { parseQuery, url, similar, shortSeasons, summary, nowRows, defaultStart, curveText };
   if (typeof window !== 'undefined') window.StartsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

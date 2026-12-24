@@ -40,6 +40,7 @@ test('the notes of the first card and of the curve link to About', async () => {
   const how = /href="about\.html#starts">How it works<\/a>/g;
   assert.equal((p.body.match(how) || []).length, 2);
   assert.match(nowCard(p), how);
+  assert.match(textOf(nowCard(p)), /Similar = the same number of games, wins within one, and at least 8 games still to play\./);
 });
 
 test('the three cards in order', async () => {
@@ -116,8 +117,8 @@ test('the sentence and the table of a start', async () => {
   const p = await open('?games=19&wins=10');
   const found = S.similar(built, 19, 10), out = S.summary(found, built);
   const pct = x => Math.round(100 * x) + '%';
-  assert.equal(say(p), out.n + ' teams had a record within one win of 10\u20139 after 19 games since 2016-17. They then won ' + pct(out.pct)
-    + ' of their remaining games; 8 in 10 of them won between ' + pct(out.lo) + ' and ' + pct(out.hi) + '. ' + out.playoffs[0] + ' of ' + out.playoffs[1]
+  assert.equal(say(p), out.n + ' teams with at least 8 games still to play had a record within one win of 10\u20139 after 19 games since 2016-17. They then won ' + pct(out.pct)
+    + ' of their remaining games; the middle 8 in 10 won between ' + pct(out.lo) + ' and ' + pct(out.hi) + '. ' + out.playoffs[0] + ' of ' + out.playoffs[1]
     + ' reached the playoffs, ' + out.ff[0] + ' the Final Four, ' + out.titles[0] + ' won the title.');
   assert.equal(rows(list(p)).length, 15);
   assert.ok(list(p).includes('Show all ' + out.n));
@@ -133,7 +134,7 @@ test('the sentence and the table of a start', async () => {
 
 test('few similar teams: the count and how far they got, no percentage', async () => {
   const p = await open('?games=3&wins=3', made([[2017, 'OLY', 3, 3, 4, 8, 'title']]));
-  assert.equal(say(p), '1 team had a record within one win of 3\u20130 after 3 games since 2016-17, too few for a percentage. '
+  assert.equal(say(p), '1 team with at least 8 games still to play had a record within one win of 3\u20130 after 3 games since 2016-17, too few for a percentage. '
     + '1 of 1 reached the playoffs, 1 the Final Four, 1 won the title.');
   assert.equal(rows(list(p)).length, 1);
   assert.doesNotMatch(list(p), /Show all/);
@@ -141,13 +142,67 @@ test('few similar teams: the count and how far they got, no percentage', async (
 
 test('only teams of the stopped season: no playoffs part', async () => {
   const p = await open('?games=3&wins=3', made([[2019, 'OLY', 3, 3, 4, 8, 'stopped'], [2019, 'MAD', 3, 3, 2, 8, 'stopped']]));
-  assert.equal(say(p), '2 teams had a record within one win of 3\u20130 after 3 games since 2016-17, too few for a percentage.');
+  assert.equal(say(p), '2 teams with at least 8 games still to play had a record within one win of 3\u20130 after 3 games since 2016-17, too few for a percentage.');
 });
 
 test('a start nobody had', async () => {
   const p = await open('?games=3&wins=0', made([[2017, 'OLY', 3, 3, 4, 8, 'po']]));
-  assert.equal(say(p), 'No team since 2016-17 has started like that.');
+  assert.equal(say(p), 'No team since 2016-17 had a start like that with at least 8 games still to play.');
   assert.equal(list(p), '');
+});
+
+test('a team with only 7 games left is not counted, and the sentence says which teams are', async () => {
+  const p = await open('?games=3&wins=3', made([[2017, 'OLY', 3, 3, 4, 8, 'po'], [2017, 'MAD', 3, 3, 4, 7, 'title']]));
+  assert.match(say(p), /^1 team with at least 8 games still to play had a record within one win of 3\u20130/);
+  assert.equal(rows(list(p)).length, 1);
+});
+
+const short = p => textOf(p.el('st-short').innerHTML);
+
+test('seasons too short for the chosen start are named, and follow the choice', async () => {
+  /* 28 games in 2019 and 2021, 30 in 2017 */
+  const p = await open('?games=21&wins=11', made([[2019, 'OLY', 11, 21, 4, 7, 'stopped'], [2021, 'MAD', 11, 21, 4, 7, 'po'], [2017, 'BAR', 11, 21, 4, 9, 'po']]));
+  assert.equal(short(p), 'The seasons 2019-20 and 2021-22 were too short for a start of 21 games.');
+  choose(p, 'st-games', '20');
+  assert.equal(short(p), '');
+  choose(p, 'st-games', '23');
+  assert.equal(short(p), 'The seasons 2017-18, 2019-20 and 2021-22 were too short for a start of 23 games.');
+  const one = await open('?games=21&wins=11', made([[2019, 'OLY', 11, 21, 4, 7, 'stopped'], [2017, 'BAR', 11, 21, 4, 9, 'po']]));
+  assert.equal(short(one), 'The season 2019-20 was too short for a start of 21 games.');
+});
+
+test('on the real file no start is said to be one no team has had', async () => {
+  const p = await open('');
+  for (let games = built.first; games <= built.last; games++) {
+    choose(p, 'st-games', String(games));
+    for (let wins = 0; wins <= games; wins++) {
+      choose(p, 'st-wins', String(wins));
+      assert.doesNotMatch(say(p), /has started like that/, games + ' ' + wins);
+      assert.match(say(p), /with at least 8 games still to play/, games + ' ' + wins);
+    }
+  }
+});
+
+const pickSection = p => textOf(p.body.split(/(?=<section )/).find(s => s.includes('id="st-pick-h"')));
+const PLAYOFF_NOTE = 'Playoffs = quarterfinals or further, the play-in is not enough.';
+const STOPPED_NOTE = '2019-20 was stopped early, so its teams count for games won, not for playoffs.';
+
+test('the playoff notes are in the first card, or in the pick card when the first card has no table', async () => {
+  const withTable = await open('');
+  assert.ok(textOf(nowCard(withTable)).includes(PLAYOFF_NOTE + ' ' + STOPPED_NOTE));
+  assert.ok(!pickSection(withTable).includes('quarterfinals'));
+  assert.ok(!pickSection(withTable).includes('stopped early'));
+  for (const now of [null, { season: 2040, teams: [{ t: 'OLY', r: 'WW' }] }]) {
+    const p = await open('', data({ now }));
+    assert.ok(pickSection(p).includes(PLAYOFF_NOTE + ' ' + STOPPED_NOTE), pickSection(p));
+  }
+  const without = await open('', data({ now: null, seasons: [2017, 2018] }));
+  assert.ok(pickSection(without).includes(PLAYOFF_NOTE));
+  assert.ok(!pickSection(without).includes('stopped early'));
+});
+
+test('the curve\u2019s lead says the shares are averages', async () => {
+  assert.match((await open('')).body, /was still there, on average, in the rest of the season/);
 });
 
 test('a link to a start goes to the card; a plain visit stays at the top', async () => {
