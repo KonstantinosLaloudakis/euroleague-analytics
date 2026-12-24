@@ -72,8 +72,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   Games/Streaks switches; team games with the official score, margin and overtime (`docs/data/finder/teams/`); longest
   streaks of players and teams, active ones marked, each opening to its games; Season Hub link to all active 10+ point
   streaks. Spec: `superpowers/specs/2026-12-24-finder-teams-streaks-design.md`.
-  Team rebounds, turnovers and PIR are the league's official totals since 2026-12-24 (`team_totals.py`); club and coach
-  pages still take their rebound and turnover rates from the players' box scores.
+  Team rebounds, turnovers and PIR are the league's official totals since 2026-12-24 (`team_totals.py`), and so are the
+  team stats of the club pages and the coaches' style profiles.
 - **3. Round-by-round extras** (2026-12-10, merge `0e83350c`): three Season Hub cards,
   Milestones (career totals reached last round and coming up, counted since 2007-08), Hot streaks (this season; a missed
   game does not end a streak) and On this day (best performances on today's date in past seasons, plus birthdays).

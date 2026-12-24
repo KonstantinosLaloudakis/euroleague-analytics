@@ -22,6 +22,7 @@ import pandas as pd
 import coach_pages
 import coaches
 import player_games
+import team_totals
 from build_onoff import write_if_changed
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
@@ -114,7 +115,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         pg, codes = load(args.cache_dir, ALL_SEASONS, CURRENT_SEASON)
-        tg = coach_pages.add_coaches(coach_pages.team_games(pg), codes)
+        tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(ALL_SEASONS, args.cache_dir)), codes)
     except ValueError as e:
         print(f'build_coaches: {e}; nothing written', file=sys.stderr)
         return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1

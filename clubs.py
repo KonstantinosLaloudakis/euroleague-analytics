@@ -293,17 +293,14 @@ def top_player(roster):
     return {'code': p['code'], 'name': p['name'], **{k: round(p[k] / p['gp'], 1) for k in ('pts', 'pir')}}
 
 
-def team_stats(pg, tg):
+def team_stats(tg):
     """{(season, team): {stat: {v, rank, teams}}} for STATS: means over the games, as in `coach_pages.styles`, so they
     differ a little from a season's totals. Ratings and pace as in `coach_pages.team_games`, all others in percent (eFG;
     turnovers per possession; rebounds taken at that basket; free throws and three-pointers tried per shot tried).
 
     Counted games only; an expelled club has the values of the games it played and no ranks. Equal values share a rank."""
-    box = pg.groupby(GAME)[['fg2m', 'fg2a', 'fg3m', 'fg3a']].sum()
-    fga = box['fg2a'] + box['fg3a']
-    t = tg.join(((box['fg2m'] + 1.5 * box['fg3m']) / fga.where(fga > 0)).rename('efg'), on=GAME)
-    other = t[GAME + ['efg', 'tov_rate', 'oreb_rate', 'fta_rate']].rename(columns=lambda c: c if c in GAME else f'opp_{c}')
-    t = t.merge(other.rename(columns={'team': 'opp'}), on=['season', 'gamecode', 'opp'], how='left')
+    other = tg[GAME + ['efg', 'tov_rate', 'oreb_rate', 'fta_rate']].rename(columns=lambda c: c if c in GAME else f'opp_{c}')
+    t = tg.merge(other.rename(columns={'team': 'opp'}), on=['season', 'gamecode', 'opp'], how='left')
     t['dreb_rate'] = 1 - t['opp_oreb_rate']
     v = t[~_void(t) | _expelled(t)].groupby(['season', 'team'])[list(STATS)].mean()
     v[[k for k in STATS if k not in NOT_SHARES]] *= 100

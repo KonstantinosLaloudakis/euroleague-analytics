@@ -5,6 +5,7 @@ import pytest
 
 import build_coaches as bc
 import coach_pages
+import team_totals
 from tests.test_coach_pages import box
 
 
@@ -51,6 +52,16 @@ def test_writes_pages_and_index_and_removes_stale_files(cache, capsys):
     before = {p.name: p.stat().st_mtime_ns for p in out.iterdir()}
     assert run(cache) == 0
     assert before == {p.name: p.stat().st_mtime_ns for p in out.iterdir()}
+
+
+def test_team_games_get_the_official_totals(cache, monkeypatch):
+    totals = {t: {**{c: 0 for c in team_totals.COLS}, 'pts': p, 'fg2a': 60, 'tov': 9} for t, p in (('AAA', 80), ('BBB', 70))}
+    team_totals.save(2019, {1: totals}, str(cache))
+    seen, build = [], coach_pages.build
+    monkeypatch.setattr(coach_pages, 'build', lambda tg, *a: seen.append(tg) or build(tg, *a))
+    assert run(cache) == 0
+    rate = seen[0].set_index(['season', 'gamecode', 'team'])['tov_rate']
+    assert rate[2019, 1, 'AAA'] == pytest.approx(9 / 69) and rate[2019, 2, 'AAA'] == rate[2020, 1, 'AAA'] == 0
 
 
 def test_same_coach_on_both_sides_is_unknown_and_printed(cache, capsys):
