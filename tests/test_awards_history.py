@@ -15,7 +15,7 @@ import season_config
 ROOT = Path(__file__).resolve().parents[1]
 NUMBERS_FROM = 2007
 TEAMS = ('first', 'second')
-SEASONS = [s for s in season_config.COMPLETED_SEASONS if s >= ah.FIRST and s not in ah.NOT_AWARDED]
+SEASONS = [s for s in range(ah.FIRST, max(season_config.COMPLETED_SEASONS) + 1) if s not in ah.NOT_AWARDED]     # over, also before our data
 
 
 def rows():
@@ -59,7 +59,7 @@ def test_the_awards_and_their_order():
 def check_awards(season, awards):
     """A completed season has every award; any other one what the league has announced so far. In both, in the order of
     the awards."""
-    complete = season in season_config.COMPLETED_SEASONS
+    complete = season in SEASONS
     assert list(awards) == [a for a in ah.AWARDS if complete or a in awards], season
 
 
@@ -98,8 +98,9 @@ def test_a_season_that_is_not_over_may_have_only_some_awards():
     for part in ({'scorer': [someone]}, {'mvp': [someone], 'second': [someone] + [('Other %s' % c, c, 'AAA', '', True) for c in 'ABCD']}):
         check_awards(running, part)
         check_no_name_twice(running, part)
-        with pytest.raises(AssertionError):
-            check_awards(over, part)
+        for season in (over, ah.FIRST):
+            with pytest.raises(AssertionError):
+                check_awards(season, part)
     check_sizes(running, {'scorer': [someone]})
     for wrong in ({'scorer': [someone], 'mvp': [someone]}, {'sixth': [someone]}):     # out of order, unknown
         with pytest.raises(AssertionError):
