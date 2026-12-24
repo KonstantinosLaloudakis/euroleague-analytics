@@ -220,3 +220,8 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   expect of each player this season (and, once it is over, the next one), each number with a range, who is beating or missing
   it, and a published test on 2012-13 to 2025-26 (average miss 5% to 15% smaller than "same as last year").
   Spec: `superpowers/specs/2026-12-23-projections-design.md`.
+- **Awards and honours** (2026-12-24, branch `feat/awards`): `awards.html` under History, every MVP, Final Four MVP,
+  All-EuroLeague team, Best Defender, Rising Star, Top Scorer and Coach of the Year since 2004-05, each with a source and
+  beside our numbers from 2007-08, plus a Most honours table; honours on Careers, Coaches, Clubs and Seasons pages.
+  `awards_history.py` / `awards.py` / `build_awards.py` write `docs/data/awards/`; new winners are added each May.
+  Spec: `superpowers/specs/2026-12-24-awards-design.md`.

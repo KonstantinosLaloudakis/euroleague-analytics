@@ -1,7 +1,8 @@
 'use strict';
 
 /* Page pieces shared by the Clubs and Seasons pages (styles: club-ui.css): elements, links, tables, finish marks, the story list, tiles,
-   the back and previous/next row, tabs. Needs ClubsCore, PlayerNames and TeamLogos. One browser global, ClubUI. */
+   award winners, the back and previous/next row, tabs. Needs ClubsCore,
+   PlayerNames and TeamLogos. One browser global, ClubUI. */
 (function () {
   const C = ClubsCore;
   const $ = id => document.getElementById(id);
@@ -34,6 +35,18 @@
 
   /* facts = [{kind, text}], text with tokens; deps as for ClubsCore.storyHtml. */
   const storyList = (facts, deps) => '<ol class="cl-story">' + facts.map(s => '<li>' + (markSvg(s.kind) || '<i></i>') + C.storyHtml(s.text, deps) + '</li>').join('') + '</ol>';
+
+  /* ── Award winners ── */
+
+  /* A winner of Honours.club/season: a link to the career or coach page, plain text without a code; "one source" in words.
+     playerLink(w) = the page's link to a career, so that this file needs no player list. */
+  function winnerHtml(w, playerLink) {
+    const name = w.code === null ? esc(w.name)
+      : w.coach ? cellLink('coaches.html?code=' + encodeURIComponent(w.code), esc(w.name)) : playerLink(w);
+    return name + (w.one ? ' <small class="cl-one">one source</small>' : '');
+  }
+  const oneSourceNote = winners => (winners.some(w => w.one)
+    ? '<p class="cl-note">&ldquo;One source&rdquo;: only Wikipedia&rsquo;s list names this winner; we found no second source for it.</p>' : '');
 
   /* ── Tiles and the rating ── */
 
@@ -92,5 +105,5 @@
     show(key);
   }
 
-  window.ClubUI = { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, tilesHtml, RATING_NOTE, topRow, steps, tabs, bindTabs };
+  window.ClubUI = { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, winnerHtml, oneSourceNote, tilesHtml, RATING_NOTE, topRow, steps, tabs, bindTabs };
 })();

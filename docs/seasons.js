@@ -9,12 +9,14 @@ const sn = { index: null, page: null };
 
 const C = ClubsCore;
 const S = SeasonsCore;
-const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, storyList, topRow, steps, tabs, bindTabs, tilesHtml, RATING_NOTE } = ClubUI;
+const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, storyList, winnerHtml, oneSourceNote, topRow, steps, tabs, bindTabs, tilesHtml,
+  RATING_NOTE } = ClubUI;
 
 /* Logo and name, linked to the team's season where that has a page. */
 const teamLink = (code, season, label) => ClubLinks.link(code, season, logo(code) + (label || '<span>' + esc(teamName(code)) + '</span>'), 'cl-link');
 const textLink = (code, season) => ClubLinks.link(code, season, esc(teamName(code)), 'sn-inline');
 const playerLink = p => PlayerLinks.link(p.name, null, { code: p.code });
+const winner = w => winnerHtml(w, p => PlayerLinks.link(p.name, null, { code: p.code }, 'cl-link'));
 const dash = '–';
 
 function setHead(title, sub) {
@@ -102,6 +104,20 @@ function playoffsCard(d) {
   return card('sn-playoffs-h', 'Playoffs', groups.map(g => '<h3>' + g.title + '</h3><ul class="sn-series">' + g.lines.map(line).join('') + '</ul>').join(''));
 }
 
+/* The season's award winners; no card before they are listed. */
+function fillAwards(season) {
+  const won = Honours.season(season), skipped = Honours.notAwarded(season), box = $('sn-awards');
+  if (!won.length && !skipped) return;
+  const awards = [...new Set(won.map(w => w.key))].map(key => {
+    const mine = won.filter(w => w.key === key);
+    return '<div><dt>' + mine[0].label + '</dt>' + mine.map(w => '<dd>' + winner(w) + shortTeam(w.club, season) + '</dd>').join('') + '</div>';
+  }).join('');
+  box.innerHTML = '<h2 id="sn-awards-h">Awards</h2>' + (skipped ? '<p class="cl-lead">Not awarded: the season was stopped.</p>'
+    : '<dl class="sn-awards">' + awards + '</dl>' + oneSourceNote(won))
+    + '<div class="sn-links"><a class="cl-link" href="awards.html">All winners &rarr;</a></div>';
+  box.hidden = false;
+}
+
 function standingsCard(d) {
   const blocks = S.standingsBlocks(d.standings);
   if (!blocks.length) return '';
@@ -186,9 +202,10 @@ function showSeason(d) {
   sn.page = d;
   setHead(C.season(d.season) + ' season', S.formatLine(d.format));
   $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d) + annulledCard(d) + playoffsCard(d)
-    + standingsCard(d) + ratingsCard(d) + leadersCard(d) + bestCard(d) + leagueCard(d);
+    + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d) + leadersCard(d) + bestCard(d) + leagueCard(d);
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);
+  Honours.ready.then(() => fillAwards(d.season));
 }
 
 function showUnknownSeason() {

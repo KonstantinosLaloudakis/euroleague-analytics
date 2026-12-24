@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player);
     setupTabs(player);
     setupSort(player);
+    Honours.ready.then(() => fillHonours(code));   // not awaited
     loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
@@ -63,12 +64,15 @@ function renderHero(player) {
     <div class="hero-card">
       ${avatarHtml}
       <div>
+        <div class="hero-id">
         <div class="hero-name">${PlayerNames.responsiveHtml(player.name)}</div>
         <div class="hero-meta">${[player.position, player.nationality].filter(Boolean).join(' · ')}</div>
         <div class="hero-tags">
           ${current ? `<span class="tag tag-team">${current.team_name || current.team_code}</span>` : ''}
           <span class="tag tag-span">${player.seasons.length} season${player.seasons.length !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
         </div>
+        </div>
+        <ul class="hon-chips hero-honours" id="hero-honours" aria-label="Honours" hidden></ul>
         <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
         <a class="hero-moments" id="hero-moments" hidden></a>
         <a class="hero-shots" id="hero-shots" hidden></a>
@@ -375,6 +379,14 @@ const GC_COLS = [
     ['+/-',  g => g.pm == null ? '\u2014' : (g.pm > 0 ? '+' + g.pm : g.pm), g => g.pm],
 ];
 const GC_PHASES = [['rs', 'Regular season'], ['po', 'Playoffs'], ['ff', 'Final Four']];
+
+// Awards and titles under the name; no box for a player without any.
+function fillHonours(code) {
+    const list = Honours.player(code), el = document.getElementById('hero-honours');
+    if (!list.length || !el) return;
+    el.innerHTML = Honours.chips(list);
+    el.hidden = false;
+}
 
 // "On/off" link in the hero when the on/off page covers him; silent if the index fails to load.
 async function loadOnOffLink(code) {

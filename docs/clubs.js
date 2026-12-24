@@ -8,9 +8,11 @@ const CL_DIR = 'data/clubs/';
 const cl = { index: null, rows: [], activeOnly: false, sort: Object.assign({}, ClubsCore.DEFAULT_SORT), club: null };
 
 const C = ClubsCore;
-const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, topRow, steps, tabs, bindTabs, tilesHtml, RATING_NOTE } = ClubUI;
+const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, winnerHtml, oneSourceNote, topRow, steps, tabs, bindTabs,
+  tilesHtml, RATING_NOTE } = ClubUI;
 const coachLink = c => (c.name ? cellLink('coaches.html?code=' + encodeURIComponent(c.code), esc(c.name)) : 'Unknown');
 const playerLink = p => PlayerLinks.link(p.name, null, { code: p.code });
+const winner = w => winnerHtml(w, p => PlayerLinks.link(p.name, null, { code: p.code }, 'cl-link'));
 
 /* "2009-10 to 2026-27", breaking only around "to". */
 const spanHtml = (f, l) => C.span(f, l).replace(/\d{4}-\d{2}/g, '<span class="cl-nb">$&</span>');
@@ -87,6 +89,43 @@ function storyCard(club) {
     playerLink: code => (club.players[code] ? PlayerLinks.link(club.players[code], PlayerNames.full(club.players[code]), { code }) : null),
   };
   return card('cl-story-h', 'The story', storyList(club.story, deps));
+}
+
+/* ── Honours ──────────────────────────────────────────────────── */
+
+const HONOURS_SHOWN = 10;
+
+/* The club's award winners; no card without any. */
+function fillHonours(code) {
+  const won = Honours.club(code), box = $('cl-honours');
+  if (!won.length) return;
+  const draw = all => {
+    const shown = all ? won : won.slice(0, HONOURS_SHOWN);
+    const body = shown.map(w => '<tr><td class="l">' + C.season(w.season) + '</td><td class="l">' + w.label + '</td><td class="l">' + winner(w) + '</td></tr>').join('');
+    box.innerHTML = '<h2 id="cl-honours-h">Honours</h2><p class="cl-lead">EuroLeague awards to the club&rsquo;s players and coaches since '
+      + C.season(Honours.first()) + '. <a href="awards.html">All winners</a></p>'
+      + table([['Season', 1], ['Award', 1], ['Winner', 1]], body, 'cl-honours')
+      + (shown.length < won.length ? '<button type="button" class="cl-btn cl-honours-all">Show all ' + won.length + '</button>' : '') + oneSourceNote(won);
+  };
+  draw(false);
+  box.hidden = false;
+  box.addEventListener('click', e => {
+    if (!e.target.closest('.cl-honours-all')) return;
+    draw(true);
+    const next = box.querySelectorAll('tbody tr')[HONOURS_SHOWN];   // the button is gone: go on from the first new row
+    const link = next && next.querySelector('a');
+    if (link) link.focus();
+  });
+}
+
+/* The winners of one team-season, in the facts card. */
+function fillSeasonHonours(code, season) {
+  const won = Honours.clubSeason(code, season), box = $('cl-awards');
+  if (!won.length) return;
+  const awards = [...new Set(won.map(w => w.label))].map(label => '<span><small>' + label + '</small> '
+    + won.filter(w => w.label === label).map(winner).join(', ') + '</span>');
+  box.innerHTML = '<dt>Awards</dt><dd>' + awards.join('') + '</dd>';
+  box.hidden = false;
 }
 
 function bestCard(club) {
@@ -218,9 +257,10 @@ function showClub(club) {
   setHead({ title: teamName(club.code), sub: C.headline(club.totals), team: club.code, earlier: C.earlierText(club.earlier, club.totals.titles) });
   const now = club.active && cl.index.current.includes(club.code);
   $('cl-body').innerHTML = topRow(C.url(), 'All clubs', now ? '<a class="cl-btn" href="team.html?team=' + encodeURIComponent(club.code) + '">This season &rarr;</a>' : '')
-    + tilesHtml(C.tiles(club)) + storyCard(club) + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
+    + tilesHtml(C.tiles(club)) + storyCard(club) + '<section class="cl-card" id="cl-honours" aria-labelledby="cl-honours-h" hidden></section>' + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
   bindTabs('cl-leaders', 'cl-tab-', C.LEADERS.map(([k]) => k), leadersTable);
   drawChart(club);
+  Honours.ready.then(() => fillHonours(club.code));
   let width = window.innerWidth;
   window.addEventListener('resize', () => {
     if (window.innerWidth === width) return;   // phones fire resize when the address bar hides
@@ -241,7 +281,7 @@ function factsCard(d) {
     .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
   const notes = C.seasonNotes(r, teamName(d.code)).concat(C.uncoachedText(r.gp, r.coaches) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
   return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(r.coaches.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
-    + (series ? item('Playoff series', series) : '') + '</dl><p class="cl-note" id="cl-greatest" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
+    + (series ? item('Playoff series', series) : '') + '<div id="cl-awards" hidden></div></dl><p class="cl-note" id="cl-greatest" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
 }
 
 function rosterCard(d) {
@@ -330,6 +370,7 @@ async function renderSeason(club, season) {
   });
   fillLineups(d, note);
   fillPlace(d);
+  Honours.ready.then(() => fillSeasonHonours(club.code, season));
 }
 
 function showUnknownClub() {

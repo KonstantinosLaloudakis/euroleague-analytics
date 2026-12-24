@@ -22,6 +22,7 @@
 .cl-head h2 { margin: 0; }
 .cl-mark { display: inline-block; width: 14px; height: 14px; flex-shrink: 0; vertical-align: -2px; }
 .cl-finish { display: inline-flex; align-items: center; gap: 6px; }
+.cl-one { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 .cl-champ { color: var(--accent-gold); font-weight: 700; }
 /* The story: one line per fact, the finish marks in the margin tie it to the chart. */
 .cl-story { list-style: none; margin: 0; padding: 4px 0 0; max-width: 72ch; }

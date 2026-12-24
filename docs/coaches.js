@@ -139,7 +139,8 @@ function headerCard(p) {
   const atLeast = n => co.rows.filter(r => r.gp >= n).length;
   const ranked = atLeast(co.index.min_rank);
   return '<section class="co-card" aria-label="Career record"><ul class="co-teams">'
-    + p.teams.map(t => '<li>' + logo(t, 28) + esc(teamName(t)) + '</li>').join('') + '</ul><div class="co-tiles">'
+    + p.teams.map(t => '<li>' + logo(t, 28) + esc(teamName(t)) + '</li>').join('') + '</ul>'
+    + '<ul class="hon-chips co-honours" id="co-honours" aria-label="Honours" hidden></ul><div class="co-tiles">'
     + tile(c.w + '–' + c.l, 'Wins–losses', C.games(c.gp))
     + tile(C.pctTxt(C.pct(c.w, c.gp)), 'Win %', c.rank_pct ? C.ordinal(c.rank_pct) + ' of ' + ranked + ' with ' + co.index.min_rank + '+ games' : 'ranked from ' + co.index.min_rank + ' games')
     + tile(C.ordinal(c.rank_w), 'Rank in wins', 'of ' + co.rows.length + ' coaches')
@@ -148,6 +149,13 @@ function headerCard(p) {
     + tile(c.titles, c.titles === 1 ? 'Title' : 'Titles', '') + '</div>'
     + '<p class="co-note">Only EuroLeague games since 2007-08 count; earlier seasons and other competitions are not here. '
     + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night.</p></section>';
+}
+
+function fillHonours(code) {
+  const list = Honours.coach(code);
+  if (!list.length) return;
+  $('co-honours').innerHTML = Honours.chips(list);
+  $('co-honours').hidden = false;
 }
 
 function seasonCard(p) {
@@ -252,6 +260,7 @@ function showCoach(p) {
   $('co-body').innerHTML = BACK + headerCard(p) + seasonCard(p) + '<div class="co-two">' + splitsCard(p) + rivalsCard(p) + '</div>' + styleCard(p)
     + '<div id="co-timeouts"></div>' + changesCard(p);
   fillTimeouts(p.code);
+  Honours.ready.then(() => fillHonours(p.code));
 }
 
 async function init() {
