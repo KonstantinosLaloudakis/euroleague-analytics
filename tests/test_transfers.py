@@ -1,0 +1,531 @@
+"""The rules of the Transfers page on small hand-made leagues."""
+from datetime import date, timedelta
+
+import pandas as pd
+
+import projections as pr
+import transfers as tr
+
+OLY, PAN, ZAL = 'OLY', 'PAN', 'ZAL'
+
+
+class League:
+    """Games, rosters, bios and Wikipedia rows. A season is ten games a week apart from 1 October."""
+
+    def __init__(self, current=2030):
+        self.rows, self.rosters, self.bios, self.wiki, self.fixtures = [], {}, {}, {}, {}
+        self.current = current
+        self.names = {}
+
+    def play(self, season, club, *players, games=range(10), pir=10, minutes=20):
+        for i in games:
+            day = (date(season, 10, 1) + timedelta(weeks=i)).isoformat()
+            for p in (*players, f'{club}-fill'):
+                self.rows.append({'season': season, 'gamecode': i * 1000 + sum(map(ord, club)), 'date': day,
+                                  'team': club, 'player_id': p, 'player_name': self.names.get(p, f'{p}, X'),
+                                  'minutes': minutes, 'pts': pir, 'reb': 3, 'ast': 2, 'pir': pir})
+
+    def reg(self, season, player, club, comp='E', start=None, end=None, last='', name=None):
+        season_rosters = self.rosters.setdefault(season, {'E': {}, 'U': {}})
+        season_rosters[comp].setdefault(player, []).append(
+            [club, name or tr.tc.EUROLEAGUE.get(club, (club,))[0], start or f'{season}-09-01',
+             end or f'{season + 1}-06-30', last])
+
+    def bio(self, player, *rows, retired=None):
+        self.bios[player] = {'at': '2030-01-01', 'rows': [list(r) for r in rows], 'retired': retired}
+
+    def row(self, season, player, frm, to, day=None, kind='el'):
+        self.wiki.setdefault(season, {'url': 'u', 'rows': []})['rows'].append(
+            {'date': day or f'{season}-07-01', 'player': player, 'from': frm, 'to': to, 'kind': kind})
+
+    def pg(self):
+        return pd.DataFrame(self.rows).drop_duplicates(['season', 'gamecode', 'team', 'player_id'])
+
+    def sources(self):
+        return {'rosters': self.rosters, 'bios': self.bios, 'wiki': self.wiki, 'fixtures': self.fixtures}
+
+    def moves(self, **kwargs):
+        return tr.moves(self.pg(), self.sources(), self.current, **kwargs)
+
+
+def league(*clubs, seasons=(2009, 2010), **kwargs):
+    """A league where every club plays each of the seasons."""
+    lg = League(**kwargs)
+    for s in seasons:
+        for c in clubs:
+            lg.play(s, c)
+    return lg
+
+
+def side(data, season, club, key):
+    return data[season]['clubs'].get(club, {}).get(key, [])
+
+
+def one(data, season, club, key, player):
+    found = [r for r in side(data, season, club, key) if r['c'] == player]
+    assert len(found) == 1, f'{player} {key} {club} {season}: {found}'
+    return found[0]
+
+
+def nobody(data, season, club, key, player):
+    assert not [r for r in side(data, season, club, key) if r['c'] == player]
+
+
+# ── Moves between EuroLeague clubs ───────────────────────────────────────────
+
+def test_a_move_between_two_clubs_is_one_departure_and_one_arrival():
+    lg = league(OLY, PAN)
+    lg.play(2009, OLY, 'p')
+    lg.play(2010, PAN, 'p')
+    data = lg.moves()
+    out = one(data, 2010, OLY, 'out', 'p')
+    assert (out['k'], out['t'], out['tn'], out['ts'], out['w'], out['gp']) == ('el', PAN, None, None, None, 10)
+    new = one(data, 2010, PAN, 'in', 'p')
+    assert (new['k'], new['f'], new['fn'], new['via'], new['w']) == ('el', OLY, None, None, None)
+    assert (new['gp'], new['mpg'], new['pts'], new['reb'], new['pir'], new['n']) == (10, 20, 10, 3, 10, 'p, X')
+    nobody(data, 2010, PAN, 'out', 'p')
+
+
+def test_two_clubs_in_one_season():
+    lg = league(OLY, PAN, ZAL)
+    lg.play(2009, ZAL, 'p')
+    lg.play(2010, OLY, 'p', games=range(4))
+    lg.play(2010, PAN, 'p', games=range(5, 10))
+    data = lg.moves()
+    assert one(data, 2010, OLY, 'in', 'p')['w'] is None
+    out = one(data, 2010, OLY, 'out', 'p')
+    assert (out['t'], out['w'], out['gp']) == (PAN, 'during', 4)
+    new = one(data, 2010, PAN, 'in', 'p')
+    assert (new['f'], new['w'], new['k'], new['gp']) == (OLY, 'during', 'el', 5)
+
+
+def test_there_and_back_within_one_season():
+    lg = league(OLY, PAN)
+    lg.play(2009, OLY, 'p')
+    lg.play(2010, OLY, 'p', games=range(3))
+    lg.play(2010, PAN, 'p', games=range(3, 6))
+    lg.play(2010, OLY, 'p', games=range(6, 10))
+    data = lg.moves()
+    assert (one(data, 2010, OLY, 'out', 'p')['t'], one(data, 2010, OLY, 'in', 'p')['f']) == (PAN, PAN)
+    assert (one(data, 2010, PAN, 'in', 'p')['f'], one(data, 2010, PAN, 'out', 'p')['t']) == (OLY, OLY)
+
+
+def test_from_a_to_b_and_back_again():
+    lg = league(OLY, PAN, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.play(2010, PAN, 'p')
+    lg.play(2011, OLY, 'p')
+    data = lg.moves()
+    assert one(data, 2011, OLY, 'in', 'p')['f'] == PAN
+    assert one(data, 2011, PAN, 'out', 'p')['t'] == OLY
+
+
+def test_registered_without_playing_leaves_the_season_after():
+    lg = league(OLY, PAN, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.reg(2010, 'p', OLY)
+    lg.play(2011, PAN, 'p')
+    data = lg.moves()
+    nobody(data, 2010, OLY, 'out', 'p')
+    out = one(data, 2011, OLY, 'out', 'p')
+    assert (out['t'], out['gp']) == (PAN, 10)
+    assert one(data, 2011, PAN, 'in', 'p')['f'] == OLY
+
+
+def test_a_stayer_is_in_no_list():
+    lg = league(OLY)
+    lg.play(2009, OLY, 'p')
+    lg.play(2010, OLY, 'p')
+    data = lg.moves()
+    assert not side(data, 2010, OLY, 'in') and not side(data, 2010, OLY, 'out')
+    assert ('p', OLY) in data[2010]['stayed']
+
+
+# ── Clubs new to the EuroLeague, and clubs that left ─────────────────────────
+
+def new_club():
+    lg = league(OLY)
+    lg.play(2010, PAN, 'p')
+    return lg
+
+
+def test_a_new_clubs_eurocup_player_is_already_there():
+    lg = new_club()
+    lg.reg(2009, 'p', PAN, comp='U')
+    data = lg.moves()
+    there = one(data, 2010, PAN, 'there', 'p')
+    assert (there['k'], there['f'], there['w']) == ('out', PAN, None)
+    nobody(data, 2010, PAN, 'in', 'p')
+    assert ('p', PAN) in data[2010]['stayed']
+
+
+def test_a_new_clubs_player_from_a_named_other_club_arrived():
+    lg = new_club()
+    lg.bio('p', (2009, 0, 'Omega City'))
+    new = one(lg.moves(), 2010, PAN, 'in', 'p')
+    assert (new['k'], new['f'], new['fn']) == ('out', None, 'Omega City')
+
+
+def test_a_new_clubs_player_nothing_is_known_about():
+    data = new_club().moves()
+    assert one(data, 2010, PAN, 'there', 'p')['k'] == 'unknown'
+    nobody(data, 2010, PAN, 'in', 'p')
+    assert ('p', PAN) not in data[2010]['stayed']
+
+
+def test_an_arrival_with_no_source_is_not_known():
+    lg = league(OLY)
+    lg.play(2010, OLY, 'p')
+    new = one(lg.moves(), 2010, OLY, 'in', 'p')
+    assert (new['k'], new['f'], new['fn']) == ('unknown', None, None)
+
+
+def test_the_clubs_own_second_team():
+    lg = league(ZAL)
+    lg.play(2010, ZAL, 'p')
+    lg.reg(2010, 'p', ZAL, last='ZALGIRIS-2 KAUNAS')
+    new = one(lg.moves(), 2010, ZAL, 'in', 'p')
+    assert (new['k'], new['f'], new['fn'], new['w']) == ('own', None, None, None)
+
+
+def test_the_own_club_as_last_team_says_nothing_for_an_old_club():
+    lg = league(OLY)
+    lg.play(2010, OLY, 'p')
+    lg.reg(2010, 'p', OLY, last='OLYMPIACOS PIRAEUS')
+    assert one(lg.moves(), 2010, OLY, 'in', 'p')['k'] == 'unknown'
+
+
+def test_a_club_that_dropped_out():
+    lg = league(OLY, PAN, seasons=(2009,))
+    lg.play(2009, PAN, 'gone', 'stays')
+    lg.play(2010, OLY, 'gone')
+    lg.reg(2010, 'stays', PAN, comp='U')
+    data = lg.moves()
+    assert [(r['c'], r['t']) for r in data[2010]['left'][PAN] if r['c'] != f'{PAN}-fill'] == [('gone', OLY)]
+    assert PAN not in data[2010]['clubs']
+
+
+# ── Which source wins ────────────────────────────────────────────────────────
+
+def arrival(lg):
+    lg.play(2010, OLY, 'p')
+    return one(lg.moves(), 2010, OLY, 'in', 'p')
+
+
+def test_two_of_three_sources_agree():
+    lg = league(OLY)
+    lg.reg(2009, 'p', 'XXX', comp='U', name='Omega City')
+    lg.reg(2010, 'p', OLY, last='Sigma Town')
+    lg.bio('p', (2009, 0, 'Sigma Town'))
+    assert arrival(lg)['fn'] == 'Sigma Town'
+
+
+def test_the_eurocup_club_beats_the_roster_feed():
+    lg = league(OLY)
+    lg.reg(2009, 'p', 'XXX', comp='U', name='Omega City')
+    lg.reg(2010, 'p', OLY, last='Sigma Town')
+    assert arrival(lg)['fn'] == 'Omega City'
+
+
+def test_a_later_dated_club_beats_the_eurocup_club():
+    lg = league(OLY)
+    lg.reg(2009, 'p', 'XXX', comp='U', name='Omega City')
+    lg.bio('p', (2009, 1, 'Sigma Town'))
+    assert arrival(lg)['fn'] == 'Sigma Town'
+
+
+def test_a_roster_row_names_its_club_by_the_name_not_the_league_code():
+    lg = league(OLY)
+    lg.reg(2009, 'p', 'DYR', comp='U', name='BC Triumph Lyubertsy')
+    new = arrival(lg)
+    assert (new['f'], new['fn']) == (None, 'Triumph Lyubertsy')
+
+
+def test_a_wikipedia_row_is_matched_by_name():
+    lg = league(OLY)
+    lg.names['p'] = 'SHÖRT, T.J.'
+    lg.row(2010, 'T. J. Short', 'Omega City', 'Olympiacos', kind='in')
+    assert arrival(lg)['fn'] == 'Omega City'
+
+
+def test_two_players_of_one_name_are_matched_by_the_club_or_not_at_all():
+    lg = league(OLY, PAN)
+    lg.names.update(p='SMITH, JOHN', q='SMITH, JOHN')
+    lg.play(2009, PAN, 'q')
+    lg.play(2010, PAN, 'q')
+    lg.row(2010, 'John Smith', 'Omega City', 'Olympiacos', kind='in')
+    assert arrival(lg)['fn'] == 'Omega City'        # q had nothing to do with Olympiacos or Omega City
+
+    lg = league(OLY)
+    lg.names.update(p='SMITH, JOHN', q='SMITH, JOHN')
+    lg.play(2010, OLY, 'q')
+    lg.row(2010, 'John Smith', 'Omega City', 'Olympiacos', kind='in')
+    assert arrival(lg)['k'] == 'unknown'
+
+
+def test_a_fix_beats_everything(monkeypatch):
+    lg = league(OLY, PAN)
+    lg.play(2009, PAN, 'p')
+    monkeypatch.setitem(tr.FIXES, (2010, 'p', 'from'), ('Sigma Town', 'https://example.org'))
+    monkeypatch.setitem(tr.FIXES, (2010, 'p', 'to'), ('retired', 'https://example.org'))
+    new = arrival(lg)
+    assert (new['k'], new['f'], new['fn']) == ('out', None, 'Sigma Town')
+    assert one(lg.moves(), 2010, PAN, 'out', 'p')['k'] == 'retired'
+
+
+def test_via_between_two_euroleague_clubs_only_when_dated():
+    def moved(*rows):
+        lg = league(OLY, PAN)
+        lg.play(2009, PAN, 'p')
+        lg.bio('p', *rows)
+        return arrival(lg)
+
+    assert moved((2010, 0, 'Sigma Town'), (2010, 0, 'Olympiacos'))['via'] is None
+    new = moved((2010, 8, 'Sigma Town'), (2010, 9, 'Olympiacos'))
+    assert (new['k'], new['f'], new['via']) == ('el', PAN, [None, 'Sigma Town'])
+
+
+def test_disagreements_are_listed():
+    lg = league(OLY, seasons=(2016, 2017))
+    lg.play(2017, OLY, 'p')
+    lg.reg(2016, 'p', 'XXX', comp='U', name='Omega City')
+    lg.reg(2017, 'p', OLY, last='Sigma Town')
+    found = []
+    lg.moves(review=found)
+    assert found == [{'season': 2017, 'player': 'p', 'n': 'p, X', 'min': 20.0, 'c': OLY, 'side': 'from',
+                      'said': {'eurocup': 'Omega City', 'feed': 'Sigma Town'}, 'chose': 'Omega City'}]
+
+
+# ── Where a departed player went ─────────────────────────────────────────────
+
+def left(lg, season=2010):
+    return one(lg.moves(), season, OLY, 'out', 'p')
+
+
+def test_the_next_club_from_a_later_season_says_so():
+    lg = league(OLY, seasons=(2009, 2010, 2011, 2012))
+    lg.play(2009, OLY, 'p')
+    lg.bio('p', (2009, 0, 'Olympiacos'), (2011, 0, 'Sigma Town'))
+    out = left(lg)
+    assert (out['k'], out['tn'], out['ts']) == ('out', 'Sigma Town', 2011)
+
+
+def test_the_next_club_in_the_euroleague_two_seasons_later():
+    lg = league(OLY, PAN, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.play(2011, PAN, 'p')
+    out = left(lg)
+    assert (out['k'], out['t'], out['ts']) == ('el', PAN, 2011)
+
+
+def test_retired_and_not_known():
+    lg = league(OLY)
+    lg.play(2009, OLY, 'p')
+    assert (left(lg)['k'], left(lg)['t'], left(lg)['tn'], left(lg)['ts']) == ('unknown', None, None, None)
+    lg.bio('p', retired=2009)
+    assert left(lg)['k'] == 'retired'
+
+
+def test_a_club_he_came_back_to_is_not_where_he_went():
+    lg = league(OLY, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.play(2011, OLY, 'p')
+    assert left(lg)['k'] == 'unknown'
+
+
+# ── Timing ───────────────────────────────────────────────────────────────────
+
+def late(start=None):
+    lg = league(OLY)
+    lg.play(2010, OLY, 'p', games=range(8, 10))
+    if start:
+        lg.reg(2010, 'p', OLY, start=start)
+    return one(lg.moves(), 2010, OLY, 'in', 'p')
+
+
+def test_an_undated_first_game_after_the_eighth_is_unclear():
+    assert late()['w'] == 'unclear'
+
+
+def test_a_dated_signing_during_the_season():
+    assert late(start='2010-11-20')['w'] == 'during'
+
+
+def test_a_dated_signing_who_played_within_a_month_has_no_mark():
+    lg = league(OLY)
+    lg.play(2010, OLY, 'p', games=range(3, 10))
+    lg.reg(2010, 'p', OLY, start='2010-10-15')
+    assert one(lg.moves(), 2010, OLY, 'in', 'p')['w'] is None
+
+
+def test_leaving_during_the_season_needs_a_date_and_is_not_listed_again():
+    lg = league(OLY, seasons=(2009, 2010, 2011))
+    lg.play(2010, OLY, 'p', games=range(4))
+    lg.bio('p', (2010, 11, 'Sigma Town'))
+    data = lg.moves()
+    out = one(data, 2010, OLY, 'out', 'p')
+    assert (out['w'], out['k'], out['tn'], out['gp']) == ('during', 'out', 'Sigma Town', 4)
+    nobody(data, 2011, OLY, 'out', 'p')
+
+
+def test_a_date_before_his_last_game_is_not_a_departure():
+    lg = league(OLY, seasons=(2009, 2010, 2011))
+    lg.play(2010, OLY, 'p')
+    lg.bio('p', (2010, 11, 'Sigma Town'))
+    data = lg.moves()
+    nobody(data, 2010, OLY, 'out', 'p')
+    assert one(data, 2011, OLY, 'out', 'p')['w'] is None
+
+
+def test_annulled_games_still_count_as_playing_for_the_club():
+    lg = league(OLY, 'CSK', seasons=(2021, 2022))
+    lg.play(2021, 'CSK', 'p')
+    lg.play(2022, OLY, 'p')
+    data = lg.moves()
+    assert one(data, 2022, OLY, 'in', 'p')['f'] == 'CSK'
+
+
+# ── The current season ───────────────────────────────────────────────────────
+
+def current():
+    lg = league(OLY, seasons=(2009,), current=2010)
+    lg.play(2009, OLY, 'stays', 'gone')
+    return lg
+
+
+def register(lg):
+    for p in ('stays', f'{OLY}-fill', *(f'r{i}' for i in range(8))):
+        lg.reg(2010, p, OLY)
+
+
+def test_current_departures_come_from_the_roster_not_the_games():
+    lg = current()
+    lg.play(2010, OLY, games=range(2))
+    register(lg)
+    assert [r['c'] for r in side(lg.moves(), 2010, OLY, 'out')] == ['gone']
+
+
+def test_no_departures_while_a_club_has_no_roster():
+    lg = current()
+    assert 2010 not in lg.moves()
+    lg.play(2010, OLY, games=range(2))
+    lg.reg(2010, f'{OLY}-fill', OLY)        # a roster hardly begun
+    assert not side(lg.moves(), 2010, OLY, 'out')
+
+
+def test_after_a_rollover_the_roster_alone_gives_departures():
+    lg = current()
+    register(lg)
+    data = lg.moves()
+    assert [r['c'] for r in side(data, 2010, OLY, 'out')] == ['gone']
+    assert not side(data, 2010, OLY, 'in')
+
+
+# ── How it turned out ────────────────────────────────────────────────────────
+
+def history_league():
+    """OLY, PAN and ZAL from 2009 to 2014; twelve regulars who stay, so a fit exists."""
+    lg = league(OLY, PAN, ZAL, seasons=range(2009, 2015))
+    for s in range(2009, 2015):
+        for i in range(12):
+            lg.play(s, OLY, f's{i}', pir=4 + i + (s + i) % 3)
+    for s in range(2009, 2012):
+        lg.play(s, PAN, 'mover', pir=12)
+    lg.play(2012, OLY, 'mover', pir=7)
+    lg.play(2013, OLY, 'mover', pir=8, games=range(5))
+    lg.play(2013, PAN, 'mover', pir=8, games=range(5, 10))
+    return lg
+
+
+def compared(lg):
+    data = lg.moves()
+    return data, tr.compare(data, lg.pg(), {})
+
+
+def test_the_projection_is_that_of_the_projections_page():
+    lg = history_league()
+    data, records = compared(lg)
+    table = pr.season_table(lg.pg().sort_values(['season', 'date', 'gamecode'], kind='stable'), {})
+    hist = pr.history(table, pr.league_average(table), {}, 'pir', 2014)
+    r = hist[(hist['season'] == 2012) & (hist['player'] == 'mover')].iloc[0]
+    row = one(data, 2012, OLY, 'in', 'mover')
+    assert (row['p'], row['d']) == (round(r['p'], 1), round(7 - r['p'], 1))
+    (rec,) = [x for x in records if x['c'] == 'mover']
+    assert (rec['group'], rec['s'], rec['t'], rec['f'], rec['a']) == ('move', 2012, OLY, PAN, 7)
+    assert rec['miss'] == 7 - r['p']
+    assert {x['group'] for x in records} == {'move', 'stay'}
+
+
+def test_no_comparison_in_a_two_club_season():
+    data, records = compared(history_league())
+    assert one(data, 2013, PAN, 'in', 'mover')['p'] is None
+    assert not [x for x in records if x['c'] == 'mover' and x['s'] == 2013]
+
+
+def test_results_leave_out_the_open_season():
+    _, records = compared(history_league())
+    full, short = tr.results(records, None), tr.results(records, 2014)
+    assert (full['first'], full['last']) == (2012, 2014) and short['last'] == 2013
+    stay = full['groups']['stay']
+    mean = sum(x['miss'] for x in records if x['group'] == 'stay') / stay['n']
+    assert stay['mean'] == round(mean, 2) and stay['low'] < mean < stay['high'] and stay['miss'] > 0
+    assert full['groups']['back'] == {'n': 0, 'mean': None, 'miss': None, 'low': None, 'high': None}
+    assert full['above'] == []                                  # 'mover' fell short of a projection
+    (short_of,) = full['below']
+    assert list(short_of) == ['s', 'c', 'n', 'f', 'fn', 't', 'p', 'a', 'd']
+    assert short_of['c'] == 'mover' and short_of['d'] < 0
+
+
+def test_the_moves_of_each_player():
+    lg = league(OLY, PAN)
+    lg.play(2009, OLY, 'p')
+    lg.play(2010, PAN, 'p', games=range(4))
+    lg.play(2010, OLY, 'p', games=range(5, 10))
+    got = tr.players(lg.moves())['p']
+    assert got == [[2010, 'out', OLY, 'el', PAN, None, None], [2010, 'in', PAN, 'el', OLY, None, None],
+                   [2010, 'out', PAN, 'el', OLY, None, 'during'], [2010, 'in', OLY, 'el', PAN, None, 'during']]
+
+
+def test_an_in_season_move_from_a_club_new_that_season_is_from_the_euroleague():
+    lg = league(OLY)
+    lg.play(2010, PAN, 'p', games=range(4))
+    lg.play(2010, OLY, 'p', games=range(5, 10))
+    assert one(lg.moves(), 2010, OLY, 'in', 'p')['k'] == 'el'
+
+
+def test_a_eurocup_registration_with_the_club_means_he_was_there():
+    lg = league(OLY, PAN)
+    lg.reg(2009, 'p', OLY, comp='U')          # the club went on to the EuroCup that season
+    lg.play(2010, OLY, 'p')
+    data = lg.moves()
+    nobody(data, 2010, OLY, 'in', 'p')
+    assert ('p', OLY) in data[2010]['stayed']
+
+
+def test_a_dated_departure_from_an_expelled_club_after_its_last_game():
+    lg = league(OLY, seasons=(2021, 2022))
+    lg.play(2021, OLY, games=range(30))                  # the season goes on into April
+    lg.play(2021, 'CSK', 'p', games=range(3))
+    lg.bio('p', (2021, 3, 'Sigma Town'))
+    out = one(lg.moves(), 2021, 'CSK', 'out', 'p')
+    assert (out['w'], out['tn']) == ('during', 'Sigma Town')
+
+
+def test_via_a_club_dated_in_the_month_of_the_last_game():
+    lg = league(OLY, PAN)
+    lg.play(2009, PAN, 'p', games=range(4))         # last game on 22 October
+    lg.bio('p', (2009, 10, 'Sigma Town'), (2010, 0, 'Olympiacos'))
+    assert arrival(lg)['via'] == [None, 'Sigma Town']
+
+
+def test_the_bios_order_dates_one_club_closer_than_a_spell_elsewhere():
+    lg = league(OLY, seasons=(2009, 2010, 2011))
+    lg.play(2009, OLY, 'p')
+    lg.reg(2010, 'p', 'XXX', comp='U', start='2011-01-20', name='Omega City')
+    lg.bio('p', (2009, 0, 'Olympiacos'), (2010, 0, 'Sigma Town'), (2010, 0, 'Omega City'))
+    assert left(lg)['tn'] == 'Sigma Town'
+
+    lg = league(OLY)
+    lg.reg(2009, 'p', 'XXX', comp='U', name='Omega City')
+    lg.bio('p', (2008, 0, 'Omega City'), (2009, 0, 'Sigma Town'), (2010, 0, 'Olympiacos'))
+    assert arrival(lg)['fn'] == 'Sigma Town'

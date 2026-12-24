@@ -57,6 +57,12 @@ def test_projections_run_after_the_box_scores_birth_dates_and_impact():
         assert order.index(step) < order.index('build_projections.py')
 
 
+def test_transfers_are_built_right_after_the_projections():
+    order = _step_order()
+    assert order.index('fetch_transfers.py') < order.index('build_transfers.py')
+    assert order.index('build_transfers.py') == order.index('build_projections.py') + 1
+
+
 def test_transfer_sources_are_fetched_after_the_box_scores():
     order = _step_order()
     assert order.index('fetch_player_games.py') < order.index('fetch_birth_dates.py') < order.index('fetch_transfers.py')
@@ -73,7 +79,7 @@ def test_refresh_workflow_commits_the_coach_caches():
 def test_commit_flag_stages_the_history_pages():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     staged = re.findall(r"'docs/data/([a-z_]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
-    assert {'awards', 'clubs', 'coaches', 'season_pages', 'series', 'timeouts', 'twins'} <= set(staged)
+    assert {'awards', 'clubs', 'coaches', 'season_pages', 'series', 'timeouts', 'transfers', 'twins'} <= set(staged)
 
 
 def test_impact_ratings_run_before_rapm():
