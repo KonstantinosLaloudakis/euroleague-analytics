@@ -342,3 +342,36 @@ test('Projections: one link to Transfers, only when its data is there', async ()
   assert.equal(waiting.body, p.body);
   assert.ok(waiting.el('pj-moves').hidden);
 });
+
+/* ── One move told once ───────────────────────────────────────── */
+
+test('lines: a departure and the later arrival at that club are one line, nothing lost', async () => {
+  global.TEAM_NAMES = { OLY: 'Olympiacos', PAN: 'Panathinaikos', BAR: 'Barcelona' };
+  const at = (row, ts) => [...row, ts];
+  const { moves } = helper({ 'transfers/players.json': {
+    A: [at(move(2014, 'out', 'OLY', 'el', 'PAN'), 2015), move(2015, 'in', 'PAN', 'el', 'OLY')],
+    B: [at(move(2020, 'out', 'OLY', 'el', 'PAN'), 2021), move(2021, 'in', 'PAN', 'el', 'OLY', null, 'during')],
+    C: [move(2025, 'out', 'OLY', 'out', 'PAN'), move(2026, 'in', 'PAN', 'out', 'OLY')],
+    D: [move(2019, 'out', 'OLY', 'el', 'PAN', null, null, [null, 'Vechta']), move(2019, 'in', 'PAN', 'out', null, 'Vechta', 'during')],
+    E: [at(move(2014, 'out', 'OLY', 'el', 'PAN'), 2015), move(2015, 'in', 'PAN', 'el', 'OLY', null, null, [null, 'Aris'])],
+    F: [move(2010, 'out', 'OLY', 'el', 'PAN'), move(2011, 'in', 'PAN', 'out', null, 'Mariupol', 'during')],
+    G: [at(move(2014, 'out', 'OLY', 'el', 'PAN'), 2015), move(2015, 'in', 'BAR', 'el', 'OLY')],
+  } });
+  await moves.ready;
+  const lines = code => moves.lines(code).map(l => [l.season, l.text]);
+  assert.deepEqual(lines('A'), [[2014, 'Left Olympiacos, next at Panathinaikos in 2015-16']]);
+  assert.deepEqual(lines('B'), [[2020, 'Left Olympiacos, next at Panathinaikos in 2021-22 (joined during that season)']]);
+  assert.deepEqual(lines('C'), [[2025, 'Left Olympiacos for Panathinaikos; played for them in the EuroLeague from 2026-27']]);
+  assert.deepEqual(lines('D'), [[2019, 'Left Olympiacos for Panathinaikos, via Vechta (joined during the season)']]);
+  assert.deepEqual(lines('E'), [[2014, 'Left Olympiacos, next at Panathinaikos in 2015-16, via Aris']]);
+  assert.equal(lines('F').length, 2);
+  assert.equal(lines('G').length, 2);
+  delete global.TEAM_NAMES;
+});
+
+test('Clubs: a club new to the EuroLeague does not promise departures from before it joined', async () => {
+  const fresh = { c: 'OLY', in: [row('A', 'ADAMS, AL', 20)], out: [], there: [], new: true };
+  const p = await open(CLUB, SEASON, { ...FILES, 'transfers/2012.json': season([fresh]) });
+  assert.match(textOf(p.el('cl-moves').innerHTML), /Departures from before it joined the EuroLeague are not covered\./);
+  assert.doesNotMatch(textOf(p.el('cl-moves').innerHTML), /No departures listed/);
+});

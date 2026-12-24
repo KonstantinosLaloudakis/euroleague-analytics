@@ -15,6 +15,7 @@ import os
 import re
 import unicodedata
 from collections import Counter
+from contextlib import contextmanager
 
 CONSTANTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs', 'constants.js')
 
@@ -1093,21 +1094,23 @@ def _parse(table):
 EUROLEAGUE = _parse(_EUROLEAGUE)
 OUTSIDE = _parse(_OUTSIDE)
 
+NAME_LIMIT = 60         # characters of a club name no table knows
+
 _names = None
 
 
 def team_name(code):
-    """The site's plain name of a EuroLeague club code."""
+    """The site's plain name of a EuroLeague club code; the code itself for a club docs/constants.js does not list."""
     global _names
     if _names is None:
         with open(CONSTANTS, encoding='utf-8') as f:
             block = re.search(r'const TEAM_NAMES = \{(.*?)\n\};', f.read(), re.S).group(1)
         _names = dict(re.findall(r"(\w{3}):'([^']*)'", block))
-    return _names[code]
+    return _names.get(code, code)
 
 
 def _result(key):
-    return (key, team_name(key)) if key in EUROLEAGUE else (None, key)
+    return (key, team_name(key)) if key in EUROLEAGUE or key in _EXTRA else (None, key)
 
 
 def _build_index():
@@ -1120,7 +1123,25 @@ def _build_index():
 
 
 _INDEX = _build_index()
+_EXTRA = set()          # codes `also` has added for the length of a run
 _OWN = {fold(v): code for code, variants in OWN.items() for v in variants}
+
+
+@contextmanager
+def also(aliases):
+    """For the length of a run: these folded names ({name: code}) are the clubs with these codes, for clubs the tables
+    do not list. A name of a club in EUROLEAGUE stays that club."""
+    before = dict(_INDEX)
+    for f, code in aliases.items():
+        if _INDEX.get(f) not in EUROLEAGUE:
+            _INDEX[f] = code
+            _EXTRA.add(code)
+    try:
+        yield
+    finally:
+        _INDEX.clear()
+        _INDEX.update(before)
+        _EXTRA.clear()
 
 
 def _tidy(text):
@@ -1128,6 +1149,13 @@ def _tidy(text):
     if s.isupper() or s.islower():
         s = ' '.join(w.capitalize() for w in s.split())
     return s
+
+
+def _short(name):
+    """A name nobody's table knows is shown as the source writes it, cut at a word when it is very long."""
+    if len(name) <= NAME_LIMIT:
+        return name
+    return name[:NAME_LIMIT - 1].rsplit(' ', 1)[0].rstrip(' .,;:-') + '\u2026'
 
 
 def _youth_of(f):
@@ -1160,7 +1188,7 @@ def club(text, season=None):
         return (None, f'{_result(parent)[1]} (youth or second team)')
     if _COLLEGE.search(f):
         return None
-    return (None, _tidy(text))
+    return (None, _short(_tidy(text)))
 
 
 def same(a, b):

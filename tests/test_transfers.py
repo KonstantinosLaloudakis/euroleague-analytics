@@ -761,3 +761,57 @@ def test_a_club_he_first_plays_for_two_seasons_later_is_not_that_move():
     lg.play(2011, OLY, 'p')
     lg.bio('p', (2009, 0, 'Panathinaikos'), (2009, 11, 'Olympiacos'))
     assert one(lg.moves(), 2009, PAN, 'out', 'p')['w'] == 'during'
+
+
+# ── Clubs the site does not know yet ─────────────────────────────────────────
+
+def test_a_code_the_site_has_no_name_for_does_not_stop_the_build():
+    assert tr.tc.team_name('ZZX') == 'ZZX'
+    lg = league(OLY, 'ZZX')
+    lg.play(2009, 'ZZX', 'p')
+    lg.play(2010, OLY, 'p')
+    lg.play(2009, OLY, 'q')
+    lg.play(2010, 'ZZX', 'q')
+    data = lg.moves()
+    assert one(data, 2010, OLY, 'in', 'p')['f'] == 'ZZX'
+    assert one(data, 2010, OLY, 'out', 'q')['t'] == 'ZZX'
+
+
+def test_a_new_clubs_own_roster_name_is_the_club_itself():
+    lg = league(OLY)
+    for p in ('a', 'b'):
+        lg.play(2010, 'ZZX', p)
+        lg.reg(2010, p, 'ZZX', name='Zzyx Istanbul', last='ZZYX ISTANBUL')
+    lg.bio('b', (2009, 0, 'Zzyx Istanbul'), (2010, 0, 'Zzyx Istanbul'))
+    data = lg.moves()
+    assert not side(data, 2010, 'ZZX', 'in')
+    assert [(r['c'], r['f']) for r in side(data, 2010, 'ZZX', 'there') if 'fill' not in r['c']] == [('a', 'ZZX'), ('b', 'ZZX')]
+    assert tr.tc.club('Zzyx Istanbul') == (None, 'Zzyx Istanbul')       # nothing is remembered after the run
+
+
+def test_a_known_clubs_name_on_an_unknown_code_is_that_club_for_the_run():
+    lg = league(OLY)
+    lg.play(2010, 'ZZX', 'a')
+    lg.reg(2010, 'a', 'ZZX', name='Hapoel Holon', last='HAPOEL HOLON')
+    assert one(lg.moves(), 2010, 'ZZX', 'there', 'a')['f'] == 'ZZX'
+    assert tr.tc.club('Hapoel Holon')[0] is None
+
+
+# ── A later next club ────────────────────────────────────────────────────────
+
+def test_a_source_of_the_later_season_before_the_box_scores_club_wins():
+    lg = league(OLY, PAN, seasons=(2009, 2010, 2011))
+    lg.play(2009, PAN, 'p')
+    lg.play(2011, OLY, 'p', games=range(5, 10))
+    lg.bio('p', (2009, 0, 'Panathinaikos'), (2011, 0, 'Omega City'), (2011, 11, 'Olympiacos'))
+    lg.reg(2011, 'p', 'XXX', comp='U', name='Omega City')
+    lg.reg(2011, 'p', OLY)
+    data = lg.moves()
+    out = one(data, 2010, PAN, 'out', 'p')
+    assert (out['k'], out['t'], out['tn'], out['ts']) == ('out', None, 'Omega City', 2011)
+    assert one(data, 2011, OLY, 'in', 'p')['fn'] == 'Omega City'
+
+
+def test_a_long_unknown_club_name_is_cut():
+    name = 'Sportsclub of the very long municipal basketball association of Omega City and its surroundings'
+    assert len(tr.tc.club(name)[1]) <= 60 and tr.tc.club(name)[1].endswith('…')

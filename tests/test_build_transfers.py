@@ -3,7 +3,7 @@ import json
 import pytest
 
 import build_transfers as bt
-from tests.test_build_clubs import coach_file, put, round_robin, write
+from tests.test_build_clubs import coach_file, game, put, round_robin, write
 
 
 def sources(root, season):
@@ -47,7 +47,7 @@ def test_the_files(root, monkeypatch):
     assert sorted(p.name for p in out(root).iterdir()) == ['2017.json', '2018.json', 'index.json', 'players.json',
                                                           'results.json']
     index = read(root, 'index.json')
-    assert list(index) == ['season', 'seasons', 'first_projection', 'wiki', 'over']
+    assert list(index) == ['season', 'seasons', 'first_projection', 'wiki', 'over', 'started']
     assert (index['season'], index['seasons'], index['first_projection'], index['over']) == (2018, [2018, 2017], 2012,
                                                                                            False)
     assert index['wiki']['2017'] == 'https://example.org/2017'
@@ -88,3 +88,44 @@ def test_review_prints_the_disagreements(root, capsys):
     assert len(capsys.readouterr().out.strip().splitlines()) == 1
     assert bt.main(['--review']) == 0
     assert 'disagreement' in capsys.readouterr().out
+
+
+def test_an_unexpected_error_keeps_the_old_files(root, monkeypatch, capsys):
+    assert bt.main([]) == 0
+    before = stamps(root)
+
+    def boom(*args, **kwargs):
+        raise KeyError('ZZX')
+
+    monkeypatch.setattr(bt.tr, 'moves', boom)
+    assert bt.main([]) == 0
+    assert stamps(root) == before
+    err = capsys.readouterr().err
+    assert 'WARNING' in err and 'Traceback' in err and 'ZZX' in err
+
+
+def test_nothing_is_half_written(root, monkeypatch, capsys):
+    assert bt.main([]) == 0
+    before = stamps(root)
+    monkeypatch.setattr(bt.tr, 'players', lambda data: {'x': []})
+    monkeypatch.setattr(bt.tr, 'results', lambda *a: {'x': object()})
+    assert bt.main([]) == 0
+    assert stamps(root) == before
+    assert 'Traceback' in capsys.readouterr().err
+
+
+def test_a_club_new_this_season_is_marked(root, monkeypatch):
+    monkeypatch.setattr(bt.tr, 'FIRST', 2017)
+    write(root, 2018, round_robin(2018) + game(2018, 99, 'DDD', 'AAA', 70, 60))
+    assert bt.main([]) == 0
+    clubs_ = {c['c']: c.get('new', False) for c in read(root, '2018.json')['clubs']}
+    assert clubs_ == {'AAA': False, 'BBB': False, 'CCC': False, 'DDD': True}
+    assert read(root, 'index.json')['started'] is True
+
+
+def test_unknown_club_names_of_this_season_are_printed(root, capsys):
+    put(root / 'data_cache' / 'transfers' / 'bios.json',
+        {'x': {'at': '2018-01-01', 'rows': [], 'retired': None}})
+    assert bt.season_unknown({'clubs': {'AAA': {'in': [{'fn': 'Zzyx Town', 'via': [None, 'Qwop']}],
+                                                'out': [{'tn': 'Olympiacos', 'via': None}], 'there': []}},
+                              'left': {}}) == ['Qwop', 'Zzyx Town']

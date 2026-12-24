@@ -803,11 +803,29 @@ def _player_season(f, data, season, player, review):
             out(club, gp, gone, 'during')
 
 
+def roster_names(sources):
+    """{folded name: code} of the clubs the table does not list, as their own EuroLeague roster rows name them."""
+    out = {}
+    for season in sorted(sources['rosters'], key=int):
+        for rows in sources['rosters'][season].get('E', {}).values():
+            for code, name, *_ in rows:
+                if code not in tc.EUROLEAGUE and tc.fold(name):
+                    out[tc.fold(name)] = code
+    return out
+
+
 def moves(pg, sources, current, review=None):
-    """{season: {'clubs': {code: {'in', 'out', 'there'}}, 'left': {code: [out]}, 'stayed': {(player, club)},
+    """{season: {'clubs': {code: {'in', 'out', 'there'}}, 'left': {code: [out]}, 'stayed': {(player, club)}, 'new':
+    {clubs that were not in the season before},
     'log': [(player, 'in' | 'out', club, row)]}} from FIRST on. An arrival or `there` row is {c, n, gp, mpg, pts, reb,
     pir, k, f, fn, via, w, p, d}, a departure {c, n, gp, k, t, tn, ts, via, w}. Players without a name (never played a EuroLeague game)
-    are not listed. `review` = a list to collect the disagreements between sources in."""
+    are not listed. `review` = a list to collect the disagreements between sources in. A club the table of names does
+    not list is also known by the name its own roster rows carry."""
+    with tc.also(roster_names(sources)):
+        return _moves(pg, sources, current, review)
+
+
+def _moves(pg, sources, current, review):
     f = Facts(pg, sources, current)
     out = {}
     for season in range(min(f.stints, default=FIRST), current + 1):
@@ -815,14 +833,31 @@ def moves(pg, sources, current, review=None):
         players = sorted(p for p in players if p in f.names)
         if season >= FIRST and season in f.clubs:
             data = {'clubs': {c: {'in': [], 'out': [], 'there': []} for c in sorted(f.clubs[season])}, 'left': {},
-                    'stayed': set(), 'log': []}
+                    'stayed': set(), 'log': [], 'new': f.clubs[season] - f.clubs.get(season - 1, set())}
             for player in players:
                 _player_season(f, data, season, player, review)
             out[season] = data
         held = {p: hold(f, season, p, f.held.get(p, {})) for p in players}
         f.registrations = {p: also_registered(f, season, p) for p in players}
         f.held = {p: h for p, h in held.items() if h}
+    agree_later(f, out)
     return out
+
+
+def agree_later(f, data):
+    """A departure whose next club is taken from a later season's box scores (`ts`): when the arrival there says he
+    came from another club, one he was not at before the club he left, that club is where he went first."""
+    for season, d in data.items():
+        for player, side, club, row in d['log']:
+            if side != 'out' or not row['ts'] or fix_claim(season, player, 'to'):
+                continue
+            new = next((r for p, s, c, r in data.get(row['ts'], {}).get('log', ())
+                        if (p, s, c) == (player, 'in', row['t'])), None)
+            if not new or new['k'] in ('own', 'unknown') or new['f'] == club:
+                continue
+            came = Claim('arrival', CLOSER, False, new['f'], new['fn'] or tc.team_name(new['f']), '')
+            if not known_before(f, row['ts'], player, club, came):
+                row.update(k=new['k'], t=new['f'], tn=new['fn'], via=None)
 
 
 def players(data):

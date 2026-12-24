@@ -97,6 +97,22 @@
       return 'Joined ' + club(r[2]) + (text === 'previous club not known' ? ', ' : ' ') + text + during(r);
     }
 
+    /* What the arrival `r` adds to the line of the departure `gone` just above, when the two tell one move: he arrived at
+       the club the departure names, from the club left or the one he went through. null when they are two moves. */
+    function joinedTo(gone, r) {
+      const clubOf = (code, name) => C.clubName(code, name);
+      const between = gone[7] && clubOf(gone[7][0], gone[7][1]);
+      const from = r[4] || r[5] ? clubOf(r[4], r[5]) : null;
+      if (!gone[4] || gone[4] !== r[2] || (gone[8] && gone[8] !== r[0]) || (r[4] !== gone[2] && !(between && from === between))) return null;
+      const added = r[7] && !between && clubOf(r[7][0], r[7][1]);
+      let text = added ? ', via ' + added : '';
+      const joined = r[6] === 'during' && gone[6] !== 'during';
+      if (gone[8]) text += r[6] === 'during' ? ' (joined during that season)' : '';
+      else if (r[0] > gone[0]) text += '; played for them in the EuroLeague from ' + T.season(r[0]);
+      else if (joined) text += ' (joined during the season)';
+      return text;
+    }
+
     /* A player's career in moves, oldest first: [{season, text}]. A move between two EuroLeague clubs is stored as a departure
        and an arrival of the same season, and is one line; the two need not have the same `k`, when one of the clubs was not in
        the EuroLeague the season before. */
@@ -111,6 +127,12 @@
         used.add(i);
         const j = r[4] ? partner(r, i) : -1;
         if (j < 0) {
+          const added = before && r[1] === 'in' ? joinedTo(before, r) : null;
+          if (added !== null) {
+            out[out.length - 1].text += added;
+            before = null;
+            return;
+          }
           out.push({ season: r[0], text: r[1] === 'out' ? departure(r) : arrival(r, before) });
           before = r[1] === 'out' ? r : null;
           return;
@@ -166,7 +188,7 @@
       return '<h2 id="cl-moves-h">In and out</h2><p class="cl-lead">Who arrived for ' + T.season(season) + ' and who had gone' + (open ? ', so far' : '') + '. '
         + '<a href="' + esc(C.url({ season, team: entry.c })) + '">On the Transfers page &rarr;</a></p>'
         + '<div class="cl-two">' + part('In', ins, arrived, C.noArrivals(open))
-        + part('Out', outs, left, 'No departures listed' + (open ? ' yet.' : '.')) + '</div>'
+        + part('Out', outs, left, C.noDepartures(entry.new, open)) + '</div>'
         + names('Already at the club', already) + names('Not known whether already at the club', unsure);
     }
 

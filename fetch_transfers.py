@@ -8,9 +8,11 @@
 Only facts are stored (player, club, season, date, link), never the text of a bio or an article.
 
 The default run (the nightly refresh) reads the current season's rosters and article and at most BIO_LIMIT bios: new
-players first, then those read longest ago and more than BIO_DAYS days ago. A failed or refused request, or an answer
-without the expected content, keeps the old file (a warning, exit 0). A site that refuses (403, or a web page where
-data was asked for) is not asked again in that run.
+players first; then, of those read more than BIO_DAYS days ago, the ones seen this season or the last and after them the
+rest, each group longest ago first. A failed or refused request, or an answer without the expected content, keeps the
+old file (a warning, exit 0); an EuroCup list that answers empty keeps the stored EuroCup part (empty for a new season)
+beside the new EuroLeague one. It loses at most RATE_WAIT seconds to rate limits and failed requests. A site that refuses (403, or a web
+page where data was asked for) is not asked again in that run.
 
 Usage: python fetch_transfers.py [--all]      (--all: every season, and every bio not yet stored)
 """
@@ -40,6 +42,7 @@ USER_AGENT = 'stats-client/1.0'
 ROSTER_LIMIT = 2000
 BIO_LIMIT = 60
 BIO_DAYS = 14
+RATE_WAIT = 90        # default run: seconds that rate limits and failed requests may cost (the job has 30 minutes)
 BIO_WORKERS = 3       # --all only
 FLUSH_EVERY = 100
 
@@ -475,7 +478,16 @@ def _registrations(payload):
     return {code: sorted(out[code], key=lambda e: (e[2], e[3], e[0])) for code in sorted(out)}
 
 
+def _answers_empty(payload):
+    """An answer that holds no people, as opposed to a failed request or one without the expected content."""
+    rows = payload.get('data', []) if isinstance(payload, dict) else payload
+    return payload is not None and rows == []
+
+
 def fetch_rosters(season, folder, web, budget=None):
+    """A list that cannot be read keeps the stored file. An EuroCup list that answers empty leaves the stored EuroCup
+    part as it is (empty when there is no file yet), and the EuroLeague rosters are stored beside it."""
+    path = os.path.join(folder, f'rosters_{season}.json')
     data = {}
     for comp in ('E', 'U'):
         url = ROSTER_URL.format(c=comp, season=season)
@@ -483,10 +495,12 @@ def fetch_rosters(season, folder, web, budget=None):
         try:
             data[comp] = _registrations(payload)
         except ValueError as e:
-            print(f'WARNING rosters {comp}{season}: {e}; file kept as it is')
-            return
+            print(f'WARNING rosters {comp}{season}: {e}; what is stored is kept')
+            if comp == 'E' or not _answers_empty(payload):
+                return
+            data[comp] = _read(path, {}).get(comp, {})
         time.sleep(fetch_coaches.PAUSE)
-    _write(os.path.join(folder, f'rosters_{season}.json'), _compact(data))
+    _write(path, _compact(data))
 
 
 def fetch_wiki(seasons, folder, web, budget=None):
@@ -516,15 +530,28 @@ def players(cache_dir):
     return sorted(c for c in codes if c)
 
 
-def bios_due(codes, bios, every):
-    """Whose bio to ask for: all without one, or (the default run) new players first, then those read longest ago."""
+def recent_players(cache_dir, folder):
+    """Codes of everyone in the box scores or on a roster of the current or the previous season."""
+    codes = set()
+    for season in (CURRENT_SEASON - 1, CURRENT_SEASON):
+        path = os.path.join(cache_dir, f'player_games_{season}.csv')
+        if os.path.exists(path):
+            codes.update(pd.read_csv(path, usecols=['player_id'], dtype=str)['player_id'].dropna().str.strip())
+        for part in _read(os.path.join(folder, f'rosters_{season}.json'), {}).values():
+            codes.update(part)
+    return codes
+
+
+def bios_due(codes, bios, every, recent=()):
+    """Whose bio to ask for: all without one, or (the default run) new players first, then the `recent` ones and then
+    the rest, each longest ago first."""
     new = [c for c in codes if c not in bios]
     if every:
         return new
     today = date.today()
-    old = sorted((bios[c]['at'], c) for c in codes
+    old = sorted((c not in recent, bios[c]['at'], c) for c in codes
                  if c in bios and (today - date.fromisoformat(bios[c]['at'])).days > BIO_DAYS)
-    return (new + [c for _, c in old])[:BIO_LIMIT]
+    return (new + [c for *_, c in old])[:BIO_LIMIT]
 
 
 def _write_bios(path, bios):
@@ -547,7 +574,7 @@ def fetch_bios(cache_dir, folder, web, budget=None, every=False):
         if got:
             _write_bios(path, bios)
 
-    due = bios_due(players(cache_dir), bios, every)
+    due = bios_due(players(cache_dir), bios, every, recent_players(cache_dir, folder))
     pool = ThreadPoolExecutor(BIO_WORKERS) if every else None
     got = 0
     try:
@@ -589,7 +616,7 @@ def main(argv=None, cache_dir=CACHE_DIR, session=None):
     args = ap.parse_args(argv)
     folder = os.path.join(cache_dir, SUBDIR)
     web = Polite(session or requests.Session())
-    budget = fetch_coaches.Budget(None if args.all else fetch_coaches.WAIT_BUDGET)
+    budget = fetch_coaches.Budget(None if args.all else RATE_WAIT)
     seasons = ALL_SEASONS if args.all else [CURRENT_SEASON]
     try:
         os.makedirs(folder, exist_ok=True)

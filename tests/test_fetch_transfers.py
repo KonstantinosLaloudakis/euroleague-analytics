@@ -478,3 +478,53 @@ def test_a_malformed_article_row_is_skipped(monkeypatch):
     monkeypatch.setattr(ft, '_date', date_of)
     assert [r['player'] for r in ft.parse_wiki(ARTICLE)] == [
         'Nando de Colo', 'Luca Vildoza', 'Mike Scott', 'In Player', 'Out Player']
+
+
+# ── the nightly run's order, budget and half answers ────────────────────
+
+def test_bios_of_recent_players_come_before_older_ones(cache):
+    codes = [f'{i:03d}' for i in range(100)]
+    box_scores(cache, [])
+    (cache / f'player_games_{S - 9}.csv').write_text(
+        'player_id,player_name\n' + ''.join(f'{c},X\n' for c in codes), encoding='utf-8')
+    (cache / f'player_games_{S - 1}.csv').write_text('player_id,player_name\n090,X\n', encoding='utf-8')
+    day = (date.today() - timedelta(days=100)).isoformat()
+    (cache / 'transfers').mkdir()
+    (cache / 'transfers' / 'bios.json').write_text(
+        json.dumps({c: {'at': day, 'rows': [], 'retired': None} for c in codes if c != '095'}), encoding='utf-8')
+    web = Web(roster={'data': [member('091')]})
+    ft.main([], str(cache), web)
+    asked = web.bios()
+    assert len(asked) == ft.BIO_LIMIT
+    assert asked[:4] == ['095', '090', '091', '000']     # new, then this or last season's, then by age
+
+
+def test_the_nightly_run_waits_90_seconds_at_most(cache, monkeypatch):
+    waited = []
+    monkeypatch.setattr(ft.fetch_coaches.time, 'sleep', waited.append)
+    web = Web(roster=Resp(None, 429, {'Retry-After': '95'}))
+    assert ft.main([], str(cache), web) == 0
+    assert ft.RATE_WAIT == 90 and len(web.urls) == 1 and not waited
+
+
+def half(empty='U'):
+    return lambda url: {'data': [] if f'/{empty}{S}/' in url else [member('001')]}
+
+
+def test_an_empty_eurocup_list_still_stores_a_first_euroleague_roster(cache):
+    ft.main([], str(cache), Web(roster=half()))
+    stored = read(cache, f'rosters_{S}.json')
+    assert set(stored['E']) == {'001'} and stored['U'] == {}
+
+
+def test_a_failed_eurocup_request_or_an_empty_euroleague_list_stores_no_first_roster(cache):
+    ft.main([], str(cache), Web(roster=lambda url: Resp(None, 500) if f'/U{S}/' in url else {'data': [member('001')]}))
+    ft.main([], str(cache), Web(roster=half('E')))
+    assert not (cache / 'transfers' / f'rosters_{S}.json').exists()
+
+
+def test_an_empty_part_never_replaces_a_stored_one(cache):
+    ft.main([], str(cache), Web())
+    ft.main([], str(cache), Web(roster=lambda url: {'data': [] if f'/U{S}/' in url else [member('002')]}))
+    stored = read(cache, f'rosters_{S}.json')
+    assert set(stored['E']) == {'002'} and set(stored['U']) == {'001'}

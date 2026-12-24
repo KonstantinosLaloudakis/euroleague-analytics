@@ -21,6 +21,7 @@ const byName = (a, b) => teamName(a).localeCompare(teamName(b));
 /* ── One player ───────────────────────────────────────────────── */
 
 const player = r => PlayerLinks.link(r.n, null, { code: r.c }, 'tr-player');
+const mute = html => '<span aria-hidden="true">' + html + '</span>';   // the name is in words beside it
 const has = x => x !== null && x !== undefined;
 const one = x => (has(x) ? x.toFixed(1).replace('-', '\u2212') : '\u2013');
 const count = n => n.toLocaleString('en-US');
@@ -75,9 +76,9 @@ function clubBlock(entry, season, keepAll, gone) {
   const h = (n, body, attrs) => '<h' + n + (attrs || '') + '>' + body + '</h' + n + '>';
   const link = ClubLinks.url(c, season);
   const only = () => '<a class="tr-only" href="' + esc(T.url({ season, team: c })) + '" aria-label="Only this club: ' + name + '">Only this club</a>';
-  const title = '<span class="tr-title">' + logo(c, 32) + (gone ? '<span>' + name + '</span>' : ClubLinks.link(c, season, name, 'tr-clublink')) + '</span>'
+  const title = '<span class="tr-title">' + mute(logo(c, 32)) + (gone ? '<span>' + name + '</span>' : ClubLinks.link(c, season, name, 'tr-clublink')) + '</span>'
     + (folds ? '<button type="button" class="tr-toggle" id="tr-b-' + id + '" data-club="' + id + '" aria-expanded="' + open + '" aria-controls="tr-f-' + id + '">'
-      + logo(c, 32) + '<span class="tr-tname">' + name + '</span><span class="tr-counts">' + (gone ? '' : count(ins.length) + ' in &middot; ')
+      + mute(logo(c, 32)) + '<span class="tr-tname">' + name + '</span><span class="tr-counts">' + (gone ? '' : count(ins.length) + ' in &middot; ')
       + count(outs.length) + ' out</span></button>' : '');
   const head = '<div class="tr-head">' + h(level, title, ' id="tr-h-' + id + '"') + (folds && !gone ? only() : '') + '</div>';
   const part = (label, body) => '<div class="tr-part">' + h(level + 1, label) + '<div>' + body + '</div></div>';
@@ -87,7 +88,7 @@ function clubBlock(entry, season, keepAll, gone) {
   return '<section class="cl-card tr-club" id="tr-c-' + id + '" aria-labelledby="tr-h-' + id + '"'
     + (folds ? ' data-open="' + open + '"' : '') + '>' + head + '<div class="tr-fold" id="tr-f-' + id + '">'
     + (gone ? '' : part('In', ins.length ? folded(ins, keepAll, 'tr-ins', r => inRow(r, compared)) : none(T.noArrivals(isOpen(season)))))
-    + part('Out', outs.length ? folded(outs, keepAll, 'tr-outs', outItem(c)) : none('No departures listed' + (isOpen(season) ? ' yet.' : '.')))
+    + part('Out', outs.length ? folded(outs, keepAll, 'tr-outs', outItem(c)) : none(T.noDepartures(entry.new, isOpen(season))))
     + stayedLine('Already at the club', already, keepAll) + stayedLine('Not known whether they were already at the club', unsure, keepAll)
     + links + '</div></section>';
 }
@@ -95,6 +96,7 @@ function clubBlock(entry, season, keepAll, gone) {
 /* ── The moves of a season ────────────────────────────────────── */
 
 const isOpen = season => season === tr.index.season && !tr.index.over;
+const notStarted = season => isOpen(season) && tr.index.started === false;
 const hasMoves = data => data.clubs.some(c => c.in.length || c.out.length || c.there.length) || data.left.length > 0;
 
 function creditHtml(season) {
@@ -119,13 +121,15 @@ function movesHtml() {
   if (!tr.seasons.has(season)) return loading;
   const data = tr.seasons.get(season);
   if (!data) return ErrorState.loadFailed();
-  const title = '<p class="tr-season">' + T.season(season) + (isOpen(season) ? ' so far' : '') + '</p>';
+  const title = '<p class="tr-season">' + T.season(season) + (isOpen(season) && !notStarted(season) ? ' so far' : '') + '</p>';
   if (!hasMoves(data)) return title + '<p class="cl-lead">No moves to show for ' + T.season(season) + ' yet.</p>';
 
   const keepAll = isOpen(season) && T.tooYoung(data.clubs);
   const clubs = data.clubs.slice().sort((a, b) => byName(a.c, b.c));
   const left = data.left.slice().sort((a, b) => byName(a.c, b.c));
-  const open = isOpen(season) ? '<p class="cl-lead">The season is still being played: numbers are so far, and a signing is set beside its projection once the player has 10 games for the club, at 10 minutes a game or more.</p>' : '';
+  const open = !isOpen(season) ? '' : '<p class="cl-lead">' + (notStarted(season)
+    ? 'The season has not started yet: departures are listed where they are known, and arrivals show once they have played.'
+    : 'The season is still being played: numbers are so far, and a signing is set beside its projection once the player has 10 games for the club, at 10 minutes a game or more.') + '</p>';
 
   if (tr.team) {
     const entry = clubs.find(c => c.c === tr.team);
@@ -246,20 +250,25 @@ function setOpen(club, open) {
   if (block) block.setAttribute('data-open', String(open));
 }
 
-/* A club's button folds and unfolds it. A jump inside the page adds no history, so Back cannot leave the address and
-   the page out of step; a club jumped to is unfolded. */
-function onClick(e) {
-  const toggle = e.target.closest('.tr-toggle');
-  if (toggle) return setOpen(toggle.dataset.club, !tr.open.has(toggle.dataset.club));
-  const jump = e.target.closest('a[href^="#"]');
-  if (!jump) return;
-  e.preventDefault();
-  const id = jump.getAttribute('href').slice(1), target = $(id);
+/* Goes to a part of the page; a club is unfolded on the way. */
+function goTo(id) {
+  const target = $(id);
   if (!target) return;
   if (id.startsWith('tr-c-')) setOpen(id.slice(5), true);
   target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
   target.scrollIntoView();
+}
+
+/* A club's button folds and unfolds it. A jump inside the page adds no history, so Back cannot leave the address and
+   the page out of step. A click that asks for a new tab or window is the browser's. */
+function onClick(e) {
+  const toggle = e.target.closest('.tr-toggle');
+  if (toggle) return setOpen(toggle.dataset.club, !tr.open.has(toggle.dataset.club));
+  const jump = e.target.closest('a[href^="#"]');
+  if (!jump || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0) return;
+  e.preventDefault();
+  goTo(jump.getAttribute('href').slice(1));
 }
 
 async function init() {
@@ -292,6 +301,7 @@ async function init() {
       $('tr-panel').addEventListener('click', onClick);
       $('tr-season').addEventListener('change', e => { tr.season = Number(e.target.value); tr.open.clear(); show(); });
       $('tr-club').addEventListener('change', e => { tr.team = e.target.value || null; show(); });
+      if (location.hash.startsWith('#tr-c-')) goTo(location.hash.slice(1));
     }
   } catch (e) {
     console.error('Transfers failed to load:', e);

@@ -237,3 +237,46 @@ test('every built season renders cleanly', async () => {
     clean(p);
   }
 });
+
+test('an open season before its first game says it has not started', async () => {
+  const none = { season: 2026, clubs: [{ c: 'PAN', in: [], out: [out('f', 'FOX, FA', 'out', { tn: 'Dubai' })], there: [] }], left: [] };
+  const p = await open('?season=2026', { 'transfers/index.json': { ...INDEX, started: false }, 'transfers/2026.json': none });
+  assert.match(textOf(panel(p)), /season has not started yet/);
+  assert.doesNotMatch(textOf(panel(p)), /being played|numbers are so far|so far/);
+  const playing = await open('?season=2026', { 'transfers/index.json': { ...INDEX, started: true } });
+  assert.match(textOf(panel(playing)), /still being played/);
+});
+
+test('a club new to the EuroLeague does not promise departures from before it joined', async () => {
+  const data = season => ({ season, clubs: [{ c: 'PAN', in: [], out: [], there: [], new: true }, { c: 'OLY', in: [], out: [], there: [] }], left: [] });
+  for (const s of [2026, 2025]) {
+    const p = await open('?season=' + s, { ['transfers/' + s + '.json']: { ...data(s), clubs: [...data(s).clubs.slice(0, 1), { c: 'OLY', in: [inn('k', 'KING, KY', 'unknown')], out: [], there: [] }] } });
+    assert.match(textOf(block(panel(p), 'PAN')), /Departures from before it joined the EuroLeague are not covered/);
+    assert.doesNotMatch(textOf(block(panel(p), 'PAN')), /No departures listed/);
+    assert.match(textOf(block(panel(p), 'OLY')), /No departures listed/);
+  }
+});
+
+test('the fold button and the club’s heading say the name once: their logos are hidden from readers', async () => {
+  const p = await open('?season=2025');
+  const head = block(panel(p), 'PAN').split('class="tr-fold"')[0];
+  assert.equal((head.match(/class="team-logo-wrap"/g) || []).length, 2);
+  assert.equal((head.match(/<span aria-hidden="true"><span class="team-logo-wrap"/g) || []).length, 2);
+});
+
+test('a jump with a modifier key or another button is left to the browser', async () => {
+  const p = await open('?season=2025');
+  for (const key of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey', 'button']) {
+    let stopped = false;
+    p.el('tr-panel').listeners.click.forEach(fn => fn({ [key]: key === 'button' ? 1 : true, preventDefault: () => { stopped = true; },
+      target: { closest: s => (s === 'a[href^="#"]' ? { getAttribute: () => '#tr-c-OLY' } : null) } }));
+    assert.equal(stopped, false, key);
+  }
+});
+
+test('an address with a club’s anchor arrives with that club open', async () => {
+  const p = await openPage({ page: 'transfers.html', body: 'tr-body', title: 'tr-title' }, '?season=2025', FILES,
+    { location: { search: '?season=2025', hash: '#tr-c-PAN', pathname: '/transfers.html' } });
+  assert.equal(p.el('tr-b-PAN').attrs['aria-expanded'], 'true');
+  assert.ok(p.el('tr-c-PAN').scrolls.length);
+});

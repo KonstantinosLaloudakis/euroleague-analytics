@@ -67,6 +67,11 @@
   /* A club without a single arrival; `open` = the season is still being played. */
   const noArrivals = open => (open ? 'No new player has played yet.' : 'No arrivals.');
 
+  /* A club without a single departure. `isNew` = it was not in the EuroLeague the season before, so its earlier departures
+     are never listed. */
+  const noDepartures = (isNew, open) => (isNew ? 'Departures from before it joined the EuroLeague are not covered.'
+    : 'No departures listed' + (open ? ' yet.' : '.'));
+
   const whenText = w => (w === 'during' ? 'during the season' : '');
 
   /* +3.9, −4.1, ±0.0 */
@@ -153,7 +158,7 @@
     return out;
   }
 
-  const api = { FIRST, FOLD_UNDER, season, parse, url, clubName, fromText, toText, noArrivals, whenText, diffText, signed, clubLists, fold, tooYoung,
+  const api = { FIRST, FOLD_UNDER, season, parse, url, clubName, fromText, toText, noArrivals, noDepartures, whenText, diffText, signed, clubLists, fold, tooYoung,
     pickSeason, nearest, findings };
   if (typeof window !== 'undefined') window.TransfersCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
