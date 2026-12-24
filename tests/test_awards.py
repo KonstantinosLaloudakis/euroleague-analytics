@@ -179,3 +179,7 @@ def test_a_coach_code_must_have_coached_the_club_that_season():
     for code, club in (('AWAY', 'AAA'), ('THIRD', 'AAA'), ('A', 'AAA')):
         with pytest.raises(ValueError, match='Some Name'):
             awards.check(one('coach', code, club), pg, codes)
+
+
+def test_without_any_birth_date_there_is_no_young_list():
+    assert 'young' not in lists(games('A', 4), born={})

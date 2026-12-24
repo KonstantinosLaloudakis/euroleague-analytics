@@ -75,7 +75,7 @@ def stamps(root):
 def test_the_index(root):
     assert ba.main([]) == 0
     d = read(root, 'index.json')
-    assert list(d) == ['first', 'numbers_from', 'not_awarded', 'rs_trophy', 'rows', 'titles', 'names']
+    assert list(d) == ['first', 'numbers_from', 'not_awarded', 'rs_trophy', 'rows', 'titles', 'names', 'early']
     assert (d['first'], d['numbers_from'], d['not_awarded']) == (2004, 2016, [2019])
     assert d['rs_trophy'] == ba.awards.RS_TROPHY
     assert d['rows'][0] == {'s': 2020, 'a': 'mvp', 'n': 'AAA, P0', 'c': 'AAA0', 't': 'AAA'}
@@ -175,6 +175,47 @@ def test_an_impact_row_without_a_rating_drops_only_that_player(root, capsys):
     assert 'BBB0' in capsys.readouterr().out
 
 
+def birth_dates(root, born):
+    put(root / 'data_cache' / 'birth_dates.json', {c: {'name': 'x', 'birthDate': d} for c, d in born.items()})
+
+
+def test_early_are_the_honoured_players_who_were_old_enough_before_the_numbers(root, winners):
+    # the numbers start in 2016 here: 18 by the summer of 2016 = born before 1 July 1998; no birth date counts too.
+    # coaches and the winner without a code are not players
+    birth_dates(root, {'AAA0': '1998-06-30', 'AAA1': '1998-07-01', 'X1': '1960-01-01'})
+    assert ba.main([]) == 0
+    assert read(root, 'index.json')['early'] == ['AAA0', 'BBB0']
+
+
+def test_a_winner_without_a_birth_date_has_no_young_number(root):
+    birth_dates(root, {'AAA0': '1990-01-01'})
+    assert ba.main([]) == 0
+    s = read(root, 'details.json')['2018']
+    assert s['win']['rising'] == [{'gp': 4}]                        # missing, not a null place
+    assert 'young' in s['lists']
+
+
+@pytest.mark.parametrize('content', [None, 'not json'])
+def test_without_birth_dates_there_is_no_young_list(root, capsys, content):
+    path = root / 'data_cache' / 'birth_dates.json'
+    if content is None:
+        path.unlink()
+    else:
+        path.write_text(content)
+    assert ba.main([]) == 0
+    s = read(root, 'details.json')['2018']
+    assert 'young' not in s['lists'] and s['win']['rising'] == [{'gp': 4}]
+    assert 'no birth dates' in capsys.readouterr().out
+    assert read(root, 'index.json')['early'] == ['AAA0', 'AAA1', 'BBB0']
+
+
+def test_a_season_with_only_the_top_scorer(root, winners):
+    winners[2020] = {'scorer': [winner('AAA0')]}
+    assert ba.main([]) == 0
+    assert [r['a'] for r in read(root, 'index.json')['rows'] if r['s'] == 2020] == ['scorer']
+    assert list(read(root, 'details.json')['2020']['win']) == ['scorer']
+
+
 # ── the committed files (completed seasons only) ──
 
 def load(*p):
@@ -219,3 +260,21 @@ def test_the_seasons_whose_mvp_led_in_pir(built):
     _, details = built
     led = {s for s, d in details.items() if s <= 2025 and d['win']['mvp'][0]['pir'][1] == 1}
     assert led == {2011, 2015, 2017, 2021, 2022, 2025}
+
+
+def test_real_titles(built):
+    index, _ = built
+    code = {n: c for c, n in index['names'].items()}
+    won = lambda name: [s for s, _ in index['titles'][code[name]] if s <= 2025]
+    assert won('SPANOULIS, VASSILIS') == [2008, 2011, 2012]
+    assert won('SLOUKAS, KOSTAS') == [2011, 2012, 2016, 2023]
+    assert won('DONCIC, LUKA') == [2017]
+    assert not [c for c, t in index['titles'].items() if 2019 in {s for s, _ in t}]      # no champion that season
+
+
+def test_real_early_players(built):
+    # Navarro, Fotsis, Jasikevicius and Diamantidis played before our data; Doncic did not
+    index, _ = built
+    assert {'ADI', 'BEZ', 'ADG', 'JKO'} <= set(index['early'])
+    assert '005929' not in index['early']
+    assert index['early'] == sorted(index['early'])

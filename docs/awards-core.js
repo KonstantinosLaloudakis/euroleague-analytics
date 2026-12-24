@@ -105,7 +105,8 @@
   /* "LAST, FIRST" to sort by; a winner without a code is stored as "First Last". */
   const surnameFirst = name => (name.includes(',') ? name : name.replace(/^(.*) (\S+)$/, '$2, $1'));
 
-  /* Players by their awards and titles together, then MVPs, then name. A winner without a code is known by name. */
+  /* Players by their awards and titles together, then MVPs, then name. Equal totals share a `place` (1, 1, 3). A winner
+     without a code is known by name. */
   function mostHonours(index) {
     const players = new Map();
     const player = (code, name) => {
@@ -126,8 +127,10 @@
       p.titles = won.length;
       p.total += won.length;
     }
-    return [...players.values()].sort((a, b) => b.total - a.total || b.counts.mvp - a.counts.mvp
+    const list = [...players.values()].sort((a, b) => b.total - a.total || b.counts.mvp - a.counts.mvp
       || surnameFirst(a.name).localeCompare(surnameFirst(b.name)));
+    list.forEach((p, i) => { p.place = i && p.total === list[i - 1].total ? list[i - 1].place : i + 1; });
+    return list;
   }
 
   const api = { AWARDS, TABS, parseAward, url, rows, headline, impact, numbers, lines, mostHonours };

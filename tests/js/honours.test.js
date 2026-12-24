@@ -17,6 +17,7 @@ const INDEX = {
   ],
   titles: { JKO: [[2008, 'PAN'], [2010, 'PAN']], CHAMP: [[2012, 'OLY']] },
   names: { JKO: 'DIAMANTIDIS, DIMITRIS', CHAMP: 'ONLY, CHAMPION' },
+  early: ['JKO'],
 };
 const many = n => ({ ...INDEX, rows: Array.from({ length: n }, (_, i) => row(2020 - i, 'mvp', 'JKO', 'DIAMANTIDIS, DIMITRIS', 'OLY')) });
 
@@ -67,10 +68,28 @@ test('chips: the count, the seasons, one source in words', () => {
   assert.equal(h.chips([]), '');
 });
 
+test('early: the line under the chips, with the seasons of the file', () => {
+  const h = createHonours(INDEX);
+  assert.equal(h.early('JKO'), 'Awards since 2004-05, titles since 2007-08');
+  assert.equal(createHonours({ ...INDEX, first: 2001, numbers_from: 2003 }).early('JKO'), 'Awards since 2001-02, titles since 2003-04');
+  assert.deepEqual([h.early('CHAMP'), h.early('NOBODY'), h.early(null)], ['', '', '']);
+  assert.equal(createHonours(null).early('JKO'), '');
+});
+
+test('a file without rows counts as no file', () => {
+  for (const data of [[], 'x', { titles: INDEX.titles }, { ...INDEX, rows: 'x' }]) {
+    const h = createHonours(data);
+    assert.deepEqual([h.player('JKO'), h.player('CHAMP'), h.early('JKO'), h.notAwarded(2019)], [[], [], '', false], JSON.stringify(data));
+  }
+});
+
 /* ── The pages ────────────────────────────────────────────────── */
 
 const FILE = 'awards/index.json';
 const textOf = html => html.replace(/&rarr;/g, '→').replace(/<span class="team-badge"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+const newRow = link => ({
+  attrs: {}, querySelector: () => link, setAttribute(k, v) { this.attrs[k] = v; }, focus() { this.focused = true; },
+});
 const clean = html => assert.doesNotMatch(textOf(html), /undefined|NaN|null/);
 
 /* The page with the honours file and without it: the same page, and the honours' own places stay empty and hidden without it. */
@@ -91,7 +110,9 @@ const noExtras = code => Object.fromEntries([['players/' + code + '.json', null]
   ...json('careers/' + code + '.json').seasons.map(s => ['percentiles/' + s.season_code.slice(1) + '.json', null])]);
 
 test('Careers: chips in the hero, linked to their tabs and the season pages', async () => {
-  const p = await both(PLAYER, '?code=JKO', ['hero-honours'], INDEX, noExtras('JKO'));
+  const p = await both(PLAYER, '?code=JKO', ['hero-honours', 'hero-since'], INDEX, noExtras('JKO'));
+  assert.equal(p.el('hero-since').hidden, false);
+  assert.equal(p.el('hero-since').textContent, 'Awards since 2004-05, titles since 2007-08');
   const chips = p.el('hero-honours');
   assert.equal(chips.hidden, false);
   assert.match(textOf(chips.innerHTML), /^MVP 2012-13 All-EuroLeague First Team 2012-13 2× Best Defender .* 2× Champion 2008-09, 2010-11$/);
@@ -99,8 +120,19 @@ test('Careers: chips in the hero, linked to their tabs and the season pages', as
   clean(chips.innerHTML);
 });
 
+test('Careers, real files: the line for players from before our data, none for a young one', async () => {
+  for (const code of ['ADI', 'BEZ', 'ADG', 'JKO', '005929']) {
+    const p = await open(PLAYER, '?code=' + code, noExtras(code));
+    assert.equal(p.el('hero-honours').hidden, false, code);
+    assert.equal(p.el('hero-since').hidden, code === '005929', code);
+    assert.equal(p.el('hero-since').textContent, code === '005929' ? '' : 'Awards since 2004-05, titles since 2007-08', code);
+    assert.deepEqual(p.errors, [], code);
+  }
+});
+
 test('Careers: a player without honours gets no box', async () => {
-  const p = await both(PLAYER, '?code=JKO', ['hero-honours'], { ...INDEX, rows: [], titles: {} }, noExtras('JKO'));
+  const p = await both(PLAYER, '?code=JKO', ['hero-honours', 'hero-since'], { ...INDEX, rows: [], titles: {} }, noExtras('JKO'));
+  assert.ok(p.el('hero-since').hidden);          // in `early` or not, there is nothing to explain
   assert.ok(p.el('hero-honours').hidden);
   assert.equal(p.el('hero-honours').innerHTML, '');
 });
@@ -148,6 +180,18 @@ test('Clubs: the first 10 honours, then all of them', async () => {
   assert.doesNotMatch(card.innerHTML, /<button/);
 });
 
+test('Clubs: after Show all the focus is on the first new row, on its link or on the row itself', async () => {
+  for (const link of [{ focus() { this.focused = true; } }, null]) {
+    const p = await open(CLUB, '?team=OLY', { [FILE]: many(12) });
+    const card = p.el('cl-honours'), rows = Array.from({ length: 12 }, () => newRow(link));
+    card.querySelectorAll = () => rows;
+    card.listeners.click.forEach(fn => fn({ target: { closest: () => ({}) } }));
+    if (link) assert.deepEqual([link.focused, rows[10].focused, rows[10].attrs], [true, undefined, {}]);
+    else assert.deepEqual([rows[10].focused, rows[10].attrs], [true, { tabindex: '-1' }]);
+    assert.ok(rows.every((r, i) => i === 10 || !r.focused));
+  }
+});
+
 test('Clubs: a club without honours has no card', async () => {
   const p = await both(CLUB, '?team=BAR', ['cl-honours']);
   assert.ok(p.el('cl-honours').hidden);
@@ -183,4 +227,58 @@ test('Seasons: 2019-20 says not awarded; a season without winners has no card', 
   const none = await both(SEASON, '?season=2013', ['sn-awards']);
   assert.ok(none.el('sn-awards').hidden);
   assert.equal(none.el('sn-awards').innerHTML, '');
+});
+
+/* ── A file that is late, broken or partial ───────────────────── */
+
+const PAGES = [
+  { spec: PLAYER, search: '?code=JKO', slots: ['hero-honours', 'hero-since'], files: () => noExtras('JKO') },
+  { spec: COACH, search: '?code=', slots: ['co-honours'] },
+  { spec: CLUB, search: '?team=OLY', slots: ['cl-honours'] },
+  { spec: CLUB, search: '?team=OLY&season=2012', slots: ['cl-awards'] },
+  { spec: SEASON, search: '?season=2012', slots: ['sn-awards'] },
+].map(x => (x.spec === COACH ? { ...x, search: '?code=ADG' } : x));
+const settle = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)); };
+/* What `await res.json()` gives: the answer of then(), whenever it comes. */
+const answer = then => ({ then });
+
+test('a file that arrives late still fills the pages', async () => {
+  for (const { spec, search, slots, files } of PAGES) {
+    let arrive;
+    const late = new Promise(r => { arrive = r; });
+    const code = spec === COACH ? aCoach() : null;
+    // every timer of the page fires at once: nothing may give up on the file
+    const p = await open(spec, code ? '?code=' + code : search, { ...(files && files()), [FILE]: late }, { setTimeout: fn => setImmediate(fn) });
+    assert.ok(p.el(slots[0]).hidden, spec.page);
+    arrive(code ? coachIndex(code) : INDEX);
+    await settle();
+    for (const id of slots) assert.equal(p.el(id).hidden, false, spec.page + search + ' ' + id);
+    assert.deepEqual(p.errors, [], spec.page);
+  }
+});
+
+test('a broken file leaves the pages as without honours', async () => {
+  const broken = {
+    'bad JSON': answer((ok, fail) => fail(new SyntaxError('bad JSON'))),
+    '{}': {},
+    'rows missing': { ...INDEX, rows: undefined },
+    'rows of nulls': { ...INDEX, rows: [null] },
+  };
+  for (const { spec, search, slots, files } of PAGES) {
+    for (const [what, data] of Object.entries(broken)) {
+      const p = await both(spec, search, slots, data, files && files());
+      await settle();
+      for (const id of slots) assert.ok(p.el(id).hidden && !p.el(id).innerHTML, spec.page + ' ' + what);
+      await p.global.Honours.ready;
+    }
+  }
+});
+
+test('a season with only the Top Scorer: the pages show what there is', async () => {
+  const index = { ...INDEX, rows: [row(2012, 'scorer', 'JKO', 'DIAMANTIDIS, DIMITRIS', 'OLY')], titles: {}, early: [] };
+  const club = await open(CLUB, '?team=OLY&season=2012', { [FILE]: index });
+  assert.match(textOf(club.el('cl-awards').innerHTML), /^Awards Top Scorer .*Diamantidis$/);
+  const season = await open(SEASON, '?season=2012', { [FILE]: index });
+  assert.match(textOf(season.el('sn-awards').innerHTML), /^Awards Top Scorer .*All winners →$/);
+  for (const p of [club, season]) assert.deepEqual(p.errors, []);
 });

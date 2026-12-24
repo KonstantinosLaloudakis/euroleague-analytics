@@ -152,9 +152,41 @@ test('most honours: 25 players, then all of them', async () => {
   assert.equal(count(), 25);
   assert.match(textOf(panel(p)), /Show all 30/);
   assert.match(textOf(panel(p)), /Awards since 2004-05, titles since 2007-08/);
+  assert.match(textOf(panel(p)), /A title counts for a player whose last EuroLeague club that season was the champion/);
   click(p, 'aw-panel', { all: '1' });
   assert.equal(count(), 30);
   assert.doesNotMatch(panel(p), /Show all/);
+});
+
+test('most honours: equal totals share a place', async () => {
+  const one = (c, n, a) => row(2025, a, c, n, 'OLY');
+  const rows = [one('A', 'AAA, A', 'mvp'), one('A', 'AAA, A', 'first'), one('B', 'BBB, B', 'first'), one('C', 'CCC, C', 'first'), one('D', 'DDD, D', 'rising'),
+    one('E', 'EEE, E', 'first'), one('E', 'EEE, E', 'second')];
+  const p = await open('?award=most', { 'awards/index.json': { ...INDEX, rows, titles: {} } });
+  assert.deepEqual([...panel(p).matchAll(/class="rk">(\d+)</g)].map(m => +m[1]), [1, 1, 3, 3, 3]);
+});
+
+test('after Show all the focus is on the first new row, on its link or on the row itself', async () => {
+  for (const link of [{ focus() { this.focused = true; } }, null]) {
+    const p = await open('?award=most');
+    const newRow = () => ({ attrs: {}, querySelector: () => link, setAttribute(k, v) { this.attrs[k] = v; }, focus() { this.focused = true; } });
+    const rows = Array.from({ length: 30 }, newRow);
+    p.el('aw-panel').querySelectorAll = () => rows;
+    click(p, 'aw-panel', { all: '1' });
+    if (link) assert.deepEqual([link.focused, rows[25].focused, rows[25].attrs], [true, undefined, {}]);
+    else assert.deepEqual([rows[25].focused, rows[25].attrs], [true, { tabindex: '-1' }]);
+    assert.ok(rows.every((r, i) => i === 25 || !r.focused));
+  }
+});
+
+test('a season with only the Top Scorer: its tab has it, the others have no row for it', async () => {
+  const rows = [row(2026, 'scorer', '003469', 'VEZENKOV, SASHA', 'OLY'), ...INDEX.rows];
+  for (const key of ['mvp', 'all', 'scorer', 'coach', 'most']) {
+    const p = await open('?award=' + key, { 'awards/index.json': { ...INDEX, rows } });
+    assert.equal(/2026-27/.test(textOf(panel(p))), key === 'scorer', key);
+    clean(panel(p));
+    assert.deepEqual(p.errors, [], key);
+  }
 });
 
 test('a file that does not load shows the load error', async () => {

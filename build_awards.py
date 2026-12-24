@@ -14,9 +14,11 @@ A missing impact file or birth-date file only gives a warning.
 index.json: `rows` = every winner, newest season first (`n` = name: "LAST, FIRST" for a player, "First Last" for a coach as
 on the coach pages; `c` = code or null; `t` = club code, or its name; `one` = named by one source only), `rs_trophy` =
 the first season whose Top Scorer counts the regular season only, `titles` =
-{player: [[season, club]]} from `numbers_from` on, `names` = theirs.
+{player: [[season, club]]} from `numbers_from` on, `names` = theirs, `early` = the players with awards or titles who were
+old enough to have played before `numbers_from` (or have no birth date): their lists here may not be their whole career.
 details.json: per season with numbers, `lists` (the best five of each) and `win` = {award: [numbers]} in the order of the
-rows of `index.json`; a value is [number, place or null] and is left out when we have none.
+rows of `index.json`; a value is [number, place or null] and is left out when we have none. Without a birth date a winner has no `young` number; without any birth dates there is
+no `young` list.
 """
 import argparse
 import os
@@ -33,7 +35,7 @@ from page_data import DATA_DIR, load_games, load_impact, write_files
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 
-def _numbers(award, code, club, lists, played, club_rows):
+def _numbers(award, code, club, lists, played, club_rows, born):
     """The numbers beside one winner."""
     if code is None:
         return {}
@@ -41,12 +43,13 @@ def _numbers(award, code, club, lists, played, club_rows):
         r = club_rows[club]
         return {'w': r['w'], 'l': r['l'], 'finish': r['finish'],
                 'rating': None if r['rating'] is None else round(r['rating'], 2) + 0.0, 'place': r['rank'], 'of': r['teams']}
-    found = {name: awards.value(lists[name], code, awards.DECIMALS[name]) for name in awards.LISTS[award] if name in lists}
+    wanted = [name for name in awards.LISTS[award] if name in lists and (name != 'young' or code in born)]
+    found = {name: awards.value(lists[name], code, awards.DECIMALS[name]) for name in wanted}
     first = awards.LISTS[award][0]
     if first == 'def':      # impact counts the whole season
         gp = int(played.get(code, 0))
     else:
-        gp = int(lists[first]['gp'].get(code, 0))
+        gp = int(lists['pir' if first == 'young' else first]['gp'].get(code, 0))     # `young` has the games of `pir`
     out = {'gp': gp, **{name: v for name, v in found.items() if v is not None}}
     if award == 'f4mvp' and 'f4' in out:
         out['pts'] = round(float(lists['f4'].at[code, 'pts']), 1)
@@ -59,7 +62,7 @@ def season_details(season, pg, rows, born, impact, names, club_rows):
     played = pg[pg['minutes'] > 0]['player_id'].value_counts()
     win = {}
     for _, award, _, code, club, *_ in rows:
-        win.setdefault(award, []).append(_numbers(award, code, club, lists, played, club_rows))
+        win.setdefault(award, []).append(_numbers(award, code, club, lists, played, club_rows, born))
     shown = {name: awards.top_list(t, names, awards.DECIMALS[name]) for name, t in lists.items()}
     return {'lists': {**shown, 'clubs': awards.club_list(club_rows)}, 'win': win}
 
@@ -74,6 +77,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     names = clubs.player_names(pg, set(pg['player_id']))
     coach_names = coaches.coach_names(cache_dir)
     born = fetch_birth_dates.load(os.path.join(cache_dir, 'birth_dates.json'))
+    if not born:
+        print('WARNING no birth dates: no Rising Star numbers, and every player with honours counts as `early`')
 
     rows = []
     for season, award, name, code, club, _, confirmed in winners:
@@ -90,7 +95,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
                                              {t: r for t, rs in team_rows.items() for r in rs if r['season'] == s})
     index = {'first': awards_history.FIRST, 'numbers_from': ALL_SEASONS[0],
              'not_awarded': sorted(awards_history.NOT_AWARDED), 'rs_trophy': awards.RS_TROPHY, 'rows': rows, 'titles': titles,
-             'names': {c: names[c] for c in titles}}
+             'names': {c: names[c] for c in titles},
+             'early': awards.early({r['c'] for r in rows if r['c'] and r['a'] != 'coach'} | set(titles), born, ALL_SEASONS[0])}
     return {'index.json': index, 'details.json': details}
 
 

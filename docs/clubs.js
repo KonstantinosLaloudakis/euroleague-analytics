@@ -9,7 +9,7 @@ const cl = { index: null, rows: [], activeOnly: false, sort: Object.assign({}, C
 
 const C = ClubsCore;
 const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, winnerHtml, oneSourceNote, topRow, steps, tabs, bindTabs,
-  tilesHtml, RATING_NOTE } = ClubUI;
+  tilesHtml, RATING_NOTE, focusRow } = ClubUI;
 const coachLink = c => (c.name ? cellLink('coaches.html?code=' + encodeURIComponent(c.code), esc(c.name)) : 'Unknown');
 const playerLink = p => PlayerLinks.link(p.name, null, { code: p.code });
 const winner = w => winnerHtml(w, p => PlayerLinks.link(p.name, null, { code: p.code }, 'cl-link'));
@@ -112,9 +112,7 @@ function fillHonours(code) {
   box.addEventListener('click', e => {
     if (!e.target.closest('.cl-honours-all')) return;
     draw(true);
-    const next = box.querySelectorAll('tbody tr')[HONOURS_SHOWN];   // the button is gone: go on from the first new row
-    const link = next && next.querySelector('a');
-    if (link) link.focus();
+    focusRow(box.querySelectorAll('tbody tr')[HONOURS_SHOWN]);   // the button is gone: go on from the first new row
   });
 }
 

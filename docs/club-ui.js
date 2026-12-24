@@ -48,6 +48,14 @@
   const oneSourceNote = winners => (winners.some(w => w.one)
     ? '<p class="cl-note">&ldquo;One source&rdquo;: only Wikipedia&rsquo;s list names this winner; we found no second source for it.</p>' : '');
 
+  /* Focus for a table row that a button has just added: on its link, else on the row itself (style: club-ui.css). */
+  function focusRow(row) {
+    if (!row) return;
+    const link = row.querySelector('a');
+    if (!link) row.setAttribute('tabindex', '-1');
+    (link || row).focus();
+  }
+
   /* ── Tiles and the rating ── */
 
   /* tiles = [{value, label, small, words}]: value = ready HTML; words = it is text, not a number. */
@@ -105,5 +113,5 @@
     show(key);
   }
 
-  window.ClubUI = { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, winnerHtml, oneSourceNote, tilesHtml, RATING_NOTE, topRow, steps, tabs, bindTabs };
+  window.ClubUI = { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, winnerHtml, oneSourceNote, tilesHtml, RATING_NOTE, topRow, steps, tabs, bindTabs, focusRow };
 })();

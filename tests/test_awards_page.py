@@ -38,3 +38,9 @@ def test_every_listed_coach_has_a_coach_page():
     rows = json.loads(_read("data/awards/index.json"))["rows"]
     missing = {r["c"] for r in rows if r["a"] == "coach" and r["c"] and not (DOCS / "data" / "coaches" / f"{r['c']}.json").exists()}
     assert not missing
+
+
+def test_about_states_the_title_rule_as_far_as_we_can_see_it():
+    about = (Path(__file__).resolve().parent.parent / "docs" / "about.html").read_text(encoding="utf-8")
+    assert "the last EuroLeague club he or she played for that season" in about
+    assert "for a club outside the EuroLeague still counts" in about

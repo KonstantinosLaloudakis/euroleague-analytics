@@ -12,7 +12,7 @@
   const LABELS = new Map(A.AWARDS);
 
   function createHonours(index) {
-    const data = index || {};
+    const data = index && Array.isArray(index.rows) ? index : {};   // a file without its winners counts as no file
     const rows = (data.rows || []).map(r => ({
       season: r.s, key: r.a, label: LABELS.get(r.a), code: r.c, name: r.n, club: r.t, coach: r.a === 'coach', one: !!r.one,
     }));
@@ -39,13 +39,17 @@
       return list;
     }
 
+    /* The line under a player's chips when the player may have honours from before the file's seasons; else ''. */
+    const early = code => ((data.early || []).includes(code)
+      ? 'Awards since ' + C.season(data.first) + ', titles since ' + C.season(data.numbers_from) : '');
+
     /* The list items of an entry's chips: "MVP 2010-11", "5× Best Defender" with the seasons in small text. */
     const chips = list => list.map(h => '<li><a class="hon-chip" href="' + h.url + '"><b>' + (h.seasons.length > 1 ? h.seasons.length + '\u00d7 ' : '')
       + h.label + '</b> <small>' + h.seasons.map(s => '<span>' + C.season(s) + (h.one.includes(s) ? ' (one source)' : '') + '</span>').join(', ')
       + '</small></a></li>').join('');
 
     return {
-      player, chips,
+      player, chips, early,
       coach: code => held(code, true),
       club: code => rows.filter(r => r.club === code),                                       // newest season first
       clubSeason: (code, season) => rows.filter(r => r.club === code && r.season === season),
@@ -58,14 +62,12 @@
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
     let current = createHonours(null);
     window.Honours = {
-      // Resolves after the file loads, fails, or 3 s pass. Never rejects. The pages fill their honours in then; nothing else waits.
-      ready: Promise.race([
-        fetch(INDEX_URL)
-          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-          .then(data => { current = createHonours(data); })
-          .catch(() => {}),
-        new Promise(resolve => setTimeout(resolve, 3000)),
-      ]),
+      // Resolves when the file has loaded or failed, however long that takes, and never rejects. The pages fill their honours in
+      // then; nothing else waits.
+      ready: fetch(INDEX_URL)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(data => { current = createHonours(data); })
+        .catch(() => {}),
       ...Object.fromEntries(Object.keys(current).map(k => [k, (...args) => current[k](...args)])),
     };
   }

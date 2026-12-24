@@ -73,6 +73,7 @@ function renderHero(player) {
         </div>
         </div>
         <ul class="hon-chips hero-honours" id="hero-honours" aria-label="Honours" hidden></ul>
+        <p class="hero-since" id="hero-since" hidden></p>
         <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
         <a class="hero-moments" id="hero-moments" hidden></a>
         <a class="hero-shots" id="hero-shots" hidden></a>
@@ -386,6 +387,10 @@ function fillHonours(code) {
     if (!list.length || !el) return;
     el.innerHTML = Honours.chips(list);
     el.hidden = false;
+    const since = Honours.early(code), note = document.getElementById('hero-since');
+    if (!since || !note) return;
+    note.textContent = since;
+    note.hidden = false;
 }
 
 // "On/off" link in the hero when the on/off page covers him; silent if the index fails to load.

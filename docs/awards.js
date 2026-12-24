@@ -10,7 +10,7 @@ const aw = { index: null, details: null, all: false, rows: {} };
 
 const A = AwardsCore;
 const C = ClubsCore;
-const { $, esc, teamName, logo, table, tabs, bindTabs, RATING_NOTE } = ClubUI;
+const { $, esc, teamName, logo, table, tabs, bindTabs, focusRow, RATING_NOTE } = ClubUI;
 
 const isClub = t => Object.prototype.hasOwnProperty.call(TEAM_NAMES, t);   // else a club's name, from before our data
 
@@ -143,11 +143,11 @@ const COLUMNS = [['mvp', 'MVP'], ['f4mvp', 'F4 MVP'], ['first', '1st Team'], ['s
 function mostTab() {
   const players = A.mostHonours(aw.index);
   const num = n => '<td>' + (n || '<span class="aw-none">&ndash;</span>') + '</td>';
-  const body = (aw.all ? players : players.slice(0, MOST_SHOWN)).map((p, i) => '<tr><td class="rk">' + (i + 1) + '</td><td class="l">' + person(p.code, p.name, false, true)
+  const body = (aw.all ? players : players.slice(0, MOST_SHOWN)).map(p => '<tr><td class="rk">' + p.place + '</td><td class="l">' + person(p.code, p.name, false, true)
     + '</td><td><b>' + p.total + '</b></td>' + num(p.titles) + COLUMNS.map(([k]) => num(p.counts[k])).join('') + '</tr>').join('');
   const head = [['#'], ['Player', 1], ['Total'], ['Titles']].concat(COLUMNS.map(([, label]) => [label]));
   return '<p class="cl-lead">Awards since ' + C.season(aw.index.first) + ', titles since ' + C.season(aw.index.numbers_from)
-    + '. Total counts both. A title counts for a player whose last club that season was the champion and who played for it.</p>'
+    + '. Total counts both. A title counts for a player whose last EuroLeague club that season was the champion and who played for it.</p>'
     + table(head, body, 'aw-most', 2)
     + (!aw.all && players.length > MOST_SHOWN ? '<button type="button" class="cl-btn aw-showall" data-all="1">Show all ' + players.length + '</button>' : '');
 }
@@ -163,9 +163,7 @@ function onClick(e) {
   if (b.dataset.all) {
     aw.all = true;
     $('aw-panel').innerHTML = mostTab();
-    const next = $('aw-panel').querySelectorAll('tbody tr')[MOST_SHOWN];   // the button is gone: go on from the first new row
-    const link = next && next.querySelector('a');
-    if (link) link.focus();
+    focusRow($('aw-panel').querySelectorAll('tbody tr')[MOST_SHOWN]);   // the button is gone: go on from the first new row
     return;
   }
   const season = Number(b.dataset.open), box = $('aw-top-' + season), open = box.hidden;

@@ -34,9 +34,10 @@
       .hero-card-stats { grid-column: 1 / -1; }  /* the stats block's wrapper is the grid item */
       /* honours take the whole width: the name block is at least as tall as the avatar, and they reach back under it */
       .hero-id:has(+ .hero-honours:not([hidden])) { min-height: 88px; }
-      .hero-card .hero-honours, .hero-honours:not([hidden]) ~ a { margin-left: -108px; }   /* avatar + gap; the links below line up with them */
+      .hero-card .hero-honours, .hero-honours:not([hidden]) ~ :is(p, a) { margin-left: -108px; }   /* avatar + gap; the links below line up with them */
     }
     .hero-honours { margin-top: 12px; }
+    .hero-since { margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
     .hero-avatar {
       width: 88px; height: 88px; border-radius: 50%;
       background: #1d4ed8; border: 3px solid #2563eb;

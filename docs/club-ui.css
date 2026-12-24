@@ -41,6 +41,7 @@
 .cl-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle;
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cl-table tbody tr:last-child td { border-bottom: 0; }
+.cl-table tbody tr[tabindex]:focus:not(:focus-visible) { outline: none; }   /* focused by script after "Show all"; not a control */
 .cl-table th.l, .cl-table td.l { text-align: left; }
 .cl-table td.rk { width: 28px; color: var(--text-muted); padding-right: 0; }
 .cl-table small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }

@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import pandas as pd
+import pytest
 
 import awards_history as ah
 import season_config
@@ -55,25 +56,54 @@ def test_the_awards_and_their_order():
     assert ah.FIRST == 2004 and ah.NOT_AWARDED == {2019}
 
 
+def check_awards(season, awards):
+    """A completed season has every award; any other one what the league has announced so far. In both, in the order of
+    the awards."""
+    complete = season in season_config.COMPLETED_SEASONS
+    assert list(awards) == [a for a in ah.AWARDS if complete or a in awards], season
+
+
+def check_sizes(season, awards):
+    for award, winners in awards.items():
+        # 2006-07: a tie for point guard put six players in the First Team
+        size = 6 if (season, award) == (2006, 'first') else 5 if award in TEAMS else 1
+        assert len(winners) == size, (season, award)
+
+
+def check_no_name_twice(season, awards):
+    names = [fold(w[0]) for a in TEAMS for w in awards.get(a, [])]
+    assert len(names) == len(set(names)), season
+
+
 def test_every_finished_season_has_every_award():
     assert not ah.NOT_AWARDED & set(ah.WINNERS)
     assert set(SEASONS) <= set(ah.WINNERS)
     for season, awards in ah.WINNERS.items():
-        assert list(awards) == list(ah.AWARDS), season
+        check_awards(season, awards)
 
 
 def test_one_winner_except_the_two_teams():
     for season, awards in ah.WINNERS.items():
-        for award, winners in awards.items():
-            # 2006-07: a tie for point guard put six players in the First Team
-            size = 6 if (season, award) == (2006, 'first') else 5 if award in TEAMS else 1
-            assert len(winners) == size, (season, award)
+        check_sizes(season, awards)
 
 
 def test_nobody_is_in_a_seasons_teams_twice():
     for season, awards in ah.WINNERS.items():
-        names = [fold(w[0]) for a in TEAMS for w in awards[a]]
-        assert len(names) == len(set(names)), season
+        check_no_name_twice(season, awards)
+
+
+def test_a_season_that_is_not_over_may_have_only_some_awards():
+    running, over = max(season_config.COMPLETED_SEASONS) + 1, max(season_config.COMPLETED_SEASONS)
+    someone = ('Some Name', 'X', 'AAA', 'https://example.org', True)
+    for part in ({'scorer': [someone]}, {'mvp': [someone], 'second': [someone] + [('Other %s' % c, c, 'AAA', '', True) for c in 'ABCD']}):
+        check_awards(running, part)
+        check_no_name_twice(running, part)
+        with pytest.raises(AssertionError):
+            check_awards(over, part)
+    check_sizes(running, {'scorer': [someone]})
+    for wrong in ({'scorer': [someone], 'mvp': [someone]}, {'sixth': [someone]}):     # out of order, unknown
+        with pytest.raises(AssertionError):
+            check_awards(running, wrong)
 
 
 def test_players_have_a_game_for_the_club_and_the_surname_of_their_code():

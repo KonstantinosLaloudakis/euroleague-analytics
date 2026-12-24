@@ -11,6 +11,7 @@ import awards_history
 
 TOP = 5
 RS_TROPHY = 2024        # since then the Top Scorer trophy is given after the regular season
+ADULT = 18
 REGULAR = ('RS', 'TS')
 BEFORE_FF = ('RS', 'TS', 'PI', 'PO')
 
@@ -46,17 +47,20 @@ def _with_minimum(games, stat):
 
 
 def season_lists(season, pg, born, impact):
-    """{name: list} of the season. pg = its player-games; born = {code: 'YYYY-MM-DD'}; impact = the rows of its impact
-    file, or None without one (then there is no `impact` and no `def`)."""
+    """{name: list} of the season. pg = its player-games; born = {code: 'YYYY-MM-DD'}, without any there is no `young`;
+    impact = the rows of its impact file, or None without one (then there is no `impact` and no `def`)."""
     regular = pg[pg['phase'].isin(REGULAR)]
     pir = _with_minimum(regular, 'pir')
-    # under 22 on 1 July before the season
-    after = f'{date(season - 22, 7, 1):%Y-%m-%d}'
-    young = pir.assign(ok=pir['ok'] & pd.Series([born.get(c, '') > after for c in pir.index], index=pir.index, dtype=bool))
     scoring = ('RS',) if season >= RS_TROPHY else BEFORE_FF
     f4 = pg[pg['phase'] == 'FF']
-    out = {'pir': pir, 'young': young, 'pts': _with_minimum(pg[pg['phase'].isin(scoring)], 'pts'),
-           'f4': averages(f4, 'pir').assign(ok=True, pts=averages(f4, 'pts')['v'])}
+    out = {'pir': pir}
+    if born:
+        # under 22 on 1 July before the season
+        after = f'{date(season - 22, 7, 1):%Y-%m-%d}'
+        young = pd.Series([born.get(c, '') > after for c in pir.index], index=pir.index, dtype=bool)
+        out['young'] = pir.assign(ok=pir['ok'] & young)
+    out['pts'] = _with_minimum(pg[pg['phase'].isin(scoring)], 'pts')
+    out['f4'] = averages(f4, 'pir').assign(ok=True, pts=averages(f4, 'pts')['v'])
     if impact is not None:
         club = averages(pg, 'pir')['t']
         for name, stat in (('impact', 'rapm'), ('def', 'drapm')):
@@ -104,6 +108,13 @@ def titles(pg, champions):
         for code in sorted(played & set(ended[ended == club].index)):
             out.setdefault(code, []).append([season, club])
     return out
+
+
+def early(players, born, first_season):
+    """The players old enough to have played before `first_season`, 18 by the summer it began, sorted. One without a known
+    birth date counts too."""
+    before = f'{first_season - ADULT}-07-01'
+    return sorted(c for c in players if born.get(c, '') < before)
 
 
 # ── Winners ──────────────────────────────────────────────────────────────────
