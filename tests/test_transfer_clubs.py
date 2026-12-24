@@ -94,6 +94,12 @@ def test_a_bare_name_two_clubs_have_worn_is_read_by_season():
     ('VALENCIA BASKET CLUB - LIGA EBA', 'PAM'),
     ('CEDEVITA JUNIOR', 'CED'),
     ('UNICS-2', 'UNK'),
+    ('Fundacion 5+11', 'BAS'),
+    ('Foundation 5+11', 'BAS'),
+    ('Fenerbahce Koleji Novotel', 'ULK'),
+    ('REAL MADRID BALONCESTO B', 'MAD'),
+    ('Olympiacos Piraeus B team', 'OLY'),
+    ('CSKA MOSCOW 2 TEAM', 'CSK'),
     ('Zalgiris-Sabonio mokykla Kaunas', 'ZAL'),
     ('Zalgiris-Sabonis Kaunas', 'ZAL'),
     ('Clinicas Rincon Axarquia', 'MAL'),
@@ -177,6 +183,30 @@ def test_granada_is_read_by_season():
 ])
 def test_names_carry_no_sponsor(text, name):
     assert tc.club(text) == (None, name)
+
+
+@pytest.mark.parametrize('text, code', [
+    ('KAZAN', 'UNK'),
+    ('AVSEL', 'ASV'),
+    ('AVSEL Villeurbanne', 'ASV'),
+    ('AVSEL Lyon Villeurbanne', 'ASV'),
+    ('KHIMIKI MOSCOW REGION', 'KHI'),
+    ('REAL MADRID BALONCESTO', 'MAD'),
+    ('ESTRELLA ROJA', 'RED'),
+    ('ESTRELLA ROJA DE BELGRADO', 'RED'),
+    ('Banca di Sardegna Sassari', 'SAS'),
+])
+def test_odd_spellings_of_our_clubs(text, code):
+    assert tc.club(text)[0] == code
+
+
+def test_paris_basket_is_read_by_season_like_paris():
+    assert tc.club('PARIS BASKET', 2025) == tc.club('Paris', 2025)
+    assert tc.club('PARIS BASKET', 2010)[0] is None
+
+
+def test_not_applicable_is_no_club():
+    assert tc.club('N/A') is None
 
 
 def test_unknown_counts_only_names_in_neither_table():
