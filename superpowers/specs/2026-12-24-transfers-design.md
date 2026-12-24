@@ -1,6 +1,6 @@
 # Transfers: design
 
-Status: waiting for the owner's approval. Chosen by the owner: the topic, moves from and to clubs outside the EuroLeague, and
+Status: approved by the owner on 2026-12-24. Chosen by the owner: the topic, moves from and to clubs outside the EuroLeague, and
 option B (the record, plus how each signing turned out). Everything marked *(call)* was decided by the builder and can be
 changed.
 
