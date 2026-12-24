@@ -1,0 +1,198 @@
+/* The Local Players page as a whole (page-harness.js): the real files for a smoke test, made-up ones for everything that would
+   change with the games being played. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { json, open: openPage } = require('./page-harness.js');
+
+const INDEX = 'local_players/index.json';
+const club = (s, t, b, k, of, f) => ({ s, t, b, n: b, p: b, k, of, f: f || 'rs' });
+const INDEX_DATA = {
+  seasons: [2007, 2008, 2009], open: 2009, steady: ['OLY'],
+  trend: [{ s: 2007, b: 0.316, n: 0.39, p: 0.27, st: 0.314 }, { s: 2008, b: 0.351, n: 0.407, p: 0.33, st: 0.393 },
+    { s: 2009, b: 0.169, n: 0.215, p: 0.15, st: 0.146 }],
+  clubs: [club(2007, 'MAD', 0.3, 2, 2), club(2007, 'OLY', 0.5, 1, 2, 'title'), club(2008, 'MAD', 0.4, 2, 2, 'title'), club(2008, 'ZAL', 0.63, 1, 2),
+    club(2009, 'OLY', 0.526, 1, 2, 'playing'), club(2009, 'ZAL', 0.004, 2, 2, 'playing')],
+  origins: { 2007: [['USA', 0.24], ['ESP', 0.2]], 2008: [['USA', 0.3]], 2009: [['USA', 0.4], ['ESP', 0.1]] },
+  countries: { USA: 'USA', ESP: 'Spain', GRE: 'Greece', CYP: 'Cyprus', '<B>': '<b>Bad</b>' },
+  unknown: [{ p: 'X1', n: 'NOBODY, <NOEL>', t: 'ZAL', s: 2008, m: 153 }],
+};
+const man = (p, n, b, c, m) => ({ p, n, m: m || 100, pts: 50, s: 0.125, b, c });
+const season = clubs => ({ season: 2009, clubs });
+const FILES = {
+  [INDEX]: INDEX_DATA,
+  'local_players/2007.json': season({ OLY: [man('A', 'OLDMAN, ONE', 'GRE', 'GRE')] }),
+  'local_players/2008.json': season({ ZAL: [man('B', 'BALTIC, BEN', 'LTU', 'LTU')] }),
+  'local_players/2009.json': season({
+    OLY: [man('1', 'PAPADOPOULOS, ONE', 'GRE', 'GRE', 900), man('2', 'VEZENKOV, SASHA', 'CYP', 'GRE', 800), man('3', 'LAST, TWO', 'GRE', 'GRE', 700),
+      man('4', 'LAST, THREE', 'GRE', 'GRE', 600), man('5', 'LAST, FOUR', 'GRE', 'GRE', 500), man('6', 'UNBORN, <I>', null, 'GRE', 90)],
+    ZAL: [man('7', 'KAUNAS, KID', 'LTU', 'LTU', 40)],
+  }),
+  'current/player_index.json': {},
+};
+const data = (change, files) => Object.assign({}, FILES, { [INDEX]: Object.assign({}, INDEX_DATA, change) }, files);
+const open = (search, files, extra) => openPage({ page: 'local-players.html', body: 'lp-body', title: 'lp-title' }, search, files || data(), extra);
+
+const textOf = html => html.replace(/<span class="team-badge"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const rows = html => html.split('<tr').slice(2).map(r => r.split('</tr>')[0]).filter(r => !/^ class="lp-sub"/.test(r)).map(r => r.replace(/^[^>]*>/, ''));
+const html = (p, id) => p.el(id).innerHTML;
+const settle = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)); };
+const choose = async (p, id, value) => { p.el(id).value = value; p.el(id).listeners.change.forEach(fn => fn({ target: p.el(id) })); await settle(); };
+const PARTS = ['lp-words', 'lp-season', 'lp-clubs', 'lp-team', 'lp-club', 'lp-players', 'lp-origins', 'lp-most', 'lp-champs', 'lp-notes'];
+const everything = p => p.body + PARTS.map(id => html(p, id)).join('') + html(p, 'lp-svg') + html(p, 'lp-svg2');
+
+test('the real files load: no errors, nothing missing in the output, none of the words we do not use', async () => {
+  const p = await open('', {});
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(p.replaced, []);
+  assert.doesNotMatch(everything(p), /undefined|NaN|>null|Infinity/);
+  assert.doesNotMatch(textOf(everything(p)), /foreigner|homegrown|home-grown/i);
+  assert.match(everything(p), /href="about\.html#local-players">How it works<\/a>/);
+  assert.equal(p.el('lp-body').attrs['aria-busy'], undefined);
+});
+
+test('the real files: a few addresses, a club that did not play, and nonsense', async () => {
+  for (const q of ['?season=2010&team=ZAL', '?season=2026&team=DUB', '?season=2023&team=MCO', '?season=1999&team=XXX']) {
+    const p = await open(q, {});
+    assert.deepEqual(p.errors, [], q);
+    assert.doesNotMatch(everything(p), /undefined|NaN|>null|Infinity/, q);
+  }
+  const index = json(INDEX);
+  assert.match(textOf(html(await open('?season=2023&team=DUB', {}), 'lp-players')), /Dubai Basketball did not play in the EuroLeague in 2023-24\./);
+  assert.ok(index.seasons.includes(2023));
+});
+
+test('the cards in the order of the spec, the season menu before the three it rules', async () => {
+  const p = await open('');
+  const at = ['id="lp-trend-h"', 'id="lp-season"', 'id="lp-clubs-h"', 'id="lp-club-h"', 'id="lp-origin-h"', 'id="lp-most-h"', 'id="lp-champs-h"', 'id="lp-notes-h"']
+    .map(x => p.body.indexOf(x));
+  assert.ok(at.every(i => i >= 0), String(at));
+  assert.deepEqual(at, at.slice().sort((a, b) => a - b));
+  assert.equal((p.body.match(/id="lp-season"/g) || []).length, 1);
+});
+
+test('the default is the latest season, so far, and its most local club', async () => {
+  const p = await open('');
+  assert.match(html(p, 'lp-season'), /value="2009" selected>2009-10 so far</);
+  assert.match(html(p, 'lp-team'), /value="OLY" selected/);
+  assert.match(textOf(html(p, 'lp-clubs')), /2009-10 so far/);
+});
+
+test('the club menu lists every club of the history by name', async () => {
+  const p = await open('');
+  const names = [...html(p, 'lp-team').matchAll(/>([^<]+)<\/option>/g)].map(m => m[1]);
+  assert.deepEqual(names, names.slice().sort((a, b) => a.localeCompare(b)));
+  assert.equal(names.length, 3);
+});
+
+test('the clubs table: place order, shares, three local players with most minutes', async () => {
+  const p = await open('');
+  const table = html(p, 'lp-clubs'), r = rows(table);
+  assert.equal(r.length, 2);
+  assert.match(textOf(r[0]), /^1 Olympiacos 53%/);
+  assert.match(textOf(r[1]), /^2 Zalgiris under 1%/);
+  assert.ok(r[0].includes('href="local-players.html?season=2009&amp;team=OLY"'));
+  /* born elsewhere and unknown birth are not among the three */
+  const first = textOf(table.split('</tr>')[1] + table.split('</tr>')[2]);
+  assert.match(first, /O\. Papadopoulos.*T\. Last.*T\. Last/);
+  assert.doesNotMatch(first, /Vezenkov|Unborn/);
+});
+
+test('the player born elsewhere is marked, one of unknown birth too, and names are escaped', async () => {
+  const p = await open('');
+  const table = html(p, 'lp-players'), r = rows(table);
+  assert.equal(r.length, 6);
+  assert.match(textOf(r[1]), /Vezenkov.*born in Cyprus.*800/);
+  assert.doesNotMatch(textOf(r[0]), /born in/);
+  assert.match(textOf(r[5]), /birth country unknown/);
+  assert.doesNotMatch(table, /<i>|<I>/);
+  assert.match(table, /&lt;/);
+});
+
+test('the season menu changes the table, the players, the bars and the address', async () => {
+  const p = await open('?season=2009&team=OLY');
+  await choose(p, 'lp-season', '2007');
+  assert.match(textOf(rows(html(p, 'lp-clubs'))[0]), /Olympiacos 50%/);
+  assert.match(textOf(html(p, 'lp-players')), /Oldman/);
+  assert.match(textOf(html(p, 'lp-origins')), /USA.*24%/);
+  assert.deepEqual(p.replaced, ['local-players.html?season=2007&team=OLY']);
+  assert.ok(p.asked.includes('local_players/2007.json'));
+});
+
+test('the bars: the chosen season beside the first one', async () => {
+  const p = await open('');
+  assert.match(textOf(html(p, 'lp-origins')), /2009-10 so far 2007-08.*USA.*40% 24%.*Spain 10% 20%/);
+  await choose(p, 'lp-season', '2007');
+  assert.equal((html(p, 'lp-origins').match(/lp-bar first/g) || []).length, 0);
+});
+
+test('the club menu changes the club card and the address, and a club absent that season says so and lists none', async () => {
+  const p = await open('?season=2009&team=OLY');
+  await choose(p, 'lp-team', 'MAD');
+  assert.deepEqual(p.replaced, ['local-players.html?season=2009&team=MAD']);
+  assert.match(textOf(html(p, 'lp-players')), /Real Madrid did not play in the EuroLeague in 2009-10\./);
+  assert.doesNotMatch(html(p, 'lp-players'), /<table/);
+  assert.match(html(p, 'lp-svg2'), /<polyline|<circle/);
+});
+
+test('a share in the clubs table opens the club card', async () => {
+  const p = await open('?season=2009&team=OLY');
+  let stopped = false;
+  const link = { dataset: { club: 'ZAL' } };
+  p.el('lp-clubs').listeners.click.forEach(fn => fn({ preventDefault: () => { stopped = true; }, target: { closest: () => link } }));
+  await settle();
+  assert.ok(stopped);
+  assert.match(html(p, 'lp-team'), /value="ZAL" selected/);
+  assert.match(textOf(html(p, 'lp-players')), /Kaunas|Kid/);
+  assert.deepEqual(p.replaced, ['local-players.html?season=2009&team=ZAL']);
+  assert.equal(p.el('lp-club-h').focused, true);
+  assert.equal(p.el('lp-one').scrolls.length, 1);
+});
+
+test('the club line breaks over a season it missed', async () => {
+  const p = await open('?season=2009&team=OLY');
+  assert.equal((html(p, 'lp-svg2').match(/<polyline class="lp-line lp-club"/g) || []).length, 2);
+  assert.match(p.el('lp-svg2').attrs['aria-label'], /Olympiacos.*league/i);
+  assert.match(p.el('lp-svg').attrs['aria-label'], /birth.*nationality/i);
+});
+
+test('most local teams leave out the open season; champions newest first', async () => {
+  const p = await open('');
+  assert.match(textOf(rows(html(p, 'lp-most'))[0]), /2008-09.*Zalgiris.*63%/);
+  assert.doesNotMatch(textOf(html(p, 'lp-most')), /2009-10/);
+  assert.deepEqual(rows(html(p, 'lp-champs')).map(r => textOf(r).slice(0, 7)), ['2008-09', '2007-08']);
+});
+
+test('the unknown list is folded, with club, season and minutes; its names are escaped', async () => {
+  const p = await open('');
+  const notes = html(p, 'lp-notes');
+  assert.match(notes, /<details(?![^>]* open)/);
+  assert.match(textOf(notes), /Players without a known birth country \(1\).*Zalgiris 2008-09 153/);
+  assert.doesNotMatch(notes, /<NOEL>|<Noel>/);
+});
+
+test('a country name from the file is escaped', async () => {
+  const p = await open('', data({ origins: { 2007: [], 2008: [], 2009: [['<B>', 0.5]] } }));
+  assert.doesNotMatch(html(p, 'lp-origins'), /<b>Bad/);
+  assert.match(html(p, 'lp-origins'), /&lt;b&gt;Bad/);
+});
+
+test('between seasons nothing is \u201cso far\u201d', async () => {
+  const p = await open('', data({ open: null }));
+  assert.doesNotMatch(textOf(everything(p)), /so far/);
+});
+
+test('a season file that fails leaves the rest of the page', async () => {
+  const p = await open('', data({}, { 'local_players/2009.json': null }));
+  assert.equal(rows(html(p, 'lp-clubs')).length, 2);
+  assert.match(textOf(html(p, 'lp-players')), /couldn\u2019t be loaded/);
+  assert.match(textOf(html(p, 'lp-clubs')), /couldn\u2019t be loaded/);
+  assert.ok(html(p, 'lp-origins').includes('lp-bar'));
+  assert.equal(p.el('lp-body').attrs['aria-busy'], undefined);
+  assert.equal(p.errors.length, 1);
+});
+
+test('the index that does not load shows the load error', async () => {
+  const p = await open('', { [INDEX]: null });
+  assert.match(p.body, /Couldn&#39;t load the data/);
+  assert.equal(p.errors.length, 1);
+});
