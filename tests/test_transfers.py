@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 
 import pandas as pd
+import pytest
 
 import projections as pr
 import transfers as tr
@@ -393,16 +394,22 @@ def current():
     return lg
 
 
-def register(lg):
-    for p in ('stays', f'{OLY}-fill', *(f'r{i}' for i in range(8))):
+def register(lg, n=12):
+    """`n` players on the current roster, 'stays' among them and 'gone' not."""
+    for p in ('stays', f'{OLY}-fill', *(f'r{i}' for i in range(n - 2))):
         lg.reg(2010, p, OLY)
+
+
+def gone_from(lg):
+    data = lg.moves()
+    return [r['c'] for r in side(data, 2010, OLY, 'out')] if 2010 in data else []
 
 
 def test_current_departures_come_from_the_roster_not_the_games():
     lg = current()
     lg.play(2010, OLY, games=range(2))
     register(lg)
-    assert [r['c'] for r in side(lg.moves(), 2010, OLY, 'out')] == ['gone']
+    assert gone_from(lg) == ['gone']
 
 
 def test_no_departures_while_a_club_has_no_roster():
@@ -410,15 +417,73 @@ def test_no_departures_while_a_club_has_no_roster():
     assert 2010 not in lg.moves()
     lg.play(2010, OLY, games=range(2))
     lg.reg(2010, f'{OLY}-fill', OLY)        # a roster hardly begun
-    assert not side(lg.moves(), 2010, OLY, 'out')
+    assert not gone_from(lg)
 
 
-def test_after_a_rollover_the_roster_alone_gives_departures():
+@pytest.mark.parametrize('n', [8, 10, 11])
+@pytest.mark.parametrize('rounds', [0, 1])
+def test_a_half_filled_roster_makes_no_departures(n, rounds):
     lg = current()
-    register(lg)
+    lg.play(2010, OLY, games=range(rounds))
+    register(lg, n)
+    assert not gone_from(lg)
+
+
+def test_a_full_roster_before_the_first_game_makes_no_departures():
+    lg = current()
+    register(lg, 15)
+    assert not gone_from(lg)
+
+
+def test_before_the_roster_counts_a_known_next_club_or_retirement_is_still_a_departure():
+    lg = current()
+    register(lg, 9)
+    lg.bio('gone', (2009, 0, 'Olympiacos'), (2010, 0, 'Sigma Town'))
+    assert gone_from(lg) == ['gone']
+
+    lg = current()
+    register(lg, 9)
+    lg.bio('gone', (2009, 0, 'Olympiacos'), retired=2010)
     data = lg.moves()
-    assert [r['c'] for r in side(data, 2010, OLY, 'out')] == ['gone']
-    assert not side(data, 2010, OLY, 'in')
+    assert one(data, 2010, OLY, 'out', 'gone')['k'] == 'retired'
+
+
+def test_without_a_schedule_a_club_with_no_roster_yet_has_not_left():
+    lg = league(OLY, PAN, seasons=(2009,), current=2010)
+    lg.play(2009, PAN, 'p')
+    register(lg)                            # only OLY's roster is in
+    data = lg.moves()
+    assert PAN in data[2010]['clubs'] and PAN not in data[2010]['left']
+    nobody(data, 2010, PAN, 'out', 'p')
+
+
+# ── One move, not two ────────────────────────────────────────────────────────
+
+def darden(*rows):
+    """Played for PAN in 2009 and first for OLY in 2010; a source dates his leaving PAN in the spring of 2009."""
+    lg = league(OLY, PAN, seasons=(2009, 2010, 2011))
+    lg.play(2009, PAN, 'p', games=range(4))
+    lg.play(2010, OLY, 'p')
+    lg.bio('p', (2009, 0, 'Panathinaikos'), *rows)
+    return lg
+
+
+def test_a_dated_departure_to_the_club_he_first_plays_for_later_is_that_later_move():
+    data = darden((2009, 11, 'Olympiacos')).moves()
+    nobody(data, 2009, PAN, 'out', 'p')
+    out = one(data, 2010, PAN, 'out', 'p')
+    assert (out['k'], out['t'], out['w']) == ('el', OLY, None)
+    new = one(data, 2010, OLY, 'in', 'p')
+    assert (new['k'], new['f'], new['w'], new['via']) == ('el', PAN, None, None)
+
+
+def test_a_dated_departure_with_another_club_between_stays_two_moves():
+    lg = darden((2009, 11, 'Olympiacos'))
+    lg.reg(2009, 'p', 'XXX', comp='U', start='2009-12-01', name='Omega City')
+    assert one(lg.moves(), 2009, PAN, 'out', 'p')['w'] == 'during'
+
+    data = darden((2009, 11, 'Sigma Town'), (2010, 0, 'Olympiacos')).moves()
+    assert one(data, 2009, PAN, 'out', 'p')['tn'] == 'Sigma Town'
 
 
 # ── How it turned out ────────────────────────────────────────────────────────
@@ -576,15 +641,14 @@ def test_via_a_eurocup_spell_of_the_same_season():
     assert both_sides(lg) == (OMEGA, OMEGA)
 
 
-def test_via_a_third_club_as_last_team():
-    lg = pan_to_oly()
+def test_a_last_team_alone_makes_no_via():
+    lg = pan_to_oly()                       # undated: it may be the club he was at long before
     lg.reg(2010, 'p', OLY, last='Turk Telekom')
-    assert both_sides(lg) == (TELEKOM, TELEKOM)
+    assert both_sides(lg) == (None, None)
 
 
-def test_no_via_from_a_came_from_source_with_a_name_the_table_does_not_know():
+def test_no_via_from_a_wikipedia_from_with_a_name_the_table_does_not_know():
     lg = pan_to_oly()                       # more likely the club he left, under a sponsor's name
-    lg.reg(2010, 'p', OLY, last='Omega City')
     lg.row(2010, 'X p', 'Sigma Town', 'Olympiacos', day='2010-09-02')
     assert both_sides(lg) == (None, None)
 
@@ -665,3 +729,17 @@ def test_a_summer_move_on_the_season_befores_article():
     lg.play(2009, OLY, 'p')
     lg.row(2009, 'X p', 'Olympiacos', 'Omega City', day='2010-05-20', kind='out')
     assert left(lg)['tn'] == 'Omega City'
+
+
+def test_a_eurocup_registration_at_the_new_club_confirms_the_move_during_the_season():
+    lg = darden((2009, 11, 'Olympiacos'))
+    lg.reg(2009, 'p', OLY, comp='U', start='2009-11-15')
+    assert one(lg.moves(), 2009, PAN, 'out', 'p')['w'] == 'during'
+
+
+def test_a_club_he_first_plays_for_two_seasons_later_is_not_that_move():
+    lg = league(OLY, PAN, seasons=(2009, 2010, 2011))
+    lg.play(2009, PAN, 'p', games=range(4))
+    lg.play(2011, OLY, 'p')
+    lg.bio('p', (2009, 0, 'Panathinaikos'), (2009, 11, 'Olympiacos'))
+    assert one(lg.moves(), 2009, PAN, 'out', 'p')['w'] == 'during'
