@@ -94,6 +94,13 @@ def test_bio_season_and_month_dates():
     ('In March 2021, returned to the United States and rejoined the San Antonio Spurs.',
      [2020, 3, 'San Antonio Spurs']),
     ('Moved to Greece for the 2004-05 season.', None),
+    ("In January'12, signed by X BC for the remainder of the 2011-12 season.", [2011, 1, 'X BC']),
+    ("In June'12 signed by X BC for the 2012-13 season.", [2012, 6, 'X BC']),
+    ("In November'18 moved to Italy, signed by FIAT Turin for the remainder of the 2018-19 season.",
+     [2018, 11, 'FIAT Turin']),
+    ("In October'16, signed for the remainder of the 2015-16 season by Giessen 46ers.", [2015, 10, 'Giessen 46ers']),
+    ("In January'12 signed by X BC for the 2012-13 season.", [2012, 0, 'X BC']),
+    ("In November'12 signed by X BC for the 2011-12 season.", [2011, 0, 'X BC']),
 ])
 def test_bio_sentences(text, row):
     assert ft.parse_bio(text) == ([row] if row else [], None)
@@ -402,3 +409,19 @@ def test_requests_name_a_generic_client(cache):
             return super().get(url, params)
     ft.main([], str(cache), Named())
     assert seen and set(seen) == {'stats-client/1.0'}
+
+
+def test_bios_are_stored_one_player_a_line(cache):
+    box_scores(cache, ['002', '001', '003'])
+    ft.main([], str(cache), Web())
+    path = cache / 'transfers' / 'bios.json'
+    lines = path.read_text(encoding='utf-8').splitlines()
+    assert lines[0] == '{' and lines[-1] == '}'
+    assert [line.split(':')[0] for line in lines[1:-1]] == ['"001"', '"002"', '"003"']
+    bios = read(cache, 'bios.json')
+    bios['002']['at'] = '2000-01-01'
+    path.write_text(json.dumps(bios), encoding='utf-8')
+    ft.main([], str(cache), Web(bio={'bio': 'Signed for the 2020-21 season by D Club.'}))
+    after = path.read_text(encoding='utf-8').splitlines()
+    assert len(after) == len(lines)
+    assert [i for i, (a, b) in enumerate(zip(lines, after)) if a != b] == [2]

@@ -160,10 +160,21 @@ def _retired(sentence, season, dated):
     return int(m.group(1)) - 1 if m else None
 
 
+def _row(season, dated, club):
+    """[season, month or 0, club]: the named season, else the date's. The date's month stays unless it is a
+    November to May one that falls in another season than the named one."""
+    if season is None:
+        return [dated[0], dated[1], club]
+    month = dated[1] if dated else 0
+    if month and dated[0] != season and (month >= 11 or month <= 5):
+        month = 0
+    return [season, month, club]
+
+
 def parse_bio(text):
     """(rows, retired) of a bio: rows are [season, month or 0, club] in season order, `retired` the season of its
-    retirement line or None. A season the text names wins over a month (month 0). A line without a date or with a garbled
-    season is left out."""
+    retirement line or None. A season the text names wins over the date's (see _row). A line without a date or with a
+    garbled season is left out."""
     rows, retired = [], None
     text = text or ''
     for typo, fixed in _TYPOS:
@@ -183,7 +194,7 @@ def parse_bio(text):
             continue
         club = _club(sentence)
         if club:
-            rows.append([season, 0, club] if season is not None else [dated[0], dated[1], club])
+            rows.append(_row(season, dated, club))
     rows.sort(key=lambda r: r[0])     # stable: within a season the text's order stands
     if retired is not None and rows and rows[-1][0] > retired:
         retired = None                # he came back
@@ -470,6 +481,19 @@ def bios_due(codes, bios, every):
     return (new + [c for _, c in old])[:BIO_LIMIT]
 
 
+def _write_bios(path, bios):
+    """One player a line, so a run changes only the lines it read; rewritten only when the content differs."""
+    def compact(value):
+        return json.dumps(value, separators=(',', ':'), ensure_ascii=False)
+    text = '{\n' + ',\n'.join(f'{compact(c)}:{compact(bios[c])}' for c in sorted(bios)) + '\n}\n'
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            if f.read() == text:
+                return
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(text)
+
+
 def fetch_bios(cache_dir, folder, web, budget=None, every=False):
     path = os.path.join(folder, 'bios.json')
     bios = _read(path, {})
@@ -482,7 +506,7 @@ def fetch_bios(cache_dir, folder, web, budget=None, every=False):
 
     def save():
         if got:
-            write_if_changed(path, {c: bios[c] for c in sorted(bios)})
+            _write_bios(path, bios)
 
     due = bios_due(players(cache_dir), bios, every)
     pool = ThreadPoolExecutor(BIO_WORKERS) if every else None
