@@ -112,12 +112,41 @@ def test_about_names_the_seasons_its_figures_cover():
 def test_about_check_of_the_ranges_as_built():
     index = _index()
     _figures_apply(index)
-    text = _about()[2]
-    for row in index["lasting"]:
-        line = f"{LABELS[row['k']]}: {_pct(row['inside'])} inside, from {row['n']:,} moves"
-        assert line in text, line
+    _, section, text = _about()
+    cells = [[re.sub(r"<[^>]+>", "", c).replace("&rsquo;", "'") for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.S)]
+             for row in re.findall(r"<tr>(.*?)</tr>", section, re.S)]
+    assert cells[0] == ["Number", "Changed clubs", "Stayed", "Inside the range"]
+    assert cells[1:] == [[LABELS[row["k"]], f"{row['r'][0]:.2f}", f"{row['r'][1]:.2f}", _pct(row["inside"])]
+                         for row in index["lasting"]]
+    rows = {row["k"]: row for row in index["lasting"]}
+    most, few = rows["f3"], rows["p3"]
+    assert (f"{most['n']:,} pairs of seasons with a change of club and {most['stayed']:,} without "
+            f"(three-point %: {few['n']:,} and {few['stayed']:,})") in text
+    assert (f"measured on the {most['checked']:,} moves from 2012-13 on ({few['checked']:,} for three-point %); "
+            f"the ranges on the page are fitted on all {most['n']:,} ({few['n']:,})") in text
     inside = [row["inside"] for row in index["lasting"]]
     assert f"held between {_pct(min(inside))} and {_pct(max(inside))} of movers" in text
+    quarters = [q for row in index["lasting"] for q in row["quarters"]]
+    assert f"runs from {_pct(min(quarters))} to {_pct(max(quarters))}" in text
+
+
+def test_about_shares_of_assisted_baskets_as_built():
+    index = _index()
+    _figures_apply(index)
+    said = []
+    for season in (2007, _finished(index)):
+        roles = json.loads((DOCS.parent / "data_cache" / f"roles_{season}.json").read_text(encoding="utf-8")).values()
+        said.append(f"{_pct(sum(a for a, _ in roles) / sum(b for _, b in roles))} in {_season(season)}")
+    assert f"about {said[0]} and about {said[1]}" in _about()[2]
+
+
+def test_about_says_how_to_read_the_figures():
+    text = _about()[2]
+    assert "under 20 minutes a game, or those with 20 or more" in text
+    assert "as many minutes as he has" not in text and "a little lower" not in text
+    assert "centres stay centres" in text and "also drift for those who stay" in text
+    assert "wider for a higher number" in text
+    assert "a guide, not a promise" in text
 
 
 def test_about_moves_as_built():
@@ -128,7 +157,8 @@ def test_about_moves_as_built():
     for when, title in (("during", "During a season"), ("between", "Between seasons")):
         for group, who in (("high", "20 minutes or more"), ("low", "under 20 minutes")):
             moved, stayed = rows[when, group, "moved"], rows[when, group, "stayed"]
-            line = (f"{title}, {who}: {moved['less']:,} of {moved['n']:,} moves scored less, typical change "
-                    f"{moved['pts'][0]:+.1f} points a game; stayed, {stayed['less']:,} of {stayed['n']:,} player seasons, "
-                    f"{stayed['pts'][0]:+.1f}")
+            few = " (few cases)" if moved["n"] < 30 else ""     # as the page: MIN_CASES
+            line = (f"{title}, {who}: {moved['less']:,} of {moved['n']:,} moves scored less{few}, typical change "
+                    f"{moved['pts'][0]:+.1f} points a game; stayed, {stayed['less']:,} of {stayed['n']:,} player seasons "
+                    f"scored less, typical change {stayed['pts'][0]:+.1f}")
             assert line in text, line

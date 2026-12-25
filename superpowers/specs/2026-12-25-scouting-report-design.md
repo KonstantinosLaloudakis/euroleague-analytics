@@ -72,7 +72,8 @@ Notes
   about a fifth of a club's), so there only his place is shown: "more than 8 in 10 listed players", from his rate while on court (turnovers: per play used). No sentence says he would change
   the club's number.
 - **4 What usually lasts.** For each of the eight numbers in the test, the 8-in-10 range one season after changing clubs: a straight-line fit on the movers, with the 10th and
-  90th percentile of its misses. It starts from his latest season, this one or the last, that reaches the bar the fit was built on (12 games, 240 minutes, 40 baskets), and names that season; the
+  90th percentile of its misses. For assists and rebounds per 36 the misses are first divided by the square root of the fitted value (floored at 0.1) and multiplied back when a range is drawn, so the
+  range is wider for a higher number: with one width only 54% of the top quarter of passers landed inside "8 in 10". The other six keep one width (their coverage by quarter does not improve). It starts from his latest season, this one or the last, that reaches the bar the fit was built on (12 games, 240 minutes, 40 baskets), and names that season; the
   three-point % row also needs 50 tries. Without such a season the numbers stand without ranges and the page says what is missing. Ordered as in the table. Heading: how he plays lasts better than how much he plays and how well he shoots.
 - **5 After such moves.** Players in his minutes group (under 20, 20 or more): number of players, median and 8-in-10 range of the change in minutes and points, movers beside stayers. Both kinds of
   move are always shown, since the page does not know when he would move. Under 30 cases the text says "few cases".
@@ -91,8 +92,9 @@ Notes
 - **Move during a season:** two clubs, all games for the first before all for the second, 8+ games for each. Stayers: 18+ games for one club, first half against second.
 - **Move between seasons:** 8+ games in both, one club in each. Part 4 needs 12+ games, 240+ minutes and 40+ baskets in both.
 - Completed seasons only for parts 4 and 5; recomputed on every run, never typed in.
-- **Check of the ranges:** each season from 2012-13 on, ranges from earlier seasons only; the share of movers inside is published in About. If a number's share is outside 70-90%,
-  its row is left out.
+- **Check of the ranges:** each season from 2012-13 on, ranges from earlier seasons only, by the same width rule; the share of movers inside is published in About. If a number's share is outside 70-90%,
+  its row is left out. Each row in `index.json` also carries `scaled` (only on the two scaled rows), `checked` (the movers the share is measured on), `quarters` (the share inside in each quarter of
+  those by the number before the move, low to high), `r` (the correlation of the number with itself a season later, movers and stayers) and `stayed` (pairs of stayers).
 
 ## Files
 
