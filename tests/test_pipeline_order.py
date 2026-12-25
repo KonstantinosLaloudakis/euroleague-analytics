@@ -129,3 +129,10 @@ def test_local_players_run_after_the_box_scores_countries_and_schedule():
     for step in ('fetch_schedule.py', 'fetch_player_games.py', 'fetch_coaches.py', 'fetch_birth_dates.py'):
         assert order.index(step) < order.index('build_local_players.py')
     assert order.index('build_local_players.py') == order.index('build_starts.py') + 1
+
+
+def test_possession_starts_are_built_right_after_the_timeouts():
+    # the shot values need build_shot_quality.py's rates, which runs before the Timeouts page
+    order = _step_order()
+    assert order.index('build_shot_quality.py') < order.index('build_timeouts.py')
+    assert order.index('build_possession_starts.py') == order.index('build_timeouts.py') + 1
