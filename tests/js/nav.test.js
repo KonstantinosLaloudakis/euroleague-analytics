@@ -36,9 +36,10 @@ test('currentPage', () => {
 test('NAV_GROUPS', () => {
   assert.deepEqual(nav.NAV_GROUPS.map(g => g.label), ['Season', 'Teams', 'Players', 'History']);
   const links = nav.NAV_GROUPS.flatMap(g => g.links);
-  assert.equal(links.length, 34);
+  assert.equal(links.length, 35);
   const players = nav.NAV_GROUPS.find(g => g.label === 'Players').links.map(l => l.href);
-  assert.equal(players[players.indexOf('compare.html') + 1], 'projections.html');
+  assert.equal(players[players.indexOf('compare.html') + 1], 'scouting.html');
+  assert.equal(players[players.indexOf('scouting.html') + 1], 'projections.html');
   assert.ok(nav.NAV_GROUPS.find(g => g.label === 'Teams').links.some(l => l.href === 'coaches.html' && l.text === 'Coaches'));
   assert.deepEqual(nav.NAV_GROUPS.find(g => g.label === 'Teams').links[1], { href: 'clubs.html', text: 'Clubs' });
   const teams = nav.NAV_GROUPS.find(g => g.label === 'Teams').links.map(l => l.href);

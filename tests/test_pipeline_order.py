@@ -116,6 +116,14 @@ def test_starts_run_after_the_box_scores_and_club_pages():
         assert order.index(step) < order.index('build_starts.py')
 
 
+def test_scouting_runs_after_the_shots_club_pages_and_transfers():
+    order = _step_order()
+    for step in ('fetch_shot_data.py', 'build_clubs.py', 'build_transfers.py'):
+        assert order.index(step) < order.index('build_scouting.py')
+    flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
+    assert 'data_cache/roles_*.json' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+
+
 def test_local_players_run_after_the_box_scores_countries_and_schedule():
     order = _step_order()
     for step in ('fetch_schedule.py', 'fetch_player_games.py', 'fetch_coaches.py', 'fetch_birth_dates.py'):

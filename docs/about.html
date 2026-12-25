@@ -64,6 +64,35 @@
             scroll-margin-top: 5rem;
         }
 
+        .about-table {
+            width: 100%;
+            max-width: 40rem;
+            border-collapse: collapse;
+            margin: 0.6rem 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .about-table th,
+        .about-table td {
+            padding: 0.35rem 0.4rem;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            vertical-align: bottom;
+        }
+
+        .about-table th:first-child,
+        .about-table td:first-child {
+            text-align: left;
+            padding-left: 0;
+            width: 44%;
+        }
+
+        .about-table th {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
         .about-section p.about-back {
             margin: 0.6rem 0 0;
             text-align: right;
@@ -326,6 +355,7 @@
                 <li><a href="#projections">Projections</a></li>
                 <li><a href="#awards">Awards</a></li>
                 <li><a href="#transfers">Transfers</a></li>
+                <li><a href="#scouting">Scouting Report</a></li>
             </ul>
         </nav>
 
@@ -385,6 +415,7 @@
                 <li><span class="metric-name">Pace</span> — How fast EuroLeague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</li>
                 <li><span class="metric-name">Player Stats</span> — Sortable league-wide player statistics with per-game averages, shooting splits, and advanced metrics (RAPM, WPA, TPM, WIR). Filter by team or search by name.</li>
                 <li><span class="metric-name">Player Comparison</span> — Pick any two players from the 20-season dataset and compare career averages side-by-side via a dual-bar Tale of the Tape (PPG, RPG, APG, SPG, BPG, PIR, FG%), plus full per-season stat tables for each. Shareable via URL params.</li>
+                <li><span class="metric-name">Scouting Report</span> &mdash; <a href="scouting.html">How a player would look beside any club&rsquo;s players</a>: how he plays, what usually lasts after a change of club and what happened after earlier moves. A what-if, not transfer news. Each listed player&rsquo;s Careers page links to it. <a href="#scouting">Method</a>.</li>
                 <li><span class="metric-name">Projections</span> &mdash; <a href="projections.html">What to expect of each player</a> this season and, once it is over, the next one: who is beating or missing expectations, every player with a range, and how often such projections have been wrong. Each Careers page shows the player&rsquo;s own. <a href="#projections">Method</a>.</li>
                 <li><span class="metric-name">Championship Chase</span> — Tracks how every team's title probability evolved through the most recent playoffs, round by round. Line chart, hero stat strip, and a scrollable odds table.</li>
                 <li><span class="metric-name">Head-to-Head</span> — Compare any two teams: Rivalry Notes (the all-time EuroLeague series since 2007-08 and a few ranked facts about the matchup, each with a Copy button that adds a link back to the page), season series results, rating differentials, recent form, and Oracle predictions for upcoming matchups.</li>
@@ -1271,6 +1302,60 @@
                 <li><span class="metric-name">Not known</span> &mdash; When no source names a club, the page says &ldquo;not known&rdquo;. Nothing is guessed. A next club that is first known from a later season is shown with that season.</li>
                 <li><span class="metric-name">How it turned out</span> &mdash; A summer signing with a <a href="#projections">projection</a> and at least 10 games at 10 or more minutes for the club shows the projected PIR, what the player averaged and the difference. These are not forecasts published at the time: they are worked out afterwards, each season from earlier ones only, and only for players with a recent regular season, so this starts in 2012-13. Signings during the season, or with an unknown date, are not compared.</li>
                 <li><span class="metric-name">What happens after a move</span> &mdash; Finished seasons only, players with one club that season: those who changed EuroLeague club, those who stayed, and those who came from outside after an earlier EuroLeague spell, each against their projections. The two lists of surprises are the ten summer signings furthest above and furthest below. We don&rsquo;t know why any player moved, so the averages show what happened, not what a move causes.</li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="scouting">
+            <h3>Scouting Report</h3>
+            <p>
+                The <a href="scouting.html">Scouting Report</a> page takes any listed player and any club with a game this season and shows what can be measured about the pair. It is a what-if, not transfer news: it has no rumours, fees or contracts, no grade, and no prediction of what he would do at that club. Between seasons it stays on the finished one.
+            </p>
+            <ul>
+                <li><span class="metric-name">How he plays</span> &mdash; Where his shots were taken, season by season, and the share of his baskets that a teammate assisted, beside the league&rsquo;s share that season. A season under 20 baskets reads &ldquo;too few&rdquo;.</li>
+                <li><span class="metric-name">Where he&rsquo;d fit</span> &mdash; A map of every listed player: across, the share of his baskets that were assisted; up, the share of his team&rsquo;s plays he uses while on court (his shots, free throws and turnovers, with his time on court estimated from minutes). With a club picked, the page names the two players there whose role is nearest to his, comparing assisted baskets, plays used and threes. It says nothing about whether that is good.</li>
+                <li><span class="metric-name">Beside the club</span> &mdash; Six numbers of the club, weakest place first. Threes, effective field goal % and free throws are measured the same way for a player and a club, so his value stands beside the club&rsquo;s. Turnovers and rebounds are not, so for those the page shows only his place among the listed players.</li>
+                <li><span class="metric-name">What usually lasts</span> &mdash; For eight of his numbers, the range where about 8 in 10 players landed a season after changing clubs (the method is below).</li>
+                <li><span class="metric-name">After such moves</span> &mdash; How minutes and points changed after earlier moves, during a season and between seasons, for the players of his group (those under 20 minutes a game, or those with 20 or more), beside players of that group who stayed.</li>
+                <li><span class="metric-name">Who is listed</span> &mdash; Players who have played in the EuroLeague this season and have 150 minutes and 20 baskets or more. Until a player reaches that, the numbers of the season before are used if they reach it, and are marked with that season. The club is that of the latest game.</li>
+                <li><span class="metric-name">Assisted baskets</span> &mdash; A basket counts as assisted when a teammate&rsquo;s assist stands right after it in the play-by-play, or, in older seasons, just before it. So about nine in ten assists find a basket; most of the others led to free throws. Some are missed, so the shares are slightly low. Fewer assists were given in the first seasons, so shares from then are lower: of all baskets, about 45% in 2007-08 and about 55% in 2025-26 were assisted.</li>
+            </ul>
+            <p>
+                <strong>The ranges.</strong> For each number, a straight line fitted on players who changed clubs turns one season&rsquo;s value into the next season&rsquo;s, and the range is where the middle 8 in 10 of its misses fell. For assists and rebounds the misses grow with the number, so their range is wider for a higher number. A season counts from 12 games, 240 minutes and 40 baskets (for three-point %, 50 three-point tries too), with one club in each of the two seasons.
+            </p>
+            <p>
+                <strong>What was tested.</strong> The table shows how closely a season matches the next: 1 would mean the players come out in the same order and spacing a season later, 0 that one season says nothing about the next. It compares 439 pairs of seasons with a change of club and 945 without (three-point %: 236 and 569). How he plays matches better than minutes and three-point percentage. Part of the high matches is only that centres stay centres. Numbers also drift for those who stay. The last column is the share of movers that landed inside the range.
+            </p>
+            <table class="about-table">
+                <thead>
+                    <tr><th scope="col">Number</th><th scope="col">Changed clubs</th><th scope="col">Stayed</th><th scope="col">Inside the range</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Threes, share of shots</td><td>0.91</td><td>0.95</td><td>81%</td></tr>
+                    <tr><td>Rebounds per 36 minutes</td><td>0.90</td><td>0.91</td><td>82%</td></tr>
+                    <tr><td>Assists per 36 minutes</td><td>0.87</td><td>0.91</td><td>78%</td></tr>
+                    <tr><td>Baskets assisted, share</td><td>0.82</td><td>0.88</td><td>80%</td></tr>
+                    <tr><td>Share of team&rsquo;s plays used</td><td>0.65</td><td>0.83</td><td>79%</td></tr>
+                    <tr><td>Points per 36 minutes</td><td>0.59</td><td>0.75</td><td>78%</td></tr>
+                    <tr><td>Minutes a game</td><td>0.38</td><td>0.69</td><td>75%</td></tr>
+                    <tr><td>Three-point %</td><td>0.20</td><td>0.28</td><td>76%</td></tr>
+                </tbody>
+            </table>
+            <p>
+                <strong>How good are the ranges?</strong> Each season from 2012-13 to 2025-26 was given ranges from earlier seasons only. Ranges meant to hold 8 in 10 held between 75% and 82% of movers. A number whose share fell outside 70% to 90% would be left off the page. The shares are measured on the 381 moves from 2012-13 on (220 for three-point %); the ranges on the page are fitted on all 439 (236). Split the movers into four quarters by the number before the move, and the share inside a quarter runs from 69% to 91%: a range is a guide, not a promise.
+            </p>
+            <p>
+                <strong>After a move.</strong> Finished seasons since 2007-08. Moves are counted, not players, so one player can be in more than once. A move during a season needs 8 games or more for each of the two clubs; it is set beside players with 18 games or more for one club, second half against first. A move between seasons needs 8 games or more in both, with one club in each, and is set beside players who stayed with their club. Minutes a game before the change split the two groups. The changes are medians:
+            </p>
+            <ul>
+                <li>During a season, 20 minutes or more: 17 of 17 moves scored less (few cases), typical change &minus;4.1 points a game; stayed, 816 of 1,432 player seasons scored less, typical change &minus;0.4</li>
+                <li>During a season, under 20 minutes: 5 of 18 moves scored less (few cases), typical change +0.6 points a game; stayed, 652 of 1,471 player seasons scored less, typical change +0.2</li>
+                <li>Between seasons, 20 minutes or more: 347 of 463 moves scored less, typical change &minus;2.2 points a game; stayed, 500 of 850 player seasons scored less, typical change &minus;0.6</li>
+                <li>Between seasons, under 20 minutes: 115 of 299 moves scored less, typical change +1.1 points a game; stayed, 378 of 885 player seasons scored less, typical change +0.4</li>
+            </ul>
+            <ul>
+                <li><span class="metric-name">Why there is no score</span> &mdash; Minutes and shooting change a lot after a move, and the data does not show defence or what a coach would ask of him. One number would hide all of that.</li>
+                <li><span class="metric-name">Limits</span> &mdash; Domestic leagues are not included. A player who left the EuroLeague is not in the ranges or in the moves, so both describe players who stayed in it. Who a player defends is not in public data.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

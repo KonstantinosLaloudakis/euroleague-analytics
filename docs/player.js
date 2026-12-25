@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
     loadShotsLine(code);   // not awaited
+    loadScoutingLink(code);   // not awaited
     loadProjectionCard(code);   // not awaited
     loadImpactCard(code);   // not awaited
     loadTwinsCard(code);   // not awaited
@@ -78,6 +79,7 @@ function renderHero(player) {
         <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
         <a class="hero-moments" id="hero-moments" hidden></a>
         <a class="hero-shots" id="hero-shots" hidden></a>
+        <a class="hero-scouting" id="hero-scouting" hidden>What would he bring to another club?</a>
       </div>
       <div class="hero-card-stats">
         <div class="season-label">${seasonLbl}</div>
@@ -447,6 +449,19 @@ async function loadShotsLine(code) {
         a.href = 'shotquality.html?season=career';
         a.hidden = false;
     } catch { /* no line */ }
+}
+
+// Link to the Scouting Report in the hero, for the players it lists; silent if the index fails to load.
+async function loadScoutingLink(code) {
+    try {
+        const r = await fetch('data/scouting/index.json');
+        if (!r.ok) return;
+        const listed = (await r.json()).players.some(p => p.c === code);
+        const a = document.getElementById('hero-scouting');
+        if (!listed || !a) return;
+        a.href = `scouting.html?player=${encodeURIComponent(code)}`;
+        a.hidden = false;
+    } catch { /* no link */ }
 }
 
 // ── Impact card (RAPM bars + wins added), hidden unless he has impact rows ─────

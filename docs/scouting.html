@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Scouting Report — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="How a EuroLeague player plays, where that role would sit in any club, what of it usually lasts after a move and what happened to players who moved before.">
+  <meta property="og:title" content="Scouting Report — EuroLeague Analytics">
+  <meta property="og:description" content="What would a player bring to a club? Measured numbers, no scores and no rumours.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .sc-intro { font-size: 14px; line-height: 1.6; color: var(--text-secondary); margin: 0 0 14px; max-width: 75ch; }
+    .sc-intro a { color: var(--text-blue); display: inline-block; padding: 11px 0; margin: -11px 0; }
+    .sc-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 18px; }
+    .sc-field { flex: 1 1 240px; max-width: 360px; position: relative; min-width: 0; }
+    .sc-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .sc-field input, .sc-field select, .sc-pick {
+      width: 100%; min-height: 44px; padding: 0 12px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 16px;
+    }
+    .sc-field input:focus-visible { outline: none; border-color: var(--accent-blue); }
+    .sc-results { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-top: 4px; max-height: 380px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+    .sc-results:empty { display: none; }
+    .sc-result { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px;
+      background: none; border: 0; color: var(--text-primary); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+    .sc-result small { font-size: 12px; color: var(--text-muted); text-align: right; }
+    .sc-result:hover, .sc-result.active { background: #1a2744; }
+    .sc-none { padding: 10px 12px; font-size: 13px; color: var(--text-secondary); }
+
+    .sc-over { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; }
+    .sc-ident { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; scroll-margin-top: 5rem; }
+    .sc-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .sc-who h2 { margin: 0; }
+    .sc-who h2 a { display: inline-flex; align-items: center; min-height: 44px; }
+    .sc-who p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+    .sc-figs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; font-size: 13px; color: var(--text-secondary); }
+    .sc-both { flex-basis: 100%; margin: 0; }
+    .sc-figs b { font-family: 'Outfit', sans-serif; font-size: 22px; color: var(--text-primary); }
+    .sc-tag { font-size: 12px; font-weight: 700; border: 1px solid var(--border-hover); border-radius: 999px; padding: 2px 10px; color: var(--text-primary); }
+
+    .sc-how { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px 28px; align-items: start; }
+    .sc-how h3 { margin: 0 0 8px; }
+    .sc-seasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .sc-seasons .cl-btn { min-height: 34px; padding: 0 10px; font-size: 12px; }
+    .sc-pick { display: none; margin-bottom: 10px; }
+    .sc-court { display: block; width: 100%; height: auto; }
+    .sc-court .sc-line { fill: none; stroke: var(--border-hover); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+    .sc-court .sc-made { fill: var(--accent-orange); opacity: .85; }
+    .sc-court .sc-missed { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: .75; }
+    .sc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; padding: 0; list-style: none; }
+    .sc-key li { display: inline-flex; align-items: center; gap: 6px; }
+    .sc-key i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .sc-key i.made, .sc-key i.him { background: var(--accent-orange); }
+    .sc-key i.missed { border: 1.5px solid var(--text-secondary); }
+    .sc-key i.mate { background: var(--text-primary); }
+    .sc-key i.rest { background: var(--text-muted); opacity: .5; }
+    .sc-key i.tick { width: 2px; height: 14px; border-radius: 0; background: var(--text-primary); }
+    .sc-shares { list-style: none; margin: 0; padding: 0; }
+    .sc-shares li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px; gap: 2px 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+    .sc-year { font-weight: 600; }
+    .sc-year small, .sc-shares .sc-count { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+    .sc-shares .sc-count { grid-column: 2 / -1; }
+    .sc-shares b { text-align: right; }
+    .sc-track { position: relative; height: 10px; background: var(--bg-input); border-radius: 5px; }
+    .sc-track i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--accent-blue); }
+    .sc-track em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-primary); }
+    .sc-few { grid-column: 2 / -1; color: var(--text-muted); }
+
+    .sc-map { min-width: 0; }
+    .sc-role { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: pointer; }
+    .sc-role text { font-size: 12px; fill: var(--text-muted); }
+    .sc-role .sc-grid { stroke: var(--border); stroke-width: 1; }
+    .sc-role .sc-dot { fill: var(--text-muted); opacity: .4; }
+    .sc-role .sc-dot.mate { fill: var(--text-primary); opacity: 1; }
+    .sc-role .sc-dot.him { fill: var(--accent-orange); opacity: 1; stroke: var(--bg-card); stroke-width: 2; }
+    .sc-role .sc-hit { fill: transparent; }
+    .sc-role .sc-lead { stroke: var(--text-muted); stroke-width: 1; }
+    .sc-role .sc-name { fill: var(--text-primary); font-weight: 600; paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+    .sc-role .sc-name.sc-him { fill: var(--accent-orange); font-weight: 800; }
+    .sc-say { font-size: 16px; margin: 12px 0 0; }
+
+    .cl-table.sc-beside { table-layout: fixed; }
+    .cl-table.sc-beside th, .cl-table.sc-beside td { white-space: normal; vertical-align: top; text-align: right; }
+    .cl-table.sc-beside th:first-child, .cl-table.sc-beside td:first-child { text-align: left; width: 38%; }
+    .cl-table.sc-beside th { font-size: 12px; text-transform: none; letter-spacing: 0; vertical-align: bottom; }
+    .cl-table.sc-beside small { display: block; font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+    .cl-table.sc-beside td b { font-size: 15px; }
+
+    .sc-lasts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+    .sc-lasts li { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .sc-lasts h3 { display: flex; justify-content: space-between; gap: 10px; margin: 0; }
+    .sc-lasts h3 small { font-size: 12px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+    .sc-lasts p { margin: 2px 0 0; color: var(--text-secondary); }
+    .sc-lasts p b { color: var(--text-primary); }
+    .sc-range { position: relative; height: 16px; margin-top: 4px; }
+    .sc-range::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--border); }
+    .sc-range i { position: absolute; top: 3px; height: 10px; border-radius: 5px; background: var(--accent-blue); opacity: .75; }
+    .sc-range em { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent-orange); border: 2px solid var(--bg-card); }
+
+    .sc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .sc-pair > div { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 14px; }
+    .sc-pair > div:first-child { background: var(--bg-secondary); }
+    .sc-pair h3 { margin: 0; }
+    .sc-pair p { margin: 4px 0 0; }
+    .sc-pair .sc-sub { font-size: 12px; color: var(--text-muted); }
+    .sc-pair .sc-sub em { font-style: normal; font-weight: 700; color: var(--accent-gold); }
+    .sc-pair .sc-minutes { font-size: 13px; color: var(--text-secondary); }
+
+    [aria-labelledby="sc-notes-h"] ul { margin: 0 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+    .sc-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sc-links a { text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .cl-page .cl-card { padding-left: 12px; padding-right: 12px; }
+      .sc-field { flex-basis: 100%; max-width: none; }
+      .sc-how, .sc-lasts, .sc-pair { grid-template-columns: minmax(0, 1fr); }
+      .sc-seasons { display: none; }
+      .sc-pick { display: block; }
+      .sc-who .player-link::after { content: none; }
+      .cl-table.sc-beside { font-size: 13px; }
+      .cl-table.sc-beside th, .cl-table.sc-beside td { padding-left: 4px; padding-right: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Scouting Report</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">How a player plays, and what that would look like in another club</p>
+    </header>
+
+    <p class="sc-intro">A what-if for any player and club, not transfer news. <a href="about.html#scouting">How it works</a></p>
+
+    <div class="sc-controls" id="sc-controls">
+      <div class="sc-field">
+        <label for="sc-search">Player</label>
+        <input type="search" id="sc-search" placeholder="Search a player" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sc-results">
+        <div class="sc-results" id="sc-results" role="listbox" aria-label="Players"></div>
+      </div>
+      <div class="sc-field">
+        <label for="sc-team">Club</label>
+        <select id="sc-team"></select>
+      </div>
+    </div>
+
+    <div id="sc-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="player-links.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="scouting-core.js"></script>
+  <script src="scouting.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

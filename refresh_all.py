@@ -278,6 +278,10 @@ def main():
             'Listing every arrival and departure and how signings turned out',
             'build_transfers.py'
         )))
+        results.append(('Scouting Report', run_step(
+            'Describing how every player plays and what lasts after a move',
+            'build_scouting.py'
+        )))
     else:
         print(f"\n{YELLOW}⏭️  Skipping compute engines{RESET}")
 
