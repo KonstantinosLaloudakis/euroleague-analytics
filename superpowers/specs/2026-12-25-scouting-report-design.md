@@ -65,8 +65,8 @@ Notes
   With a player and no club: parts 1, 4 and 5 and the role map without names (the view a Careers link opens). The club menu leaves out his own club.
 - **1 How he plays.** Half court, made filled and missed open, any of his seasons with shot data. Bars of the assisted share by season, with that season's league share.
   Seasons with fewer than 20 baskets are shown as "too few".
-- **2 Where he'd fit.** Across: share of baskets assisted. Up: share of the team's plays he uses while on court. One sentence by rule: the two club players nearest to him
-  (distance on both axes, each divided by the league's standard deviation). "On this map he is closest to Ward and Joseph." Nothing about whether that is good.
+- **2 Where he'd fit.** Across: share of baskets assisted. Up: share of the team's plays he uses while on court. One sentence by rule: the two club players whose role is nearest to his
+  (distance on both axes and on the share of threes, each divided by the league's standard deviation; without the threes a shooting guard came out beside a centre). Nothing about whether that is good.
 - **3 Beside the club.** Threes (share of shots), effective field goal %, turnovers, offensive rebounds, defensive rebounds, free throws: the club's value and place as on its club page. For the
   player: threes, effective field goal % and free throws have the same definition for a player and a club, so his value stands beside the club's. Turnovers and rebounds don't (a player's rebound rate is
   about a fifth of a club's), so there only his place is shown: "more than 8 in 10 listed players", from his rate while on court (turnovers: per play used). No sentence says he would change
