@@ -44,7 +44,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadProjectionCard(code);   // not awaited
     loadImpactCard(code);   // not awaited
     loadTwinsCard(code);   // not awaited
-    loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
+    const gameCards = loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
+    loadClockCard(code, el, gameCards);   // not awaited
 });
 
 // ── Hero card ──────────────────────────────────────────────────────────────────
@@ -578,6 +579,71 @@ async function loadTwinsCard(code) {
         draw();
         host.hidden = false;
     } catch { /* no card */ }
+}
+
+// ── When he scores (scoring clock), under the game cards; only for the players the file lists ─
+async function loadClockCard(code, el, after) {
+    try {
+        const r = await fetch('data/scoring_clock.json');
+        if (!r.ok) return;
+        const file = await r.json();
+        if (!ScoringClockCore.model(file, code, 'all')) return;
+        await Promise.all([PlayerLinks.ready, after]);
+        const host = document.createElement('div');
+        host.id = 'clock-card';
+        host.className = 'card';
+        let view = 'all';
+        const draw = () => {
+            const folded = host.querySelector('.sc-fold');
+            const open = !!(folded && folded.open);
+            host.innerHTML = clockCardHtml(file, code, view, open);
+            host.querySelectorAll('button[data-v]').forEach(btn => btn.addEventListener('click', () => {
+                view = btn.dataset.v;
+                draw();
+                host.querySelector(`button[data-v="${view}"]`).focus();
+            }));
+        };
+        draw();
+        el.appendChild(host);
+    } catch (e) { console.warn('scoring clock card failed', e); }   // a missing file returns above, quietly
+}
+
+function clockCardHtml(file, code, view, open) {
+    const model = ScoringClockCore.model(file, code, view);
+    const one = v => (v === null ? '\u2013' : v.toFixed(1));
+    const pct = (v, max, room) => (v === null ? 0 : room * v / max);   // % of the plot; the rest is for the number
+    const cell = html => `<td role="cell">${html}</td>`;
+    const plot = (value, max, line, small) => {
+        const room = small ? 64 : 84;   // the small plot is lower, so the number needs a bigger part of it
+        const h = pct(value, max, room), l = line === null || line === undefined ? null : pct(line, max, room);
+        return `<span class="sc-plot${small ? ' sc-small' : ''}">`
+            + (value === null ? '' : `<span class="sc-bar" style="height:${h.toFixed(1)}%"></span>`)
+            + (l === null ? '' : `<span class="sc-line" aria-hidden="true" style="bottom:${l.toFixed(1)}%"></span>`)
+            // the number sits above whichever is higher, the bar or the league line
+            + `<span class="sc-num" style="bottom:calc(${Math.max(h, l || 0).toFixed(1)}% + 2px)">${one(value)}</span></span>`;
+    };
+    const row = (label, cells) => `<tr role="row"><th scope="row" role="rowheader">${label}</th>${cells.join('')}</tr>`;
+    const tabs = [['all', 'All points'], ['field', 'Without free throws']].map(([v, label]) =>
+        `<button type="button" data-v="${v}" aria-pressed="${v === view}" class="${v === view ? 'active' : ''}">${label}</button>`).join('');
+    const chip = model.beyond ? ' <a class="sc-chip" href="about.html#scoring-clock">Beyond chance</a>' : '';
+    const lists = ScoringClockCore.markedLists(file);
+    const list = (title, players) => (players.length ? `<div><h4>${title}</h4><ul>`
+        + players.map(p => `<li>${PlayerLinks.link(p.name, undefined, { code: p.code })}</li>`).join('') + '</ul></div>' : '');
+    return `<div class="imp-head"><div class="imp-title">When he scores</div><div class="pct-seg">${tabs}</div></div>`
+        + `<div class="card-sub">Points per 40 minutes on court, whole career</div>`
+        + `<div class="sc-key">League average (the line across each bar)</div>`
+        + `<table class="sc-table" role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>`
+        + model.blocks.map(b => `<th scope="col" role="columnheader">${b.label.replace(/-(.*)/, '-<span class="sc-to">$1</span>')}</th>`).join('') + `</tr></thead><tbody role="rowgroup">`
+        + row('Points per 40 minutes', model.blocks.map(b => cell(plot(b.value, model.max, b.league))))
+        + row('League average', model.blocks.map(b => cell(one(b.league))))
+        + row('His minutes a game', model.blocks.map(b => cell(plot(b.minutes, model.maxMinutes, null, true))))
+        + `</tbody></table>`
+        + (model.sentence ? `<p class="sc-say">${model.sentence}${chip}</p>` : '')
+        + (model.overtime ? `<p class="sc-ot">${model.overtime}</p>` : '')
+        + (lists ? `<details class="sc-fold"${open ? ' open' : ''}><summary>${lists.summary}</summary><div class="sc-lists">`
+            + list('Score more late than the rest of their game suggests', lists.more)
+            + list('Score less late than the rest of their game suggests', lists.less) + '</div></details>' : '')
+        + `<p class="sc-note">${model.notes.join(' ')} <a href="about.html#scoring-clock">How it works</a></p>`;
 }
 
 async function loadGameCards(code, el) {

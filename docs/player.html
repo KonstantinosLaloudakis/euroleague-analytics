@@ -260,6 +260,48 @@
     .gc-opp-code { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
     .gc-opp-cell { display: inline-flex; align-items: center; gap: 6px; }
 
+    /* When he scores */
+    #clock-card { margin-top: 20px; }
+    #clock-card[hidden] { display: none; }
+    #clock-card .card-sub { font-size: 12px; margin-bottom: 0; }
+    #clock-card .pct-seg button { font-size: 12px; min-height: 32px; }
+    .sc-table, .sc-table tbody, .sc-table thead { display: block; width: 100%; }
+    .sc-table tr { display: grid; grid-template-columns: 112px repeat(8, minmax(0, 1fr)); column-gap: 2px; }
+    .sc-table th, .sc-table td { padding: 3px 0; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; min-width: 0; }
+    .sc-table th { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .sc-table th[scope="row"] { text-align: left; align-self: end; white-space: normal; }
+    .sc-table td { color: var(--text-secondary); }
+    .sc-plot { display: block; position: relative; height: 150px; }
+    .sc-plot.sc-small { height: 56px; }
+    .sc-bar { position: absolute; bottom: 0; left: 12%; right: 12%; background: var(--accent-blue); border-radius: 3px 3px 0 0; }
+    .sc-small .sc-bar { background: var(--border-hover); }
+    .sc-line { position: absolute; left: 0; right: 0; height: 2px; margin-bottom: -1px; background: var(--text-primary); }
+    .sc-num { position: absolute; left: 0; right: 0; line-height: 16px; color: var(--text-primary); font-weight: 700; }
+    .sc-small .sc-num { font-weight: 400; color: var(--text-secondary); }
+    .sc-key { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 10px; }
+    .sc-key::before { content: ''; width: 18px; height: 2px; background: var(--text-primary); }
+    .sc-say { font-size: 14px; line-height: 1.5; color: var(--text-primary); margin-top: 12px; }
+    .sc-ot { font-size: 13px; color: var(--text-primary); margin-top: 8px; }
+    .sc-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; font-size: 12px; font-weight: 600;
+      color: var(--accent-gold); border: 1px solid var(--accent-gold); border-radius: 999px; text-decoration: none; white-space: nowrap; }
+    .sc-note { font-size: 12px; line-height: 1.5; color: var(--text-secondary); margin-top: 8px; }
+    .sc-note a { color: var(--text-blue); }
+    #clock-card summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-blue); }
+    #clock-card summary::before { content: '\25B8'; }
+    #clock-card details[open] summary::before { content: '\25BE'; }
+    .sc-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 20px; }
+    .sc-lists h4 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 8px 0 4px; }
+    .sc-lists ul { list-style: none; margin: 0; padding: 0; }
+    .sc-lists li { font-size: 13px; }
+    .sc-lists a { display: inline-flex; align-items: center; min-height: 32px; }
+    @media (max-width: 600px) {
+      .sc-table tr { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      .sc-table th[scope="row"], .sc-table thead td { grid-column: 1 / -1; }   /* labels above their row */
+      .sc-table thead td { display: none; }
+      .sc-table th[scope="row"] { margin-top: 6px; }
+      .sc-to { display: block; }   /* "10-" over "15": eight blocks fit at 360px */
+    }
+
     .error-msg { color: var(--text-muted); text-align: center; padding: 60px 20px; font-size: 14px; }
   </style>
 </head>
@@ -302,6 +344,7 @@
   <script src="honours.js"></script>
   <script src="transfers-core.js"></script>
   <script src="moves.js"></script>
+  <script src="scoring-clock-core.js"></script>
   <script src="player.js"></script>
 <script src="updated-stamp.js"></script>
 </body>

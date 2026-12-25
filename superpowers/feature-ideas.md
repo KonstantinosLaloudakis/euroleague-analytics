@@ -44,9 +44,8 @@ game since 2007, but exports only the top lines. A full player-game table is the
   - **How possessions start.** Done, see below.
   - **Luck label.** Done (2026-12-25): a luck range under every shot-making figure on Shot Quality and a "Beyond
     chance" mark after correction, also on the Careers line. Spec: `specs/2026-12-25-luck-label-design.md`.
-  - **Assist value.** Possible; the linker must accept LAYUPMD/DUNK before 2015-16.
-  - **Scoring clock.** Possible: the rotation files have on-court times for nearly every game; points per block still
-    have to be counted from play-by-play, with overtime as its own block.
+  - **Assist value.** Done, as Where assists land, see below.
+  - **Scoring clock.** Done (2026-12-25), see below.
   - **Teammate lift.** Shot quality only: half against half of a season r 0.18; shot-making r -0.03, which is noise.
   - **Role evolution.** Twins scales within a season, which hides trends.
 
@@ -257,3 +256,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 - **Where assists land** (December list, "assist value"): on the Playmaking page, for every season since 2007-08, the spots each
   player's and club's assists led to and the expected points there. `assists.py` / `build_assists.py` write `docs/data/assists/`.
   Design: `superpowers/specs/2026-12-25-assist-value-design.md`.
+- **Scoring clock** (December list): the "When he scores" card on Careers, points per 40 minutes on court in each five
+  minutes of a career against the league, with a test of the last five. Careers only: a single season is mostly noise.
+  `scoring_clock.py` / `build_scoring_clock.py` write `docs/data/scoring_clock.json`.
+  Design: `superpowers/specs/2026-12-25-scoring-clock-design.md`.

@@ -144,3 +144,12 @@ def test_assists_are_built_right_after_the_possession_starts():
     for step in ('fetch_shot_data.py', 'build_shot_quality.py'):
         assert order.index(step) < order.index('build_assists.py')
     assert order.index('build_assists.py') == order.index('build_possession_starts.py') + 1
+
+
+def test_the_scoring_clock_is_built_right_after_the_assists():
+    # it reads the rotation files of the same run
+    order = _step_order()
+    assert order.index('build_rotations.py') < order.index('build_scoring_clock.py')
+    assert order.index('build_scoring_clock.py') == order.index('build_assists.py') + 1
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert 'docs/data/scoring_clock.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]

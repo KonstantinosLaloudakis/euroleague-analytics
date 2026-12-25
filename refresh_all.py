@@ -236,6 +236,10 @@ def main():
             'Building where assists land (the spot of every assisted basket)',
             'build_assists.py'
         )))
+        results.append(('Scoring Clock', run_step(
+            'Building when players score (by part of the game)',
+            'build_scoring_clock.py'
+        )))
         results.append(('Coach Pages', run_step(
             'Building the coach pages (records, style, coaching changes)',
             'build_coaches.py'
@@ -345,7 +349,7 @@ def main():
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)
         files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/assists', 'docs/data/finder', 'docs/data/onoff', 'docs/data/possession_starts', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/local_players', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/awards', 'docs/data/series', 'docs/data/starts', 'docs/data/timeouts', 'docs/data/transfers', 'docs/data/twins') if os.path.isdir(d)]
-        files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json') if os.path.isfile(f)]
+        files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json', 'docs/data/scoring_clock.json') if os.path.isfile(f)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")
