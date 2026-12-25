@@ -218,7 +218,7 @@ function notesHtml() {
     + '<p>Birth countries come from the league&rsquo;s player list. Where it had none or a wrong one, often the player&rsquo;s nationality, we filled it in or corrected it from Wikidata and Wikipedia.</p>'
     + '<p>By nationality = the same with the player&rsquo;s nationality. It is today&rsquo;s nationality, and the league keeps only one per player.</p>'
     + '<p>Monaco counts players from France as local too, because it plays in the French league.</p>'
-    + '<p>Birth countries are today&rsquo;s countries. Someone born in Sarajevo counts as born in Bosnia and Herzegovina, so a Serbian player born there is not local at a Serbian club. Players born in Kosovo are counted as the league lists them.</p>'
+    + '<p>Birth countries are today&rsquo;s countries. Someone born in Sarajevo counts as born in Bosnia and Herzegovina, so a Serbian player born there is not local at a Serbian club. Kosovo counts as a country, as it does in the league&rsquo;s own list.</p>'
     + (steady.length ? '<p>The ' + esc(L.steadyText(lp.data) + ': ' + steady.join(', ')) + '.</p>' : '')
     + '<p>Players without a known birth country are left out of the shares. <a href="about.html#local-players">How it works</a></p></div>'
     + unknownHtml();

@@ -184,7 +184,7 @@ test('the notes: not where a player grew up, where birth countries come from, Ko
   const notes = textOf(html(await open(''), 'lp-notes'));
   assert.match(notes, /^A local player was born in the club&rsquo;s country\. It says nothing about where a player grew up or was trained\./);
   assert.match(notes, /Birth countries come from the league&rsquo;s player list\. Where it had none or a wrong one, often the player&rsquo;s nationality, we filled it in or corrected it from Wikidata and Wikipedia\./);
-  assert.match(notes, /Birth countries are today&rsquo;s countries\..*Players born in Kosovo are counted as the league lists them\./);
+  assert.match(notes, /Birth countries are today&rsquo;s countries\..*Kosovo counts as a country, as it does in the league&rsquo;s own list\./);
 });
 
 test('Monaco\u2019s card and player note name France as well; other clubs say the club\u2019s country', async () => {

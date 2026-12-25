@@ -50,6 +50,12 @@ def test_every_birth_correction_has_a_named_country():
         'Haiti', 'Uzbekistan', 'Kazakhstan', 'Moldova', 'Taiwan', 'Cambodia']
 
 
+def test_kosovo_counts_as_a_country():
+    born = origins.load(os.path.join(CACHE, 'origins.json'))
+    players = ('001839', '002628', '001471', 'LUR', 'LRU', '005275')     # the first one as the league lists him
+    assert {born[c][0] for c in players} == {'KOS'}
+
+
 def test_every_corrected_player_is_in_the_committed_list():
     """Two have box scores but are not in the league's people list, so `load` ignores their entries: Dijon Thompson and
     Jason Boone."""
