@@ -1150,21 +1150,21 @@
         "TPM_Rank":115
     },
     {
-        "player.code":"008099",
-        "player.name":"STRAZEL, MATTHEW",
-        "player.team.code":"IST",
-        "gamesPlayed":19,
-        "mins_played":23.0149122807,
-        "Total_PM":0.0,
-        "TPM_40":0.0,
-        "TPM_Rank":116
-    },
-    {
         "player.code":"008192",
         "player.name":"TUBELIS, AZUOLAS",
         "player.team.code":"ZAL",
         "gamesPlayed":19,
         "mins_played":23.8166666667,
+        "Total_PM":0.0,
+        "TPM_40":0.0,
+        "TPM_Rank":116
+    },
+    {
+        "player.code":"008099",
+        "player.name":"STRAZEL, MATTHEW",
+        "player.team.code":"IST",
+        "gamesPlayed":19,
+        "mins_played":23.0149122807,
         "Total_PM":0.0,
         "TPM_40":0.0,
         "TPM_Rank":117
