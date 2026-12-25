@@ -66,8 +66,10 @@ test('champions: newest first, a season without one is absent', () => {
   assert.deepEqual(L.champions(index).map(r => r.s), [2018]);
 });
 
+const words = index => L.trendText(index).join(' ');
+
 test('trendText: first, highest and latest, computed', () => {
-  const text = L.trendText(make());
+  const text = words(make());
   assert.match(text, /In 2007-08, players born in their club\u2019s country played 31\.6% of the minutes\./);
   assert.match(text, /The highest share was 35\.1%, in 2008-09\./);
   assert.match(text, /In 2009-10 so far it is 16\.9%\./);
@@ -78,17 +80,17 @@ test('trendText: first, highest and latest, computed', () => {
 });
 
 test('trendText: a finished latest season is not \u201cso far\u201d', () => {
-  const text = L.trendText(make({ open: null }));
+  const text = words(make({ open: null }));
   assert.match(text, /In 2009-10 it was 16\.9%\./);
   assert.doesNotMatch(text, /so far/);
 });
 
 test('trendText: true for a rising share, and for a first season that is the highest', () => {
   const rising = make({ trend: [{ s: 2007, b: 0.1, n: 0.2, st: 0.1 }, { s: 2008, b: 0.2, n: 0.3, st: 0.2 }, { s: 2009, b: 0.5, n: 0.6, st: 0.5 }] });
-  assert.match(L.trendText(rising), /The highest share of any season is the latest: 50\.0% in 2009-10 so far\./);
-  assert.doesNotMatch(L.trendText(rising), /fell|rose|The highest share was/);
+  assert.match(words(rising), /The highest share of any season is the latest: 50\.0% in 2009-10 so far\./);
+  assert.doesNotMatch(words(rising), /fell|rose|The highest share was/);
   const falling = make({ trend: [{ s: 2007, b: 0.5, n: 0.6, st: 0.5 }, { s: 2008, b: 0.2, n: 0.3, st: 0.2 }, { s: 2009, b: 0.1, n: 0.2, st: 0.1 }] });
-  assert.match(L.trendText(falling), /That is the highest share of any season\./);
+  assert.match(words(falling), /That is the highest share of any season\./);
 });
 
 test('percentages: whole, under 1% for a small share, 0% only for none', () => {
@@ -100,7 +102,23 @@ test('placeText', () => {
   assert.equal(L.placeText({ b: 0, k: 20, of: 20 }), '0% of minutes, 20th of 20');
 });
 
-test('players: born elsewhere is read from the countries of those local both ways', () => {
-  const list = [{ n: 'A', b: 'ESP', c: 'ESP' }, { n: 'B', b: 'CYP', c: 'ESP' }, { n: 'C', b: 'ESP', c: 'USA' }, { n: 'D', b: null, c: 'ESP' }];
-  assert.deepEqual(L.tagPlayers(list).map(p => [p.n, p.born, p.elsewhere]), [['A', true, null], ['B', false, 'CYP'], ['C', true, null], ['D', false, '']]);
+test('trendText: three short paragraphs: birth and nationality, the steady clubs, the US-born', () => {
+  const out = L.trendText(make());
+  assert.equal(out.length, 3);
+  assert.match(out[0], /^In 2007-08.*By nationality.*so far\.$/);
+  assert.match(out[1], /^Clubs come and go/);
+  assert.match(out[2], /^Players born in the USA/);
+});
+
+test('trendText: no steady-clubs sentence below two steady clubs', () => {
+  for (const steady of [[], ['OLY']]) {
+    const out = L.trendText(make({ steady }));
+    assert.equal(out.length, 2);
+    assert.doesNotMatch(out.join(' '), /Clubs come and go/);
+  }
+});
+
+test('trendText: one season is one paragraph', () => {
+  const one = make({ seasons: [2007], trend: [{ s: 2007, b: 0.3, n: 0.4, st: 0.3 }], open: null });
+  assert.equal(L.trendText(one).length, 1);
 });

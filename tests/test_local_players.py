@@ -87,14 +87,8 @@ def test_steady_clubs_miss_at_most_one_season():
 
 
 def test_places_by_minutes_share_with_ties():
-    games = []
-    for team, local in (('ZAL', 30), ('OLY', 20), ('TEL', 20), ('MAD', 10)):
-        code = {'ZAL': 'LT1', 'OLY': 'GR', 'TEL': 'US1', 'MAD': 'ES'}[team]
-        games.append((2020, team, code, local, 1))
-        games.append((2020, team, 'CY', 40 - local, 1))
-    games[4] = (2020, 'TEL', 'US1', 20, 1)          # TEL's local is nobody born in Israel
-    games[5] = (2020, 'TEL', 'CY', 20, 1)
-    d = build(*games[:4], (2020, 'PAN', 'GR', 20, 1), (2020, 'PAN', 'CY', 20, 1), *games[6:])
+    d = build((2020, 'ZAL', 'LT1', 30, 1), (2020, 'ZAL', 'CY', 10, 1), (2020, 'OLY', 'GR', 20, 1), (2020, 'OLY', 'CY', 20, 1),
+              (2020, 'PAN', 'GR', 20, 1), (2020, 'PAN', 'CY', 20, 1), (2020, 'MAD', 'ES', 10, 1), (2020, 'MAD', 'CY', 30, 1))
     assert [(c['t'], c['k'], c['of']) for c in d['clubs']] == [('ZAL', 1, 4), ('OLY', 2, 4), ('PAN', 2, 4), ('MAD', 4, 4)]
 
 
@@ -117,9 +111,9 @@ def test_the_season_file():
                (2020, 'OLY', 'US1', 19.6, 8), (2019, 'OLY', 'GR', 40, 1), (2020, 'ZAL', 'US1', 5, 0),
                (2020, 'ZAL', 'NO', 5, 2))
     assert lp.season_file(t, 2020) == {'season': 2020, 'clubs': {
-        'OLY': [{'p': 'CY', 'n': 'CY, P', 'm': 20, 'pts': 9, 's': .408, 'b': 'CYP', 'c': 'GRE'},     # by nationality only
-                {'p': 'GR', 'n': 'GR, P', 'm': 10, 'pts': 3, 's': .2, 'b': 'GRE', 'c': 'GRE'}],
-        'ZAL': [{'p': 'NO', 'n': 'NO, P', 'm': 5, 'pts': 2, 's': .5, 'b': None, 'c': 'LTU'}]}}
+        'OLY': [{'p': 'CY', 'n': 'CY, P', 'm': 20, 'pts': 9, 's': .408, 'b': 'CYP', 'c': 'GRE', 'l': False},     # by nationality only
+                {'p': 'GR', 'n': 'GR, P', 'm': 10, 'pts': 3, 's': .2, 'b': 'GRE', 'c': 'GRE', 'l': True}],
+        'ZAL': [{'p': 'NO', 'n': 'NO, P', 'm': 5, 'pts': 2, 's': .5, 'b': None, 'c': 'LTU', 'l': False}]}}
 
 
 def test_equal_minutes_are_in_order_of_code():

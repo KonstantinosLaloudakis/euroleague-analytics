@@ -89,7 +89,7 @@ def index(tagged, finishes, waiting):
 
 def season_file(tagged, season):
     """{season, clubs: {team: [player]}}: each club's players who are local by birth or by nationality, most minutes
-    first. `s` = share of all the club's minutes."""
+    first. `s` = share of all the club's minutes, `l` = local by birth."""
     rows = tagged[tagged['season'] == season]
     total = rows.groupby('team')['minutes'].sum()
     players = _players(rows).sort_values(['minutes', 'player_id'], ascending=[False, True])
@@ -97,5 +97,5 @@ def season_file(tagged, season):
     for r in players[players['local'] | players['local_nat']].itertuples():
         out[r.team].append({'p': r.player_id, 'n': r.name, 'm': round(float(r.minutes)), 'pts': int(r.pts),
                             's': _round(float(r.minutes / total[r.team])), 'b': _or_none(r.birth),
-                            'c': _or_none(r.nat)})
+                            'c': _or_none(r.nat), 'l': bool(r.local)})
     return {'season': season, 'clubs': out}

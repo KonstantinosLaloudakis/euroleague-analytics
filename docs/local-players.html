@@ -45,6 +45,8 @@
     .lp-birth, .lp-club { --series: #3b82f6; }
     .lp-nat, .lp-league { --series: #d97706; }
     .lp-words { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 10px 0 0; }
+    .lp-words p { margin: 0 0 8px; }
+    .lp-words p:last-child { margin: 0; }
     .lp-say { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 0 0 10px; }
     #lp-players h3 { margin-top: 16px; }
     .cl-table .lp-mark { display: block; font-size: 12px; color: var(--text-muted); }
@@ -68,7 +70,7 @@
       .cl-table a.lp-see, .cl-table .player-link { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 44px; min-width: 44px; }
       .cl-table .player-link { justify-content: flex-start; }
       /* the three players go on a line of their own under the club */
-      .cl-table td.lp-top, .cl-table th:has(.lp-top) { display: none; }
+      .cl-table td.lp-top, .cl-table.lp-clubs th:last-child { display: none; }
       .cl-table tr.lp-sub { display: table-row; }
       .lp-clubs tbody tr:not(.lp-sub) td { border-bottom: 0; }
       .cl-table tr.lp-sub td { height: auto; padding-top: 0; padding-bottom: 0; }

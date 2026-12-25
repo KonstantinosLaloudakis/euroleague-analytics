@@ -58,18 +58,8 @@
 
   const champions = index => index.clubs.filter(r => r.f === 'title').sort((a, b) => b.s - a.s);
 
-  /* A season's club list with where each was born: born = in the club's country; elsewhere = the birth country if not ('' unknown).
-     The file does not name the club's country, but whoever is local by birth and nationality alike was born there. */
-  function tagPlayers(list, noneBorn) {
-    const home = new Set(noneBorn ? [] : list.filter(p => p.b && p.b === p.c).map(p => p.b));
-    return list.map(p => {
-      const born = !noneBorn && !!p.b && (p.b === p.c || home.has(p.b));
-      return Object.assign({}, p, { born, elsewhere: born ? null : p.b || '' });
-    });
-  }
-
-  /* What the trend chart shows, in words: the first season, the highest and the latest, then nationality, the steady clubs and the
-     US-born players. Every word is computed, so it stays true as seasons are added. */
+  /* What the trend chart shows, in words, as paragraphs: the first season, the highest, the latest and nationality; the steady
+     clubs, when there are two or more; the US-born players. Every word is computed, so it stays true as seasons are added. */
   function trendText(index) {
     const t = index.trend;
     const first = t[0], last = t[t.length - 1], top = t.reduce((a, b) => (b.b > a.b ? b : a));
@@ -87,16 +77,17 @@
       out.push('By nationality it was ' + fine(first.n) + ' in ' + when(first) + ' and ' + is + ' ' + fine(last.n) + ' in ' + when(last) + '.');
     } else out.push('By nationality it ' + is + ' ' + fine(first.n) + '.');
 
-    if (t.length > 1 && index.steady.length && first.st !== null && last.st !== null) {
-      out.push('Clubs come and go, so here are the ' + index.steady.length + ' clubs that missed one season at most: '
+    const clubs = [], usBorn = [];
+    if (t.length > 1 && index.steady.length > 1 && first.st !== null && last.st !== null) {
+      clubs.push('Clubs come and go, so here are the ' + index.steady.length + ' clubs that missed one season at most: '
         + 'their share by birth was ' + fine(first.st) + ' in ' + when(first) + ' and ' + is + ' ' + fine(last.st) + ' in ' + when(last) + '.');
     }
     const usa = r => ((index.origins[r.s] || []).find(x => x[0] === 'USA') || [0, 0])[1];
-    if (t.length > 1) out.push('Players born in the USA played ' + percent(usa(first)) + ' of the minutes in ' + when(first) + ' and ' + percent(usa(last)) + ' in ' + when(last) + '.');
-    return out.join(' ');
+    if (t.length > 1) usBorn.push('Players born in the USA played ' + percent(usa(first)) + ' of the minutes in ' + when(first) + ' and ' + percent(usa(last)) + ' in ' + when(last) + '.');
+    return [out, clubs, usBorn].filter(p => p.length).map(p => p.join(' '));
   }
 
-  const api = { parseQuery, url, percent, placeText, clubRows, clubLine, originRows, mostLocal, champions, tagPlayers, trendText };
+  const api = { parseQuery, url, percent, placeText, clubRows, clubLine, originRows, mostLocal, champions, trendText };
   if (typeof window !== 'undefined') window.LocalPlayersCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

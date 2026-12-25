@@ -48,9 +48,11 @@ players trained in the country (we cannot measure it, so the word is not used).
   minutes share by birth, `k`/`of` = place and number of clubs, `f` = finish (`clubs.season_rows`); shares with 3 decimals; origins by share, all countries;
   `unknown` by minutes, most first, `m` = whole minutes.
 - `docs/data/local_players/{S}.json`: `{season, clubs: {CODE: [{p, n, m, pts, s, b, c}]}}`, per club the players that are local by birth or by nationality,
-  by minutes: code, name, minutes, points, share of the club's minutes (all players), birth country, nationality.
+  by minutes: code, name, minutes, points, share of the club's minutes (all players), birth country, nationality,
+  local by birth (`l`, true or false).
 - Rewritten only when bytes change. Failure rules as `build_starts.py`. Also "trouble with the current season" (old files stay, exit 0): birth countries known for under
-  95% of its minutes, a club without a country in `origins.py`, an unreadable `origins.json`. In a completed season a club without a country is an error (exit 1).
+  95% of its minutes, a club without a country in `origins.py`, an unreadable `origins.json`. In a completed season a club without a country is an error (exit 1),
+  and so are birth countries known for under 95% of its minutes (a lost `origins.json` would be refilled with this season's players only).
 
 ## Page
 

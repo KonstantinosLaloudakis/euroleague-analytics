@@ -7,7 +7,7 @@ const { json, open: openPage } = require('./page-harness.js');
 const INDEX = 'local_players/index.json';
 const club = (s, t, b, k, of, f) => ({ s, t, b, n: b, p: b, k, of, f: f || 'rs' });
 const INDEX_DATA = {
-  seasons: [2007, 2008, 2009], open: 2009, steady: ['OLY'],
+  seasons: [2007, 2008, 2009], open: 2009, steady: ['OLY', 'MAD'],
   trend: [{ s: 2007, b: 0.316, n: 0.39, p: 0.27, st: 0.314 }, { s: 2008, b: 0.351, n: 0.407, p: 0.33, st: 0.393 },
     { s: 2009, b: 0.169, n: 0.215, p: 0.15, st: 0.146 }],
   clubs: [club(2007, 'MAD', 0.3, 2, 2), club(2007, 'OLY', 0.5, 1, 2, 'title'), club(2008, 'MAD', 0.4, 2, 2, 'title'), club(2008, 'ZAL', 0.63, 1, 2),
@@ -16,7 +16,7 @@ const INDEX_DATA = {
   countries: { USA: 'USA', ESP: 'Spain', GRE: 'Greece', CYP: 'Cyprus', '<B>': '<b>Bad</b>' },
   unknown: [{ p: 'X1', n: 'NOBODY, <NOEL>', t: 'ZAL', s: 2008, m: 153 }],
 };
-const man = (p, n, b, c, m) => ({ p, n, m: m || 100, pts: 50, s: 0.125, b, c });
+const man = (p, n, b, c, m, l) => ({ p, n, m: m || 100, pts: 50, s: 0.125, b, c, l: l === undefined ? !!b && b === c : l });
 const season = clubs => ({ season: 2009, clubs });
 const FILES = {
   [INDEX]: INDEX_DATA,
@@ -90,7 +90,7 @@ test('the clubs table: place order, shares, three local players with most minute
   assert.equal(r.length, 2);
   assert.match(textOf(r[0]), /^1 Olympiacos 53%/);
   assert.match(textOf(r[1]), /^2 Zalgiris under 1%/);
-  assert.ok(r[0].includes('href="local-players.html?season=2009&amp;team=OLY"'));
+  assert.ok(r[0].includes('href="local-players.html?season=2009&amp;team=OLY#club"'));
   /* born elsewhere and unknown birth are not among the three */
   const first = textOf(table.split('</tr>')[1] + table.split('</tr>')[2]);
   assert.match(first, /O\. Papadopoulos.*T\. Last.*T\. Last/);
@@ -195,4 +195,64 @@ test('the index that does not load shows the load error', async () => {
   const p = await open('', { [INDEX]: null });
   assert.match(p.body, /Couldn&#39;t load the data/);
   assert.equal(p.errors.length, 1);
+});
+
+test('local by birth is what the file says, not what the countries suggest', async () => {
+  const p = await open('?season=2009&team=OLY', data({}, { 'local_players/2009.json': season({
+    OLY: [man('8', 'PARIS, PAT', 'FRA', 'USA', 300, true), man('9', 'ATHENS, AL', 'GRE', 'GRE', 200, false)] }) }));
+  const r = rows(html(p, 'lp-players'));
+  assert.doesNotMatch(textOf(r[0]), /born in/);
+  assert.match(textOf(r[1]), /born in Greece/);
+});
+
+test('the clubs table says whose share it is by nationality', async () => {
+  const p = await open('');
+  assert.match(html(p, 'lp-clubs'), />Share of minutes, by nationality<\/th>/);
+});
+
+test('a club with one season here', async () => {
+  const one = data({ clubs: INDEX_DATA.clubs.concat([club(2008, 'ARI', 0.3, 3, 3), club(2009, 'BUD', 0.1, 3, 3, 'playing')]) });
+  assert.equal(textOf(html(await open('?team=ARI', one), 'lp-club')), 'Aris has one season here: local players had 30% of minutes in 2008-09 (league 35%).');
+  assert.match(textOf(html(await open('?team=BUD', one), 'lp-club')), /had 10% of minutes in 2009-10 so far \(league 17%\)\.$/);
+});
+
+test('the trend in words is a paragraph each', async () => {
+  const p = await open('');
+  assert.equal((html(p, 'lp-words').match(/<p>/g) || []).length, 3);
+});
+
+test('the Seychelles take an article', async () => {
+  const p = await open('?season=2009&team=OLY', data({ countries: { SEY: 'Seychelles' } }, {
+    'local_players/2009.json': season({ OLY: [man('8', 'ISLE, IAN', 'SEY', 'GRE', 300)] }) }));
+  assert.match(textOf(html(p, 'lp-players')), /born in the Seychelles/);
+});
+
+/* A fetch that answers when the test says so. */
+function held(file) {
+  const waiting = [];
+  const fetch = url => {
+    const f = url.replace(/^data\//, '');
+    if (f !== file) return Promise.resolve(f in FILES ? { ok: true, json: async () => FILES[f] } : { ok: false, status: 404 });
+    return new Promise(answer => waiting.push(ok => answer(ok ? { ok: true, json: async () => FILES[f] } : { ok: false, status: 404 })));
+  };
+  return { fetch, waiting };
+}
+
+test('a season is never fetched twice at once, and a failed one is tried again', async () => {
+  const net = held('local_players/2007.json');
+  const p = await open('?season=2009&team=OLY', {}, { fetch: net.fetch });
+  await choose(p, 'lp-season', '2007');
+  await choose(p, 'lp-season', '2009');
+  await choose(p, 'lp-season', '2007');
+  assert.equal(net.waiting.length, 1);
+  net.waiting[0](false);
+  await settle();
+  assert.match(textOf(html(p, 'lp-players')), /couldn\u2019t be loaded/);
+  await choose(p, 'lp-season', '2009');
+  await choose(p, 'lp-season', '2007');
+  assert.equal(net.waiting.length, 2);
+  assert.match(textOf(html(p, 'lp-players')), /Loading/);
+  net.waiting[1](true);
+  await settle();
+  assert.match(textOf(html(p, 'lp-players')), /Oldman/);
 });

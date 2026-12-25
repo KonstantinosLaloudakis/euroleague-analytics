@@ -7,7 +7,7 @@ const LP_DIR = 'data/local_players/';
 const LP_MOST = 10;
 
 /* files = season -> the clubs' player lists, null when the file did not load. */
-const lp = { data: null, season: null, team: null, files: new Map(), widths: {} };
+const lp = { data: null, season: null, team: null, files: new Map(), pending: new Map(), widths: {} };
 
 const C = ClubsCore;
 const L = LocalPlayersCore;
@@ -27,11 +27,11 @@ const note = text => '<p class="cl-note">' + text + '</p>';
 /* A country as it reads after "born in". */
 const country = c => {
   const name = lp.data.countries[c] || c;
-  return (['USA', 'Netherlands', 'Dominican Republic', 'Bahamas', 'Central African Republic'].includes(name) ? 'the ' : '') + name;
+  return (['USA', 'Netherlands', 'Dominican Republic', 'Bahamas', 'Central African Republic', 'Seychelles'].includes(name) ? 'the ' : '') + name;
 };
 
-/* The season's list of one club, tagged; none born locally when the club's share is nil. */
-const squad = (file, row) => L.tagPlayers(file.clubs[row.t] || [], row.b === 0);
+/* The season's list of one club: `l` = born in the club's country. */
+const squad = (file, row) => file.clubs[row.t] || [];
 
 /* ── Charts: shares by season ─────────────────────────────────── */
 
@@ -112,15 +112,15 @@ const plot = (id, svg) => '<div id="' + id + '"><svg id="' + svg + '" class="lp-
 function drawClubs() {
   const season = lp.season, file = lp.files.get(season);
   const body = L.clubRows(lp.data, season).map(r => {
-    const names = file ? squad(file, r).filter(p => p.born).slice(0, 3).map(p => player(p, PlayerNames.short(p.n))).join('') || 'none'
+    const names = file ? squad(file, r).filter(p => p.l).slice(0, 3).map(p => player(p, PlayerNames.short(p.n))).join('') || 'none'
       : file === null ? '\u2013' : '\u2026';
-    const see = '<a class="lp-see" data-club="' + esc(r.t) + '" href="' + esc(L.url(season, r.t)) + '" aria-label="' + esc(teamName(r.t) + ': ' + pc(r.b) + ', show the club') + '">' + pc(r.b) + '</a>';
+    const see = '<a class="lp-see" data-club="' + esc(r.t) + '" href="' + esc(L.url(season, r.t) + '#club') + '" aria-label="' + esc(teamName(r.t) + ': ' + pc(r.b) + ', show the club') + '">' + pc(r.b) + '</a>';
     return '<tr><td class="rk">' + r.k + '</td><td class="l team">' + club(r.t, season) + '</td><td><b>' + see + '</b></td><td>' + pc(r.p) + '</td><td>' + pc(r.n) + '</td>'
       + '<td class="l lp-top"><span class="lp-names">' + names + '</span></td></tr>'
       + '<tr class="lp-sub"><td></td><td class="l" colspan="4"><span class="lp-names">' + names + '</span></td></tr>';
   }).join('');
   $('lp-clubs').innerHTML = '<h3>' + esc(seasonText(season)) + '</h3>'
-    + table([['#'], ['Club', 1], ['Share of minutes'], ['Share of points'], ['Minutes, by nationality'], ['<span class="lp-top">Local players with most minutes</span>', 1]], body, 'lp-clubs', 2)
+    + table([['#'], ['Club', 1], ['Share of minutes'], ['Share of points'], ['Share of minutes, by nationality'], ['Local players with most minutes', 1]], body, 'lp-clubs', 2)
     + (file === null ? note('The players of this season couldn\u2019t be loaded.') : '')
     + note('Open a share to see the club&rsquo;s local players and its earlier seasons.');
 }
@@ -132,7 +132,7 @@ function clubWords() {
   const rows = L.clubLine(lp.data, lp.team).filter(p => p.row);
   const name = teamName(lp.team);
   const at = p => pc(p.b) + ' in ' + seasonText(p.s);
-  if (rows.length < 2) return name + ' has one season here: ' + at(rows[0]) + ', the league ' + pc(rows[0].league) + '.';
+  if (rows.length < 2) return name + ' has one season here: local players had ' + pc(rows[0].b) + ' of minutes in ' + seasonText(rows[0].s) + ' (league ' + pc(rows[0].league) + ').';
   const high = rows.reduce((a, b) => (b.b > a.b ? b : a)), low = rows.reduce((a, b) => (b.b < a.b ? b : a));
   const span = name + ', ' + rows.length + ' seasons: ';
   if (high.b === low.b) return span + pc(high.b) + ' of minutes by local players in each.';
@@ -153,7 +153,7 @@ function drawPlayers() {
     return;
   }
   const list = squad(file, row);
-  const mark = p => (p.born ? '' : '<span class="lp-mark">' + esc(p.elsewhere ? 'born in ' + country(p.elsewhere) : 'birth country unknown') + '</span>');
+  const mark = p => (p.l ? '' : '<span class="lp-mark">' + esc(p.b ? 'born in ' + country(p.b) : 'birth country unknown') + '</span>');
   const body = list.map(p => '<tr><td class="l name">' + player(p) + mark(p) + '</td><td>' + p.m + '</td><td>' + pc(p.s) + '</td><td>' + p.pts + '</td></tr>').join('');
   $('lp-players').innerHTML = say + (list.length
     ? table([['Player', 1], ['Minutes'], ['Share of minutes'], ['Points']], body)
@@ -225,7 +225,7 @@ function notesHtml() {
 function skeleton() {
   const pick = (id, label) => '<div class="lp-pick"><label for="' + id + '">' + label + '</label><select id="' + id + '"></select></div>';
   return card('lp-trend-h', 'Share of minutes by local players', legend([['lp-birth', 'Born in the club\u2019s country'], ['lp-nat', 'By nationality', true]])
-      + plot('lp-plot', 'lp-svg') + '<p class="lp-words" id="lp-words"></p>')
+      + plot('lp-plot', 'lp-svg') + '<div class="lp-words" id="lp-words"></div>')
     + pick('lp-season', 'Season')
     + card('lp-clubs-h', 'Clubs, season by season', '<div id="lp-clubs"></div>')
     + '<section class="cl-card" id="lp-one" aria-labelledby="lp-club-h"><h2 id="lp-club-h" tabindex="-1">One club</h2>' + pick('lp-team', 'Club')
@@ -236,15 +236,19 @@ function skeleton() {
     + card('lp-notes-h', 'Notes', '<div id="lp-notes"></div>');
 }
 
-/* Fetches a season's players once; a failure is remembered as null. */
-async function load(season) {
-  if (lp.files.has(season)) return;
-  try {
-    lp.files.set(season, await fetchJSON(LP_DIR + season + '.json'));
-  } catch (e) {
-    console.error('Local Players: season ' + season + ' failed to load:', e);
-    lp.files.set(season, null);
+/* Fetches a season's players, never twice at once; a failure is remembered as null until the season is picked again. */
+function load(season) {
+  if (lp.files.has(season)) return Promise.resolve();
+  if (!lp.pending.has(season)) {
+    lp.pending.set(season, fetchJSON(LP_DIR + season + '.json').then(file => file, e => {
+      console.error('Local Players: season ' + season + ' failed to load:', e);
+      return null;
+    }).then(file => {
+      lp.files.set(season, file);
+      lp.pending.delete(season);
+    }));
   }
+  return lp.pending.get(season);
 }
 
 /* The choice goes in the address too, so that what is on screen can be shared. */
@@ -252,6 +256,7 @@ const remember = () => history.replaceState(null, '', L.url(lp.season, lp.team))
 
 async function pickSeason(season) {
   lp.season = season;
+  if (lp.files.get(season) === null) lp.files.delete(season);   // try a failed one again
   remember();
   drawClubs();
   drawPlayers();
@@ -296,7 +301,7 @@ async function init() {
     await load(lp.season);
     $('lp-body').innerHTML = skeleton();
     $('lp-season').innerHTML = lp.data.seasons.slice().reverse().map(s => option(s, seasonText(s), lp.season)).join('');
-    $('lp-words').innerHTML = esc(L.trendText(lp.data));
+    $('lp-words').innerHTML = L.trendText(lp.data).map(p => '<p>' + esc(p) + '</p>').join('');
     drawTrend();
     drawClubs();
     drawClub();

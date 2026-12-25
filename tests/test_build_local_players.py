@@ -61,7 +61,7 @@ def test_the_files(root, capsys):
     assert d['countries'] == {'LTU': 'Lithuania', 'USA': 'USA'} and d['unknown'] == []
     season = read(root, 2018)
     assert list(season) == ['season', 'clubs'] and season['season'] == 2018
-    assert list(season['clubs']['AAA'][0]) == ['p', 'n', 'm', 'pts', 's', 'b', 'c']
+    assert list(season['clubs']['AAA'][0]) == ['p', 'n', 'm', 'pts', 's', 'b', 'c', 'l']
     assert [p['p'] for p in season['clubs']['AAA']] == ['AAA0']
     assert capsys.readouterr().out.startswith('3 seasons')
 
@@ -135,10 +135,34 @@ def test_a_few_unknown_minutes_are_listed_not_counted_as_born_elsewhere(root):
     assert [c['b'] for c in d['clubs'] if c['s'] == 2020 and c['t'] == 'AAA'] == [.478]      # 11 of 23 known rows
 
 
-def test_unknown_minutes_in_a_completed_season_do_not_stop_the_build(root):
+def completed_with_newcomers(n):
+    """2018 with a player the league does not list, in `n` of its box score rows."""
+    rows = round_robin(2018) + final_four(2018, 7)
+    for r in [r for r in rows if r['player_id'] == 'AAA0'][:n]:
+        r['player_id'] = 'NEW'
+    return rows
+
+
+def test_a_few_unknown_minutes_in_a_completed_season_do_not_stop_the_build(root):
+    write(root, 2018, completed_with_newcomers(1))
+    assert bl.main([]) == 0 and [u['s'] for u in read(root)['unknown']] == [2018]
+
+
+def test_too_many_unknown_minutes_in_a_completed_season_are_an_error(root, capsys):
+    """A lost origins.json would be refilled with this season's players only."""
+    assert bl.main([]) == 0
+    before = snapshot(root)
+    capsys.readouterr()
     put(root / 'data_cache' / 'origins.json', {k: v for k, v in PEOPLE.items() if k != 'AAA1'})
     write(root, 2020, [{**r, 'player_id': r['player_id'].replace('AAA1', 'AAA0')} for r in current()])
-    assert bl.main([]) == 0
+    assert bl.main([]) == 1 and snapshot(root) == before
+    err = capsys.readouterr().err
+    assert '2016: birth country known' in err and '2018: birth country known' in err and 'nothing written' in err
+
+
+def test_unknown_minutes_in_a_completed_and_the_current_season_are_an_error(root):
+    put(root / 'data_cache' / 'origins.json', {})
+    assert bl.main([]) == 1 and not out(root).exists()
 
 
 @pytest.mark.parametrize('content', [None, '{', '[]'])
