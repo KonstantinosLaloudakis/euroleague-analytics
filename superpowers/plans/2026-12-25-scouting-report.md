@@ -47,12 +47,13 @@
 - [ ] **Step 1: Failing tests in `tests/test_scouting.py`** on small frames (`Gamecode, CODETEAM, PLAYER_ID, PLAYTYPE`):
   - `test_an_assist_after_the_basket_counts`: `2FGM A`, `AS A` gives `[1, 1]`; also with one or two other rows in between; with three in between `[0, 1]`.
   - `test_not_assisted`: `AS` of the other team, `AS` after another basket (counts for that one), `AS` first row of the next game, `FTM` then `AS`: all leave the basket unassisted.
+  - `test_an_assist_just_before_the_basket`: `AS A2`, `2FGM A1` gives `[1, 1]` for A1; not when the assist already belongs to the basket before it, is by the shooter, by the other team or two rows away.
   - `test_layups_and_dunks_are_baskets`: `LAYUPMD`, `DUNK`, `2FGM`, `3FGM` each count one; padded codes and play types (`'P009754   '`) are cleaned.
 - [ ] **Step 2:** `python -m pytest tests/test_scouting.py -q` fails (no module).
 - [ ] **Step 3:** Write `scouting.assisted` (one pass over arrays, as the rule in the spec) and the roles part of `build_scouting.py`. Read the same play-by-play file for the current season as `build_lineups.py` does, `data_cache/pbp_{S}.csv` for past ones,
   with only the four columns. Files with sorted keys through `build_onoff.write_if_changed`.
 - [ ] **Step 4:** Tests pass. Run `build_scouting.py --all`; split the seasons over processes if it takes over a minute.
-- [ ] **Step 5: Test on the committed data**, `test_roles_of_loyd`: 2021 `assisted / baskets` rounds to 0.20 with 105 baskets, 2025 to 0.58 with 118. Each season's assisted share of the league lies between 0.45 and 0.65.
+- [ ] **Step 5: Test on the committed data**, `test_roles_of_loyd`: 2021 `assisted / baskets` rounds to 0.20 with 105 baskets, 2025 to 0.58 with 118. Each season's assisted share of the league lies between 0.44 and 0.60, and 88% or more of its assists are matched.
 - [ ] **Step 6:** Commit `feat: assisted baskets per season` with the roles files (`git add -f` only if ignored).
 
 ### Task 2: The page's data

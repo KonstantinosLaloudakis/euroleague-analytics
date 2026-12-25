@@ -84,7 +84,8 @@ Notes
 - **Listed players:** 150+ minutes and 20+ baskets in the latest season with games (202 players after round 19, about 250 with the next rule). Until a player reaches that, his numbers of the season before are used if they
   reach it, marked "2025-26 numbers". His club is always the club of his latest game this season. Not yet played this season = not listed.
 - **Clubs:** those with a game this season. Between seasons the page stays on the finished one and says so.
-- **Assisted basket:** a teammate's assist follows the basket in the play order, before another basket and within three rows. `LAYUPMD` and `DUNK` count as baskets. File order, never NUMBEROFPLAY.
+- **Assisted basket:** a teammate's assist follows the basket in the play order, before another basket and within three rows; or, where none does, it is the row just before, by another player and not
+  already counted (the feed often wrote it first until 2015-16). Each assist counts once. So 90-96% of the assists find a basket in every season; the early seasons' lower shares are real, fewer assists were given then. `LAYUPMD` and `DUNK` count as baskets. File order, never NUMBEROFPLAY.
 - **Plays used:** (field goal attempts + 0.44 x free throw attempts + turnovers) over the same sum of his team while he played, estimated from minutes.
 - **Two clubs in a season:** numbers cover both; for parts 4 and 5 such a season is only used for moves during a season.
 - **Move during a season:** two clubs, all games for the first before all for the second, 8+ games for each. Stayers: 18+ games for one club, first half against second.
