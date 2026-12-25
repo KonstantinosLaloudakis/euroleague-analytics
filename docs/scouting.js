@@ -176,7 +176,7 @@ function fitHtml() {
   const count = sc.index.players.filter(onMap).length;
   const lead = 'Across: how many of his baskets a teammate set up. Up: how many of his team\u2019s plays end with him while he is on court. '
     + (him ? (sc.team ? '' : 'Pick a club to see its players named.') : 'Tap or click a dot to pick a player, or use the search field.'
-      + (sc.team ? '' : ' Named: some of this season\u2019s top scorers.'));
+      + (sc.team || !S.landmarks(sc.index).length ? '' : ' Named: some of this season\u2019s top scorers.'));
   const key = '<ul class="sc-key">' + (him && onMap(him) ? '<li><i class="him"></i>' + logo(him.t, 18) + esc(PlayerNames.full(him.n)) + ', ' + esc(teamName(him.t)) + '</li>' : '')
     + (sc.team ? '<li><i class="mate"></i>' + logo(sc.team, 18) + esc(teamName(sc.team)) + ' players</li>' : '')
     + '<li><i class="rest"></i>' + (him || sc.team ? 'other listed players' : count + ' listed players') + '</li></ul>';

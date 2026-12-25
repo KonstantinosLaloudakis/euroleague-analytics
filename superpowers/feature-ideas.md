@@ -248,3 +248,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   "Homegrown index"): how much of the EuroLeague is played by players born in their club's country, by season, club and birth
   country, plus a line on each club-season page. `origins.py` / `local_players.py` / `build_local_players.py` write
   `docs/data/local_players/`. Spec: `superpowers/specs/2026-12-24-local-players-design.md`.
+- **Scouting Report** (2026-12-25, branch `feat/scouting-report`): `scouting.html` under Players, linked from Careers: for any
+  listed player and current club, how he plays, where his role would sit, his numbers beside the club's, what usually lasts
+  after a change of club and what happened after earlier moves. A what-if with no score. `scouting.py` / `build_scouting.py`
+  write `docs/data/scouting/`. Spec: `superpowers/specs/2026-12-25-scouting-report-design.md`.

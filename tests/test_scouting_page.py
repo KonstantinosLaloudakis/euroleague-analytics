@@ -1,5 +1,8 @@
+import json
 import re
 from pathlib import Path
+
+import pytest
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 
@@ -31,3 +34,101 @@ def test_the_words_never_judge_a_move():
     for name in ("scouting.html", "scouting.js", "scouting-core.js"):
         found = re.search(banned, _read(name), re.I)
         assert not found, f"{name}: {found.group(0) if found else ''}"
+
+
+# ── About ────────────────────────────────────────────────────────────────────
+# About quotes the check of the ranges and what happened after earlier moves as text. Both use finished seasons only and
+# are recomputed when one more finishes; About, a season behind, still reads true because it names its seasons. So the
+# figures are compared only while About's last season is the last finished one (as tests/test_about_projections.py).
+
+LABELS = {"f3": "Threes, share of shots", "reb36": "Rebounds per 36 minutes", "ast36": "Assists per 36 minutes",
+          "asd": "Baskets assisted, share", "used": "Share of team's plays used", "pts36": "Points per 36 minutes",
+          "mpg": "Minutes a game", "p3": "Three-point %"}
+PERIOD = re.compile(r"Each season from (\d{4}-\d\d) to (\d{4}-\d\d) was given ranges")
+
+
+def _about():
+    html = _read("about.html")
+    section = html.split('<div class="about-section" id="scouting">')[1].split('<p class="about-back">')[0]
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", section))
+    for entity, char in (("&rsquo;", "'"), ("&ldquo;", '"'), ("&rdquo;", '"'), ("&minus;", "-"), ("&times;", "x")):
+        text = text.replace(entity, char)
+    return html, section, text
+
+
+def _index():
+    return json.loads(_read("data/scouting/index.json"))
+
+
+def _season(year):
+    return f"{year}-{(year + 1) % 100:02d}"
+
+
+def _pct(share):
+    return f"{int(share * 100 + 0.5)}%"
+
+
+def _finished(index):
+    return index["season"] if index["over"] else index["season"] - 1
+
+
+def _figures_apply(index):
+    if PERIOD.search(_about()[2]).group(2) != _season(_finished(index)):
+        pytest.skip("About's figures are from before the latest finished season")
+
+
+def test_about_has_the_entry_and_links_to_the_page():
+    html, section, text = _about()
+    assert 'href="scouting.html"' in section
+    assert html.count('href="#scouting"') >= 2   # contents and the list of pages
+    for heading in ("How he plays", "Where he'd fit", "Beside the club", "What usually lasts", "After such moves"):
+        assert heading in text, heading
+
+
+def test_about_says_what_the_page_is_and_is_not():
+    text = _about()[2]
+    assert "not transfer news" in text and "no score" in text.lower()
+    assert "150 minutes and 20 baskets" in text
+    assert "about nine in ten assists find a basket" in text
+    assert "Moves are counted, not players" in text
+    assert "assisted baskets, plays used and threes" in text
+    assert "what a coach would ask of him" in text
+
+
+def test_about_never_judges_a_move():
+    text = _about()[2]
+    found = re.search(r"\bwill\b|upgrade|good signing|bad signing|perfect fit|can't create", text, re.I)
+    assert not found, found.group(0) if found else ""
+
+
+def test_about_names_the_seasons_its_figures_cover():
+    text = _about()[2]
+    named = PERIOD.search(text)
+    assert named, "About must say which seasons its figures cover"
+    assert named.group(1) == _season(2012)
+    assert named.group(2) <= _season(_finished(_index()))
+
+
+def test_about_check_of_the_ranges_as_built():
+    index = _index()
+    _figures_apply(index)
+    text = _about()[2]
+    for row in index["lasting"]:
+        line = f"{LABELS[row['k']]}: {_pct(row['inside'])} inside, from {row['n']:,} moves"
+        assert line in text, line
+    inside = [row["inside"] for row in index["lasting"]]
+    assert f"held between {_pct(min(inside))} and {_pct(max(inside))} of movers" in text
+
+
+def test_about_moves_as_built():
+    index = _index()
+    _figures_apply(index)
+    text = _about()[2]
+    rows = {(r["when"], r["group"], r["kind"]): r for r in index["after"]}
+    for when, title in (("during", "During a season"), ("between", "Between seasons")):
+        for group, who in (("high", "20 minutes or more"), ("low", "under 20 minutes")):
+            moved, stayed = rows[when, group, "moved"], rows[when, group, "stayed"]
+            line = (f"{title}, {who}: {moved['less']:,} of {moved['n']:,} moves scored less, typical change "
+                    f"{moved['pts'][0]:+.1f} points a game; stayed, {stayed['less']:,} of {stayed['n']:,} player seasons, "
+                    f"{stayed['pts'][0]:+.1f}")
+            assert line in text, line

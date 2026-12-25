@@ -226,3 +226,13 @@ test('with a club and no player the map names that club\u2019s players', async (
   const names = [...inner(p, 'sc-map').matchAll(/<text[^>]*class="sc-name[^"]*"[^>]*>([^<]+)</g)].map(m => m[1]).sort();
   assert.deepEqual(names, ['Far', 'Joseph', 'Ward']);
 });
+
+test('early in a season nobody is named yet, and the page does not say so', async () => {
+  const players = INDEX.players.map(p => Object.assign({}, p, { s: 2039 }));
+  const p = await open('', { 'scouting/index.json': Object.assign({}, INDEX, { players }) });
+  assert.doesNotMatch(inner(p, 'sc-map'), /class="sc-name/);
+  assert.doesNotMatch(textOf(p.body), /Named:/);
+  assert.match(textOf(p.body), /pick a player/i);
+  assert.match(textOf((await open('')).body), /Named: some of this season.s top scorers\./);
+  clean(p);
+});
