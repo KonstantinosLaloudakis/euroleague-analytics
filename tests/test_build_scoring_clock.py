@@ -60,7 +60,7 @@ def read(world):
 def test_writes_one_file_from_every_season(world):
     assert run(world) == 0
     out = read(world)
-    assert list(out) == ['season', 'listed', 'marked', 'check', 'players']
+    assert list(out) == ['season', 'listed', 'marked', 'kept', 'check', 'players']
     assert out['season'] == 2015 and out['listed'] == 2
     assert out['players']['A']['g'] == 6 and out['players']['A']['p'][0] == 12
     assert out['check']['league']['all'][0] == 8.0          # completed seasons only, per 40 minutes
@@ -150,6 +150,8 @@ def test_the_committed_file_hangs_together():
     with open(DATA, encoding='utf-8') as f:
         out = json.load(f)
     assert out['season'] <= CURRENT_SEASON and out['listed'] == len(out['players']) > 0
+    assert 0 <= out['kept'] <= len(out['marked']) and 0 <= out['check']['kept'] <= out['check']['marked']
+    assert 0 <= out['check']['kept_more'] <= out['check']['kept']
     assert [m[1] for m in out['marked']] == sorted(m[1] for m in out['marked'])
     assert {m[0] for m in out['marked']} == {c for c, p in out['players'].items() if p.get('beyond')}
     for code, p in out['players'].items():

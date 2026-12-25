@@ -271,6 +271,7 @@
     .sc-table th { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
     .sc-table th[scope="row"] { text-align: left; align-self: end; white-space: normal; }
     .sc-table td { color: var(--text-secondary); }
+    .sc-table thead td { text-align: left; align-self: end; color: var(--text-muted); font-weight: 600; }
     .sc-plot { display: block; position: relative; height: 150px; }
     .sc-plot.sc-small { height: 56px; }
     .sc-bar { position: absolute; bottom: 0; left: 12%; right: 12%; background: var(--accent-blue); border-radius: 3px 3px 0 0; }
@@ -297,7 +298,6 @@
     @media (max-width: 600px) {
       .sc-table tr { grid-template-columns: repeat(8, minmax(0, 1fr)); }
       .sc-table th[scope="row"], .sc-table thead td { grid-column: 1 / -1; }   /* labels above their row */
-      .sc-table thead td { display: none; }
       .sc-table th[scope="row"] { margin-top: 6px; }
       .sc-to { display: block; }   /* "10-" over "15": eight blocks fit at 360px */
     }

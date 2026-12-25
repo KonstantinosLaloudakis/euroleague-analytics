@@ -21,7 +21,7 @@ const file = (players, over) => Object.assign({
 
 test('eight blocks with his rate, the league and his minutes a game', () => {
   const m = Core.model(file({ T1: player({ beyond: true }) }), 'T1', 'all');
-  assert.deepEqual(m.blocks.map(b => b.label), ['0-5', '5-10', '10-15', '15-20', '20-25', '25-30', '30-35', '35-40']);
+  assert.deepEqual(m.blocks.map(b => b.label), ['0\u20135', '5\u201310', '10\u201315', '15\u201320', '20\u201325', '25\u201330', '30\u201335', '35\u201340']);
   assert.deepEqual([m.blocks[0].value, m.blocks[0].league, m.blocks[0].minutes], [15, 15.3, 4]);
   assert.equal(m.blocks[7].value, 27);
   assert.equal(m.beyond, true);
@@ -52,7 +52,7 @@ test('the notes: league line, what it is not, and only what applies', () => {
   assert.doesNotMatch(plain, /left out|2011-12/);
   assert.match(notes(player({ out: 3 })), /3 of his games lack reliable court times and are left out\./);
   assert.match(notes(player({ out: 1 })), /1 of his games lacks reliable court times and is left out\./);
-  assert.match(notes(player({ early: true })), /Before 2011-12 the clock shows only minutes, so some points can fall in the block next door\./);
+  assert.match(notes(player({ early: true })), /Before 2011-12 the clock shows only minutes, so points and court time near a border can fall in the block next door\./);
   for (const role of [{ ast: 0.05, reb: -0.4 }, { ast: 0.4, reb: -0.05 }, { ast: null, reb: null }, undefined]) {
     assert.doesNotMatch(Core.model(file({ T1: player() }, { check: { role } }), 'T1', 'all').notes.join(' '), /Ball-handlers/);
   }
@@ -95,6 +95,32 @@ test('the marked players, both ways, by name', () => {
   assert.equal(Core.markedLists(file({}, { marked: [] })), null);
 });
 
+test('outside the range but not marked: a line that says why', () => {
+  const say = 'That is outside the luck range, but among 217 players about 1 in 20 land outside by luck alone, so only the clearest cases are marked.';
+  const outside = (p, view) => Core.model(file({ T1: p }), 'T1', view || 'all').outside;
+  assert.equal(outside(player()), say);                                   // 27.0 against 21.4 +-3.1
+  assert.equal(outside(player({ last: [18.5, 20.9, 2.1] })), say);        // below the range too
+  assert.equal(outside(player({ last: [22.0, 21.4, 3.1] })), null);       // inside
+  assert.equal(outside(player({ last: [25.9, 22.6, 3.3] })), null);       // on the edge as printed
+  assert.equal(outside(player({ last: [17.0, 13.1, 3.9] })), null);
+  assert.equal(outside(player({ beyond: true })), null);
+  assert.equal(outside(player(), 'field'), null);
+  assert.equal(outside(player({ last: null })), null);
+});
+
+test('the fold-out says how many marks stand without free throws', () => {
+  const line = (marked, kept) => Core.markedLists(file({}, {
+    marked: Array.from({ length: marked }, (_, i) => ['P' + i, 'P, ' + i, 1]), kept,
+  })).freeThrows;
+  const lead = 'Late free throws count here: without them, ';
+  assert.equal(line(12, 2), lead + '2 of these 12 would still be marked.');
+  assert.equal(line(12, 1), lead + '1 of these 12 would still be marked.');
+  assert.equal(line(12, 0), lead + 'none of these 12 would be marked.');
+  assert.equal(line(1, 1), lead + 'this one would still be marked.');
+  assert.equal(line(1, 0), lead + 'this one would not be marked.');
+  assert.equal(line(12, undefined), null);
+});
+
 test('the words the card never uses', () => {
   const m = Core.model(file({ T1: player({ beyond: true, out: 2, early: true }) }), 'T1', 'all');
   assert.doesNotMatch(JSON.stringify(m), /clutch|\bwill\b|skill|proven/i);
@@ -117,15 +143,19 @@ async function open(code, clock) {
 }
 
 test('a listed player gets the card, under the game cards', async () => {
-  const p = await open('T1', file({ T1: player({ beyond: true }) }));
+  const p = await open('T1', file({ T1: player({ beyond: true }) }, { kept: 1 }));
   assert.ok(p.card);
   assert.equal(p.added[p.added.length - 1], p.card);
   const html = p.card.innerHTML;
   assert.match(html, /When he scores/);
-  assert.match(html, /Points per 40 minutes on court, whole career/);
   assert.match(html, /All points/);
   assert.match(html, /Without free throws/);
-  assert.match(html, />35-<span class="sc-to">40</);
+  assert.match(html, />35\u2013<span class="sc-to">40</);
+  assert.match(html, /Points per 40 minutes on court, all seasons since 2007-08/);
+  assert.doesNotMatch(html, /whole career/);
+  assert.match(html, /<td role="cell" class="sc-unit">Minute of the game</);
+  assert.match(html, /Late free throws count here/);
+  assert.doesNotMatch(html, /outside the luck range/);
   assert.match(html, /href="about\.html#scoring-clock"[^>]*>Beyond chance</);
   assert.match(html, /2 of 217 players are marked Beyond chance/);
   assert.match(html, /Score more late than the rest of their game suggests/);

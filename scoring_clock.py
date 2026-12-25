@@ -106,11 +106,13 @@ class _Rows:
         np.add.at(out, self.who[mask], column[mask])
         return out
 
-    def careers(self, mask):
+    def careers(self, mask, field=False):
         """Per player over the rows of `mask`: minutes and points of the games used, and the test: last and rest (his
-        points over the league's in the last five and in the rest of regulation), d, se (nan where one is missing)."""
-        x8, e8 = self.pts[:, LAST], self.exp[:, LAST]
-        xr, er = self.pts[:, :LAST].sum(1), self.exp[:, :LAST].sum(1)
+        points over the league's in the last five and in the rest of regulation), d, se (nan where one is missing).
+        `field` = the test on points without free throws; `pts` stays all points, the list rule's."""
+        points_, exp = (self.field, self.field_exp) if field else (self.pts, self.exp)
+        x8, e8 = points_[:, LAST], exp[:, LAST]
+        xr, er = points_[:, :LAST].sum(1), exp[:, :LAST].sum(1)
         X8, E8, Xr, Er = (self.sums(c, mask) for c in (x8, e8, xr, er))
         nan = np.full(len(self.codes), np.nan)
         ok = (E8 > 0) & (Er > 0)
@@ -136,6 +138,12 @@ def _marks(c, who):
             for i in who if np.isfinite(c['se'][i])]
     shot_quality.mark_beyond(rows)
     return {r['i']: 1 if r['pts'] > 0 else -1 for r in rows if r.get('beyond')}
+
+
+def _kept(marks, rows, mask, listed):
+    """How many of `marks` are also marked, the same way, when the test leaves the free throws out."""
+    field = _marks(rows.careers(mask, field=True), listed)
+    return [side for i, side in marks.items() if field.get(i) == side]
 
 
 def _correlation(x, y):
@@ -192,8 +200,10 @@ def _check(rows, box, open_season):
     league = {name: [round(float(40 * v[done].sum(0)[b] / minutes[b]), 1) if minutes[b] > 0 else None
                      for b in range(REG)]
               for name, v in (('all', rows.pts), ('field', rows.field))}
+    marks = _marks(career, listed)
+    kept = _kept(marks, rows, done, listed)
     return {'from': seasons[0] if seasons else None, 'to': seasons[-1] if seasons else None,
-            'listed': int(len(listed)), 'marked': len(_marks(career, listed)),
+            'listed': int(len(listed)), 'marked': len(marks), 'kept': len(kept), 'kept_more': kept.count(1),
             'season_r': [_correlation([p[0] for p in pairs], [p[1] for p in pairs]), len(pairs)],
             'fade': {'n': len(fade), 'players': len(players), 'then': _mean([a for a, _ in fade]),
                      'now': _mean([b for _, b in fade]), 'again': _mean([b > 0 for _, b in fade]),
@@ -250,4 +260,5 @@ def payload(games, box, open_season=None):
     marked = sorted(([str(rows.codes[i]), name[str(rows.codes[i])], side] for i, side in marks.items()),
                     key=lambda r: (r[1], r[0]))
     return {'season': int(rows.season.max()) if len(rows.season) else None, 'listed': int(len(listed)),
-            'marked': marked, 'check': _check(rows, box, open_season), 'players': players}
+            'marked': marked, 'kept': len(_kept(marks, rows, used, listed)),
+            'check': _check(rows, box, open_season), 'players': players}

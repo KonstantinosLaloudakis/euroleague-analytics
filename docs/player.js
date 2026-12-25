@@ -630,17 +630,19 @@ function clockCardHtml(file, code, view, open) {
     const list = (title, players) => (players.length ? `<div><h4>${title}</h4><ul>`
         + players.map(p => `<li>${PlayerLinks.link(p.name, undefined, { code: p.code })}</li>`).join('') + '</ul></div>' : '');
     return `<div class="imp-head"><div class="imp-title">When he scores</div><div class="pct-seg">${tabs}</div></div>`
-        + `<div class="card-sub">Points per 40 minutes on court, whole career</div>`
+        + `<div class="card-sub">Points per 40 minutes on court, all seasons since 2007-08</div>`
         + `<div class="sc-key">League average (the line across each bar)</div>`
-        + `<table class="sc-table" role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>`
-        + model.blocks.map(b => `<th scope="col" role="columnheader">${b.label.replace(/-(.*)/, '-<span class="sc-to">$1</span>')}</th>`).join('') + `</tr></thead><tbody role="rowgroup">`
+        + `<table class="sc-table" role="table"><thead role="rowgroup"><tr role="row"><td role="cell" class="sc-unit">Minute of the game</td>`
+        + model.blocks.map(b => `<th scope="col" role="columnheader">${b.label.replace(/\u2013(.*)/, '\u2013<span class="sc-to">$1</span>')}</th>`).join('') + `</tr></thead><tbody role="rowgroup">`
         + row('Points per 40 minutes', model.blocks.map(b => cell(plot(b.value, model.max, b.league))))
         + row('League average', model.blocks.map(b => cell(one(b.league))))
         + row('His minutes a game', model.blocks.map(b => cell(plot(b.minutes, model.maxMinutes, null, true))))
         + `</tbody></table>`
         + (model.sentence ? `<p class="sc-say">${model.sentence}${chip}</p>` : '')
+        + (model.outside ? `<p class="sc-ot">${model.outside}</p>` : '')
         + (model.overtime ? `<p class="sc-ot">${model.overtime}</p>` : '')
-        + (lists ? `<details class="sc-fold"${open ? ' open' : ''}><summary>${lists.summary}</summary><div class="sc-lists">`
+        + (lists ? `<details class="sc-fold"${open ? ' open' : ''}><summary>${lists.summary}</summary>`
+            + (lists.freeThrows ? `<p class="sc-note">${lists.freeThrows}</p>` : '') + `<div class="sc-lists">`
             + list('Score more late than the rest of their game suggests', lists.more)
             + list('Score less late than the rest of their game suggests', lists.less) + '</div></details>' : '')
         + `<p class="sc-note">${model.notes.join(' ')} <a href="about.html#scoring-clock">How it works</a></p>`;

@@ -226,3 +226,80 @@ def test_points_of_a_player_timed_at_zero_seconds_still_count(monkeypatch):
     games = [game(1, {'A': ([600] * 8 + [0], nine(b0=2))}), game(2, {'A': ([0] * 9, nine(b3=3)), 'B': ([0] * 9, nine())})]
     a = sc.payload(games, box((2010, 1, 'A'), (2010, 2, 'A')))['players']['A']
     assert sum(a['p']) == 5 and a['g'] == 2 and a['out'] == 0
+
+
+# ── What the marks rest on: free throws ──
+
+def test_kept_counts_the_marks_that_stand_without_free_throws(monkeypatch):
+    monkeypatch.setattr(sc, 'MIN_MINUTES', 0)
+    monkeypatch.setattr(sc, 'MIN_POINTS', 0)
+
+    def line(late):
+        return [6000] * 8 + [0], [100] * 7 + [late, 0]
+    games = []
+    for gc, wobble in enumerate((-10, 10, -5, 5), start=1):
+        # A: late only from the line; B: late from the line, fewer field points late; C: late from the field too
+        players = {c: (line(200 + wobble)[0], line(200 + wobble)[1], line(late_field + wobble)[1])
+                   for c, late_field in (('A', 100), ('B', 40), ('C', 200))}
+        flat = [10000] * 7 + [10000 + 500 * wobble, 0]   # the league's bulk, far too uneven to be marked
+        players['F'] = ([600000] * 8 + [0], flat, flat)
+        games.append(game(gc, players))
+    out = sc.payload(games, box())
+    assert [(m[0], m[2]) for m in out['marked']] == [('A', 1), ('B', 1), ('C', 1)]
+    assert out['kept'] == 1
+    assert out['check']['kept'] == 1 and out['check']['kept_more'] == 1
+    assert sc.payload(games, box(), open_season=2010)['check']['kept'] == 0
+
+
+# ── check must not see more than it says ──
+
+EARLY, FLAT = 100, [6000] * 8 + [0]
+
+
+def mirrored(season, gc, lates):
+    """`lates` = {code: points in the last block}. Every block is 100 minutes and 100 points, except the last of `code`;
+    its mirror scores 200 less that there, so the league is one point a minute in every block of every season and a
+    player's difference is (late - 100) / 100."""
+    players = {}
+    for code, late in lates.items():
+        players[code] = (FLAT, [EARLY] * 7 + [late, 0])
+        players[code + "'"] = (FLAT, [EARLY] * 7 + [200 - late, 0])
+    return game(gc, players, season=season)
+
+
+def fade_world():
+    """Eight games a season. T turns late only in 2012; U is late all along (0.4, 0.6, 1.0); V is late by less than
+    luck gives (games of 200 and 20 points); W has two games, too few to be listed, before its first full season."""
+    games = []
+    for season, t, u in ((2010, 100, 140), (2011, 100, 160), (2012, 200, 200)):
+        for gc in range(1, 9):
+            lates = {'T': t, 'U': u, 'V': 200 if gc % 2 else 20}
+            if season == 2011 or (season == 2010 and gc <= 2):
+                lates['W'] = 150
+            games.append(mirrored(season, gc, lates))
+    return games
+
+
+def test_the_fade_looks_only_at_what_came_before_each_season(monkeypatch):
+    monkeypatch.setattr(sc, 'MIN_MINUTES', 2000)
+    monkeypatch.setattr(sc, 'MIN_POINTS', 1000)
+    fade = sc.payload(fade_world(), box())['check']['fade']
+    # only U: in 2011 after a career of +0.4 (now +0.6), in 2012 after one of +0.5 (now +1.0)
+    assert fade == {'n': 2, 'players': 1, 'then': 0.45, 'now': 0.8, 'again': 1.0,
+                    # 2011: U and V above zero of T, U, V and their mirrors; 2012: T, U and V
+                    'all_above': 0.42}
+
+
+def test_the_open_season_changes_nothing_in_check(monkeypatch):
+    monkeypatch.setattr(sc, 'MIN_MINUTES', 100)   # X, who plays only in the open season, is under it before
+    monkeypatch.setattr(sc, 'MIN_POINTS', 0)
+    games = fade_world()
+    rows = [(s, 1, c, ast, reb, 100) for s in (2010, 2011, 2012)
+            for c, ast, reb in (('T', 2, 8), ('U', 9, 1), ('V', 5, 5), ('W', 4, 4))]
+    # an open season that turns everything round, with a player of its own
+    wild = [game(gc, {c: (FLAT, [1] * 7 + [late, 0]) for c, late in (('T', 900), ('U', 0), ('V', 700), ('X', 500))},
+                 season=2013) for gc in range(1, 9)]
+    later = [(2013, 1, c, ast, reb, 100) for c, ast, reb in (('T', 90, 0), ('U', 0, 90), ('V', 0, 50), ('X', 40, 40))]
+    want = sc.payload(games, box(*rows))['check']
+    assert sc.payload(games + wild, box(*rows, *later), open_season=2013)['check'] == want
+    assert want['role']['ast'] is not None and want['season_r'][1] > 3 and want['to'] == 2012

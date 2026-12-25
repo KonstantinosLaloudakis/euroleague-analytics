@@ -12,11 +12,15 @@ nothing written). Before the current season's first rotation file it is built wi
   season  the latest season used
   listed  number of players: 2,500+ minutes on court and 1,000+ points in the games used
   marked  [[code, "SURNAME, FIRST", 1 more late or -1 less]] by name: the last five minutes beyond chance
-  check   completed seasons only, quoted by About: from and to = the first and last of them; listed, marked; season_r [r, pairs] of the difference between
+  kept    how many of `marked` are also marked, the same way, when the same test (same players and correction) leaves
+          the free throws out
+  check   completed seasons only, quoted by About: from and to = the first and last of them; listed, marked, kept and
+          kept_more (the kept that are marked for scoring more late); season_r [r, pairs] of the difference between
           consecutive seasons; fade {n seasons, players, then = mean difference of the career before, now = mean in the
-          season, again = share above 0, all_above = that share whatever the career before showed}; role {ast, reb} =
-          correlation of the difference with assists and rebounds per minute; league {all, field} points per 40 minutes
-          on court in the eight blocks, with and without free throws
+          season, again = share above 0, all_above = that share for every player whose career before the season was long
+          enough to be listed, whatever it showed}; role {ast, reb} = correlation of the difference with assists and
+          rebounds per minute; league {all, field} points per 40 minutes on court in the eight blocks, with and without
+          free throws
   players {code: g games used, out = his box score games left out, early (only when true) = some have minute-only
           clocks, m minutes and p points and f points without free throws by block (eight of five minutes, then
           overtime), l and lf the league's per 40 in his seasons and minutes, last [his, expected, range] per 40 in the

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const LABELS = ['0-5', '5-10', '10-15', '15-20', '20-25', '25-30', '30-35', '35-40'];
+  const LABELS = ['0\u20135', '5\u201310', '10\u201315', '15\u201320', '20\u201325', '25\u201330', '30\u201335', '35\u201340'];
   const LAST = LABELS.length - 1;
   const NINE = ['m', 'p', 'f'], EIGHT = ['l', 'lf'];
 
@@ -24,6 +24,23 @@
     return `Last five minutes: ${actual}, where his scoring in the rest of the game points to ${expected} (luck alone: about \u00B1${range}).`;
   }
 
+  /* For an unmarked player whose last five minutes are outside the range: why he is not marked. Compared as printed (the
+     file has one decimal), so the line never contradicts the sentence's numbers. */
+  function outsideLine(file, p) {
+    if (!p.last || p.beyond) return null;
+    const [actual, expected, range] = p.last.map(v => Math.round(10 * v));
+    if (Math.abs(actual - expected) <= range) return null;
+    return `That is outside the luck range, but among ${file.listed} players about 1 in 20 land outside by luck alone, so only the clearest cases are marked.`;
+  }
+
+  /* How many marks stand in the same test without free throws; null for a file without the number. */
+  function freeThrowLine(marked, kept) {
+    if (!(kept >= 0)) return null;
+    const rest = marked === 1 ? (kept ? 'this one would still be marked' : 'this one would not be marked')
+      : kept ? `${kept} of these ${marked} would still be marked` : `none of these ${marked} would be marked`;
+    return `Late free throws count here: without them, ${rest}.`;
+  }
+
   function overtime(minutes, points) {
     if (!(minutes > 0)) return null;
     const n = Math.round(minutes);
@@ -39,7 +56,7 @@
       out.push(e.out === 1 ? '1 of his games lacks reliable court times and is left out.'
         : `${e.out} of his games lack reliable court times and are left out.`);
     }
-    if (e.early) out.push('Before 2011-12 the clock shows only minutes, so some points can fall in the block next door.');
+    if (e.early) out.push('Before 2011-12 the clock shows only minutes, so points and court time near a border can fall in the block next door.');
     return out;
   }
 
@@ -61,17 +78,19 @@
       overtime: overtime(e.m[LABELS.length], points[LABELS.length]),
       beyond: !field && !!e.beyond,
       sentence: field ? 'The last-five-minutes check counts all points.' : lastSentence(e),
+      outside: field ? null : outsideLine(file, e),
       notes: notes(file, e),
     };
   }
 
-  /* The fold-out: {summary, more, less} with players {code, name} in the file's order (by name); null without marks. */
+  /* The fold-out: {summary, freeThrows, more, less} with players {code, name} in the file's order (by name); null without marks. */
   function markedLists(file) {
     const marked = file && file.marked;
     if (!Array.isArray(marked) || !marked.length || !file.listed) return null;
     const side = s => marked.filter(r => r[2] === s).map(r => ({ code: r[0], name: r[1] }));
     return {
       summary: `${marked.length} of ${file.listed} players ${marked.length === 1 ? 'is' : 'are'} marked Beyond chance`,
+      freeThrows: freeThrowLine(marked.length, file.kept),
       more: side(1),
       less: side(-1),
     };
