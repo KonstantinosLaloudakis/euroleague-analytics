@@ -21,7 +21,7 @@ def test_local_players_page_head_nav_and_scripts():
     assert '<nav class="site-nav" id="site-nav" aria-label="Main"></nav>' in html
     assert re.search(r'<header class="page-head">.*<h1[^>]*>Local Players</h1>.*id="last-updated".*</header>', html, re.S)
     order = ["names.js", "nav.js", "constants.js", "team-logos.js", "club-links.js", "season-links.js", "player-links.js",
-             "error-state.js", "clubs-core.js", "club-ui.js", "local-players-core.js", "local-players.js", "updated-stamp.js"]
+             "error-state.js", "clubs-core.js", "club-ui.js", "line-chart.js", "local-players-core.js", "local-players.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
     for script in re.findall(r'<script src="([^"]+\.js)"', html):

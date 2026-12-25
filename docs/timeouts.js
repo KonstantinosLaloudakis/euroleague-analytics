@@ -106,7 +106,7 @@ function renderAto(ato) {
     + '<div class="to-metric"><h3>Points per possession</h3>' + bars + '</div>'
     + '<p class="to-why">Live-ball possessions (after a defensive rebound or a steal) are shown separately because fast breaks'
     + ' score more. The fair comparison for a play drawn up in a timeout is another dead-ball possession, such as one after a made basket, a made last free throw or a turnover without a steal.</p>'
-    + '<p class="to-note">A possession counts if it is not in garbage time, has more than 24 seconds left in the period, and is not in the last 2 minutes of the 4th quarter or in overtime. After timeout = the team that called the timeout, in the possession that follows.</p>';
+    + '<p class="to-note">A possession counts if it is not in garbage time, has more than 24 seconds left in the period, and is not in the last 2 minutes of the 4th quarter or in overtime. After timeout = the team that called the timeout, in the possession that follows. <a href="possession-starts.html">How Possessions Start</a> compares every kind of start.</p>';
 }
 
 async function showAto(season) {

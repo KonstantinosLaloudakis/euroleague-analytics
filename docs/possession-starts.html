@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>How Possessions Start — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="What a steal, a defensive rebound or a timeout is worth in the EuroLeague since 2007-08, where every team's margin comes from and whether long rebounds start fast breaks.">
+  <meta property="og:title" content="How Possessions Start — EuroLeague Analytics">
+  <meta property="og:description" content="What a steal, a rebound or a timeout is worth, and where each team's margin comes from.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .ps-pick { margin: 0 0 14px; }
+    .ps-pick label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .ps-pick select {
+      width: 220px; max-width: 100%; min-height: 44px; padding: 0 10px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .cl-table th { font-size: 12px; white-space: normal; vertical-align: bottom; }
+    .ps-say { font-size: 16px; line-height: 1.6; max-width: 75ch; margin: 6px 0 12px; }
+    .ps-line-under { font-size: 13px; line-height: 1.55; color: var(--text-secondary); max-width: 90ch; margin: 10px 0 0; }
+    .ps-state { font-size: 14px; color: var(--text-secondary); margin: 6px 0; }
+
+    /* Each start has its colour and its shape: in the lines, the legend and the tables. */
+    .ps-steal { --series: #eb7500; }
+    .ps-turnover { --series: #d6408f; }
+    .ps-rebound { --series: #479dff; }
+    .ps-score { --series: #14b897; }
+    .ps-timeout { --series: #8b5cf6; }
+    .ps-other { --series: var(--text-muted); }
+    .ps-mark { width: 12px; height: 12px; flex-shrink: 0; fill: var(--series); }
+    .ps-start { display: inline-flex; align-items: center; gap: 8px; }
+    .cl-table tr.ps-sub { display: none; }
+    .ps-margin td.total { font-weight: 700; }
+
+    .ps-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+    .ps-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .ps-svg { display: block; width: 100%; font-size: 12px; fill: var(--text-muted); }
+    .ps-grid { stroke: var(--border); }
+    .ps-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .ps-shape { fill: var(--series); }
+    .ps-end { fill: var(--text-primary); font-weight: 600; }
+    .ps-hit { fill: transparent; }
+    .ps-hit:hover { fill: rgba(255, 255, 255, .06); }
+
+    .ps-notes p { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 0 0 10px; }
+
+    @media (max-width: 640px) {
+      .subtitle a, .ps-notes p a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .ps-pick select { width: 100%; }
+      .cl-table { font-size: 13px; }
+      .cl-table th, .cl-table td { letter-spacing: 0; }
+      .cl-card .cl-table th, .cl-card .cl-table td { padding-left: 3px; padding-right: 3px; }
+      .cl-table th { text-transform: none; }
+      .cl-table td.team { white-space: normal; }
+      .cl-table .cl-link { gap: 4px; }
+      /* the start's name goes on a line of its own, above its numbers */
+      .ps-worth th:first-child, .ps-worth td.ps-first, .ps-rows th:first-child, .ps-rows td.ps-first { display: none; }
+      .cl-table tr.ps-sub { display: table-row; }
+      .cl-table tr.ps-sub td { height: auto; padding-top: 10px; padding-bottom: 0; border-bottom: 0; font-weight: 600; }
+      .ps-miss td.l { white-space: normal; }
+      .ps-margin .ps-name { display: none; }
+    }
+    @media (min-width: 641px) {
+      .ps-margin .ps-code { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="ps-title">How Possessions Start</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">What a steal, a rebound or a timeout is worth, and where each team&rsquo;s margin comes from. <a href="about.html#possession-starts">How it works</a></p>
+    </header>
+
+    <div id="ps-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="line-chart.js"></script>
+  <script src="possession-starts-core.js"></script>
+  <script src="possession-starts.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

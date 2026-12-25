@@ -35,57 +35,10 @@ const squad = (file, row) => file.clubs[row.t] || [];
 
 /* ── Charts: shares by season ─────────────────────────────────── */
 
-/* series = [{cls, name, values}], one value a season, null = no line there. Drawn at the box's width. */
+/* A chart of shares by season (line-chart.js), series = [{cls, name, values, dots}]. */
 function drawChart(plot, svgId, series, label, tip) {
-  const seasons = lp.data.seasons;
-  const w = lp.widths[plot] = $(plot).clientWidth || 860;
-  const h = Math.round(Math.min(360, Math.max(230, w * 0.42)));
-  const x0 = 40, x1 = w - 80, y0 = 10, y1 = h - 24;
-  const step = (x1 - x0) / Math.max(1, seasons.length - 1);
-  const max = Math.max(0.1, ...series.flatMap(s => s.values.filter(v => v !== null)));
-  const gap = max > 0.5 ? 0.2 : 0.1;
-  const marks = Math.ceil(max / gap - 1e-9);
-  const x = i => +(x0 + i * step).toFixed(1);
-  const y = v => +(y1 - v / (marks * gap) * (y1 - y0)).toFixed(1);
-  const text = (tx, ty, s, more) => '<text x="' + tx + '" y="' + ty + '"' + (more || ' text-anchor="middle"') + '>' + s + '</text>';
-
-  const grid = Array.from({ length: marks + 1 }, (_, i) => i * gap).map(v => '<line class="lp-grid" x1="' + x0 + '" y1="' + y(v) + '" x2="' + x1 + '" y2="' + y(v) + '"/>'
-    + text(x0 - 6, y(v) + 4, Math.round(100 * v) + '%', ' text-anchor="end"')).join('');
-  const every = Math.ceil(56 / step);   // room for "2007-08"; the latest season is always named
-  const ticks = seasons.map((s, i) => ((seasons.length - 1 - i) % every ? '' : text(x(i), h - 6, C.season(s)))).join('');
-
-  /* Names at the line ends, at least a line apart. A line that stops early is named above its last point. */
-  const ends = series.map(s => ({ s, i: s.values.reduce((last, v, i) => (v === null ? last : i), -1) }));
-  const right = ends.filter(e => e.i === seasons.length - 1).map(e => ({ e, at: y(e.s.values[e.i]) })).sort((a, b) => a.at - b.at);
-  if (right.length === 2) {
-    const push = Math.max(0, 15 - (right[1].at - right[0].at)) / 2;
-    right[0].at -= push;
-    right[1].at += push;
-  }
-  right.forEach(r => { r.e.at = r.at; });
-
-  const lines = ends.map(({ s, i: end, at }) => {
-    const parts = [];
-    s.values.forEach((v, i) => {
-      if (v === null) return;
-      if (i && s.values[i - 1] !== null) parts[parts.length - 1].push(x(i) + ',' + y(v));
-      else parts.push([x(i) + ',' + y(v)]);
-    });
-    /* A club's line has a dot for every season: one played between two missed ones is no line. The others only end in one. */
-    const dots = s.values.map((v, i) => (v === null || (s.cls !== 'lp-club' && i !== end) ? '' : '<circle class="lp-dot ' + s.cls + '" cx="' + x(i) + '" cy="' + y(v) + '" r="' + (i === end ? 5 : 3) + '"/>')).join('');
-    const name = end < 0 ? '' : at === undefined ? text(x(end), y(s.values[end]) - 9, s.name, ' class="lp-end" text-anchor="middle"')
-      : text(x1 + 9, +(at + 4).toFixed(1), s.name, ' class="lp-end"');
-    return parts.map(p => '<polyline class="lp-line ' + s.cls + '" points="' + p.join(' ') + '"/>').join('') + dots + name;
-  }).reverse().join('');   // the first series on top
-
-  const hits = seasons.map((s, i) => '<rect class="lp-hit" x="' + (x(i) - step / 2).toFixed(1) + '" y="' + y0 + '" width="' + step.toFixed(1) + '" height="' + (y1 - y0) + '">'
-    + '<title>' + esc(seasonText(s) + ': ' + tip(i)) + '</title></rect>').join('');
-
-  const svg = $(svgId);
-  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-  svg.setAttribute('height', h);
-  svg.setAttribute('aria-label', label);
-  svg.innerHTML = grid + ticks + lines + hits;
+  lp.widths[plot] = LineChart.draw($(plot), $(svgId), { seasons: lp.data.seasons, series, label, tip, prefix: 'lp', season: C.season,
+    title: seasonText, format: v => Math.round(100 * v) + '%' });
 }
 
 const range = () => C.season(lp.data.seasons[0]) + ' to ' + C.season(lp.data.seasons[lp.data.seasons.length - 1]);
@@ -99,7 +52,7 @@ function drawTrend() {
 
 function drawClubChart() {
   const points = L.clubLine(lp.data, lp.team), name = teamName(lp.team);
-  drawChart('lp-plot2', 'lp-svg2', [{ cls: 'lp-club', name: 'Club', values: points.map(p => p.b) }, { cls: 'lp-league', name: 'League', values: points.map(p => p.league) }],
+  drawChart('lp-plot2', 'lp-svg2', [{ cls: 'lp-club', name: 'Club', values: points.map(p => p.b), dots: true }, { cls: 'lp-league', name: 'League', values: points.map(p => p.league) }],
     'Share of minutes by local players at ' + name + ' and in the whole league, season by season from ' + range(),
     i => (points[i].b === null ? name + ' did not play' : name + ' ' + pc(points[i].b)) + ', league ' + pc(points[i].league));
 }
