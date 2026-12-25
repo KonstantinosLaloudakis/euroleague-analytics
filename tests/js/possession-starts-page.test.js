@@ -160,7 +160,7 @@ test('long rebounds: the answer and three rows, over the seasons with clocks', a
   const p = await open('');
   const out = html(p, 'ps-misses');
   assert.match(textOf(out), /2025-26 to 2026-27 so far/);
-  assert.match(textOf(out), /No\. After a missed three \(the long rebounds\), 27% of first shots/);
+  assert.match(textOf(out), /Less often than misses at the rim do\. After a missed three \(the long rebounds\), 27% of first shots/);
   assert.match(textOf(rows(out)[0]), /^At the rim 40% 1\.14 2,000$/);
   assert.equal(rows(out).length, 3);
 });

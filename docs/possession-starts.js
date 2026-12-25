@@ -163,7 +163,7 @@ function skeleton() {
   const lead = text => '<p class="cl-lead">' + text + '</p>';
   return pick('ps-season', 'Season')
     + card('ps-worth-h', 'What a start is worth', '<div id="ps-worth" aria-live="polite"></div>')
-    + card('ps-years-h', 'Through the years', lead('Points per possession after each kind of start, season by season.')
+    + card('ps-years-h', 'Through the years', lead('Points per possession after each kind of start, season by season. The timeout line jumps around: it has the fewest possessions, only 400 to 800 a season up to 2014-15.')
       + '<div id="ps-legend" class="ps-legend" aria-hidden="true"></div><div id="ps-plot"><svg id="ps-svg" class="ps-svg" role="img"></svg></div>')
     + card('ps-margin-h', 'Where the margin comes from', '<div id="ps-margin"></div>')
     + card('ps-one-h', 'One team', lead('In each cell: points per possession, then how often that start comes and the number of possessions. Opponents = the possessions of the teams it played. '

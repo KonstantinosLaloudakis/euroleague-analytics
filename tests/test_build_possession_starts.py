@@ -252,7 +252,7 @@ def test_margins_are_the_real_point_differences():
 
 def test_after_timeouts_is_what_the_timeouts_page_counts():
     for s in _seasons():
-        if s in clubs.VOID:        # that page keeps the annulled games
+        if s in clubs.VOID or s == CURRENT_SEASON:     # that page keeps annulled games, and games whose box score is late
             continue
         ato = _load(s, os.path.join(ROOT, 'docs', 'data', 'timeouts'))['ato']['ato']
         mine = _load(s)['league']['timeout']

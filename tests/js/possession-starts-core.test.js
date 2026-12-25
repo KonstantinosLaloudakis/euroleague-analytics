@@ -41,10 +41,10 @@ test('under 20 possessions there is no rate, seconds or shot value; a start that
 
 test('the sentence names the largest gap, from the numbers', () => {
   assert.equal(P.lead(P.worthRows(PLAIN)),
-    'Teams scored 1.31 points per possession after a steal and 1.10 after the opponent scores and after their own timeout: a gap of 0.21, the widest between any two kinds of start.');
+    'Teams scored 1.31 points per possession after a steal and 1.10 after the opponent scores and after their own timeout: a gap of 0.21, the widest in this table.');
   const other = league([[100, 105], [100, 113], [100, 125], [400, 440], [50, 60], [50, 80]]);   // rebounds first, steals last; "other" never counts
   assert.equal(P.lead(P.worthRows(other)),
-    'Teams scored 1.25 points per possession after a defensive rebound and 1.05 after a steal: a gap of 0.20, the widest between any two kinds of start.');
+    'Teams scored 1.25 points per possession after a defensive rebound and 1.05 after a steal: a gap of 0.20, the widest in this table.');
 });
 
 test('the sentence when the starts are level, and when there is too little to compare', () => {
@@ -60,9 +60,9 @@ test('second chances and other starts in words', () => {
   assert.equal(P.secondText({ n: 130, pts: 165 }, rows),
     'Second chances: 13% of possessions had an offensive rebound, and from that rebound on they scored 1.27 points each. The table counts these points too.');
   assert.equal(P.secondText({ n: 19, pts: 30 }, rows), '');
-  assert.equal(P.otherText(rows), 'Not in the table: 5% of possessions open a period, or the play-by-play does not show how they began. They scored 1.04 points each.');
+  assert.equal(P.otherText(rows), 'Not in the table: 5% of possessions. They open a period or follow the team’s own free throws, or the play-by-play does not show how they began. They scored 1.04 points each.');
   assert.equal(P.otherText(P.worthRows(league([[100, 100], [0, 0], [0, 0], [0, 0], [0, 0], [3, 2]]))),
-    'Not in the table: 3% of possessions open a period, or the play-by-play does not show how they began.');
+    'Not in the table: 3% of possessions. They open a period or follow the team’s own free throws, or the play-by-play does not show how they began.');
   assert.equal(P.otherText(P.worthRows(league([[100, 100], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]))), '');
 });
 
@@ -122,11 +122,11 @@ test('misses over the seasons with real clocks only, all three figures from the 
 test('the answer about long rebounds reads right whichever way the numbers fall', () => {
   const say = (three, rim) => P.missText({ three, rim, mid: zone(1000, 1100, 0.3) });
   assert.equal(say(zone(1000, 1125, 0.265), zone(1000, 1136, 0.404)),
-    'No. After a missed three (the long rebounds), 27% of first shots came within 8 seconds, against 40% after a miss at the rim. Points per possession were much the same: 1.13 and 1.14.');
+    'Less often than misses at the rim do. After a missed three (the long rebounds), 27% of first shots came within 8 seconds, against 40% after a miss at the rim. Points per possession were much the same: 1.13 and 1.14.');
   assert.equal(say(zone(1000, 1300, 0.5), zone(1000, 1100, 0.3)),
-    'Yes. After a missed three (the long rebounds), 50% of first shots came within 8 seconds, against 30% after a miss at the rim. Points per possession were 1.30 after a missed three and 1.10 after a miss at the rim.');
+    'More often than misses at the rim do. After a missed three (the long rebounds), 50% of first shots came within 8 seconds, against 30% after a miss at the rim. Points per possession were 1.30 after a missed three and 1.10 after a miss at the rim.');
   assert.equal(say(zone(1000, 1100, 0.301), zone(1000, 1100, 0.299)),
-    'No. After a missed three (the long rebounds) as after a miss at the rim, 30% of first shots came within 8 seconds. Points per possession were much the same: 1.10 and 1.10.');
+    'As often as misses at the rim do. After a missed three (the long rebounds) as after a miss at the rim, 30% of first shots came within 8 seconds. Points per possession were much the same: 1.10 and 1.10.');
   assert.equal(say(zone(19, 20, 0.3), zone(1000, 1100, 0.3)), 'Too few timed misses yet to say.');
   assert.equal(say(zone(100, 110, null), zone(1000, 1100, 0.3)), 'Too few timed misses yet to say.');
   assert.equal(P.missText({}), 'Too few timed misses yet to say.');

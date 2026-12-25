@@ -67,7 +67,7 @@
     if (high === low) return 'Teams scored ' + high + ' points per possession after every kind of start.';
     const at = v => listed(rated.filter(r => r.v === v).map(r => NAMES[r.k].after));
     return 'Teams scored ' + high + ' points per possession ' + at(high) + ' and ' + low + ' ' + at(low) + ': a gap of '
-      + (high - low).toFixed(2) + ', the widest between any two kinds of start.';
+      + (high - low).toFixed(2) + ', the widest in this table.';
   }
 
   /* second = {n, pts}: possessions with an offensive rebound, and their points from the first one on. */
@@ -81,7 +81,7 @@
   function otherText(rows) {
     const r = rows.find(x => x.k === 'other');
     if (!r.n) return '';
-    return 'Not in the table: ' + percent(r.share) + ' of possessions open a period, or the play-by-play does not show how they began.'
+    return 'Not in the table: ' + percent(r.share) + ' of possessions. They open a period or follow the team\u2019s own free throws, or the play-by-play does not show how they began.'
       + (r.ppp === null ? '' : ' They scored ' + points(r.ppp) + ' points each.');
   }
 
@@ -187,8 +187,8 @@
     const q = percent(three.quick), qRim = percent(rim.quick);
     const p = points(three.pts / three.n), pRim = points(rim.pts / rim.n);
     const after = 'After a missed three (the long rebounds)';
-    const shots = q === qRim ? 'No. ' + after + ' as after a miss at the rim, ' + q + ' of first shots came within 8 seconds.'
-      : (parseFloat(q) > parseFloat(qRim) ? 'Yes. ' : 'No. ') + after + ', ' + q + ' of first shots came within 8 seconds, against ' + qRim
+    const shots = q === qRim ? 'As often as misses at the rim do. ' + after + ' as after a miss at the rim, ' + q + ' of first shots came within 8 seconds.'
+      : (parseFloat(q) > parseFloat(qRim) ? 'More often than misses at the rim do. ' : 'Less often than misses at the rim do. ') + after + ', ' + q + ' of first shots came within 8 seconds, against ' + qRim
         + ' after a miss at the rim.';
     return shots + (Math.abs(p - pRim) < 0.045 ? ' Points per possession were much the same: ' + p + ' and ' + pRim + '.'
       : ' Points per possession were ' + p + ' after a missed three and ' + pRim + ' after a miss at the rim.');
