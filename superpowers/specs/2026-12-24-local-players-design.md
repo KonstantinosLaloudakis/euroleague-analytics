@@ -39,7 +39,7 @@ players trained in the country (we cannot measure it, so the word is not used).
   Wikidata puts elsewhere (the reviewed set `KEPT` aside) and the `BIRTHS` entries the league now agrees with. It writes nothing.
 - **Share** = local minutes / minutes of the players whose country is known; points the same way. All games of the season, with playoffs, and with the
   annulled 2021-22 games (as for all player numbers on the site). A row without minutes is left out.
-- **League share** = all clubs' local minutes over all their minutes, not a mean of club shares.
+- **League share** = all clubs' local minutes over all minutes of players whose country is known, not a mean of club shares.
 - **Steady clubs** = clubs with games in all seasons but at most one; their joint share shows that the trend is not only about which clubs are in. When all of
   them played every season, the words say that instead.
 - **Place** of a club in a season: by minutes share, unrounded; equal shares have the same place.

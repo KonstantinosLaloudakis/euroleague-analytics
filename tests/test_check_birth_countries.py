@@ -21,6 +21,12 @@ def test_corrections_the_league_now_agrees_with_are_listed():
     assert agreed == ['A']
 
 
+def test_codes_wikidata_has_in_lower_case_are_ours():
+    row = lambda code, iso: {'id': {'value': code}, 'placeLabel': {'value': 'Mostar'}, **({'iso': {'value': iso}} if iso else {})}
+    assert cb.read_answer([row('bcq', 'BIH'), row('BCQ ', 'YUG'), row('000009', None)]) == {
+        'BCQ': ('Mostar', {'BIH'}), '000009': ('Mostar', set())}
+
+
 def test_wikidata_iso_codes_become_the_leagues():
     assert [cb.league(c) for c in ('DEU', 'GRC', 'HRV', 'SVN', 'HTI', 'TWN', 'XKX', 'XKS', 'USA', 'SRB')] == [
         'GER', 'GRE', 'CRO', 'SLO', 'HAI', 'TPE', 'KOS', 'KOS', 'USA', 'SRB']

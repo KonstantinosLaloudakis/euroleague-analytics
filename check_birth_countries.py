@@ -60,17 +60,22 @@ def compare(ours, raw, wiki, births, kept):
     return sorted(elsewhere), sorted(agreed)
 
 
-def ask_wikidata():
-    r = requests.get(URL, params={'query': QUERY, 'format': 'json'}, headers={'User-Agent': 'birth-country-check/1.0'},
-                     timeout=50)
-    r.raise_for_status()
+def read_answer(rows):
+    """{code: (place, set of countries)} of Wikidata's rows. It often has our letter codes in lower case."""
     out = {}
-    for row in r.json()['results']['bindings']:
-        place, countries = out.setdefault(row['id']['value'], (row['placeLabel']['value'], set()))
+    for row in rows:
+        place, countries = out.setdefault(row['id']['value'].strip().upper(), (row['placeLabel']['value'], set()))
         iso = row.get('iso', {}).get('value')
         if iso and iso not in GONE:
             countries.add(league(iso))
     return out
+
+
+def ask_wikidata():
+    r = requests.get(URL, params={'query': QUERY, 'format': 'json'}, headers={'User-Agent': 'birth-country-check/1.0'},
+                     timeout=50)
+    r.raise_for_status()
+    return read_answer(r.json()['results']['bindings'])
 
 
 def main():

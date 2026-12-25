@@ -84,8 +84,9 @@ def test_about_has_the_section_listed_and_linked():
     assert "local players" in clubs_line and "A club's season page also says" in clubs_line.replace("&rsquo;", "'")
 
 
-def steady_words(index):
-    every = all(sum(c["t"] == t for c in index["clubs"]) == len(index["seasons"]) for t in index["steady"])
+def steady_words(index, finished):
+    """Over the finished seasons: in the first days of a new one not every club has played yet."""
+    every = all(sum(c["t"] == t and c["s"] in finished for c in index["clubs"]) == len(finished) for t in index["steady"])
     return f"{len(index['steady'])} clubs that {'played every season' if every else 'have missed one season at most'}"
 
 
@@ -101,7 +102,7 @@ def test_about_on_the_trend():
                  f"The highest share was {pct(top['b'])}, in {season(top['s'])}.",
                  f"In {z} it was {pct(last['b'])}.",
                  f"By nationality the share was {pct(first['n'])} in {a} and {pct(last['n'])} in {z}.",
-                 f"The {steady_words(index)} had {pct(first['st'])} by birth in {a} and {pct(last['st'])} in {z}.",
+                 f"The {steady_words(index, finished)} had {pct(first['st'])} by birth in {a} and {pct(last['st'])} in {z}.",
                  f"Players born in the USA had {pct(usa(first['s']))} of the minutes in {a} and {pct(usa(last['s']))} in {z}."):
         assert line in text, line
 
@@ -128,8 +129,8 @@ def test_about_states_the_rules_as_built():
                    "Monaco counts France as well, because the club plays in the French league.",
                    "Dubai's country is the United Arab Emirates.",
                    "all clubs' local minutes out of all minutes of players whose birth country is known",
-                   "Birth countries come from the league's player list. Where that gives a player's nationality instead, "
-                   "we corrected it from Wikidata and Wikipedia.",
+                   "Birth countries come from the league's player list. Where it had none or a wrong one, often the "
+                   "player's nationality, we filled it in or corrected it from Wikidata and Wikipedia.",
                    "Players born in Kosovo are counted as the league lists them.", "Rytis Davidovicius", "from our own data",
                    "no claim about whether local players help a team"):
         assert phrase in text, phrase
