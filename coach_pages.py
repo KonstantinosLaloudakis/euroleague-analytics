@@ -56,7 +56,7 @@ def overtimes(minutes, o_minutes):
     return ((np.fmin(minutes, o_minutes) / 5 - 40) / 5).round().clip(lower=0).astype(int)
 
 
-def _official(tg, totals):
+def official(tg, totals):
     """`tg` with BOX from the official team totals (`team_totals.frame`), which also count the rebounds and turnovers
     credited to no player. A team game they lack, or have with another score, keeps the sum of its players."""
     keys = ['season', 'gamecode', 'team']
@@ -74,7 +74,7 @@ def team_games(pg, totals=None):
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
         **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'))
     if totals is not None:
-        tg = _official(tg, totals)
+        tg = official(tg, totals)
     other = tg[['season', 'gamecode', 'team', 'minutes'] + BOX].rename(
         columns={'team': 'opp', **{c: 'o_' + c for c in BOX + ['minutes']}})
     tg = tg.merge(other, on=['season', 'gamecode', 'opp'], how='left')
