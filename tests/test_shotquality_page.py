@@ -128,7 +128,7 @@ def test_about_beyond_chance_figures():
 
     chance = sq.chance_summary(seasons)
     fade, again = chance["fade"], chance["again"]
-    assert (f"+{fade['now']:.2f} points a shot, then +{fade['next']:.2f} in the next one ({fade['n']} pairs") in text
+    assert (f"+{fade['now']:.2f} points a shot, then +{fade['next']:.2f} ({fade['n']} pairs") in text
     assert f"{round(again['share'] * 100)}% of the time ({again['n']} pairs)" in text
 
     # the comparison: below expected but inside the range, and above it the next season
