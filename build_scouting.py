@@ -15,8 +15,9 @@ when their bytes change, and the files of players no longer listed are removed. 
 coach codes or roles is an error (exit 1, no page file written). Trouble with the current season keeps the old files (a
 message, exit 0). A season without shot data only leaves its shots out, with a warning.
 
-In index.json: `season` = the latest with games, `over` = it has a champion. A player's `s` = the season of his numbers
-(this one, or the one before until he reaches the bar); `p` = the share of the other listed players he does better than;
+In index.json: `season` = the latest with games, `over` = it has a champion. `clubs` = {club: {stat: [value, rank,
+clubs ranked], gp: games behind them}}. A player's `s` = the season of his numbers (this one, or the one before until he
+reaches the bar); `tm`, only on those who played for more than one club in it = those clubs in playing order; `p` = the share of the other listed players he does better than;
 `l` = his latest season that reaches the bar of the lasting rows, null without one; then `b` = those numbers of season
 `s`, shown without ranges. Parts 4 and 5 (`lasting`, `after`)
 use completed seasons only.
@@ -159,10 +160,16 @@ def build(pg, roles, born, totals, current, shots):
     for p, r in zip(players, listed.to_dict('records')):
         if p['l'] is None:
             p['b'] = _lasting_values(r)
-    stats = clubs.team_stats(tg[tg['season'] == season])
+    teams = pg.groupby(['season', 'player_id'])['team'].unique()
+    for p in players:
+        theirs = list(teams[(p['s'], p['c'])])
+        if len(theirs) > 1:
+            p['tm'] = theirs
+    now = tg[tg['season'] == season]
+    stats, games = clubs.team_stats(now), now.groupby('team').size()
     index = {
         'season': season, 'over': waiting is None, 'players': players,
-        'clubs': {team: {k: [v[k]['v'], v[k]['rank'], v[k]['teams']] for k in CLUB_STATS}
+        'clubs': {team: {**{k: [v[k]['v'], v[k]['rank'], v[k]['teams']] for k in CLUB_STATS}, 'gp': int(games[team])}
                   for (_, team), v in sorted(stats.items())},
         'sd': {k: _r(listed[k].std(), 3) for k in ('asd', 'used', 'f3')},
         'lasting': scouting.lasting(scouting.movers(table, last)),

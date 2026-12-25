@@ -21,7 +21,7 @@ function element() {
       if (!parts.has(sel)) parts.set(sel, element());
       return parts.get(sel);
     },
-    querySelectorAll: () => [], scrollIntoView(how) { (el.scrolls || (el.scrolls = [])).push(how); }, remove() {}, focus() { el.focused = true; },
+    querySelectorAll: () => [], scrollIntoView(how) { (el.scrolls || (el.scrolls = [])).push(how); }, remove() {}, focus() { el.focused = true; }, blur() { el.focused = false; el.blurred = true; },
   };
   return el;
 }

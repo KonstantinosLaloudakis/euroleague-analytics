@@ -110,7 +110,9 @@ def test_the_files(root):
     assert p['l']['s'] == OPEN and list(p['l']['v']) == list(scouting.LASTING)
     assert set(index['clubs']) == set(TEAMS)
     stats = index['clubs']['AAA']
-    assert list(stats) == ['fg3_rate', 'efg', 'tov_rate', 'oreb_rate', 'dreb_rate', 'fta_rate']
+    assert list(stats) == ['fg3_rate', 'efg', 'tov_rate', 'oreb_rate', 'dreb_rate', 'fta_rate', 'gp']
+    assert stats['gp'] == 12
+    assert not any('tm' in x for x in index['players'])     # nobody played for two clubs
     assert stats['efg'][1] in (1, 2, 3) and stats['efg'][2] == 3
     assert list(index['sd']) == ['asd', 'used', 'f3'] and index['sd']['used'] > 0 and index['sd']['f3'] >= 0
     # numbers without a range only for a player without a qualifying season
@@ -129,6 +131,30 @@ def test_the_files(root):
     assert s['t'] == [first] and s['asd'] == [30, 60] and s['lg'] == 0.5
     # free throws and shots without a place are not on the map
     assert s['shots'] == [[10, 20, 1], [-700, 100, 0], [0, 30, 1]]
+
+
+def test_two_clubs_in_the_season_of_his_numbers(root):
+    rows = season_rows(OPEN, champion=False)
+    # AAA0 plays his first games for the club he is at, the rest for the next one
+    mine = sorted((r for r in rows if r['player_id'] == 'AAA0'), key=lambda r: r['gamecode'])
+    first = mine[0]['team']
+    other = next(t for t in TEAMS if t != first)
+    for r in mine[6:]:
+        r['team'], r['opp'] = other, first
+    write(root, OPEN, rows)
+    assert bs.main([]) == 0
+    players = {p['c']: p for p in read(root)['players']}
+    assert (players['AAA0']['t'], players['AAA0']['tm']) == (other, [first, other])
+    assert [c for c, p in players.items() if 'tm' in p] == ['AAA0']
+
+
+def test_the_turnover_place_is_the_share_he_turns_it_over_less_than():
+    players = pd.DataFrame({'player': ['few', 'some', 'many'], 'tov': [0.1, 0.2, 0.3], 'oreb': [0.1, 0.2, 0.3],
+                            'dreb': [0.1, 0.2, 0.3]})
+    got = bs.places(players)
+    # turnovers: fewer is ahead of more players; rebounds: more is
+    assert [got[p]['tov'] for p in ('few', 'some', 'many')] == [1.0, 0.5, 0.0]
+    assert [got[p]['oreb'] for p in ('few', 'some', 'many')] == [0.0, 0.5, 1.0]
 
 
 def test_a_second_run_changes_nothing_and_an_unlisted_player_loses_his_file(root, capsys):

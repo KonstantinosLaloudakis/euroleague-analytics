@@ -15,11 +15,14 @@ const playerOf = code => sc.index.players.find(p => p.c === code) || null;
 const option = (value, text, selected) => '<option value="' + esc(value) + '"' + (value === selected ? ' selected' : '') + '>' + esc(text) + '</option>';
 const percent = share => (share === null || share === undefined ? S.DASH : (share * 100).toFixed(1) + '%');
 const surname = p => PlayerNames.surname(p.n);
+const games = n => n + (n === 1 ? ' game' : ' games');
 const career = code => PlayerLinks.url(null, { code });
 
 /* The season a player's numbers come from, in words: last season's, or this one. */
 const seasonWords = s => S.seasonLabel(s) + (s < sc.index.season || sc.index.over ? '' : ' so far');
 const numbersLabel = s => seasonWords(s) + (s < sc.index.season ? ' numbers' : '');
+/* "Now" and "this season" are words for the season being played; any other is called by its name. */
+const isNow = s => s === sc.index.season && !sc.index.over;
 
 /* ── Who ──────────────────────────────────────────────────────── */
 
@@ -28,11 +31,14 @@ function identHtml(p) {
   const href = career(p.c);
   const fig = (value, what) => '<span><b>' + value + '</b> ' + what + '</span>';
   const club = ClubLinks.link(p.t, sc.index.season, esc(teamName(p.t)), 'cl-link');
+  const names = (p.tm || []).map(t => esc(teamName(t)));
+  const both = names.length < 2 ? '' : '<p class="cl-note sc-both">These numbers cover ' + (names.length === 2 ? 'both' : 'all ' + names.length) + ' clubs: '
+    + names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + '.</p>';
   return '<section class="cl-card sc-ident" id="sc-ident" aria-label="The player"><div class="sc-who">' + logo(p.t, 44) + '<div><h2>'
     + (href ? '<a class="player-link" href="' + esc(href) + '">' + esc(name) + '</a>' : esc(name)) + '</h2><p>'
     + (p.age === null || p.age === undefined ? '' : esc(String(p.age)) + ', ') + club + '</p></div></div>'
     + '<div class="sc-figs"><span class="sc-tag">' + numbersLabel(p.s) + '</span>' + fig(S.one(p.pts), 'points')
-    + fig(p.mpg === null ? S.DASH : String(Math.round(p.mpg)), 'minutes') + fig(String(p.gp), p.gp === 1 ? 'game' : 'games') + '</div></section>';
+    + fig(p.mpg === null ? S.DASH : String(Math.round(p.mpg)), 'minutes') + fig(String(p.gp), p.gp === 1 ? 'game' : 'games') + '</div>' + both + '</section>';
 }
 
 /* ── 1 How he plays ───────────────────────────────────────────── */
@@ -176,7 +182,7 @@ function fitHtml() {
   const count = sc.index.players.filter(onMap).length;
   const lead = 'Across: how many of his baskets a teammate set up. Up: how many of his team\u2019s plays end with him while he is on court. '
     + (him ? (sc.team ? '' : 'Pick a club to see its players named.') : 'Tap or click a dot to pick a player, or use the search field.'
-      + (sc.team || !S.landmarks(sc.index).length ? '' : ' Named: some of this season\u2019s top scorers.'));
+      + (sc.team || !S.landmarks(sc.index).length ? '' : ' Named: some of ' + (sc.index.over ? 'the top scorers of ' + S.seasonLabel(sc.index.season) : 'this season\u2019s top scorers') + '.'));
   const key = '<ul class="sc-key">' + (him && onMap(him) ? '<li><i class="him"></i>' + logo(him.t, 18) + esc(PlayerNames.full(him.n)) + ', ' + esc(teamName(him.t)) + '</li>' : '')
     + (sc.team ? '<li><i class="mate"></i>' + logo(sc.team, 18) + esc(teamName(sc.team)) + ' players</li>' : '')
     + '<li><i class="rest"></i>' + (him || sc.team ? 'other listed players' : count + ' listed players') + '</li></ul>';
@@ -193,7 +199,8 @@ function fitHtml() {
     }
   }
   const old = sc.team ? sc.index.players.filter(p => p.t === sc.team && p.c !== sc.player && onMap(p) && p.s < sc.index.season) : [];
-  const older = old.length ? '<p class="cl-note">Not enough yet this season, so shown with ' + numbersLabel(sc.index.season - 1) + ': ' + old.map(p => esc(surname(p))).join(', ') + '.</p>' : '';
+  const short = sc.index.over ? 'Not enough in ' + S.seasonLabel(sc.index.season) : 'Not enough yet this season';
+  const older = old.length ? '<p class="cl-note">' + short + ', so shown with ' + numbersLabel(sc.index.season - 1) + ': ' + old.map(p => esc(surname(p))).join(', ') + '.</p>' : '';
   return card('sc-fit-h', him ? 'Where he\u2019d fit' : 'Every player\u2019s role', '<p class="cl-lead">' + lead + '</p><div class="sc-map" id="sc-map"></div>' + key + say + older);
 }
 
@@ -210,8 +217,9 @@ function besideHtml() {
   }).join('');
   return card('sc-beside-h', 'Beside the club', '<p class="cl-lead">' + esc(club) + '\u2019s numbers in ' + S.seasonLabel(sc.index.season) + (sc.index.over ? '' : ' so far')
     + ', weakest place first. 1st is the better end; for threes it is the most threes.</p>'
-    + '<table class="cl-table sc-beside"><thead><tr><th scope="col">Number</th><th scope="col">' + esc(club) + '</th><th scope="col">' + esc(surname(him))
-    + '<small>' + numbersLabel(him.s) + ', ' + him.gp + ' games</small></th></tr></thead><tbody>' + body + '</tbody></table>'
+    + '<table class="cl-table sc-beside"><thead><tr><th scope="col">Number</th><th scope="col">' + esc(club)
+    + '<small>' + seasonWords(sc.index.season) + ', ' + games(sc.index.clubs[sc.team].gp) + '</small></th><th scope="col">' + esc(surname(him))
+    + '<small>' + numbersLabel(him.s) + ', ' + games(him.gp) + '</small></th></tr></thead><tbody>' + body + '</tbody></table>'
     + '<p class="cl-note">Turnovers and rebounds are not measured the same way for one player and a whole club, so for those only his place among the '
     + sc.index.players.length + ' listed players is shown, from his rate while on court.</p>');
 }
@@ -220,8 +228,8 @@ function besideHtml() {
 
 const BAR = 'A range needs 12 games, 240 minutes and 40 baskets in one season';
 
-/* A number of `season`: "now" in words only while it is this season's, else with the season's name. */
-const valueOf = (season, html) => (season < sc.index.season ? S.seasonLabel(season) + ': <b>' + html + '</b>' : 'Now <b>' + html + '</b>');
+/* A number of `season`: "now" in words only while it is being played, else with the season's name. */
+const valueOf = (season, html) => (isNow(season) ? 'Now <b>' + html + '</b>' : S.seasonLabel(season) + ': <b>' + html + '</b>');
 
 function lastsHtml() {
   const him = playerOf(sc.player);
@@ -243,7 +251,7 @@ function lastsHtml() {
   return card('sc-lasts-h', 'What usually lasts', '<p class="cl-lead">' + head + ' Each range is where about 8 in 10 players landed a season after changing clubs, worked out from '
     + S.count(moves) + ' moves since 2007-08. It starts from his numbers of ' + seasonWords(him.l.s)
     + (him.l.s < sc.index.season ? ', the latest season with enough games' : '') + '.</p><ul class="sc-lasts">' + items + '</ul>'
-    + '<ul class="sc-key"><li><i class="him"></i>' + (him.l.s < sc.index.season ? S.seasonLabel(him.l.s) : 'now') + '</li><li><i style="background:var(--accent-blue)"></i>8 in 10 after a move</li></ul>' + noThrees);
+    + '<ul class="sc-key"><li><i class="him"></i>' + (isNow(him.l.s) ? 'now' : S.seasonLabel(him.l.s)) + '</li><li><i style="background:var(--accent-blue)"></i>8 in 10 after a move</li></ul>' + noThrees);
 }
 
 /* ── 5 After such moves ───────────────────────────────────────── */
@@ -285,7 +293,8 @@ function notesHtml() {
     + (club ? link(ClubLinks.url(club), teamName(club)) : '')
     + (him ? link('onoff.html?code=' + encodeURIComponent(him.c), 'On/Off') : link('onoff.html', 'On/Off'))
     + link('projections.html', 'Projections') + link('transfers.html', 'Transfers') + link('about.html#scouting', 'How it works');
-  return card('sc-notes-h', 'Notes', '<ul><li>Listed: players with 150 minutes and 20 baskets or more in the EuroLeague this season or, until then, the last.</li>'
+  const when = sc.index.over ? 'in ' + S.seasonLabel(sc.index.season) + ' or, failing that, ' + S.seasonLabel(sc.index.season - 1) : 'this season or, until then, the last';
+  return card('sc-notes-h', 'Notes', '<ul><li>Listed: players with 150 minutes and 20 baskets or more in the EuroLeague ' + when + '.</li>'
     + '<li>Domestic leagues are not included.</li><li>A player who left the EuroLeague is not in the numbers on what lasts or on earlier moves.</li>'
     + '<li>Assists that can\u2019t be matched to a basket make the assisted share slightly low.</li>'
     + '<li>Who a player defends is not in public data.</li></ul>'
@@ -320,6 +329,7 @@ function pick(code, fromMap) {
   if (!playerOf(code)) return;
   closeSearch();
   $('sc-search').value = '';
+  if (!fromMap) $('sc-search').blur();   // or a phone keeps its keyboard over the page
   choose(code, sc.team);
   const top = $('sc-ident');
   if (fromMap && top) top.scrollIntoView({ block: 'start' });
@@ -341,7 +351,7 @@ function search() {
   sc.hits = sc.index.players.filter(p => PlayerNames.matches(p.n, q)).slice(0, SC_HITS);
   sc.active = -1;
   $('sc-search').removeAttribute('aria-activedescendant');
-  $('sc-results').innerHTML = sc.hits.map((p, i) => '<button type="button" class="sc-result" role="option" id="sc-opt-' + i + '" data-code="' + esc(p.c) + '"><span>'
+  $('sc-results').innerHTML = sc.hits.map((p, i) => '<button type="button" class="sc-result" role="option" tabindex="-1" id="sc-opt-' + i + '" data-code="' + esc(p.c) + '"><span>'
     + esc(PlayerNames.full(p.n)) + '</span><small>' + esc(teamName(p.t)) + '</small></button>').join('')
     || '<p class="sc-none">No listed player matches. Listed players have 150 minutes and 20 baskets or more.</p>';
   $('sc-search').setAttribute('aria-expanded', 'true');

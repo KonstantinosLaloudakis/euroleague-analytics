@@ -82,8 +82,12 @@ test('landmarks: most points a game among this season\u2019s numbers, ties by na
   const players = [pl('a', 'A', 'IST', 0.5, 0.2, { pts: 12 }), pl('b', 'B', 'IST', 0.5, 0.2, { pts: 20 }), pl('old', 'O', 'IST', 0.5, 0.2, { pts: 30, s: 2039 }),
     pl('d', 'D', 'IST', 0.5, 0.2, { pts: 12 }), pl('off', 'F', 'IST', null, null, { pts: 40 })];
   const index = Object.assign({}, INDEX, { players });
-  assert.deepEqual(C.landmarks(index).map(p => p.c), ['b', 'a', 'd']);
-  assert.equal(C.landmarks(index, 2).length, 2);
+  /* too few with this season's numbers to name anybody */
+  assert.deepEqual(C.landmarks(index), []);
+  const more = n => Object.assign({}, INDEX, { players: players.concat(Array.from({ length: n }, (_, i) => pl('x' + i, 'X' + i, 'IST', 0.5, 0.2, { pts: 5 }))) });
+  assert.deepEqual(C.landmarks(more(8)), []);   // 11
+  assert.deepEqual(C.landmarks(more(9)).map(p => p.c).slice(0, 4), ['b', 'a', 'd', 'x0']);   // 12
+  assert.equal(C.landmarks(more(20)).length, 12);
 });
 
 test('roomy: keeps, in order, the points whose names stay plainly by their dots', () => {

@@ -67,9 +67,14 @@
   }
 
   /* The players named on the map of the whole league, so that a reader finds their way: most points a game among those
-     with this season's numbers. */
-  const landmarks = (index, n = 12) => index.players.filter(p => p.s === index.season && onMap(p) && known(p.pts) !== null)
-    .sort((a, b) => b.pts - a.pts || a.n.localeCompare(b.n)).slice(0, n);
+     with this season's numbers. With fewer than MIN_NAMED of those, the early ones would pass for the league's best, so
+     nobody is named. */
+  const MIN_NAMED = 12;
+  function landmarks(index, n = MIN_NAMED) {
+    const current = index.players.filter(p => p.s === index.season && onMap(p) && known(p.pts) !== null);
+    if (current.length < MIN_NAMED) return [];
+    return current.sort((a, b) => b.pts - a.pts || a.n.localeCompare(b.n)).slice(0, n);
+  }
 
   /* ── Beside the club ── */
 
