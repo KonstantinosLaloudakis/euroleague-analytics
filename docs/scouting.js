@@ -240,7 +240,7 @@ function lastsHtml() {
       + '<p>' + valueOf(him.l.s, S.fmtRow(r.key, r.now)) + ' \u00b7 after a move <b>' + S.fmtRow(r.key, r.lo) + ' to ' + S.fmtRow(r.key, r.hi) + '</b></p></li>';
   }).join('');
   const moves = Math.max(0, ...rows.map(r => r.n));
-  return card('sc-lasts-h', 'What usually lasts', '<p class="cl-lead">' + head + ' Each range is where 8 in 10 players landed a season after changing clubs, worked out from '
+  return card('sc-lasts-h', 'What usually lasts', '<p class="cl-lead">' + head + ' Each range is where about 8 in 10 players landed a season after changing clubs, worked out from '
     + S.count(moves) + ' moves since 2007-08. It starts from his numbers of ' + seasonWords(him.l.s)
     + (him.l.s < sc.index.season ? ', the latest season with enough games' : '') + '.</p><ul class="sc-lasts">' + items + '</ul>'
     + '<ul class="sc-key"><li><i class="him"></i>' + (him.l.s < sc.index.season ? S.seasonLabel(him.l.s) : 'now') + '</li><li><i style="background:var(--accent-blue)"></i>8 in 10 after a move</li></ul>' + noThrees);

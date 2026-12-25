@@ -7,6 +7,7 @@
   const DASH = '\u2013';
   const MIN_CASES = 30;         // fewer players than this are "few cases"
   const REGULAR = 20;           // minutes a game: from here the group is 'high' (scouting.py)
+  const SCALE_FLOOR = 0.1;      // the root of a scaled range is taken of this at least (scouting.py)
   const BIG_LINE_FROM = 2010;   // the three-point line moved from 625 to 675 cm (shot_quality.line_cm)
 
   const seasonLabel = year => year + '-' + String((year + 1) % 100).padStart(2, '0');
@@ -129,7 +130,9 @@
       if (!fit || now === null) return;
       const cut = v => Math.max(0, r.share ? Math.min(1, v) : v);
       const expected = fit.a + fit.b * now;
-      const lo = cut(expected + fit.lo), hi = cut(expected + fit.hi);
+      /* assists and rebounds: the higher the number, the wider the range */
+      const width = fit.scaled ? Math.sqrt(Math.max(expected, SCALE_FLOOR)) : 1;
+      const lo = cut(expected + fit.lo * width), hi = cut(expected + fit.hi * width);
       rows.push({ key: r.key, label: r.label, now, lo, hi, n: fit.n, top: Math.max(r.top, now, hi) });
     });
     return rows;

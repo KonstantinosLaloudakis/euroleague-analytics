@@ -115,7 +115,10 @@ def test_the_files(root):
     assert list(index['sd']) == ['asd', 'used', 'f3'] and index['sd']['used'] > 0 and index['sd']['f3'] >= 0
     # numbers without a range only for a player without a qualifying season
     assert all(('b' in x) == (x['l'] is None) for x in index['players'])
-    assert index['lasting'] and all(list(r) == ['k', 'a', 'b', 'lo', 'hi', 'n', 'inside'] for r in index['lasting'])
+    assert index['lasting']
+    for r in index['lasting']:
+        assert list(r) == ['k', 'a', 'b', 'lo', 'hi', 'n', 'inside', 'checked', 'quarters', 'r', 'stayed'] + (
+            ['scaled'] if r['k'] in scouting.SCALED else [])
     assert len(index['after']) == 8 and all(list(r) == ['when', 'group', 'kind', 'n', 'less', 'min', 'pts']
                                             for r in index['after'])
     mine = read(root, 'AAA0.json')
@@ -211,6 +214,12 @@ def test_every_listed_player_has_a_file(committed):
 
 def test_lasting_rows_are_the_checked_ones(committed):
     assert committed['lasting'] and all(0.70 <= r['inside'] <= 0.90 for r in committed['lasting'])
+
+
+def test_the_wider_ranges_hold_in_every_quarter(committed):
+    rows = {r['k']: r for r in committed['lasting']}
+    for k in ('ast36', 'reb36'):
+        assert rows[k]['scaled'] is True and min(rows[k]['quarters']) >= 0.65, (k, rows[k]['quarters'])
 
 
 def test_loyd_after_19_games(committed):

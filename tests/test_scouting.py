@@ -196,6 +196,51 @@ def test_a_row_that_misses_too_often_is_left_out():
     assert scouting.lasting(pairs) == []
 
 
+def _growing(n=200, seed=3):
+    """Movers whose misses grow with the number: next = 0.5 + 0.8 * now + noise of the root of now."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for s in range(2008, 2020):
+        now = rng.uniform(0.2, 10, n)
+        nxt = 0.5 + 0.8 * now + rng.normal(0, 0.4, n) * np.sqrt(0.5 + 0.8 * now)
+        frame = {'season': s, 'moved': True, 'fg3a_0': 80, 'fg3a_1': 80}
+        for k in scouting.LASTING:
+            frame.update({f'{k}_0': now, f'{k}_1': nxt})
+        out.append(pd.DataFrame(frame))
+    return pd.concat(out, ignore_index=True)
+
+
+def test_the_range_of_assists_and_rebounds_widens_with_the_number():
+    got = {r['k']: r for r in scouting.lasting(_growing())}
+    assert scouting.SCALED == ('ast36', 'reb36')
+    # the same misses: a range that widens covers the highest quarter, one width does not
+    for k in scouting.SCALED:
+        assert got[k]['scaled'] is True and min(got[k]['quarters']) >= 0.75, k
+    assert 'scaled' not in got['used'] and got['used']['quarters'][3] < 0.70
+
+
+def test_the_range_of_a_row():
+    # the same numbers as in tests/js/scouting-core.test.js
+    assert scouting.drawn(2.7, 0.483, 0.827, -0.623, 0.647, True) == pytest.approx((1.6892, 3.7822), abs=5e-5)
+    assert scouting.drawn(2.7, 0.483, 0.827, -0.623, 0.647, False) == pytest.approx((2.0929, 3.3629), abs=5e-5)
+    # an expected value under the floor still has a root
+    assert scouting.drawn(0.0, -0.2, 1.0, -1.0, 1.0, True) == pytest.approx((-0.5162, 0.1162), abs=5e-5)
+
+
+def test_what_a_lasting_row_says_about_its_check():
+    pairs = _pairs(lambda s: 0.05)
+    stayers = pairs.head(300).assign(moved=False)
+    stayers = stayers.assign(**{f'{k}_1': stayers[f'{k}_0'] for k in scouting.LASTING})
+    got = {r['k']: r for r in scouting.lasting(pd.concat([pairs, stayers], ignore_index=True))}
+    f3 = got['f3']
+    assert (f3['n'], f3['checked'], f3['stayed']) == (len(pairs), (pairs['season'] >= scouting.FIRST_CHECK).sum(), 300)
+    assert len(f3['quarters']) == 4 and all(0 <= q <= 1 for q in f3['quarters'])
+    assert f3['inside'] == pytest.approx(np.mean(f3['quarters']), abs=0.01)
+    assert f3['r'][1] == 1.0 and 0.9 < f3['r'][0] < 1.0
+    # nobody stayed: no correlation
+    assert scouting.lasting(pairs)[0]['r'][1] is None and scouting.lasting(pairs)[0]['stayed'] == 0
+
+
 def _games(player, *stints, season=2010, start=1):
     """`stints` of (team, games, minutes, points) in playing order."""
     rows, gc = [], start

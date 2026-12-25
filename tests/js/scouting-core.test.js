@@ -142,6 +142,18 @@ test('lasting: the fixed order, the range around the expected value, shares cut 
   assert.equal(C.lasting(INDEX, '6'), null);
 });
 
+test('lasting: a scaled row is wider for a higher number, as in scouting.py', () => {
+  const fit = Object.assign(row('ast36', 0.483, 0.827, -0.623, 0.647), { scaled: true });
+  const at = (x, f = fit) => C.lasting(Object.assign({}, INDEX, { lasting: [f], players: [pl('s', 'S, S', 'IST', 0.5, 0.2, { l: { s: 2040, v: { ast36: x } } })] }), 's')[0];
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 5e-5, a + ' is not ' + b);
+  near(at(2.7).lo, 1.6892);
+  near(at(2.7).hi, 3.7822);
+  near(at(2.7, row('ast36', 0.483, 0.827, -0.623, 0.647)).lo, 2.0929);
+  near(at(2.7, row('ast36', 0.483, 0.827, -0.623, 0.647)).hi, 3.3629);
+  near(at(0, Object.assign(row('ast36', -0.2, 1, -1, 1), { scaled: true })).hi, 0.1162);
+  assert.equal(at(0, Object.assign(row('ast36', -0.2, 1, -1, 1), { scaled: true })).lo, 0);
+});
+
 test('after: the four rows of his minutes group, few under 30', () => {
   const rows = C.after(INDEX, '1');
   assert.deepEqual(rows.map(r => [r.when, r.group, r.kind]), [['during', 'high', 'moved'], ['during', 'high', 'stayed'], ['between', 'high', 'moved'], ['between', 'high', 'stayed']]);

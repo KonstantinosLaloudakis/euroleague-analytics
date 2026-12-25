@@ -30,6 +30,10 @@ MIN_FIT = 10            # fewer movers than this make no fit
 INSIDE = (0.70, 0.90)   # share of later movers inside a range that keeps its row
 # the numbers of the lasting rows, in the order shown
 LASTING = ('f3', 'reb36', 'ast36', 'asd', 'used', 'pts36', 'mpg', 'p3')
+# the misses of these grow with the number, so their range widens with the root of the fitted value; the others' share
+# inside by quarter is no better that way, so they keep one width
+SCALED = ('ast36', 'reb36')
+SCALE_FLOOR = 0.1       # the root is taken of this at least
 
 
 def _text(column):
@@ -157,39 +161,80 @@ def movers(table, last):
     return _pairs(table[reaches_bar(table)], last)
 
 
-def _fit(x, y):
-    """(a, b, low, high): y = a + b x, and the 10th and 90th percentile of its misses."""
+def _width(fitted, scaled):
+    """What a miss is measured in: 1, or for a scaled number the root of the fitted value."""
+    return np.sqrt(np.maximum(fitted, SCALE_FLOOR)) if scaled else 1.0
+
+
+def drawn(x, a, b, low, high, scaled):
+    """(from, to): the range a season later for this season's `x` (numbers or arrays), before the page cuts it to the
+    values that exist. scouting-core.js draws it the same way."""
+    fitted = a + b * x
+    width = _width(fitted, scaled)
+    return fitted + low * width, fitted + high * width
+
+
+def _fit(x, y, scaled):
+    """(a, b, low, high): y = a + b x, and the 10th and 90th percentile of its misses, in `_width`."""
     b, a = np.polyfit(x, y, 1)
-    low, high = np.percentile(y - (a + b * x), [10, 90])
+    fitted = a + b * x
+    low, high = np.percentile((y - fitted) / _width(fitted, scaled), [10, 90])
     return a, b, low, high
 
 
+def _both(pairs, k):
+    """The pairs that have the number `k` in both seasons."""
+    if k == 'p3':
+        pairs = pairs[(pairs['fg3a_0'] >= L_THREES) & (pairs['fg3a_1'] >= L_THREES)]
+    return pairs.dropna(subset=[f'{k}_0', f'{k}_1'])
+
+
+def _match(pairs, k):
+    """The correlation of the number `k` with itself a season later, None where there is none."""
+    x, y = (pairs[c].to_numpy(float) for c in (f'{k}_0', f'{k}_1'))
+    if len(x) < 2 or np.ptp(x) == 0 or np.ptp(y) == 0:
+        return None
+    return round(float(np.corrcoef(x, y)[0, 1]), 2) + 0.0
+
+
+def _quarters(x, inside):
+    """The share inside in each quarter of the movers by `x`, the number before the move, low to high."""
+    part = np.searchsorted(np.quantile(x, [0.25, 0.5, 0.75]), x, side='right')        # on a cut: the higher one
+    return [round(float(inside[part == q].mean()), 2) if (part == q).any() else None for q in range(4)]
+
+
 def lasting(pairs):
-    """[{k, a, b, lo, hi, n, inside}] in the order of LASTING: next season = a + b x this one, fitted on the movers.
-    `inside` = the share of the movers of FIRST_CHECK and later inside the range fitted on earlier movers only; a row
-    outside INSIDE, or that cannot be checked, is left out."""
-    moved = pairs[pairs['moved'].astype(bool)]
+    """[{k, a, b, lo, hi, n, inside, checked, quarters, r, stayed, scaled}] in the order of LASTING.
+
+    Next season = a + b x this one, fitted on the `n` movers; `drawn` gives the range, and `scaled` (only on the rows
+    that have it) says that it widens with the number. `inside` = the share of the `checked` movers of FIRST_CHECK and
+    later inside the range fitted on earlier movers only, `quarters` the same by `_quarters`; a row outside INSIDE, or
+    that cannot be checked, is left out. `r` = [movers, stayers] `_match`, `stayed` = the pairs of stayers."""
+    mine = pairs['moved'].astype(bool)
     out = []
     for k in LASTING:
-        m = moved
-        if k == 'p3':
-            m = m[(m['fg3a_0'] >= L_THREES) & (m['fg3a_1'] >= L_THREES)]
-        m = m.dropna(subset=[f'{k}_0', f'{k}_1'])
+        m, stayers = _both(pairs[mine], k), _both(pairs[~mine], k)
         x, y, season = (m[c].to_numpy(float) for c in (f'{k}_0', f'{k}_1', 'season'))
-        inside = []
+        scaled = k in SCALED
+        before, inside = [], []
         for year in np.unique(season[season >= FIRST_CHECK]):
             past, new = season < year, season == year
             if past.sum() < MIN_FIT or np.ptp(x[past]) == 0:
                 continue
-            a, b, low, high = _fit(x[past], y[past])
-            miss = y[new] - (a + b * x[new])
-            inside += list((miss >= low) & (miss <= high))
+            low, high = drawn(x[new], *_fit(x[past], y[past], scaled), scaled)
+            before += list(x[new])
+            inside += list((y[new] >= low) & (y[new] <= high))
         if len(m) < MIN_FIT or not inside or np.ptp(x) == 0 or not INSIDE[0] <= np.mean(inside) <= INSIDE[1]:
             continue
-        a, b, low, high = _fit(x, y)
-        out.append({'k': k, **{key: round(float(v), 3) + 0.0 for key, v in
-                               (('a', a), ('b', b), ('lo', low), ('hi', high))},
-                    'n': len(m), 'inside': round(float(np.mean(inside)), 3)})
+        a, b, low, high = _fit(x, y, scaled)
+        row = {'k': k, **{key: round(float(v), 3) + 0.0 for key, v in
+                          (('a', a), ('b', b), ('lo', low), ('hi', high))},
+               'n': len(m), 'inside': round(float(np.mean(inside)), 3), 'checked': len(inside),
+               'quarters': _quarters(np.array(before), np.array(inside)),
+               'r': [_match(m, k), _match(stayers, k)], 'stayed': len(stayers)}
+        if scaled:
+            row['scaled'] = True
+        out.append(row)
     return out
 
 
