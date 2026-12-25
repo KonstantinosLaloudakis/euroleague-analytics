@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Local Players — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="How much of the EuroLeague is played by players born in their club's country: the trend since 2007-08, every club in every season and where the minutes come from.">
+  <meta property="og:title" content="Local Players — EuroLeague Analytics">
+  <meta property="og:description" content="How much of the EuroLeague is played by players born in their club's country.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    #lp-one { scroll-margin-top: 5rem; }
+    #lp-club-h:focus:not(:focus-visible) { outline: none; }   /* focused by script after a share is opened; not a control */
+    .lp-pick { margin: 0 0 14px; }
+    .lp-pick label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .lp-pick select {
+      width: 220px; max-width: 100%; min-height: 44px; padding: 0 10px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+    }
+    .cl-table th { font-size: 12px; white-space: normal; vertical-align: bottom; }
+    .cl-table a.lp-see { color: var(--text-blue); text-decoration: underline; text-underline-offset: 3px; }
+    .lp-names { display: flex; flex-wrap: wrap; gap: 0 14px; white-space: normal; }
+    .lp-names .player-link { white-space: nowrap; }
+    .cl-table td.lp-top { white-space: normal; }
+    .cl-table tr.lp-sub { display: none; }
+    .lp-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+    .lp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lp-legend i { width: 16px; height: 3px; border-radius: 2px; background: var(--series); }
+    .lp-legend .lp-thin i { height: 2px; }
+    .lp-svg { display: block; width: 100%; font-size: 12px; fill: var(--text-muted); }
+    .lp-grid { stroke: var(--border); }
+    .lp-line { fill: none; stroke: var(--series); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .lp-line.lp-nat, .lp-line.lp-league { stroke-width: 1.5; }
+    .lp-dot { fill: var(--series); stroke: var(--bg-card); stroke-width: 1; }
+    .lp-end { fill: var(--text-primary); font-weight: 600; }
+    .lp-hit { fill: transparent; }
+    .lp-hit:hover { fill: rgba(255, 255, 255, .06); }
+    .lp-birth, .lp-club { --series: #3b82f6; }
+    .lp-nat, .lp-league { --series: #d97706; }
+    .lp-words { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 10px 0 0; }
+    .lp-words p { margin: 0 0 8px; }
+    .lp-words p:last-child { margin: 0; }
+    .lp-say { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 0 0 10px; }
+    #lp-players h3 { margin-top: 16px; }
+    .cl-table .lp-mark { display: block; font-size: 12px; color: var(--text-muted); }
+    .lp-bars td.l { width: 100%; white-space: normal; }
+    .lp-bar { display: block; height: 8px; margin-top: 4px; border-radius: 2px; background: #3b82f6; }
+    .lp-bar.first { height: 4px; margin-top: 2px; background: #d97706; }
+    .lp-unknown summary { cursor: pointer; font-size: 14px; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+    .lp-unknown summary::before { content: '\25B8'; }
+    .lp-unknown[open] summary::before { content: '\25BE'; }
+    .lp-notes p { font-size: 14px; line-height: 1.6; max-width: 80ch; margin: 0 0 10px; }
+
+    @media (max-width: 640px) {
+      .subtitle a, .lp-notes p a, .cl-note a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+      .lp-pick select { width: 100%; }
+      .cl-table { font-size: 13px; }
+      .cl-table th, .cl-table td { letter-spacing: 0; }
+      .cl-card .cl-table th, .cl-card .cl-table td { padding-left: 3px; padding-right: 3px; }
+      .cl-table th { text-transform: none; }
+      .cl-table td.team, .cl-table td.name { white-space: normal; }
+      .cl-table .cl-link { gap: 4px; }
+      .cl-table a.lp-see, .cl-table .player-link { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 44px; min-width: 44px; }
+      .cl-table .player-link { justify-content: flex-start; }
+      /* the three players go on a line of their own under the club */
+      .cl-table td.lp-top, .cl-table.lp-clubs th:last-child { display: none; }
+      .cl-table tr.lp-sub { display: table-row; }
+      .lp-clubs tbody tr:not(.lp-sub) td { border-bottom: 0; }
+      .cl-table tr.lp-sub td { height: auto; padding-top: 0; padding-bottom: 0; }
+      .lp-clubs tbody tr:not(.lp-sub) td { padding-top: 0; padding-bottom: 0; }
+      .lp-sub .lp-names { margin-top: -8px; min-height: 44px; align-items: center; }   /* a name without a career page is plain text */
+      .lp-sub .lp-none { margin-top: 0; min-height: 0; padding-bottom: 8px; }   /* a plain word, not a tap target: it needs air */
+      .cl-table td.name { width: 100%; }
+      .cl-table td.name .player-link { white-space: nowrap; }
+    }
+    /* phones: the logos make way for the numbers */
+    @media (max-width: 429px) {
+      .cl-table .team-logo-wrap { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1 id="lp-title">Local Players</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">How much of the EuroLeague is played by players born in their club&rsquo;s country. <a href="about.html#local-players">How it works</a></p>
+    </header>
+
+    <div id="lp-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="club-links.js"></script>
+  <script src="season-links.js"></script>
+  <script src="player-links.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="club-ui.js"></script>
+  <script src="local-players-core.js"></script>
+  <script src="local-players.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

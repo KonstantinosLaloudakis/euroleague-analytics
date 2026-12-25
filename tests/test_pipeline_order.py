@@ -73,13 +73,14 @@ def test_refresh_workflow_commits_the_coach_caches():
     add = next(line for line in src.splitlines() if 'git add docs/data/' in line)
     assert 'data_cache/coaches_*.json' in add and 'data_cache/coach_people.json' in add
     assert 'data_cache/birth_dates.json' in add
+    assert 'data_cache/origins.json' in add
     assert 'data_cache/transfers/*.json' in add
 
 
 def test_commit_flag_stages_the_history_pages():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     staged = re.findall(r"'docs/data/([a-z_]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
-    assert {'awards', 'clubs', 'coaches', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
+    assert {'awards', 'clubs', 'coaches', 'local_players', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
 
 
 def test_impact_ratings_run_before_rapm():
@@ -121,3 +122,10 @@ def test_scouting_runs_after_the_shots_club_pages_and_transfers():
         assert order.index(step) < order.index('build_scouting.py')
     flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     assert 'data_cache/roles_*.json' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+
+
+def test_local_players_run_after_the_box_scores_countries_and_schedule():
+    order = _step_order()
+    for step in ('fetch_schedule.py', 'fetch_player_games.py', 'fetch_coaches.py', 'fetch_birth_dates.py'):
+        assert order.index(step) < order.index('build_local_players.py')
+    assert order.index('build_local_players.py') == order.index('build_starts.py') + 1

@@ -48,6 +48,7 @@
       { href: 'moments.html', text: 'Big Moments' },
       { href: 'greatest.html', text: 'Greatest Players' },
       { href: 'greatest-teams.html', text: 'Greatest Teams' },
+      { href: 'local-players.html', text: 'Local Players' },
       { href: 'finder.html', text: 'Game Finder' },
       { href: 'gci-history.html', text: 'GCI History' },
       { href: 'replay.html', text: 'Game Replay' },

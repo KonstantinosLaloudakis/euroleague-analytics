@@ -279,7 +279,7 @@ function factsCard(d) {
     .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
   const notes = C.seasonNotes(r, teamName(d.code)).concat(C.uncoachedText(r.gp, r.coaches) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
   return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(r.coaches.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
-    + (series ? item('Playoff series', series) : '') + '<div id="cl-awards" hidden></div></dl><p class="cl-note" id="cl-greatest" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
+    + (series ? item('Playoff series', series) : '') + '<div id="cl-awards" hidden></div></dl><p class="cl-note" id="cl-greatest" hidden></p><p class="cl-note" id="cl-local" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
 }
 
 function rosterCard(d) {
@@ -363,6 +363,20 @@ async function fillPlace(d) {
   }
 }
 
+/* The share of the season's minutes played by local players. No line without that file or without the club's row. */
+async function fillLocal(d) {
+  try {
+    const index = await fetchJSON('data/local_players/index.json');
+    const row = index.clubs.find(r => r.s === d.season && r.t === d.code);
+    if (!row) return;
+    const text = 'Local players: ' + LocalPlayersCore.placeText(row) + (d.season === index.open ? ' so far' : '');
+    $('cl-local').innerHTML = cellLink(LocalPlayersCore.url(d.season, d.code) + '#club', esc(text) + ' &rarr;');
+    $('cl-local').hidden = false;
+  } catch (e) {
+    console.warn('Local Players failed to load:', e);
+  }
+}
+
 /* `season` is one the club played. Waits for the season's own file only; rotation and lineups fill in when they arrive. */
 async function renderSeason(club, season) {
   setHead({ title: teamName(club.code) + ' ' + C.season(season), sub: C.finishText(club.seasons.find(r => r.season === season).finish), team: club.code });
@@ -381,6 +395,7 @@ async function renderSeason(club, season) {
   });
   fillLineups(d, note);
   fillPlace(d);
+  fillLocal(d);
   Moves.clubSeason(club.code, season).then(entry => fillMoves(entry, season));
   Honours.ready.then(() => fillSeasonHonours(club.code, season));
 }
