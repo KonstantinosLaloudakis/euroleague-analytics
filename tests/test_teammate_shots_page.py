@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+import teammate_shots
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 
 
@@ -27,6 +29,10 @@ def test_the_card_never_judges_the_player():
     text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S).lower()
     for word in (r"makes teammates better", r"playmaker rating", r"\bwill\b", r"skill", r"proven"):
         assert not re.search(word, text), word
+
+
+def test_the_unlisted_line_names_the_minimum_of_a_season_at_a_club():
+    assert f"const SEASON_MIN = {teammate_shots.MIN_SHOTS};" in _read("teammate-shots-core.js")
 
 
 # ── About ──
@@ -64,6 +70,12 @@ def test_about_says_who_is_listed_and_what_is_not_seen():
         assert unseen in text.lower(), unseen
 
 
+def test_about_does_not_promise_that_a_mark_is_no_luck():
+    assert 'href="#beyond-chance"' in _raw()
+    assert "larger than luck usually gives, after allowing for how many players are tested" in about_section()
+    assert "too large for luck" not in about_section()
+
+
 def test_about_quotes_the_built_figures():
     text = about_section()
     last = int(re.search(r"2007-08 to (\d{4})-\d\d", text).group(1))
@@ -74,7 +86,9 @@ def test_about_quotes_the_built_figures():
     assert f"{check['listed']} players were listed and {check['marked']} of them marked" in text
     assert f"{check['up']} for better shots and {check['marked'] - check['up']} for worse" in text
     bar = check["bar"]
-    assert f"With a minimum of {bar['min']:,} shots on each side, {bar['listed']} players are listed and {bar['marked']} marked" in text
+    assert (f"With a minimum of {bar['min']:,} shots on each side, {bar['listed']} players are listed and {bar['marked']} marked; "
+            f"the other {check['marked'] - bar['marked']} have fewer shots than that.") in text
+    assert "depend on the minimum" not in text
     assert f"about {check['spread']:.1f} expected points per 50 shots" in text
     for key, lead in (("quality", "from one season to the next is {r:.2f} ({n} pairs"),
                       ("new_club", "{r:.2f} after a change of club ({n} pairs"),

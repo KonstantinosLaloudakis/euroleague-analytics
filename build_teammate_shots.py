@@ -10,8 +10,8 @@ Writes: data_cache/teammate_shots_{S}.json (a season's totals, committed) and do
 --all is needed after build_lineups.py --all, build_shot_quality.py --all, a change of the garbage-time rule or of the
 method. Numbers in teammate_shots.py. Files are rewritten only when their bytes change. A completed season without
 totals (--all: without its lineups, shots or box scores) stops the run (exit 1, nothing written). Trouble with the
-current season, also under 80% of its shots matched to ten players, keeps the old files (a message, exit 0). Before its
-first game it is left out.
+current season, also shots of under 80% of its box-score games or under 80% of its shots matched to ten players, keeps
+the old files (a message, exit 0). Before its first game it is left out.
 
 A season's totals
   season   starting year
@@ -25,7 +25,8 @@ teammate_shots.json
   min
   marked   [[code, "SURNAME, FIRST", 1 better shots or -1 worse]] by name: beyond chance
   players  {code: d = expected points per 50 teammate shots with him less without, r = luck alone (+-), on, off, rim,
-           three, mid = the change of the share of teammates' shots there in points of percentage, beyond (only when
+           three, mid = the change of the share of teammates' shots there in points of percentage (2 decimals, so that
+           the card rounds once), beyond (only when
            marked)}
   check    completed seasons only, quoted by About: from and to; listed, marked, up (marked above zero); bar {min,
            listed, marked} = the same test with a higher minimum; spread = the real spread between listed players;
@@ -57,7 +58,7 @@ PLAYER_INDEX = os.path.join('docs', 'data', 'current', 'player_index.json')
 LINEUP_COLUMNS = ['Gamecode', 'NUMBEROFPLAY', 'PLAYTYPE', 'PLAYER_ID', 'PLAYER', 'CODETEAM', 'PERIOD',
                   'MARKERTIME', 'POINTS_A', 'POINTS_B']
 BOX_COLUMNS = sorted({*coach_pages.USECOLS, 'player_id', 'player_name'})
-NEEDED = 0.8        # the current season's shots that must be matched to ten players
+NEEDED = 0.8        # of the current season: shots matched to ten players, and games with shots
 
 
 def totals_path(season, cache_dir):
@@ -112,6 +113,11 @@ def build_season(season, cache_dir, lineups_dir, root, constants):
                                           garbage_time.model_wp())
     if season == CURRENT_SEASON and count['matched'] < NEEDED * max(count['shots'], 1):
         return f"only {count['matched']} of {count['shots']} shots matched to ten players"
+    if season == CURRENT_SEASON:
+        games = set(box['gamecode'].astype(int))
+        shot = games & set(shots['Gamecode'].astype(int))
+        if len(shot) < NEEDED * len(games):
+            return f'shots of only {len(shot)} of {len(games)} games'
     ordered = box.sort_values(['date', 'gamecode'], kind='stable')
     names = dict(zip(ordered['player_id'].astype(str).str.strip(), ordered['player_name']))
     totals = teammate_shots.club_seasons(matched)

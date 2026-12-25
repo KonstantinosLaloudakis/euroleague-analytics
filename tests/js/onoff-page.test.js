@@ -26,11 +26,15 @@ test('the card of the chosen player, below the results', async () => {
   assert.match(c.innerHTML, /\+2\.0<\/b> expected points per 50 teammate shots/);
   assert.match(c.innerHTML, /luck alone: about ±0\.6/);
   assert.match(c.innerHTML, /href="about\.html#teammate-shots">Beyond chance<\/a>/);
-  assert.match(c.innerHTML, /Where the change comes from \(share of teammates' shots\)/);
-  assert.match(c.innerHTML, /At the rim<\/span><b>\+4 pts<\/b>/);
+  assert.match(c.innerHTML, /with him on court against without him/);
+  assert.match(c.innerHTML, /Of every 100 teammate shots, how many more or fewer with him on court<\/h3>/);
+  assert.match(c.innerHTML, /At the rim<\/span><b>\+4<\/b>/);
+  assert.match(c.innerHTML, /Based on 7,754 teammate shots with him on court and 5,978 without\./);
+  assert.match(c.innerHTML, /Each teammate is compared with himself/);
   assert.match(c.innerHTML, /2 of 311 players are marked Beyond chance/);
   assert.match(c.innerHTML, /Teammates got better shots<\/h3>[\s\S]*code=JDR#teammates[\s\S]*Teammates got worse shots<\/h3>[\s\S]*code=007182#teammates/);
-  assert.ok(!c.innerHTML.includes('<KHEM>'));
+  assert.doesNotMatch(c.innerHTML, /<khem/i);   // the name comes out in title case
+  assert.match(c.innerHTML, /&lt;khem/i);
   assert.equal(c.scrolls, undefined);
   assert.deepEqual(page.errors, []);
 });
@@ -99,4 +103,36 @@ test('a link with #teammates scrolls to the card once, and the address drops the
   await page.global.openPlayer({ code: BIRCH, season: null, team: null, filters: [] });
   await settle();
   assert.equal(card(page).scrolls.length, 1);
+});
+
+test('an unmarked player gets the line that says why', async () => {
+  const page = await openAt('?code=' + TEODOSIC, { 'teammate_shots.json': Object.assign({}, FILE, { players: { [TEODOSIC]: entry({ d: 0.4 }) } }) });
+  assert.match(card(page).innerHTML, /This could be luck\./);
+});
+
+const later = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
+
+test('a card file that arrives after another player was chosen draws nothing for the first one', async () => {
+  const last = code => Math.max(...json('onoff/index.json').players[code]);
+  assert.notEqual(last(BIRCH), last(TEODOSIC));
+  const file = later();
+  const page = await openAt('?code=' + TEODOSIC, { 'teammate_shots.json': file.promise, [`onoff/${last(BIRCH)}.json`]: later().promise });
+  page.global.openPlayer({ code: BIRCH, season: null, team: null, filters: [] });   // his season never arrives
+  file.resolve(FILE);
+  await settle();
+  assert.equal(card(page).hidden, true);
+  assert.equal(card(page).innerHTML, '');
+});
+
+test('choosing a player in the search cancels the jump of a link to the card', async () => {
+  const file = later();
+  const page = await openAt('?code=' + TEODOSIC, { 'teammate_shots.json': file.promise },
+    { location: { search: '?code=' + TEODOSIC, hash: '#teammates', pathname: '/onoff.html' } });
+  const hit = { dataset: { code: BIRCH } };
+  page.el('oo-results').listeners.click.forEach(fn => fn({ target: { closest: () => hit } }));
+  await settle();
+  file.resolve(FILE);
+  await settle();
+  assert.match(card(page).innerHTML, /\u22121\.6<\/b>/);
+  assert.equal(card(page).scrolls, undefined);
 });

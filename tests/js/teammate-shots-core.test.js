@@ -14,7 +14,7 @@ test('a marked player: the number, the luck range, the chip and no excuse', () =
   const m = Core.model(file({ T1: player({ beyond: true }) }), 'T1');
   assert.equal(m.listed, true);
   assert.equal(m.sub, 'Career, all seasons since 2007-08. Garbage time is always left out.');
-  assert.deepEqual([m.lift, m.unit], ['+2.0', 'expected points per 50 teammate shots']);
+  assert.deepEqual([m.lift, m.unit], ['+2.0', 'expected points per 50 teammate shots, with him on court against without him']);
   assert.equal(m.luck, 'luck alone: about \u00B10.6');
   assert.equal(m.beyond, true);
   assert.equal(m.caveat, null);
@@ -35,17 +35,17 @@ test('unmarked, outside the range: why he is not marked', () => {
   assert.equal(m.beyond, false);
 });
 
-test('the change by zone: whole points with a minus sign, never -0', () => {
+test('the change by zone: whole numbers with a minus sign, no unit, never -0', () => {
   const zones = over => Core.model(file({ T1: player(over) }), 'T1').zones;
-  assert.deepEqual(zones({}), [{ label: 'At the rim', value: '+4 pts' }, { label: 'Threes', value: '\u22121 pts' },
-    { label: 'Mid-range', value: '\u22123 pts' }]);
-  assert.deepEqual(zones({ rim: -0.4, three: 0.4, mid: -0 }).map(z => z.value), ['0 pts', '0 pts', '0 pts']);
+  assert.deepEqual(zones({}), [{ label: 'At the rim', value: '+4' }, { label: 'Threes', value: '\u22121' },
+    { label: 'Mid-range', value: '\u22123' }]);
+  assert.deepEqual(zones({ rim: -0.49, three: 0.49, mid: -0 }).map(z => z.value), ['0', '0', '0']);
   assert.equal(Core.model(file({ T1: player({ d: -0 }) }), 'T1').lift, '0.0');
 });
 
 test('a player who is not listed gets one line and no numbers', () => {
   const m = Core.model(file({ T1: player() }), 'NOBODY');
-  assert.deepEqual(m, { listed: false, line: 'No number for this player: it takes 2,000 teammate shots with him on court and 2,000 without.' });
+  assert.deepEqual(m, { listed: false, line: 'No number for this player: it takes 2,000 teammate shots with him on court and 2,000 without, counting only seasons at a club with 150 of each.' });
   assert.equal(Core.model(file({}), 'toString').listed, false);
 });
 

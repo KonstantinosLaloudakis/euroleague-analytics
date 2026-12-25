@@ -17,18 +17,22 @@ HOME = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
 AWAY = ['V1', 'V2', 'V3', 'V4', 'V5']
 
 
-def _write(tmp_path, season, gcs=(1, 2), lineups=True, box=True, shots=True, unmatched=()):
+def _write(tmp_path, season, gcs=(1, 2), lineups=True, box=True, shots=True, unmatched=(), lost=0, shotless=(),
+           decided=False):
     """Each game: H2 takes four twos, with H1 on court for two of them (a rim shot each) and H6 for the other two.
-    Games of `unmatched` have no lineup rows."""
+    Games of `unmatched` have no lineup rows, nor have the first `lost` shots; games of `shotless` are not in the shot
+    file. `decided`: every game gets a fifth shot, 80 points ahead in the last quarter."""
     plays, shot_rows, box_rows = [], [], []
     for gc in gcs:
-        for n, on in enumerate((True, False, True, False)):
+        for n, on in enumerate((True, False, True, False) + ((False,) if decided else ())):
             five = ['H1' if on else 'H6', 'H2', 'H3', 'H4', 'H5']
             if gc not in unmatched:
                 plays.append({'Gamecode': gc, 'NUMBEROFPLAY': n, 'PLAYTYPE': '2FGM', 'PLAYER_ID': 'PH2',
                               'PLAYER': 'H2, A', 'CODETEAM': 'HOM', 'Lineup_HOM': str([f'{c}, A' for c in five]),
                               'Lineup_AWY': str([f'{c}, A' for c in AWAY]), 'POINTS_A': 2 * (n + 1), 'POINTS_B': 0,
-                              'PERIOD': 1, 'MARKERTIME': f'0{9 - n}:00'})
+                              'PERIOD': 4 if n == 4 else 1, 'MARKERTIME': f'0{9 - n}:00'})
+                if n == 4:
+                    plays[-1]['POINTS_A'] = 80
             shot_rows.append({'Gamecode': gc, 'NUM_ANOT': n, 'ID_ACTION': '2FGM', 'ID_PLAYER': 'PH2', 'TEAM': 'HOM',
                               'PLAYER': 'H2, A', 'COORD_X': 0 if on else 300, 'COORD_Y': 50 if on else 300})
         for team, opp, home, players, pts in (('HOM', 'AWY', True, HOME, 8), ('AWY', 'HOM', False, AWAY, 0)):
@@ -39,11 +43,11 @@ def _write(tmp_path, season, gcs=(1, 2), lineups=True, box=True, shots=True, unm
                             'starter': True, 'minutes': 40.0, 'player_id': c, 'player_name': f'{c}, A'})
                 box_rows.append(row)
     if lineups:
-        pd.DataFrame(plays).to_csv(tmp_path / f'pbp_lineups_{season}.csv', index=False)
+        pd.DataFrame(plays[lost:]).to_csv(tmp_path / f'pbp_lineups_{season}.csv', index=False)
     if box:
         pd.DataFrame(box_rows).to_csv(tmp_path / f'player_games_{season}.csv', index=False)
     if shots:
-        pd.DataFrame(shot_rows).to_csv(tmp_path / f'shot_data_{season}_{season}.csv', index=False)
+        pd.DataFrame([r for r in shot_rows if r['Gamecode'] not in shotless]).to_csv(tmp_path / f'shot_data_{season}_{season}.csv', index=False)
 
 
 @pytest.fixture
@@ -89,6 +93,7 @@ def test_all_writes_the_totals_of_every_season_and_one_file(world):
     p = out['players']['H1']
     assert out['season'] == 2015 and p['on'] == 12 and p['off'] == 12
     assert p['rim'] == 100.0 and p['mid'] == -100.0 and p['three'] == 0.0 and p['d'] > 0
+    assert out['check']['from'] == 2013 and out['check']['to'] == 2014      # 2015 is still being played
 
 
 def test_lineups_can_be_elsewhere(world):
@@ -197,6 +202,35 @@ def test_a_completed_season_without_its_sources_writes_nothing(world, capsys, mo
     assert snapshot(world) == before
 
 
+def test_garbage_time_is_not_counted(world):
+    for season in (2013, 2014, 2015):
+        _write(world, season, decided=True)
+    assert run(world, '--all') == 0
+    h1 = read(total(world, 2013))['players']['H1']['clubs']['HOM']
+    assert (h1['on'], h1['off']) == (4, 4)
+
+
+@pytest.mark.parametrize('broken, kept', [({'lost': 20}, False), ({'lost': 21}, True),
+                                          ({'shotless': range(1, 6)}, False), ({'shotless': range(1, 7)}, True)])
+def test_the_current_season_needs_80_percent_of_its_shots_and_games(world, capsys, broken, kept):
+    run(world, '--all')
+    before = snapshot(world)
+    _write(world, 2015, gcs=range(1, 26), **broken)            # 100 shots in 25 games
+    assert run(world) == 0
+    assert ('old files kept' in capsys.readouterr().out) is kept
+    assert (snapshot(world) == before) is kept
+
+
+def test_box_scores_without_lineups_or_totals_are_trouble_not_a_season_to_come(world, capsys, monkeypatch):
+    run(world, '--all')
+    before = snapshot(world)
+    monkeypatch.setattr(bt, 'ALL_SEASONS', [2013, 2014, 2015, 2016])
+    monkeypatch.setattr(bt, 'CURRENT_SEASON', 2016)
+    _write(world, 2016, lineups=False, shots=False)
+    assert run(world) == 0
+    assert 'no lineup file' in capsys.readouterr().out and snapshot(world) == before
+
+
 # ── The committed data ──
 
 def test_the_committed_files_hang_together():
@@ -209,7 +243,7 @@ def test_the_committed_files_hang_together():
         assert (out['players'][code]['d'] > 0) == (side == 1), code
     for code, p in out['players'].items():
         assert p['on'] >= out['min'] and p['off'] >= out['min'] and p['r'] > 0, code
-        assert abs(p['rim'] + p['three'] + p['mid']) < 0.16, code
+        assert abs(p['rim'] + p['three'] + p['mid']) < 0.016, code
     check = out['check']
     assert 0 <= check['up'] <= check['marked'] <= check['listed']
 

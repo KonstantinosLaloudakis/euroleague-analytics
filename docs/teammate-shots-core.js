@@ -5,6 +5,7 @@
   'use strict';
 
   const NUMBERS = ['d', 'r', 'on', 'off', 'rim', 'three', 'mid'];
+  const SEASON_MIN = 150;   // teammate_shots.MIN_SHOTS: a season at a club counts only with this many on each side
   const ZONES = [['At the rim', 'rim'], ['Threes', 'three'], ['Mid-range', 'mid']];
   const NOTE = 'Each teammate is compared with himself, in the same season and club, with this player on court and without him. '
     + 'Expected points come from where a shot was taken: how open it was, turnovers, free throws won and who else was on court '
@@ -31,7 +32,8 @@
     if (!fits(file)) return null;
     if (!Object.prototype.hasOwnProperty.call(file.players, code)) {
       const min = thousands(file.min);
-      return { listed: false, line: `No number for this player: it takes ${min} teammate shots with him on court and ${min} without.` };
+      return { listed: false, line: `No number for this player: it takes ${min} teammate shots with him on court and ${min} without, `
+        + `counting only seasons at a club with ${SEASON_MIN} of each.` };
     }
     const e = file.players[code];
     if (!e || !NUMBERS.every(k => typeof e[k] === 'number')) return null;
@@ -39,12 +41,12 @@
       listed: true,
       sub: 'Career, all seasons since 2007-08. Garbage time is always left out.',
       lift: signed(e.d, 1),
-      unit: 'expected points per 50 teammate shots',
+      unit: 'expected points per 50 teammate shots, with him on court against without him',
       luck: `luck alone: about \u00B1${e.r.toFixed(1)}`,
       beyond: !!e.beyond,
       forty: 'Fifty shots is roughly what his teammates take in 40 minutes with him.',
       caveat: caveat(file, e),
-      zones: ZONES.map(([label, key]) => ({ label, value: signed(e[key], 0) + ' pts' })),
+      zones: ZONES.map(([label, key]) => ({ label, value: signed(e[key], 0) })),
       based: `Based on ${thousands(e.on)} teammate shots with him on court and ${thousands(e.off)} without.`,
       note: NOTE,
     };

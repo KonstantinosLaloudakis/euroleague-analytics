@@ -49,6 +49,12 @@ def test_payload_of_the_hand_case(small, monkeypatch):
     assert str(p['mid']) == '0.0'                               # never -0.0
 
 
+def test_zones_keep_two_decimals_so_that_the_card_rounds_once():
+    out = ts.payload(season_totals(2012, {'A': {'AAA': line(w=900, rim=4.45, three=-1.1)}}), None)
+    p = out['players']['A']
+    assert (p['rim'], p['three'], p['mid']) == (0.49, -0.12, -0.37)
+
+
 def test_the_lift_is_that_of_a_regression_with_a_dummy_per_shooter(small):
     rng = np.random.default_rng(3)
     rows = [(int(rng.integers(1, 9)), str(rng.choice(['X', 'Y', 'M'])), bool(rng.random() < .6),
@@ -273,3 +279,33 @@ def test_garbage_time_is_matched_and_left_out():
     out, count = ts.match(shot_rows((1, 5, '2FGM', 'H1'), (1, 6, '2FGM', 'H1'), (1, 7, '2FGM', 'H1')), rows,
                           box_rows(), {}, decided)
     assert list(out['num']) == [5] and count['matched'] == 3 and count['garbage'] == 2
+
+
+def test_a_five_with_an_unknown_opponent_or_one_code_twice_is_left_out():
+    rows = lineup_rows([
+        (1, 5, '2FGM', 'PH1', 'HOM', HOME, AWAY[:4] + ['WHO, A'], 2, 0, 1, '09:00'),
+        (1, 6, '2FGA', 'PH1', 'HOM', HOME[:4] + ['TWIN, A'], AWAY, 2, 0, 1, '08:00'),
+        (1, 7, '2FGA', 'PH1', 'HOM', HOME, AWAY[:4] + ['TWIN, A'], 2, 0, 1, '07:00'),
+    ])
+    keys = [(1, 5, '2FGM', 'H1'), (1, 6, '2FGA', 'H1'), (1, 7, '2FGA', 'H1')]
+    # H1 is in the home five already (row 6), free in the away one (row 7); V1 the other way round
+    for code, matched in (('H1', 7), ('V1', 6)):
+        out, count = ts.match(shot_rows(*keys), rows, box_rows(), {'TWIN,A': code}, level)
+        assert list(out['num']) == [matched] and count['no_code'] == 2, code
+
+
+def test_a_row_that_is_twice_in_the_play_by_play_counts_once():
+    row = (1, 5, '2FGM', 'PH1', 'HOM', HOME, AWAY, 2, 0, 1, '09:00')
+    out, count = ts.match(shot_rows((1, 5, '2FGM', 'H1')), lineup_rows([row, row]), box_rows(), {}, level)
+    assert len(out) == 1 and count['shots'] == 1
+
+
+def test_a_name_with_two_codes_in_the_season_is_not_taken_from_the_play_by_play():
+    five = HOME[:4] + ['DUP, A']
+    rows = lineup_rows([(1, 5, '2FGM', 'PH1', 'HOM', five, AWAY, 2, 0, 1, '09:00'),
+                        (2, 5, 'D', 'PX1', 'HOM', five, AWAY, 0, 0, 1, '09:00'),
+                        (3, 5, 'D', 'PX2', 'HOM', five, AWAY, 0, 0, 1, '09:00')])
+    rows.loc[1:, 'PLAYER'] = 'DUP, A'
+    shot = shot_rows((1, 5, '2FGM', 'H1'))
+    assert ts.match(shot, rows, box_rows(), {}, level)[1]['no_code'] == 1
+    assert ts.match(shot, rows, box_rows(), {'DUP, A': 'F1'}, level)[0].iloc[0]['five'][0] == 'F1'

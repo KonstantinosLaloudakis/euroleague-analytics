@@ -252,8 +252,8 @@ def _check(totals, seasons):
                      'all_above': _mean(every)}}
 
 
-def _shown(x):
-    return round(float(x), 1) + 0.0
+def _shown(x, places=1):
+    return round(float(x), places) + 0.0
 
 
 def payload(totals, open_season=None):
@@ -269,7 +269,7 @@ def payload(totals, open_season=None):
         c = careers[code]
         rim, three = 100 * _lift(c, 'rim'), 100 * _lift(c, 'three')
         entry = {'d': _shown(PER * _lift(c)), 'r': _shown(PER * Z * _se(c)), 'on': c['on'], 'off': c['off'],
-                 'rim': _shown(rim), 'three': _shown(three), 'mid': _shown(-(rim + three))}
+                 'rim': _shown(rim, 2), 'three': _shown(three, 2), 'mid': _shown(-(rim + three), 2)}
         if code in marks:
             entry['beyond'] = True
         players[code] = entry

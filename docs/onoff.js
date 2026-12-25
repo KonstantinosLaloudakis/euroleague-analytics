@@ -194,7 +194,7 @@ function teammatesHtml(m, lists) {
     + (m.beyond ? ' <a class="tm-chip" href="about.html#teammate-shots">Beyond chance</a>' : '') + '</p>'
     + '<p class="tm-say">' + m.forty + '</p>'
     + (m.caveat ? '<p class="tm-say">' + m.caveat + '</p>' : '')
-    + "<h3>Where the change comes from (share of teammates' shots)</h3><div class=\"tm-zones\">"
+    + '<h3>Of every 100 teammate shots, how many more or fewer with him on court</h3><div class="tm-zones">'
     + m.zones.map(z => '<div class="tm-zone"><span>' + z.label + '</span><b>' + z.value + '</b></div>').join('') + '</div>'
     + '<p class="tm-note">' + m.based + '</p>' + fold
     + '<p class="tm-note">' + m.note + how + '</p>';
