@@ -38,6 +38,7 @@ Promise.all([
     })
     .catch(err => {
         console.error('Failed to load assist network:', err);
+        ['season-pick', 'team-card'].forEach(id => { $(id).hidden = true; });
         $('load-error').classList.remove('hidden');
         $('load-error').innerHTML = ErrorState.loadFailed();
     });
@@ -117,7 +118,7 @@ function renderTeamGrid() {
     const codes = Object.keys(_data.teams).sort((a, b) => teamName(a).localeCompare(teamName(b)));
     $('team-grid').innerHTML = codes.map(code => {
         const color = teamInk(code);
-        return `<div class="team-chip" id="chip-${esc(code)}" data-team="${esc(code)}" role="button" tabindex="0"
+        return `<div class="team-chip" id="chip-${esc(code)}" data-team="${esc(code)}" role="button" tabindex="0" aria-pressed="false"
                      style="border-top:3px solid ${color}99">
             ${TeamLogos.html(code, { size: 28 })}
             <span class="team-chip-name">${esc(teamName(code))}</span>
@@ -137,9 +138,12 @@ function selectTeam(code, { explicit = true } = {}) {
     _club = A.clubData(_data, code);
 
     // Highlight chip
-    document.querySelectorAll('.team-chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.team-chip').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
     const chip = $('chip-' + code);
-    if (chip) chip.classList.add('selected');
+    if (chip) {
+        chip.classList.add('selected');
+        chip.setAttribute('aria-pressed', 'true');
+    }
     // Phones: centre the chip along its row (clamped; never scrolls the page vertically)
     ChipRow.centreChipOnPhone(chip);
 
@@ -554,9 +558,9 @@ function drawLand() {
     else table = landTable(rows, players ? 'Player' : 'Team', players ? playerCell : teamCell)
         + (rows.length < all.length ? `<button type="button" class="land-more" data-more>Show all ${all.length} players</button>` : '');
     $('land-table').innerHTML = table;
-    $('land-note').innerHTML = '<p class="land-note">The percentages say where the assists ended up. Expected points = what an average player scores with a shot from that spot. '
+    $('land-note').innerHTML = '<p class="land-note">The percentages say where the assists ended up. Expected points = what an average player scores with a shot from where the basket was scored, averaged over the assisted baskets. '
         + 'AST counts the assists matched to a basket, so it can be lower than in box scores.' + (players ? ' ' + A.listedText(_data, open) : '') + '</p>'
-        + '<p class="land-note">Only passes that became baskets are recorded: a pass to a missed shot counts nowhere, so this does not measure how well a player passes. '
+        + '<p class="land-note">Only passes that led to a basket are counted here: a pass to a missed shot counts nowhere, so this does not measure how well a player passes. '
         + 'Teammates shape these numbers too. Older seasons recorded shot spots differently, so compare within a season. <a href="about.html#assists">How it works</a></p>';
 }
 
@@ -654,8 +658,9 @@ function onTableClick(tableId, e) {
     if (!tr || e.target.closest('a.player-link')) return;   // a link navigates; don't pin
     const row = table.shown[+tr.dataset.row];
     selectTeam(row.team);
+    const data = _data;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => { if (_selected === row.team && _pinned === null) pinPlayer(row[table.pin]); }, 100);
+    setTimeout(() => { if (_data === data && _selected === row.team && _pinned === null) pinPlayer(row[table.pin]); }, 100);
 }
 
 // ── Events ───────────────────────────────────────────────────────────────────

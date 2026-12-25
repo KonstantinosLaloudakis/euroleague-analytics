@@ -62,7 +62,8 @@ test('a past season: shares, expected points, the league row, players first by e
   assert.match(table, /<td>67%<\/td><td>11%<\/td><td>0%<\/td><td>22%<\/td><td class="land-exp">1\.31<\/td>/);
   assert.match(p.el('land-worth').textContent, /rim 1\.55 · corner 3 1\.23/);
   assert.match(html(p, 'land-note'), /Listed: players with 60 or more assists\./);
-  assert.match(html(p, 'land-note'), /does not measure how well/);
+  assert.match(html(p, 'land-note'), /Only passes that led to a basket are counted here: a pass to a missed shot counts nowhere, so this does not measure how well/);
+  assert.match(html(p, 'land-note'), /Expected points = what an average player scores with a shot from where the basket was scored, averaged over the assisted baskets\./);
 });
 
 test('a column header sorts: high first, again for low first', async () => {
@@ -159,3 +160,64 @@ test('names are escaped', async () => {
   assert.doesNotMatch(html(p, 'combos-table') + html(p, 'playmakers-table'), /<img src=x/i);
   assert.match(html(p, 'playmakers-table'), /&lt;img/i);
 });
+
+test('the column heads stand in the order of the cells', async () => {
+  const p = ok(await show('?season=2025'));
+  assert.deepEqual([...html(p, 'land-table').matchAll(/data-sort="([a-z]+)"/g)].map(m => m[1]), ['ast', 'rim', 'corner', 'above', 'mid', 'exp']);
+  assert.match(html(p, 'land-table'), />Corner 3<\/button>.*>Other 3<\/button>/s);
+});
+
+test('the tooltip says where the assists landed', async () => {
+  const p = ok(await show('?season=2025&team=OLY'));
+  const svg = p.el('chord-svg');
+  const ribbons = svg.appended.flatMap(g => g.appended || []).filter(e => e.attrs.class === 'chord-ribbon');
+  const ribbon = ribbons.find(e => e.attrs['data-from'] === 'a' && e.attrs['data-to'] === 'b');
+  p.el('chord-tooltip').getBoundingClientRect = () => ({ width: 260, height: 100 });
+  ribbon.listeners.mouseenter[0]({ clientX: 100, clientY: 100 });
+  assert.match(html(p, 'chord-tooltip'), /<div class="tt-spots">6 rim, 1 corner 3<\/div>/);
+});
+
+const rowClick = (p, table, row) => fire(p, table, 'click', { target: { closest: sel => (sel === '[data-row]' ? { dataset: { row: String(row) } } : null) } });
+const wait = () => new Promise(r => setTimeout(r, 200));
+const timers = { setTimeout: (fn, ms) => setTimeout(fn, ms) };   // the harness's own timers do not keep node running
+
+test('a league table row opens its club with the passer pinned', async () => {
+  const p = ok(await show('?season=2025&team=OLY', {}, timers));
+  await rowClick(p, 'combos-table', 0);   // Xss (BAR) to Alpha, the most assists
+  await wait();
+  assert.match(p.el('chord-title').textContent, /^FC Barcelona/);
+  assert.equal(p.el('pd-name').textContent.slice(0, 2), 'Al');
+  assert.equal(p.el('player-detail').classList.contains('visible'), true);
+});
+
+test('no pin when another season is picked before it is due', async () => {
+  const same = file(2026, 30, OLD.teams, {});
+  const p = ok(await show('?season=2025', { 'assists/2026.json': same }, timers));
+  await pick(p, 2026);
+  await pick(p, 2025);
+  await rowClick(p, 'combos-table', 0);
+  await pick(p, 2026);
+  await wait();
+  assert.equal(p.el('player-detail').classList.contains('visible'), false);
+});
+
+test('the expected points of a player with two clubs say they cover all of them', async () => {
+  const two = file(2025, 60, OLD.teams, { a: { t: ['BAR', 'OLY'], zones: [6, 1, 0, 2, 0], exp: 1.31 } });
+  const p = ok(await show('?season=2025&team=OLY', { 'assists/2025.json': two }));
+  p.global.pinPlayer('a');
+  assert.match(html(p, 'pd-given'), /Expected points per assisted basket, all his clubs<\/span>/);
+});
+
+test('the chosen club chip is announced as pressed', async () => {
+  const p = ok(await show('?season=2025&team=OLY'));
+  assert.match(html(p, 'team-grid'), /role="button" tabindex="0" aria-pressed="false"/);
+  assert.equal(p.el('chip-OLY').attrs['aria-pressed'], 'true');
+});
+
+test('without the index there is only the error box', async () => {
+  const p = await show('', { 'assists/index.json': null });
+  assert.equal(p.el('season-pick').hidden, true);
+  assert.equal(p.el('team-card').hidden, true);
+  assert.match(html(p, 'load-error'), /load the data/);
+});
+

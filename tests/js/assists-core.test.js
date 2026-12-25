@@ -85,7 +85,7 @@ test('the sentence, the worth line and the notes', () => {
   const bare = { league: Object.assign({}, FILE.league, { unassisted: null }) };
   assert.equal(A.sentence(bare, '2025-26', false), 'In 2025-26 an assisted basket came from a spot worth 1.23 points on average.');
   assert.equal(A.sentence({ league: { exp: null } }, '2025-26', false), '');
-  assert.equal(A.worthText(FILE), 'What the spots are worth, in points: rim 1.55 · corner 3 1.23 · other 3 1.06 · mid-range 0.91');
+  assert.equal(A.worthText(FILE), 'Expected points of an assisted basket, by spot: rim 1.55 · corner 3 1.23 · other 3 1.06 · mid-range 0.91');
   assert.equal(A.worthText({ league: { worth: [null, null, null, null] } }), '');
   assert.equal(A.listedText(FILE, false), 'Listed: players with 60 or more assists.');
   assert.equal(A.listedText({ min: 30 }, true), 'Listed: players with 30 or more assists so far. The bar rises to 60 as the season goes on.');

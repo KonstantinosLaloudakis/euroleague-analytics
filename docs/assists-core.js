@@ -180,7 +180,7 @@
 
   function worthText(file) {
     const parts = ZONES.map((z, i) => (file.league.worth[i] === null ? '' : z.word + ' ' + points(file.league.worth[i]))).filter(Boolean);
-    return parts.length ? 'What the spots are worth, in points: ' + parts.join(' · ') : '';
+    return parts.length ? 'Expected points of an assisted basket, by spot: ' + parts.join(' · ') : '';
   }
 
   function listedText(file, open) {

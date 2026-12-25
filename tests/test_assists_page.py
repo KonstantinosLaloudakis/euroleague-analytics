@@ -50,6 +50,20 @@ def test_about_has_the_section_and_links_to_it():
     assert re.search(r"Playmaking Network</span>.{0,900}href=\"#assists\"", html)
 
 
+def _all_rim_shots(season):
+    """Expected points of all shots at the rim, from Shot Quality's clock file (seasons with a game clock)."""
+    clock = json.loads((DOCS / "data" / "shots" / "clock.json").read_text(encoding="utf-8"))
+    rows = [zones["rim"] for zones in clock["seasons"][str(season)]["rows"].values() if "rim" in zones]
+    return 2 * sum(r[2] for r in rows) / sum(r[0] for r in rows)
+
+
+def test_about_does_not_say_an_assist_needs_a_made_shot():
+    text = about_section() + _read("network.js")
+    assert "only those that led to a basket are counted here" in text
+    for wrong in ("only when the shot goes in", "Only passes that became baskets", "where the passes arrived"):
+        assert wrong not in text, wrong
+
+
 def about_raw():
     return _read("about.html").split('<div class="about-section" id="assists">')[1].split('<p class="about-back">')[0]
 
@@ -65,7 +79,10 @@ def test_about_quotes_the_built_figures():
     league = file["league"]
     assert f"an assisted basket came from a spot worth {league['exp']:.2f} points on average, a basket without an assist {league['unassisted']:.2f}" in text
     rim, corner, above, mid = league["worth"]
-    assert f"rim {rim:.2f}, corner three {corner:.2f}, other three {above:.2f}, mid-range {mid:.2f}" in text
+    assert (f"By spot, the assisted baskets were worth: rim {rim:.2f}, corner three {corner:.2f}, other three {above:.2f}, "
+            f"mid-range {mid:.2f}") in text
+    assert f"so {rim:.2f} is higher than for all shots there ({_all_rim_shots(year):.2f})" in text
+    assert "came from closer in than the average rim shot" in text
     share = sum(league["assisted"]) / sum(league["baskets"])
     assert f"{round(100 * share)}% of baskets were assisted" in text
     listed = [p["exp"] for p in file["players"].values()]
