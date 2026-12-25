@@ -16,6 +16,11 @@ function element() {
     setAttribute(k, v) { el.attrs[k] = v; }, removeAttribute(k) { delete el.attrs[k]; },
     appendChild(child) { (el.appended || (el.appended = [])).push(child); return child; },
     addEventListener(t, fn) { (el.listeners[t] || (el.listeners[t] = [])).push(fn); },
+    classList: {
+      names: new Set(),
+      add(c) { this.names.add(c); }, remove(c) { this.names.delete(c); }, contains(c) { return this.names.has(c); },
+      toggle(c, on) { if (on === undefined ? !this.names.has(c) : on) this.names.add(c); else this.names.delete(c); },
+    },
     querySelector(sel) {
       if (!new RegExp('class="(?:[^"]* )?' + sel.slice(1) + '[ "]').test(el.innerHTML)) return null;
       if (!parts.has(sel)) parts.set(sel, element());
@@ -47,6 +52,7 @@ async function open(spec, search, files = {}, extra = {}) {
   const document = {
     title: '', readyState: 'complete', body: element(), getElementById: get, querySelector: s => (s === '.cl-page' ? page : get(spec.body).querySelector(s)),
     querySelectorAll: () => [], addEventListener: (t, fn) => { if (t === 'DOMContentLoaded') loaded.push(fn); },
+    createElement: element, createElementNS: element,   // for the pages that draw SVG
   };
   const sandbox = {
     document, location: { search, hash: '', pathname: '/' + spec.page }, history: { replaceState: (s, t, url) => replaced.push(url) }, URLSearchParams, innerWidth: 1280, addEventListener() {},

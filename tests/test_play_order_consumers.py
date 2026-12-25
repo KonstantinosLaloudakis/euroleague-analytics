@@ -121,20 +121,16 @@ def test_clean_game_end_game_cut_is_by_position():
     assert (cg.final_a, cg.final_b) == (ref.final_a, ref.final_b)
 
 
-# ---- dashboard export: assist network ---------------------------------------------------------
+# ---- assists ----------------------------------------------------------------------------------
 
-def test_link_assists_pairs_adjacent_rows_of_one_team():
-    from export_dashboard_data import link_assists
-
-    def r(nop, pt, team, pid, gc='1'):
-        return {'Gamecode': gc, 'NUMBEROFPLAY': str(nop), 'PLAYTYPE': pt, 'CODETEAM': team,
-                'PLAYER_ID': pid, 'PLAYER': pid}
-    rows = [r(10, '2FGM', 'AAA', 'P1'), r(LATE, 'AS', 'AAA', 'P2'),     # renumbered assist, in place
-            r(12, '3FGM', 'BBB', 'P3'), r(13, 'AS', 'AAA', 'P2'),       # assister of the other team
-            r(14, 'FTM', 'AAA', 'P1'), r(15, 'AS', 'AAA', 'P2'),        # assist on free throws
-            r(1, '2FGM', 'AAA', 'P1', gc='2'), r(2, 'AS', 'AAA', 'P4', gc='2')]
-    edges = link_assists(rows)
-    assert [(e[0], e[2], e[5], e[6]) for e in edges] == [('P2', 'P1', '2FGM', '1'), ('P4', 'P1', '2FGM', '2')]
+def test_the_assist_rule_takes_rows_in_file_order():
+    import scouting
+    rows = [(10, '2FGM', 'AAA', 'P1'), (LATE, 'AS', 'AAA', 'P2'),     # renumbered assist, in place
+            (12, '3FGM', 'BBB', 'P3'), (13, 'AS', 'AAA', 'P2'),       # assister of the other team
+            (14, 'FTM', 'AAA', 'P1'), (15, 'AS', 'AAA', 'P2')]        # assist on free throws
+    df = pd.DataFrame(rows, columns=['NUMBEROFPLAY', 'PLAYTYPE', 'CODETEAM', 'PLAYER_ID'])
+    df.insert(0, 'Gamecode', 1)
+    assert scouting.links(df) == [(0, 1), (2, None)]
 
 
 # ---- clutch -----------------------------------------------------------------------------------

@@ -1,102 +1,155 @@
-/* network.js — Assist / Playmaking Network */
+/* network.js — Assist / Playmaking Network
+   One season at a time from data/assists/ (build_assists.py); rows and sentences come from AssistsCore (assists-core.js). */
 
-let _data = null;       // full JSON
+const ASSISTS_DIR = 'data/assists/';
+const A = AssistsCore;
+const LAND_TOP = 20;    // players shown before "Show all"
+
+/* wanted = the club asked for, kept over seasons it did not play. urlSeason = the season in the address, null = none.
+   files = season -> its file, null when it did not load. */
+const net = { index: null, leader: null, season: null, urlSeason: null, wanted: null, files: new Map(), pending: new Map(),
+    tab: 'players', sort: { key: 'exp', asc: false }, all: false };
+
+let _data = null;       // the season file shown
+let _club = null;       // { players, edges } of the club shown
 let _selected = null;   // current team code
 let _pinned = null;     // pinned player id
 
+const $ = id => document.getElementById(id);
+const esc = s => PlayerNames.escape(s);
+const teamName = code => TEAM_NAMES[code] || code;
+const seasonText = () => seasonLabel(net.season) + (isOpen() ? ' so far' : '');
+const isOpen = () => net.index.open && net.season === net.index.season;
+
 // ── Boot ─────────────────────────────────────────────────────────────────────
 Promise.all([
-    fetchJSON('data/current/assist_network.json'),
+    fetchJSON(ASSISTS_DIR + 'index.json'),
     fetchJSON('data/current/highlights.json').catch(() => null),
     PlayerLinks.ready,
 ])
-    .then(([data, highlights]) => {
-        _data = data;
-        renderTeamGrid();
-        renderCombosTable(data.top_combos);
-        renderPlaymakersTable(data.top_playmakers);
-        restoreFromURL(highlights);
+    .then(([index, highlights]) => {
+        net.index = index;
+        net.leader = highlights && highlights.standings_leader;
+        const asked = A.parseQuery(location.search, index);
+        net.wanted = Object.hasOwn(TEAM_NAMES, asked.team) ? asked.team : null;   // no such club: the usual default
+        net.urlSeason = new URLSearchParams(location.search).has('season') ? asked.season : null;
+        bind();
+        return showSeason(asked.season);
     })
     .catch(err => {
         console.error('Failed to load assist network:', err);
-        document.getElementById('load-error').classList.remove('hidden');
-        document.getElementById('load-error').innerHTML = ErrorState.loadFailed();
+        $('load-error').classList.remove('hidden');
+        $('load-error').innerHTML = ErrorState.loadFailed();
     });
 
-// ── URL state ────────────────────────────────────────────────────────────────
-function restoreFromURL(highlights) {
-    const params = new URLSearchParams(location.search);
-    const team = params.get('team');
-    if (team && _data.teams[team]) {
-        selectTeam(team);
-    } else {
-        // Default: standings leader (topical), else first team alphabetically.
-        // The topical default never writes ?team=; the legacy alphabetical fallback
-        // (used when highlights are unavailable) still does.
-        const leader = highlights && highlights.standings_leader;
-        if (leader && _data.teams[leader]) {
-            selectTeam(leader, { explicit: false });
-            const label = document.createElement('p');
-            label.className = 'topical-label';
-            label.id = 'topical-label';
-            label.textContent = 'Standings leader · pick any team';
-            document.getElementById('chord-title').insertAdjacentElement('afterend', label);
-        } else {
-            const first = Object.keys(_data.teams).sort()[0];
-            if (first) selectTeam(first);
-        }
+// ── Season ───────────────────────────────────────────────────────────────────
+
+/* Fetches a season, never twice at once; a failure is remembered as null until the season is picked again. */
+function load(season) {
+    if (net.files.has(season)) return Promise.resolve();
+    if (!net.pending.has(season)) {
+        net.pending.set(season, fetchJSON(ASSISTS_DIR + season + '.json').catch(err => {
+            console.warn('Assist network: season ' + season + ' failed to load:', err);
+            return null;
+        }).then(file => {
+            net.files.set(season, file);
+            net.pending.delete(season);
+        }));
     }
+    return net.pending.get(season);
 }
 
-function updateURL(teamCode) {
-    const url = new URL(location);
-    url.searchParams.set('team', teamCode);
-    history.replaceState(null, '', url);
+async function showSeason(season) {
+    net.season = season;
+    net.all = false;
+    if (net.files.get(season) === null) net.files.delete(season);   // try a failed one again
+    drawSeason();
+    if (net.files.has(season)) return;
+    await load(season);
+    if (net.season === season) drawSeason();   // unless another season was picked meanwhile
+}
+
+function pickSeason(season) {
+    if (!net.wanted) net.wanted = _selected;   // keep the club that is on screen
+    net.urlSeason = season;
+    updateURL();
+    return showSeason(season);
+}
+
+function updateURL() {
+    history.replaceState(null, '', A.url(net.urlSeason, net.wanted));
+}
+
+function drawSeason() {
+    $('season-select').innerHTML = [...net.index.seasons].reverse().map(s => `<option value="${s}"${s === net.season ? ' selected' : ''}>`
+        + seasonLabel(s) + (net.index.open && s === net.index.season ? ' so far' : '') + '</option>').join('');
+    hideTooltip();
+    _pinned = null;
+    const file = net.files.get(net.season);
+    _data = file || null;
+    const state = $('season-state');
+    state.hidden = !!file;
+    state.textContent = file ? '' : file === null ? 'This season couldn’t be loaded.' : 'Loading…';
+    ['team-card', 'land-card', 'league-tables'].forEach(id => { $(id).hidden = !file; });
+    if (!file) {
+        $('chord-card').hidden = true;
+        _selected = null;
+        return;
+    }
+    const codes = renderTeamGrid();
+    $('chord-card').hidden = !codes.length;
+    if (codes.length) {
+        // The club asked for; else the standings leader on the latest season; else the first one.
+        const asked = codes.includes(net.wanted) ? net.wanted : null;
+        const leader = !net.wanted && net.season === net.index.season && codes.includes(net.leader) ? net.leader : null;
+        selectTeam(asked || leader || codes[0], { explicit: false });
+        $('topical-label').hidden = !leader;
+    }
+    drawLand();
+    $('combos-title').textContent = 'Top 20 Assist Combos · ' + seasonText();
+    $('playmakers-title').textContent = 'Top 20 Playmakers · ' + seasonText();
+    renderCombosTable();
+    renderPlaymakersTable();
 }
 
 // ── Team grid ────────────────────────────────────────────────────────────────
 function renderTeamGrid() {
-    const grid = document.getElementById('team-grid');
-    const codes = Object.keys(_data.teams).sort((a, b) => {
-        const na = TEAM_NAMES[a] || a;
-        const nb = TEAM_NAMES[b] || b;
-        return na.localeCompare(nb);
-    });
-    grid.innerHTML = codes.map(code => {
+    const codes = Object.keys(_data.teams).sort((a, b) => teamName(a).localeCompare(teamName(b)));
+    $('team-grid').innerHTML = codes.map(code => {
         const color = teamInk(code);
-        const name = TEAM_NAMES[code] || code;
-        return `<div class="team-chip" id="chip-${code}"
-                     onclick="selectTeam('${code}')"
+        return `<div class="team-chip" id="chip-${esc(code)}" data-team="${esc(code)}" role="button" tabindex="0"
                      style="border-top:3px solid ${color}99">
             ${TeamLogos.html(code, { size: 28 })}
-            <span class="team-chip-name">${name}</span>
+            <span class="team-chip-name">${esc(teamName(code))}</span>
         </div>`;
-    }).join('');
+    }).join('') || '<p class="help-text">No assists yet.</p>';
+    return codes;
 }
 
 function selectTeam(code, { explicit = true } = {}) {
     if (!_data || !_data.teams[code]) return;
-    if (explicit) document.getElementById('topical-label')?.remove();
+    if (explicit) {
+        $('topical-label').hidden = true;
+        net.wanted = code;
+    }
     _selected = code;
     _pinned = null;
+    _club = A.clubData(_data, code);
 
     // Highlight chip
     document.querySelectorAll('.team-chip').forEach(c => c.classList.remove('selected'));
-    const chip = document.getElementById('chip-' + code);
+    const chip = $('chip-' + code);
     if (chip) chip.classList.add('selected');
     // Phones: centre the chip along its row (clamped; never scrolls the page vertically)
-    ChipRow.centreChipOnPhone(document.getElementById('chip-' + code));
+    ChipRow.centreChipOnPhone(chip);
 
-    // Show chord card
-    document.getElementById('chord-card').style.display = '';
-    document.getElementById('chord-title').textContent =
-        (TEAM_NAMES[code] || code) + ' — Assist Network';
+    $('chord-title').textContent = teamName(code) + ' — Assist Network · ' + seasonText();
 
     // Hide player detail
-    document.getElementById('player-detail').classList.remove('visible');
+    $('player-detail').classList.remove('visible');
 
-    if (explicit) updateURL(code);
-    renderChord(_data.teams[code], code);
+    if (explicit) updateURL();
+    renderChord(_club, code);
 }
 
 // ── Chord diagram rendering ──────────────────────────────────────────────────
@@ -117,9 +170,8 @@ function renderChord(teamData, teamCode) {
 
     // Top 8 by assist involvement
     const players = teamData.players
-        .map(p => ({ ...p, involvement: p.ast_given + p.ast_received }))
-        .sort((a, b) => b.involvement - a.involvement)
-        .slice(0, 8);
+        .slice(0, 8)      // already most involved first
+        .map(p => ({ ...p, involvement: p.ast_given + p.ast_received }));
 
     const playerIds = new Set(players.map(p => p.id));
 
@@ -400,7 +452,7 @@ function showTooltip(edge, fromArc, toArc, evt) {
     tip.innerHTML = `
         <div class="tt-title">${passer} → ${scorer}</div>
         <div class="tt-row"><span class="tt-label">Assists</span><span class="tt-value">${edge.count}</span></div>
-        <div class="tt-row"><span class="tt-label">2PT / 3PT</span><span class="tt-value">${edge.fg2} / ${edge.fg3}</span></div>
+        <div class="tt-spots">${A.breakdown(edge.zones)}</div>
         <div class="tt-row"><span class="tt-label">Per game</span><span class="tt-value">${perGame}</span></div>
         <div class="tt-row"><span class="tt-label">% of ${passer}'s AST</span><span class="tt-value">${passerPct}%</span></div>
         <div class="tt-row"><span class="tt-label">% of ${scorer}'s assisted FG</span><span class="tt-value">${scorerPct}%</span></div>
@@ -416,7 +468,7 @@ function moveTooltip(evt) {
     let y = evt.clientY + pad;
     // Keep on screen
     const rect = tip.getBoundingClientRect();
-    if (x + rect.width > window.innerWidth) x = evt.clientX - rect.width - pad;
+    if (x + rect.width > window.innerWidth) x = Math.max(pad, evt.clientX - rect.width - pad);
     if (y + rect.height > window.innerHeight) y = evt.clientY - rect.height - pad;
     tip.style.left = x + 'px';
     tip.style.top = y + 'px';
@@ -428,80 +480,115 @@ function hideTooltip() {
 
 // ── Player detail card ───────────────────────────────────────────────────────
 
+function statRow(label, value) {
+    return `<div class="pd-stat-row"><span class="pd-stat-label">${label}</span><span class="pd-stat-value">${value}</span></div>`;
+}
+
 function showPlayerDetail(playerId) {
     if (!_data || !_selected) return;
-    const team = _data.teams[_selected];
-    const player = team.players.find(p => p.id === playerId);
+    const player = _club.players.find(p => p.id === playerId);
     if (!player) return;
+    const shortName = id => esc(PlayerNames.short(_data.names[id]));
 
-    const teamName = TEAM_NAMES[_selected] || _selected;
-
-    document.getElementById('pd-name').textContent = PlayerNames.full(player.name);
-    const badge = document.getElementById('pd-badge');
-    badge.innerHTML = `${TeamLogos.html(_selected, { size: 16 })} ${teamName}`;
+    $('pd-name').textContent = PlayerNames.full(player.name);
+    $('pd-badge').innerHTML = `${TeamLogos.html(_selected, { size: 16 })} ${esc(teamName(_selected))}`;
 
     // Assists given section
-    const givenEdges = team.edges
-        .filter(e => e.from === playerId)
-        .sort((a, b) => b.count - a.count);
-
-    const givenHTML = `
-        <div class="pd-stat-row">
-            <span class="pd-stat-label">Total</span>
-            <span class="pd-stat-value">${player.ast_given}</span>
-        </div>
-        <div class="pd-stat-row">
-            <span class="pd-stat-label">Per game</span>
-            <span class="pd-stat-value">${player.ast_per_game}</span>
-        </div>
-        <div class="pd-stat-row">
-            <span class="pd-stat-label">Unique targets</span>
-            <span class="pd-stat-value">${player.unique_targets}</span>
-        </div>
-        <h4 style="margin-top:0.75rem;">Top Targets</h4>
+    const givenEdges = _club.edges.filter(e => e.from === playerId);
+    const own = A.ownExp(_data, playerId);
+    $('pd-given').innerHTML = statRow('Total', player.ast_given)
+        + statRow('Per game', player.ast_per_game)
+        + statRow('Unique targets', player.unique_targets)
+        + (own ? statRow('Expected points per assisted basket' + (own.clubs > 1 ? ', all his clubs' : ''), own.exp.toFixed(2)) : '')
+        + (player.ast_given ? `<div class="pd-spots total">Where they landed: ${A.breakdown(player.zones)}</div>` : '')
+        + `<h4 style="margin-top:0.75rem;">Top Targets</h4>
         <ul class="pd-target-list">
-            ${givenEdges.slice(0, 5).map(e => {
-                const scorer = team.players.find(p => p.id === e.to);
-                const name = scorer ? PlayerNames.escape(PlayerNames.short(scorer.name)) : '?';
-                return `<li><span>${name}</span><span class="pd-stat-value">${e.count} (${e.fg2}×2PT, ${e.fg3}×3PT)</span></li>`;
-            }).join('')}
-        </ul>
-    `;
-    document.getElementById('pd-given').innerHTML = givenHTML;
+            ${givenEdges.slice(0, 5).map(e => `<li class="pd-target"><div class="pd-line"><span>${shortName(e.to)}</span><span class="pd-stat-value">${e.count}</span></div>`
+                + `<div class="pd-spots">${A.breakdown(e.zones)}</div></li>`).join('')}
+        </ul>`;
 
     // Assists received section
-    const receivedEdges = team.edges
-        .filter(e => e.to === playerId)
-        .sort((a, b) => b.count - a.count);
-
-    const totalReceived = receivedEdges.reduce((s, e) => s + e.count, 0);
-
-    const receivedHTML = `
-        <div class="pd-stat-row">
-            <span class="pd-stat-label">Assisted baskets</span>
-            <span class="pd-stat-value">${totalReceived}</span>
-        </div>
-        <h4 style="margin-top:0.75rem;">Top Feeders</h4>
+    const receivedEdges = _club.edges.filter(e => e.to === playerId);
+    $('pd-received').innerHTML = statRow('Assisted baskets', player.ast_received)
+        + `<h4 style="margin-top:0.75rem;">Top Feeders</h4>
         <ul class="pd-target-list">
-            ${receivedEdges.slice(0, 5).map(e => {
-                const passer = team.players.find(p => p.id === e.from);
-                const name = passer ? PlayerNames.escape(PlayerNames.short(passer.name)) : '?';
-                return `<li><span>${name}</span><span class="pd-stat-value">${e.count}</span></li>`;
-            }).join('')}
-        </ul>
-    `;
-    document.getElementById('pd-received').innerHTML = receivedHTML;
+            ${receivedEdges.slice(0, 5).map(e => `<li><span>${shortName(e.from)}</span><span class="pd-stat-value">${e.count}</span></li>`).join('')}
+        </ul>`;
 
-    document.getElementById('player-detail').classList.add('visible');
-    document.getElementById('player-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('player-detail').classList.add('visible');
+    $('player-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Where assists land ───────────────────────────────────────────────────────
+
+/* Column heads; the second one is for phones. */
+const LAND_HEADS = [['ast', 'AST'], ['rim', 'Rim'], ['corner', 'Corner 3'], ['above', 'Other 3'], ['mid', 'Mid-range', 'Mid'],
+    ['exp', 'Expected points', 'Exp. pts']];
+
+const both = (long, short) => (short ? `<span class="land-long">${long}</span><span class="land-short">${short}</span>` : long);
+const share = x => (x === null ? '–' : Math.round(100 * x) + '%');
+const landCells = r => `<td>${r.ast.toLocaleString('en-US')}</td>` + A.ZONES.map(z => `<td>${share(r[z.key])}</td>`).join('')
+    + `<td class="land-exp">${r.exp === null ? '–' : r.exp.toFixed(2)}</td>`;
+const playerCell = r => r.teams.map(t => TeamLogos.html(t, { size: 18 })).join('') + PlayerLinks.link(r.name, null, { code: r.id });
+const teamCell = r => TeamLogos.html(r.id, { size: 18 }) + both(esc(teamName(r.id)), esc(r.id));
+
+function landTable(rows, first, cell) {
+    const head = LAND_HEADS.map(([key, long, short]) => {
+        const on = net.sort.key === key;
+        return `<th scope="col"${on ? ` aria-sort="${net.sort.asc ? 'ascending' : 'descending'}"` : ''}><button type="button" id="sort-${key}" data-sort="${key}">`
+            + both(long, short) + (on ? (net.sort.asc ? ' ▲' : ' ▼') : '') + '</button></th>';
+    }).join('');
+    const body = rows.map((r, i) => `<tr class="land-row" id="land-row-${i}"><td>${cell(r)}</td>${landCells(r)}</tr>`).join('');
+    return `<div class="scroll-x"><table class="land-tbl"><thead><tr><th scope="col">${first}</th>${head}</tr></thead><tbody>`
+        + `<tr class="land-league"><td>League</td>${landCells(A.leagueRow(_data))}</tr>${body}</tbody></table></div>`;
+}
+
+function drawLand() {
+    const open = isOpen(), players = net.tab === 'players';
+    $('land-say').textContent = A.sentence(_data, seasonLabel(net.season), open);
+    $('land-worth').textContent = A.worthText(_data);
+    const all = A.sortRows(players ? A.playerRows(_data) : A.teamRows(_data), net.sort.key, net.sort.asc);
+    const rows = players && !net.all ? all.slice(0, LAND_TOP) : all;
+    let table;
+    if (players && !all.length) table = `<p class="land-empty">No player has ${_data.min} or more assists${open ? ' yet' : ''}.</p>`;
+    else table = landTable(rows, players ? 'Player' : 'Team', players ? playerCell : teamCell)
+        + (rows.length < all.length ? `<button type="button" class="land-more" data-more>Show all ${all.length} players</button>` : '');
+    $('land-table').innerHTML = table;
+    $('land-note').innerHTML = '<p class="land-note">The percentages say where the assists ended up. Expected points = what an average player scores with a shot from that spot. '
+        + 'AST counts the assists matched to a basket, so it can be lower than in box scores.' + (players ? ' ' + A.listedText(_data, open) : '') + '</p>'
+        + '<p class="land-note">Only passes that became baskets are recorded: a pass to a missed shot counts nowhere, so this does not measure how well a player passes. '
+        + 'Teammates shape these numbers too. Older seasons recorded shot spots differently, so compare within a season. <a href="about.html#assists">How it works</a></p>';
+}
+
+function pickTab(tab) {
+    net.tab = tab;
+    ['players', 'teams'].forEach(t => {
+        const button = $('land-tab-' + t);
+        button.classList.toggle('active', t === tab);
+        button.setAttribute('aria-selected', String(t === tab));
+        button.setAttribute('tabindex', t === tab ? '0' : '-1');
+    });
+    drawLand();
+}
+
+function sortLand(key) {
+    net.sort = { key, asc: net.sort.key === key ? !net.sort.asc : false };
+    drawLand();
+    $('sort-' + key)?.focus();
+}
+
+function showAll() {
+    net.all = true;
+    drawLand();
+    $('land-row-' + LAND_TOP)?.querySelector('a')?.focus();   // the button is gone: go on from the first new row
 }
 
 // ── League-wide tables ───────────────────────────────────────────────────────
 
 const COMBO_COLS = [
     { key: '#',        label: '#',       fmt: (_, i) => i + 1 },
-    { key: 'passer',   label: 'Passer',  fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {apiId: row.passer_id}) },
-    { key: 'scorer',   label: 'Scorer',  fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {apiId: row.scorer_id}) },
+    { key: 'passer',   label: 'Passer',  fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {code: row.passer_id}) },
+    { key: 'scorer',   label: 'Scorer',  fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {code: row.scorer_id}) },
     { key: 'team',     label: 'Team',    fmt: v => TeamLogos.html(v, { size: 16 }) },
     { key: 'count',    label: 'AST',     fmt: v => v },
     { key: 'fg2',      label: '2PT',     fmt: v => v },
@@ -511,85 +598,83 @@ const COMBO_COLS = [
 
 const PLAYMAKER_COLS = [
     { key: '#',              label: '#',          fmt: (_, i) => i + 1 },
-    { key: 'player',         label: 'Player',     fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {apiId: row.player_id}) },
+    { key: 'player',         label: 'Player',     fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {code: row.player_id}) },
     { key: 'team',           label: 'Team',       fmt: v => TeamLogos.html(v, { size: 16 }) },
     { key: 'ast',            label: 'AST',        fmt: v => v },
     { key: 'per_game',       label: '/Game',      fmt: v => v.toFixed(1) },
     { key: 'unique_targets', label: 'Targets',    fmt: v => v },
-    { key: 'top_target',     label: 'Top Target', fmt: v => PlayerLinks.link(v, PlayerNames.short(v)) },
+    { key: 'top_target',     label: 'Top Target', fmt: (v, i, row) => PlayerLinks.link(v, PlayerNames.short(v), {code: row.top_target_id}) },
 ];
 
-let _comboSort  = { key: 'count', asc: false };
-let _makerSort  = { key: 'ast',   asc: false };
+const TABLES = {
+    'combos-table':     { rows: A.combos,     cols: COMBO_COLS,     sort: { key: 'count', asc: false }, pin: 'passer_id', shown: [] },
+    'playmakers-table': { rows: A.playmakers, cols: PLAYMAKER_COLS, sort: { key: 'ast',   asc: false }, pin: 'player_id', shown: [] },
+};
 
-function renderCombosTable(data) {
-    renderSortableTable('combos-table', data, COMBO_COLS, _comboSort, (newKey) => {
-        if (_comboSort.key === newKey) _comboSort.asc = !_comboSort.asc;
-        else { _comboSort.key = newKey; _comboSort.asc = false; }
-        renderCombosTable(_data.top_combos);
-    }, (row) => {
-        // Click row → navigate to team and highlight passer
-        selectTeam(row.team);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(() => pinPlayer(row.passer_id), 100);
-    });
-}
+function renderCombosTable() { renderSortableTable('combos-table'); }
 
-function renderPlaymakersTable(data) {
-    renderSortableTable('playmakers-table', data, PLAYMAKER_COLS, _makerSort, (newKey) => {
-        if (_makerSort.key === newKey) _makerSort.asc = !_makerSort.asc;
-        else { _makerSort.key = newKey; _makerSort.asc = false; }
-        renderPlaymakersTable(_data.top_playmakers);
-    }, (row) => {
-        // Click row → navigate to team and highlight player
-        selectTeam(row.team);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(() => pinPlayer(row.player_id), 100);
-    });
-}
+function renderPlaymakersTable() { renderSortableTable('playmakers-table'); }
 
-function renderSortableTable(tableId, data, cols, sortState, onSort, onRowClick) {
-    const table = document.getElementById(tableId);
-    const thead = table.querySelector('thead');
-    const tbody = table.querySelector('tbody');
+function renderSortableTable(tableId) {
+    const { rows, cols, sort } = TABLES[tableId];
 
     // Sort data
-    const sorted = [...data];
-    const sk = sortState.key;
+    const sorted = [...rows(_data)];
+    const sk = sort.key;
     if (sk && sk !== '#') {
         sorted.sort((a, b) => {
             const va = a[sk], vb = b[sk];
-            if (typeof va === 'number') return sortState.asc ? va - vb : vb - va;
-            return sortState.asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+            if (typeof va === 'number') return sort.asc ? va - vb : vb - va;
+            return sort.asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
         });
     }
+    TABLES[tableId].shown = sorted;
 
-    // Render thead
-    thead.innerHTML = '<tr>' + cols.map(c => {
-        const active = sortState.key === c.key ? ' sort-active' : '';
-        const arrow = sortState.key === c.key ? (sortState.asc ? ' ▲' : ' ▼') : '';
+    const head = cols.map(c => {
+        const active = sort.key === c.key ? ' sort-active' : '';
+        const arrow = sort.key === c.key ? (sort.asc ? ' ▲' : ' ▼') : '';
         if (c.key === '#') return `<th>${c.label}</th>`;
         return `<th class="sortable-th${active}" data-key="${c.key}">${c.label}${arrow}</th>`;
-    }).join('') + '</tr>';
-
-    // Attach sort listeners
-    thead.querySelectorAll('.sortable-th').forEach(th => {
-        th.addEventListener('click', () => onSort(th.dataset.key));
-    });
-
-    // Render tbody
-    tbody.innerHTML = sorted.map((row, i) => {
-        const cells = cols.map(c => `<td>${c.fmt(row[c.key], i, row)}</td>`).join('');
-        return `<tr>${cells}</tr>`;
     }).join('');
+    const body = sorted.map((row, i) => `<tr data-row="${i}">` + cols.map(c => `<td>${c.fmt(row[c.key], i, row)}</td>`).join('') + '</tr>').join('');
+    $(tableId).innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+}
 
-    // Attach row click
-    if (onRowClick) {
-        tbody.querySelectorAll('tr').forEach((tr, i) => {
-            tr.addEventListener('click', e => {
-                if (e.target.closest('a.player-link')) return;  // link navigates; don't pin
-                onRowClick(sorted[i]);
-            });
-        });
+/* A header sorts; a row opens its club with the passer pinned. */
+function onTableClick(tableId, e) {
+    const table = TABLES[tableId];
+    const th = e.target.closest('[data-key]');
+    if (th) {
+        if (table.sort.key === th.dataset.key) table.sort.asc = !table.sort.asc;
+        else table.sort = { key: th.dataset.key, asc: false };
+        renderSortableTable(tableId);
+        return;
     }
+    const tr = e.target.closest('[data-row]');
+    if (!tr || e.target.closest('a.player-link')) return;   // a link navigates; don't pin
+    const row = table.shown[+tr.dataset.row];
+    selectTeam(row.team);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => { if (_selected === row.team && _pinned === null) pinPlayer(row[table.pin]); }, 100);
+}
+
+// ── Events ───────────────────────────────────────────────────────────────────
+
+function bind() {
+    $('season-select').addEventListener('change', () => pickSeason(+$('season-select').value));
+    const chip = e => e.target.closest('[data-team]');
+    $('team-grid').addEventListener('click', e => { const c = chip(e); if (c) selectTeam(c.dataset.team); });
+    $('team-grid').addEventListener('keydown', e => {
+        const c = chip(e);
+        if (!c || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        selectTeam(c.dataset.team);
+    });
+    $('land-tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) pickTab(t.dataset.tab); });
+    $('land-table').addEventListener('click', e => {
+        const head = e.target.closest('[data-sort]');
+        if (head) sortLand(head.dataset.sort);
+        else if (e.target.closest('[data-more]')) showAll();
+    });
+    Object.keys(TABLES).forEach(id => $(id).addEventListener('click', e => onTableClick(id, e)));
 }

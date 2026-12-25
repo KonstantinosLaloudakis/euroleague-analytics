@@ -254,3 +254,6 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   write `docs/data/scouting/`. Spec: `superpowers/specs/2026-12-25-scouting-report-design.md`.
 - **How possessions start** (December list): `possession-starts.html`, what a steal, a rebound, a basket or a timeout is worth,
   with one definition of a possession in `possessions.py`. Design: `superpowers/specs/2026-12-25-possession-starts-design.md`.
+- **Where assists land** (December list, "assist value"): on the Playmaking page, for every season since 2007-08, the spots each
+  player's and club's assists led to and the expected points there. `assists.py` / `build_assists.py` write `docs/data/assists/`.
+  Design: `superpowers/specs/2026-12-25-assist-value-design.md`.

@@ -8,9 +8,9 @@
     <title>Playmaking Network — EuroLeague Analytics</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="description"
-        content="Interactive assist network visualization for all 20 EuroLeague teams. Chord diagrams, top assist combos, and playmaker leaders.">
+        content="Who assists whom in every EuroLeague team since 2007-08, and where the assists land: rim, three or mid-range.">
     <meta property="og:title" content="Playmaking Network — EuroLeague Analytics">
-    <meta property="og:description" content="Interactive assist network visualization for all 20 EuroLeague teams.">
+    <meta property="og:description" content="Who assists whom in EuroLeague teams since 2007-08, and where the assists land.">
     <meta property="og:image" content="og-image.png">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
@@ -240,6 +240,61 @@
             background: rgba(168, 85, 247, 0.07);
         }
 
+        main [hidden] { display: none; }
+
+        /* ── Season menu ──────────────────────────────────────── */
+        .season-pick { margin: 0 0 1rem; }
+        .season-pick label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+        .season-pick select {
+            width: 220px; max-width: 100%; min-height: 44px; padding: 0 10px; background: var(--bg-secondary);
+            border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px;
+        }
+
+        /* ── Where assists land ───────────────────────────────── */
+        .land-say { font-size: 16px; line-height: 1.6; max-width: 75ch; margin: 0 0 6px; }
+        .land-worth { font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin: 0 0 8px; }
+        #land-tabs { margin-bottom: 0.5rem; }
+        #land-tabs .tab-btn { min-height: 44px; }
+        .land-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .land-tbl th, .land-tbl td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .land-tbl th { font-size: 12px; font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
+        .land-tbl th button {
+            min-height: 44px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: right; cursor: pointer;
+        }
+        .land-tbl th button:hover, .land-tbl th[aria-sort] button { color: var(--text-primary); }
+        .land-tbl th:first-child, .land-tbl td:first-child { text-align: left; }
+        .land-tbl td { height: 40px; font-variant-numeric: tabular-nums; }
+        .land-tbl td .team-logo-wrap { margin-right: 6px; vertical-align: middle; }
+        .land-tbl .land-exp { font-weight: 700; }
+        .land-tbl .land-league td { background: var(--bg-secondary); color: var(--text-secondary); font-weight: 600; }
+        .land-short { display: none; }
+        .land-more {
+            min-height: 44px; margin-top: 8px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+            border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        .land-empty { font-size: 14px; color: var(--text-secondary); margin: 8px 0; }
+        .land-note { font-size: 12px; line-height: 1.55; color: var(--text-muted); max-width: 95ch; margin: 10px 0 0; }
+        .pd-spots, .tt-spots { font-size: 12px; color: var(--text-muted); white-space: normal; }
+        .pd-spots.total { padding: 0.3rem 0; }
+        .pd-line { display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; }
+        .pd-target-list li.pd-target { display: block; }
+
+        @media (max-width: 600px) {
+            .season-pick select { width: 100%; }
+            /* every column in view: short heads, short names, tight cells */
+            .land-tbl { font-size: 12px; }
+            .land-tbl th, .land-tbl td { padding: 4px 2px; }
+            /* heads break in two: Corner / 3, Exp. / pts */
+            .land-tbl th button { min-width: 30px; white-space: normal; }
+            .land-tbl td { height: 44px; }
+            .land-tbl td:first-child { white-space: normal; line-height: 1.3; }
+            .land-tbl td .player-link { display: inline-flex; align-items: center; min-height: 44px; vertical-align: middle; }
+            .land-tbl td .team-logo-wrap { display: none; }
+            .land-long { display: none; }
+            .land-short { display: inline; }
+            .land-note a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+        }
+
         /* Phones: one swipeable row; the last visible chip is cut off to hint at the swipe */
         @media (max-width: 640px) {
             .team-selector-grid {
@@ -273,11 +328,17 @@
             <h1>Playmaking Network</h1>
             <p id="last-updated" class="last-updated" hidden></p>
         </div>
-        <p class="subtitle">Assist relationships · Chord diagrams · Top combos · Playmaker leaders</p>
+        <p class="subtitle">Who assists whom and where the assists land, season by season since 2007-08</p>
         </header>
 
+        <div class="season-pick">
+            <label for="season-select">Season</label>
+            <select id="season-select"></select>
+        </div>
+        <p id="season-state" class="help-text" role="status" hidden></p>
+
         <!-- Team selector -->
-        <div class="stat-card">
+        <div class="stat-card" id="team-card">
             <h3>Select a Team</h3>
             <div id="team-grid" class="team-selector-grid">
                 <div class="loading-placeholder"><span class="loading-spinner"></span> Loading teams…</div>
@@ -285,8 +346,9 @@
         </div>
 
         <!-- Chord diagram -->
-        <div class="stat-card" id="chord-card" style="display:none">
+        <div class="stat-card" id="chord-card" hidden>
             <h3 id="chord-title">Assist Network</h3>
+            <p class="topical-label" id="topical-label" hidden>Standings leader · pick any team</p>
             <p class="help-text" style="margin-bottom:0.5rem;">
                 Top 8 players by assist involvement. Hover a ribbon for details, click a player arc to pin.
             </p>
@@ -313,24 +375,30 @@
             </div>
         </div>
 
+        <div class="stat-card" id="land-card" hidden>
+            <h3>Where assists land</h3>
+            <p class="land-say" id="land-say"></p>
+            <p class="land-worth" id="land-worth"></p>
+            <div class="tab-bar" id="land-tabs" aria-label="Players or teams">
+                <button type="button" class="tab-btn active" role="tab" id="land-tab-players" data-tab="players" aria-selected="true" aria-controls="land-table" tabindex="0">Players</button>
+                <button type="button" class="tab-btn" role="tab" id="land-tab-teams" data-tab="teams" aria-selected="false" aria-controls="land-table" tabindex="-1">Teams</button>
+            </div>
+            <div id="land-table" role="tabpanel"></div>
+            <div id="land-note"></div>
+        </div>
+
         <!-- League-wide tables -->
-        <div class="league-tables">
+        <div class="league-tables" id="league-tables" hidden>
             <div class="stat-card">
-                <h3>Top 20 Assist Combos</h3>
+                <h3 id="combos-title">Top 20 Assist Combos</h3>
                 <div class="league-table-wrap scroll-x">
-                    <table class="assist-tbl" id="combos-table">
-                        <thead></thead>
-                        <tbody></tbody>
-                    </table>
+                    <table class="assist-tbl" id="combos-table"></table>
                 </div>
             </div>
             <div class="stat-card">
-                <h3>Top 20 Playmakers</h3>
+                <h3 id="playmakers-title">Top 20 Playmakers</h3>
                 <div class="league-table-wrap scroll-x">
-                    <table class="assist-tbl" id="playmakers-table">
-                        <thead></thead>
-                        <tbody></tbody>
-                    </table>
+                    <table class="assist-tbl" id="playmakers-table"></table>
                 </div>
             </div>
         </div>
@@ -363,6 +431,7 @@
     <script src="chip-row.js"></script>
     <script src="player-links.js"></script>
     <script src="error-state.js"></script>
+    <script src="assists-core.js"></script>
     <script src="network.js"></script>
 <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->
