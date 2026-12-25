@@ -13,6 +13,7 @@
   const known = v => (v === null || v === undefined || !Number.isFinite(v) ? null : v);
   const pct = share => (known(share) === null ? DASH : Math.round(share * 100) + '%');
   const one = v => (known(v) === null ? DASH : v.toFixed(1));
+  const count = n => n.toLocaleString('en-US');
   /* One decimal with a sign; a value that rounds to zero has no direction. */
   function signed(v) {
     if (known(v) === null) return DASH;
@@ -49,17 +50,25 @@
   /* ── Where he'd fit ── */
 
   const onMap = p => known(p.v.asd) !== null && known(p.v.used) !== null;
+  /* A role: the two axes of the map and the share of threes. */
+  const ROLE = ['asd', 'used', 'f3'];
+  const hasRole = p => ROLE.every(k => known(p.v[k]) !== null);
 
-  /* The club's listed players closest to him on the two axes of the map, each in standard deviations of the league. */
+  /* The club's listed players whose role is closest to his, each number in standard deviations of the league. */
   function nearest(index, code, team, n = 2) {
     const player = playerOf(index, code);
-    if (!player || !onMap(player) || !index.sd.asd || !index.sd.used) return [];
-    const far = p => Math.hypot((p.v.asd - player.v.asd) / index.sd.asd, (p.v.used - player.v.used) / index.sd.used);
-    return index.players.filter(p => p.t === team && p.c !== player.c && onMap(p))
+    if (!player || !hasRole(player) || !ROLE.every(k => index.sd[k])) return [];
+    const far = p => Math.hypot(...ROLE.map(k => (p.v[k] - player.v[k]) / index.sd[k]));
+    return index.players.filter(p => p.t === team && p.c !== player.c && hasRole(p))
       .map(p => ({ p, d: far(p) }))
       .sort((a, b) => a.d - b.d || a.p.n.localeCompare(b.p.n))
       .slice(0, n).map(x => x.p);
   }
+
+  /* The players named on the map of the whole league, so that a reader finds their way: most points a game among those
+     with this season's numbers. */
+  const landmarks = (index, n = 12) => index.players.filter(p => p.s === index.season && onMap(p) && known(p.pts) !== null)
+    .sort((a, b) => b.pts - a.pts || a.n.localeCompare(b.n)).slice(0, n);
 
   /* ── Beside the club ── */
 
@@ -126,12 +135,19 @@
     return rows;
   }
 
-  /* The same numbers without ranges, from the season his other numbers come from: what the index has of them. */
+  /* The same numbers without ranges, of the season his other numbers come from. */
   function bare(index, code) {
+    const values = (playerOf(index, code) || {}).b;
+    if (!values) return [];
+    return LASTING.filter(r => r.key !== 'p3' || known(values.p3) !== null)
+      .map(r => ({ key: r.key, label: r.label, now: known(values[r.key]) }));
+  }
+
+  /* His three-point percentage is left out because he has too few tries. */
+  function noThrees(index, code) {
     const player = playerOf(index, code);
-    if (!player) return [];
-    const values = { f3: player.v.f3, asd: player.v.asd, used: player.v.used, mpg: player.mpg };
-    return LASTING.filter(r => has(values, r.key)).map(r => ({ key: r.key, label: r.label, now: known(values[r.key]) }));
+    const values = player && (player.l ? player.l.v : player.b);
+    return Boolean(values) && known(values.p3) === null;
   }
 
   /* ── After such moves ── */
@@ -162,6 +178,14 @@
   /* How far a point is from a box. */
   const gap = (p, b) => Math.hypot(Math.max(b.x0 - p.x, 0, p.x - b.x1), Math.max(b.y0 - p.y, 0, p.y - b.y1));
   const LEAD = 10;   // a name further from its dot than this, or as near to another, gets a line to it
+
+  /* The points that can all be named plainly by their dots, taken in the order given. */
+  function roomy(points, area) {
+    return points.reduce((kept, p) => {
+      const more = kept.concat([p]);
+      return placeLabels(more, area).every(s => !s.far) ? more : kept;
+    }, []);
+  }
 
   /* A place for each point's name, {x, y, text}: beside its dot if there is room, else further out, never on another
      name or a named dot and never past the edges of `area` = {width, height}; where it can, nearer its own dot than any
@@ -207,7 +231,8 @@
     return out;
   }
 
-  const api = { DASH, MIN_CASES, REGULAR, seasonLabel, pct, one, signed, parse, url, clubsFor, nearest, beside, lasting, bare, after, group, fmtRow, court, placeLabels };
+  const api = { DASH, MIN_CASES, REGULAR, seasonLabel, pct, one, count, signed, parse, url, clubsFor, nearest, landmarks, beside, lasting, bare, noThrees, after, group,
+    fmtRow, court, placeLabels, roomy };
   if (typeof window !== 'undefined') window.ScoutingCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

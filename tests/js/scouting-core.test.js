@@ -20,7 +20,7 @@ const INDEX = {
     pl('6', 'NONE, ZED', 'MAD', null, null, { mpg: 12, l: null }),
   ],
   clubs: { IST: club(), OLY: club(), MAD: club() },
-  sd: { asd: 0.2, used: 0.05 },
+  sd: { asd: 0.2, used: 0.05, f3: 0.2 },
   lasting: [row('f3', 0.036, 0.932, -0.092, 0.101), row('reb36', 0.575, 0.87, -1.291, 1.296), row('ast36', 0.483, 0.827, -1.063, 1.054),
     row('asd', 0.117, 0.801, -0.141, 0.119), row('used', 0.064, 0.663, -0.043, 0.048), row('pts36', 5.503, 0.61, -3.257, 3.625),
     row('mpg', 13.467, 0.364, -5.475, 5.351), row('p3', 0.302, 0.19, -0.06, 0.067, 236)],
@@ -55,6 +55,50 @@ test('nearest: distance on both axes, each divided by its spread; ties by name; 
   assert.deepEqual(C.nearest(INDEX, '6', 'OLY'), []);
   const tied = Object.assign({}, INDEX, { players: [INDEX.players[0], pl('b', 'BEE, B', 'OLY', 0.68, 0.19), pl('a', 'AYE, A', 'OLY', 0.68, 0.17)] });
   assert.deepEqual(C.nearest(tied, '1', 'OLY').map(p => p.c), ['a', 'b']);
+});
+
+test('nearest: the share of threes counts too', () => {
+  const who = (c, asd, f3) => pl(c, c, c === 'him' ? 'IST' : 'OLY', asd, 0.18, { v: { asd, used: 0.18, f3, efg: 0.5, ftr: 0.2 } });
+  const index = Object.assign({}, INDEX, { players: [who('him', 0.68, 0.61), who('big', 0.68, 0.02), who('guard', 0.55, 0.6), who('blank', 0.68, null)] });
+  assert.deepEqual(C.nearest(index, 'him', 'OLY').map(p => p.c), ['guard', 'big']);
+});
+
+test('bare: all eight numbers from b, the three-point % only with enough tries', () => {
+  const b = { f3: 0.5, reb36: 2.4, ast36: 0, asd: 0.55, used: 0.2, pts36: 14.9, mpg: 15.7, p3: 0.41 };
+  const at = x => Object.assign({}, INDEX, { players: [pl('n', 'N, N', 'IST', 0.5, 0.2, { l: null, b: x })] });
+  assert.deepEqual(C.bare(at(b), 'n').map(r => [r.key, r.now]), Object.entries(b));
+  assert.deepEqual(C.bare(at(Object.assign({}, b, { p3: null })), 'n').map(r => r.key), Object.keys(b).slice(0, 7));
+});
+
+test('noThrees: true when his three-point percentage is left out for too few tries', () => {
+  assert.equal(C.noThrees(INDEX, '1'), false);
+  const at = more => Object.assign({}, INDEX, { players: [pl('n', 'N, N', 'IST', 0.5, 0.2, more)] });
+  assert.equal(C.noThrees(at({ l: { s: 2040, v: { p3: null } } }), 'n'), true);
+  assert.equal(C.noThrees(at({ l: null, b: { p3: null } }), 'n'), true);
+  assert.equal(C.noThrees(at({ l: null, b: { p3: 0 } }), 'n'), false);
+});
+
+test('landmarks: most points a game among this season\u2019s numbers, ties by name', () => {
+  const players = [pl('a', 'A', 'IST', 0.5, 0.2, { pts: 12 }), pl('b', 'B', 'IST', 0.5, 0.2, { pts: 20 }), pl('old', 'O', 'IST', 0.5, 0.2, { pts: 30, s: 2039 }),
+    pl('d', 'D', 'IST', 0.5, 0.2, { pts: 12 }), pl('off', 'F', 'IST', null, null, { pts: 40 })];
+  const index = Object.assign({}, INDEX, { players });
+  assert.deepEqual(C.landmarks(index).map(p => p.c), ['b', 'a', 'd']);
+  assert.equal(C.landmarks(index, 2).length, 2);
+});
+
+test('roomy: keeps, in order, the points whose names stay plainly by their dots', () => {
+  const area = { width: 260, height: 300 };
+  const pts = [{ x: 50, y: 50, text: 'One' }, { x: 180, y: 200, text: 'Two' }, { x: 52, y: 52, text: 'Crowded' }, { x: 56, y: 48, text: 'Alsocrowded' }, { x: 100, y: 250, text: 'Three' }];
+  const kept = C.roomy(pts, area);
+  assert.ok(kept.length >= 3 && kept.length < pts.length);
+  assert.deepEqual(kept.slice(0, 2).map(p => p.text), ['One', 'Two']);
+  assert.ok(C.placeLabels(kept, area).every(p => !p.far));
+});
+
+test('counts with thousands separators', () => {
+  assert.equal(C.count(1432), '1,432');
+  assert.equal(C.count(463), '463');
+  assert.equal(C.count(0), '0');
 });
 
 test('beside: six rows, worst club place first, his value or his place', () => {

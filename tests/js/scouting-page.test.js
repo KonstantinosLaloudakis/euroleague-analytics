@@ -18,10 +18,11 @@ const INDEX = {
     pl('2', 'WARD, TYSON', 'OLY', 0.67, 0.18),
     pl('3', 'JOSEPH, CORY', 'OLY', 0.6, 0.19),
     pl('4', 'FAR, AWAY', 'OLY', 0.1, 0.3, { s: 2039 }),
-    pl('5', 'OLD, NUMBERS', 'MAD', 0.9, 0.1, { s: 2039, l: null, age: null, mpg: 12 }),
+    pl('5', 'OLD, NUMBERS', 'MAD', 0.9, 0.1, { s: 2039, l: null, age: null, mpg: 12,
+      b: { f3: 0.61, reb36: 4.7, ast36: 2.7, asd: 0.9, used: 0.1, pts36: 14.9, mpg: 12, p3: null } }),
   ],
   clubs: { IST: club(), OLY: club(), MAD: club() },
-  sd: { asd: 0.2, used: 0.05 },
+  sd: { asd: 0.2, used: 0.05, f3: 0.2 },
   lasting: ['f3', 'reb36', 'ast36', 'asd', 'used', 'pts36', 'mpg', 'p3'].map(row),
   after: ['during', 'between'].flatMap(w => ['low', 'high'].flatMap(g => [move(w, g, 'moved', w === 'during' ? 17 : 463, w === 'during' ? 17 : 347), move(w, g, 'stayed', 1432, 816)])),
 };
@@ -42,14 +43,17 @@ const type = (p, text) => { p.el('sc-search').value = text; fire(p, 'sc-search',
 const pick = (p, code) => fire(p, 'sc-results', 'click', { target: { closest: () => ({ dataset: { code } }) } });
 const parts = p => ['sc-how-h', 'sc-fit-h', 'sc-beside-h', 'sc-lasts-h', 'sc-after-h'].filter(id => p.body.includes('id="' + id + '"'));
 
-test('no parameters: the league map, no pairing, no player file asked for', async () => {
+test('no parameters: every player\u2019s role, a few names, no pairing, no player file asked for', async () => {
   const p = await open('');
   assert.deepEqual(parts(p), ['sc-fit-h']);
   assert.deepEqual(p.asked.filter(f => /^scouting\//.test(f)), ['scouting/index.json']);
   const map = inner(p, 'sc-map');
   assert.equal((map.match(/<circle[^>]*class="sc-dot[^"]*"/g) || []).length, 5);
-  assert.equal((map.match(/<title>/g) || []).length, 5);
-  assert.doesNotMatch(map, /<text[^>]*class="sc-name/);
+  assert.equal((map.match(/<title>/g) || []).length, 5 + 3);   // a named dot also has its wider tap circle
+  assert.match(textOf(p.body), /Every player.s role/);
+  assert.doesNotMatch(p.body, /Where he/);
+  const names = [...map.matchAll(/<text[^>]*class="sc-name[^"]*"[^>]*>([^<]+)</g)].map(m => m[1]).sort();
+  assert.deepEqual(names, ['Joseph', 'Loyd', 'Ward']);   // this season's numbers only
   assert.match(textOf(p.body), /pick a player/i);
   assert.deepEqual(p.replaced, []);
   clean(p);
@@ -63,16 +67,22 @@ test('player and club: five parts, the club players named, the two closest', asy
   assert.match(text, /33, Anadolu Efes/);
   assert.match(text, /10\.9 points 26 minutes 18 games/);
   assert.match(text, /2040-41 so far/);
-  assert.match(text, /On this map he is closest to Ward and Joseph ?\./);
+  assert.match(text, /By assisted baskets, plays used and threes, his role is most like Ward ?.s and Joseph ?.s ?\./);
+  assert.match(text, /Where he.d fit/);
+  assert.doesNotMatch(text, /closest/);
   assert.match(inner(p, 'sc-map'), /<text[^>]*class="sc-name[^>]*>Ward</);
   assert.match(inner(p, 'sc-map'), /<text[^>]*class="sc-name sc-him"[^>]*>Loyd</);
   assert.match(text, /40\.7% 13th of 20 61\.0%/);
   assert.match(text, /ahead of more than 6 in 10 listed players/);
   assert.match(text, /0\.0%/);   // his free throws are 0, not a dash
-  assert.match(text, /439 players who changed clubs/);
+  assert.match(text, /439 moves since 2007-08/);
+  assert.match(text, /from 439 moves/);
+  assert.doesNotMatch(text, /movers|players who changed/);
+  assert.match(text, /Now 61%/);
+  assert.doesNotMatch(text, /three-point tries/);
   assert.match(text, /It starts from his numbers of 2040-41 so far\./);
-  assert.match(text, /Moved during a season 17 players few cases 17 of 17 scored less\. Typical change \u22124\.1 points a game \(8 in 10 between \u22127\.7 and \u22121\.8\)/);
-  assert.match(text, /Stayed [^.]*1432 players 816 of 1432 scored less/);
+  assert.match(text, /Moved during a season 17 moves few cases 17 of 17 scored less\. Typical change \u22124\.1 points a game \(8 in 10 between \u22127\.7 and \u22121\.8\)/);
+  assert.match(text, /Stayed [^.]*1,432 player seasons 816 of 1,432 scored less/);
   assert.match(p.body, /about\.html#scouting/);
   const one = textOf(inner(p, 'sc-one'));
   assert.match(one, /68% 47 of 69 baskets/);
@@ -87,7 +97,7 @@ test('a player alone: parts 1, 4 and 5 and the map without club names', async ()
   const p = await open('?player=1');
   assert.deepEqual(parts(p), ['sc-how-h', 'sc-fit-h', 'sc-lasts-h', 'sc-after-h']);
   assert.doesNotMatch(inner(p, 'sc-map'), />Ward<\/text>/);
-  assert.doesNotMatch(p.body, /closest to/);
+  assert.doesNotMatch(p.body, /most like/);
   clean(p);
 });
 
@@ -169,7 +179,12 @@ test('last season\u2019s numbers carry their label; without a lasting season the
   assert.match(text, /2039-40 numbers/);
   assert.match(text, /needs 12 games, 240 minutes and 40 baskets/);
   assert.doesNotMatch(p.body, /class="sc-range"/);
-  assert.match(text, /Threes, share of shots 61%/);
+  for (const label of ['Threes, share of shots', 'Rebounds per 36', 'Assists per 36', 'Baskets assisted, share', 'Share of team', 'Points per 36', 'Minutes a game'])
+    assert.ok(textOf(p.body).split('What usually lasts')[1].split('After such moves')[0].includes(label), label);
+  assert.match(text, /Threes, share of shots 2039-40: 61%/);
+  assert.match(text, /Points per 36 minutes 2039-40: 14\.9/);
+  assert.match(text, /No three-point %: under 50 three-point tries\./);
+  assert.match(text, /as he does \(12\.0 in 2039-40\)/);
   assert.match(text, /under 20 minutes/);
   assert.match(text, /shown with 2039-40 numbers: Far\./);   // a club player with last season's numbers
   clean(p);
@@ -179,4 +194,35 @@ test('after the final the page says the season is over', async () => {
   const p = await open('?player=1', { 'scouting/index.json': Object.assign({}, INDEX, { over: true }) });
   assert.match(textOf(p.body), /The 2040-41 season is over/);
   assert.doesNotMatch(textOf(p.body), /so far/);
+});
+
+test('ranges from last season\u2019s numbers name the season, not "now", also for a player with this season\u2019s numbers elsewhere', async () => {
+  const lucic = pl('1', 'LUCIC, VLADIMIR', 'IST', 0.68, 0.18, { l: { s: 2039, v: { f3: 0.5, reb36: 4, ast36: 2, asd: 0.6, used: 0.2, pts36: 14.3, mpg: 24, p3: null } } });
+  const p = await open('?player=1', { 'scouting/index.json': Object.assign({}, INDEX, { players: [lucic].concat(INDEX.players.slice(1)) }) });
+  const lasts = textOf(p.body).split('What usually lasts')[1].split('After such moves')[0];
+  assert.match(lasts, /2039-40: 14\.3 . after a move/);
+  assert.doesNotMatch(lasts, /\bnow\b/i);
+  assert.match(lasts, /No three-point %: under 50 three-point tries\./);
+  assert.match(textOf(p.body), /as he does \(25\.7\)/);
+  clean(p);
+});
+
+test('the search list: the arrow keys name the active option for screen readers', async () => {
+  const p = await open('');
+  type(p, 'j');
+  const input = p.el('sc-search');
+  assert.equal(input.attrs['aria-activedescendant'], undefined);
+  fire(p, 'sc-search', 'keydown', { key: 'ArrowDown' });
+  const first = input.attrs['aria-activedescendant'];
+  assert.ok(inner(p, 'sc-results').includes('id="' + first + '"'));
+  fire(p, 'sc-search', 'keydown', { key: 'ArrowDown' });
+  assert.notEqual(input.attrs['aria-activedescendant'], first);
+  fire(p, 'sc-search', 'keydown', { key: 'Escape' });
+  assert.equal(input.attrs['aria-activedescendant'], undefined);
+});
+
+test('with a club and no player the map names that club\u2019s players', async () => {
+  const p = await open('?team=OLY');
+  const names = [...inner(p, 'sc-map').matchAll(/<text[^>]*class="sc-name[^"]*"[^>]*>([^<]+)</g)].map(m => m[1]).sort();
+  assert.deepEqual(names, ['Far', 'Joseph', 'Ward']);
 });

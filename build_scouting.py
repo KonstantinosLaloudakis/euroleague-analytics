@@ -17,7 +17,8 @@ message, exit 0). A season without shot data only leaves its shots out, with a w
 
 In index.json: `season` = the latest with games, `over` = it has a champion. A player's `s` = the season of his numbers
 (this one, or the one before until he reaches the bar); `p` = the share of the other listed players he does better than;
-`l` = his latest season that reaches the bar of the lasting rows, null without one. Parts 4 and 5 (`lasting`, `after`)
+`l` = his latest season that reaches the bar of the lasting rows, null without one; then `b` = those numbers of season
+`s`, shown without ranges. Parts 4 and 5 (`lasting`, `after`)
 use completed seasons only.
 """
 import argparse
@@ -103,15 +104,20 @@ def places(players):
     return out
 
 
+def _lasting_values(row):
+    """The values of the lasting rows of one season; the three-point percentage only with enough tries."""
+    v = _values(row, scouting.LASTING)
+    if row['fg3a'] < scouting.L_THREES:
+        v['p3'] = None
+    return v
+
+
 def _latest(table, season):
     """{player: the values of his latest season, this one or the last, that reaches the bar of the lasting rows}."""
     rows = table[table['season'].isin([season - 1, season]) & scouting.reaches_bar(table)]
     out = {}
     for r in rows.sort_values('season', kind='stable').to_dict('records'):
-        v = _values(r, scouting.LASTING)
-        if r['fg3a'] < scouting.L_THREES:
-            v['p3'] = None
-        out[r['player']] = {'s': int(r['season']), 'v': v}
+        out[r['player']] = {'s': int(r['season']), 'v': _lasting_values(r)}
     return out
 
 
@@ -149,12 +155,16 @@ def build(pg, roles, born, totals, current, shots):
                 'mpg': _r(r['mpg']), 'pts': _r(r['pts']), 'v': _values(r, ('asd', 'used', 'f3', 'efg', 'ftr')),
                 'p': place[r['player']], 'l': latest.get(r['player'])}
                for r in listed.to_dict('records')]
+    # without a season that reaches the bar, the same numbers of the listed season stand without ranges
+    for p, r in zip(players, listed.to_dict('records')):
+        if p['l'] is None:
+            p['b'] = _lasting_values(r)
     stats = clubs.team_stats(tg[tg['season'] == season])
     index = {
         'season': season, 'over': waiting is None, 'players': players,
         'clubs': {team: {k: [v[k]['v'], v[k]['rank'], v[k]['teams']] for k in CLUB_STATS}
                   for (_, team), v in sorted(stats.items())},
-        'sd': {k: _r(listed[k].std(), 3) for k in ('asd', 'used')},
+        'sd': {k: _r(listed[k].std(), 3) for k in ('asd', 'used', 'f3')},
         'lasting': scouting.lasting(scouting.movers(table, last)),
         'after': scouting.after(pg, table, last)}
     return index, _histories(pg, table, roles, shots, {p['c'] for p in players})

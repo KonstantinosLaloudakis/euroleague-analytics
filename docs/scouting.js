@@ -137,23 +137,34 @@ function drawMap() {
     + '<text transform="translate(12 ' + (T + (H - T - B) / 2) + ') rotate(-90)" text-anchor="middle">Team\u2019s plays he uses on court \u2192</text>';
 
   const him = sc.player ? playerOf(sc.player) : null;
-  const mates = sc.team ? all.filter(p => p.t === sc.team && p.c !== sc.player) : [];
-  const named = (him && onMap(him) ? [him] : []).concat(mates);
-  const isNamed = new Set(named.map(p => p.c));
+  const area = { width: W - L - R, height: H - T - B };
+  const point = (p, text) => ({ p, x: x(p.v.asd) - L, y: y(p.v.used) - T, text, first: p === him });
+  const points = list => {
+    const labels = PlayerNames.chartLabels(list.map(p => p.n));
+    return list.map((p, i) => point(p, labels[i]));
+  };
+  let named;
+  if (him || sc.team) {
+    const mates = sc.team ? all.filter(p => p.t === sc.team && p.c !== sc.player) : [];
+    named = points((him && onMap(him) ? [him] : []).concat(mates));
+  } else {
+    named = S.roomy(points(S.landmarks(sc.index)), area);   // as many as have room
+  }
+  const marked = named.map(n => n.p);
+  const isNamed = new Set(marked.map(p => p.c));
   sc.dots.forEach(d => { d.named = isNamed.has(d.c); });
   const dot = (p, cls, r) => '<circle class="sc-dot' + (cls ? ' ' + cls : '') + '" data-c="' + esc(p.c) + '" cx="' + x(p.v.asd).toFixed(1) + '" cy="' + y(p.v.used).toFixed(1) + '" r="' + r + '"><title>'
     + esc(dotTitle(p)) + '</title></circle>';
   const rest = all.filter(p => !isNamed.has(p.c)).map(p => dot(p, '', 3.5)).join('');
 
-  const labels = PlayerNames.chartLabels(named.map(p => p.n));
-  const placed = S.placeLabels(named.map((p, i) => ({ x: x(p.v.asd) - L, y: y(p.v.used) - T, text: labels[i], first: p === him })), { width: W - L - R, height: H - T - B });
-  const marks = named.slice().sort((a, b) => Number(a === him) - Number(b === him)).map(p => dot(p, p === him ? 'him' : 'mate', p === him ? 7 : 5)
+  const placed = S.placeLabels(named, area);
+  const marks = marked.slice().sort((a, b) => Number(a === him) - Number(b === him)).map(p => dot(p, p === him ? 'him' : 'mate', p === him ? 7 : 5)
     /* a finger's worth around a named dot */
     + '<circle class="sc-hit" data-c="' + esc(p.c) + '" cx="' + x(p.v.asd).toFixed(1) + '" cy="' + y(p.v.used).toFixed(1) + '" r="12"><title>' + esc(dotTitle(p)) + '</title></circle>').join('');
   const names = placed.map((s, i) => {
     const tx = s.tx + L, ty = s.ty + T;
     return (s.far ? '<line class="sc-lead" x1="' + (s.x + L).toFixed(1) + '" y1="' + (s.y + T).toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '"/>' : '')
-      + '<text class="sc-name' + (named[i] === him ? ' sc-him' : '') + '" x="' + tx.toFixed(1) + '" y="' + (ty + 4).toFixed(1) + '" text-anchor="' + s.anchor + '">' + esc(s.text) + '</text>';
+      + '<text class="sc-name' + (marked[i] === him ? ' sc-him' : '') + '" x="' + tx.toFixed(1) + '" y="' + (ty + 4).toFixed(1) + '" text-anchor="' + s.anchor + '">' + esc(s.text) + '</text>';
   }).join('');
 
   box.innerHTML = '<svg class="sc-role" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Listed players by the share of their baskets that were assisted and the share of plays they use">'
@@ -164,7 +175,8 @@ function fitHtml() {
   const him = sc.player ? playerOf(sc.player) : null;
   const count = sc.index.players.filter(onMap).length;
   const lead = 'Across: how many of his baskets a teammate set up. Up: how many of his team\u2019s plays end with him while he is on court. '
-    + (him ? (sc.team ? '' : 'Pick a club to see its players named.') : 'Tap or click a dot to pick a player, or use the search field.');
+    + (him ? (sc.team ? '' : 'Pick a club to see its players named.') : 'Tap or click a dot to pick a player, or use the search field.'
+      + (sc.team ? '' : ' Named: some of this season\u2019s top scorers.'));
   const key = '<ul class="sc-key">' + (him && onMap(him) ? '<li><i class="him"></i>' + logo(him.t, 18) + esc(PlayerNames.full(him.n)) + ', ' + esc(teamName(him.t)) + '</li>' : '')
     + (sc.team ? '<li><i class="mate"></i>' + logo(sc.team, 18) + esc(teamName(sc.team)) + ' players</li>' : '')
     + '<li><i class="rest"></i>' + (him || sc.team ? 'other listed players' : count + ' listed players') + '</li></ul>';
@@ -175,11 +187,14 @@ function fitHtml() {
     const all = sc.index.players.filter(p => p.t === sc.team && p.c !== him.c);
     const labels = PlayerNames.chartLabels([him.n].concat(all.map(p => p.n)));
     const short = p => labels[all.indexOf(p) + 1];
-    if (near.length) say = '<p class="sc-say">On this map he is closest to <b>' + near.map(p => esc(short(p))).join('</b> and <b>') + '</b>.</p>';
+    if (near.length) {
+      say = '<p class="sc-say">By assisted baskets, plays used and threes, his role is most like <b>'
+        + near.map(p => esc(short(p)) + '</b>\u2019s').join(' and <b>') + '.</p>';
+    }
   }
   const old = sc.team ? sc.index.players.filter(p => p.t === sc.team && p.c !== sc.player && onMap(p) && p.s < sc.index.season) : [];
   const older = old.length ? '<p class="cl-note">Not enough yet this season, so shown with ' + numbersLabel(sc.index.season - 1) + ': ' + old.map(p => esc(surname(p))).join(', ') + '.</p>' : '';
-  return card('sc-fit-h', 'Where he\u2019d fit', '<p class="cl-lead">' + lead + '</p><div class="sc-map" id="sc-map"></div>' + key + say + older);
+  return card('sc-fit-h', him ? 'Where he\u2019d fit' : 'Every player\u2019s role', '<p class="cl-lead">' + lead + '</p><div class="sc-map" id="sc-map"></div>' + key + say + older);
 }
 
 /* ── 3 Beside the club ────────────────────────────────────────── */
@@ -205,37 +220,43 @@ function besideHtml() {
 
 const BAR = 'A range needs 12 games, 240 minutes and 40 baskets in one season';
 
+/* A number of `season`: "now" in words only while it is this season's, else with the season's name. */
+const valueOf = (season, html) => (season < sc.index.season ? S.seasonLabel(season) + ': <b>' + html + '</b>' : 'Now <b>' + html + '</b>');
+
 function lastsHtml() {
   const him = playerOf(sc.player);
   const rows = S.lasting(sc.index, him.c);
   const head = 'How he plays lasts better than how much he plays and how well he shoots.';
+  const noThrees = S.noThrees(sc.index, him.c) ? '<p class="cl-note">No three-point %: under 50 three-point tries.</p>' : '';
   if (!rows) {
-    const items = S.bare(sc.index, him.c).map(r => '<li><h3>' + r.label + '</h3><p><b>' + S.fmtRow(r.key, r.now) + '</b> in ' + numbersLabel(him.s).replace(' numbers', '') + '</p></li>').join('');
+    const items = S.bare(sc.index, him.c).map(r => '<li><h3>' + r.label + '</h3><p>' + valueOf(him.s, S.fmtRow(r.key, r.now)) + '</p></li>').join('');
     return card('sc-lasts-h', 'What usually lasts', '<p class="cl-lead">' + head + ' ' + BAR + ', and he has no such season in '
-      + S.seasonLabel(sc.index.season - 1) + ' or ' + S.seasonLabel(sc.index.season) + ', so his numbers stand without ranges.</p><ul class="sc-lasts">' + items + '</ul>');
+      + S.seasonLabel(sc.index.season - 1) + ' or ' + S.seasonLabel(sc.index.season) + ', so his numbers stand without ranges.</p><ul class="sc-lasts">' + items + '</ul>' + noThrees);
   }
   const items = rows.map(r => {
     const at = v => (v / r.top * 100).toFixed(1);
-    return '<li><h3>' + r.label + '<small>from ' + r.n + ' movers</small></h3>'
+    return '<li><h3>' + r.label + '<small>from ' + S.count(r.n) + ' moves</small></h3>'
       + '<div class="sc-range" aria-hidden="true"><i style="left:' + at(r.lo) + '%;width:' + at(r.hi - r.lo) + '%"></i><em style="left:' + at(r.now) + '%"></em></div>'
-      + '<p>Now <b>' + S.fmtRow(r.key, r.now) + '</b> \u00b7 after a move <b>' + S.fmtRow(r.key, r.lo) + ' to ' + S.fmtRow(r.key, r.hi) + '</b></p></li>';
+      + '<p>' + valueOf(him.l.s, S.fmtRow(r.key, r.now)) + ' \u00b7 after a move <b>' + S.fmtRow(r.key, r.lo) + ' to ' + S.fmtRow(r.key, r.hi) + '</b></p></li>';
   }).join('');
-  const movers = Math.max(0, ...rows.map(r => r.n));
-  return card('sc-lasts-h', 'What usually lasts', '<p class="cl-lead">' + head + ' Each range is where 8 in 10 such players landed a season after the move, worked out from '
-    + movers + ' players who changed clubs since 2007-08. It starts from his numbers of ' + seasonWords(him.l.s)
+  const moves = Math.max(0, ...rows.map(r => r.n));
+  return card('sc-lasts-h', 'What usually lasts', '<p class="cl-lead">' + head + ' Each range is where 8 in 10 players landed a season after changing clubs, worked out from '
+    + S.count(moves) + ' moves since 2007-08. It starts from his numbers of ' + seasonWords(him.l.s)
     + (him.l.s < sc.index.season ? ', the latest season with enough games' : '') + '.</p><ul class="sc-lasts">' + items + '</ul>'
-    + '<ul class="sc-key"><li><i class="him"></i>now</li><li><i style="background:var(--accent-blue)"></i>8 in 10 after a move</li></ul>');
+    + '<ul class="sc-key"><li><i class="him"></i>' + (him.l.s < sc.index.season ? S.seasonLabel(him.l.s) : 'now') + '</li><li><i style="background:var(--accent-blue)"></i>8 in 10 after a move</li></ul>' + noThrees);
 }
 
 /* ── 5 After such moves ───────────────────────────────────────── */
 
 const between = v => '(8 in 10 between ' + S.signed(v[1]) + ' and ' + S.signed(v[2]) + ')';
 
+/* A mover counts once a move; a player who stayed once a season. */
 function caseHtml(r, title, sub) {
   const head = '<h3>' + title + '</h3>' + (sub ? '<p class="sc-sub">' + sub + '</p>' : '');
   if (!r.n) return '<div>' + head + '<p class="sc-sub">no cases</p></div>';
-  return '<div>' + head + '<p class="sc-sub">' + r.n + (r.n === 1 ? ' player' : ' players') + (r.few ? ' <em>few cases</em>' : '') + '</p>'
-    + '<p><b>' + r.less + ' of ' + r.n + '</b> scored less. Typical change <b>' + S.signed(r.pts[0]) + '</b> points a game ' + between(r.pts) + '.</p>'
+  const what = r.kind === 'moved' ? (r.n === 1 ? ' move' : ' moves') : r.n === 1 ? ' player season' : ' player seasons';
+  return '<div>' + head + '<p class="sc-sub">' + S.count(r.n) + what + (r.few ? ' <em>few cases</em>' : '') + '</p>'
+    + '<p><b>' + S.count(r.less) + ' of ' + S.count(r.n) + '</b> scored less. Typical change <b>' + S.signed(r.pts[0]) + '</b> points a game ' + between(r.pts) + '.</p>'
     + '<p class="sc-minutes">Minutes a game: typical change ' + S.signed(r.min[0]) + ' ' + between(r.min) + '.</p></div>';
 }
 
@@ -249,7 +270,7 @@ function afterHtml() {
   };
   const who = S.group(him) === 'high' ? S.REGULAR + ' minutes or more' : 'under ' + S.REGULAR + ' minutes';
   return card('sc-after-h', 'After such moves', '<p class="cl-lead">Players who averaged ' + who + ' a game before the change, as he does (' + S.one(him.mpg)
-    + '). Completed seasons since 2007-08. Players who stayed are beside them, because numbers also move without a change of club.</p>'
+    + (him.s < sc.index.season ? ' in ' + S.seasonLabel(him.s) : '') + '). Completed seasons since 2007-08. Players who stayed are beside them, because numbers also move without a change of club.</p>'
     + pair('during', 'Moved during a season', 'second half of a season against the first')
     + pair('between', 'Moved between seasons', 'one season against the next'));
 }
@@ -311,6 +332,7 @@ function closeSearch() {
   sc.active = -1;
   $('sc-results').innerHTML = '';
   $('sc-search').setAttribute('aria-expanded', 'false');
+  $('sc-search').removeAttribute('aria-activedescendant');
 }
 
 function search() {
@@ -318,7 +340,8 @@ function search() {
   if (!q) { closeSearch(); return; }
   sc.hits = sc.index.players.filter(p => PlayerNames.matches(p.n, q)).slice(0, SC_HITS);
   sc.active = -1;
-  $('sc-results').innerHTML = sc.hits.map(p => '<button type="button" class="sc-result" role="option" data-code="' + esc(p.c) + '"><span>'
+  $('sc-search').removeAttribute('aria-activedescendant');
+  $('sc-results').innerHTML = sc.hits.map((p, i) => '<button type="button" class="sc-result" role="option" id="sc-opt-' + i + '" data-code="' + esc(p.c) + '"><span>'
     + esc(PlayerNames.full(p.n)) + '</span><small>' + esc(teamName(p.t)) + '</small></button>').join('')
     || '<p class="sc-none">No listed player matches. Listed players have 150 minutes and 20 baskets or more.</p>';
   $('sc-search').setAttribute('aria-expanded', 'true');
@@ -337,6 +360,7 @@ function bind() {
         el.classList.toggle('active', i === sc.active);
         el.setAttribute('aria-selected', String(i === sc.active));
       });
+      input.setAttribute('aria-activedescendant', 'sc-opt-' + sc.active);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       pick(sc.hits[Math.max(0, sc.active)].c);

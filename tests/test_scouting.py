@@ -255,3 +255,5 @@ def test_no_nan():
     a = index['players'][0]
     assert a['c'] == 'A' and a['age'] is None and a['v']['asd'] is None and a['v']['f3'] == 0
     assert a['l'] is None and a['p'] == {'tov': 0, 'oreb': None, 'dreb': None}
+    assert list(a['b']) == list(scouting.LASTING) and a['b']['mpg'] == 20 and a['b']['f3'] == 0
+    assert a['b']['p3'] is None and a['b']['asd'] is None

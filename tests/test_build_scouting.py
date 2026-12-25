@@ -112,7 +112,9 @@ def test_the_files(root):
     stats = index['clubs']['AAA']
     assert list(stats) == ['fg3_rate', 'efg', 'tov_rate', 'oreb_rate', 'dreb_rate', 'fta_rate']
     assert stats['efg'][1] in (1, 2, 3) and stats['efg'][2] == 3
-    assert list(index['sd']) == ['asd', 'used'] and index['sd']['used'] > 0
+    assert list(index['sd']) == ['asd', 'used', 'f3'] and index['sd']['used'] > 0 and index['sd']['f3'] >= 0
+    # numbers without a range only for a player without a qualifying season
+    assert all(('b' in x) == (x['l'] is None) for x in index['players'])
     assert index['lasting'] and all(list(r) == ['k', 'a', 'b', 'lo', 'hi', 'n', 'inside'] for r in index['lasting'])
     assert len(index['after']) == 8 and all(list(r) == ['when', 'group', 'kind', 'n', 'less', 'min', 'pts']
                                             for r in index['after'])
