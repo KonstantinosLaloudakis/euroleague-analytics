@@ -41,7 +41,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
 - **Role archetypes and lineup chemistry.** Needs role groups (position data is weak). Twins (Done) skipped them.
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 - From the December list (2026-12-24):
-  - **How possessions start.** Possible; first merge the possession starts of `possessions.py` and `shot_timing.py`.
+  - **How possessions start.** Done, see below.
   - **Luck label.** Worth doing as a small label: 1 of 153 players in 2025-26 and 50 of 166 careers are beyond chance
     after correction. Say "beyond chance", not "proven", because xPTS knows only the location.
   - **Assist value.** Possible; the linker must accept LAYUPMD/DUNK before 2015-16.
@@ -252,3 +252,5 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   listed player and current club, how he plays, where his role would sit, his numbers beside the club's, what usually lasts
   after a change of club and what happened after earlier moves. A what-if with no score. `scouting.py` / `build_scouting.py`
   write `docs/data/scouting/`. Spec: `superpowers/specs/2026-12-25-scouting-report-design.md`.
+- **How possessions start** (December list): `possession-starts.html`, what a steal, a rebound, a basket or a timeout is worth,
+  with one definition of a possession in `possessions.py`. Design: `superpowers/specs/2026-12-25-possession-starts-design.md`.

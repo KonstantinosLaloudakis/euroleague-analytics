@@ -336,6 +336,7 @@
                 <li><a href="#all-time-records">All-Time Records</a></li>
                 <li><a href="#game-finder">Game Finder</a></li>
                 <li><a href="#pace-and-possessions">Pace &amp; Possessions</a></li>
+                <li><a href="#possession-starts">How Possessions Start</a></li>
                 <li><a href="#data-pipeline">Data Pipeline</a></li>
                 <li><a href="#tech-stack">Tech Stack</a></li>
                 <li><a href="#quick-glossary">Quick Glossary</a></li>
@@ -413,6 +414,7 @@
                 <li><span class="metric-name">Transfers</span> &mdash; <a href="transfers.html">Who each club signed and who left</a>, season by season since 2008-09, clubs outside the EuroLeague included, with what we would have projected for a signing beside what the player did, where we can, and a look at what happens after a move. <a href="#transfers">Method</a>.</li>
                 <li><span class="metric-name">Coaches</span> — The career record of every head coach since 2007-08: wins and losses, playoffs, Final Fours and titles, season by season, by situation and against other coaches, then how their teams played compared with the league. The list also answers whether changing coach during a season helps. Coach names on Timeouts and Team Deep-Dive open these pages. <a href="#coaches">Method</a>.</li>
                 <li><span class="metric-name">Pace</span> — How fast EuroLeague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</li>
+                <li><span class="metric-name">How Possessions Start</span> &mdash; <a href="possession-starts.html">What a steal, a rebound, a basket or a timeout is worth</a>: points after each kind of start, season by season, where each team&rsquo;s margin comes from, and whether long rebounds start fast breaks. <a href="#possession-starts">Method</a>.</li>
                 <li><span class="metric-name">Player Stats</span> — Sortable league-wide player statistics with per-game averages, shooting splits, and advanced metrics (RAPM, WPA, TPM, WIR). Filter by team or search by name.</li>
                 <li><span class="metric-name">Player Comparison</span> — Pick any two players from the 20-season dataset and compare career averages side-by-side via a dual-bar Tale of the Tape (PPG, RPG, APG, SPG, BPG, PIR, FG%), plus full per-season stat tables for each. Shareable via URL params.</li>
                 <li><span class="metric-name">Scouting Report</span> &mdash; <a href="scouting.html">How a player would look beside any club&rsquo;s players</a>: how he plays, what usually lasts after a change of club and what happened after earlier moves. A what-if, not transfer news. Each listed player&rsquo;s Careers page links to it. <a href="#scouting">Method</a>.</li>
@@ -846,7 +848,7 @@
         <div class="about-section" id="pace-and-possessions">
             <h3>Pace &amp; Possessions</h3>
             <p>
-                Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--text-blue)">pace.json</code>, written by <code style="color:var(--text-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the All-Time Records boards (updated with each data refresh).
+                Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--text-blue)">pace.json</code>, written by <code style="color:var(--text-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the All-Time Records boards (updated with each data refresh). Its possessions are an estimate from box scores; <a href="#possession-starts">How Possessions Start</a> counts them one by one from the play-by-play, and the two differ a little.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Possessions and Pace</h4>
             <p>
@@ -863,6 +865,59 @@
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Pace vs Winning</h4>
             <p>
                 Each completed team-season is plotted as its pace relative to that season's league pace against its net rating (points scored minus points allowed per 100 possessions). The champion is the winner of the season's Final Four final.
+            </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── How Possessions Start ─────────────────────────────── -->
+        <div class="about-section" id="possession-starts">
+            <h3>How Possessions Start</h3>
+            <p>
+                The <a href="possession-starts.html">How Possessions Start</a> page asks what a team gets after a steal, a rebound, a basket or a timeout. A possession is one team&rsquo;s turn with the ball. An offensive rebound keeps the possession going, so a second chance belongs to the same turn. Points per possession are the points the team with the ball scored on that turn. The question comes from GN Basketball Intelligence&rsquo;s work on the timing of possessions; the numbers are our own.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Kinds of start</h4>
+            <ul>
+                <li><span class="metric-name">Starts with a steal</span> &mdash; The other team lost the ball and the play-by-play records a steal with it.</li>
+                <li><span class="metric-name">After another turnover</span> &mdash; The other team lost the ball without a steal, for example out of bounds or with an offensive foul.</li>
+                <li><span class="metric-name">After a defensive rebound</span> &mdash; Also of a missed free throw.</li>
+                <li><span class="metric-name">After the opponent scores</span> &mdash; After its basket or its last free throw.</li>
+                <li><span class="metric-name">After its own timeout</span> &mdash; The team called timeout before the possession, whatever came before.</li>
+                <li><span class="metric-name">Other starts</span> &mdash; The start of a period, or the play-by-play does not show how the team got the ball.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">What counts</h4>
+            <ul>
+                <li><span class="metric-name">What a start is worth</span> &mdash; How often it comes, its points, seconds and shot value leave out garbage time (the <a href="#garbage-time">site&rsquo;s rule</a>), the last 24 seconds of a period, the last 2 minutes of the 4th quarter and overtime. In games whose clock shows only whole minutes, the whole last minute of a period is left out.</li>
+                <li><span class="metric-name">Where the margin comes from</span> &mdash; A team&rsquo;s points after each kind of start minus its opponents&rsquo; points after theirs. The margin counts every possession, so the parts add up to the real point difference.</li>
+                <li><span class="metric-name">Games</span> &mdash; All games, playoffs included, except the 2021-22 games that were later annulled.</li>
+                <li><span class="metric-name">Seconds</span> &mdash; Game-clock seconds from the start to the first shot; the middle value of all of them. Games whose clock shows only whole minutes give none.</li>
+                <li><span class="metric-name">Shot value</span> &mdash; The points an average shooter would score from where the first shot was taken (see <a href="#shot-quality">Shot Quality</a>).</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">The numbers</h4>
+            <p>
+                These are the finished seasons from 2007-08 to 2025-26, with 2025-26 alone in brackets. The seconds and the 8-second shares further down also take in games of 2026-27.
+            </p>
+            <ul>
+                <li>Starts with a steal &mdash; 9% of possessions (9% in 2025-26), 1.27 points each (1.35). First shot after 6 seconds (6). Shot value 1.17 (1.20).</li>
+                <li>After another turnover &mdash; 9% of possessions (8% in 2025-26), 1.09 points each (1.14). First shot after 17 seconds (17). Shot value 1.05 (1.07).</li>
+                <li>After a defensive rebound &mdash; 32% of possessions (31% in 2025-26), 1.12 points each (1.19). First shot after 13 seconds (12). Shot value 1.07 (1.10).</li>
+                <li>After the opponent scores &mdash; 43% of possessions (45% in 2025-26), 1.09 points each (1.14). First shot after 19 seconds (18). Shot value 1.05 (1.07).</li>
+                <li>After its own timeout &mdash; 3% of possessions (3% in 2025-26), 1.07 points each (1.10). First shot after 19 seconds (19). Shot value 1.04 (1.06).</li>
+                <li>Second chances &mdash; 13% of possessions had an offensive rebound, and from that rebound on they scored 1.22 points each (1.28 in 2025-26).</li>
+            </ul>
+            <p>
+                These are what followed each kind of start. The page does not say that the start caused the points: a steal often comes with an open floor, and a timeout is often called at a bad moment.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Do long rebounds start fast breaks?</h4>
+            <p>
+                Since 2011-12 the first shot came within 8 seconds 27% of the time after a missed three, 33% after a miss from mid-range and 40% after a miss at the rim (30%, 36% and 43% in 2025-26). Those possessions scored 1.13, 1.14 and 1.14 points (1.19, 1.18 and 1.23 in 2025-26). So a missed three, with its longer rebound, leads to fewer quick shots than a miss near the basket, not more.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">What repeats</h4>
+            <p>
+                We split each team&rsquo;s season in two halves and checked whether the second half repeats the first, on a scale where 1 means it repeats exactly and 0 means no link. How often a team got a start repeated well: between 0.47 and 0.71. What it scored after that start, compared with its own average, hardly did: 0.11 or less. So teams differ in how often they get each start much more lastingly than in what they do with it.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Count and estimate</h4>
+            <p>
+                Here possessions are counted from the play-by-play. The <a href="pace.html">Pace page</a> estimates them from box scores with a <a href="#pace-and-possessions">formula</a>. Over the finished seasons the count is 0.2% below the estimate on average.
             </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
