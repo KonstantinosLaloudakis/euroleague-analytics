@@ -40,8 +40,6 @@ KEPT = {
     '000498',   # Rowland: English Wikipedia has Salinas, California
     '000564',   # Stevic: English Wikipedia has Nova Gorica
     'BCA',      # Arroyo: Puerto Rico, which Wikidata puts under the USA
-    # born in Kosovo: as the league lists them
-    '001471', '002628', '005275', 'LRU', 'LUR',     # Morina, Kastrati, Sipahi, Simonovic, Musli
     # only Wikidata says so, no Wikipedia article agrees
     '001650', '002877', '003068', '004946', 'LKZ',  # Dudu, Cobos, Baptist, Savelyev, Shukhovtcov
 }

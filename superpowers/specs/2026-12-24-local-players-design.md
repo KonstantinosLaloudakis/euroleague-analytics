@@ -33,8 +33,8 @@ players trained in the country (we cannot measure it, so the word is not used).
 - **Corrected birth countries.** The league's birth country is sometimes only the player's nationality. `origins.BIRTHS` is a reviewed table
   (player code -> country, with name and birthplace), each entry from Wikidata and at least one Wikipedia article that agree (December 2026).
   `origins.load` applies it over the league's code, also when that is blank; a code that is not in `origins.json` is ignored; nationality is never
-  touched. `origins.json` is never edited: the nightly fetch would write the league's code back. Players born in Kosovo are counted as the league
-  lists them. The page and About say where birth countries come from.
+  touched. `origins.json` is never edited: the nightly fetch would write the league's code back. Kosovo counts as a country, as in the
+  league's own list (decided by the owner, 2026-12-25; five players). The page and About say where birth countries come from.
 - `check_birth_countries.py`, run by hand, compares Wikidata (one request) with `origins.load()` for everyone who has played: it lists the players
   Wikidata puts elsewhere (the reviewed set `KEPT` aside) and the `BIRTHS` entries the league now agrees with. It writes nothing.
 - **Share** = local minutes / minutes of the players whose country is known; points the same way. All games of the season, with playoffs, and with the

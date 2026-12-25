@@ -131,7 +131,7 @@ def test_about_states_the_rules_as_built():
                    "all clubs' local minutes out of all minutes of players whose birth country is known",
                    "Birth countries come from the league's player list. Where it had none or a wrong one, often the "
                    "player's nationality, we filled it in or corrected it from Wikidata and Wikipedia.",
-                   "Players born in Kosovo are counted as the league lists them.", "Rytis Davidovicius", "from our own data",
+                   "Kosovo counts as a country, as it does in the league's own list.", "Rytis Davidovicius", "from our own data",
                    "no claim about whether local players help a team"):
         assert phrase in text, phrase
     assert not re.search(r"foreigner|home-?grown", text, re.I)

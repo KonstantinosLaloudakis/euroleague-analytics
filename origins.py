@@ -37,8 +37,8 @@ CLUBS['MCO'] = {'MON', 'FRA'}       # Monaco plays in the French league
 
 # The league's birth country is sometimes only the player's nationality: where players were born, player code ->
 # country, from Wikidata and at least one Wikipedia article that agree, December 2026. The league's file
-# origins.json is never edited, because the nightly fetch would write the league's code back. Players born in
-# Kosovo stay as the league lists them.
+# origins.json is never edited, because the nightly fetch would write the league's code back. Kosovo counts
+# as a country, as in the league's own list (Sadiku).
 BIRTHS = {
     '006195': 'TPE',  # ALEXANDER, JOE: Kaohsiung
     'TFN': 'UKR',  # ANISIMOV, MICHAILIS: Kyiv
@@ -83,6 +83,7 @@ BIRTHS = {
     '004796': 'SRB',  # JELOVAC, STEVAN: Novi Sad
     '014107': 'SRB',  # JOKSIMOVIC, STEFAN: Belgrade
     '014102': 'BAH',  # JONES, KAI: Nassau
+    '002628': 'KOS',  # KASTRATI, ERJON: Pristina
     '000393': 'CAN',  # KENDALL, LEVON: Vancouver
     'BCQ': 'UKR',  # KHRYAPA, VICTOR: Kyiv
     '003571': 'UZB',  # KOROBKOV, PAVEL: Guliston
@@ -95,7 +96,9 @@ BIRTHS = {
     '003474': 'BIH',  # MASIC, ANTE: Tomislavgrad
     '014094': 'CAN',  # MILJENOVIC, STEFAN: Niagara Falls
     'JPP': 'MNE',  # MILOSEVIC, STEVAN: Bar
+    '001471': 'KOS',  # MORINA, GEZIM: Suva Reka
     '011200': 'COD',  # MUDIAY, EMMANUEL: Kinshasa
+    'LUR': 'KOS',  # MUSLI, DEJAN: Prizren
     'CIA': 'BIH',  # NESOVIC, ALEKSEJ: Sarajevo
     'BOS': 'MNE',  # NIKOLIC, GORAN: Nikšić
     '006591': 'BEL',  # NTILIKINA, FRANK: Ixelles
@@ -123,6 +126,8 @@ BIRTHS = {
     'JMR': 'BIH',  # SAVOVIC, BORIS: Trebinje
     '003424': 'USA',  # SCHEYER, JONATHAN: Northbrook
     'JXX': 'CMR',  # SCHORTSANITIS, SOFOKLIS: Tiko
+    'LRU': 'KOS',  # SIMONOVIC, MARKO: Pristina
+    '005275': 'KOS',  # SIPAHI, KENAN: Pristina
     '004918': 'USA',  # SMITH, NOLAN: Louisville
     'ALC': 'SLO',  # SMODIS, MATJAZ: Trbovlje
     '005242': 'USA',  # SOSA, EDGAR: New York City
