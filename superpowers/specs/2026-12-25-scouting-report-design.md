@@ -1,6 +1,6 @@
 # Scouting Report: design
 
-Status: written 2026-12-25, waiting for the owner's approval. The owner chose the approach (a page for any player and club) and agreed to
+Status: approved by the owner on 2026-12-25. The owner chose the approach (a page for any player and club) and agreed to
 "no fit score", "no rumours" and "current clubs only" on 2026-12-25.
 
 ## Why
@@ -95,7 +95,7 @@ Notes
 
 ## Files
 
-- `data_cache/roles_{S}.json`: `{code: [baskets matched to an assist, baskets, plays used, team plays while on court]}`, one per season. Reading 20 seasons of play-by-play is too slow for
+- `data_cache/roles_{S}.json`: `{code: [baskets matched to an assist, baskets]}`, one per season. Reading 20 seasons of play-by-play is too slow for
   every run, so past seasons are committed; the default run rewrites the current season, `--all` (local) every one. Added to the refresh workflow's `git add`.
 - `docs/data/scouting/index.json`: season, listed players (code, name, club, age, season of the numbers, the numbers for parts 2 to 4), clubs (six values and places), league standard deviations,
   the fits for part 4 with their check, the groups for part 5.
