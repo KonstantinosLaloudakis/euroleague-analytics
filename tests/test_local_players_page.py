@@ -81,7 +81,12 @@ def test_about_has_the_section_listed_and_linked():
     assert names.index("Greatest Teams") + 1 == names.index("Local Players") == names.index("Awards") - 1
     assert 'href="#local-players"' in pages
     clubs_line = next(li for li in pages.split("<li>") if '<span class="metric-name">Clubs</span>' in li)
-    assert "local players" in clubs_line
+    assert "local players" in clubs_line and "A club's season page also says" in clubs_line.replace("&rsquo;", "'")
+
+
+def steady_words(index):
+    every = all(sum(c["t"] == t for c in index["clubs"]) == len(index["seasons"]) for t in index["steady"])
+    return f"{len(index['steady'])} clubs that {'played every season' if every else 'have missed one season at most'}"
 
 
 def test_about_on_the_trend():
@@ -96,17 +101,18 @@ def test_about_on_the_trend():
                  f"The highest share was {pct(top['b'])}, in {season(top['s'])}.",
                  f"In {z} it was {pct(last['b'])}.",
                  f"By nationality the share was {pct(first['n'])} in {a} and {pct(last['n'])} in {z}.",
-                 f"clubs that have missed one season at most had {pct(first['st'])} by birth in {a} and {pct(last['st'])} in {z}.",
+                 f"The {steady_words(index)} had {pct(first['st'])} by birth in {a} and {pct(last['st'])} in {z}.",
                  f"Players born in the USA had {pct(usa(first['s']))} of the minutes in {a} and {pct(usa(last['s']))} in {z}."):
         assert line in text, line
-    assert f"The {len(index['steady'])} clubs" in text
 
 
 def test_about_on_unknown_birth_countries():
     (index, finished), text = named_seasons(), about_section()
     unknown = [u for u in index["unknown"] if u["s"] in finished]
     last = season(max(u["s"] for u in unknown))
-    assert f"{len({u['p'] for u in unknown})} players have no known birth country, all in seasons up to {last}." in text
+    n = len({u['p'] for u in unknown})
+    who = "player has" if n == 1 else "players have"
+    assert f"{n} {who} no known birth country, all in seasons up to {last}." in text
     most = 0
     for s in {u["s"] for u in unknown}:
         minutes = pd.read_csv(DOCS.parent / "data_cache" / f"player_games_{s}.csv", usecols=["minutes"])["minutes"]
@@ -119,7 +125,12 @@ def test_about_states_the_rules_as_built():
     text = about_section()
     for phrase in ("born in the club's country", "not about where a player was trained", "whose birth country is known",
                    "playoffs included", "annulled", "one nationality per player, today's", "Sarajevo",
-                   "Monaco counts France", "Dubai the United Arab Emirates", "Rytis Davidovicius", "from our own data",
+                   "Monaco counts France as well, because the club plays in the French league.",
+                   "Dubai's country is the United Arab Emirates.",
+                   "all clubs' local minutes out of all minutes of players whose birth country is known",
+                   "Birth countries come from the league's player list. Where that gives a player's nationality instead, "
+                   "we corrected it from Wikidata and Wikipedia.",
+                   "Players born in Kosovo are counted as the league lists them.", "Rytis Davidovicius", "from our own data",
                    "no claim about whether local players help a team"):
         assert phrase in text, phrase
     assert not re.search(r"foreigner|home-?grown", text, re.I)

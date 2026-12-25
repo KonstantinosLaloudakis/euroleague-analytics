@@ -166,8 +166,50 @@ test('the unknown list is folded, with club, season and minutes; its names are e
   const p = await open('');
   const notes = html(p, 'lp-notes');
   assert.match(notes, /<details(?![^>]* open)/);
-  assert.match(textOf(notes), /Players without a known birth country \(1\).*Zalgiris 2008-09 153/);
+  assert.match(textOf(notes), /Player without a known birth country \(1\).*Zalgiris 2008-09 153/);
   assert.doesNotMatch(notes, /<NOEL>|<Noel>/);
+});
+
+test('the unknown list counts players, not rows; one is singular, none is not shown', async () => {
+  const row = (p, s) => ({ p, n: 'NOBODY, NOEL', t: 'ZAL', s, m: 10 });
+  const notes = async unknown => html(await open('', data({ unknown })), 'lp-notes');
+  const two = await notes([row('X1', 2008), row('X1', 2007), row('X2', 2008)]);
+  assert.match(textOf(two), /Players without a known birth country \(2\)/);
+  assert.equal(rows(two).length, 3);
+  assert.match(textOf(await notes([row('X1', 2008), row('X1', 2007)])), /Player without a known birth country \(1\)/);
+  assert.doesNotMatch(await notes([]), /<details|<table/);
+});
+
+test('the notes: not where a player grew up, where birth countries come from, Kosovo', async () => {
+  const notes = textOf(html(await open(''), 'lp-notes'));
+  assert.match(notes, /^A local player was born in the club&rsquo;s country\. It says nothing about where a player grew up or was trained\./);
+  assert.match(notes, /Birth countries come from the league&rsquo;s player list\. Where that gives a player&rsquo;s nationality instead, we corrected it from Wikidata and Wikipedia\./);
+  assert.match(notes, /Birth countries are today&rsquo;s countries\..*Players born in Kosovo are counted as the league lists them\./);
+});
+
+test('Monaco\u2019s card and player note name France as well; other clubs say the club\u2019s country', async () => {
+  const d = data({ clubs: INDEX_DATA.clubs.concat([club(2009, 'MCO', 0.2, 3, 3, 'playing')]) },
+    { 'local_players/2009.json': season({ MCO: [man('9', 'PARIS, PAT', 'FRA', 'FRA', 300, true)], OLY: [man('1', 'ONE, ONE', 'GRE', 'GRE')] }) });
+  const mco = textOf(html(await open('?season=2009&team=MCO', d), 'lp-players'));
+  assert.match(mco, /Born in Monaco or France: 20% of minutes/);
+  assert.match(mco, /Listed: players born in Monaco or France or holding one of those nationalities\./);
+  assert.doesNotMatch(mco, /club\u2019s country|club&rsquo;s country/);
+  const oly = textOf(html(await open('?season=2009&team=OLY', d), 'lp-players'));
+  assert.match(oly, /Born in the club\u2019s country: 53% of minutes/);
+  assert.match(oly, /Listed: players born in the club\u2019s country or holding its nationality\./);
+});
+
+test('the steady clubs in the notes: \u201cplayed every season\u201d when they all did', async () => {
+  assert.match(textOf(html(await open(''), 'lp-notes')), /The 2 clubs that missed one season at most: Olympiacos, Real Madrid\./);
+  const clubs = [2007, 2008, 2009].flatMap(s => [club(s, 'OLY', 0.5, 1, 2), club(s, 'MAD', 0.3, 2, 2)]);
+  assert.match(textOf(html(await open('', data({ clubs })), 'lp-notes')), /The 2 clubs that played every season: Olympiacos, Real Madrid\./);
+});
+
+test('a club without local players: \u201cnone\u201d is marked for its own spacing on phones', async () => {
+  const p = await open('');   // 2009: both clubs have locals
+  assert.doesNotMatch(html(p, 'lp-clubs'), /lp-none/);
+  const q = await open('', data({}, { 'local_players/2009.json': season({}) }));
+  assert.equal((html(q, 'lp-clubs').match(/<span class="lp-names lp-none">none<\/span>/g) || []).length, 4);
 });
 
 test('a country name from the file is escaped', async () => {

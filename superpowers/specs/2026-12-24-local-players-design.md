@@ -30,10 +30,18 @@ players trained in the country (we cannot measure it, so the word is not used).
   league. Dubai is UAE, so 0%.
 - **Birth countries** are today's countries as the league lists them. Codes for the same country are merged (`UK `, `ENG`, `SCO` with `GBR`, `IVO` with
   `CIV`, `ZAI` with `COD`); `YUG` says nothing about today's country and counts as unknown.
+- **Corrected birth countries.** The league's birth country is sometimes only the player's nationality. `origins.BIRTHS` is a reviewed table
+  (player code -> country, with name and birthplace), each entry from Wikidata and at least one Wikipedia article that agree (December 2026).
+  `origins.load` applies it over the league's code, also when that is blank; a code that is not in `origins.json` is ignored; nationality is never
+  touched. `origins.json` is never edited: the nightly fetch would write the league's code back. Players born in Kosovo are counted as the league
+  lists them. The page and About say where birth countries come from.
+- `check_birth_countries.py`, run by hand, compares Wikidata (one request) with `origins.load()` for everyone who has played: it lists the players
+  Wikidata puts elsewhere (the reviewed set `KEPT` aside) and the `BIRTHS` entries the league now agrees with. It writes nothing.
 - **Share** = local minutes / minutes of the players whose country is known; points the same way. All games of the season, with playoffs, and with the
   annulled 2021-22 games (as for all player numbers on the site). A row without minutes is left out.
 - **League share** = all clubs' local minutes over all their minutes, not a mean of club shares.
-- **Steady clubs** = clubs with games in all seasons but at most one; their joint share shows that the trend is not only about which clubs are in.
+- **Steady clubs** = clubs with games in all seasons but at most one; their joint share shows that the trend is not only about which clubs are in. When all of
+  them played every season, the words say that instead.
 - **Place** of a club in a season: by minutes share, unrounded; equal shares have the same place.
 - **Unknown**: players without a birth country are left out of the birth shares and listed on the page, with club, season and minutes.
 - The open season is shown "so far".
@@ -63,7 +71,9 @@ players trained in the country (we cannot measure it, so the word is not used).
    nationality only are marked "born in Cyprus", so nobody wonders where Vezenkov is.
 4. **Where the minutes come from**: birth countries in the chosen season, ten largest as bars, beside the first season's share; the rest as "N other countries".
 5. **Most local teams** (ten team-seasons, finished seasons) and **Every champion** (season, club, share, place).
-6. Notes: what local means, nationality is today's, Monaco, players without a birth country (folded list).
+6. Notes: what local means (not where a player grew up or was trained), where birth countries come from, nationality is today's, Monaco,
+   Kosovo, players without a birth country (folded list; its heading counts players). Monaco's card and player note say "Monaco or France"
+   for "the club's country".
 
 Address: `?season=2019&team=ZAL`, starting year; wrong values fall back to the latest season and its most local club. The address follows the choices.
 

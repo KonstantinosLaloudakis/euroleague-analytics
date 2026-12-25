@@ -16,6 +16,17 @@
 
   const placeText = row => percent(row.b) + ' of minutes, ' + C.ordinal(row.k) + ' of ' + row.of;
 
+  /* The country whose players are local at a club, as it reads after "born in", and the nationality that goes with it
+     (origins.CLUBS: Monaco counts France as well). */
+  const home = team => (team === 'MCO' ? { born: 'Monaco or France', holding: 'one of those nationalities' }
+    : { born: 'the club\u2019s country', holding: 'its nationality' });
+
+  /* "10 clubs that …": the steady clubs, by what is true of all of them. */
+  function steadyText(index) {
+    const every = index.steady.every(t => index.clubs.filter(r => r.t === t).length === index.seasons.length);
+    return C.count(index.steady.length, 'club', 'clubs') + ' that ' + (every ? 'played every season' : 'missed one season at most');
+  }
+
   const clubRows = (index, season) => index.clubs.filter(r => r.s === season).sort((a, b) => a.k - b.k || a.t.localeCompare(b.t));
 
   /* Wrong values fall back to the latest season and its most local club. A club that did not play the season is kept. */
@@ -79,7 +90,7 @@
 
     const clubs = [], usBorn = [];
     if (t.length > 1 && index.steady.length > 1 && first.st !== null && last.st !== null) {
-      clubs.push('Clubs come and go, so here are the ' + index.steady.length + ' clubs that missed one season at most: '
+      clubs.push('Clubs come and go, so here are the ' + steadyText(index) + ': '
         + 'their share by birth was ' + fine(first.st) + ' in ' + when(first) + ' and ' + is + ' ' + fine(last.st) + ' in ' + when(last) + '.');
     }
     const usa = r => ((index.origins[r.s] || []).find(x => x[0] === 'USA') || [0, 0])[1];
@@ -87,7 +98,7 @@
     return [out, clubs, usBorn].filter(p => p.length).map(p => p.join(' '));
   }
 
-  const api = { parseQuery, url, percent, placeText, clubRows, clubLine, originRows, mostLocal, champions, trendText };
+  const api = { parseQuery, url, percent, placeText, home, steadyText, clubRows, clubLine, originRows, mostLocal, champions, trendText };
   if (typeof window !== 'undefined') window.LocalPlayersCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

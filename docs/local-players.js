@@ -114,10 +114,11 @@ function drawClubs() {
   const body = L.clubRows(lp.data, season).map(r => {
     const names = file ? squad(file, r).filter(p => p.l).slice(0, 3).map(p => player(p, PlayerNames.short(p.n))).join('') || 'none'
       : file === null ? '\u2013' : '\u2026';
+    const list = '<span class="lp-names' + (names === 'none' ? ' lp-none' : '') + '">' + names + '</span>';
     const see = '<a class="lp-see" data-club="' + esc(r.t) + '" href="' + esc(L.url(season, r.t) + '#club') + '" aria-label="' + esc(teamName(r.t) + ': ' + pc(r.b) + ', show the club') + '">' + pc(r.b) + '</a>';
     return '<tr><td class="rk">' + r.k + '</td><td class="l team">' + club(r.t, season) + '</td><td><b>' + see + '</b></td><td>' + pc(r.p) + '</td><td>' + pc(r.n) + '</td>'
-      + '<td class="l lp-top"><span class="lp-names">' + names + '</span></td></tr>'
-      + '<tr class="lp-sub"><td></td><td class="l" colspan="4"><span class="lp-names">' + names + '</span></td></tr>';
+      + '<td class="l lp-top">' + list + '</td></tr>'
+      + '<tr class="lp-sub"><td></td><td class="l" colspan="4">' + list + '</td></tr>';
   }).join('');
   $('lp-clubs').innerHTML = '<h3>' + esc(seasonText(season)) + '</h3>'
     + table([['#'], ['Club', 1], ['Share of minutes'], ['Share of points'], ['Share of minutes, by nationality'], ['Local players with most minutes', 1]], body, 'lp-clubs', 2)
@@ -146,7 +147,8 @@ function drawPlayers() {
     return;
   }
   const league = lp.data.trend.find(r => r.s === season);
-  const say = '<h3>Local players in ' + esc(seasonText(season)) + '</h3><p class="lp-say">' + esc('Born in the club\u2019s country: ' + pc(row.b) + ' of minutes, '
+  const home = L.home(lp.team);
+  const say = '<h3>Local players in ' + esc(seasonText(season)) + '</h3><p class="lp-say">' + esc('Born in ' + home.born + ': ' + pc(row.b) + ' of minutes, '
     + C.ordinal(row.k) + ' of ' + row.of + ' clubs (league ' + pc(league.b) + '). By nationality: ' + pc(row.n) + '.') + '</p>';
   if (!file) {
     $('lp-players').innerHTML = say + note(file === null ? 'The players of this season couldn\u2019t be loaded.' : 'Loading the players\u2026');
@@ -157,7 +159,7 @@ function drawPlayers() {
   const body = list.map(p => '<tr><td class="l name">' + player(p) + mark(p) + '</td><td>' + p.m + '</td><td>' + pc(p.s) + '</td><td>' + p.pts + '</td></tr>').join('');
   $('lp-players').innerHTML = say + (list.length
     ? table([['Player', 1], ['Minutes'], ['Share of minutes'], ['Points']], body)
-      + note('Listed: players born in the club&rsquo;s country or holding its nationality. Those born elsewhere are marked; they are not in the share by birth.')
+      + note(esc('Listed: players born in ' + home.born + ' or holding ' + home.holding + '.') + ' Those born elsewhere are marked; they are not in the share by birth.')
     : '<p class="lp-say">' + esc(name + ' had no local players, by birth or by nationality.') + '</p>');
 }
 
@@ -204,18 +206,20 @@ function unknownHtml() {
   const list = lp.data.unknown;
   if (!list.length) return '';
   const body = list.map(p => '<tr><td class="l name">' + player(p) + '</td><td class="l team">' + club(p.t, p.s) + '</td><td class="l">' + esc(C.season(p.s)) + '</td><td>' + p.m + '</td></tr>').join('');
-  return '<details class="lp-unknown"><summary>Players without a known birth country (' + list.length + ')</summary>'
+  const n = new Set(list.map(p => p.p)).size;   // a player with two clubs has two rows
+  return '<details class="lp-unknown"><summary>' + (n === 1 ? 'Player' : 'Players') + ' without a known birth country (' + n + ')</summary>'
     + table([['Player', 1], ['Club', 1], ['Season', 1], ['Minutes']], body) + '</details>';
 }
 
 function notesHtml() {
   const steady = lp.data.steady.map(teamName).sort((a, b) => a.localeCompare(b));
   return '<div class="lp-notes">'
-    + '<p>A local player was born in the club&rsquo;s country. Share of minutes = local players&rsquo; minutes out of the minutes of players whose birth country is known, over all games of a season, playoffs included.</p>'
+    + '<p>A local player was born in the club&rsquo;s country. It says nothing about where a player grew up or was trained. Share of minutes = local players&rsquo; minutes out of the minutes of players whose birth country is known, over all games of a season, playoffs included.</p>'
+    + '<p>Birth countries come from the league&rsquo;s player list. Where that gives a player&rsquo;s nationality instead, we corrected it from Wikidata and Wikipedia.</p>'
     + '<p>By nationality = the same with the player&rsquo;s nationality. It is today&rsquo;s nationality, and the league keeps only one per player.</p>'
     + '<p>Monaco counts players from France as local too, because it plays in the French league.</p>'
-    + '<p>Birth countries are today&rsquo;s countries. Someone born in Sarajevo counts as born in Bosnia and Herzegovina, so a Serbian player born there is not local at a Serbian club.</p>'
-    + (steady.length ? '<p>The clubs that missed one season at most: ' + esc(steady.join(', ')) + '.</p>' : '')
+    + '<p>Birth countries are today&rsquo;s countries. Someone born in Sarajevo counts as born in Bosnia and Herzegovina, so a Serbian player born there is not local at a Serbian club. Players born in Kosovo are counted as the league lists them.</p>'
+    + (steady.length ? '<p>The ' + esc(L.steadyText(lp.data) + ': ' + steady.join(', ')) + '.</p>' : '')
     + '<p>Players without a known birth country are left out of the shares. <a href="about.html#local-players">How it works</a></p></div>'
     + unknownHtml();
 }

@@ -35,6 +35,28 @@ def test_load_of_a_file_it_cannot_use_is_a_value_error(tmp_path, content):
         origins.load(str(p))
 
 
+def test_births_wins_over_the_league_and_fills_a_blank(tmp_path, monkeypatch):
+    monkeypatch.setattr(origins, 'BIRTHS', {'AAA': 'BIH', 'BBB': 'USA', 'ZZZ': 'GRE'})
+    p = tmp_path / 'origins.json'
+    p.write_text(json.dumps({'AAA': {'name': 'A', 'birth': 'CRO', 'nat': 'CRO'}, 'BBB': {'name': 'B', 'birth': '', 'nat': ''},
+                             'CCC': {'name': 'C', 'birth': 'SRB', 'nat': 'IVO'}}), encoding='utf-8')
+    # nationality is never touched; a code that is not in the file is ignored
+    assert origins.load(str(p)) == {'AAA': ('BIH', 'CRO'), 'BBB': ('USA', None), 'CCC': ('SRB', 'CIV')}
+
+
+def test_every_birth_correction_has_a_named_country():
+    assert origins.BIRTHS and not set(origins.BIRTHS.values()) - set(origins.COUNTRIES)
+    assert [origins.COUNTRIES[c] for c in ('HAI', 'UZB', 'KAZ', 'MDA', 'TPE', 'CAM')] == [
+        'Haiti', 'Uzbekistan', 'Kazakhstan', 'Moldova', 'Taiwan', 'Cambodia']
+
+
+def test_every_corrected_player_is_in_the_committed_list():
+    """Two have box scores but are not in the league's people list, so `load` ignores their entries: Dijon Thompson and
+    Jason Boone."""
+    with open(os.path.join(CACHE, 'origins.json'), encoding='utf-8') as f:
+        assert set(origins.BIRTHS) - set(json.load(f)) <= {'000134', '002987'}
+
+
 def test_clubs():
     assert origins.CLUBS['MCO'] == {'MON', 'FRA'} and origins.CLUBS['DUB'] == {'UAE'} and origins.CLUBS['ZAL'] == {'LTU'}
 

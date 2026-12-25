@@ -20,6 +20,8 @@ function make(more) {
     unknown: [],
   }, more);
 }
+/* OLY and MAD in all three seasons. */
+const EVERY = [2007, 2008, 2009].flatMap(s => [club(s, 'OLY', 0.5, 1, 2), club(s, 'MAD', 0.3, 2, 2)]);
 
 test('parseQuery takes a season and a club of the history, else the latest season and its most local club', () => {
   const index = make();
@@ -77,6 +79,18 @@ test('trendText: first, highest and latest, computed', () => {
   assert.match(text, /2 clubs that missed one season at most.*31\.4% in 2007-08.*14\.6% in 2009-10 so far/);
   assert.match(text, /born in the USA played 24% of the minutes in 2007-08 and 40% in 2009-10 so far\./);
   assert.doesNotMatch(text, /fell|rose|dropp/);
+});
+
+test('steadyText: clubs that all played every season are named so', () => {
+  assert.equal(L.steadyText(make()), '2 clubs that missed one season at most');
+  const every = make({ clubs: EVERY });
+  assert.equal(L.steadyText(every), '2 clubs that played every season');
+  assert.match(words(every), /so here are the 2 clubs that played every season: their share/);
+});
+
+test('home: the club\u2019s country, Monaco or France for Monaco', () => {
+  assert.deepEqual(L.home('OLY'), { born: 'the club\u2019s country', holding: 'its nationality' });
+  assert.deepEqual(L.home('MCO'), { born: 'Monaco or France', holding: 'one of those nationalities' });
 });
 
 test('trendText: a finished latest season is not \u201cso far\u201d', () => {

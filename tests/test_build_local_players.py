@@ -212,12 +212,11 @@ def test_the_committed_index():
 
 @pytest.mark.parametrize('season', [2010, COMPLETED_SEASONS[-1]])
 def test_the_trend_is_the_sum_over_the_box_scores(season):
-    with open(os.path.join(ROOT, 'data_cache', 'origins.json'), encoding='utf-8') as f:
-        people = json.load(f)
+    people = origins.load(os.path.join(ROOT, 'data_cache', 'origins.json'))          # with the corrections in origins.py
     pg = pd.read_csv(os.path.join(ROOT, 'data_cache', f'player_games_{season}.csv'), dtype=player_games.DTYPES)
     local = total = 0.0
     for code, team, minutes in zip(pg['player_id'], pg['team'], pg['minutes']):
-        born = origins.clean(people.get(code, {}).get('birth'))
+        born = people.get(code, (None, None))[0]
         if born and minutes > 0:
             total += minutes
             local += minutes if born in origins.CLUBS[team] else 0
