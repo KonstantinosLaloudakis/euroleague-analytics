@@ -62,15 +62,18 @@ Notes
 ```
 
 - **Without a player** the page opens on the role map with every listed player; a click or tap picks one. No default pairing, because a default would read as a rumour.
-  With a player and no club: parts 1 and 4 and the role map without names. The club menu leaves out his own club.
+  With a player and no club: parts 1, 4 and 5 and the role map without names (the view a Careers link opens). The club menu leaves out his own club.
 - **1 How he plays.** Half court, made filled and missed open, any of his seasons with shot data. Bars of the assisted share by season, with that season's league share.
   Seasons with fewer than 20 baskets are shown as "too few".
 - **2 Where he'd fit.** Across: share of baskets assisted. Up: share of the team's plays he uses while on court. One sentence by rule: the two club players nearest to him
   (distance on both axes, each divided by the league's standard deviation). "On this map he is closest to Ward and Joseph." Nothing about whether that is good.
-- **3 Beside the club.** Threes (share of shots), effective field goal %, turnovers, offensive rebounds, defensive rebounds, free throws: the club's value and place as on its club page, and the
-  player's own on the same definition. No sentence says he would change the club's number.
+- **3 Beside the club.** Threes (share of shots), effective field goal %, turnovers, offensive rebounds, defensive rebounds, free throws: the club's value and place as on its club page. For the
+  player: threes, effective field goal % and free throws have the same definition for a player and a club, so his value stands beside the club's. Turnovers and rebounds don't (a player's rebound rate is
+  about a fifth of a club's), so there only his place is shown: "more than 8 in 10 listed players", from his rate while on court (turnovers: per play used). No sentence says he would change
+  the club's number.
 - **4 What usually lasts.** For each of the eight numbers in the test, the 8-in-10 range one season after changing clubs: a straight-line fit on the movers, with the 10th and
-  90th percentile of its misses. Ordered as in the table. Heading: how he plays lasts better than how much he plays and how well he shoots.
+  90th percentile of its misses. It starts from his latest season, this one or the last, that reaches the bar the fit was built on (12 games, 240 minutes, 40 baskets), and names that season; the
+  three-point % row also needs 50 tries. Without such a season the numbers stand without ranges and the page says what is missing. Ordered as in the table. Heading: how he plays lasts better than how much he plays and how well he shoots.
 - **5 After such moves.** Players in his minutes group (under 20, 20 or more): number of players, median and 8-in-10 range of the change in minutes and points, movers beside stayers. Both kinds of
   move are always shown, since the page does not know when he would move. Under 30 cases the text says "few cases".
 - **Notes** say: domestic leagues are not included; a player who left the EuroLeague is not in parts 4 and 5; assists that can't be matched to a basket make the assisted share slightly low;
@@ -78,7 +81,7 @@ Notes
 
 ## Rules
 
-- **Listed players:** 150+ minutes and 20+ baskets in the latest season with games (202 players after round 19). Until a player reaches that, his numbers of the season before are used if they
+- **Listed players:** 150+ minutes and 20+ baskets in the latest season with games (202 players after round 19, about 250 with the next rule). Until a player reaches that, his numbers of the season before are used if they
   reach it, marked "2025-26 numbers". His club is always the club of his latest game this season. Not yet played this season = not listed.
 - **Clubs:** those with a game this season. Between seasons the page stays on the finished one and says so.
 - **Assisted basket:** a teammate's assist follows the basket in the play order, before another basket and within three rows. `LAYUPMD` and `DUNK` count as baskets. File order, never NUMBEROFPLAY.
@@ -116,6 +119,10 @@ Notes
 - Loyd with Olympiacos gives the written report's numbers as of round 19: 68% assisted (20% in 2021-22), 61% threes, 17 mid-season movers with 20+ minutes, all scoring less.
 - Ten random pairings read correctly on a phone (375 px) and desktop, light and dark; also a centre, a player with two clubs this season and one with last season's numbers.
 - Python and JS tests pass; the nightly run adds under 30 seconds.
+
+## Settled after the builder check (the author's calls)
+
+Places instead of values for turnovers and rebounds in part 3; no range in part 4 below the fit's bar; part 5 also without a club.
 
 ## Left to the builder
 
