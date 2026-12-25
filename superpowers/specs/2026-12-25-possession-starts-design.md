@@ -10,11 +10,12 @@ What is a steal, a rebound or a timeout worth? Where does a team's margin come f
 What the probe over all 5,228 games found (2026-12-25; the build recomputes everything):
 
 - Points of possessions add up to the final score in every game.
-- Points per possession, all seasons / 2025-26: steal 1.22 / 1.31, other turnover 1.14 / 1.17, defensive rebound 1.12 / 1.19, opponent's score
-  1.08 / 1.13, own timeout 1.07 / 1.08. Median seconds to the first shot since 2011-12: 8, 17, 13, 19, 18.
-- After a missed three 28% of first shots come within 8 s, after a miss from mid-range 34%, after a miss at the rim 41%; points are about 1.13 after each.
-- A team's points after one kind of start, less its own average, do not repeat from half a season to the other (r 0.08 or less). How often it gets each
-  start does (r 0.4 to 0.8).
+- Points per possession as built, all seasons / 2025-26: steal 1.27 / 1.35, other turnover 1.09 / 1.14, defensive rebound 1.13 / 1.19, opponent's score
+  1.09 / 1.14, own timeout 1.07 / 1.10. Median seconds to the first shot since 2011-12: 6, 17, 13, 19, 19. (The probe had 1.22 for a steal and 1.14 for other
+  turnovers: it gave a turnover the steal of the next one, and so found more steal starts than there are steals. In 2013-14 3,056 steals are recorded: 3,291 starts then, 2,980 now.)
+- After a missed three 27% of first shots come within 8 s, after a miss from mid-range 33%, after a miss at the rim 40%; points are 1.13 to 1.14 after each.
+- A team's points after one kind of start, less its own average, hardly repeat from half a season to the other (r 0.11 or less). How often it gets each
+  start does (r 0.47 to 0.74).
 
 ## One definition
 
