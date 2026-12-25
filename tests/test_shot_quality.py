@@ -1,3 +1,5 @@
+from statistics import NormalDist
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -94,3 +96,82 @@ def test_two_at_origin_is_unreliable_but_near_origin_is_rim():
     out = sq.prepare(df, 2015)
     assert list(out['reliable']) == [False, True]
     assert out['zone'].iloc[1] == 'rim'
+
+
+# ── Beyond chance ─────────────────────────────────────────────────────────────
+
+def test_variance_of_the_points_per_player():
+    # a two at 50%: 2^2 * .5 * .5 = 1; a three at 1/3: 3^2 * (1/3) * (2/3) = 2
+    df = pd.DataFrame({'code': ['1', '1', '2'], 'value': [2, 3, 2], 'xpts': [1.0, 1.0, 2.0]})   # '2' cannot miss
+    assert sq.variance(df).to_dict() == pytest.approx({'1': 3.0, '2': 0.0})
+
+
+def test_luck_range_per_shot():
+    assert sq.luck_range(100.0, 200) == pytest.approx(1.96 * 10 / 200)
+
+
+def _rows(p_values):
+    """Rows whose two-sided normal p-values are the given ones (var 1, the excess points = z)."""
+    z = NormalDist()
+    return [{'pts': 0.0 if p == 1 else -z.inv_cdf(p / 2), 'xpts': 0.0, 'var': 1.0} for p in p_values]
+
+
+def _marked(rows):
+    sq.mark_beyond(rows)
+    return [bool(r.get('beyond')) for r in rows]
+
+
+def test_mark_beyond_matches_the_worked_benjamini_hochberg_example():
+    # Benjamini and Hochberg (1995), section 3.2: 15 p-values, the first 4 are rejected at 5%
+    p = [.0001, .0004, .0019, .0095, .0201, .0278, .0298, .0344, .0459, .3240, .4262, .5719, .6528, .7590, 1]
+    assert _marked(_rows(p)) == [True] * 4 + [False] * 11
+    rows = _rows(p)[::-1]
+    assert _marked(rows) == [False] * 11 + [True] * 4   # the order of the rows does not matter
+
+
+def test_mark_beyond_both_directions_and_no_key_on_the_rest():
+    rows = [{'pts': 100, 'xpts': 60.0, 'var': 100.0}, {'pts': 60, 'xpts': 100.0, 'var': 100.0},
+            {'pts': 100, 'xpts': 99.0, 'var': 100.0}]
+    sq.mark_beyond(rows)
+    assert rows[0]['beyond'] is True and rows[1]['beyond'] is True and 'beyond' not in rows[2]
+
+
+def test_mark_beyond_ties_at_the_cut_go_together():
+    # 2 of 4 at p = .02: the cut for the second is .025, so both pass though the first alone (cut .0125) would not
+    assert _marked(_rows([.02, .02, .5, .9])) == [True, True, False, False]
+
+
+def test_mark_beyond_var_zero_missing_var_and_empty():
+    rows = [{'pts': 10, 'xpts': 0.0, 'var': 0.0}, {'pts': 10, 'xpts': 0.0}]
+    assert _marked(rows) == [False, False]
+    assert sq.mark_beyond([]) is None
+    # a row without var is not part of the list being tested: .04 alone passes, among two it would not
+    rows = _rows([.04]) + [{'pts': 0, 'xpts': 0.0}]
+    assert _marked(rows) == [True, False]
+
+
+def _season(*players):
+    """(code, making, q) with var 25 over 100 shots: the range is +-0.098."""
+    return [{'code': c, 'fga': 100, 'pts': 100 + 100 * m, 'xpts': 100.0, 'making': m, 'var': 25.0, 'q': q}
+            for c, m, q in players]
+
+
+def test_chance_summary_fade_and_again():
+    seasons = {
+        2010: _season(('a', .20, True), ('b', .05, True), ('c', .03, True), ('d', -.20, True), ('e', .30, False),
+                      ('f', .30, True)),
+        2011: _season(('a', .10, True), ('b', .02, True), ('c', -.01, True), ('d', .10, True), ('e', .30, True),
+                      ('f', .30, False)),
+        2013: _season(('a', .40, True)),   # 2012 is missing: 2011 -> 2013 is not a pair
+    }
+    out = sq.chance_summary(seasons)
+    assert out['z'] == 1.96 and out['fdr'] == 0.05
+    assert out['fade'] == {'n': 1, 'now': 0.2, 'next': 0.1}
+    assert out['again'] == {'n': 2, 'share': 0.5}
+
+
+def test_chance_summary_without_pairs_or_var():
+    plain = [{k: v for k, v in r.items() if k != 'var'} for r in _season(('a', .2, True))]
+    out = sq.chance_summary({2010: plain, 2011: _season(('a', .1, True))})
+    assert out['fade'] == {'n': 0, 'now': None, 'next': None}
+    assert out['again'] == {'n': 0, 'share': None}

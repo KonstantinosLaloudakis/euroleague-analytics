@@ -89,3 +89,45 @@ def test_clock_card_and_about():
         assert re.search(rf"^    {k}: {{ label: ", core, re.M)
     for t in d["seasons"].values():
         assert sum(c[0] for r in t["rows"].values() for c in r.values()) == t["timed"] <= t["shots"]
+
+
+def test_about_beyond_chance_figures():
+    """About names the season its figures go up to, so they are computed from the seasons up to that one only:
+    neither the season being played nor a rollover can change them."""
+    import json
+    import shot_quality as sq
+    html = _read("about.html")
+    section = html[html.index('id="beyond-chance"'):]
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", section[:section.index("</ul>")]))
+    last = int(re.search(r"In (\d{4})-\d\d, \d+ of \d+ players", text).group(1))
+    index = json.loads((DOCS / "data/shots/index.json").read_text(encoding="utf-8"))
+    seasons = {s: json.loads((DOCS / f"data/shots/{s}.json").read_text(encoding="utf-8"))["players"]
+               for s in index["seasons"] if s <= last}
+    season = f"{last}-{(last + 1) % 100:02d}"
+
+    q = [r for r in seasons[last] if r["q"]]
+    out = sum(abs(r["pts"] - r["xpts"]) > sq.LUCK_Z * r["var"] ** .5 for r in q)
+    marked = sum(bool(r.get("beyond")) for r in q)
+    assert (f"In {season}, {out} of {len(q)} players were outside their luck range, where luck alone would put "
+            f"about {round(len(q) / 20)}; {marked} is marked") in text.replace(" are marked", " is marked")
+
+    careers = {}
+    for rows in seasons.values():
+        for r in rows:
+            c = careers.setdefault(r["code"], {"fga": 0, "pts": 0, "xpts": 0, "var": 0, "seasons": 0})
+            for k in ("fga", "pts", "xpts", "var"):
+                c[k] += r[k]
+            c["seasons"] += 1
+    ranked = [c for c in careers.values() if c["fga"] >= index["constants"]["min_fga_career"]
+              and c["seasons"] >= index["constants"]["min_seasons_career"]]
+    sq.mark_beyond(ranked)
+    above = sum(bool(c.get("beyond")) and c["pts"] > c["xpts"] for c in ranked)
+    below = sum(bool(c.get("beyond")) and c["pts"] < c["xpts"] for c in ranked)
+    assert (f"seasons up to {season}, {above + below} of {len(ranked)} ranked careers are marked: "
+            f"{above} above expected and {below} below") in text
+
+    chance = sq.chance_summary(seasons)
+    fade, again = chance["fade"], chance["again"]
+    assert (f"+{fade['now']:.2f} points a shot, then +{fade['next']:.2f} in the next one ({fade['n']} pairs") in text
+    assert f"{round(again['share'] * 100)}% of the time ({again['n']} pairs)" in text
+    assert not re.search(r"proven|lucky player|could be chance|\bskill\b|\breal\b", text, re.I)

@@ -442,10 +442,7 @@ async function loadShotsLine(code) {
         const s = (await r.json())[code];
         const a = document.getElementById('hero-shots');
         if (!s || !(s.fga >= 100) || !a) return;
-        const f = ShotQualityCore.fmtSigned;
-        const rank = s.rank ? ` (#${s.rank} since 2007-08)` : '';
-        a.textContent = `Shot-making ${f(s.making, 2)} pts/shot \u00B7 ${f(s.pae, 0)} points above expected${rank} \u00B7 `
-            + `shot quality ${s.quality.toFixed(2)} xPTS/shot`;
+        a.textContent = ShotQualityCore.careerShotLine(s);
         a.href = 'shotquality.html?season=career';
         a.hidden = false;
     } catch { /* no line */ }

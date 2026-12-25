@@ -42,8 +42,8 @@ game since 2007, but exports only the top lines. A full player-game table is the
 - **Chart builder.** Pick two metrics, scatter/bar, PNG download. Low priority.
 - From the December list (2026-12-24):
   - **How possessions start.** Done, see below.
-  - **Luck label.** Worth doing as a small label: 1 of 153 players in 2025-26 and 50 of 166 careers are beyond chance
-    after correction. Say "beyond chance", not "proven", because xPTS knows only the location.
+  - **Luck label.** Done (2026-12-25): a luck range under every shot-making figure on Shot Quality and a "Beyond
+    chance" mark after correction, also on the Careers line. Spec: `specs/2026-12-25-luck-label-design.md`.
   - **Assist value.** Possible; the linker must accept LAYUPMD/DUNK before 2015-16.
   - **Scoring clock.** Possible: the rotation files have on-court times for nearly every game; points per block still
     have to be counted from play-by-play, with overtime as its own block.

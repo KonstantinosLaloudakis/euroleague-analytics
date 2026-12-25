@@ -16,7 +16,16 @@ Method
   line = 625 cm for seasons <= 2009, 675 cm from 2010.
 - Season bin rates are shrunk toward the all-seasons rate for the same bin:
   (made + k * pooled_rate) / (att + k).
+
+Beyond chance
+- A shot of value v with expected make rate p = xPTS / v has variance v^2 p (1 - p); `var` is the sum over shots.
+- The luck range of a player is +- LUCK_Z * sqrt(var) / FGA points a shot: where an average shooter taking the
+  same shots ends up 95 times in 100.
+- `beyond` = the two-sided normal p-value of (pts - xpts) / sqrt(var) passes Benjamini-Hochberg at LUCK_FDR
+  within one list (the qualifiers of a season, or the ranked careers).
 """
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -31,6 +40,8 @@ CORNER_X = 600
 CORNER_Y = 300
 ANGLE_DEG = 30
 KEYS = ['value', 'sector', 'dbin']
+LUCK_Z = 1.96
+LUCK_FDR = 0.05
 
 
 def line_cm(season):
@@ -115,3 +126,52 @@ def stability(season_tables, col, min_fga=150):
     n = len(xs)
     r = float(np.corrcoef(xs, ys)[0, 1]) if n >= 3 else None
     return {'r': r, 'n': n}
+
+
+def variance(df, by='code'):
+    """Variance of the points scored from these shots, per player: v^2 p (1 - p) summed over the shots."""
+    p = df['xpts'] / df['value']
+    return (df['value'] ** 2 * p * (1 - p)).groupby(df[by]).sum()
+
+
+def luck_range(var, fga):
+    return LUCK_Z * math.sqrt(var) / fga
+
+
+def mark_beyond(rows):
+    """Sets beyond = True on the rows of one list that luck does not explain (Benjamini-Hochberg).
+
+    Rows have pts, xpts and var; a row without var (an older file) is not part of the list.
+    """
+    tested = []
+    for r in rows:
+        if 'var' not in r:
+            continue
+        # var 0: no shot could have gone another way, so there is nothing to test
+        p = math.erfc(abs(r['pts'] - r['xpts']) / math.sqrt(2 * r['var'])) if r['var'] > 0 else 1.0
+        tested.append((p, r))
+    tested.sort(key=lambda x: x[0])
+    cut = max((p for i, (p, _) in enumerate(tested, 1) if p <= LUCK_FDR * i / len(tested)), default=None)
+    for p, r in tested:
+        if cut is not None and p <= cut:
+            r['beyond'] = True
+
+
+def chance_summary(seasons):
+    """What happened next. seasons: {season: player rows} of completed seasons.
+
+    Pairs of consecutive seasons with q in both. fade: players above their luck range in the first, with their
+    average shot-making then and next. again: above zero but inside the range, with the share above zero next.
+    """
+    above, inside = [], []
+    for s, rows in seasons.items():
+        following = {r['code']: r for r in seasons.get(s + 1, []) if r['q']}
+        for r in rows:
+            nxt = following.get(r['code'])
+            if nxt is None or not r['q'] or 'var' not in r or r['making'] <= 0:
+                continue
+            (above if r['making'] > luck_range(r['var'], r['fga']) else inside).append((r['making'], nxt['making']))
+    mean = lambda xs: round(sum(xs) / len(xs), 4) if xs else None
+    return {'z': LUCK_Z, 'fdr': LUCK_FDR,
+            'fade': {'n': len(above), 'now': mean([a for a, _ in above]), 'next': mean([b for _, b in above])},
+            'again': {'n': len(inside), 'share': mean([b > 0 for _, b in inside])}}

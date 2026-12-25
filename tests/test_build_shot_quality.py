@@ -260,3 +260,88 @@ def test_default_run_writes_luck_and_keeps_the_carry_over(tmp_path):
     assert bsq.main([], **d) == 0
     assert _load(d, 'index.json')['constants']['making_carry'] == before
     assert _load(d, os.path.join('games', f'{CURRENT_SEASON}.json'))['threes']
+
+
+def _snapshot(d):
+    out = {}
+    for base, _, names in os.walk(d['out_dir']):
+        for name in names:
+            with open(os.path.join(base, name), 'rb') as f:
+                out[os.path.relpath(os.path.join(base, name), d['out_dir'])] = f.read()
+    return out
+
+
+def _without_luck(obj):
+    if isinstance(obj, dict):
+        return {k: _without_luck(v) for k, v in obj.items() if k not in ('var', 'beyond', 'chance')}
+    return [_without_luck(v) for v in obj] if isinstance(obj, list) else obj
+
+
+def test_luck_fields_in_season_index_and_players_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(bsq, 'MIN_FGA_CAREER', 300)
+    d = _run_all(tmp_path)
+    rows = _load(d, f'{SEASONS[0]}.json')['players']
+    assert all(r['var'] > 0 for r in rows)
+    index = _load(d, 'index.json')
+    assert index['career']
+    for c in index['career']:
+        seasons = [r for s in SEASONS for r in _load(d, f'{s}.json')['players'] if r['code'] == c['code']]
+        assert c['var'] == pytest.approx(sum(r['var'] for r in seasons), abs=0.002)
+    done = {s: _load(d, f'{s}.json')['players'] for s in SEASONS if s != CURRENT_SEASON}
+    assert index['chance'] == bsq.sq.chance_summary(done)
+
+
+def test_only_players_in_the_list_are_marked(tmp_path, monkeypatch):
+    monkeypatch.setattr(bsq, 'MIN_FGA_CAREER', 300)
+    monkeypatch.setattr(bsq.sq, 'mark_beyond', lambda rows: [r.update(beyond=True) for r in rows] and None)
+    monkeypatch.setattr(bsq, 'MIN_FGA_SEASON', 10_000)   # nobody qualifies in a finished season
+    d = _run_all(tmp_path)
+    assert not any('beyond' in r for r in _load(d, f'{SEASONS[0]}.json')['players'])
+    ranked = {c['code'] for c in _load(d, 'index.json')['career']}
+    players = _load(d, 'players.json')
+    assert ranked and {c for c, p in players.items() if p.get('beyond')} == ranked
+
+
+def test_seasons_flag_only_adds_the_luck_fields(tmp_path, monkeypatch):
+    d = _run_all(tmp_path)
+    new = _snapshot(d)
+    for name, raw in new.items():
+        with open(os.path.join(d['out_dir'], name), 'w', encoding='utf-8', newline='') as f:
+            json.dump(_without_luck(json.loads(raw)), f, separators=(',', ':'), ensure_ascii=False)
+    old = _snapshot(d)
+    assert old != new
+
+    def boom(*a, **k):
+        raise AssertionError('pooled rates recomputed')
+    monkeypatch.setattr(bsq, 'pooled_counts', boom)
+    assert bsq.main(['--seasons'], **d) == 0
+    after = _snapshot(d)
+    assert after == new
+    for name in old:
+        assert _without_luck(json.loads(after[name])) == json.loads(old[name])
+    assert bsq.main(['--seasons'], **d) == 0
+    assert _snapshot(d) == after
+    assert bsq.main([], **d) == 0
+    assert _snapshot(d) == after
+
+
+def test_seasons_flag_without_an_index_writes_nothing(tmp_path, capsys):
+    d = _dirs(tmp_path)
+    assert bsq.main(['--seasons'], **d) == 1
+    assert 'nothing written' in capsys.readouterr().out
+    assert not os.path.exists(d['out_dir'])
+
+
+def test_a_season_file_without_var_does_not_break_the_build(tmp_path, monkeypatch):
+    monkeypatch.setattr(bsq, 'MIN_FGA_CAREER', 300)
+    d = _run_all(tmp_path)
+    old = _load(d, f'{SEASONS[0]}.json')
+    with open(os.path.join(d['out_dir'], f'{SEASONS[0]}.json'), 'w', encoding='utf-8') as f:
+        json.dump(_without_luck(old), f)
+    assert bsq.main([], **d) == 0
+    index = _load(d, 'index.json')
+    codes = {r['code'] for r in old['players']}
+    for c in index['career']:
+        if c['code'] in codes:
+            assert 'var' not in c and 'beyond' not in c
+    assert index['chance']['fade']['n'] == 0 and index['chance']['again']['n'] == 0

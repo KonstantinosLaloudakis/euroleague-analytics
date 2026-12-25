@@ -10,6 +10,7 @@ Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, pe
 
   python build_shot_quality.py          # rebuild the current season, then the index from the season files
   python build_shot_quality.py --all    # every season, recomputing the pooled rates and stability (local, slow)
+  python build_shot_quality.py --seasons  # only every season's file and the index, with the stored rates (local)
   python build_shot_quality.py --games  # only every season's games file, with the stored rates and win model (local)
   python build_shot_quality.py --clock  # only clock.json, every season, with the stored rates (local)
 
@@ -129,12 +130,14 @@ def season_payload(season, df, min_fga):
         .sort_values(['code', 'n', 'team'], ascending=[True, False, True])
     teams = counts.groupby('code')['team'].apply(list).to_dict()
     names = df.drop_duplicates('code', keep='last').set_index('code')['name'].to_dict()
+    var = sq.variance(df).to_dict()
     players = []
     for r in s.itertuples(index=False):
         t = teams[r.code]
         players.append({'code': r.code, 'name': names[r.code], 'team': t[0], 'teams': t, **_stats(r),
                         'three_share': _num(r.three_share, 3), 'rim_share': _num(r.rim_share, 3),
-                        'mid_share': _num(r.mid_share, 3), 'q': bool(r.fga >= min_fga)})
+                        'mid_share': _num(r.mid_share, 3), 'q': bool(r.fga >= min_fga), 'var': _num(var[r.code], 3)})
+    sq.mark_beyond([p for p in players if p['q']])
     players.sort(key=lambda p: (-p['pae'], p['code']))
 
     off = sq.summarize(df, ['team']).set_index('team')
@@ -264,10 +267,13 @@ def build_index(out_dir, constants):
             'code': code, 'name': names[code], 'fga': fga, 'pts': pts, 'xpts': round(xpts, 3),
             'quality': round(xpts / fga, 4), 'making': round((pts - xpts) / fga, 4), 'pae': round(pts - xpts, 2),
             'seasons': len(items), 'first': items[0][0], 'last': items[-1][0]}
+        if all('var' in r for _, r in items):
+            careers[code]['var'] = round(sum(r['var'] for _, r in items), 3)
     ranked = sorted((c for c in careers.values()
                      if c['fga'] >= constants['min_fga_career'] and c['seasons'] >= constants['min_seasons_career']),
                     key=lambda c: (-c['pae'], c['code']))
     rank = {c['code']: i + 1 for i, c in enumerate(ranked)}
+    sq.mark_beyond(ranked)
 
     qualified = [{'code': r['code'], 'name': r['name'], 'season': s, 'team': r['team'], 'fga': r['fga'],
                   'pts': r['pts'], 'xpts': r['xpts'], 'quality': r['quality'], 'making': r['making'],
@@ -277,7 +283,8 @@ def build_index(out_dir, constants):
     best_quality = sorted(qualified, key=lambda x: (-x['quality'], x['code'], x['season']))
     league = [{'season': s, **files[s]['league']} for s in seasons]
     index = {'seasons': seasons, 'built': date.today().isoformat(), 'constants': constants, 'league': league,
-             'career': ranked, 'seasons_best': best_pae[:TOP_N], 'quality_best': best_quality[:TOP_N]}
+             'career': ranked, 'seasons_best': best_pae[:TOP_N], 'quality_best': best_quality[:TOP_N],
+             'chance': sq.chance_summary({s: files[s]['players'] for s in seasons if s in COMPLETED_SEASONS})}
     index['games_seasons'], index['steals_all'] = _games_index(out_dir, constants)
 
     players = {}
@@ -290,6 +297,8 @@ def build_index(out_dir, constants):
             'rank': rank.get(code),
             'series': [{'s': s, 'fga': r['fga'], 'quality': r['quality'], 'making': r['making'], 'q': r['q']}
                        for s, r in items]}
+        if c.get('beyond'):
+            players[code]['beyond'] = True
     return index, players
 
 
@@ -344,6 +353,25 @@ def build_clock(root, cache_dir, out_dir, constants):
         tables[s] = clock_table(s, season_xpts(df, pooled, constants['k']), root, cache_dir)
         print(f'{s}: ' + (f"{tables[s]['timed']} of {tables[s]['shots']} shots timed" if tables[s] else 'no real clocks'))
     write_clock(out_dir, tables)
+    return 0
+
+
+def build_seasons(root, cache_dir, out_dir, constants):
+    """Every season's file and the index, keeping the stored rates, win model and games files."""
+    pooled = _pooled_from_rows(constants['pooled_rates'])
+    for s in ALL_SEASONS:
+        df = load_season(s, root, cache_dir)
+        if df is None:
+            print(f'{s}: shot or player_games file missing, skipped')
+            continue
+        floor = MIN_FGA_SEASON
+        if s == CURRENT_SEASON:
+            floor = min_fga_current(df.attrs['gp_max'])
+            constants = {**constants, 'current_season': s, 'min_fga_current': floor}
+        payload = _write_season(out_dir, s, season_xpts(df, pooled, constants['k']), floor)
+        print(f"{s}: {len(payload['players'])} players, "
+              f"{sum('beyond' in p for p in payload['players'])} beyond chance")
+    _write_index(out_dir, constants)
     return 0
 
 
@@ -453,6 +481,8 @@ def build_current(root, cache_dir, out_dir, constants):
 def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--all', action='store_true', help='rebuild every season and recompute pooled rates')
+    parser.add_argument('--seasons', action='store_true',
+                        help="rebuild only every season's file and the index, with the stored rates")
     parser.add_argument('--games', action='store_true',
                         help="rebuild only every season's games file, with the stored rates and win model")
     parser.add_argument('--clock', action='store_true', help='rebuild only clock.json, every season, with the stored rates')
@@ -460,12 +490,13 @@ def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     started = time.time()
     if args.all:
         code = build_all(root, cache_dir, out_dir)
-    elif args.games or args.clock:
+    elif args.seasons or args.games or args.clock:
         constants = stored_constants(out_dir)
         if constants is None:
             print('no index.json with pooled rates (run build_shot_quality.py --all), nothing written')
             return 1
-        code = (build_games if args.games else build_clock)(root, cache_dir, out_dir, constants)
+        build = build_seasons if args.seasons else build_games if args.games else build_clock
+        code = build(root, cache_dir, out_dir, constants)
     elif not (os.path.exists(os.path.join(root, f'shot_data_{CURRENT_SEASON}_{CURRENT_SEASON}.csv'))
               and os.path.exists(os.path.join(root, cache_dir, f'player_games_{CURRENT_SEASON}.csv'))):
         print(f'{CURRENT_SEASON}: shot or player_games file missing, nothing to build')

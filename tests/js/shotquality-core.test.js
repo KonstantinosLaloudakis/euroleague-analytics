@@ -140,3 +140,54 @@ test('clockRows by season and zone, and with nothing to show', () => {
   assert.deepEqual(C.clockRows(CLOCK_FILE, '1999', 'all').map(r => r.n), [0, 0, 0, 0]);
   assert.deepEqual(C.clockRows(null, 'all', 'all'), []);
 });
+
+// ── Beyond chance ───────────────────────────────────────────────────────────
+// var 25 over 100 shots: the luck range is ±0.098 points a shot, ±9.8 points in total.
+const shooter = (above, beyond) => Object.assign({ fga: 100, pts: 100 + above, xpts: 100, var: 25 }, beyond ? { beyond: true } : {});
+const listOf = (inside, outside, marked) => [
+  ...Array(inside).fill(shooter(1)), ...Array(outside - marked).fill(shooter(-12)), ...Array(marked).fill(shooter(30, true))];
+const say = (inside, outside, marked, scope) => C.chanceSentence(listOf(inside, outside, marked), 1.96, scope || 'season');
+
+test('luckRange per shot, none for a row without var', () => {
+  assert.equal(C.luckRange(shooter(0), 1.96).toFixed(3), '0.098');
+  assert.equal(C.luckRange({ fga: 100 }, 1.96), null);
+  assert.equal(C.luckRange(shooter(0), undefined), null);
+});
+
+test('chanceSentence: many outside, one, several and none marked', () => {
+  assert.equal(say(127, 26, 1), '26 of 153 players are outside their luck range. About 8 would be by luck alone, so only the clearest case, 1 player, is marked Beyond chance.');
+  assert.equal(say(97, 69, 51, 'career'), 'Over whole careers, 69 of 166 players are outside their luck range. About 8 would be by luck alone, so only the 51 clearest cases are marked Beyond chance.');
+  assert.equal(say(82, 16, 0), '16 of 98 players are outside their luck range. About 5 would be by luck alone, so no one is marked Beyond chance.');
+  assert.equal(say(129, 15, 0, 'now'), 'So far this season, 15 of 144 players are outside their luck range. About 7 would be by luck alone, so no one is marked Beyond chance yet.');
+});
+
+test('chanceSentence: small lists', () => {
+  assert.equal(say(20, 0, 0), 'All 20 players are within their luck range, so no one is marked Beyond chance.');
+  assert.equal(say(0, 1, 0, 'now'), 'So far this season, the only player listed is outside their luck range. Luck alone would put about 1 player in 20 there, so no one is marked Beyond chance yet.');
+  assert.equal(say(1, 0, 0), 'The only player listed is within their luck range, so no one is marked Beyond chance.');
+  assert.equal(say(4, 1, 1), '1 of 5 players is outside their luck range. Luck alone would put about 1 player in 20 there. This one is clear enough to be marked Beyond chance.');
+  assert.equal(say(30, 3, 3), '3 of 33 players are outside their luck range. About 2 would be by luck alone. All 3 are clear enough to be marked Beyond chance.');
+});
+
+test('chanceSentence is empty for no players or a file without var', () => {
+  assert.equal(C.chanceSentence([], 1.96, 'season'), '');
+  assert.equal(C.chanceSentence([{ fga: 100, pts: 120, xpts: 100 }], 1.96, 'season'), '');
+});
+
+test('fadeSentence says how much of a hot season was kept', () => {
+  const kept = (now, next) => C.fadeSentence({ n: 96, now, next });
+  assert.equal(kept(0.1918, 0.0921), 'Players above their range kept about half of it the next season.');
+  assert.match(kept(0.2, 0.05), /kept about a quarter of it/);
+  assert.match(kept(0.2, 0.066), /kept about a third of it/);
+  assert.match(kept(0.2, 0.13), /kept about two thirds of it/);
+  assert.match(kept(0.2, -0.01), /kept none of it/);
+  assert.equal(C.fadeSentence({ n: 0, now: null, next: null }), '');
+  assert.equal(C.fadeSentence(undefined), '');
+});
+
+test('careerShotLine says beyond chance only for players marked', () => {
+  const s = { making: -0.064, pae: -204.3, rank: 160, quality: 1.052 };
+  assert.equal(C.careerShotLine(s), 'Shot-making −0.06 pts/shot · −204 points above expected (#160 since 2007-08) · shot quality 1.05 xPTS/shot');
+  assert.equal(C.careerShotLine(Object.assign({ beyond: true }, s)), 'Shot-making −0.06 pts/shot · −204 points above expected (#160 since 2007-08) · beyond chance · shot quality 1.05 xPTS/shot');
+  assert.equal(C.careerShotLine({ making: 0.01, pae: 2, rank: null, quality: 1 }), 'Shot-making +0.01 pts/shot · +2 points above expected · shot quality 1.00 xPTS/shot');
+});

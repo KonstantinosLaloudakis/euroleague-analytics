@@ -151,7 +151,51 @@
     return sortRows(rows.filter(r => r.key !== 'other'), 'diff', 'desc').concat(rows.filter(r => r.key === 'other'));
   }
 
-  const api = { clockRows, luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  // Points a shot that luck moves a player either way, 95 times in 100; null for a row without var (an older file).
+  function luckRange(r, z) {
+    return isNull(z) || isNull(r.var) || !r.fga ? null : z * Math.sqrt(r.var) / r.fga;
+  }
+
+  // What the Beyond chance marks mean for one list. scope: 'season' (finished), 'now' (being played) or 'career'.
+  function chanceSentence(rows, z, scope) {
+    const tested = rows.filter(r => luckRange(r, z) !== null);
+    const all = tested.length;
+    if (!all) return '';
+    const out = tested.filter(r => Math.abs(r.pts - r.xpts) > z * Math.sqrt(r.var)).length;
+    const marked = tested.filter(r => r.beyond).length;
+    const start = { season: '', now: 'So far this season, ', career: 'Over whole careers, ' }[scope];
+    const noOne = ', so no one is marked Beyond chance' + (scope === 'now' ? ' yet' : '') + '.';
+    const where = out ? 'outside' : 'within';
+    const who = all === 1 ? 'the only player listed is ' + where
+      : (out ? out + ' of ' + all : 'all ' + all) + ' players ' + (out === 1 ? 'is ' : 'are ') + where;
+    let text = start + who + ' their luck range';
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+    if (!out) return text + noOne;
+    const byLuck = Math.round(all / 20);
+    text += '. ' + (byLuck ? 'About ' + byLuck + ' would be by luck alone' : 'Luck alone would put about 1 player in 20 there');
+    if (!marked) return text + noOne;
+    if (marked === out) return text + '. ' + (out === 1 ? 'This one is' : 'All ' + out + ' are') + ' clear enough to be marked Beyond chance.';
+    return text + ', so only the ' + (marked === 1 ? 'clearest case, 1 player, is' : marked + ' clearest cases are') + ' marked Beyond chance.';
+  }
+
+  // How much of a hot season lasted, from index.chance.fade.
+  function fadeSentence(fade) {
+    if (!fade || !fade.n || !(fade.now > 0)) return '';
+    const kept = fade.next / fade.now;
+    const words = [[0.1, 'almost none'], [0.29, 'about a quarter'], [0.41, 'about a third'], [0.59, 'about half'],
+      [0.71, 'about two thirds'], [0.9, 'about three quarters'], [Infinity, 'almost all']];
+    const share = kept <= 0 ? 'none' : words.find(w => kept < w[0])[1];
+    return 'Players above their range kept ' + share + ' of it the next season.';
+  }
+
+  // The shot line of a Careers page, from a players.json entry.
+  function careerShotLine(s) {
+    const rank = s.rank ? ' (#' + s.rank + ' since 2007-08)' : '';
+    return 'Shot-making ' + fmtSigned(s.making, 2) + ' pts/shot · ' + fmtSigned(s.pae, 0) + ' points above expected' + rank
+      + (s.beyond ? ' · beyond chance' : '') + ' · shot quality ' + s.quality.toFixed(2) + ' xPTS/shot';
+  }
+
+  const api = { luckRange, chanceSentence, fadeSentence, careerShotLine, clockRows, luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

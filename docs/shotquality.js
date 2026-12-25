@@ -60,28 +60,46 @@ const FGA = { key: 'fga', label: 'FGA', cell: r => Number(r.fga).toLocaleString(
 
 function playerLink(code, name) { return PlayerLinks.link(name, null, { code }); }
 
+// The note under the players table about the luck range, and what the mark does not say.
+function luckNote(career) {
+  const fade = Q.fadeSentence(sq.index.chance.fade);
+  return '<p class="sq-note">Luck ±: taking the same shots, an average shooter\'s shot-making stays within this of zero 95 times in 100. '
+    + (fade ? esc(fade) + ' ' : '')
+    + 'No mark does not mean it was all luck: ' + (career ? 'even a career' : 'one season') + ' is often too short to tell. '
+    + 'The model knows only where a shot was taken: dunks and layups count in a big man\'s favour, hard shots count against others. '
+    + '<a href="about.html#beyond-chance">How it works</a>.</p>';
+}
+
 function playersView(file, requestedSort) {
   const sortKey = Q.SORTS.includes(requestedSort) ? requestedSort : Q.defaultSort(sq.state.season);
   const rows = Q.playerRows(file, sortKey);
   if (!rows.length) return '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>';
   const career = sq.state.season === 'career';
+  const c = sq.index.constants;
+  const z = (sq.index.chance || {}).z;
+  const lead = Q.chanceSentence(rows, z, career ? 'career' : sq.state.season === c.current_season ? 'now' : 'season');
   const who = { key: null, label: 'Player', left: true, cell: r => {
     const logos = career ? '' : (r.teams && r.teams.length ? r.teams : [r.team]).filter(Boolean).slice(0, 2).map(t => TeamLogos.html(t, { size: 18 })).join('');
     const span = career ? '<small>' + esc(seasonLabel(r.first)) + ' – ' + esc(seasonLabel(r.last)) + ' · ' + r.seasons + ' seasons</small>' : '';
-    return '<span class="sq-who">' + logos + '<span>' + playerLink(r.code, r.name) + span + '</span></span>';
+    const chip = r.beyond ? '<span class="sq-chip">Beyond chance</span>' : '';
+    return '<span class="sq-who">' + logos + '<span>' + playerLink(r.code, r.name) + span + chip + '</span></span>';
   } };
-  const cols = [RANK, who, MAKING, PAE, QUALITY, FGA];
+  const making = { key: MAKING.key, label: MAKING.label, cell: r => {
+    const range = Q.luckRange(r, z);
+    return MAKING.cell(r) + (range === null ? '' : '<small class="sq-range">luck ±' + range.toFixed(2) + '</small>');
+  } };
+  const cols = [RANK, who, making, PAE, QUALITY, FGA];
   if (!career) {
     cols.push({ key: 'three_share', label: '3PT share', extra: true, cell: r => pct(r.three_share) });
     cols.push({ key: 'rim_share', label: 'Rim share', extra: true, cell: r => pct(r.rim_share) });
     cols.push({ key: 'mid_share', label: 'Mid share', extra: true, cell: r => pct(r.mid_share) });
   }
-  const c = sq.index.constants;
   const thr = career
     ? 'Career: at least ' + c.min_fga_career.toLocaleString('en-US') + ' attempts over ' + c.min_seasons_career + ' or more seasons.'
     : 'Players with at least ' + (sq.state.season === c.current_season ? c.min_fga_current : c.min_fga_season) + ' attempts' + (sq.state.season === c.current_season ? ' (scaled to games played this season)' : '') + '.';
-  return table(cols, rows, { key: sortKey })
-    + '<p class="sq-note">Shot-making is points per shot above expected, from shot location alone. Points above expected is the season total. ' + thr + '</p>';
+  return (lead ? '<p class="sq-lead">' + esc(lead) + '</p>' : '') + table(cols, rows, { key: sortKey })
+    + '<p class="sq-note">Shot-making is points per shot above expected. Points above expected is the season total. ' + thr + '</p>'
+    + (lead ? luckNote(career) : '');
 }
 
 function teamsView(file) {
