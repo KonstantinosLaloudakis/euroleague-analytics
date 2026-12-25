@@ -1,0 +1,182 @@
+/* The Scouting Report page as a whole (page-harness.js). The players and numbers are made up, so nothing here changes
+   with the games being played. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { open: openPage } = require('./page-harness.js');
+
+const pl = (c, n, t, asd, used, more = {}) => Object.assign({
+  c, n, t, age: 33, s: 2040, gp: 18, mpg: 25.7, pts: 10.9, v: { asd, used, f3: 0.61, efg: 0.574, ftr: 0 }, p: { tov: 0.696, oreb: 0.14, dreb: 0.624 },
+  l: { s: 2040, v: { f3: 0.61, reb36: 4.7, ast36: 2.7, asd, used, pts36: 15.3, mpg: 25.7, p3: 0.372 } },
+}, more);
+const club = () => ({ fg3_rate: [40.7, 13, 20], efg: [57.1, 1, 20], tov_rate: [17.1, 9, 20], oreb_rate: [33, 7, 20], dreb_rate: [68.9, 8, 20], fta_rate: [33.9, 6, 20] });
+const row = k => ({ k, a: 0.036, b: 0.932, lo: -0.092, hi: 0.101, n: 439, inside: 0.8 });
+const move = (when, group, kind, n, less) => ({ when, group, kind, n, less, min: [-6.6, -17.8, -1], pts: [-4.1, -7.7, -1.8] });
+const INDEX = {
+  season: 2040, over: false,
+  players: [
+    pl('1', 'LOYD, JORDAN', 'IST', 0.68, 0.18),
+    pl('2', 'WARD, TYSON', 'OLY', 0.67, 0.18),
+    pl('3', 'JOSEPH, CORY', 'OLY', 0.6, 0.19),
+    pl('4', 'FAR, AWAY', 'OLY', 0.1, 0.3, { s: 2039 }),
+    pl('5', 'OLD, NUMBERS', 'MAD', 0.9, 0.1, { s: 2039, l: null, age: null, mpg: 12 }),
+  ],
+  clubs: { IST: club(), OLY: club(), MAD: club() },
+  sd: { asd: 0.2, used: 0.05 },
+  lasting: ['f3', 'reb36', 'ast36', 'asd', 'used', 'pts36', 'mpg', 'p3'].map(row),
+  after: ['during', 'between'].flatMap(w => ['low', 'high'].flatMap(g => [move(w, g, 'moved', w === 'during' ? 17 : 463, w === 'during' ? 17 : 347), move(w, g, 'stayed', 1432, 816)])),
+};
+const player = code => ({ c: code, seasons: [
+  { s: 2039, t: ['RED'], gp: 30, mpg: 20, asd: [3, 7], lg: 0.55, shots: [] },
+  { s: 2040, t: ['IST', 'MAD'], gp: 18, mpg: 25.7, asd: [47, 69], lg: 0.558, shots: [[-213, 75, 1], [144, 796, 0], [0, 40, 1]] },
+] });
+const FILES = { 'scouting/index.json': INDEX, 'scouting/1.json': player('1'), 'scouting/2.json': player('2'), 'scouting/5.json': player('5') };
+
+const open = (search, files, extra) => openPage({ page: 'scouting.html', body: 'sc-body' }, search, Object.assign({}, FILES, files), extra);
+const textOf = html => html.replace(/<span class="team-badge"[^>]*>[^<]*<\/span>/g, '').replace(/<title>[\s\S]*?<\/title>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const fire = (p, id, type, event) => p.el(id).listeners[type].forEach(fn => fn(Object.assign({ preventDefault() {} }, event)));
+const inner = (p, id) => (p.el(id) ? p.el(id).innerHTML : '');
+const all = p => p.body + inner(p, 'sc-one') + inner(p, 'sc-map');
+const clean = p => { assert.doesNotMatch(all(p), /undefined|NaN|>null|\bnull\b|\[object/); assert.deepEqual(p.errors, []); };
+const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
+const type = (p, text) => { p.el('sc-search').value = text; fire(p, 'sc-search', 'input', {}); };
+const pick = (p, code) => fire(p, 'sc-results', 'click', { target: { closest: () => ({ dataset: { code } }) } });
+const parts = p => ['sc-how-h', 'sc-fit-h', 'sc-beside-h', 'sc-lasts-h', 'sc-after-h'].filter(id => p.body.includes('id="' + id + '"'));
+
+test('no parameters: the league map, no pairing, no player file asked for', async () => {
+  const p = await open('');
+  assert.deepEqual(parts(p), ['sc-fit-h']);
+  assert.deepEqual(p.asked.filter(f => /^scouting\//.test(f)), ['scouting/index.json']);
+  const map = inner(p, 'sc-map');
+  assert.equal((map.match(/<circle[^>]*class="sc-dot[^"]*"/g) || []).length, 5);
+  assert.equal((map.match(/<title>/g) || []).length, 5);
+  assert.doesNotMatch(map, /<text[^>]*class="sc-name/);
+  assert.match(textOf(p.body), /pick a player/i);
+  assert.deepEqual(p.replaced, []);
+  clean(p);
+});
+
+test('player and club: five parts, the club players named, the two closest', async () => {
+  const p = await open('?player=1&team=OLY');
+  assert.deepEqual(parts(p), ['sc-how-h', 'sc-fit-h', 'sc-beside-h', 'sc-lasts-h', 'sc-after-h']);
+  const text = textOf(p.body);
+  assert.match(text, /Jordan Loyd/);
+  assert.match(text, /33, Anadolu Efes/);
+  assert.match(text, /10\.9 points 26 minutes 18 games/);
+  assert.match(text, /2040-41 so far/);
+  assert.match(text, /On this map he is closest to Ward and Joseph ?\./);
+  assert.match(inner(p, 'sc-map'), /<text[^>]*class="sc-name[^>]*>Ward</);
+  assert.match(inner(p, 'sc-map'), /<text[^>]*class="sc-name sc-him"[^>]*>Loyd</);
+  assert.match(text, /40\.7% 13th of 20 61\.0%/);
+  assert.match(text, /ahead of more than 6 in 10 listed players/);
+  assert.match(text, /0\.0%/);   // his free throws are 0, not a dash
+  assert.match(text, /439 players who changed clubs/);
+  assert.match(text, /It starts from his numbers of 2040-41 so far\./);
+  assert.match(text, /Moved during a season 17 players few cases 17 of 17 scored less\. Typical change \u22124\.1 points a game \(8 in 10 between \u22127\.7 and \u22121\.8\)/);
+  assert.match(text, /Stayed [^.]*1432 players 816 of 1432 scored less/);
+  assert.match(p.body, /about\.html#scouting/);
+  const one = textOf(inner(p, 'sc-one'));
+  assert.match(one, /68% 47 of 69 baskets/);
+  assert.match(one, /too few \(7 baskets\)/);
+  assert.match(one, /2040-41: 3 shots, 2 made/);
+  assert.equal((inner(p, 'sc-one').match(/class="sc-made"/g) || []).length, 2);
+  assert.equal((inner(p, 'sc-one').match(/class="sc-missed"/g) || []).length, 1);
+  clean(p);
+});
+
+test('a player alone: parts 1, 4 and 5 and the map without club names', async () => {
+  const p = await open('?player=1');
+  assert.deepEqual(parts(p), ['sc-how-h', 'sc-fit-h', 'sc-lasts-h', 'sc-after-h']);
+  assert.doesNotMatch(inner(p, 'sc-map'), />Ward<\/text>/);
+  assert.doesNotMatch(p.body, /closest to/);
+  clean(p);
+});
+
+test('his own club in the address is ignored and the address corrected', async () => {
+  const p = await open('?player=1&team=IST');
+  assert.deepEqual(parts(p), ['sc-how-h', 'sc-fit-h', 'sc-lasts-h', 'sc-after-h']);
+  assert.deepEqual(p.replaced, ['?player=1']);
+  assert.doesNotMatch(inner(p, 'sc-team'), /value="IST"/);
+  const q = await open('?player=nobody&team=XXX');
+  assert.deepEqual(parts(q), ['sc-fit-h']);
+  assert.deepEqual(q.replaced, ['/scouting.html']);
+});
+
+test('the index fails: the load-failed box', async () => {
+  const p = await open('?player=1', { 'scouting/index.json': null });
+  assert.match(p.body, /Couldn.{1,6}t load the data/);
+  assert.equal(p.el('sc-controls').hidden, true);
+});
+
+test('the player file fails: parts 2 to 5 are still there', async () => {
+  const p = await open('?player=1&team=OLY', { 'scouting/1.json': null });
+  assert.deepEqual(parts(p), ['sc-how-h', 'sc-fit-h', 'sc-beside-h', 'sc-lasts-h', 'sc-after-h']);
+  assert.match(inner(p, 'sc-one'), /Couldn.{1,6}t load the data/);
+  assert.match(inner(p, 'sc-map'), /<svg/);
+});
+
+test('two quick picks: a late first file does not overwrite the page', async () => {
+  const waiting = {};
+  const fetch = url => {
+    const f = url.replace(/^data\//, '');
+    const answer = data => ({ ok: true, json: async () => data });
+    if (/^scouting\/\d/.test(f)) return new Promise(done => { waiting[f] = () => done(answer(FILES[f])); });
+    return Promise.resolve(f in FILES ? answer(FILES[f]) : { ok: false, status: 404 });
+  };
+  const p = await open('', {}, { fetch });
+  type(p, 'loyd');
+  assert.match(inner(p, 'sc-results'), /data-code="1"/);
+  pick(p, '1');
+  type(p, 'ward');
+  pick(p, '2');
+  assert.deepEqual(p.replaced, ['?player=1', '?player=2']);
+  waiting['scouting/2.json']();
+  await settle();
+  const second = inner(p, 'sc-one');
+  assert.match(textOf(second), /2040-41: 3 shots/);
+  waiting['scouting/1.json']();
+  await settle();
+  assert.equal(inner(p, 'sc-one'), second);
+  assert.match(textOf(inner(p, 'sc-body')), /Tyson Ward/);
+});
+
+test('picking: from the search with Enter, from the map by dot or by the nearest tap; the club menu', async () => {
+  const p = await open('?team=OLY');
+  type(p, 'jord');
+  fire(p, 'sc-search', 'keydown', { key: 'Enter' });
+  await settle();
+  assert.deepEqual(p.replaced, ['?player=1&team=OLY']);
+  const q = await open('');
+  fire(q, 'sc-body', 'click', { target: { closest: s => (s === '[data-c]' ? { dataset: { c: '2' } } : null) } });
+  assert.deepEqual(q.replaced, ['?player=2']);
+  const r = await open('');
+  const at = /<circle[^>]*class="sc-dot[^"]*"[^>]*cx="([\d.]+)" cy="([\d.]+)"[^>]*><title>Jordan Loyd/.exec(inner(r, 'sc-map'));
+  const svg = { getBoundingClientRect: () => ({ left: 10, top: 20 }) };
+  fire(r, 'sc-body', 'click', { clientX: 10 + +at[1] + 1, clientY: 20 + +at[2], target: { closest: s => (s === 'svg.sc-role' ? svg : null) } });
+  assert.deepEqual(r.replaced, ['?player=1']);
+  /* dots lie on each other: the one nearest the tap counts, not the one on top */
+  const u = await open('');
+  fire(u, 'sc-body', 'click', { clientX: 10 + +at[1], clientY: 20 + +at[2], target: { closest: s => (s === 'svg.sc-role' ? svg : s === '[data-c]' ? { dataset: { c: '2' } } : null) } });
+  assert.deepEqual(u.replaced, ['?player=1']);
+  r.el('sc-team').value = 'OLY';
+  fire(r, 'sc-team', 'change', {});
+  assert.equal(r.replaced[r.replaced.length - 1], '?player=1&team=OLY');
+  assert.ok(inner(r, 'sc-body').includes('id="sc-beside-h"'));
+});
+
+test('last season\u2019s numbers carry their label; without a lasting season there are numbers but no ranges', async () => {
+  const p = await open('?player=5&team=OLY');
+  const text = textOf(p.body);
+  assert.match(text, /2039-40 numbers/);
+  assert.match(text, /needs 12 games, 240 minutes and 40 baskets/);
+  assert.doesNotMatch(p.body, /class="sc-range"/);
+  assert.match(text, /Threes, share of shots 61%/);
+  assert.match(text, /under 20 minutes/);
+  assert.match(text, /shown with 2039-40 numbers: Far\./);   // a club player with last season's numbers
+  clean(p);
+});
+
+test('after the final the page says the season is over', async () => {
+  const p = await open('?player=1', { 'scouting/index.json': Object.assign({}, INDEX, { over: true }) });
+  assert.match(textOf(p.body), /The 2040-41 season is over/);
+  assert.doesNotMatch(textOf(p.body), /so far/);
+});
