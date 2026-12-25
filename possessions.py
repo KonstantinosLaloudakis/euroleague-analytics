@@ -1,4 +1,5 @@
-"""Possession segmentation and free-throw trips from one prepared game (pure helpers).
+"""Possessions (the one place that says how each one started) and free-throw trips from one prepared game (pure
+helpers).
 
 Input is a game frame already run through `timeouts.prepare_game` (rows in event order). PLAYTYPE and CODETEAM are
 stripped here. `row` in every result is the positional index into that frame, so callers can look up the clock,
@@ -12,6 +13,10 @@ from timeouts import ATO_MIN_LEFT, FT_TYPES, TRIP_GAP, _is_late, row_clock
 
 MAKE_POINTS = {'2FGM': 2, '3FGM': 3, 'LAYUPMD': 2, 'DUNK': 2}
 SHOTS = {'2FGA', '2FGM', '3FGA', '3FGM', '2FGAB', '3FGAB', 'LAYUPATT', 'LAYUPMD', 'DUNK'}
+MISSES = (SHOTS - set(MAKE_POINTS)) | {'FTA'}
+STARTS = ['steal', 'turnover', 'rebound', 'score', 'other']
+# A foul (or a foul drawn) means the free throws after it are a new trip.
+FOULS = {'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'RV'}
 OFFENSIVE = SHOTS | FT_TYPES | {'TO'}
 # Rows that bound the window in which an opponent timeout counts as icing a trip.
 BOUNDARY = OFFENSIVE | {'O', 'D', 'EP', 'BP'}
@@ -36,36 +41,73 @@ def _ft_after(i, team, ptype, codes):
     return None
 
 
+def _between_free_throws(i, team, ptype, codes):
+    """Whether `team`'s rebound row `i` only sits between two free throws of one trip."""
+    def ft_next(rows):
+        for j in rows:
+            if ptype[j] in FT_TYPES and codes[j] == team:
+                return True
+            if ptype[j] in FOULS or (ptype[j] not in TRIP_GAP and not (ptype[j] == 'O' and codes[j] == team)):
+                return False
+        return False
+    return ft_next(range(i - 1, -1, -1)) and ft_next(range(i + 1, len(ptype)))
+
+
+def _lone_steal(i, team, ptype, codes, periods):
+    """Row of a steal by `team` since the last shot, free throw or turnover before row `i` (the feed sometimes
+    leaves out the turnover), or None."""
+    for j in range(i - 1, -1, -1):
+        if periods[j] != periods[i] or ptype[j] in OFFENSIVE or ptype[j] in ('EP', 'BP'):
+            return None
+        if ptype[j] == 'ST' and codes[j] == team:
+            return j
+    return None
+
+
 def game_possessions(g):
-    """Possessions of one prepared game as dicts {team, pts, ato, kind, row}, in order.
+    """Possessions of one prepared game as dicts {team, pts, ato, kind, row, start, began, missed, first_shot,
+    second}, in order.
 
     kind = how the previous possession ended: 'dead' (made basket, made last free throw, turnover without a steal
     within two rows), 'live' (defensive rebound, turnover with a steal, or an unrecorded change of team), 'start'
     (first of a period). ato = a timeout by the possession's own team between the previous possession's end and
-    its first offensive event."""
+    its first offensive event.
+
+    start = how the team got the ball: 'steal', 'turnover' (no steal), 'rebound' (defensive, also of a missed free
+    throw), 'score' (the other team's basket or last free throw) or 'other' (start of a period, or the play-by-play
+    does not show it, also when the same team goes again). began = the row of that steal, turnover, rebound, basket
+    or free throw (None for 'other'); missed = for 'rebound', the row of the missed shot or free throw (None when not
+    found). first_shot = the row of the first field-goal attempt, or None. second = points after the team's first
+    offensive rebound, None without one."""
     ptype, codes, periods = _clean(g)
     n = len(ptype)
     out = []
     cur = None
     kind = 'start'
     touts = set()
+    fresh = ('other', None, None, None)     # (start, began, missed, team that gave the ball away)
+    nxt = fresh
+    miss = None                             # (row, team) of the last miss nobody has rebounded
+    back = None                             # (row, team) of a rebound that hands the ball back to who gave it away
 
-    def close(next_kind):
-        nonlocal cur, kind, touts
+    def close(next_kind, start='other', began=None, missed=None):
+        nonlocal cur, kind, touts, nxt, miss, back
         if cur is not None:
             out.append(cur)
+            nxt = (start, began, missed, cur['team'])
             cur = None
             kind = next_kind
             touts = set()
+            miss = back = None
 
     for i in range(n):
         t, team = ptype[i], codes[i]
         if i and periods[i] != periods[i - 1]:
             close('start')
-            kind, touts = 'start', set()
+            kind, touts, nxt, miss, back = 'start', set(), fresh, None, None
         if t in ('EP', 'BP'):
             close('start')
-            kind, touts = 'start', set()
+            kind, touts, nxt, miss, back = 'start', set(), fresh, None, None
             continue
         if t == 'TOUT':
             if cur is None and team:
@@ -73,26 +115,56 @@ def game_possessions(g):
             continue
         if t in ('D', 'O'):
             if t == 'D' and cur is not None and cur['team'] != team and team:
-                close('live')
+                close('live', 'rebound', i, miss[0] if miss and miss[1] == cur['team'] else None)
+            elif t == 'D' and cur is None and team == nxt[3]:
+                back = (i, team)        # the other side's shot in between is missing
+            elif t == 'O':
+                miss = None
+                if (cur is not None and cur['team'] == team and cur['second'] is None
+                        and not _between_free_throws(i, team, ptype, codes)):
+                    cur['second'] = 0
             continue
         if t not in OFFENSIVE or not team:
             continue
         if cur is not None and cur['team'] != team:
             close('live')           # the other side's event with no recorded rebound or turnover in between
         if cur is None:
-            cur = {'team': team, 'pts': 0, 'ato': team in touts, 'kind': kind, 'row': i}
+            start, began, missed, gave = nxt
+            if team == gave:        # e.g. a technical free throw, then the same team goes on
+                start, began, missed = 'other', None, None
+                if back and back[1] == team:
+                    start, began = 'rebound', back[0]
+            if start == 'other':
+                steal = _lone_steal(i, team, ptype, codes, periods)
+                if steal is not None:
+                    start, began = 'steal', steal
+            cur = {'team': team, 'pts': 0, 'ato': team in touts, 'kind': kind, 'row': i, 'start': start,
+                   'began': began, 'missed': missed, 'first_shot': None, 'second': None}
+        if t in SHOTS and cur['first_shot'] is None:
+            cur['first_shot'] = i
+        if t in MISSES:
+            miss = (i, team)
+        pts = MAKE_POINTS.get(t, 1 if t == 'FTM' else 0)
+        cur['pts'] += pts
+        if cur['second'] is not None:
+            cur['second'] += pts
+        if pts:
+            miss = None
         if t in MAKE_POINTS:
-            cur['pts'] += MAKE_POINTS[t]
             if _ft_after(i, team, ptype, codes) is None:
-                close('dead')       # (an and-one keeps the possession open)
-        elif t in FT_TYPES:
-            if t == 'FTM':
-                cur['pts'] += 1
-            if _ft_after(i, team, ptype, codes) is None and t == 'FTM':
-                close('dead')       # last free throw made; a missed one goes to the rebound
+                close('dead', 'score', i)   # (an and-one keeps the possession open)
+        elif t == 'FTM':
+            if _ft_after(i, team, ptype, codes) is None:
+                close('dead', 'score', i)   # last free throw made; a missed one goes to the rebound
         elif t == 'TO':
-            steal = any(ptype[j] == 'ST' for j in range(max(0, i - 2), min(n, i + 3)) if j != i)
-            close('live' if steal else 'dead')
+            steals = [j for j in range(max(0, i - 2), min(n, i + 3)) if ptype[j] == 'ST']
+            # a steal by the same team, or with a shot or turnover in between, belongs to another turnover
+            theirs = [j for j in steals
+                      if codes[j] != team and not any(ptype[k] in OFFENSIVE for k in range(min(i, j) + 1, max(i, j)))]
+            if theirs:
+                close('live', 'steal', min(theirs, key=lambda j: abs(j - i)))
+            else:
+                close('live' if steals else 'dead', 'turnover', i)
     close('start')
     return out
 

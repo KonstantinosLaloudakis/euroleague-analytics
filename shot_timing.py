@@ -2,9 +2,11 @@
 
 Pure helpers (no file I/O); build_shot_quality.py writes docs/data/shots/clock.json with them.
 
-Only the previous live event and the clock are used, never anything that depends on the outcome (fouls,
-assists, blocks, dunk/layup labels, the shot file's own FASTBREAK flags). The feed has no shot clock, so
-"late" is the time since the possession started, or since the team's own offensive rebound.
+How and when the possession started comes from possessions.game_possessions. Besides that only the previous live
+event and the clock are used, never anything that depends on the outcome (fouls, assists, blocks, dunk/layup
+labels, the shot file's own FASTBREAK flags). The feed has no shot clock, so "late" is the time since the
+possession started, or since the team's own offensive rebound. A team that shoots free throws and goes on (an
+unsportsmanlike foul) starts again from there.
 
 Situations do not overlap; a shot takes the first one that fits, in the order of SITUATIONS:
 - buzzer        last 2 s of a period
@@ -17,10 +19,12 @@ Situations do not overlap; a shot takes the first one that fits, in the order of
 - other         everything else
 The definitions and what they were tested on: superpowers/reports/2026-12-23-shot-timing-check.md.
 """
+from bisect import bisect_right
+
 import pandas as pd
 
 from big_moments import _is_minute_only
-from possessions import MAKE_POINTS, SHOTS
+from possessions import SHOTS, game_possessions
 from timeouts import FT_TYPES, prepare_game, row_clock
 
 SITUATIONS = ['buzzer', 'putback', 'kickout', 'steal', 'break', 'late', 'other']
@@ -34,6 +38,7 @@ LATE_AFTER_SCORE_S = 23
 LATE_AFTER_OREB_S = 12
 MIN_TIMED = 0.5  # a season needs this share of its shots with a real clock
 JOIN = ['Gamecode', 'NUM_ANOT', 'ID_ACTION', 'code']
+STARTED = {'steal': 'steal', 'rebound': 'dreb', 'score': 'score'}   # a possession's start as situation() names it
 
 
 def _text(v):
@@ -69,42 +74,34 @@ def game_situations(game_df):
     players = [_text(x).lstrip('P') for x in g['PLAYER_ID']]
     ids = g['NUMBEROFPLAY'].tolist()
     periods, rems = row_clock(g)
+    possessions = game_possessions(g)
+    firsts = [q['row'] for q in possessions]
     out, period = [], None
-    kind, by, at, who = 'start', '', 0, ''   # previous live event: what, team, clock, player
-    poss = None                              # (how it started, team, clock)
+    oreb, by, at, who = False, '', 0, ''     # previous live event: offensive rebound?, team, clock, player
+    opened = 0                               # its clock when the current possession's first event came
+    thrown = {}                              # team -> row of its last free throw
     for i, t in enumerate(types):
         team, rem = teams[i], rems[i]
         if periods[i] != period:
-            period, poss = periods[i], None
-            kind, by, at, who = 'start', '', rem, ''
+            period = periods[i]
+            oreb, by, at, who = False, '', rem, ''
+        k = bisect_right(firsts, i) - 1
+        if k >= 0 and firsts[k] == i:
+            opened = at
         if t in SHOTS:
-            if poss is None or poss[1] != team:
-                start = {'score': 'score' if by != team else 'other', 'steal': 'steal', 'dreb': 'dreb'}.get(kind, 'other')
-                poss = (start, team, at)
-            own = kind == 'oreb' and by == team
+            q = possessions[k] if k >= 0 and possessions[k]['team'] == team else None
+            if q is None or q['row'] <= thrown.get(team, -1):   # after its own free throws the ball is put in again
+                start, since = 'other', at
+            else:
+                start = STARTED.get(q['start'], 'other')
+                since = opened if q['began'] is None else rems[q['began']]
+            own = oreb and by == team
             rebounder = 'team' if not who else 'self' if who == players[i] else 'mate'
-            out.append((ids[i], t, players[i], situation(rem, at - rem, poss[2] - rem, poss[0], own, rebounder)))
-            made = t in MAKE_POINTS
-            kind, by, at, who = 'score' if made else 'miss', team, rem, players[i]
-            if made:
-                poss = None
+            out.append((ids[i], t, players[i], situation(rem, at - rem, since - rem, start, own, rebounder)))
         elif t in FT_TYPES:
-            made = t == 'FTM'
-            kind, by, at, who = 'score' if made else 'miss', team, rem, players[i]
-            if made:
-                poss = None
-        elif t == 'O':
-            kind, by, at, who = 'oreb', team, rem, players[i]
-        elif t == 'D':
-            kind, by, at, who = 'dreb', team, rem, players[i]
-            poss = ('dreb', team, rem)
-        elif t == 'ST':
-            kind, by, at, who = 'steal', team, rem, players[i]
-            poss = ('steal', team, rem)
-        elif t == 'TO':
-            stolen = any(types[j] == 'ST' for j in range(max(0, i - 2), min(len(types), i + 3)))
-            kind, by, at, who = 'steal' if stolen else 'turnover', '', rem, ''
-            poss = None
+            thrown[team] = i
+        if t in SHOTS or t in FT_TYPES or t in ('O', 'D', 'ST', 'TO'):
+            oreb, by, at, who = t == 'O', team, rem, players[i]
     return out
 
 

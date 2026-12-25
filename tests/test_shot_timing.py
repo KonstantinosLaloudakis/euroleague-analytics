@@ -38,6 +38,26 @@ def test_situation_of_the_last_shot(rows, want):
     assert _last([('10:00', 'BP', None, None), ('09:41', '2FGA', 'CCC', 'c1')] + rows) == want
 
 
+@pytest.mark.parametrize('rows,want', [
+    # the steal belongs to AAA's turnover, not to BBB's own two rows later
+    ([('09:30', 'TO', 'AAA', 'a1'), ('09:29', 'ST', 'BBB', 'b1'), ('09:28', 'TO', 'BBB', 'b2'),
+      ('09:26', '2FGA', 'AAA', 'a2')], 'other'),
+    # the possession starts at the steal, also when its row comes first: 9 s is past a fast break
+    ([('09:30', 'ST', 'BBB', 'b1'), ('09:25', 'TO', 'AAA', 'a1'), ('09:21', '2FGA', 'BBB', 'b2')], 'other'),
+])
+def test_start_and_clock_of_the_possession(rows, want):
+    assert _last([('10:00', 'BP', None, None)] + rows) == want
+
+
+@pytest.mark.parametrize('first', ['D', '2FGM'])
+def test_after_its_own_free_throws_the_team_starts_again(first):
+    """An unsportsmanlike foul: the same possession goes on, the shot clock does not."""
+    team = 'BBB' if first == 'D' else 'AAA'
+    rows = [('09:30', first, team, 'x1'), ('09:29', 'FTM', 'BBB', 'b1'), ('09:29', 'FTA', 'BBB', 'b1')]
+    assert _last(rows + [('09:27', '2FGA', 'BBB', 'b2')]) == 'other'       # no fast break
+    assert _last(rows + [('09:09', '2FGA', 'BBB', 'b2')]) == 'other'       # 20 s after the free throws, not late
+
+
 def test_a_new_period_starts_afresh():
     g = pd.concat([_pbp([('00:05', 'ST', 'AAA', 'a1')], period=1),
                    _pbp([('09:58', '2FGA', 'AAA', 'a1')], period=2)], ignore_index=True)
