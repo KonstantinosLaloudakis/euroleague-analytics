@@ -40,38 +40,44 @@ def _text(column):
     return column.fillna('').astype(str).str.strip().to_numpy()
 
 
-def assisted(pbp):
-    """{player code: [assisted baskets, baskets]} from one season's play-by-play (Gamecode, CODETEAM, PLAYER_ID,
-    PLAYTYPE) in file order; codes without the leading P."""
+def links(pbp):
+    """[(row of a basket, row of its assist or None)] for every basket with a player code, from one season's
+    play-by-play (Gamecode, CODETEAM, PLAYER_ID, PLAYTYPE) in file order; rows are positions. The assist can be the
+    scorer's own or carry no code (feed errors)."""
     game = pbp['Gamecode'].to_numpy()
     team, player, kind = (_text(pbp[c]) for c in ('CODETEAM', 'PLAYER_ID', 'PLAYTYPE'))
 
     def is_assist(j, i):
         return kind[j] == 'AS' and game[j] == game[i] and team[j] == team[i]
 
-    out, used, open_baskets = {}, set(), []
+    out, used = [], set()
     for i, play in enumerate(kind):
-        code = player[i].removeprefix('P')
-        if play not in BASKETS or not code:
+        if play not in BASKETS or not player[i].removeprefix('P'):
             continue
-        row = out.setdefault(code, [0, 0])
-        row[1] += 1
         after = None
         for j in range(i + 1, min(i + 1 + ASSIST_ROWS, len(kind))):
             if game[j] != game[i] or kind[j] in BASKETS:
                 break
             if is_assist(j, i):
                 after = j
+                used.add(j)
                 break
-        if after is None:
-            open_baskets.append((i, row))
-        else:
-            used.add(after)
-            row[0] += 1
+        out.append((i, after))
     # only now is it known which assists the baskets before them have taken
-    for i, row in open_baskets:
-        if i and is_assist(i - 1, i) and player[i - 1] != player[i] and i - 1 not in used:
-            row[0] += 1
+    for n, (i, j) in enumerate(out):
+        if j is None and i and is_assist(i - 1, i) and player[i - 1] != player[i] and i - 1 not in used:
+            out[n] = (i, i - 1)
+    return out
+
+
+def assisted(pbp):
+    """{player code: [assisted baskets, baskets]} by `links`; codes without the leading P."""
+    player = _text(pbp['PLAYER_ID'])
+    out = {}
+    for i, j in links(pbp):
+        row = out.setdefault(player[i].removeprefix('P'), [0, 0])
+        row[0] += j is not None
+        row[1] += 1
     return out
 
 

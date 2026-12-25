@@ -80,7 +80,7 @@ def test_refresh_workflow_commits_the_coach_caches():
 def test_commit_flag_stages_the_history_pages():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     staged = re.findall(r"'docs/data/([a-z_]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
-    assert {'awards', 'clubs', 'coaches', 'local_players', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
+    assert {'assists', 'awards', 'clubs', 'coaches', 'local_players', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
 
 
 def test_impact_ratings_run_before_rapm():
@@ -136,3 +136,11 @@ def test_possession_starts_are_built_right_after_the_timeouts():
     order = _step_order()
     assert order.index('build_shot_quality.py') < order.index('build_timeouts.py')
     assert order.index('build_possession_starts.py') == order.index('build_timeouts.py') + 1
+
+
+def test_assists_are_built_right_after_the_possession_starts():
+    # they need the shot values' rates and the fetched shot files
+    order = _step_order()
+    for step in ('fetch_shot_data.py', 'build_shot_quality.py'):
+        assert order.index(step) < order.index('build_assists.py')
+    assert order.index('build_assists.py') == order.index('build_possession_starts.py') + 1
