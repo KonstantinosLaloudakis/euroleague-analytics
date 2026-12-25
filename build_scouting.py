@@ -31,7 +31,7 @@ def _roles_path(season, cache_dir):
 
 def _pbp_path(season, cache_dir):
     """The current season of the real cache is read from the same file as the lineups."""
-    if season == CURRENT_SEASON and cache_dir == CACHE_DIR:
+    if season == CURRENT_SEASON and os.path.realpath(cache_dir) == os.path.realpath(CACHE_DIR):
         return build_lineups.pbp_source(season)
     return os.path.join(cache_dir, f'pbp_{season}.csv')
 

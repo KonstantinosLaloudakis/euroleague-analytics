@@ -3,9 +3,11 @@ import json
 import os
 
 import pandas as pd
+import pytest
 
+import build_scouting
 import scouting
-from season_config import CURRENT_SEASON
+from season_config import COMPLETED_SEASONS, CURRENT_SEASON
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 CACHE = os.path.join(ROOT, 'data_cache')
@@ -57,6 +59,12 @@ def test_layups_and_dunks_are_baskets():
     assert scouting.assisted(padded) == {'009754': [1, 1]}
 
 
+@pytest.mark.parametrize('folder', [os.path.join('.', build_scouting.CACHE_DIR), os.path.abspath(build_scouting.CACHE_DIR)])
+def test_any_spelling_of_the_real_cache_reads_the_lineups_file(monkeypatch, folder):
+    monkeypatch.setattr(build_scouting.build_lineups, 'pbp_source', lambda season: 'the lineups file')
+    assert build_scouting._pbp_path(CURRENT_SEASON, folder) == 'the lineups file'
+
+
 def _roles(season):
     with open(os.path.join(CACHE, f'roles_{season}.json'), encoding='utf-8') as f:
         return json.load(f)
@@ -69,7 +77,9 @@ def test_roles_of_loyd():
 
 
 def test_league_share_of_each_season():
-    for season in range(2007, CURRENT_SEASON + 1):
+    # a new season has no file until its first games
+    current = [CURRENT_SEASON] if os.path.exists(os.path.join(CACHE, f'roles_{CURRENT_SEASON}.json')) else []
+    for season in COMPLETED_SEASONS + current:
         rows = _roles(season).values()
         share = sum(a for a, _ in rows) / sum(b for _, b in rows)
         assert 0.44 <= share <= 0.60, (season, share)
