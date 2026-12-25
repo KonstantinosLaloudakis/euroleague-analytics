@@ -153,3 +153,15 @@ def test_the_scoring_clock_is_built_right_after_the_assists():
     assert order.index('build_scoring_clock.py') == order.index('build_assists.py') + 1
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     assert 'docs/data/scoring_clock.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]
+
+
+def test_teammate_shots_are_built_right_after_the_scoring_clock():
+    # the current season's lineups and the stored shot values come first
+    order = _step_order()
+    for step in ('build_lineups.py', 'build_shot_quality.py'):
+        assert order.index(step) < order.index('build_teammate_shots.py')
+    assert order.index('build_teammate_shots.py') == order.index('build_scoring_clock.py') + 1
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert 'docs/data/teammate_shots.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]
+    flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
+    assert 'data_cache/teammate_shots_*.json' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)

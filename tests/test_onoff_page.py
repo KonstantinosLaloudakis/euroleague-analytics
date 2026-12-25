@@ -13,7 +13,7 @@ def test_onoff_page_shell_and_scripts_in_order():
     assert '<nav class="site-nav" id="site-nav" aria-label="Main"></nav>' in html
     assert re.search(r'<header class="page-head">.*id="last-updated".*</header>', html, re.S)
     order = ["names.js", "nav.js", "constants.js", "player-links.js", "team-logos.js",
-             "error-state.js", "onoff-core.js", "onoff.js", "updated-stamp.js"]
+             "error-state.js", "onoff-core.js", "teammate-shots-core.js", "onoff.js", "updated-stamp.js"]
     pos = [html.index(f'src="{s}"') for s in order]
     assert pos == sorted(pos)
 

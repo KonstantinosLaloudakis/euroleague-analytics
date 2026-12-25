@@ -46,7 +46,7 @@ game since 2007, but exports only the top lines. A full player-game table is the
     chance" mark after correction, also on the Careers line. Spec: `specs/2026-12-25-luck-label-design.md`.
   - **Assist value.** Done, as Where assists land, see below.
   - **Scoring clock.** Done (2026-12-25), see below.
-  - **Teammate lift.** Shot quality only: half against half of a season r 0.18; shot-making r -0.03, which is noise.
+  - **Teammate lift.** Done (2026-12-25), see below. Shot quality only: shot-making is noise.
   - **Role evolution.** Twins scales within a season, which hides trends.
 
 ## Skipped for now
@@ -260,3 +260,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   minutes of a career against the league, with a test of the last five. Careers only: a single season is mostly noise.
   `scoring_clock.py` / `build_scoring_clock.py` write `docs/data/scoring_clock.json`.
   Design: `superpowers/specs/2026-12-25-scoring-clock-design.md`.
+- **Better shots for teammates** (December list, "teammate lift"): a career card on the On/Off page, whether teammates get
+  better shots with a player on court, each teammate against himself. Careers and shot quality only: one season is mostly noise.
+  `teammate_shots.py` / `build_teammate_shots.py` write `docs/data/teammate_shots.json`.
+  Design: `superpowers/specs/2026-12-25-teammate-shots-design.md`.

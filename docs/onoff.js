@@ -5,6 +5,7 @@
 const OO_INDEX_URL = 'data/onoff/index.json';
 const OO_SEARCH_URL = 'data/current/search_index.json';
 const OO_HIGHLIGHTS_URL = 'data/current/highlights.json';
+const OO_TEAMMATES_URL = 'data/teammate_shots.json';
 
 const oo = {
   index: null,        // data/onoff/index.json
@@ -18,6 +19,9 @@ const oo = {
   garbage: false,     // include garbage-time stints
   gameLog: undefined, // player's game log (undefined = not tried, null = failed)
   token: 0,           // drops results of superseded loads
+  teammates: null,    // Promise of data/teammate_shots.json (null without it)
+  cardCode: null,     // player whose teammates card is drawn
+  toCard: location.hash === '#teammates',   // a link to the card: scroll to it once drawn
 };
 
 const $ = id => document.getElementById(id);
@@ -109,6 +113,7 @@ async function openPlayer(parsed) {
   const seasons = oo.index.players[parsed.code];
   const box = $('oo-content');
   const search = $('oo-search');
+  if (parsed.code !== oo.cardCode) hideTeammates();
   if (!seasons) {
     oo.state = { code: null, season: null, team: null };
     oo.rows = [];
@@ -130,6 +135,7 @@ async function openPlayer(parsed) {
   const p = OnOffCore.playerIndex(data, parsed.code);
   if (p < 0) {
     box.innerHTML = '<div class="oo-card oo-empty"><p>No lineup data for this player in ' + esc(ooSeasonLabel(season)) + '.</p></div>';
+    showTeammates(parsed.code, token);
     return;
   }
   oo.teams = OnOffCore.teamsFor(data, p);
@@ -144,6 +150,54 @@ async function openPlayer(parsed) {
   search.value = '';
   render(missing ? parsed.season : null);
   syncUrl();
+  showTeammates(parsed.code, token);   // not awaited: the page is drawn without it
+}
+
+// ── Better shots for teammates: a career card that follows the player only ────
+function hideTeammates() {
+  const box = $('teammates');
+  box.hidden = true;
+  box.innerHTML = '';
+  oo.cardCode = null;
+}
+
+async function showTeammates(code, token) {
+  if (oo.cardCode === code) return;
+  if (!oo.teammates) oo.teammates = fetchJSON(OO_TEAMMATES_URL).catch(() => null);
+  try {
+    const file = await oo.teammates;
+    const model = TeammateShotsCore.model(file, code);
+    if (token !== oo.token || !model) return;
+    const box = $('teammates');
+    box.innerHTML = teammatesHtml(model, TeammateShotsCore.markedLists(file));
+    box.hidden = false;
+    oo.cardCode = code;
+    if (oo.toCard) box.scrollIntoView();
+    oo.toCard = false;
+  } catch (e) {
+    console.warn('teammate shots card failed', e);
+  }
+}
+
+function teammatesHtml(m, lists) {
+  const title = '<h2>Better shots for teammates</h2>';
+  const list = (head, players) => (players.length ? '<div><h3>' + head + '</h3><ul>' + players.map(p =>
+    '<li><a href="onoff.html?code=' + encodeURIComponent(p.code) + '#teammates">' + esc(PlayerNames.full(p.name)) + '</a></li>').join('')
+    + '</ul></div>' : '');
+  const fold = lists ? '<details class="tm-fold"><summary>' + lists.summary + '</summary><div class="tm-lists">'
+    + list('Teammates got better shots', lists.better) + list('Teammates got worse shots', lists.worse) + '</div></details>' : '';
+  const how = ' <a href="about.html#teammate-shots">How it works</a>';
+  if (!m.listed) return title + '<p class="tm-say">' + m.line + '</p>' + fold + '<p class="tm-note">' + how + '</p>';
+  return title + '<p class="tm-sub">' + m.sub + '</p>'
+    + '<p class="tm-main"><b>' + m.lift + '</b> ' + m.unit + '</p>'
+    + '<p class="tm-luck">' + m.luck
+    + (m.beyond ? ' <a class="tm-chip" href="about.html#teammate-shots">Beyond chance</a>' : '') + '</p>'
+    + '<p class="tm-say">' + m.forty + '</p>'
+    + (m.caveat ? '<p class="tm-say">' + m.caveat + '</p>' : '')
+    + "<h3>Where the change comes from (share of teammates' shots)</h3><div class=\"tm-zones\">"
+    + m.zones.map(z => '<div class="tm-zone"><span>' + z.label + '</span><b>' + z.value + '</b></div>').join('') + '</div>'
+    + '<p class="tm-note">' + m.based + '</p>' + fold
+    + '<p class="tm-note">' + m.note + how + '</p>';
 }
 
 async function loadGameLog(code) {
@@ -211,6 +265,7 @@ function bindControls() {
   const items = () => results.querySelectorAll('.oo-result');
   const choose = code => {
     close();
+    oo.toCard = false;   // a link to the card is for the player it opened
     input.value = '';
     const has = oo.index.players[code] || [];
     const season = has.indexOf(oo.state.season) !== -1 ? oo.state.season : null;

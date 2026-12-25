@@ -141,6 +141,19 @@ def _garbage_rows(game_df, wp):
     return garbage_flags(margins, secs, wp)
 
 
+def play_rows(game_df, wp=None):
+    """(one game in play order with clean running scores, per row whether it is garbage time).
+
+    Scores are forward-filled and never go down: a row written late with a stale (lower) score must not take points back
+    from one stint and hand them to the next."""
+    game_df = in_play_order(game_df).copy()                 # file order is play order (pbp_order.py)
+    for col in ['POINTS_A', 'POINTS_B']:
+        if col in game_df.columns:
+            game_df[col] = pd.to_numeric(game_df[col], errors='coerce')
+            game_df[col] = game_df[col].ffill().fillna(0).cummax()
+    return game_df, _garbage_rows(game_df, wp)
+
+
 def extract_stints(game_df, lineup_col_a, lineup_col_b, wp=None):
     """
     Extract stints from a single game's play-by-play data.
@@ -164,16 +177,7 @@ def extract_stints_detailed(game_df, lineup_col_a, lineup_col_b, wp=None):
     team_a = lineup_col_a.replace('Lineup_', '')
     team_b = lineup_col_b.replace('Lineup_', '')
 
-    game_df = in_play_order(game_df).copy()                 # file order is play order (pbp_order.py)
-
-    # Forward-fill and clean scores. A score never goes down: a row written late with a stale
-    # (lower) score must not take points back from one stint and hand them to the next.
-    for col in ['POINTS_A', 'POINTS_B']:
-        if col in game_df.columns:
-            game_df[col] = pd.to_numeric(game_df[col], errors='coerce')
-            game_df[col] = game_df[col].ffill().fillna(0).cummax()
-
-    garbage = _garbage_rows(game_df, wp)
+    game_df, garbage = play_rows(game_df, wp)
 
     stints = []
     prev_key = None

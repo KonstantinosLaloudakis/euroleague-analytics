@@ -342,6 +342,7 @@
                 <li><a href="#quick-glossary">Quick Glossary</a></li>
                 <li><a href="#lineup-net-ratings">Lineup Net Ratings</a></li>
                 <li><a href="#on-off">On/Off</a></li>
+                <li><a href="#teammate-shots">Better Shots for Teammates</a></li>
                 <li><a href="#big-moments">Big Moments</a></li>
                 <li><a href="#impact">Impact Ratings</a></li>
                 <li><a href="#garbage-time">Garbage Time</a></li>
@@ -1026,8 +1027,37 @@
                 <li><span class="metric-name">Garbage time</span> — Left out by default, so every split, game count and minute total covers only time when the game was still live. The one exception is the coverage line, which counts every minute because it is checked against box-score minutes. Tick "Include garbage time" to add it back. See <a href="#garbage-time">Garbage Time</a>.</li>
                 <li><span class="metric-name">Small sample</span> — A split under 100 team possessions is marked "small sample"; read it as a hint, not a verdict. A split with no possessions shows a dash.</li>
                 <li><span class="metric-name">Coverage</span> — The rebuilt lineups account for about 93% to over 99% of a player's minutes, depending on the season; the rest sit in stretches where the substitutions could not be resolved. Coverage is lowest from 2008-09 to 2010-11. From 2011-12 on it is above 99%. Each player's page shows his share.</li>
+                <li><span class="metric-name">Teammates&rsquo; shots</span> &mdash; Below the results, a career card asks whether his teammates get better shots with him on court. It does not follow the season, team, filters or garbage-time switch. See <a href="#teammate-shots">Better Shots for Teammates</a>.</li>
                 <li>Like lineup ratings, these numbers are <em>raw</em>: they do not adjust for teammates or opponents (see RAPM for that), and a player who always shares the court with the same teammates is hard to separate from them.</li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- ── Better Shots for Teammates ────────────────────────── -->
+        <div class="about-section" id="teammate-shots">
+            <h3>Better Shots for Teammates</h3>
+            <p>
+                The card under the results on the <a href="onoff.html">On/Off</a> page asks one thing about a career: do a player&rsquo;s teammates get better shots with him on court than without him? A better shot is one worth more expected points from where it was taken (see <a href="#shot-quality">Shot Quality</a>). His own shots are not counted.
+            </p>
+            <ul>
+                <li><span class="metric-name">Method</span> &mdash; Each teammate is compared with himself, in the same season and club: his shots with the player on court against his shots without him, in the games in which the player was on court. The differences are added up over the career and shown per 50 teammate shots. The luck range (&plusmn;) comes from how much the difference moves from game to game.</li>
+                <li><span class="metric-name">Who is listed</span> &mdash; Players with 2,000 teammate shots with him on court and 2,000 without, since 2007-08. A season at a club counts only with 150 shots on each side. The card includes the season being played.</li>
+                <li><span class="metric-name">Beyond chance</span> &mdash; A player is marked when the difference is too large for luck, after allowing for how many players are tested.</li>
+                <li><span class="metric-name">Which shots</span> &mdash; All games count, playoffs and annulled games too; <a href="#garbage-time">garbage time</a> never does. A shot is left out when it cannot be matched to all ten players on court: at most about 5% of a season&rsquo;s shots, most from 2008-09 to 2010-11.</li>
+                <li><span class="metric-name">What is not seen</span> &mdash; How open a shot was, turnovers, free throws won and who else was on court with him. A player who nearly always shares the court with the same strong teammate cannot be fully told apart from that teammate.</li>
+            </ul>
+            <p>
+                In finished seasons, 2007-08 to 2025-26, 304 players were listed and 21 of them marked, 17 for better shots and 4 for worse. It is a small thing: the real differences between listed players are about 0.4 expected points per 50 shots (one standard deviation). Marks near the line depend on the minimum chosen. With a minimum of 3,000 shots on each side, 196 players are listed and 13 marked.
+            </p>
+            <p>
+                <strong style="color:var(--text-primary)">Why there are no single seasons.</strong> One season is mostly noise: the correlation of the difference from one season to the next is 0.19 (1,438 pairs of seasons at a club; 1 = the same order again, 0 = none), and 0.17 after a change of club (423 pairs). A career says more, but not everything lasts. We took players whose career up to then was long enough to be listed and was above its luck range: 102 seasons of 37 players (a season at two clubs counts twice). Their difference had been +1.1 and was +0.6 in that next season, both per 50 shots; it stayed above zero in 68% of them, against 58% for all players with a career that long.
+            </p>
+            <p>
+                <strong style="color:var(--text-primary)">Why it is about the shot, not whether it went in.</strong> Whether teammates then score more than expected from those spots does not repeat at all: from one season to the next it is 0.00 (1,438 pairs). So the card stops at the quality of the shot.
+            </p>
+            <p>
+                These figures are what happened, not a forecast.
+            </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 
