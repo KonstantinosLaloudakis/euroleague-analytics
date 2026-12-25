@@ -43,10 +43,10 @@ In its own element `#teammates` below `#oo-content`, `oo-card` style. It follows
 (no card). A link with `#teammates` scrolls to it once drawn, and choosing something else keeps working (`syncUrl` drops the hash).
 - Title "Better shots for teammates"; sub-line "Career, all seasons since 2007-08. Garbage time is always left out."
 - Main line: "+2.0 expected points per 50 teammate shots, with him on court against without him" with "luck alone: about ±0.6" and, when marked, the `Beyond chance` chip linked to About. Then: "Fifty shots is roughly what his teammates take in 40 minutes with him."
-- Unmarked: "This could be luck." when |d| <= r as printed; when outside: "That is outside the luck range, but among 311 players about 1 in 20 land outside by luck alone, so only the clearest cases are marked."
+- Unmarked: "This could be luck." when |d| <= r as printed; when outside: "That is outside the luck range, but among 322 players about 1 in 20 land outside by luck alone, so only the clearest cases are marked."
 - "Of every 100 teammate shots, how many more or fewer with him on court": At the rim, Threes, Mid-range, each as "+4", whole numbers with no unit, minus sign; 0 as "0". Rounded so the three add up to zero is not needed; never "-0".
-- "Based on 7,754 teammate shots with him on court and 5,978 without."
-- Fold-out "20 of 311 players are marked Beyond chance" -> two lists by name, "Teammates got better shots" and "Teammates got worse shots", links to `onoff.html?code=X#teammates`. No numbers, no ranking. None marked: no fold-out.
+- "Based on 8,031 teammate shots with him on court and 6,310 without."
+- Fold-out "22 of 322 players are marked Beyond chance" -> two lists by name, "Teammates got better shots" and "Teammates got worse shots", links to `onoff.html?code=X#teammates`. No numbers, no ranking. None marked: no fold-out.
 - Note: "Each teammate is compared with himself, in the same season and club, with this player on court and without him. Expected points come from where a shot was taken: how open it was, turnovers, free throws won
   and who else was on court are not seen. This is what happened, not a forecast." + "How it works" link.
 - Player not listed: same title and one line "No number for this player: it takes 2,000 teammate shots with him on court and 2,000 without, counting only seasons at a club with 150 of each." No fold-out of zones; the marked list may still be shown.
