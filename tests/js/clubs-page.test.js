@@ -275,3 +275,27 @@ test('only a club with a game this season links to its Team page and marks its p
   }
 });
 
+
+/* ── Local players ────────────────────────────────────────────── */
+
+test('team-season: the share of local players, with a link to the club on Local Players', async () => {
+  const at = '?team=OLY&season=2012', file = 'local_players/index.json';
+  const index = { open: null, clubs: [{ s: 2012, t: 'OLY', b: 0.526, k: 1, of: 20 }, { s: 2012, t: 'PAN', b: 0.1, k: 2, of: 20 }] };
+  const p = await open(at, { [file]: index });
+  assert.match(p.body, /<p class="cl-note" id="cl-local" hidden><\/p>/);
+  assert.equal(p.el('cl-local').hidden, false);
+  assert.equal(p.el('cl-local').innerHTML, '<a class="cl-link" href="local-players.html?season=2012&amp;team=OLY#club">Local players: 53% of minutes, 1st of 20 &rarr;</a>');
+  const running = await open(at, { [file]: Object.assign({}, index, { open: 2012 }) });
+  assert.match(running.el('cl-local').innerHTML, />Local players: 53% of minutes, 1st of 20 so far &rarr;<\/a>/);
+  assert.match((await open(at)).el('cl-local').innerHTML, />Local players: .* of minutes, \d+\w\w of \d+ &rarr;</);   // the real file
+});
+
+test('team-season without the Local Players file, or without the club’s row: no line, no error', async () => {
+  const file = 'local_players/index.json';
+  for (const index of [null, {}, { open: null, clubs: [{ s: 2012, t: 'PAN', b: 0.1, k: 2, of: 20 }] }]) {
+    const p = await open('?team=OLY&season=2012', { [file]: index });
+    assert.equal(p.el('cl-local').hidden, true, JSON.stringify(index));
+    assert.equal(p.el('cl-local').innerHTML, '');
+    assert.deepEqual(p.errors, []);
+  }
+});
