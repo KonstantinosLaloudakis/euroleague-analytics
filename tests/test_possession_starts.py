@@ -61,7 +61,9 @@ def test_minute_only_games_are_not_timed():
     assert not g['timed'] and all(r['sec'] is None for r in g['rows'])
     s = ps.season_file(2008, [g], True)
     assert s['timed'] is False and s['league']['score']['sec'] is None
-    assert all(z['quick'] is None for z in s['misses'].values())
+    assert all(z['quick'] is None and z['timed'] == 0 for z in s['misses'].values())
+    row = ps.index_file([s], False, ps.fixed_numbers([]))['seasons'][0]
+    assert all(v[2] is None for v in row['misses'].values())     # no clocks: the page leaves the season out
 
 
 def test_league_worth_leaves_out_period_ends_margin_does_not():
@@ -94,6 +96,7 @@ def test_a_game_that_does_not_add_up_is_left_out_of_the_margin_only():
     s = ps.season_file(2013, [g], False)
     assert s['teams'][A]['off']['rebound'] == [1, 2]
     assert all(v == [0, 0] for v in s['teams'][A]['margin'].values())
+    assert s['teams'][A]['g'] == 0 and s['games'] == 1    # g = the games in the margin
 
 
 def test_without_shots_there_is_no_value_and_no_shot_zone():
@@ -104,8 +107,8 @@ def test_without_shots_there_is_no_value_and_no_shot_zone():
 
 def test_misses_by_zone_with_the_share_of_quick_shots():
     s = ps.season_file(2013, [game(ROWS, SCORE, shots=SHOTS)], True)
-    assert s['misses'] == {'rim': {'n': 0, 'pts': 0, 'quick': None}, 'mid': {'n': 0, 'pts': 0, 'quick': None},
-                           'three': {'n': 1, 'pts': 2, 'quick': 1.0}, 'ft': {'n': 0, 'pts': 0, 'quick': None}}
+    none = {'n': 0, 'pts': 0, 'quick': None, 'timed': 0}
+    assert s['misses'] == {'rim': none, 'mid': none, 'three': {'n': 1, 'pts': 2, 'quick': 1.0, 'timed': 1}, 'ft': none}
 
 
 def test_annulled_games_are_left_out():
@@ -119,35 +122,36 @@ def test_medians_only_from_timed_possessions():
     minute_only = game([('2FGM', A, '09:00'), ('2FGM', B, '08:00')], {A: 2, B: 2}, gc=2)
     part = ps.season_numbers(2013, [game(ROWS, SCORE, shots=SHOTS), minute_only], True)
     assert dict(part['sec']['score']) == {20: 1, 18: 1}
-    assert part['quick'] == {'three': [1, 1]}
+    assert ps.season_numbers(2013, [game(ROWS, SCORE)], False)['sec'] == {}    # an open season gives none
 
 
 def test_index_sums_the_season_files_and_keeps_the_fixed_numbers():
     one = ps.season_file(2013, [game(ROWS, SCORE, shots=SHOTS)], True)
     two = ps.season_file(2014, [game(ROWS, SCORE)], False)
-    fixed = {'through': 2014, 'sec': {'score': 19}, 'quick': {'three': 0.5},
+    fixed = {'through': 2014, 'sec': {'score': 19},
              'stability': {'often': {}, 'worth': {}}, 'gap': 1.01}
     index = ps.index_file([two, one], True, fixed)
     assert index['starts'] == ps.STARTS and index['season'] == 2014 and index['open'] is True
     assert [r['s'] for r in index['seasons']] == [2013, 2014]
     assert index['seasons'][0]['league']['rebound'] == [1, 2]
-    assert index['seasons'][0]['misses']['three'] == [1, 2, 1.0]
+    assert index['seasons'][0]['misses']['three'] == [1, 2, 1, 1]        # quick and timed are counts
+    assert index['seasons'][1]['misses']['ft'] == [0, 0, 0, 0]           # clocks, but no free throw was missed
     a = index['all']
     assert a['league']['score'] == {'n': 4, 'pts': 0, 'sec': 19, 'x': 0.9}      # x only from the season with shots
     assert a['league']['rebound'] == {'n': 2, 'pts': 4, 'sec': None, 'x': 1.3}
     assert a['second'] == {'n': 2, 'pts': 0} and a['games'] == 2 and a['through'] == 2014
-    assert a['misses']['three'] == {'n': 1, 'pts': 2, 'quick': 0.5}
+    assert a['misses']['three'] == {'n': 1, 'pts': 2, 'quick': 1.0}      # summed from the seasons
     assert index['gap'] == 1.01 and index['stability'] == fixed['stability']
-    assert ps.fixed_from(index) == dict(fixed, sec={s: fixed['sec'].get(s) for s in ps.STARTS},
-                                        quick={'rim': None, 'mid': None, 'three': 0.5, 'ft': None})
+    assert ps.fixed_from(index) == dict(fixed, sec={s: fixed['sec'].get(s) for s in ps.STARTS})
 
 
 def test_the_medians_pool_the_seasons():
-    parts = [{'season': 2013, 'sec': {'steal': {4: 2}}, 'quick': {'rim': [4, 1]}, 'halves': [], 'gap': [2.02, 2]},
-             {'season': 2014, 'sec': {'steal': {10: 3}}, 'quick': {'rim': [4, 3]}, 'halves': [], 'gap': [1.04, 1]}]
+    parts = [{'season': 2013, 'finished': True, 'sec': {'steal': {4: 2}}, 'halves': [], 'gap': [2.02, 2]},
+             {'season': 2014, 'finished': True, 'sec': {'steal': {10: 3}}, 'halves': [], 'gap': [1.04, 1]},
+             {'season': 2015, 'finished': False, 'sec': {}, 'halves': [], 'gap': [0, 0]}]
     fixed = ps.fixed_numbers(parts)
-    assert fixed['sec']['steal'] == 10 and fixed['quick']['rim'] == 0.5
-    assert fixed['through'] == 2014 and fixed['gap'] == 1.02
+    assert fixed['sec']['steal'] == 10 and fixed['gap'] == 1.02
+    assert fixed['through'] == 2014      # the last finished season
 
 
 def test_stability_on_a_known_case():

@@ -8,8 +8,8 @@ Writes: docs/data/possession_starts/{S}.json and docs/data/possession_starts/ind
   python build_possession_starts.py --all  # every season, and the numbers only every season gives
 
 Numbers in possession_starts.py. Only --all computes the medians of all seasons, what repeats and the gap to the
-estimated possessions; the default run keeps them from the index on disk. Files are rewritten only when their bytes
-change. Trouble with the current season keeps the old files (a message, exit 0); a completed season without data
+estimated possessions, from finished seasons; the default run keeps them from the index on disk. Files are rewritten
+only when their bytes change. Trouble with the current season keeps the old files (a message, exit 0); a completed season without data
 stops --all (exit 1, nothing written).
 """
 import argparse

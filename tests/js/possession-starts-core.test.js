@@ -41,10 +41,10 @@ test('under 20 possessions there is no rate, seconds or shot value; a start that
 
 test('the sentence names the largest gap, from the numbers', () => {
   assert.equal(P.lead(P.worthRows(PLAIN)),
-    'Teams scored 1.31 points per possession after a steal and 1.10 after the opponent scores and after their own timeout: a gap of 0.21, the largest between two kinds of start.');
+    'Teams scored 1.31 points per possession after a steal and 1.10 after the opponent scores and after their own timeout: a gap of 0.21, the widest between any two kinds of start.');
   const other = league([[100, 105], [100, 113], [100, 125], [400, 440], [50, 60], [50, 80]]);   // rebounds first, steals last; "other" never counts
   assert.equal(P.lead(P.worthRows(other)),
-    'Teams scored 1.25 points per possession after a defensive rebound and 1.05 after a steal: a gap of 0.20, the largest between two kinds of start.');
+    'Teams scored 1.25 points per possession after a defensive rebound and 1.05 after a steal: a gap of 0.20, the widest between any two kinds of start.');
 });
 
 test('the sentence when the starts are level, and when there is too little to compare', () => {
@@ -84,11 +84,16 @@ test('margin rows: best first, points a game, and the parts add up to the total'
 test('the sentence for the top team, tied and early', () => {
   const name = t => 'Team ' + t;
   assert.equal(P.marginText(P.marginRows(TEAMS), name),
-    'Team BBB has the best margin, +13.3 points a game. Its largest part, +13.3, comes from possessions after a defensive rebound.');
+    'Team BBB has the best margin, +13.3 points a game. Its biggest plus, +13.3 a game, comes from possessions after a defensive rebound.');
+  const best = (k, i) => P.marginText(P.marginRows({ AAA: { g: 1, margin: margin(Array.from({ length: 6 }, (_, j) => (j === i ? [9, 4] : [1, 1]))) } }), name);
+  assert.match(best('steal', 0), / comes from possessions that start with a steal\.$/);
+  assert.match(best('timeout', 4), / comes from possessions after its own timeout\.$/);
+  assert.match(best('other', 5), / Its biggest plus, \+5\.0 a game, comes from other starts\.$/);
   assert.equal(P.marginText(P.marginRows({ DDD: TEAMS.BBB, BBB: TEAMS.BBB, CCC: TEAMS.CCC }), name),
     'Team BBB and Team DDD share the best margin, +13.3 points a game.');
   assert.equal(P.marginText(P.marginRows({ AAA: { g: 1, margin: margin(Array(6).fill([4, 4])) } }), name), 'No team has scored more than its opponents yet.');
   assert.equal(P.marginText([], name), '');
+  assert.deepEqual(P.marginRows({ AAA: { g: 0, margin: margin(Array(6).fill([0, 0])) } }), []);   // no game in the margin yet
 });
 
 test('one team: its own, its opponents\u2019 and the league\u2019s rows', () => {
@@ -104,23 +109,24 @@ test('one team: its own, its opponents\u2019 and the league\u2019s rows', () => 
 
 const zone = (n, pts, quick) => ({ n, pts, quick });
 
-test('misses over the seasons with real clocks only', () => {
-  const seasons = [{ s: 2007, misses: { rim: [500, 900, null], mid: [500, 900, null], three: [500, 900, null] } },
-    { s: 2011, misses: { rim: [100, 110, 0.4], mid: [100, 120, 0.3], three: [100, 130, 0.2], ft: [9, 9, 0.1] } },
-    { s: 2012, misses: { rim: [200, 230, 0.5], three: [50, 50, 0.3] } }];
-  const all = { rim: { quick: 0.47 }, mid: { quick: 0.3 }, three: { quick: 0.23 } };
+/* A season row's misses: possessions, points, quick first shots, timed first shots. */
+test('misses over the seasons with real clocks only, all three figures from the same rows', () => {
+  const seasons = [{ s: 2007, misses: { rim: [500, 900, null, 0], mid: [500, 900, null, 0], three: [500, 900, null, 0] } },
+    { s: 2011, misses: { rim: [100, 110, 40, 100], mid: [100, 120, 30, 100], three: [100, 130, 20, 80], ft: [9, 9, 1, 9] } },
+    { s: 2012, misses: { rim: [200, 230, 50, 100], three: [50, 50, 10, 20] } }, { s: 2013, misses: { mid: [3, 2, 0, 0] } }];
+  const all = { rim: { quick: 0.99 }, mid: { quick: 0.99 }, three: { quick: 0.99 } };   // not read
   assert.deepEqual(P.missSums({ seasons, all: { misses: all } }),
-    { seasons: [2011, 2012], zones: { rim: zone(300, 340, 0.47), mid: zone(100, 120, 0.3), three: zone(150, 180, 0.23) } });
+    { seasons: [2011, 2012, 2013], zones: { rim: zone(300, 340, 0.45), mid: zone(103, 122, 0.3), three: zone(150, 180, 0.3) } });
 });
 
 test('the answer about long rebounds reads right whichever way the numbers fall', () => {
   const say = (three, rim) => P.missText({ three, rim, mid: zone(1000, 1100, 0.3) });
   assert.equal(say(zone(1000, 1125, 0.265), zone(1000, 1136, 0.404)),
-    'No. The first shot came within 8 seconds 27% of the time after a missed three, against 40% after a miss at the rim. Points per possession were much the same: 1.13 and 1.14.');
+    'No. After a missed three (the long rebounds), 27% of first shots came within 8 seconds, against 40% after a miss at the rim. Points per possession were much the same: 1.13 and 1.14.');
   assert.equal(say(zone(1000, 1300, 0.5), zone(1000, 1100, 0.3)),
-    'Yes. The first shot came within 8 seconds 50% of the time after a missed three, against 30% after a miss at the rim. Points per possession were 1.30 after a missed three and 1.10 after a miss at the rim.');
+    'Yes. After a missed three (the long rebounds), 50% of first shots came within 8 seconds, against 30% after a miss at the rim. Points per possession were 1.30 after a missed three and 1.10 after a miss at the rim.');
   assert.equal(say(zone(1000, 1100, 0.301), zone(1000, 1100, 0.299)),
-    'No. The first shot came within 8 seconds 30% of the time both after a missed three and after a miss at the rim. Points per possession were much the same: 1.10 and 1.10.');
+    'No. After a missed three (the long rebounds) as after a miss at the rim, 30% of first shots came within 8 seconds. Points per possession were much the same: 1.10 and 1.10.');
   assert.equal(say(zone(19, 20, 0.3), zone(1000, 1100, 0.3)), 'Too few timed misses yet to say.');
   assert.equal(say(zone(100, 110, null), zone(1000, 1100, 0.3)), 'Too few timed misses yet to say.');
   assert.equal(P.missText({}), 'Too few timed misses yet to say.');
@@ -128,7 +134,8 @@ test('the answer about long rebounds reads right whichever way the numbers fall'
 
 test('what repeats is said only while the numbers say it', () => {
   const stability = (often, worth) => ({ often: { steal: often, turnover: 0.6 }, worth: { steal: worth, turnover: 0.01 } });
-  assert.match(P.stabilityText(stability(0.47, 0.11)), /^Teams differ more in how often they get each start than in what they score after it\./);
+  assert.equal(P.stabilityText(stability(0.47, 0.11)),
+    'How often a team gets each start is something it mostly keeps doing. How well it scores after it, compared with its own average, is not.');
   assert.equal(P.stabilityText(stability(0.47, 0.3)), '');
   assert.equal(P.stabilityText(stability(0.1, 0.11)), '');
   assert.equal(P.stabilityText({ often: { steal: null }, worth: { steal: null } }), '');

@@ -121,15 +121,15 @@ def test_about_on_second_chances_and_missed_shots():
         return tuple(f"{sum(f['misses'][zone]['pts'] for f in seasons) / sum(f['misses'][zone]['n'] for f in seasons):.2f}"
                      for zone in ("three", "mid", "rim"))
 
-    a = quick({zone: c["quick"] for zone, c in index["all"]["misses"].items()})
+    a = quick({zone: sum(r["misses"][zone][2] for r in rows if r["misses"][zone][2] is not None)
+               / sum(r["misses"][zone][3] for r in rows if r["misses"][zone][2] is not None)
+               for zone in ("three", "mid", "rim")})
     b = quick({zone: c["quick"] for zone, c in last["misses"].items()})
     p, q = worth(timed), worth([last])
-    if index["all"]["through"] > rows[-1]["s"]:
-        assert f"also take in games of {season(index['all']['through'])}." in text
     for line in (f"{percent(n / every)} of possessions had an offensive rebound, and from that rebound on they scored {pts / n:.2f} "
                  f"points each ({last['second']['pts'] / last['second']['n']:.2f} in {z}).",
-                 f"Since {season(timed[0]['season'])} the first shot came within 8 seconds {a[0]} of the time after a missed three, "
-                 f"{a[1]} after a miss from mid-range and {a[2]} after a miss at the rim ({b[0]}, {b[1]} and {b[2]} in {z}).",
+                 f"Since {season(timed[0]['season'])}, after a missed three (the long rebounds), {a[0]} of first shots came within 8 seconds, "
+                 f"against {a[1]} after a miss from mid-range and {a[2]} after a miss at the rim ({b[0]}, {b[1]} and {b[2]} in {z}).",
                  f"Those possessions scored {p[0]}, {p[1]} and {p[2]} points ({q[0]}, {q[1]} and {q[2]} in {z})."):
         assert line in text, line
 
@@ -142,6 +142,7 @@ def test_about_on_what_repeats_and_the_gap_to_the_pace_page():
     for line in (f"finished seasons from {season(rows[0]['s'])} to {season(rows[-1]['s'])}",
                  f"How often a team got a start repeated well: between {min(often):.2f} and {max(often):.2f}.",
                  f"What it scored after that start, compared with its own average, hardly did: {max(worth):.2f} or less.",
+                 "So how often a team gets each start is something it mostly keeps doing; how well it scores after it is not.",
                  f"the count is {abs(1 - index['gap']):.1%} {side} the estimate on average"):
         assert line in text, line
 
@@ -153,3 +154,29 @@ def test_about_states_the_rules_as_built():
                    "annulled", "The margin counts every possession", "whatever came before", "An offensive rebound keeps the possession going",
                    "only whole minutes", "does not say that the start caused the points"):
         assert phrase in text, phrase
+
+
+def test_more_games_of_the_open_season_change_nothing_about_quotes(monkeypatch):
+    """What a nightly run can change: the open season's file and row, and the sums over all seasons."""
+    index, real = data("index"), data
+    if not index["open"]:
+        pytest.skip("no season is being played")
+
+    def nightly(name):
+        d = real(name)
+        if name == "index":
+            row = d["seasons"][-1]
+            row["league"] = {k: [n * 3 + 7, pts * 2 + 1] for k, (n, pts) in row["league"].items()}
+            row["misses"] = {z: [v[0] * 3 + 7, v[1] * 2 + 1, v[3] * 3, v[3] * 3 + 500] for z, v in row["misses"].items()}
+            for cell in list(d["all"]["league"].values()):
+                cell.update(n=cell["n"] * 2, pts=cell["pts"] * 3, x=9.99)     # sec is fixed
+            d["all"]["second"] = {"n": 1, "pts": 9}
+            d["all"]["misses"] = {z: {"n": 1, "pts": 9, "quick": 0.999} for z in d["all"]["misses"]}
+        elif name == str(index["season"]):
+            raise AssertionError("About's tests read the open season's file")
+        return d
+
+    monkeypatch.setitem(globals(), "data", nightly)
+    test_about_on_each_kind_of_start()
+    test_about_on_second_chances_and_missed_shots()
+    test_about_on_what_repeats_and_the_gap_to_the_pace_page()

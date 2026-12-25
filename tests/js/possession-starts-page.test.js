@@ -13,7 +13,7 @@ const STRONG = [[30, 20], [10, 20], [70, 30], [10, 10], [2, 0], [5, 5]];
 const WEAK = STRONG.map(([a, b]) => [b, a]);
 const file = (season, pts, teams, timed) => ({ season, games: 4, timed: timed !== false, league: league(pts, timed), second: { n: 130, pts: 165 }, misses: {}, teams });
 const row = (s, pts, quick) => ({ s, league: by([100, 100, 300, 400, 50, 50].map((n, i) => [n, pts[i]])),
-  misses: { rim: [1000, 1136, quick ? 0.404 : null], mid: [1000, 1100, quick ? 0.33 : null], three: [1000, 1125, quick ? 0.265 : null] } });
+  misses: { rim: [1000, 1136, quick ? 404 : null, 1000], mid: [1000, 1100, quick ? 330 : null, 1000], three: [1000, 1125, quick ? 265 : null, 1000] } });
 const PTS = [131, 113, 345, 440, 55, 52];
 const INDEX_DATA = {
   starts: STARTS, season: 2026, open: true,
@@ -107,7 +107,22 @@ test('margin: best first, the parts beside the total, a sentence and the note', 
   assert.match(textOf(r[1]), /^Olympiacos OLY \u221221\.0/);
   assert.match(textOf(out), /Panathinaikos has the best margin/);
   assert.match(textOf(out), /may miss it by 0\.1 or 0\.2/);
-  assert.match(textOf(out), /A good defence shows up here too/);
+  assert.match(textOf(out), /because the misses it forces and rebounds start its own possessions\./);
+});
+
+test('the notes: games with play-by-play, the margin rule left to its card', async () => {
+  const notes = textOf(html(await open(''), 'ps-notes'));
+  assert.match(notes, /All games with play-by-play count, playoffs included/);
+  assert.match(notes, /A steal start follows a turnover where the ball was stolen\. Another turnover is one without a steal/);
+  assert.doesNotMatch(notes, /The margin counts every possession/);
+});
+
+test('a team with no game in the margin yet is out of the margin table but in the team menu', async () => {
+  const none = Object.assign(teamBlock(Array(6).fill([0, 0])), { g: 0 });
+  const p = await open('?team=ZAL', data({}, { 'possession_starts/2026.json': file(2026, PTS, { OLY: teamBlock(STRONG), ZAL: none }) }));
+  assert.equal(rows(html(p, 'ps-margin')).length, 1);
+  assert.match(html(p, 'ps-team'), /value="ZAL" selected/);
+  assert.doesNotMatch(everything(p), BAD);
 });
 
 test('one team: opens on the top team; per start the team, its opponents and the league', async () => {
@@ -134,9 +149,10 @@ test('changing the season and the team, and the address following', async () => 
 test('all seasons: the sums of the index, and the latest season for the teams, said so', async () => {
   const p = await open('?season=all&team=OLY');
   assert.match(textOf(html(p, 'ps-worth')), /All seasons Teams scored 2\.00 points/);
-  assert.match(textOf(html(p, 'ps-margin')), /no team table for all seasons together: this is 2026-27 so far\./);
+  assert.match(textOf(html(p, 'ps-margin')), /^Team tables show one season at a time\. 2026-27 so far /);
+  assert.equal(textOf(html(p, 'ps-margin')).split('2026-27').length, 2);
   assert.match(html(p, 'ps-team'), /value="OLY" selected/);
-  assert.match(textOf(html(p, 'ps-rows')), /this is 2026-27 so far/);
+  assert.match(textOf(html(p, 'ps-rows')), /^Team tables show one season at a time\. 2026-27 so far /);
   assert.ok(!p.asked.includes('possession_starts/2025.json'));
 });
 
@@ -144,7 +160,7 @@ test('long rebounds: the answer and three rows, over the seasons with clocks', a
   const p = await open('');
   const out = html(p, 'ps-misses');
   assert.match(textOf(out), /2025-26 to 2026-27 so far/);
-  assert.match(textOf(out), /No\. The first shot came within 8 seconds 27% of the time/);
+  assert.match(textOf(out), /No\. After a missed three \(the long rebounds\), 27% of first shots/);
   assert.match(textOf(rows(out)[0]), /^At the rim 40% 1\.14 2,000$/);
   assert.equal(rows(out).length, 3);
 });

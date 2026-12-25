@@ -22,7 +22,7 @@ const state = text => '<p class="ps-state">' + text + '</p>';
 
 /* The season whose teams are shown: there is no team table for all seasons together. */
 const teamSeason = () => (ps.season === 'all' ? ps.data.season : ps.season);
-const latestSaid = () => (ps.season === 'all' ? state(esc('There is no team table for all seasons together: this is ' + seasonText(teamSeason()) + '.')) : '');
+const latestSaid = () => (ps.season === 'all' ? state('Team tables show one season at a time.') : '');
 const waiting = season => state(ps.files.get(season) === null ? 'This season couldn\u2019t be loaded.' : 'Loading\u2026');
 
 /* ── Marks ────────────────────────────────────────────────────── */
@@ -57,7 +57,7 @@ function drawWorth() {
   $('ps-worth').innerHTML = title + '<p class="ps-say">' + esc(P.lead(rows)) + '</p>'
     + table(head, body, 'ps-worth')
     + line(P.secondText(file.second, rows)) + line(P.otherText(rows))
-    + note('Seconds = the middle number of game-clock seconds from the start to the first shot. Shot value = the points an average shooter would score from where that shot was taken, per shot.'
+    + note('Seconds = game clock from the start to the first shot; half were quicker, half slower. Shot value = the points an average shooter would score per shot from that spot.'
       + (file.timed === false ? esc(' ' + C.season(ps.season) + ' has no running game clock, so no seconds.') : ''));
 }
 
@@ -83,6 +83,8 @@ function drawYears() {
 
 /* ── Where the margin comes from ──────────────────────────────── */
 
+/* Long column heads may break in two on a narrow phone. */
+const HEADS = { turnover: 'Turn&shy;over', rebound: 'Re&shy;bound', timeout: 'Time&shy;out' };
 const marginCell = x => '<td>' + C.signed(x) + '</td>';
 
 function drawMargin() {
@@ -95,10 +97,10 @@ function drawMargin() {
   const rows = P.marginRows(file.teams);
   const body = rows.map(r => '<tr><td class="l team">' + ClubLinks.link(r.t, season, logo(r.t) + '<span class="ps-name">' + esc(teamName(r.t)) + '</span><span class="ps-code">'
     + esc(r.t) + '</span>', 'cl-link') + '</td><td class="total">' + C.signed(r.total) + '</td>' + P.STARTS.map(k => marginCell(r.parts[k])).join('') + '</tr>').join('');
-  const head = [['Team', 1], ['Total']].concat(P.STARTS.map(k => [mark(k) + ' ' + esc(N[k].short)]));
+  const head = [['Team', 1], ['Total']].concat(P.STARTS.map(k => [mark(k) + ' ' + (HEADS[k] || esc(N[k].short))]));
   $('ps-margin').innerHTML = title + '<p class="ps-say">' + esc(P.marginText(rows, teamName)) + '</p>' + table(head, body, 'ps-margin')
     + note('Points a game for minus points against. A column is the team\u2019s points after that kind of start minus its opponents\u2019 points after theirs: Rebound = after a defensive rebound, Opp. score = after the opponent scores. Every possession counts here, late and garbage time too. The total is worked out before rounding, so the rounded parts may miss it by 0.1 or 0.2. '
-      + 'A good defence shows up here too, because every miss it forces gives it a rebound to start from.');
+      + 'A good defence shows up here too, because the misses it forces and rebounds start its own possessions.');
 }
 
 /* ── One team ─────────────────────────────────────────────────── */
@@ -113,9 +115,9 @@ function drawTeam() {
     $('ps-rows').innerHTML = title + waiting(season);
     return;
   }
-  const teams = P.marginRows(file.teams).map(r => r.t);
-  const team = teams.includes(ps.team) ? ps.team : teams[0];
-  $('ps-team').innerHTML = teams.slice().sort((a, b) => teamName(a).localeCompare(teamName(b))).map(t => option(t, teamName(t), team)).join('');
+  const teams = Object.keys(file.teams), top = P.marginRows(file.teams)[0];
+  const team = teams.includes(ps.team) ? ps.team : top ? top.t : teams[0];
+  $('ps-team').innerHTML = teams.sort((a, b) => teamName(a).localeCompare(teamName(b))).map(t => option(t, teamName(t), team)).join('');
   const body = P.teamRows(file, team).map(r => startRow(r.k, cell(r.team) + cell(r.opp) + cell(r.league))).join('');
   $('ps-rows').innerHTML = title + table([['Start', 1], [esc(teamName(team))], ['Opponents'], ['League']], body, 'ps-rows');
 }
@@ -142,10 +144,10 @@ function notesHtml() {
   const first = ps.data.seasons[0].s, timed = P.missSums(ps.data).seasons[0];
   const paragraphs = [
     'A possession is one team&rsquo;s turn with the ball; an offensive rebound keeps it going. Points per possession are what the team that got the ball scored.',
-    'A possession that starts with a steal comes after the other team lost the ball to one; other turnovers had no steal. A defensive rebound can follow a missed free throw. '
-      + 'A possession after a team&rsquo;s own timeout counts as a timeout start, whatever came before.',
-    'The start tables leave out garbage time, the last 24 seconds of a period, the last 2 minutes of the 4th quarter and overtime. The margin counts every possession. '
-      + 'All games count, playoffs included, except the annulled games of 2021-22.',
+    'A steal start follows a turnover where the ball was stolen. Another turnover is one without a steal, such as an offensive foul or a ball out of bounds. '
+      + 'A defensive rebound can follow a missed free throw. A possession after a team&rsquo;s own timeout counts as a timeout start, whatever came before.',
+    'The start tables leave out garbage time, the last 24 seconds of a period, the last 2 minutes of the 4th quarter and overtime. '
+      + 'All games with play-by-play count, playoffs included, except the annulled games of 2021-22.',
     timed > first ? esc(C.season(first) + ' to ' + C.season(timed - 1) + ', and a few later games, have no running game clock, so no seconds.') : '',
     'These possessions are counted from the play-by-play. The <a href="pace.html">Pace</a> page estimates them from box scores, so the two differ a little.',
     esc(P.stabilityText(ps.data.stability)),

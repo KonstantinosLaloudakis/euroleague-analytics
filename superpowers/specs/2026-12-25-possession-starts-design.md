@@ -56,17 +56,17 @@ A possession after its own team's timeout (`ato`) is a `timeout` start on this p
 
 `{S}.json`: `season`, `games`, `timed` (false when the season has no real clocks: seconds and `quick` null),
 `league` `{start: {n, pts, sec, x}}` (`n` possessions, `pts` points in all, `sec` median, `x` mean shot value, 3 decimals),
-`second` `{n, pts}`, `misses` `{zone: {n, pts, quick}}`, and `teams`
-`{CODE: {g, off: {start: [n, pts]}, def: {start: [n, pts]}, margin: {start: [for, against]}}}`; `def` = the opponents' possessions.
+`second` `{n, pts}`, `misses` `{zone: {n, pts, quick, timed}}` (`timed` = rebound starts with a timed first shot, `quick` = the share of them within 8 s, six decimals), and `teams`
+`{CODE: {g, off: {start: [n, pts]}, def: {start: [n, pts]}, margin: {start: [for, against]}}}`; `def` = the opponents' possessions; `g` = the games in `margin`.
 
 `index.json`: `starts`, `season` (latest with a file), `open` (`season` is still being played), `seasons` newest last
-`[{s, league: {start: [n, pts]}, misses: {zone: [n, pts, quick]}}]`, `all` (`league` as in a season file, `second`, `misses`, `games`, over all files; medians over
+`[{s, league: {start: [n, pts]}, misses: {zone: [n, pts, quick, timed]}}]` (`quick` = how many of the `timed` first shots came within 8 s, null when the season has no clocks), `all` (`league` as in a season file, `second`, `misses`, `games`, over all files; medians over
 the timed seasons), `stability` `{often: {start: r}, worth: {start: r}}` (first and second half of each finished team-season's games: share of possessions with that start, and points per
 possession after it less the team's average; team-seasons with 20 possessions of that start in each half) and `gap` (counted against estimated possessions: mean of
 all possessions of a game over the formula's, finished seasons, from the official team totals).
 
-Medians, `all.league.sec`, `all.misses.quick`, `stability` and `gap` need every season's possessions, so only `--all` computes them; the default run keeps them from the index on disk and
-rebuilds the current season's file, its row in `seasons` and the sums. `all` therefore says how far its fixed numbers reach: `all.through` = the last season in them.
+`all.league.sec`, `stability` and `gap` need every season's possessions, so only `--all` computes them, from finished seasons; the default run keeps them from the index on disk and
+rebuilds the current season's file, its row in `seasons` and the sums, `all.misses.quick` among them. `all` therefore says how far its fixed numbers reach: `all.through` = the last finished season in them.
 
 `build_possession_starts.py` (Phase 2, right after `build_timeouts.py`, so after `build_shot_quality.py`) with numbers in `possession_starts.py` (pure). Default: current season and index; `--all`
 every season, under a minute. Files are rewritten only when their bytes change. No play-by-play for the current season, or none of its games usable: message, old files kept, exit 0. A completed
@@ -81,7 +81,7 @@ possessions do not add up to its final score is named in the log and left out of
    One sentence above it with the largest gap. A line under it for second chances and one for `other`.
 2. **Through the years**: points per possession after each start since 2007-08, one line each, season title on hover; legend with the same colours as the table's marks.
 3. **Where the margin comes from**: the chosen season's teams, best margin first: points a game for minus against per start, and the total. `other` included, so rows add up. One sentence
-   for the top team. A note: a good defence shows up here too, because every miss it forces gives it a rebound to start from. For "all seasons" the card shows the latest season and says so.
+   for the top team. A note: a good defence shows up here too, because the misses it forces and rebounds start its own possessions. For "all seasons" the card shows the latest season and says so.
 4. **One team** (team picker; opens on the top team): for the chosen season, per start: how often and points per possession, for the team and for its opponents, with the
    number of possessions and the league's value beside them. Under 20 possessions the rate is a dash.
 5. **Do long rebounds start fast breaks?**: rim, mid-range, three: share of first shots within 8 s, points per possession, possessions; all seasons with real clocks. The answer in one sentence, made from the numbers.

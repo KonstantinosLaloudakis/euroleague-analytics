@@ -128,12 +128,15 @@ def _quick_counts(rows):
 
 
 def _misses(rows, timed, has_shots):
-    quick = _quick_counts(rows)
+    """{zone: n, pts, quick (share of the timed first shots taken within BREAK_S), timed (how many are timed)}. The
+    share has six decimals, so that round(quick * timed) gives the count back."""
+    quick = _quick_counts(rows) if timed else {}
     out = {}
     for zone in (MISS_ZONES if has_shots else ['ft']):
         mine = [r for r in rows if r['miss'] == zone]
         n, k = quick.get(zone, (0, 0))
-        out[zone] = {'n': len(mine), 'pts': sum(r['pts'] for r in mine), 'quick': _share(k, n) if timed else None}
+        out[zone] = {'n': len(mine), 'pts': sum(r['pts'] for r in mine), 'quick': round(k / n, 6) if n else None,
+                     'timed': n}
     return out
 
 
@@ -146,9 +149,9 @@ def _teams(games):
     for g in games:
         a, b = sorted(g['score'])
         other = {a: b, b: a}
-        for t in other:
-            out.setdefault(t, {'g': 0, 'off': blank(), 'def': blank(), 'margin': blank()})['g'] += 1
         whole = adds_up(g)
+        for t in other:
+            out.setdefault(t, {'g': 0, 'off': blank(), 'def': blank(), 'margin': blank()})['g'] += whole   # margin's games
         for r in g['rows']:
             t = r['team']
             if t not in other:
@@ -201,20 +204,17 @@ def halves(season, games):
 
 
 def season_numbers(season, games, finished):
-    """One season's part of the numbers that only a run over every season gives: seconds per start and quick shots per
-    missed zone (timed seasons), and for a finished season the halves of each team-season and [sum, games] of counted
-    over estimated possessions."""
+    """One season's part of the fixed numbers, which only a run over every season gives and only finished seasons
+    enter: seconds per start (timed seasons), the halves of each team-season and [sum, games] of counted over estimated
+    possessions."""
     played = _played(season, games)
-    timed = _timed(played)
-    rows = _counted(played)
-    sec, quick = {}, {}
-    if timed:
-        for r in rows:
+    sec = {}
+    if finished and _timed(played):
+        for r in _counted(played):
             if r['sec'] is not None:
                 sec.setdefault(r['start'], Counter())[r['sec']] += 1
-        quick = _quick_counts(rows)
     ratios = [len(g['rows']) / (2 * g['formula']) for g in played if g['formula']] if finished else []
-    return {'season': season, 'sec': sec, 'quick': quick, 'halves': halves(season, games) if finished else [],
+    return {'season': season, 'finished': finished, 'sec': sec, 'halves': halves(season, games) if finished else [],
             'gap': [sum(ratios), len(ratios)]}
 
 
@@ -245,18 +245,13 @@ def stability(team_seasons):
 
 def fixed_numbers(parts):
     """The numbers of the index that the default run keeps, from the `season_numbers` of every season."""
-    sec, quick = {}, {}
+    sec = {}
     for p in parts:
         for start, hist in p['sec'].items():
             sec.setdefault(start, Counter()).update(hist)
-        for zone, (n, k) in p['quick'].items():
-            c = quick.setdefault(zone, [0, 0])
-            c[0] += n
-            c[1] += k
     total, games = (sum(p['gap'][i] for p in parts) for i in (0, 1))
-    return {'through': max((p['season'] for p in parts), default=None),
+    return {'through': max((p['season'] for p in parts if p['finished']), default=None),
             'sec': {s: _median(sec.get(s)) for s in STARTS},
-            'quick': {z: _share(quick[z][1], quick[z][0]) if z in quick else None for z in MISS_ZONES},
             'stability': stability([pair for p in parts for pair in p['halves']]),
             'gap': round(total / games, 4) if games else None}
 
@@ -265,15 +260,20 @@ def fixed_from(index):
     """The `fixed_numbers` an index file holds."""
     a = index['all']
     return {'through': a['through'], 'sec': {s: a['league'][s]['sec'] for s in STARTS},
-            'quick': {z: a['misses'].get(z, {}).get('quick') for z in MISS_ZONES},
             'stability': index['stability'], 'gap': index['gap']}
 
 
 # ── The index ────────────────────────────────────────────────────────────────
 
+def _quick_row(f, cell):
+    """A season's [quick, timed] first shots after a missed zone; quick is None when it has no real clocks."""
+    return [round((cell['quick'] or 0) * cell['timed']) if f['timed'] else None, cell['timed']]
+
+
 def index_file(files, open_, fixed):
     """index.json from the season files and the fixed numbers. `open_` = the latest season is still being played. The
-    shot value of all seasons is the mean of the seasons' values, weighted by their possessions."""
+    shot value of all seasons is the mean of the seasons' values, weighted by their possessions. A season row's misses
+    are [possessions, points, quick first shots, timed first shots]."""
     files = sorted(files, key=lambda f: f['season'])
     league = {}
     for start in STARTS:
@@ -285,14 +285,15 @@ def index_file(files, open_, fixed):
                          'x': round(sum(c['x'] * c['n'] for c in valued) / weight, 3) if weight else None}
     misses = {}
     for zone in MISS_ZONES:
-        cells = [f['misses'][zone] for f in files if zone in f['misses']]
+        cells = [(f, f['misses'][zone]) for f in files if zone in f['misses']]
         if cells:
-            misses[zone] = {'n': sum(c['n'] for c in cells), 'pts': sum(c['pts'] for c in cells),
-                            'quick': fixed['quick'].get(zone)}
+            quick = [_quick_row(f, c) for f, c in cells if f['timed']]
+            misses[zone] = {'n': sum(c['n'] for _, c in cells), 'pts': sum(c['pts'] for _, c in cells),
+                            'quick': _share(sum(k for k, _ in quick), sum(n for _, n in quick))}
     return {'starts': STARTS, 'season': files[-1]['season'], 'open': open_,
             'seasons': [{'s': f['season'],
                          'league': {s: [f['league'][s]['n'], f['league'][s]['pts']] for s in STARTS},
-                         'misses': {z: [c['n'], c['pts'], c['quick']] for z, c in f['misses'].items()}}
+                         'misses': {z: [c['n'], c['pts'], *_quick_row(f, c)] for z, c in f['misses'].items()}}
                         for f in files],
             'all': {'league': league, 'second': {k: sum(f['second'][k] for f in files) for k in ('n', 'pts')},
                     'misses': misses, 'games': sum(f['games'] for f in files), 'through': fixed['through']},

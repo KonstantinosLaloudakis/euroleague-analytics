@@ -19,9 +19,12 @@ PLAYS = [('HOM', '2FGM', '09:30', 2, 0), ('AWY', '3FGA', '09:10', 2, 0), ('HOM',
          ('HOM', '2FGM', '09:03', 4, 0)]
 
 
-def _write(tmp_path, season, gcs=(1,), box=True):
+SLOW = PLAYS[:3] + [('HOM', '2FGM', '08:50', 4, 0)]   # the shot after the rebound takes 18 seconds
+
+
+def _write(tmp_path, season, gcs=(1,), box=True, slow=()):
     rows = [(gc, i, team, ptype, clock, a, b, 1, 1, f'P{i}') for gc in gcs
-            for i, (team, ptype, clock, a, b) in enumerate(PLAYS)]
+            for i, (team, ptype, clock, a, b) in enumerate(SLOW if gc in slow else PLAYS)]
     pd.DataFrame(rows, columns=PBP_COLS).to_csv(tmp_path / f'pbp_{season}.csv', index=False)
     if box:
         pg = []
@@ -42,7 +45,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(bps, 'CURRENT_SEASON', 2015)
     monkeypatch.setattr(bps, 'pbp_source', lambda s: str(tmp_path / f'pbp_{s}.csv'))
     monkeypatch.setattr(bps.garbage_time, 'model_wp', lambda: None)
-    monkeypatch.setattr(bps, 'shot_values', lambda *a: {gc: {(1, '3FGA', '1'): (0.9, 'three')} for gc in (1, 2)})
+    monkeypatch.setattr(bps, 'shot_values', lambda *a: {gc: {(1, '3FGA', '1'): (0.9, 'three')} for gc in (1, 2, 3)})
     monkeypatch.setattr(bps.build_shot_quality, 'stored_constants', lambda d: {'k': 25})
     for s in (2013, 2014, 2015):
         _write(tmp_path, s)
@@ -63,13 +66,13 @@ def test_all_writes_every_season_and_the_index(world):
     s = read(world, '2014.json')
     assert list(s) == ['season', 'games', 'timed', 'league', 'second', 'misses', 'teams']
     assert s['season'] == 2014 and s['games'] == 1 and s['timed'] is True
-    assert s['misses']['three'] == {'n': 1, 'pts': 2, 'quick': 1.0}
+    assert s['misses']['three'] == {'n': 1, 'pts': 2, 'quick': 1.0, 'timed': 1}
     assert s['teams']['HOM']['margin']['rebound'] == [2, 0]
     index = read(world, 'index.json')
     assert list(index) == ['starts', 'season', 'open', 'seasons', 'all', 'stability', 'gap']
     assert index['season'] == 2015 and index['open'] is True
     assert [r['s'] for r in index['seasons']] == [2013, 2014, 2015]
-    assert index['all']['through'] == 2015 and index['all']['league']['rebound']['sec'] == 5
+    assert index['all']['through'] == 2014 and index['all']['league']['rebound']['sec'] == 5    # 2015 is open
 
 
 def test_a_second_run_changes_nothing(world):
@@ -84,7 +87,7 @@ def test_default_run_rebuilds_the_current_season_and_keeps_the_fixed_numbers(wor
     run(world, '--all')
     index = read(world, 'index.json')
     index['gap'], index['stability'] = 9.9, {'often': {'steal': 0.5}, 'worth': {'steal': 0.1}}
-    index['all']['through'] = 2014
+    index['all']['through'] = 2013
     index['all']['league']['rebound']['sec'] = 99
     index['all']['misses']['three']['quick'] = 0.123
     (world / 'out' / 'index.json').write_text(json.dumps(index), encoding='utf-8')
@@ -95,9 +98,31 @@ def test_default_run_rebuilds_the_current_season_and_keeps_the_fixed_numbers(wor
     assert (world / 'out' / '2013.json').read_bytes() == old
     new = read(world, 'index.json')
     assert new['gap'] == 9.9 and new['stability'] == index['stability']
-    assert new['all']['through'] == 2014 and new['all']['league']['rebound']['sec'] == 99
-    assert new['all']['misses']['three'] == {'n': 4, 'pts': 8, 'quick': 0.123}
+    assert new['all']['through'] == 2013 and new['all']['league']['rebound']['sec'] == 99
+    assert new['all']['misses']['three'] == {'n': 4, 'pts': 8, 'quick': 1.0}    # never kept: summed every run
     assert new['seasons'][-1]['league']['rebound'] == [2, 4] and new['all']['games'] == 4
+
+
+def test_a_default_run_after_new_games_moves_the_share_with_the_counts(world):
+    run(world, '--all')
+    assert read(world, 'index.json')['all']['misses']['three'] == {'n': 3, 'pts': 6, 'quick': 1.0}
+    _write(world, 2015, gcs=(1, 2), slow=(2,))
+    assert run(world) == 0
+    index = read(world, 'index.json')
+    assert index['seasons'][-1]['misses']['three'] == [2, 4, 1, 2]
+    assert index['all']['misses']['three'] == {'n': 4, 'pts': 8, 'quick': 0.75}
+
+
+def test_a_mid_season_all_does_not_move_the_fixed_numbers(world):
+    run(world, '--all')
+    before = read(world, 'index.json')
+    _write(world, 2015, gcs=(1, 2, 3), slow=(2, 3))       # most of the open season's shots are now slow
+    assert run(world, '--all') == 0
+    after = read(world, 'index.json')
+    assert after['all']['through'] == before['all']['through'] == 2014
+    assert [v['sec'] for v in after['all']['league'].values()] == [v['sec'] for v in before['all']['league'].values()]
+    assert after['stability'] == before['stability'] and after['gap'] == before['gap']
+    assert after['all']['misses']['three']['quick'] == 0.6
 
 
 @pytest.mark.parametrize('break_it, said', [
@@ -181,7 +206,8 @@ def test_a_game_that_does_not_add_up_is_named(world, capsys):
     pg.to_csv(world / 'player_games_2015.csv', index=False)
     assert run(world) == 0
     assert 'game 1 ' in capsys.readouterr().out
-    assert read(world, '2015.json')['teams']['HOM']['margin']['rebound'] == [0, 0]
+    team = read(world, '2015.json')['teams']['HOM']
+    assert team['margin']['rebound'] == [0, 0] and team['g'] == 0
 
 
 # ── The committed data ───────────────────────────────────────────────────────
@@ -211,7 +237,7 @@ def test_margins_are_the_real_point_differences():
         real = games.groupby('team')[['team_pts', 'opp_pts']].sum()
         played = games['team'].value_counts().to_dict()
         teams = _load(s)['teams']
-        # A team whose page has other games than its box scores: a game without play-by-play, or, in the season
+        # A team whose page has other games than its box scores: a game left out of the margin (no play-by-play, or possessions that do not add up), or, in the season
         # being played, box scores a round ahead of the committed page.
         short = {t for t in set(teams) | set(played) if teams.get(t, {}).get('g') != played.get(t)}
         if s != CURRENT_SEASON:

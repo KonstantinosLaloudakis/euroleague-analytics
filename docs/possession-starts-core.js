@@ -58,7 +58,7 @@
     });
   }
 
-  /* The largest gap between two kinds of start, on the figures as shown. "Other" is not a kind of start. */
+  /* The widest gap between two kinds of start, on the figures as shown. "Other" is not a kind of start. */
   function lead(rows) {
     const rated = rows.filter(r => r.k !== 'other' && r.ppp !== null).map(r => ({ k: r.k, v: points(r.ppp) }));
     if (rated.length < 2) return 'Too few possessions yet to compare the starts.';
@@ -67,7 +67,7 @@
     if (high === low) return 'Teams scored ' + high + ' points per possession after every kind of start.';
     const at = v => listed(rated.filter(r => r.v === v).map(r => NAMES[r.k].after));
     return 'Teams scored ' + high + ' points per possession ' + at(high) + ' and ' + low + ' ' + at(low) + ': a gap of '
-      + (high - low).toFixed(2) + ', the largest between two kinds of start.';
+      + (high - low).toFixed(2) + ', the widest between any two kinds of start.';
   }
 
   /* second = {n, pts}: possessions with an offensive rebound, and their points from the first one on. */
@@ -100,9 +100,10 @@
 
   /* ── Margin ─────────────────────────────────────────────────── */
 
-  /* teams of a season file -> [{t, parts: {start: points a game for minus against}, total}], best total first. */
+  /* teams of a season file -> [{t, parts: {start: points a game for minus against}, total}], best total first. g = the
+     games in the margin; a team without one is left out. */
   function marginRows(teams) {
-    return Object.keys(teams).map(t => {
+    return Object.keys(teams).filter(t => teams[t].g > 0).map(t => {
       const { g, margin } = teams[t];
       const parts = {};
       STARTS.forEach(k => {
@@ -114,6 +115,10 @@
     }).sort((a, b) => b.total - a.total || a.t.localeCompare(b.t));
   }
 
+  /* Where the points of a margin's part come from. */
+  const comesFrom = k => (k === 'other' ? 'other starts'
+    : 'possessions ' + (k === 'steal' ? 'that start with a steal' : k === 'timeout' ? 'after its own timeout' : NAMES[k].after));
+
   /* One sentence about the best margin. name = team code -> name. */
   function marginText(rows, name) {
     if (!rows.length) return '';
@@ -124,8 +129,8 @@
     const { t, parts } = top[0];
     const k = STARTS.reduce((a, b) => (parts[b] > parts[a] ? b : a));
     const most = C.signed(parts[k]);
-    return name(t) + ' has the best margin, ' + best + ' points a game.' + (most.startsWith('+')
-      ? ' Its largest part, ' + most + ', comes from possessions ' + (k === 'steal' ? 'that start with a steal' : NAMES[k].after) + '.' : '');
+    return name(t) + ' has the best margin, ' + best + ' points a game.'
+      + (most.startsWith('+') ? ' Its biggest plus, ' + most + ' a game, comes from ' + comesFrom(k) + '.' : '');
   }
 
   /* ── One team ───────────────────────────────────────────────── */
@@ -152,21 +157,25 @@
 
   const ZONES = ['rim', 'mid', 'three'];
 
-  /* Possessions and points of the seasons that have a quick share (real clocks), and the share the index works out over them. */
+  /* Possessions, points and the share of quick first shots, all summed over the same rows: the seasons with real
+     clocks. A row's misses are [possessions, points, quick, timed]. */
   function missSums(index) {
-    const seasons = [], zones = {};
+    const seasons = [], sums = {};
     index.seasons.forEach(r => {
       let timed = false;
       ZONES.forEach(z => {
         const v = r.misses[z];
         if (!v || v[2] === null) return;
-        const all = index.all.misses[z];
-        const out = zones[z] || (zones[z] = { n: 0, pts: 0, quick: all ? all.quick : null });
-        out.n += v[0];
-        out.pts += v[1];
+        const out = sums[z] || (sums[z] = [0, 0, 0, 0]);
+        v.forEach((x, i) => { out[i] += x; });
         timed = true;
       });
       if (timed) seasons.push(r.s);
+    });
+    const zones = {};
+    Object.keys(sums).forEach(z => {
+      const [n, pts, quick, shots] = sums[z];
+      zones[z] = { n, pts, quick: shots ? quick / shots : null };
     });
     return { seasons, zones };
   }
@@ -177,9 +186,10 @@
     if (![three, rim].every(z => z && z.n >= MIN && z.quick !== null)) return 'Too few timed misses yet to say.';
     const q = percent(three.quick), qRim = percent(rim.quick);
     const p = points(three.pts / three.n), pRim = points(rim.pts / rim.n);
-    const first = 'The first shot came within 8 seconds ' + q + ' of the time ';
-    const shots = q === qRim ? 'No. ' + first + 'both after a missed three and after a miss at the rim.'
-      : (parseFloat(q) > parseFloat(qRim) ? 'Yes. ' : 'No. ') + first + 'after a missed three, against ' + qRim + ' after a miss at the rim.';
+    const after = 'After a missed three (the long rebounds)';
+    const shots = q === qRim ? 'No. ' + after + ' as after a miss at the rim, ' + q + ' of first shots came within 8 seconds.'
+      : (parseFloat(q) > parseFloat(qRim) ? 'Yes. ' : 'No. ') + after + ', ' + q + ' of first shots came within 8 seconds, against ' + qRim
+        + ' after a miss at the rim.';
     return shots + (Math.abs(p - pRim) < 0.045 ? ' Points per possession were much the same: ' + p + ' and ' + pRim + '.'
       : ' Points per possession were ' + p + ' after a missed three and ' + pRim + ' after a miss at the rim.');
   }
@@ -191,8 +201,7 @@
     const values = block => STARTS.filter(k => k !== 'other').map(k => block[k]).filter(v => v !== null && v !== undefined);
     const often = values(stability.often), worth = values(stability.worth);
     if (!often.length || !worth.length || Math.min(...often) < 0.3 || Math.max(...worth) >= 0.2) return '';
-    return 'Teams differ more in how often they get each start than in what they score after it. How often a team got a start in the first half '
-      + 'of its games mostly showed again in the second half. What it scored after that start, compared with its own average, hardly did.';
+    return 'How often a team gets each start is something it mostly keeps doing. How well it scores after it, compared with its own average, is not.';
   }
 
   const api = { STARTS, NAMES, parseQuery, url, points, percent, worthRows, lead, secondText, otherText, yearLines, marginRows, marginText,
