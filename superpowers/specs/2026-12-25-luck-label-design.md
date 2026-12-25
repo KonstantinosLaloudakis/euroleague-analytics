@@ -7,10 +7,10 @@ Approved by the owner on 2026-12-25 ("go with your picks and merge when clean").
 Shot-making (points per shot above what the shot locations predict) is partly luck. Readers cannot see how much. Probe over all seasons, stored rates:
 
 - 2025-26: 26 of 153 qualifying players lie outside the range luck gives 95 times in 100; about 8 would by luck alone; 1 (Ndiaye) stands after correcting for testing that many.
-  2026-27 so far: 15 of 144, none stands.
-- Careers (1,000+ attempts, 3+ seasons): 50 of 166 stand, 38 above and 12 below.
+  2026-27 so far: 15 of 149, none stands.
+- Careers (1,000+ attempts, 3+ seasons, 2026-27 so far included): 51 of 167 stand, 39 above and 12 below.
 - Players above expected but inside their range were above again the next season 66% of the time: "could be chance" would mislead, so nobody is called that.
-- Players above their range kept about half of it the next season (106 pairs: +0.19, then +0.09).
+- Players above their range kept about half of it the next season (96 pairs of finished seasons: +0.19, then +0.09).
 
 ## The numbers
 
