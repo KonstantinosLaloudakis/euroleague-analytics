@@ -21,6 +21,7 @@ function element() {
       if (!parts.has(sel)) parts.set(sel, element());
       return parts.get(sel);
     },
+    get parentElement() { return el.parent || (el.parent = element()); },
     querySelectorAll: () => [], scrollIntoView(how) { (el.scrolls || (el.scrolls = [])).push(how); }, remove() {}, focus() { el.focused = true; }, blur() { el.focused = false; el.blurred = true; },
   };
   return el;

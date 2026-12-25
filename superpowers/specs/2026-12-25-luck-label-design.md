@@ -33,8 +33,8 @@ Shot-making (points per shot above what the shot locations predict) is partly lu
 
 - Under the shot-making number, small: "luck ±0.14" (the range). Beside or under the name a chip "Beyond chance" for those it applies to; it also reads right for negative numbers.
 - One sentence above the table, from the data: "26 of 153 players are outside their luck range. About 8 would be by luck alone, so only the clearest case, 1 player, is marked Beyond chance."
-  Forms for none, one and many, for the season being played, and for Career.
-- In the note: what the range is; that hot seasons fade ("Players above their range kept about half of it the next season", from `fade`); that no mark does not mean luck, one season is often too short to tell; that the model knows
+  Forms for none, one, all marked and many; the season being played reads like any season; Career starts "Over whole careers,".
+- In the note: what the range is; that the mark can be for shooting above or below expected; that hot seasons fade ("After a season above their range, players kept about half of that shot-making in the next one", from `fade`); that no mark does not mean luck, one season is often too short to tell; that the model knows
   only where a shot was taken: dunks and layups count for big men, hard shots against others; link to About.
 - Not on teams, not on the best-seasons lists (League / all-time lists): picking the best of thousands of seasons needs another test.
 - 360 px: no sideways page scroll, the shot-making column and the chip readable, text at least 12 px for anything new.

@@ -287,6 +287,7 @@ def test_luck_fields_in_season_index_and_players_files(tmp_path, monkeypatch):
     for c in index['career']:
         seasons = [r for s in SEASONS for r in _load(d, f'{s}.json')['players'] if r['code'] == c['code']]
         assert c['var'] == pytest.approx(sum(r['var'] for r in seasons), abs=0.002)
+    assert not any({'var', 'beyond'} & set(r) for r in index['seasons_best'] + index['quality_best'])
     done = {s: _load(d, f'{s}.json')['players'] for s in SEASONS if s != CURRENT_SEASON}
     assert index['chance'] == bsq.sq.chance_summary(done)
 

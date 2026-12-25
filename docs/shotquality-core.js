@@ -156,19 +156,18 @@
     return isNull(z) || isNull(r.var) || !r.fga ? null : z * Math.sqrt(r.var) / r.fga;
   }
 
-  // What the Beyond chance marks mean for one list. scope: 'season' (finished), 'now' (being played) or 'career'.
-  function chanceSentence(rows, z, scope) {
+  // What the Beyond chance marks mean for one list: a season's qualifiers, or (career) the ranked careers.
+  function chanceSentence(rows, z, career) {
     const tested = rows.filter(r => luckRange(r, z) !== null);
     const all = tested.length;
     if (!all) return '';
     const out = tested.filter(r => Math.abs(r.pts - r.xpts) > z * Math.sqrt(r.var)).length;
     const marked = tested.filter(r => r.beyond).length;
-    const start = { season: '', now: 'So far this season, ', career: 'Over whole careers, ' }[scope];
-    const noOne = ', so no one is marked Beyond chance' + (scope === 'now' ? ' yet' : '') + '.';
+    const noOne = ', so no one is marked Beyond chance.';
     const where = out ? 'outside' : 'within';
     const who = all === 1 ? 'the only player listed is ' + where
       : (out ? out + ' of ' + all : 'all ' + all) + ' players ' + (out === 1 ? 'is ' : 'are ') + where;
-    let text = start + who + ' their luck range';
+    let text = (career ? 'Over whole careers, ' : '') + who + ' their luck range';
     text = text.charAt(0).toUpperCase() + text.slice(1);
     if (!out) return text + noOne;
     const byLuck = Math.round(all / 20);
@@ -183,9 +182,9 @@
     if (!fade || !fade.n || !(fade.now > 0)) return '';
     const kept = fade.next / fade.now;
     const words = [[0.1, 'almost none'], [0.29, 'about a quarter'], [0.41, 'about a third'], [0.59, 'about half'],
-      [0.71, 'about two thirds'], [0.9, 'about three quarters'], [Infinity, 'almost all']];
+      [0.71, 'about two thirds'], [0.9, 'about three quarters'], [1, 'almost all'], [Infinity, 'all']];
     const share = kept <= 0 ? 'none' : words.find(w => kept < w[0])[1];
-    return 'Players above their range kept ' + share + ' of it the next season.';
+    return 'After a season above their range, players kept ' + share + ' of that shot-making in the next one.';
   }
 
   // The shot line of a Careers page, from a players.json entry.

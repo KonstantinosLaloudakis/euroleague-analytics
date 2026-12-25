@@ -64,6 +64,7 @@ function playerLink(code, name) { return PlayerLinks.link(name, null, { code });
 function luckNote(career) {
   const fade = Q.fadeSentence(sq.index.chance.fade);
   return '<p class="sq-note">Luck ±: taking the same shots, an average shooter\'s shot-making stays within this of zero 95 times in 100. '
+    + 'The mark can be for shooting above or below expected. '
     + (fade ? esc(fade) + ' ' : '')
     + 'No mark does not mean it was all luck: ' + (career ? 'even a career' : 'one season') + ' is often too short to tell. '
     + 'The model knows only where a shot was taken: dunks and layups count in a big man\'s favour, hard shots count against others. '
@@ -77,7 +78,7 @@ function playersView(file, requestedSort) {
   const career = sq.state.season === 'career';
   const c = sq.index.constants;
   const z = (sq.index.chance || {}).z;
-  const lead = Q.chanceSentence(rows, z, career ? 'career' : sq.state.season === c.current_season ? 'now' : 'season');
+  const lead = Q.chanceSentence(rows, z, career);
   const who = { key: null, label: 'Player', left: true, cell: r => {
     const logos = career ? '' : (r.teams && r.teams.length ? r.teams : [r.team]).filter(Boolean).slice(0, 2).map(t => TeamLogos.html(t, { size: 18 })).join('');
     const span = career ? '<small>' + esc(seasonLabel(r.first)) + ' – ' + esc(seasonLabel(r.last)) + ' · ' + r.seasons + ' seasons</small>' : '';

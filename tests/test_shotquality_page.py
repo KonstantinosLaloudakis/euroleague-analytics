@@ -92,8 +92,8 @@ def test_clock_card_and_about():
 
 
 def test_about_beyond_chance_figures():
-    """About names the season its figures go up to, so they are computed from the seasons up to that one only:
-    neither the season being played nor a rollover can change them."""
+    """About names the season its figures go up to, so they are computed from the seasons up to that one only. The
+    nightly run cannot change them; `build_shot_quality.py --all` can, slightly (it pools every season's shots)."""
     import json
     import shot_quality as sq
     html = _read("about.html")
@@ -130,4 +130,13 @@ def test_about_beyond_chance_figures():
     fade, again = chance["fade"], chance["again"]
     assert (f"+{fade['now']:.2f} points a shot, then +{fade['next']:.2f} in the next one ({fade['n']} pairs") in text
     assert f"{round(again['share'] * 100)}% of the time ({again['n']} pairs)" in text
+
+    # the comparison: below expected but inside the range, and above it the next season
+    low = []
+    for s, rows in seasons.items():
+        following = {r["code"]: r for r in seasons.get(s + 1, []) if r["q"]}
+        low += [following[r["code"]]["making"] > 0 for r in rows if r["q"] and r["code"] in following
+                and -sq.luck_range(r["var"], r["fga"]) <= r["making"] < 0]
+    assert (f"below expected but inside their range were above expected the next season "
+            f"{round(100 * sum(low) / len(low))}% of the time ({len(low)} pairs)") in text
     assert not re.search(r"proven|lucky player|could be chance|\bskill\b|\breal\b", text, re.I)

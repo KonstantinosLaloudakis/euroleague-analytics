@@ -146,7 +146,7 @@ test('clockRows by season and zone, and with nothing to show', () => {
 const shooter = (above, beyond) => Object.assign({ fga: 100, pts: 100 + above, xpts: 100, var: 25 }, beyond ? { beyond: true } : {});
 const listOf = (inside, outside, marked) => [
   ...Array(inside).fill(shooter(1)), ...Array(outside - marked).fill(shooter(-12)), ...Array(marked).fill(shooter(30, true))];
-const say = (inside, outside, marked, scope) => C.chanceSentence(listOf(inside, outside, marked), 1.96, scope || 'season');
+const say = (inside, outside, marked, career) => C.chanceSentence(listOf(inside, outside, marked), 1.96, career);
 
 test('luckRange per shot, none for a row without var', () => {
   assert.equal(C.luckRange(shooter(0), 1.96).toFixed(3), '0.098');
@@ -156,31 +156,29 @@ test('luckRange per shot, none for a row without var', () => {
 
 test('chanceSentence: many outside, one, several and none marked', () => {
   assert.equal(say(127, 26, 1), '26 of 153 players are outside their luck range. About 8 would be by luck alone, so only the clearest case, 1 player, is marked Beyond chance.');
-  assert.equal(say(97, 69, 51, 'career'), 'Over whole careers, 69 of 166 players are outside their luck range. About 8 would be by luck alone, so only the 51 clearest cases are marked Beyond chance.');
+  assert.equal(say(97, 69, 51, true), 'Over whole careers, 69 of 166 players are outside their luck range. About 8 would be by luck alone, so only the 51 clearest cases are marked Beyond chance.');
   assert.equal(say(82, 16, 0), '16 of 98 players are outside their luck range. About 5 would be by luck alone, so no one is marked Beyond chance.');
-  assert.equal(say(129, 15, 0, 'now'), 'So far this season, 15 of 144 players are outside their luck range. About 7 would be by luck alone, so no one is marked Beyond chance yet.');
 });
 
 test('chanceSentence: small lists', () => {
   assert.equal(say(20, 0, 0), 'All 20 players are within their luck range, so no one is marked Beyond chance.');
-  assert.equal(say(0, 1, 0, 'now'), 'So far this season, the only player listed is outside their luck range. Luck alone would put about 1 player in 20 there, so no one is marked Beyond chance yet.');
+  assert.equal(say(0, 1, 0), 'The only player listed is outside their luck range. Luck alone would put about 1 player in 20 there, so no one is marked Beyond chance.');
   assert.equal(say(1, 0, 0), 'The only player listed is within their luck range, so no one is marked Beyond chance.');
   assert.equal(say(4, 1, 1), '1 of 5 players is outside their luck range. Luck alone would put about 1 player in 20 there. This one is clear enough to be marked Beyond chance.');
   assert.equal(say(30, 3, 3), '3 of 33 players are outside their luck range. About 2 would be by luck alone. All 3 are clear enough to be marked Beyond chance.');
 });
 
 test('chanceSentence is empty for no players or a file without var', () => {
-  assert.equal(C.chanceSentence([], 1.96, 'season'), '');
-  assert.equal(C.chanceSentence([{ fga: 100, pts: 120, xpts: 100 }], 1.96, 'season'), '');
+  assert.equal(C.chanceSentence([], 1.96), '');
+  assert.equal(C.chanceSentence([{ fga: 100, pts: 120, xpts: 100 }], 1.96), '');
 });
 
 test('fadeSentence says how much of a hot season was kept', () => {
   const kept = (now, next) => C.fadeSentence({ n: 96, now, next });
-  assert.equal(kept(0.1918, 0.0921), 'Players above their range kept about half of it the next season.');
-  assert.match(kept(0.2, 0.05), /kept about a quarter of it/);
-  assert.match(kept(0.2, 0.066), /kept about a third of it/);
-  assert.match(kept(0.2, 0.13), /kept about two thirds of it/);
-  assert.match(kept(0.2, -0.01), /kept none of it/);
+  const says = share => 'After a season above their range, players kept ' + share + ' of that shot-making in the next one.';
+  [[0.1, 'about half'], [-0.01, 'none'], [0.01, 'almost none'], [0.05, 'about a quarter'], [0.066, 'about a third'],
+    [0.13, 'about two thirds'], [0.15, 'about three quarters'], [0.19, 'almost all'], [0.25, 'all']]
+    .forEach(([next, share]) => assert.equal(kept(0.2, next), says(share)));
   assert.equal(C.fadeSentence({ n: 0, now: null, next: null }), '');
   assert.equal(C.fadeSentence(undefined), '');
 });
