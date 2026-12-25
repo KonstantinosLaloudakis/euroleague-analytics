@@ -10,6 +10,7 @@ from collections import namedtuple
 
 import pandas as pd
 
+import play_codes
 from big_moments import _is_minute_only
 from timeouts import ATO_MIN_LEFT, FT_TYPES, TRIP_GAP, _is_late, row_clock
 
@@ -18,7 +19,7 @@ SHOTS = {'2FGA', '2FGM', '3FGA', '3FGM', '2FGAB', '3FGAB', 'LAYUPATT', 'LAYUPMD'
 MISSES = (SHOTS - set(MAKE_POINTS)) | {'FTA'}
 STARTS = ['steal', 'turnover', 'rebound', 'score', 'other']
 # A foul (or a foul drawn) means the free throws after it are a new trip.
-FOULS = {'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'RV'}
+FOULS = play_codes.FOULS | {'RV'}
 OFFENSIVE = SHOTS | FT_TYPES | {'TO'}
 # What is known about the next possession when one ends; `gave` = the team that gave the ball away.
 Handover = namedtuple('Handover', 'start began missed gave')

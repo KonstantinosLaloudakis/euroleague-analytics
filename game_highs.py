@@ -10,6 +10,7 @@ types; they are counted like the modern ones.
 import os
 from datetime import date
 
+import play_codes
 from pbp_games import REPLAY_DIR, finish_rows, mode_value, rank_by, season_span
 
 OUT_PATH = os.path.join('docs', 'data', 'current', 'game_highs.json')
@@ -20,7 +21,8 @@ SHOT_POINTS = {'2FGM': 2, 'DUNK': 2, 'LAYUPMD': 2, '3FGM': 3, 'FTM': 1}
 REBOUNDS = {'D', 'O'}
 PIR_PLUS = {'D', 'O', 'AS', 'ST', 'FV', 'RV'}          # rebounds, assists, steals, blocks, fouls drawn
 MISSES = {'2FGA', '3FGA', 'FTA', '2FGAB', '3FGAB', 'LAYUPATT'}
-FOULS = {'CM', 'OF', 'CMT', 'CMU', 'CMD', 'CMTI', 'C', 'B'}
+# The official PIR does not count the fighting rows: they repeat a disqualification.
+FOULS = (play_codes.FOULS - play_codes.FIGHTING) | {'OF'}
 PIR_MINUS = MISSES | FOULS | {'TO', 'AG'}             # + turnovers, shots blocked
 
 

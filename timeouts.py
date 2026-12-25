@@ -9,6 +9,7 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 
+import play_codes
 from big_moments import _is_minute_only
 from lineup_utils import _clock_step
 from pbp_order import in_play_order
@@ -23,7 +24,7 @@ NO_PRIOR_K = 20         # a coach's own no-timeout mean per bucket is shrunk tow
 FT_TYPES = {'FTM', 'FTA'}
 # Dead-ball rows that can sit between a basket and the scorer's free throws of the same trip: fouls, foul drawn,
 # substitutions, timeouts, assists, coach's challenges.
-TRIP_GAP = {'', 'AS', 'RV', 'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'IN', 'OUT', 'TOUT', 'TOUT_TV', 'CCH'}
+TRIP_GAP = play_codes.FOULS | {'', 'AS', 'RV', 'IN', 'OUT', 'TOUT', 'TOUT_TV', 'CCH'}
 # Live-ball rows by either team: after the trip, the first one ends the victim's timeout window (a later timeout
 # comes after the victim has used a possession, so the point counts as no timeout). The victim's free throws too.
 LIVE_BALL = {'2FGA', '2FGM', '3FGA', '3FGM', '2FGAB', '3FGAB', 'LAYUPATT', 'LAYUPMD', 'DUNK', 'TO', 'ST', 'O', 'D'}
