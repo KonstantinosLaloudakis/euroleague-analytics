@@ -73,6 +73,9 @@ def build_season(season, cache_dir, constants, root='.'):
     wp = garbage_time.model_wp()
     shots = None if constants is None else shot_values(season, root, cache_dir, constants)
     pbp = pd.read_csv(path, low_memory=False, usecols=lambda c: c in PBP_COLUMNS)
+    lacking = [c for c in PBP_COLUMNS if c not in pbp]
+    if lacking:
+        return f'play-by-play lacks {", ".join(lacking)} ({path})'
 
     score = team_totals.scores(pg)
     totals = team_totals.load(season, cache_dir)
@@ -168,7 +171,9 @@ def main(argv=None):
         return 1
     if CURRENT_SEASON in failed:
         print(f'{CURRENT_SEASON}: {failed[CURRENT_SEASON]}; old files kept')
-    if not built:
+    # Nothing built (also between the rollover and the first game): the index is still rewritten from the files on
+    # disk, so that `open` follows the season.
+    if not built and not (os.path.isdir(args.out) and season_files(args.out)):
         return 0
 
     os.makedirs(args.out, exist_ok=True)

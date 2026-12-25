@@ -6,11 +6,10 @@ import pytest
 
 import build_possession_starts as bps
 import clubs
-import team_totals
 from player_games import DTYPES
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
-NO_PBP = {2012: {207}, 2018: {21}}      # games the league has a box score of but no play-by-play
+MAX_SHORT = 4      # team-seasons of a finished season with a game without play-by-play (two such games)
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 DATA = os.path.join(ROOT, 'docs', 'data', 'possession_starts')
 PBP_COLS = ['Gamecode', 'NUMBEROFPLAY', 'CODETEAM', 'PLAYTYPE', 'MARKERTIME', 'POINTS_A', 'POINTS_B', 'PERIOD',
@@ -101,16 +100,24 @@ def test_default_run_rebuilds_the_current_season_and_keeps_the_fixed_numbers(wor
     assert new['seasons'][-1]['league']['rebound'] == [2, 4] and new['all']['games'] == 4
 
 
-@pytest.mark.parametrize('break_it', ['no file', 'no usable game'])
-def test_current_season_trouble_keeps_the_old_files(world, capsys, break_it):
+@pytest.mark.parametrize('break_it, said', [
+    ('no file', 'no play-by-play'), ('no box scores', 'no box scores'), ('no usable game', 'no usable game'),
+    ('no Gamecode', 'lacks Gamecode'), ('no CODETEAM', 'lacks CODETEAM'), ('no NUMBEROFPLAY', 'lacks NUMBEROFPLAY')])
+def test_current_season_trouble_keeps_the_old_files(world, capsys, break_it, said):
     run(world, '--all')
     before = {n: (world / 'out' / n).read_bytes() for n in os.listdir(world / 'out')}
     if break_it == 'no file':
         os.remove(world / 'pbp_2015.csv')
-    else:
+    elif break_it == 'no box scores':
         os.remove(world / 'player_games_2015.csv')
+    elif break_it == 'no usable game':       # play-by-play of a game the box scores don't have
+        _write(world, 2015, gcs=(9,), box=False)
+    else:
+        path = world / 'pbp_2015.csv'
+        pd.read_csv(path).drop(columns=break_it.split()[1]).to_csv(path, index=False)
     assert run(world) == 0
-    assert 'old files kept' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert said in out and 'old files kept' in out
     assert before == {n: (world / 'out' / n).read_bytes() for n in os.listdir(world / 'out')}
     assert run(world, '--all') == 0
     assert read(world, '2015.json') == json.loads(before['2015.json'])
@@ -122,6 +129,31 @@ def test_between_the_rollover_and_the_first_game_the_latest_file_is_shown_as_ove
     assert run(world, '--all') == 0
     index = read(world, 'index.json')
     assert index['season'] == 2014 and index['open'] is False
+
+
+def test_after_the_rollover_a_default_run_says_the_season_is_over(world, monkeypatch):
+    run(world, '--all')
+    before = read(world, 'index.json')
+    old = (world / 'out' / '2015.json').read_bytes()
+    monkeypatch.setattr(bps, 'ALL_SEASONS', [2013, 2014, 2015, 2016])
+    monkeypatch.setattr(bps, 'CURRENT_SEASON', 2016)
+    assert before['open'] is True and run(world) == 0
+    assert read(world, 'index.json') == dict(before, open=False)
+    assert (world / 'out' / '2015.json').read_bytes() == old
+
+
+def test_without_any_file_there_is_no_index(world):
+    os.remove(world / 'pbp_2015.csv')
+    assert run(world) == 0
+    assert not (world / 'out').exists()
+
+
+def test_a_completed_season_without_a_column_stops_all(world, capsys):
+    path = world / 'pbp_2013.csv'
+    pd.read_csv(path).drop(columns='PLAYER_ID').to_csv(path, index=False)
+    assert run(world, '--all') == 1
+    assert not (world / 'out').exists()
+    assert 'lacks PLAYER_ID' in capsys.readouterr().err
 
 
 def test_a_completed_season_without_play_by_play_stops_all(world, capsys):
@@ -176,18 +208,20 @@ def test_margins_are_the_real_point_differences():
         games = pd.read_csv(path, dtype=DTYPES, usecols=['gamecode', 'team', 'opp', 'team_pts', 'opp_pts'])
         games = games.drop_duplicates(['gamecode', 'team'])
         games = games[[not clubs.is_void(s, t, o) for t, o in zip(games['team'], games['opp'])]]
-        games = games[~games['gamecode'].isin(NO_PBP.get(s, set()))]
-        # the current season's box scores can be a round ahead of the committed page
-        scores = team_totals.scores(games)
-        payload = _load(s)
-        if s == CURRENT_SEASON and payload['games'] < len(scores):
-            continue
         real = games.groupby('team')[['team_pts', 'opp_pts']].sum()
-        for team, row in payload['teams'].items():
+        played = games['team'].value_counts().to_dict()
+        teams = _load(s)['teams']
+        # A team whose page has other games than its box scores: a game without play-by-play, or, in the season
+        # being played, box scores a round ahead of the committed page.
+        short = {t for t in set(teams) | set(played) if teams.get(t, {}).get('g') != played.get(t)}
+        if s != CURRENT_SEASON:
+            assert len(short) <= MAX_SHORT and sorted(teams) == sorted(played), (s, sorted(short))
+        for team, row in teams.items():
+            if team in short:
+                continue
             parts = row['margin'].values()
             assert [sum(v[0] for v in parts), sum(v[1] for v in parts)] == [
                 real.at[team, 'team_pts'], real.at[team, 'opp_pts']], (s, team)
-        assert sorted(payload['teams']) == sorted(real.index)
 
 
 def test_after_timeouts_is_what_the_timeouts_page_counts():

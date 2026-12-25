@@ -6,6 +6,8 @@ stripped here. `row` in every result is the positional index into that frame, so
 period and garbage-time flag of the possession's first offensive event or the trip's first free throw. Counting and
 exclusions are left to the caller. Rules: superpowers/specs/2026-12-20-ato-icing-design.md.
 """
+from collections import namedtuple
+
 import pandas as pd
 
 from big_moments import _is_minute_only
@@ -18,6 +20,8 @@ STARTS = ['steal', 'turnover', 'rebound', 'score', 'other']
 # A foul (or a foul drawn) means the free throws after it are a new trip.
 FOULS = {'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'F', 'RV'}
 OFFENSIVE = SHOTS | FT_TYPES | {'TO'}
+# What is known about the next possession when one ends; `gave` = the team that gave the ball away.
+Handover = namedtuple('Handover', 'start began missed gave')
 # Rows that bound the window in which an opponent timeout counts as icing a trip.
 BOUNDARY = OFFENSIVE | {'O', 'D', 'EP', 'BP'}
 
@@ -42,7 +46,7 @@ def _ft_after(i, team, ptype, codes):
 
 
 def _between_free_throws(i, team, ptype, codes):
-    """Whether `team`'s rebound row `i` only sits between two free throws of one trip."""
+    """Whether `team`'s rebound row `i` (the team's or a player's) only sits between two free throws of one trip."""
     def ft_next(rows):
         for j in rows:
             if ptype[j] in FT_TYPES and codes[j] == team:
@@ -78,27 +82,30 @@ def game_possessions(g):
     does not show it, also when the same team goes again). began = the row of that steal, turnover, rebound, basket
     or free throw (None for 'other'); missed = for 'rebound', the row of the missed shot or free throw (None when not
     found). first_shot = the row of the first field-goal attempt, or None. second = points after the team's first
-    offensive rebound, None without one."""
+    offensive rebound, None without one. A 'D' row after the team's own miss is a mistyped offensive rebound when the
+    team also has the next play."""
     ptype, codes, periods = _clean(g)
     n = len(ptype)
     out = []
     cur = None
     kind = 'start'
     touts = set()
-    fresh = ('other', None, None, None)     # (start, began, missed, team that gave the ball away)
+    fresh = Handover('other', None, None, None)
     nxt = fresh
     miss = None                             # (row, team) of the last miss nobody has rebounded
     back = None                             # (row, team) of a rebound that hands the ball back to who gave it away
+    own_d = False                           # a 'D' by the team with the ball after its own miss: offensive if it goes on
 
     def close(next_kind, start='other', began=None, missed=None):
-        nonlocal cur, kind, touts, nxt, miss, back
+        nonlocal cur, kind, touts, nxt, miss, back, own_d
         if cur is not None:
             out.append(cur)
-            nxt = (start, began, missed, cur['team'])
+            nxt = Handover(start, began, missed, cur['team'])
             cur = None
             kind = next_kind
             touts = set()
             miss = back = None
+            own_d = False
 
     for i in range(n):
         t, team = ptype[i], codes[i]
@@ -116,13 +123,15 @@ def game_possessions(g):
         if t in ('D', 'O'):
             if t == 'D' and cur is not None and cur['team'] != team and team:
                 close('live', 'rebound', i, miss[0] if miss and miss[1] == cur['team'] else None)
-            elif t == 'D' and cur is None and team == nxt[3]:
+            elif t == 'D' and cur is None and team == nxt.gave:
                 back = (i, team)        # the other side's shot in between is missing
             elif t == 'O':
                 miss = None
                 if (cur is not None and cur['team'] == team and cur['second'] is None
                         and not _between_free_throws(i, team, ptype, codes)):
                     cur['second'] = 0
+            elif cur is not None and miss and miss[1] == team == cur['team']:
+                own_d = not _between_free_throws(i, team, ptype, codes)
             continue
         if t not in OFFENSIVE or not team:
             continue
@@ -140,6 +149,9 @@ def game_possessions(g):
                     start, began = 'steal', steal
             cur = {'team': team, 'pts': 0, 'ato': team in touts, 'kind': kind, 'row': i, 'start': start,
                    'began': began, 'missed': missed, 'first_shot': None, 'second': None}
+        if own_d and cur['second'] is None:
+            cur['second'] = 0
+        own_d = False
         if t in SHOTS and cur['first_shot'] is None:
             cur['first_shot'] = i
         if t in MISSES:

@@ -223,6 +223,21 @@ def test_rebound_of_a_last_free_throw_then_a_new_foul_is_an_offensive_rebound():
     assert ps[0]['second'] == 2
 
 
+def test_a_d_row_after_the_teams_own_miss_is_its_offensive_rebound():
+    ps = poss([('BP', None), ('2FGA', A), ('D', A), ('2FGM', A), ('2FGA', B)])
+    assert [(p['team'], p['pts'], p['second']) for p in ps] == [(A, 2, 2), (B, 0, None)]
+
+
+def test_a_d_row_after_the_own_miss_with_the_other_team_playing_next_is_no_offensive_rebound():
+    ps = poss([('BP', None), ('2FGA', A), ('D', A), ('2FGM', B), ('2FGM', A)])
+    assert [p['second'] for p in ps] == [None, None, None]
+
+
+def test_a_d_row_between_two_free_throws_is_no_offensive_rebound():
+    ps = poss([('BP', None), ('CM', B), ('FTA', A), ('D', A), ('FTM', A), ('2FGA', B)])
+    assert ps[0]['second'] is None
+
+
 def test_counted_possessions_carry_the_start():
     assert [p['start'] for p in P.counted_possessions(game([('BP', None), ('TO', A), ('2FGA', B)]))] == [
         'other', 'turnover']
