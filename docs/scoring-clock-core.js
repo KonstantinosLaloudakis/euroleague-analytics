@@ -38,7 +38,7 @@
     if (!(kept >= 0)) return null;
     const rest = marked === 1 ? (kept ? 'this one would still be marked' : 'this one would not be marked')
       : kept ? `${kept} of these ${marked} would still be marked` : `none of these ${marked} would be marked`;
-    return `Late free throws count here: without them, ${rest}.`;
+    return `Free throws count here: without them, ${rest}.`;
   }
 
   function overtime(minutes, points) {

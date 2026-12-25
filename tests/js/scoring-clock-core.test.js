@@ -112,7 +112,7 @@ test('the fold-out says how many marks stand without free throws', () => {
   const line = (marked, kept) => Core.markedLists(file({}, {
     marked: Array.from({ length: marked }, (_, i) => ['P' + i, 'P, ' + i, 1]), kept,
   })).freeThrows;
-  const lead = 'Late free throws count here: without them, ';
+  const lead = 'Free throws count here: without them, ';
   assert.equal(line(12, 2), lead + '2 of these 12 would still be marked.');
   assert.equal(line(12, 1), lead + '1 of these 12 would still be marked.');
   assert.equal(line(12, 0), lead + 'none of these 12 would be marked.');
@@ -154,7 +154,7 @@ test('a listed player gets the card, under the game cards', async () => {
   assert.match(html, /Points per 40 minutes on court, all seasons since 2007-08/);
   assert.doesNotMatch(html, /whole career/);
   assert.match(html, /<td role="cell" class="sc-unit">Minute of the game</);
-  assert.match(html, /Late free throws count here/);
+  assert.match(html, /Free throws count here/);
   assert.doesNotMatch(html, /outside the luck range/);
   assert.match(html, /href="about\.html#scoring-clock"[^>]*>Beyond chance</);
   assert.match(html, /2 of 217 players are marked Beyond chance/);

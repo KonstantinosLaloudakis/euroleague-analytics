@@ -75,6 +75,6 @@ def test_about_quotes_the_built_figures():
     assert f"in {round(100 * fade['again'])}% of them, against {round(100 * fade['all_above'])}% for all players with a career that long" in text
     assert f"without free throws {check['kept']} of the {check['marked']} marked players would still be marked" in text
     more = check["kept_more"]
-    assert (f"{more or 'none'} of them for scoring more late" if more < check["kept"] else "all of them for scoring more late") in text
+    assert (f"{more or 'none'} of them for scoring more late" if not more or more < check["kept"] else "all of them for scoring more late") in text
     assert f"assists a minute (correlation {check['role']['ast']:.2f})" in text
     assert f"rebounds a minute ({check['role']['reb']:.2f})" in text
