@@ -56,8 +56,10 @@ class _Zones:
 
 
 def season_file(season, pbp, spots, open_):
-    """{S}.json from one season's play-by-play (Gamecode, NUMBEROFPLAY, CODETEAM, PLAYER_ID, PLAYER, PLAYTYPE, in file
-    order) and `spots` = {(gamecode, NUMBEROFPLAY, player code): (zone, xPTS)} of its made shots."""
+    """{S}.json from one season's play-by-play (Gamecode, NUMBEROFPLAY, CODETEAM, PLAYER_ID, PLAYER, PLAYTYPE, each
+    game's rows in file order) and `spots` = {(gamecode, NUMBEROFPLAY, player code): (zone, xPTS)} of its made shots."""
+    # a game fetched again moves to the end of the file, so the games are put in order first
+    pbp = pbp.sort_values('Gamecode', kind='stable')
     game = pbp['Gamecode'].to_numpy()
     ids = pbp['NUMBEROFPLAY'].to_numpy()
     team, player, kind, name = (pbp[c].fillna('').astype(str).str.strip().to_numpy()
@@ -97,7 +99,7 @@ def season_file(season, pbp, spots, open_):
     teams = {}
     for t in sorted(clubs):
         rows = sorted(([p, s, *z.n, int(threes[t, p, s])] for (club, p, s), z in pairs.items() if club == t),
-                      key=lambda r: -sum(r[2:7]))
+                      key=lambda r: (-sum(r[2:7]), r[0], r[1]))
         codes = sorted({c for r in rows for c in r[:2]})
         teams[t] = {'players': {c: len(played[t, c]) for c in codes}, 'pairs': rows, 'zones': clubs[t].n,
                     'exp': clubs[t].exp()}

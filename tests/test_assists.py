@@ -26,6 +26,8 @@ OTHER = ('PAN', 'X', 'D')
 
 @pytest.mark.parametrize('rows, expected', [
     ([A, AS], [(0, 1)]),                                        # after
+    ([A, ('PAN', 'Z', 'AS')], [(0, None)]),                     # by the other team
+    ([('PAN', 'Z', 'AS'), A], [(1, None)]),                     # the same, just before
     ([AS, A], [(1, 0)]),                                        # just before
     ([A, OTHER, OTHER, AS], [(0, 3)]),                          # third row after
     ([A, OTHER, OTHER, OTHER, AS], [(0, None)]),                # fourth is too far
@@ -95,6 +97,25 @@ def test_two_clubs_keep_their_pairs_and_one_line_counts_both():
     assert f['teams']['OLY']['pairs'] == [['B', 'S', 40, 0, 0, 0, 0, 0]]
     assert f['teams']['PAN']['pairs'] == [['B', 'S', 0, 0, 0, 25, 0, 0]]
     assert f['players'] == {'B': {'t': ['OLY', 'PAN'], 'zones': [40, 0, 0, 25, 0], 'exp': round(105 / 65, 3)}}
+
+
+def test_the_order_of_the_games_in_the_file_changes_nothing():
+    # the nightly fetch moves a game it fetches again to the end
+    first = pbp(*many('C', 'OLY', 1), *many('B', 'OLY', 1))
+    second = pbp(*many('B', 'PAN', 2, gc=2))
+    second.loc[second['PLAYTYPE'] == 'AS', 'PLAYER'] = 'NAME, B JR'
+    shots = {(1, 0, 'S'): ('rim', 1.5), (1, 2, 'S'): ('mid', 0.9), (2, 0, 'S'): ('rim', 1.4)}
+    f = assists.season_file(2025, pd.concat([first, second], ignore_index=True), shots, False)
+    moved = assists.season_file(2025, pd.concat([second, first], ignore_index=True), shots, False)
+    assert json.dumps(moved) == json.dumps(f)
+    assert [p[0] for p in f['teams']['OLY']['pairs']] == ['B', 'C']          # a tie goes by code
+    assert f['names']['B'] == 'NAME, B JR'                                   # the later game's spelling
+
+
+def test_a_two_club_players_clubs_follow_the_game_codes():
+    shots = {}
+    rows = pd.concat([pbp(*many('B', 'PAN', 30, gc=2)), pbp(*many('B', 'OLY', 30))], ignore_index=True)
+    assert assists.season_file(2025, rows, shots, False)['players']['B']['t'] == ['OLY', 'PAN']
 
 
 def test_passers_under_the_bar_stay_in_the_club_line():

@@ -23,12 +23,12 @@ with a zone, null without one.
           worth: [rim, corner, above, mid] expected points of an assisted basket of that zone, null without one
           exp: expected points per assisted basket
           unassisted: the same of a basket without an assist
-  names   {code: "SURNAME, FIRST" as in the play-by-play}, everyone in a pair
+  names   {code: "SURNAME, FIRST" as in the play-by-play of the latest game by game code}, everyone in a pair
   teams   {CODE: players: {code: games he appears in for this club}, everyone in a pair of the club
-                 pairs: [[passer, scorer, rim, corner, above, mid, no shot row, threes]], most assists first;
+                 pairs: [[passer, scorer, rim, corner, above, mid, no shot row, threes]], most assists first, then by codes;
                         assists = the sum of the five, threes = how many of them were three-pointers
                  zones, exp: the club's line, all its pairs}
-  players {code: t: his clubs in the order met, zones, exp}: passers with `min` assists, all clubs together
+  players {code: t: his clubs in game code order, zones, exp}: passers with `min` assists, all clubs together
 
 A pair whose passer is the scorer or has no code has no known passer: it is in `baskets` but not in `assisted`,
 `unassisted` or any pair.

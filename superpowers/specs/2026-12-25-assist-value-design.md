@@ -9,7 +9,7 @@ The page counts who assists whom, this season only. It does not say what kind of
 - 89-96% of assists can be matched to a basket (most of the rest led to free throws), and every matched basket to its spot in the shot data.
 - 2025-26, expected points (xPTS, what an average player scores from there) of an assisted basket: rim 1.55, corner three 1.23, other three 1.06, mid-range 0.91; all 1.23, baskets without an assist 1.11.
 - Players differ: 2025-26 (70 players with 60+) from 1.09 to 1.38; the spread is twice the noise. Nearly all of it is the share at the rim (correlation 0.87).
-- It is not the passer alone. Season to season the number (against the league's) correlates 0.47 for passers who stay with a club and 0.27 for those who move; it follows what the same scorers usually get from others (0.67).
+- It is not the passer alone. Season to season the number (against the league's) correlates 0.47 for passers who stay with a club and 0.31 for those who move (85 pairs, finished seasons); it follows what the same scorers usually get from others (0.67).
 - Assists times value ranks players like the plain count (0.99): no total.
 
 ## The numbers
