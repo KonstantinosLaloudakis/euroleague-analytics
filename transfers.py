@@ -269,8 +269,12 @@ def names_club(text, season, code):
 def later_move(f, season, player, club, c):
     """Is the date the source gives inside `season` only the move he makes the summer after? Yes when the club of the
     claim is the one he first plays or registers for in the EuroLeague the next season, and nothing puts him there or
-    anywhere else before: no EuroCup registration from the date on, no other club's EuroLeague roster."""
+    anywhere else before: no EuroCup registration from the date on, no other club's EuroLeague roster, and his club did
+    not take him off its own roster before its last game."""
     if not c.code or season >= f.current:
+        return False
+    ends = [e[3] for e in f.entries('E', season, player) if e[0] == club]
+    if ends and '' < max(ends) < f.games[(season, club)][-1]:
         return False
     if any(e[0] != club and (e[0] == c.code or e[2] > c.at) for e in f.entries('U', season, player)):
         return False
@@ -325,6 +329,23 @@ def leaving(f, season, player, club, last_game):
 
 def has_left(f, season, player, club, last_game):
     return leaving(f, season, player, club, last_game)[2] is not None
+
+
+def back_from(f, season, player, club):
+    """Did he start `season` elsewhere and come back to `club`, his club of the season before too? The clubs in between,
+    as the claims of the sources, [] when he was there all along: his first game is more than LATE_DAYS after the
+    season's first, and the bio lists another club and then `club` again, or Wikipedia dates his coming from another
+    club. A late first game alone can be an injury."""
+    runs = f.played(season, player)
+    if not runs or runs[0][0] != club or days_between(f.span[season][0], runs[0][1]) <= LATE_DAYS:
+        return []
+    rows = [(month, text) for s, month, text in f.bio_rows(player) if s == season]
+    again = max((i for i, (_, text) in enumerate(rows) if names_club(text, season, club)), default=0)
+    found = [claim('bio', text, season, BIO, own_of=club) for _, text in rows[:again]]
+    found += [claim('wiki', row['from'], season, WIKI, own_of=club, at=row['date']) for row in f.wiki_rows(season, player)
+              if row['kind'] != 'retired' and names_club(row['to'], season, club)
+              and f.span[season][0] < row['date'] <= runs[0][1]]
+    return [c for c in found if c and c.code != club and not c.own]
 
 
 # ── Who is with whom ─────────────────────────────────────────────────────────
@@ -718,6 +739,9 @@ def departure(f, season, player, club, gone, review):
             return of(chosen, year)
         if year == season and ((gone and gone[1]) or retired(f, season, player, club)):
             return found('retired')
+        between = back_from(f, season, player, club) if year == season and gone is None else []
+        if between:
+            return of(between[0], year)
     return found('unknown')
 
 
@@ -745,6 +769,7 @@ def _player_season(f, data, season, player, review):
     runs = f.played(season, player)
     held = f.held.get(player, {})
     with_before = set(held) | f.registrations.get(player, set())
+    away = bool(runs) and runs[0][0] in held and bool(back_from(f, season, player, runs[0][0]))
 
     def out(club, gp, gone, w, unsure=False):
         """`unsure` = only his absence from an unfilled roster says so: listed with a next club or retirement."""
@@ -769,14 +794,14 @@ def _player_season(f, data, season, player, review):
         if club not in now and club not in previous:
             continue
         if runs:
-            gone, unsure = runs[0][0] != club, False
+            gone, unsure = runs[0][0] != club or away, False
         else:
             gone, unsure = not f.registered(season, player, club), f.unfilled(season, club)
         if gone:
             out(club, gp, None, None, unsure)
 
     for i, (club, _, last_game) in enumerate(runs):
-        if i or club not in with_before:
+        if i or club not in with_before or away:
             join(club, i)
         elif club not in previous:              # the club is back in the EuroLeague, he was there all along
             row = _stats_row(f, season, player, club, {'k': 'out', 'f': club, 'fn': None, 'via': None, 'w': None})
