@@ -16,7 +16,7 @@ The page checks the top 4, 6 and 10 only. In the last three rounds of 2025-26, 1
 ## Words
 
 - "First place (meets the last play-in team)", "Top 8 (a second chance in the play-in)"; under a club's name "First place" / "Top 8".
-- One club without a line: "no clear change for first place or the top 4, 6, 8 or 10". Both: "The result clearly changes neither club's chance of first place or the top 4, 6, 8 or 10."
+- One club without a line: "no clear change for first place or the top 4, 6, 8 or 10". Both: "The result makes no clear difference to either club's chance of first place or the top 4, 6, 8 or 10."
 - Fold and About: "Other places, such as second against third, are not counted."
 - About: the five lines and the rule for first place and top 8 in one plain sentence; the check becomes: replayed for rounds 6 to 37 of 2025-26, for the lines the page would have shown, the chance after the result that happened was within N points, on average, of the chance the same simulation gave once the round was over; this checks the split, not whether the chances themselves are right. (Trial N = 2.8 over 513 lines, against 9.4 when the result is ignored; the build settles it.)
 

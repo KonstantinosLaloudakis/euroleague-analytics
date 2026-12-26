@@ -53,7 +53,7 @@ test('a club without a line, and neither', () => {
   const one = text(N.stakesHtml(game({ stakes: { h: stake(6, 46.9, 51.47, 32.48), a: null } }), ctx));
   assert.match(one, /Top 6 \(straight to the playoffs\) .* Partizan 47% 51% 32% Žalgiris no clear change for first place or the top 4, 6, 8 or 10/);
   const none = text(N.stakesHtml(game({ stakes: { h: null, a: null } }), ctx));
-  assert.match(none, /The result clearly changes neither club’s chance of first place or the top 4, 6, 8 or 10 ?\./);
+  assert.match(none, /The result makes no clear difference to either club’s chance of first place or the top 4, 6, 8 or 10 ?\./);
   assert.doesNotMatch(none, /after a win/);
 });
 

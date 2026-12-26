@@ -139,6 +139,8 @@ def test_published_first_place_and_top_eight_come_from_the_seed_distribution():
     assert of(seed_distribution=_seeds(30.0, 10.1))[8] == 100.0              # rounded parts may add up to more
     for missing in ({}, {'seed_distribution': {}}, {'seed_distribution': None}):
         assert (of(**missing)[1], of(**missing)[8], of(**missing)[4]) == (None, None, 12.3)
+    part = {k: v for k, v in _seeds(2.5, 0.1).items() if k != '5'}
+    assert (of(seed_distribution=part)[1], of(seed_distribution=part)[8]) == (2.5, None)     # a missing place is not a zero
     no_run = {'team': 'AAA', 'top4_pct': 0.0, 'top6_pct': 0.0, 'top10_pct': 0.0, 'seed_distribution': _seeds(1.0, 1.0)}
     assert b.published_chances({'teams': [no_run]}) == {}
 

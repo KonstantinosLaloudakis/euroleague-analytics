@@ -109,10 +109,9 @@ def _published(team, k):
     first place and the top 8 are summed from the chance of each position."""
     if k not in next_round.EXTRA_LINES:
         return team.get(f'top{k}_pct')
-    seeds = team.get('seed_distribution')
-    if not seeds:
-        return None
-    return min(100.0, round(sum(seeds.get(str(p), 0.0) for p in range(1, k + 1)), 1))
+    seeds = team.get('seed_distribution') or {}
+    places = [seeds.get(str(p)) for p in range(1, k + 1)]
+    return None if None in places else min(100.0, round(sum(places), 1))
 
 
 def published_chances(dashboard):

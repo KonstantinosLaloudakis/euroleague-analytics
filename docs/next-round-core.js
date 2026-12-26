@@ -35,7 +35,7 @@
   function stakesHtml(g, ctx) {
     const clubs = [g.h, g.a].map(t => ({ t, s: g.stakes[t === g.h ? 'h' : 'a'] }));
     const ks = [...new Set(clubs.filter(c => c.s).map(c => c.s.k))].sort((a, b) => a - b);
-    if (!ks.length) return '<p class="nr-none">The result clearly changes neither club’s chance of ' + ALL_LINES + '.</p>';
+    if (!ks.length) return '<p class="nr-none">The result makes no clear difference to either club’s chance of ' + ALL_LINES + '.</p>';
     const shared = ks.length === 1;
     const row = ({ t, s }) => {
       const head = '<th scope="row" class="l">' + esc(ctx.name(t)) + (s && !shared ? '<small>' + LINES[s.k][0] + '</small>' : '') + '</th>';
