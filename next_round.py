@@ -39,7 +39,7 @@ def club_stake(ranks, won, published=None):
     the top 8 (the larger, a tie: first place) instead when it differs EXTRA_GAP points more, or alone.
 
     ranks: its finishing place (0 = first) in every simulated season; won: whether it won this game there;
-    published: {k: chance Title Race shows}, which `now` is wherever it has the line.
+    published: {k: chance the Season Hub shows}, which `now` is wherever it has the line.
     """
     wins = int(won.sum())
     losses = len(won) - wins

@@ -17,10 +17,10 @@ next_round.json
            p (home win chance, %), m (home margin),
            stakes {h, a}: {k (top k: 1, 4, 6, 8 or 10), now, win, loss} in %, or null when neither result changes
                   enough (or one of the two results comes up in under 100 simulated seasons)
-                  now = the chance Title Race publishes (dashboard.json `teams`: top4_pct, top6_pct, top10_pct, and
+                  now = the chance the Season Hub shows (dashboard.json `teams`: top4_pct, top6_pct, top10_pct, and
                   for 1 and 8 the sum of those positions of seed_distribution; one decimal; the simulation's own
                   only for a club without one). win and loss are this run's simulation: exactly 0 or 100 only when
-                  none or all of those seasons. A published now of 0 or 100 is what Title Race shows and may stand
+                  none or all of those seasons. A published now of 0 or 100 is what the Season Hub shows and may stand
                   for under 0.05 or over 99.95. now can differ a little from the simulation behind win and loss
            style  {threes: [expected % of shots, 1 more or -1 fewer than usual], pace: [possessions, 1 or -1]},
                   clear cases only
@@ -105,7 +105,7 @@ def forecasts(dashboard):
 
 
 def _published(team, k):
-    """Title Race's chance of the top k in a dashboard team row, or None. It publishes the top 4, 6 and 10 as such;
+    """The Season Hub's chance of the top k in a dashboard team row, or None. It publishes the top 4, 6 and 10 as such;
     first place and the top 8 are summed from the chance of each position."""
     if k not in next_round.EXTRA_LINES:
         return team.get(f'top{k}_pct')
@@ -115,7 +115,7 @@ def _published(team, k):
 
 
 def published_chances(dashboard):
-    """{club: {k: Title Race's chance of the top k}} from the dashboard; empty when its export had none (it then
+    """{club: {k: the Season Hub's chance of the top k}} from the dashboard; empty when its export had none (it then
     holds zeros for every club)."""
     out = {t['team']: {k: _published(t, k) for k in next_round.LINES} for t in dashboard.get('teams') or []}
     return out if any(v[max(next_round.LINES)] for v in out.values()) else {}

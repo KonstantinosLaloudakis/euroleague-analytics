@@ -125,9 +125,15 @@ test('search works when the coach index did not load', () => {
 test('search finds pages by name and by what people call them', () => {
   const first = q => nav.search(INDEX, q)[0];
   for (const [q, href] of [['standings', 'index.html'], ['records', 'records.html'], ['mvp', 'mvp.html'], ['shot quality', 'shotquality.html'],
-    ['Is it real', 'starts.html'], ['transfers', 'transfers.html'], ['compare', 'compare.html'], ['gci', 'game-control.html'], ['about', 'about.html']]) {
+    ['Is it real', 'starts.html'], ['transfers', 'transfers.html'], ['compare', 'compare.html'], ['gci', 'game-control.html'], ['shots', 'shots.html'], ['playoff odds', 'index.html'],
+    ['playoffs', 'playoffs.html'], ['team stats', 'team.html'], ['onoff', 'onoff.html'], ['trades', 'transfers.html'], ['about', 'about.html']]) {
     assert.deepEqual([first(q).type, first(q).href, first(q).detail], ['page', href, 'Page'], q);
   }
+});
+
+test('someone with exactly that surname comes before a page found by it', () => {
+  const index = { ...INDEX, players: [P('1', 'BEST, TRAVIS', 'OLY', 2004, 2008, 1), P('2', 'BESTOV, A', 'OLY', 2020, 2026, 3)] };
+  assert.deepEqual(nav.search(index, 'best').slice(0, 2).map(r => r.type), ['player', 'page']);
 });
 
 test('a page never pushes a player down unless its name was typed in full', () => {

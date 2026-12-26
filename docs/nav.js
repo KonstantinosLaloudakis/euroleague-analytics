@@ -15,7 +15,7 @@
     { label: 'Season', links: [
       { href: 'index.html', text: 'Season Hub',
         desc: 'Results, standings, playoff odds and forecasts',
-        words: 'standings table odds forecasts oracle power ratings elo results schedule' },
+        words: 'standings table playoff odds forecasts predictions oracle power ratings rankings elo results schedule' },
       { href: 'next-round.html', text: 'Next Round',
         desc: 'What each game of the next round is worth',
         words: 'previews fixtures schedule stakes' },
@@ -38,7 +38,7 @@
     { label: 'Teams', links: [
       { href: 'team.html', text: 'Team Deep-Dive',
         desc: 'One team this season: form, splits and fixtures',
-        words: 'fixtures form' },
+        words: 'fixtures form stats rotation' },
       { href: 'clubs.html', text: 'Clubs',
         desc: 'Every club’s story since 2007-08',
         words: 'club history' },
@@ -47,7 +47,7 @@
         words: 'coach coaching' },
       { href: 'transfers.html', text: 'Transfers',
         desc: 'Who signed whom, and how it turned out',
-        words: 'signings moves' },
+        words: 'signings moves trades' },
       { href: 'pace.html', text: 'Pace',
         desc: 'How fast teams play, season by season',
         words: 'possessions tempo' },
@@ -56,7 +56,7 @@
         words: 'steals rebounds' },
       { href: 'h2h.html', text: 'Head-to-Head',
         desc: 'Two teams side by side, and their history',
-        words: 'h2h rivalry matchup compare teams' },
+        words: 'h2h vs versus rivalry matchup compare teams' },
       { href: 'game-control.html', text: 'Game Control',
         desc: 'Who controls games, and who makes them dramatic',
         words: 'gci index drama comebacks' },
@@ -65,7 +65,7 @@
         words: 'icing' },
       { href: 'lineups.html', text: 'Lineups',
         desc: 'The best five-man lineups and pairs',
-        words: 'pairs net rating' },
+        words: 'pairs net rating rotation' },
       { href: 'network.html', text: 'Playmaking',
         desc: 'Who assists whom, and where the assists land',
         words: 'assists passing network' },
@@ -73,13 +73,13 @@
     { label: 'Players', links: [
       { href: 'players.html', text: 'Player Stats',
         desc: 'This season’s averages and ratings',
-        words: 'leaders leaderboards averages rapm' },
+        words: 'leaders leaderboards scorers averages rapm' },
       { href: 'player.html', text: 'Player Careers',
         desc: 'Every player’s seasons, games and honours',
         words: 'career percentiles twins splits' },
       { href: 'onoff.html', text: 'On/Off',
         desc: 'A team with and without a player on court',
-        words: 'teammates' },
+        words: 'onoff teammates' },
       { href: 'compare.html', text: 'Compare Players',
         desc: 'Any two players side by side',
         words: 'comparison' },
@@ -91,10 +91,10 @@
         words: 'expected' },
       { href: 'shots.html', text: 'Shot Lab',
         desc: 'Shot maps and zones, this season',
-        words: 'charts heatmap paint' },
+        words: 'shots charts heatmap paint' },
       { href: 'shotquality.html', text: 'Shot Quality',
         desc: 'How good the shots are, and who makes more of them',
-        words: 'shot-making luck expected points xpts' },
+        words: 'shots shot-making luck expected points xpts' },
     ] },
     { label: 'History', links: [
       { href: 'seasons.html', text: 'Seasons',
@@ -136,7 +136,7 @@
   const NAV_ABOUT = { href: 'about.html', text: 'About', words: 'methodology glossary' };
 
   // What people call a club when neither its name nor its code says it.
-  const CLUB_WORDS = { BAR: 'barca', RED: 'red star belgrade', ULK: 'fener', PAN: 'pao', PAR: 'belgrade',
+  const CLUB_WORDS = { BAR: 'barca barsa', OLY: 'olympiakos', RED: 'red star belgrade', ULK: 'fener', PAN: 'pao', PAR: 'belgrade',
     ZAL: 'kaunas', MUN: 'munchen', VIR: 'bologna', PRS: 'paris', ASV: 'lyon', HTA: 'hapoel', TEL: 'maccabi',
     MIL: 'olimpia milano', IST: 'efes', BAS: 'vitoria' };
 
@@ -241,6 +241,7 @@
       const surname = tokens(p.n.split(',')[0]);
       scored.push({
         surnameHit: surname.some(t => t.startsWith(q[0])),
+        exact: q.every(w => surname.includes(w)),
         active: p.l === index.season,
         coach: false,
         seasons: p.s,
@@ -258,6 +259,7 @@
       if (!matchesAll(q, name)) continue;
       scored.push({
         surnameHit: name.slice(1).some(t => t.startsWith(q[0])),
+        exact: q.every(w => name.slice(1).includes(w)),
         active: !!c.a,
         coach: true,
         seasons: c.gp,
@@ -269,7 +271,10 @@
       (b.surnameHit - a.surnameHit) || (b.active - a.active) || (a.coach - b.coach) ||
       (b.seasons - a.seasons) || a.name.localeCompare(b.name));
     const pages = searchPages(q), early = p => p.whole && typed.length >= MIN_CLUB_LETTERS;
-    return teams.concat(clubs, pages.filter(early).map(p => p.item), scored.map(s => s.item), clubsLast,
+    // A page typed in full comes before people, except those with exactly that surname ("best").
+    const top = pages.filter(early), before = top.length ? scored.filter(s => s.exact) : [];
+    return teams.concat(clubs, before.map(s => s.item), top.map(p => p.item),
+      scored.filter(s => !before.includes(s)).map(s => s.item), clubsLast,
       pages.filter(p => !early(p)).map(p => p.item)).slice(0, limit);
   }
 

@@ -831,9 +831,10 @@ footer {
 
 .nav-search-option {
     display: flex;
+    flex-wrap: wrap;   /* a long detail goes under the name, which is never cut for it */
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0 0.75rem;
     padding: 0.45rem 0.7rem;
     border-radius: 6px;
     cursor: pointer;
@@ -845,6 +846,7 @@ footer {
 .nav-search-option[aria-selected="true"] .nav-search-label { color: var(--text-purple); }
 
 .nav-search-label {
+    max-width: 100%;
     color: var(--text-primary);
     font-weight: 600;
     overflow: hidden;
@@ -855,7 +857,6 @@ footer {
 .nav-search-detail {
     color: var(--text-muted);
     font-size: 0.78rem;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
@@ -2235,6 +2236,9 @@ footer {
 .player-link:hover,
 .player-link:focus-visible { color: var(--text-purple); text-decoration: underline; }
 
+/* Linked from other pages: keep the card's heading clear of the sticky bar */
+#tab-standings, #tab-oracle { scroll-margin-top: 5rem; }
+
 .topical-label { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--text-muted); }
 
 /* Player names: PlayerNames.responsiveHtml() emits both forms; phones get the short one. */
@@ -2245,7 +2249,8 @@ footer {
   .team-name-code { display: inline; }
   /* small controls: tall enough for a thumb */
   .pct-select, .gc-select, .pct-download, .pct-seg button, .pos-btn, .rivalry-copy, .forecast-toggle-btn,
-  .tab-bar .tab-btn, .players-filters select, .players-filters input[type="text"] { min-height: 40px; }
+  .bracket-ctrl-btn, .share-btn,
+  .tab-bar .tab-btn, .show-more-btn, main select, main input[type="text"] { min-height: 40px; }
 }
 @media (max-width: 640px) {
   .pn-full { display: none; }
