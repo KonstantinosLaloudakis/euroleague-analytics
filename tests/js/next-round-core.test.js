@@ -106,10 +106,16 @@ test('stale: a moved game does not silence it, and alone it brings no line', () 
   const moved = game({ date: '2027-01-20' });
   assert.equal(N.stale({ games: [game(), moved] }, new Date(2026, 11, 30)), true);
   assert.equal(N.stale({ games: [game({ score: [1, 2] }), moved] }, new Date(2027, 1, 1)), false);
-  // three days after the round's first game (played or not) is still the round
+  // three days after the round's middle game (played or not) is still the round
   const late = game({ date: '2027-01-01' });
   assert.equal(N.stale({ games: [game({ score: [1, 2] }), late] }, new Date(2027, 0, 2)), true);
   assert.equal(N.stale({ games: [game(), late] }, new Date(2026, 11, 31)), false);
+});
+
+test('stale: a game played early does not silence it', () => {
+  const games = [game({ date: '2026-03-10', score: [1, 2] }), game({ date: '2026-03-26' }), game({ date: '2026-03-27' })];
+  assert.equal(N.stale({ games }, new Date(2026, 2, 27)), false);
+  assert.equal(N.stale({ games }, new Date(2026, 2, 28)), true);
 });
 
 test('page: each status', () => {

@@ -66,14 +66,15 @@
 
   const dayNumber = (y, m, d) => Date.UTC(y, m, d) / 864e5;
 
-  const MOVED_AFTER = 3;   // days after the round's first game; a later game was moved
+  const MOVED = 3;   // days from the round's middle game; a game further away was moved
 
   /* The day of every unplayed game has passed: an update failed. A moved game says nothing either way. */
   function stale(data, now) {
     const today = dayNumber(now.getFullYear(), now.getMonth(), now.getDate());
     const day = g => { const [y, m, d] = g.date.split('-').map(Number); return dayNumber(y, m - 1, d); };
-    const first = Math.min(...data.games.map(day));
-    const open = data.games.filter(g => !g.score && day(g) - first <= MOVED_AFTER);
+    const days = data.games.map(day).sort((a, b) => a - b);
+    const middle = days[Math.floor((days.length - 1) / 2)];
+    const open = data.games.filter(g => !g.score && Math.abs(day(g) - middle) <= MOVED);
     return open.length > 0 && open.every(g => today > day(g));
   }
 
