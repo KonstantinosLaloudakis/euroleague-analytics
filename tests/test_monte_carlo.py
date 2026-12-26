@@ -6,7 +6,8 @@ import numpy as np
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from simulate_monte_carlo import (HCA_PTS, TAU_STRENGTH, load_rs_fixtures,
+from season_config import CURRENT_SEASON
+from simulate_monte_carlo import (HCA_PTS, TAU_STRENGTH, load_rs_fixtures, load_season,
                                   posterior_strength, simulate_season)
 
 
@@ -152,3 +153,36 @@ def test_load_rs_fixtures_reports_unmapped_names():
     fixtures, unmapped = load_rs_fixtures(items, names)
     assert [f[0] for f in fixtures] == [1]
     assert unmapped == ["Mystery FC"]
+
+
+def test_simulate_season_hands_out_the_margins():
+    n = 6
+    fixtures = _round_robin(n)
+    played = [(h, a, 80, 75) for h, a in fixtures[:6]]
+    margins = []
+    ranks, wins = simulate_season(n, played, fixtures[6:], np.zeros(n), 300,
+                                  np.random.default_rng(8), margins=margins)
+    assert len(margins) == len(fixtures) - 6 and all(m.shape == (300,) for m in margins)
+    base = np.bincount([h for h, _ in fixtures[:6]], minlength=n).astype(float)
+    total = np.tile(base, (300, 1))
+    for (h, a), m in zip(fixtures[6:], margins):      # the margins are the games behind the wins
+        total[:, h] += m > 0
+        total[:, a] += m <= 0
+    np.testing.assert_array_equal(total, wins)
+    plain = simulate_season(n, played, fixtures[6:], np.zeros(n), 300, np.random.default_rng(8))
+    np.testing.assert_array_equal(plain[0], ranks)    # asking for them changes nothing
+
+
+def test_load_season_reads_the_inputs(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / f'official_schedule_{CURRENT_SEASON}.xml').write_text(
+        "<schedule>" + _item("E2026_1", "RS", "PANATHINAIKOS AKTOR ATHENS", "PARIS BASKETBALL", "true")
+        + _item("E2026_2", "RS", "PARIS BASKETBALL", "PANATHINAIKOS AKTOR ATHENS") + "</schedule>", encoding='utf-8')
+    (tmp_path / 'mvp_game_results.json').write_text(
+        '[{"GameCode":1,"LocalTeam":"PAN","RoadTeam":"PRS","LocalScore":80,"RoadScore":70}]', encoding='utf-8')
+    data = load_season()
+    assert data['teams'] == ['PAN', 'PRS']
+    assert data['played'] == [(0, 1, 80, 70)] and data['remaining'] == [(2, 1, 0)]
+    assert data['prior'].shape == (2,)
+    (tmp_path / 'mvp_game_results.json').unlink()
+    assert load_season() is None                       # played games without results

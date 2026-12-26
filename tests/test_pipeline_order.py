@@ -177,3 +177,10 @@ def test_coaching_decisions_are_built_right_after_the_coach_pages():
     assert 'docs/data/coach_decisions.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]
     flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     assert 'data_cache/coach_decisions_*.json' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+
+
+def test_next_round_is_built_right_after_the_dashboard_export():
+    # it reads this run's forecast with dates, and shows the chances the export publishes
+    order = _step_order()
+    assert order.index('build_next_round.py') == order.index('export_dashboard_data.py') + 1
+    assert order.index('simulate_monte_carlo.py') < order.index('export_dashboard_data.py')

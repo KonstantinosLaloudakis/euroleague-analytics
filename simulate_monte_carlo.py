@@ -39,7 +39,7 @@ def posterior_strength(num_teams, games, prior_mean,
 
 
 def simulate_season(num_teams, played, remaining, prior_mean, num_simulations, rng,
-                    sigma=SIGMA_GAME, tau=TAU_STRENGTH, hca=HCA_PTS):
+                    sigma=SIGMA_GAME, tau=TAU_STRENGTH, hca=HCA_PTS, margins=None):
     """Simulate the rest of the regular season.
 
     played:    list of (home_idx, away_idx, home_pts, away_pts)
@@ -47,6 +47,8 @@ def simulate_season(num_teams, played, remaining, prior_mean, num_simulations, r
     Each simulation draws one strength vector from the posterior, so the
     uncertainty about how good a team really is carries through all of its
     remaining games. Returns (team_ranks, sim_wins), both (sims, teams).
+    margins: a list that receives each remaining game's simulated home margins,
+    one (sims,) array per game, in the order of `remaining`.
     """
     base_wins = np.zeros(num_teams)
     base_pd = np.zeros(num_teams)
@@ -72,17 +74,19 @@ def simulate_season(num_teams, played, remaining, prior_mean, num_simulations, r
     sim_h2h_pd = np.tile(base_h2h_pd, (num_simulations, 1, 1))
 
     for h, a in remaining:
-        margins = rng.normal(strengths[:, h] - strengths[:, a] + hca, sigma)
-        home_wins = (margins > 0).astype(int)
+        margin = rng.normal(strengths[:, h] - strengths[:, a] + hca, sigma)
+        if margins is not None:
+            margins.append(margin)
+        home_wins = (margin > 0).astype(int)
         away_wins = 1 - home_wins
         sim_wins[:, h] += home_wins
         sim_wins[:, a] += away_wins
-        sim_pd[:, h] += margins
-        sim_pd[:, a] -= margins
+        sim_pd[:, h] += margin
+        sim_pd[:, a] -= margin
         sim_h2h_wins[:, h, a] += home_wins
         sim_h2h_wins[:, a, h] += away_wins
-        sim_h2h_pd[:, h, a] += margins
-        sim_h2h_pd[:, a, h] -= margins
+        sim_h2h_pd[:, h, a] += margin
+        sim_h2h_pd[:, a, h] -= margin
 
     team_ranks = _rank_with_h2h(sim_wins, sim_pd, sim_h2h_wins, sim_h2h_pd,
                                 num_teams, num_simulations)
@@ -209,10 +213,18 @@ def load_rs_fixtures(items, name_to_code):
     return fixtures, sorted(unmapped)
 
 
-def run_monte_carlo(num_simulations=10000):
-    print("--- 🏀 EuroLeague Monte Carlo Playoff Matrix 🏀 ---")
-    print(f"Running {num_simulations} simulations of the remaining season...")
+def round_seed():
+    """The round number of EUROLEAGUE_ROUND_SUFFIX, which seeds the simulation; None without one."""
+    suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
+    return int(suffix.replace('_R', '')) if suffix else None
 
+
+def load_season():
+    """The inputs of the season simulation, or None (with a message) when they cannot be used.
+
+    {teams: codes, played: [(home_idx, away_idx, home_pts, away_pts)],
+     remaining: [(gamecode, home_idx, away_idx)] in schedule order, prior: pts/game per team}
+    """
     from team_aliases import NAME_TO_CODE as name_to_code
     from calculate_elo import STARTING_ELO, _load_prior_season_elos
 
@@ -221,7 +233,7 @@ def run_monte_carlo(num_simulations=10000):
         items = ET.parse(f'official_schedule_{CURRENT_SEASON}.xml').getroot().findall('item')
     except Exception as e:
         print(f"Error loading schedule: {e}")
-        return
+        return None
     fixtures, unmapped_names = load_rs_fixtures(items, name_to_code)
     if unmapped_names:
         print("Warning: schedule team names not in team_aliases (games skipped): "
@@ -236,7 +248,7 @@ def run_monte_carlo(num_simulations=10000):
     if not os.path.exists('mvp_game_results.json') and any(f[3] for f in fixtures):
         print("Error: mvp_game_results.json is missing but the schedule has played games; "
               "refusing to simulate without results.")
-        return
+        return None
     if os.path.exists('mvp_game_results.json'):
         df = pd.read_json('mvp_game_results.json')
         if len(df):
@@ -248,7 +260,7 @@ def run_monte_carlo(num_simulations=10000):
               for h, a, hp, ap in game_scores.values() if h in team_to_idx and a in team_to_idx]
     # A game counts as played if we have its score, or the XML says so (stale-XML guard
     # is the score check; an XML-played game without a score is skipped, not simulated)
-    remaining = [(team_to_idx[h], team_to_idx[a]) for gc, h, a, xml_played in fixtures
+    remaining = [(gc, team_to_idx[h], team_to_idx[a]) for gc, h, a, xml_played in fixtures
                  if gc not in game_scores and not xml_played]
     print(f"Loaded {num_teams} teams, {len(played)} played games, "
           f"{len(remaining)} unplayed games to simulate.")
@@ -257,13 +269,22 @@ def run_monte_carlo(num_simulations=10000):
     prior_elos = _load_prior_season_elos(CURRENT_SEASON)
     prior_mean = np.array([(prior_elos.get(t, STARTING_ELO) - STARTING_ELO) / ELO_PER_POINT
                            for t in team_list])
+    return {'teams': team_list, 'played': played, 'remaining': remaining, 'prior': prior_mean}
+
+
+def run_monte_carlo(num_simulations=10000):
+    print("--- 🏀 EuroLeague Monte Carlo Playoff Matrix 🏀 ---")
+    print(f"Running {num_simulations} simulations of the remaining season...")
+    data = load_season()
+    if data is None:
+        return
+    team_list, played = data['teams'], data['played']
+    num_teams = len(team_list)
 
     # 4. Simulate. Seed from the round number so each round is reproducible.
-    _suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    _round_num = int(_suffix.replace('_R', '')) if _suffix else None
-    rng = np.random.default_rng(_round_num)  # None = truly random each run
-    team_ranks, sim_wins = simulate_season(num_teams, played, remaining, prior_mean,
-                                           num_simulations, rng)
+    rng = np.random.default_rng(round_seed())  # None = truly random each run
+    team_ranks, sim_wins = simulate_season(num_teams, played, [(h, a) for _, h, a in data['remaining']],
+                                           data['prior'], num_simulations, rng)
     base_wins = np.zeros(num_teams)
     for h, a, hp, ap in played:
         base_wins[h if hp > ap else a] += 1
