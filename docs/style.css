@@ -1329,15 +1329,13 @@ footer {
 /* ── Oracle cards grid ───────────────────────────────────── */
 .oracle-cards-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin-bottom: 1rem;
 }
 
-/* Last card alone on a row spans all columns */
-.oracle-cards-grid > .oracle-card:last-child:nth-child(3n + 1) {
-    grid-column: 1 / -1;
-    max-width: calc(33.33% - 0.67rem);
+@media (max-width: 1199px) {
+    .oracle-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .oracle-placeholder {
@@ -1358,6 +1356,7 @@ footer {
     flex-direction: column;
     gap: 0.6rem;
     transition: border-color var(--transition);
+    container-type: inline-size;
 }
 
 .oracle-card:hover {
@@ -1375,7 +1374,8 @@ footer {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .oracle-team.home-team {
@@ -1390,11 +1390,9 @@ footer {
 .oracle-team-name {
     font-size: 0.82rem;
     font-weight: 600;
+    line-height: 1.25;
     color: var(--text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100px;
+    min-width: 0;
 }
 
 .oracle-vs {
@@ -1488,6 +1486,7 @@ footer {
     font-weight: 700;
     padding: 0.15rem 0.5rem;
     border-radius: 10px;
+    white-space: nowrap;
 }
 
 .conf-high {
@@ -1517,11 +1516,23 @@ footer {
     color: var(--text-muted);
     padding: 0.35rem 0;
     border-top: 1px solid var(--border);
-    gap: 0.5rem;
+    gap: 0.35rem 0.5rem;
+    flex-wrap: wrap;
 }
 .oracle-predicted strong {
     font-size: 0.9rem;
 }
+/* Tighter spacing in a column of three; in a narrow card one club under the other, so that no name is cut */
+@container (max-width: 380px) {
+    .oracle-matchup, .oracle-team { gap: 0.25rem; }
+    .oracle-matchup .ha-badge { padding: 0 0.25rem; letter-spacing: 0; }
+}
+
+@container (max-width: 335px) {
+    .oracle-matchup { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+    .oracle-vs { display: none; }
+}
+
 .coin-flip-badge {
     font-size: 0.7rem;
     font-weight: 600;
@@ -1757,14 +1768,6 @@ footer {
     .oracle-cards-grid {
         grid-template-columns: minmax(0, 1fr);
     }
-
-    .oracle-team-name {
-        max-width: 80px;
-    }
-}
-
-@media (max-width: 640px) {
-    .oracle-team, .oracle-team-name { min-width: 0; }
 }
 
 @media (max-width: 480px) {

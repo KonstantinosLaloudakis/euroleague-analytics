@@ -423,7 +423,7 @@ function renderRadarChart(a, b) {
         paper_bgcolor: 'transparent',
         plot_bgcolor: 'transparent',
         height: 350,
-        margin: { t: 30, r: 50, b: 30, l: 50 },
+        margin: { t: 30, r: 64, b: 30, l: 64 },
         legend: {
             font: { color: '#9ca3af', size: 12 },
             bgcolor: 'transparent',

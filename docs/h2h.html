@@ -270,12 +270,22 @@
         /* ── Two-column layout ─────────────────────────────────── */
         .h2h-two-col {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 1rem;
             margin-bottom: 1rem;
         }
 
-        @media (max-width: 750px) { .h2h-two-col { grid-template-columns: 1fr; } }
+        @media (max-width: 750px) { .h2h-two-col { grid-template-columns: minmax(0, 1fr); } }
+
+        /* ── Phones: everything fits the width ─────────────────── */
+        @media (max-width: 480px) {
+            .h2h-history-table { font-size: 0.8rem; }
+            .h2h-history-table th { padding: 0.5rem 0.2rem; letter-spacing: 0; }
+            .h2h-history-table td { padding: 0.5rem 0.2rem; }
+            .h2h-winner-badge { display: inline-block; padding: 0.15rem 0.35rem; font-size: 0.75rem; }
+            .compare-val { min-width: 3.6rem; font-size: 0.82rem; }
+            .compare-label { min-width: 6rem; }
+        }
     </style>
 </head>
 
