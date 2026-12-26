@@ -22,16 +22,18 @@ MAX_MISSED = 5              # games in a row; longer absences are old news
 # ── What's at stake ──────────────────────────────────────────────────
 
 def _now(inside):
-    """The chance as Title Race publishes it (one decimal), with two when one would claim "none" or "all"."""
+    """The simulated chance, for a club without a published one: one decimal, two when one would claim "none" or
+    "all"."""
     share = np.sum(inside) / len(inside) * 100
     now = float(round(share, 1))
     return float(round(share, 2)) if now in (0.0, 100.0) else now
 
 
-def club_stake(ranks, won):
+def club_stake(ranks, won, published=None):
     """{k, now, win, loss} for the line a club's game matters most to, or None.
 
-    ranks: its finishing place (0 = first) in every simulated season; won: whether it won this game there.
+    ranks: its finishing place (0 = first) in every simulated season; won: whether it won this game there;
+    published: {k: chance Title Race shows}, which `now` is wherever it has the line.
     """
     wins = int(won.sum())
     losses = len(won) - wins
@@ -44,14 +46,18 @@ def club_stake(ranks, won):
         gap = round((p - q) * 100, 6)
         error = 100 * np.sqrt(p * (1 - p) / wins + q * (1 - q) / losses)
         if gap >= MIN_GAP and gap >= MIN_ERRORS * error and (best is None or gap > best[0]):
-            best = gap, {'k': k, 'now': _now(inside), 'win': round(p * 100, 2), 'loss': round(q * 100, 2)}
+            now = (published or {}).get(k)
+            best = gap, {'k': k, 'now': _now(inside) if now is None else now,
+                         'win': round(p * 100, 2), 'loss': round(q * 100, 2)}
     return best and best[1]
 
 
-def game_stakes(ranks, margin, home, away):
-    """{h, a} stakes from the simulated places (sims, teams) and this game's simulated home margins."""
+def game_stakes(ranks, margin, home, away, published=(None, None)):
+    """{h, a} stakes from the simulated places (sims, teams) and this game's simulated home margins; `published`:
+    the home and the away club's published chances."""
     won = margin > 0
-    return {'h': club_stake(ranks[:, home], won), 'a': club_stake(ranks[:, away], ~won)}
+    return {'h': club_stake(ranks[:, home], won, published[0]),
+            'a': club_stake(ranks[:, away], ~won, published[1])}
 
 
 def ordered(games):
@@ -162,8 +168,8 @@ def walk_games(box):
     """Go through one season's player-games in date order.
 
     Returns (absent, seen): `absent` = {club: [{c, n, k}]}, the regulars who have missed its latest 1 to 5 games,
-    most minutes first; `seen` = {games missed before (3 = three or more): [games played next, games]}, how often
-    such a regular played the club's next game. A regular averages MIN_MINUTES in at least MIN_PLAYED games for the
+    most minutes first; `seen` = {games missed before (3 = 3 to 5): [games played next, games]}, how often such a
+    regular played the club's next game (longer absences, which the page does not list, are not counted). A regular averages MIN_MINUTES in at least MIN_PLAYED games for the
     club and has not played for another club since.
     """
     box = box.sort_values(['date', 'gamecode'], kind='stable')
@@ -177,7 +183,7 @@ def walk_games(box):
             played = {r.player_id: r for r in rows.itertuples() if r.minutes > 0}
             squad = squads.setdefault(club, {})
             for player, p in squad.items():
-                if regular(club, player, p):
+                if p['missed'] <= MAX_MISSED and regular(club, player, p):
                     count = seen[min(p['missed'], 3)]
                     count[0] += player in played
                     count[1] += 1

@@ -15,6 +15,10 @@ next_round.json
            score [h, a], or
            p (home win chance, %), m (home margin),
            stakes {h, a}: {k (top k), now, win, loss} in %, or null when neither result changes enough
+                  now = the chance Title Race publishes (dashboard.json `teams`, one decimal; the simulation's own
+                  only for a club without one). win and loss are this run's simulation: exactly 0 or 100 only when
+                  none or all of those seasons. A published now of 0 or 100 is what Title Race shows and may stand
+                  for under 0.05 or over 99.95. now can differ a little from the simulation behind win and loss
            style  {threes: [expected % of shots, 1 more or -1 fewer than usual], pace: [possessions, 1 or -1]},
                   clear cases only
            out    [{t: club, c: player code, n: name, k: games missed in a row}]
@@ -22,7 +26,7 @@ next_round.json
   check    completed seasons only, About quotes it:
            style {from, to, seasons, games, threes: {r, right}, pace: {r, right}}
            back  {from, to, none, one, two, more: {n, share}}: how often a regular (20+ minutes) played the next
-                 game after missing none, 1, 2 or 3+ in a row
+                 game after missing none, 1, 2 or 3 to 5 (`more`) in a row
 """
 import argparse
 import json
@@ -97,6 +101,13 @@ def forecasts(dashboard):
                     if p.get('Round', number) == number}
 
 
+def published_chances(dashboard):
+    """{club: {k: Title Race's chance of the top k}} from the dashboard; empty when its export had none (it then
+    holds zeros for every club)."""
+    out = {t['team']: {k: t.get(f'top{k}_pct') for k in next_round.LINES} for t in dashboard.get('teams') or []}
+    return out if any(v[max(next_round.LINES)] for v in out.values()) else {}
+
+
 def _absences(clubs, games, scored, box, absent):
     """out [{t, c, n, k}] of one game; a club whose latest results are not all in the box scores is left out."""
     out = []
@@ -144,6 +155,7 @@ def payload(data, games, dashboard, seed, box, current, model, check):
     margin = {gc: m for (gc, _, _), m in zip(data['remaining'], margins)}
     absent = {} if box is None else next_round.walk_games(box)[0]
     before = next_round.averages(current, [g['date'] for g in open_games.values()])
+    published = published_chances(dashboard)
 
     rows = []
     for gc, g in this_round.items():
@@ -154,7 +166,8 @@ def payload(data, games, dashboard, seed, box, current, model, check):
             forecast = predicted[g['h'], g['a']]
             league, clubs = before[g['date']]
             row.update(p=forecast['HomeWinProb'], m=forecast['Margin'],
-                       stakes=next_round.game_stakes(ranks, margin[gc], index[g['h']], index[g['a']]),
+                       stakes=next_round.game_stakes(ranks, margin[gc], index[g['h']], index[g['a']],
+                                                     (published.get(g['h']), published.get(g['a']))),
                        style=next_round.expect(model, league, clubs, g['h'], g['a']),
                        out=[] if box is None else _absences((g['h'], g['a']), games, scored, box, absent))
         else:

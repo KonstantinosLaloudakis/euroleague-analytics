@@ -64,6 +64,21 @@ def test_a_round_half_played():
     json.dumps(out, allow_nan=False)
 
 
+def test_now_is_published_by_the_dashboard_with_the_simulation_as_fallback():
+    data, games = _season()
+    simulated = {g['gc']: g['stakes'] for g in _payload(data, games, _dashboard(games))['games'] if 'stakes' in g}
+    gc, side, stake = next((gc, k, s) for gc, both in simulated.items() for k, s in both.items() if s)
+    club = games[gc]['h' if side == 'h' else 'a']
+
+    def now(teams):
+        out = _payload(data, games, {**_dashboard(games), 'teams': teams})
+        return next(g for g in out['games'] if g['gc'] == gc)['stakes'][side]
+    row = {'team': club, 'top4_pct': 12.3, 'top6_pct': 45.6, 'top10_pct': 78.9}
+    assert now([row]) == {**stake, 'now': row[f"top{stake['k']}_pct"]}      # only `now` changes
+    assert now([{**row, 'team': 'XXX'}]) == stake                          # a club the dashboard lacks
+    assert now([{'team': club, 'top4_pct': 0.0, 'top6_pct': 0.0, 'top10_pct': 0.0}]) == stake   # no Title Race run
+
+
 def test_before_the_first_game():
     data, games = _season()
     data.update(played=[], remaining=[(gc, TEAMS.index(g['h']), TEAMS.index(g['a'])) for gc, g in games.items()])

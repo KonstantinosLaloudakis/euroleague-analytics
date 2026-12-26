@@ -54,6 +54,15 @@ def test_none_and_all_are_only_said_when_exact():
     assert nr._now(np.arange(10000) < 1234) == 12.3       # otherwise as Title Race publishes it
 
 
+def test_now_is_the_published_chance_and_the_simulated_one_without_it():
+    ranks, won = _season(1000, 600, 1000, 200)
+    stake = nr.club_stake(ranks, won, {4: 41.3, 6: 50.0, 10: 60.0})
+    assert stake == {'k': 4, 'now': 41.3, 'win': 60.0, 'loss': 20.0}
+    for published in (None, {}, {4: None}, {6: 50.0}):
+        assert nr.club_stake(ranks, won, published)['now'] == 40.0
+    assert nr.club_stake(ranks, won, {4: 0.0})['now'] == 0.0      # as Title Race shows it
+
+
 def test_home_and_away_sides():
     margin = np.array([5.0] * 500 + [-5.0] * 500)         # home wins the first half
     ranks = np.full((1000, 3), 19)
@@ -173,6 +182,16 @@ def test_a_player_now_at_another_club_is_not_missed():
     moved = dict.fromkeys(range(1, 7), 30)
     box = _box(_club(8, {'moved': moved}) + [(8, 'BBB', 'moved', 12)])
     assert nr.walk_games(box)[0]['AAA'] == []
+
+
+def test_the_return_check_counts_up_to_five_games_missed():
+    early = dict.fromkeys(range(1, 6), 30)
+    for missed in (5, 6):
+        back = 6 + missed
+        seen = nr.walk_games(_box(_club(back, {'p': {**early, back: 30}})))[1]
+        # before games 6 to `back` he had missed 0, 1, 2 ... `missed`
+        assert seen[3] == ([1, 3] if missed == 5 else [0, 3])
+        assert (seen[0], seen[1], seen[2]) == ([0, 1], [0, 1], [0, 1])
 
 
 def test_how_often_a_regular_plays_the_next_game():
