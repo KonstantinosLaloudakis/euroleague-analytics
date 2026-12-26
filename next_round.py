@@ -9,6 +9,7 @@ import numpy as np
 LINES = (4, 6, 10)          # finishing places a club plays for
 MIN_GAP = 3.0               # points between "after a win" and "after a loss" before a line counts
 MIN_ERRORS = 3.0            # and that many standard errors of the simulation
+MIN_SIMULATED = 100         # seasons with the game won, and with it lost, before a split says anything
 STYLES = ('threes', 'pace')
 STYLE_PHASES = ('RS', 'TS')
 FIRST_STYLE = 2015          # first season "What to expect" learns from
@@ -37,7 +38,7 @@ def club_stake(ranks, won, published=None):
     """
     wins = int(won.sum())
     losses = len(won) - wins
-    if not wins or not losses:
+    if min(wins, losses) < MIN_SIMULATED:
         return None
     best = None
     for k in LINES:

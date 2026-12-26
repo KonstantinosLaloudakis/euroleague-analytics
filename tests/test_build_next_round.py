@@ -7,7 +7,9 @@ import pandas as pd
 import pytest
 
 import build_next_round as b
+import next_round as nr
 from season_config import CURRENT_SEASON
+from simulate_monte_carlo import simulate_season
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 TEAMS = [f'T{i:02d}' for i in range(12)]
@@ -64,6 +66,49 @@ def test_a_round_half_played():
     json.dumps(out, allow_nan=False)
 
 
+def test_each_game_is_split_by_its_own_result_in_the_seeded_simulation():
+    data, games = _season()
+    seed, margins = 12345, []
+    ranks, _ = simulate_season(len(TEAMS), data['played'], [(h, a) for _, h, a in data['remaining']], data['prior'],
+                               b.SIMULATIONS, np.random.default_rng(seed), margins=margins)
+    expected = {gc: nr.game_stakes(ranks, m, h, a) for (gc, h, a), m in zip(data['remaining'], margins)}
+    out = b.payload(data, games, _dashboard(games), seed, _box(games, [10]), [], MODEL, {})
+    assert {g['gc']: g['stakes'] for g in out['games'] if 'stakes' in g} == expected
+
+
+@pytest.mark.parametrize('suffix, seed', [('_R7', 7), (None, 3)])
+def test_the_seed_is_the_round_of_title_race_else_the_dashboards(monkeypatch, suffix, seed):
+    data, games = _season()
+    monkeypatch.delenv('EUROLEAGUE_ROUND_SUFFIX', raising=False)
+    if suffix:
+        monkeypatch.setenv('EUROLEAGUE_ROUND_SUFFIX', suffix)
+    _patch_loaders(monkeypatch, data, games, {'season': CURRENT_SEASON, 'round': 3})
+    monkeypatch.setattr(b, 'payload', lambda data, games, dashboard, seed, *rest: seed)
+    assert b.build() == seed
+
+
+def test_a_dashboard_of_another_season_is_refused(monkeypatch):
+    data, games = _season()
+    _patch_loaders(monkeypatch, data, games, {'season': CURRENT_SEASON - 1, 'round': 3})
+    monkeypatch.setattr(b, 'payload', lambda *args: {})
+    with pytest.raises(ValueError, match='dashboard'):
+        b.build()
+
+
+def _patch_loaders(monkeypatch, data, games, dashboard):
+    for name, value in (('load_season', data), ('_json', dashboard), ('schedule', games), ('box_scores', None),
+                        ('finder_games', []), ('past_check', (MODEL, {}))):
+        monkeypatch.setattr(b, name, lambda *args, value=value: value)
+
+
+def test_box_scores_of_the_regular_season_and_top_six_only(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'data_cache').mkdir()
+    rows = [{**dict.fromkeys(b.BOX_COLUMNS, 1), 'phase': phase} for phase in ('RS', 'TS', 'PI', 'PO', 'FF')]
+    pd.DataFrame(rows).to_csv(tmp_path / 'data_cache' / f'player_games_{CURRENT_SEASON}.csv', index=False)
+    assert list(b.box_scores(CURRENT_SEASON)['phase']) == ['RS', 'TS']
+
+
 def test_now_is_published_by_the_dashboard_with_the_simulation_as_fallback():
     data, games = _season()
     simulated = {g['gc']: g['stakes'] for g in _payload(data, games, _dashboard(games))['games'] if 'stakes' in g}
@@ -94,11 +139,31 @@ def test_waiting_without_a_forecast_of_an_unplayed_game():
         assert (out['status'], out['round'], out['games']) == ('waiting', None, [])
 
 
-def test_the_regular_season_is_over():
+def test_the_regular_season_is_over_once_every_game_has_its_score():
     data, games = _season()
+    data['played'] += [(h, a, 80, 70) for _, h, a in data['remaining']]
     data['remaining'] = []
     out = _payload(data, games, _dashboard(games))
     assert (out['status'], out['round'], out['games']) == ('over', None, [])
+    data['played'].pop()                                    # played by the schedule, its score still missing
+    out = _payload(data, games, _dashboard(games))
+    assert (out['status'], out['games']) == ('waiting', [])
+
+
+def test_a_played_game_without_its_score_must_be_in_the_box_scores_too():
+    data, games = _season()
+    # T07 has six earlier games; one of its two players sat out the last of them and both games of the season
+    extra = [{'gamecode': -n, 'date': f'2026-09-0{n}', 'team': 'T07', 'player_id': f'T07-{p}', 'player_name': p,
+              'minutes': 25.0} for n in range(1, 7) for p in 'AB' if (n, p) != (6, 'B')]
+    box = _box(games, [10, 11, 12, 13, 14, 15, 20])
+    box = pd.concat([box[box['player_id'] != 'T07-B'], pd.DataFrame(extra)])
+    data['played'] = [g for g in data['played'] if (g[0], g[1]) != (1, 7)]      # game 11 (T01-T07): no score yet
+
+    def out_of(box):
+        games_of = {(g['h'], g['a']): g for g in _payload(data, games, _dashboard(games), box)['games']}
+        return games_of['T07', 'T02']['out']
+    assert [p['c'] for p in out_of(box)] == ['T07-B']
+    assert out_of(box[~((box['team'] == 'T07') & (box['gamecode'] == 11))]) == []
 
 
 def test_absences_of_the_two_clubs_only_with_their_latest_results_in_the_box_scores():

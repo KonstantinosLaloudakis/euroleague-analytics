@@ -43,6 +43,13 @@ def test_no_season_on_one_side_means_no_stake():
     assert nr.club_stake(ranks, np.zeros(10, dtype=bool)) is None
 
 
+def test_a_hundred_simulated_seasons_on_each_side():
+    assert nr.club_stake(*_season(100, 100, 1000, 0)) is not None
+    assert nr.club_stake(*_season(99, 99, 1000, 0)) is None
+    assert nr.club_stake(*_season(1000, 1000, 100, 0)) is not None
+    assert nr.club_stake(*_season(1000, 1000, 99, 0)) is None
+
+
 def test_none_and_all_are_only_said_when_exact():
     ranks, won = _season(10000, 6000, 10000, 1)
     stake = nr.club_stake(ranks, won)

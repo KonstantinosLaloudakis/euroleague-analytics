@@ -10,11 +10,13 @@ The page is an extra: with a missing or unreadable input, or any other error, th
 next_round.json
   season
   round    the round the games belong to (null unless open)
-  status   'open'; 'over' = the regular season is over; 'waiting' = no forecast of an unplayed game yet
+  status   'open'; 'over' = every regular-season game is played and has its score; 'waiting' = otherwise, no
+           forecast of an unplayed game yet (or a last score still missing)
   games    most at stake first, played games last: {h, a, date (ISO), time, gc} and either
            score [h, a], or
            p (home win chance, %), m (home margin),
            stakes {h, a}: {k (top k), now, win, loss} in %, or null when neither result changes enough
+                  (or one of the two results comes up in under 100 simulated seasons)
                   now = the chance Title Race publishes (dashboard.json `teams`, one decimal; the simulation's own
                   only for a club without one). win and loss are this run's simulation: exactly 0 or 100 only when
                   none or all of those seasons. A published now of 0 or 100 is what Title Race shows and may stand
@@ -108,11 +110,12 @@ def published_chances(dashboard):
     return out if any(v[max(next_round.LINES)] for v in out.values()) else {}
 
 
-def _absences(clubs, games, scored, box, absent):
-    """out [{t, c, n, k}] of one game; a club whose latest results are not all in the box scores is left out."""
+def _absences(clubs, games, done, box, absent):
+    """out [{t, c, n, k}] of one game; a club whose latest played games (`done`, with or without a score yet) are
+    not all in the box scores is left out."""
     out = []
     for club in clubs:
-        theirs = sorted((g['date'], gc) for gc, g in games.items() if gc in scored and club in (g['h'], g['a']))
+        theirs = sorted((g['date'], gc) for gc, g in games.items() if gc in done and club in (g['h'], g['a']))
         have = set(box.loc[box['team'] == club, 'gamecode'])
         missing = [gc for _, gc in theirs[-RECENT:] if gc not in have]
         if missing:
@@ -136,12 +139,13 @@ def payload(data, games, dashboard, seed, box, current, model, check):
     out = {'season': CURRENT_SEASON, 'round': None, 'status': 'waiting', 'games': [],
            'league': {s: season_so_far and round(season_so_far[s], 1) for s in next_round.STYLES},
            'check': check}
-    if games and not data['remaining']:
+    if games and not data['remaining'] and len(scored) == len(games):
         out['status'] = 'over'
         return out
 
     number, predicted = forecasts(dashboard)
     unplayed = {gc for gc, _, _ in data['remaining']}
+    done = set(games) - unplayed        # a game the schedule calls played may still lack its score
     this_round = {gc: g for gc, g in games.items() if g['round'] == number}
     open_games = {gc: g for gc, g in this_round.items() if gc in unplayed and (g['h'], g['a']) in predicted}
     if not open_games:
@@ -169,7 +173,7 @@ def payload(data, games, dashboard, seed, box, current, model, check):
                        stakes=next_round.game_stakes(ranks, margin[gc], index[g['h']], index[g['a']],
                                                      (published.get(g['h']), published.get(g['a']))),
                        style=next_round.expect(model, league, clubs, g['h'], g['a']),
-                       out=[] if box is None else _absences((g['h'], g['a']), games, scored, box, absent))
+                       out=[] if box is None else _absences((g['h'], g['a']), games, done, box, absent))
         else:
             print(f"{g['h']}-{g['a']}: neither a score nor a forecast; left out")
             continue
