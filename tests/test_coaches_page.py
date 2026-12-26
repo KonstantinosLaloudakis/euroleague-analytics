@@ -25,7 +25,7 @@ def test_page_shell_and_scripts_in_order():
 def test_nav_has_coaches_in_the_teams_group():
     js = _read(DOCS / "nav.js")
     teams = js[js.index("label: 'Teams'"):js.index("label: 'Players'")]
-    assert "{ href: 'coaches.html', text: 'Coaches' }" in teams
+    assert "{ href: 'coaches.html', text: 'Coaches'," in teams
     assert "data/coaches/index.json" in js
 
 

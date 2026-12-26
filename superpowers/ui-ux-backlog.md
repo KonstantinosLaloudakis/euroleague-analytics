@@ -39,12 +39,21 @@ Ordered by impact.
 
 *(Items 25, 35, 37 and 38 done — see "Done" below.)*
 
+## Fourth review (2026-12-26)
+
+All 38 pages at 360, 820 and 1024px, five everyday tasks on a phone, and names, units and links across pages. No page
+scrolls sideways, no script errors. Items 39-45 are done, see "Done".
+
+46. **Long pages have no shortcuts.** A career page is about 11 phone screens long; About has 36 ungrouped entries.
+    Needs its own small design.
+
 ## Data gaps seen on the site (not UI, but visible)
 
 *(MVP Race rounds 10–11 gap done — see "Done" below.)*
 
 ## Done
 
+- **Fourth review, items 39-45** (2026-12-27): links to "this season's odds" go to the Season Hub instead of Title Race, whose banner now says so (39); the search finds pages and club nicknames and names clubs in full (40); Shot Lab uses Shot Quality's rim (41); WPA has one unit, 1.0 = 100 percentage points (42); every menu link has a description and the Season Hub lists all pages (43); page titles are the menu's names, guarded by `tests/test_nav_pages.py` (44); small controls on phones, missing labels, a message for the same club twice on Head-to-Head, club names on MVP Race and Lineups (45).
 - **Spelling, item 16** (2026-12-23): "EuroLeague" everywhere a visitor reads it, guarded by `tests/test_league_spelling.py`; the link-preview image is redrawn (`make_og_image.py`) without its outdated numbers.
 
 - **Playoff Series page, item 15** (2026-12-22, `feat/series-page`): the bare list of links is now every playoffs since

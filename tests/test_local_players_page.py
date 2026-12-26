@@ -30,7 +30,7 @@ def test_local_players_page_head_nav_and_scripts():
 
 def test_local_players_is_in_the_history_menu_after_greatest_teams():
     js = _read("nav.js")
-    assert re.search(r"'greatest-teams\.html', text: 'Greatest Teams' \},\s*\{ href: 'local-players\.html', text: 'Local Players' \}", js)
+    assert re.search(r"'greatest-teams\.html', text: 'Greatest Teams',[^}]*\},\s*\{ href: 'local-players\.html', text: 'Local Players'", js)
 
 
 # ── About ──

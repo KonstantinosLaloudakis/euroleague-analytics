@@ -29,7 +29,7 @@ def test_possession_starts_page_head_nav_and_scripts():
 
 
 def test_possession_starts_is_in_the_teams_menu_after_pace():
-    assert re.search(r"'pace\.html', text: 'Pace' \},\s*\{ href: 'possession-starts\.html', text: 'How Possessions Start' \}", _read("nav.js"))
+    assert re.search(r"'pace\.html', text: 'Pace',[^}]*\},\s*\{ href: 'possession-starts\.html', text: 'How Possessions Start'", _read("nav.js"))
 
 
 def test_pace_and_timeouts_link_to_the_page():

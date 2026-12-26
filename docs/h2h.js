@@ -67,6 +67,7 @@ function onSelectionChange({ explicit = true } = {}) {
     const a = document.getElementById('sel-a').value;
     const b = document.getElementById('sel-b').value;
 
+    document.getElementById('h2h-same').textContent = a && a === b ? 'Pick two different clubs to compare them.' : '';
     if (!a || !b || a === b) {
         document.getElementById('h2h-panel').style.display = 'none';
         return;

@@ -114,6 +114,10 @@ test('formatValue', () => {
   assert.strictEqual(PC.formatValue('rapm', -0.4), '-0.4');
   assert.strictEqual(PC.formatValue('rapm', -0.04), '0.0');
   assert.strictEqual(PC.formatValue('rapm', 0.04), '0.0');
+  // stored in percentage points, shown as 1.0 = 100 of them, the unit of Scoring WPA
+  assert.strictEqual(PC.formatValue('wpa', 777.1), '+7.8');
+  assert.strictEqual(PC.formatValue('wpa', -120), '-1.2');
+  assert.strictEqual(PC.formatValue('wpa', -3), '0.0');
   assert.strictEqual(PC.formatValue('pts', 19.8), '19.8');
   assert.strictEqual(PC.formatValue('pts', null), '–');
 });

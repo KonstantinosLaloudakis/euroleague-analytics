@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('records-content').innerHTML = ErrorState.loadFailed();
         return;
     }
-    document.title = 'All-Time Records — EL Analytics';
+    document.title = 'All-Time Records — EuroLeague Analytics';
     _rankings = computeRankings(_data, _minGpCareer);
     renderPage();
 });
@@ -70,7 +70,7 @@ function renderPage() {
         const filterHtml = `
     <div class="filter-row">
       <span>Career minimum:</span>
-      <select id="min-gp-select">
+      <select id="min-gp-select" aria-label="Career minimum">
         <option value="50"${_minGpCareer ===  50 ? ' selected' : ''}>50 GP</option>
         <option value="100"${_minGpCareer === 100 ? ' selected' : ''}>100 GP</option>
         <option value="200"${_minGpCareer === 200 ? ' selected' : ''}>200 GP</option>

@@ -9,55 +9,136 @@
 (function () {
   'use strict';
 
+  // text = the page's name (its <h1> too: tests/test_nav_pages.py), desc = what a visitor finds there,
+  // words = what else people may type in the search box to find the page.
   const NAV_GROUPS = [
     { label: 'Season', links: [
-      { href: 'index.html', text: 'Season Hub' },
-      { href: 'next-round.html', text: 'Next Round' },
-      { href: 'recap.html', text: 'Game Recap' },
-      { href: 'mvp.html', text: 'MVP Race' },
-      { href: 'playoffs.html', text: 'Playoffs' },
-      { href: 'title-race.html', text: 'Title Race' },
-      { href: 'starts.html', text: 'Is It Real Yet?' },
+      { href: 'index.html', text: 'Season Hub',
+        desc: 'Results, standings, playoff odds and forecasts',
+        words: 'standings table odds forecasts oracle power ratings elo results schedule' },
+      { href: 'next-round.html', text: 'Next Round',
+        desc: 'What each game of the next round is worth',
+        words: 'previews fixtures schedule stakes' },
+      { href: 'recap.html', text: 'Game Recap',
+        desc: 'Results and box scores, round by round',
+        words: 'results box scores' },
+      { href: 'mvp.html', text: 'MVP Race',
+        desc: 'Who leads the race, and why',
+        words: 'ladder' },
+      { href: 'playoffs.html', text: 'Playoffs',
+        desc: 'Play out the bracket yourself',
+        words: 'bracket simulator play-in' },
+      { href: 'title-race.html', text: 'Title Race',
+        desc: 'How title chances moved through the playoffs',
+        words: 'championship chances odds' },
+      { href: 'starts.html', text: 'Is It Real Yet?',
+        desc: 'What teams with a similar start did next',
+        words: 'starts records' },
     ] },
     { label: 'Teams', links: [
-      { href: 'team.html', text: 'Team Deep-Dive' },
-      { href: 'clubs.html', text: 'Clubs' },
-      { href: 'coaches.html', text: 'Coaches' },
-      { href: 'transfers.html', text: 'Transfers' },
-      { href: 'pace.html', text: 'Pace' },
-      { href: 'possession-starts.html', text: 'How Possessions Start' },
-      { href: 'h2h.html', text: 'Head-to-Head' },
-      { href: 'game-control.html', text: 'Game Control' },
-      { href: 'timeouts.html', text: 'Timeouts' },
-      { href: 'lineups.html', text: 'Lineups' },
-      { href: 'network.html', text: 'Playmaking' },
+      { href: 'team.html', text: 'Team Deep-Dive',
+        desc: 'One team this season: form, splits and fixtures',
+        words: 'fixtures form' },
+      { href: 'clubs.html', text: 'Clubs',
+        desc: 'Every club’s story since 2007-08',
+        words: 'club history' },
+      { href: 'coaches.html', text: 'Coaches',
+        desc: 'Every head coach: record, style and decisions',
+        words: 'coach coaching' },
+      { href: 'transfers.html', text: 'Transfers',
+        desc: 'Who signed whom, and how it turned out',
+        words: 'signings moves' },
+      { href: 'pace.html', text: 'Pace',
+        desc: 'How fast teams play, season by season',
+        words: 'possessions tempo' },
+      { href: 'possession-starts.html', text: 'How Possessions Start',
+        desc: 'What a steal, a rebound or a timeout is worth',
+        words: 'steals rebounds' },
+      { href: 'h2h.html', text: 'Head-to-Head',
+        desc: 'Two teams side by side, and their history',
+        words: 'h2h rivalry matchup compare teams' },
+      { href: 'game-control.html', text: 'Game Control',
+        desc: 'Who controls games, and who makes them dramatic',
+        words: 'gci index drama comebacks' },
+      { href: 'timeouts.html', text: 'Timeouts',
+        desc: 'Do timeouts stop runs?',
+        words: 'icing' },
+      { href: 'lineups.html', text: 'Lineups',
+        desc: 'The best five-man lineups and pairs',
+        words: 'pairs net rating' },
+      { href: 'network.html', text: 'Playmaking',
+        desc: 'Who assists whom, and where the assists land',
+        words: 'assists passing network' },
     ] },
     { label: 'Players', links: [
-      { href: 'players.html', text: 'Player Stats' },
-      { href: 'player.html', text: 'Careers' },
-      { href: 'onoff.html', text: 'On/Off' },
-      { href: 'compare.html', text: 'Compare' },
-      { href: 'scouting.html', text: 'Scouting Report' },
-      { href: 'projections.html', text: 'Projections' },
-      { href: 'shots.html', text: 'Shot Lab' },
-      { href: 'shotquality.html', text: 'Shot Quality' },
+      { href: 'players.html', text: 'Player Stats',
+        desc: 'This season’s averages and ratings',
+        words: 'leaders leaderboards averages rapm' },
+      { href: 'player.html', text: 'Player Careers',
+        desc: 'Every player’s seasons, games and honours',
+        words: 'career percentiles twins splits' },
+      { href: 'onoff.html', text: 'On/Off',
+        desc: 'A team with and without a player on court',
+        words: 'teammates' },
+      { href: 'compare.html', text: 'Compare Players',
+        desc: 'Any two players side by side',
+        words: 'comparison' },
+      { href: 'scouting.html', text: 'Scouting Report',
+        desc: 'What a player would bring to another club',
+        words: 'roles' },
+      { href: 'projections.html', text: 'Projections',
+        desc: 'What to expect from each player',
+        words: 'expected' },
+      { href: 'shots.html', text: 'Shot Lab',
+        desc: 'Shot maps and zones, this season',
+        words: 'charts heatmap paint' },
+      { href: 'shotquality.html', text: 'Shot Quality',
+        desc: 'How good the shots are, and who makes more of them',
+        words: 'shot-making luck expected points xpts' },
     ] },
     { label: 'History', links: [
-      { href: 'seasons.html', text: 'Seasons' },
-      { href: 'records.html', text: 'All-Time Records' },
-      { href: 'awards.html', text: 'Awards' },
-      { href: 'series.html', text: 'Playoff Series' },
-      { href: 'moments.html', text: 'Big Moments' },
-      { href: 'greatest.html', text: 'Greatest Players' },
-      { href: 'greatest-teams.html', text: 'Greatest Teams' },
-      { href: 'local-players.html', text: 'Local Players' },
-      { href: 'finder.html', text: 'Game Finder' },
-      { href: 'gci-history.html', text: 'GCI History' },
-      { href: 'replay.html', text: 'Game Replay' },
+      { href: 'seasons.html', text: 'Seasons',
+        desc: 'Every season: champion, leaders and story',
+        words: 'champions history' },
+      { href: 'records.html', text: 'All-Time Records',
+        desc: 'Top 25 lists, comebacks and game-winners',
+        words: 'highs comebacks winners' },
+      { href: 'awards.html', text: 'Awards',
+        desc: 'Every award winner since 2004-05',
+        words: 'mvp trophies winners honours' },
+      { href: 'series.html', text: 'Playoff Series',
+        desc: 'Every playoff series since 2007-08',
+        words: 'final four finals' },
+      { href: 'moments.html', text: 'Big Moments',
+        desc: 'The shots that changed games most',
+        words: 'clutch wpa' },
+      { href: 'greatest.html', text: 'Greatest Players',
+        desc: 'Ranked by the wins they added',
+        words: 'best impact ranking' },
+      { href: 'greatest-teams.html', text: 'Greatest Teams',
+        desc: 'Every team-season ranked, and who would win',
+        words: 'best ranking' },
+      { href: 'local-players.html', text: 'Local Players',
+        desc: 'How much players born in the club’s country play',
+        words: 'nationality country homegrown' },
+      { href: 'finder.html', text: 'Game Finder',
+        desc: 'Search every box score since 2007-08',
+        words: 'streaks search' },
+      { href: 'gci-history.html', text: 'Game Control History',
+        desc: 'Drama and comebacks since 2007-08',
+        words: 'gci' },
+      { href: 'replay.html', text: 'Game Replay',
+        desc: 'Any game, play by play, with win chances',
+        words: 'win probability' },
     ] },
   ];
 
-  const NAV_ABOUT = { href: 'about.html', text: 'About' };
+  const NAV_ABOUT = { href: 'about.html', text: 'About', words: 'methodology glossary' };
+
+  // What people call a club when neither its name nor its code says it.
+  const CLUB_WORDS = { BAR: 'barca', RED: 'red star belgrade', ULK: 'fener', PAN: 'pao', PAR: 'belgrade',
+    ZAL: 'kaunas', MUN: 'munchen', VIR: 'bologna', PRS: 'paris', ASV: 'lyon', HTA: 'hapoel', TEL: 'maccabi',
+    MIL: 'olimpia milano', IST: 'efes', BAS: 'vitoria' };
 
   function currentPage(pathname) {
     let last = String(pathname).split('/').pop();
@@ -102,14 +183,18 @@
     return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || code;
   }
 
+  // Codes as in the index ('OLY/PAR'), as names; more than two clubs are only counted.
+  function clubsLabel(codes) {
+    return codes.length > 2 ? codes.length + ' teams' : codes.map(clubLabel).join(' / ');
+  }
+
   function matchesAll(queryTokens, nameTokens) {
     return queryTokens.every(q => nameTokens.some(t => t.startsWith(q)));
   }
 
   // Index row of docs/data/coaches/index.json: n = "First Last", t = team codes, f/l = first and last season.
   function coachDetail(c) {
-    const teams = c.t.length > 3 ? c.t.length + ' teams' : c.t.join('/');
-    return 'Coach · ' + teams + ' · ' + (c.f === c.l ? c.f : c.f + '–' + c.l);
+    return 'Coach · ' + clubsLabel(c.t) + ' · ' + (c.f === c.l ? c.f : c.f + '–' + c.l);
   }
 
   // Row of docs/data/clubs/index.json: c = team code, f/l = first and last season.
@@ -118,15 +203,28 @@
       detail: 'Club \u00b7 ' + (c.f === c.l ? c.f : c.f + '\u2013' + c.l) };
   }
 
-  const MIN_CLUB_LETTERS = 4;   // from here on former clubs are listed before players and coaches
+  const MIN_CLUB_LETTERS = 4;   // from here on former clubs, and pages named in full, are listed before players and coaches
+
+  // Pages of the site whose name or `words` match: first those with every typed word in full.
+  function searchPages(q) {
+    const found = [];
+    for (const l of NAV_GROUPS.flatMap(g => g.links).concat(NAV_ABOUT)) {
+      const name = tokens(l.text), all = name.concat(tokens(l.words));
+      if (!matchesAll(q, all)) continue;
+      found.push({ whole: q.every(w => all.includes(w)), named: matchesAll(q, name),
+        item: { type: 'page', href: l.href, label: l.text, detail: 'Page' } });
+    }
+    return found.sort((a, b) => (b.whole - a.whole) || (b.named - a.named));
+  }
 
   // index.coaches and index.clubs are optional: the search works without them.
   function search(index, query, limit = 8) {
     const q = tokens(query);
     if (!q.length) return [];
     const teams = (index.teams || [])
-      .filter(t => matchesAll(q, tokens(t.n).concat(tokens(t.c))))
-      .map(t => ({ type: 'team', href: 'team.html?team=' + encodeURIComponent(t.c), label: formatTeamName(t.n), detail: 'Team' }));
+      .filter(t => matchesAll(q, tokens(t.n).concat(tokens(t.c), tokens(clubLabel(t.c)), tokens(CLUB_WORDS[t.c] || ''))))
+      .map(t => ({ type: 'team', href: 'team.html?team=' + encodeURIComponent(t.c),
+        label: clubLabel(t.c) === t.c ? formatTeamName(t.n) : clubLabel(t.c), detail: 'Team' }));
 
     // This season's teams open the Team page and are in the list above already.
     const current = new Set((index.teams || []).map(t => t.c));
@@ -151,7 +249,7 @@
           type: 'player',
           href: 'player.html?code=' + encodeURIComponent(p.c),
           label: playerLabel(p.n),
-          detail: p.t + ' · ' + (p.f === p.l ? p.f : p.f + '–' + p.l),
+          detail: clubsLabel(p.t.split('/')) + ' · ' + (p.f === p.l ? p.f : p.f + '–' + p.l),
         },
       });
     }
@@ -170,7 +268,9 @@
     scored.sort((a, b) =>
       (b.surnameHit - a.surnameHit) || (b.active - a.active) || (a.coach - b.coach) ||
       (b.seasons - a.seasons) || a.name.localeCompare(b.name));
-    return teams.concat(clubs, scored.map(s => s.item), clubsLast).slice(0, limit);
+    const pages = searchPages(q), early = p => p.whole && typed.length >= MIN_CLUB_LETTERS;
+    return teams.concat(clubs, pages.filter(early).map(p => p.item), scored.map(s => s.item), clubsLast,
+      pages.filter(p => !early(p)).map(p => p.item)).slice(0, limit);
   }
 
   /* ── DOM: rendering ─────────────────────────────────────────────── */
@@ -189,7 +289,8 @@
   }
 
   function navLink(link, page) {
-    const a = h('a', { href: link.href, class: 'nav-link' }, link.text);
+    const a = h('a', { href: link.href, class: 'nav-link' }, h('span', { class: 'nav-link-text' }, link.text));
+    if (link.desc) a.append(' ', h('span', { class: 'nav-link-desc' }, link.desc));
     if (link.href === page) {
       a.classList.add('active');
       a.setAttribute('aria-current', 'page');
@@ -213,7 +314,7 @@
   function renderSearchBox() {
     const input = h('input', {
       type: 'search', id: 'nav-search-input', class: 'nav-search-input',
-      placeholder: 'Player, team or coach', 'aria-label': 'Search players, teams and coaches',
+      placeholder: 'Player, team or page', 'aria-label': 'Search players, teams, coaches and pages',
       role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
       'aria-controls': 'nav-search-listbox', autocomplete: 'off', spellcheck: 'false',
     });
@@ -390,7 +491,7 @@
       if (failed) return showMessage('Search is unavailable right now.');
       if (!index) { loadIndex(); return showMessage('Loading…'); }
       const items = search(Object.assign({}, index, extra), q);
-      if (!items.length) return showMessage('No players, teams or coaches match "' + q + '"');
+      if (!items.length) return showMessage('No player, team, coach or page matches "' + q + '"');
       showResults(items);
     }
 
@@ -460,6 +561,7 @@
     const bar = setupCompactBar(ui);
     setupSearch(ui, bar);
     window.SiteNav = {
+      groups: NAV_GROUPS,
       openSearch() {
         bar.revealSearch();
         ui.input.focus();

@@ -29,8 +29,9 @@
 
   function formatValue(key, v) {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return DASH;
-    const s = Number(v).toFixed(1);
-    return key === 'rapm' && Number(s) > 0 ? '+' + s : (Number(s) === 0 ? '0.0' : s);
+    // WPA is stored in percentage points and shown as 1.0 = 100 of them (wpaText in constants.js)
+    const s = (key === 'wpa' ? Number(v) / 100 : Number(v)).toFixed(1);
+    return (key === 'rapm' || key === 'wpa') && Number(s) > 0 ? '+' + s : (Number(s) === 0 ? '0.0' : s);
   }
 
   function makeRows(keys, values, ranks, ok) {

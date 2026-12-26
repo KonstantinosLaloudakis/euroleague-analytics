@@ -37,17 +37,18 @@ test('NAV_GROUPS', () => {
   assert.deepEqual(nav.NAV_GROUPS.map(g => g.label), ['Season', 'Teams', 'Players', 'History']);
   const links = nav.NAV_GROUPS.flatMap(g => g.links);
   assert.equal(links.length, 37);
+  for (const l of links) assert.ok(l.text && l.desc && l.words, l.href);
   const players = nav.NAV_GROUPS.find(g => g.label === 'Players').links.map(l => l.href);
   assert.equal(players[players.indexOf('compare.html') + 1], 'scouting.html');
   assert.equal(players[players.indexOf('scouting.html') + 1], 'projections.html');
   assert.ok(nav.NAV_GROUPS.find(g => g.label === 'Teams').links.some(l => l.href === 'coaches.html' && l.text === 'Coaches'));
-  assert.deepEqual(nav.NAV_GROUPS.find(g => g.label === 'Teams').links[1], { href: 'clubs.html', text: 'Clubs' });
+  assert.equal(nav.NAV_GROUPS.find(g => g.label === 'Teams').links[1].href, 'clubs.html');
   const teams = nav.NAV_GROUPS.find(g => g.label === 'Teams').links.map(l => l.href);
   assert.equal(teams[teams.indexOf('coaches.html') + 1], 'transfers.html');
   assert.equal(teams[teams.indexOf('pace.html') + 1], 'possession-starts.html');
   const history = nav.NAV_GROUPS.find(g => g.label === 'History').links;
-  assert.deepEqual(history.slice(0, 3), [{ href: 'seasons.html', text: 'Seasons' }, { href: 'records.html', text: 'All-Time Records' }, { href: 'awards.html', text: 'Awards' }]);
-  assert.deepEqual(nav.NAV_ABOUT, { href: 'about.html', text: 'About' });
+  assert.deepEqual(history.slice(0, 3).map(l => l.text), ['Seasons', 'All-Time Records', 'Awards']);
+  assert.equal(nav.NAV_ABOUT.href, 'about.html');
 });
 
 test('formatTeamName', () => {
@@ -92,7 +93,7 @@ test('search ranking and detail', () => {
   const r = nav.search(INDEX, 'jones');
   const labels = r.map(x => x.label);
   assert.ok(labels.indexOf('Carlik Jones') < labels.indexOf('Old Jones'));
-  assert.ok(r.find(x => x.label === 'Tyrique Jones').detail.startsWith('OLY/PAR'));
+  assert.ok(r.find(x => x.label === 'Tyrique Jones').detail.startsWith('OLY / PAR'));
   assert.equal(r.find(x => x.label === 'Old Jones').detail, 'BAR · 2010–2012');
   assert.equal(nav.search(INDEX, 'doncic')[0].detail, 'RMB · 2018');
 });
@@ -106,7 +107,7 @@ const COACHES = [
 test('search finds coaches by any part of the name, with link and detail', () => {
   const index = { ...INDEX, coaches: COACHES };
   const [r] = nav.search(index, 'obradovic zel');
-  assert.deepEqual(r, { type: 'coach', href: 'coaches.html?code=WBC', label: 'Zeljko Obradovic', detail: 'Coach · PAN/ULK/PAR · 2007–2026' });
+  assert.deepEqual(r, { type: 'coach', href: 'coaches.html?code=WBC', label: 'Zeljko Obradovic', detail: 'Coach · 3 teams · 2007–2026' });
   assert.equal(nav.search(index, 'bartz')[0].detail, 'Coach · 4 teams · 2009–2026');
   assert.equal(nav.search(index, 'spanoulis')[0].detail, 'Coach · MCO · 2024');
 });
@@ -119,6 +120,33 @@ test('a coach who also played is listed under both, the player first', () => {
 test('search works when the coach index did not load', () => {
   assert.equal(nav.search({ ...INDEX, coaches: null }, 'vez').length, 1);
   assert.deepEqual(nav.search(INDEX, 'obradovic'), []);
+});
+
+test('search finds pages by name and by what people call them', () => {
+  const first = q => nav.search(INDEX, q)[0];
+  for (const [q, href] of [['standings', 'index.html'], ['records', 'records.html'], ['mvp', 'mvp.html'], ['shot quality', 'shotquality.html'],
+    ['Is it real', 'starts.html'], ['transfers', 'transfers.html'], ['compare', 'compare.html'], ['gci', 'game-control.html'], ['about', 'about.html']]) {
+    assert.deepEqual([first(q).type, first(q).href, first(q).detail], ['page', href, 'Page'], q);
+  }
+});
+
+test('a page never pushes a player down unless its name was typed in full', () => {
+  const index = { ...INDEX, players: [P('1', 'SHOTTON, A', 'OLY', 2020, 2026, 3)] };
+  assert.equal(nav.search(index, 'shot')[0].type, 'page');
+  assert.equal(nav.search(index, 'sho')[0].type, 'player');
+  assert.equal(nav.search(index, 'shott')[0].type, 'player');
+});
+
+test('clubs are found by their nicknames and named in full in the details', () => {
+  globalThis.TEAM_NAMES = { BAR: 'Barcelona', RED: 'Crvena Zvezda', OLY: 'Olympiacos', PAR: 'Partizan' };
+  try {
+    const index = { ...INDEX, coaches: COACHES, teams: INDEX.teams.concat([{ c: 'RED', n: 'CRVENA ZVEZDA' }]) };
+    assert.equal(nav.search(index, 'barca')[0].href, 'team.html?team=BAR');
+    assert.equal(nav.search(index, 'Barça')[0].href, 'team.html?team=BAR');
+    assert.equal(nav.search(index, 'red star')[0].href, 'team.html?team=RED');
+    assert.equal(nav.search(index, 'vezenkov')[0].detail, 'Olympiacos · 2015–2026');
+    assert.equal(nav.search(index, 'tyrique')[0].detail, 'Olympiacos / Partizan · 2023–2026');
+  } finally { delete globalThis.TEAM_NAMES; }
 });
 
 test('search limit', () => {
@@ -176,7 +204,7 @@ const SHARED = {
 };
 function withShared(fn) {
   globalThis.TEAM_NAMES = { BAR: 'Barcelona', BRS: 'Barcino Basket', BAC: 'Bacau' };
-  try { fn(q => nav.search(SHARED, q).map(r => r.href.replace(/^.*=/, ''))); } finally { delete globalThis.TEAM_NAMES; }
+  try { fn(q => nav.search(SHARED, q).filter(r => r.type !== 'page').map(r => r.href.replace(/^.*=/, ''))); } finally { delete globalThis.TEAM_NAMES; }
 }
 
 test('from four letters on, former clubs come right after the current teams', () => withShared(found => {
@@ -209,7 +237,7 @@ test('former clubs are found by their names', () => {
     for (const [q, code] of [['siena', 'SIE'], ['kazan', 'UNK'], ['maroussi', 'MAR'], ['maro', 'MAR'], ['mar', 'MAR']]) {
       assert.equal(nav.search(index, q)[0].href, 'clubs.html?team=' + code, q);
     }
-    assert.equal(nav.search(index, 'ma').at(-1).href, 'clubs.html?team=MAR');
+    assert.equal(nav.search(index, 'ma').filter(r => r.type !== 'page').at(-1).href, 'clubs.html?team=MAR');
   } finally { delete globalThis.TEAM_NAMES; }
 });
 

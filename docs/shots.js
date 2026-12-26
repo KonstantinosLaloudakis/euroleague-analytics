@@ -281,7 +281,7 @@ function renderZoneTable(zones, label) {
 
     const groups = [
         { name: 'At Rim',     keys: ['A'] },
-        { name: 'Paint',      keys: ['B', 'C'] },
+        { name: 'Other Paint', keys: ['B', 'C'] },
         { name: 'Mid-Range',  keys: ['D', 'E'] },
         { name: 'Extended',   keys: ['F', 'G'] },
         { name: '3-Point',    keys: ['H', 'I'] },
@@ -344,7 +344,7 @@ function renderDistChart(zones, label) {
     // Combine symmetric zones into logical groups
     const groups = [
         { name: 'At Rim',     keys: ['A'] },
-        { name: 'Paint',      keys: ['B', 'C'] },
+        { name: 'Other Paint', keys: ['B', 'C'] },
         { name: 'Mid-Range',  keys: ['D', 'E'] },
         { name: 'Extended',   keys: ['F', 'G'] },
         { name: '3-Point',    keys: ['H', 'I'] },

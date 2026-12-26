@@ -51,4 +51,4 @@ def test_the_page_is_listed_and_linked():
     assert 'href="next-round.html"' in SECTION
     assert HTML.count('href="#next-round"') >= 2   # contents and the list of pages
     nav = (DOCS / "nav.js").read_text(encoding="utf-8")
-    assert re.search(r"'index\.html', text: 'Season Hub' \},\s*\{ href: 'next-round\.html', text: 'Next Round' \}", nav)
+    assert re.search(r"'index\.html', text: 'Season Hub',[^}]*\},\s*\{ href: 'next-round\.html', text: 'Next Round'", nav)

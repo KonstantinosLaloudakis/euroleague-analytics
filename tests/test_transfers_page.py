@@ -25,7 +25,7 @@ def test_transfers_page_shell_and_scripts_in_order():
 
 
 def test_transfers_are_in_the_teams_menu_after_coaches():
-    assert re.search(r"'coaches\.html', text: 'Coaches' \},\s*\{ href: 'transfers\.html', text: 'Transfers' \}", _read("nav.js"))
+    assert re.search(r"'coaches\.html', text: 'Coaches',[^}]*\},\s*\{ href: 'transfers\.html', text: 'Transfers'", _read("nav.js"))
 
 
 def test_about_explains_the_page():

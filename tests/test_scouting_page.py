@@ -22,7 +22,7 @@ def test_scouting_page_shell_and_scripts_in_order():
 
 
 def test_scouting_is_in_the_players_menu_after_compare():
-    assert re.search(r"'compare\.html', text: 'Compare' \},\s*\{ href: 'scouting\.html', text: 'Scouting Report' \}", _read("nav.js"))
+    assert re.search(r"'compare\.html', text: 'Compare Players',[^}]*\},\s*\{ href: 'scouting\.html', text: 'Scouting Report'", _read("nav.js"))
 
 
 def test_the_page_says_it_is_not_transfer_news():

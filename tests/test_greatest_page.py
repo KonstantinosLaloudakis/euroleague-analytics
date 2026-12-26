@@ -21,7 +21,7 @@ def test_greatest_page_shell_and_scripts_in_order():
 
 def test_greatest_in_history_nav_after_big_moments():
     js = _read("nav.js")
-    assert "{ href: 'greatest.html', text: 'Greatest Players' }" in js
+    assert "{ href: 'greatest.html', text: 'Greatest Players'," in js
     assert js.index("'moments.html'") < js.index("'greatest.html'") < js.index("'finder.html'")
 
 

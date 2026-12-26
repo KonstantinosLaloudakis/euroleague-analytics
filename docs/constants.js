@@ -58,6 +58,13 @@ const TEAM_TIMEZONES = {
     HTA:'Europe/Sofia',
 };
 
+// ── Win probability added ───────────────────────────────────────────────
+// The files hold percentage points; the site shows 1.0 = 100 of them, as Scoring WPA does (percentile-card.js too).
+function wpaText(points) {
+    const s = ((points || 0) / 100).toFixed(1);
+    return Number(s) === 0 ? '0.0' : (Number(s) > 0 ? '+' : '') + s;
+}
+
 // ── Shared tab switching ─────────────────────────────────────────────────
 /**
  * switchTab(tabId, tabIds, opts)
@@ -228,9 +235,10 @@ async function loadPlayoffDashboard() {
         return { dash: cur, archived: false };
     }
 }
-function seasonBannerHTML(r) {
+// `more`: a page's own sentence after it (HTML).
+function seasonBannerHTML(r, more = '') {
     if (!r.archived) return '';
-    return `<div class="season-banner">Showing the ${seasonLabel(r.archivedSeason)} playoffs (final). The ${seasonLabel(r.currentSeason)} playoffs start in April.</div>`;
+    return `<div class="season-banner">Showing the ${seasonLabel(r.archivedSeason)} playoffs (final). The ${seasonLabel(r.currentSeason)} playoffs start in April.${more}</div>`;
 }
 
 // MVP scores need MVP_MIN_GP games (calculate_mvp_scores.py); before that

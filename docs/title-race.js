@@ -56,8 +56,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const r = await loadPlayoffDashboard();
     dashboard = r.dash;
     const season = r.archived ? r.archivedSeason : dashboardSeason(dashboard);
-    document.getElementById('chase-title').textContent = `${seasonLabel(season)} Championship Chase`;
-    document.getElementById('chase-banner').innerHTML = seasonBannerHTML(r);
+    document.getElementById('chase-title').textContent = `${seasonLabel(season)} Title Race`;
+    document.getElementById('chase-banner').innerHTML = seasonBannerHTML(r,
+      ' This season’s odds of the top 4, 6 and 10 are on the <a href="index.html#tab-standings">Season Hub</a>.');
   } catch (e) {
     console.error('title race data load failed', e);
     document.getElementById('chase-hero').innerHTML = ErrorState.loadFailed();

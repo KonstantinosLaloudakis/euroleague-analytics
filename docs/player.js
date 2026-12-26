@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         actions: [{ label: 'Search players', action: 'search' }, { label: 'Player Stats', href: 'players.html' }],
     })); return; }
 
-    document.title = `${PlayerNames.full(player.name)} — EL Analytics`;
+    document.title = `${PlayerNames.full(player.name)} — EuroLeague Analytics`;
 
     const el = document.getElementById('player-content');
     el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + '<div class="card" id="moves-card" hidden></div>';
@@ -238,17 +238,17 @@ function setupSort(player) {
 }
 
 async function showWelcome() {
-    document.title = 'Player Career Search — EL Analytics';
+    document.title = 'Player Careers — EuroLeague Analytics';
     const el = document.getElementById('player-content');
     el.innerHTML = `
     <div style="max-width:480px;margin:60px auto;text-align:center">
       <div style="font-size:36px;margin-bottom:12px">🏀</div>
-      <h2 style="font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:6px">Player Career Search</h2>
+      <h2 style="font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:6px">Find a player</h2>
       <p id="player-count" style="font-size:13px;color:var(--text-muted);margin-bottom:24px">
         Loading…
       </p>
       <div style="position:relative">
-        <input id="welcome-search" type="text" placeholder="Type a player name…"
+        <input id="welcome-search" type="text" placeholder="Type a player name…" aria-label="Player name"
           autocomplete="off"
           style="width:100%;padding:12px 16px;font-size:15px;font-family:inherit;
                  background:var(--bg-secondary);border:1px solid var(--border);
@@ -428,7 +428,7 @@ async function loadMomentsLine(code) {
         if (!m || !m.games || !m.best || !a) return;
         const b = m.best;
         const opp = (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[b.opp]) || b.opp;
-        a.textContent = `Scoring WPA ${MomentsCore.wpaLabel(m.wpa)} \u00B7 clutch ${MomentsCore.wpaLabel(m.clutch)} \u00B7 `
+        a.textContent = `Career scoring WPA ${MomentsCore.wpaLabel(m.wpa)} \u00B7 clutch ${MomentsCore.wpaLabel(m.clutch)} \u00B7 `
             + `Biggest moment: ${MomentsCore.swingLabel(b.swing)} ${MomentsCore.shotLabel(b)} vs ${opp}, ${seasonLabel(b.season)}`;
         a.href = `moments.html?tab=shots&season=${encodeURIComponent(b.season)}`;
         a.hidden = false;

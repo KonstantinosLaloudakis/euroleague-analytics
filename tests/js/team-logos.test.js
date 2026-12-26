@@ -41,3 +41,10 @@ test('test_html_escapes', () => {
 test('unknown code falls back to the code as name', () => {
   assert.ok(L.html('ABC').includes('alt="ABC"'));
 });
+
+test('name gives the club for wide screens and its code, read as the name, for phones', () => {
+  assert.equal(L.name('OLY'), '<span class="team-name-full">Olympiacos</span>'
+    + '<abbr class="team-name-code" title="Olympiacos" aria-label="Olympiacos">OLY</abbr>');
+  assert.ok(L.name('XYZ').includes('A &amp; &quot;B&quot;'));
+  assert.ok(L.name('NEW').startsWith('<span class="team-name-full">NEW</span>'));
+});

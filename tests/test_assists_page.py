@@ -47,7 +47,7 @@ def test_about_has_the_section_and_links_to_it():
     html = _read("about.html")
     assert '<li><a href="#assists">Where Assists Land</a></li>' in html
     assert 'href="network.html"' in about_raw()
-    assert re.search(r"Playmaking Network</span>.{0,900}href=\"#assists\"", html)
+    assert re.search(r"<span class=\"metric-name\">Playmaking</span>.{0,900}href=\"#assists\"", html)
 
 
 def _all_rim_shots(season):

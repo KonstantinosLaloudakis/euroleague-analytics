@@ -238,7 +238,7 @@ function renderMvpRace(mvpList, playerStats) {
                 <div class="mvp-stat"><span class="mvp-stat-val">${avgPts}</span><span class="mvp-stat-lbl">PTS</span></div>
                 <div class="mvp-stat"><span class="mvp-stat-val">${avgPir}</span><span class="mvp-stat-lbl">PIR</span></div>
                 <div class="mvp-stat"><span class="mvp-stat-val">${avgAst}</span><span class="mvp-stat-lbl">AST</span></div>
-                <div class="mvp-stat"><span class="mvp-stat-val">${(m.wpa||0).toFixed(0)}</span><span class="mvp-stat-lbl">WPA</span></div>
+                <div class="mvp-stat"><span class="mvp-stat-val">${wpaText(m.wpa)}</span><span class="mvp-stat-lbl">WPA</span></div>
             </div>
         </div>`;
     }).join('');
@@ -260,7 +260,7 @@ function renderMvpRace(mvpList, playerStats) {
             <td><span class="mvp-score-pill">${m.mvp_score}</span></td>
             <td>${avgPir}</td>
             <td>${avgPts}</td>
-            <td>${(m.wpa||0).toFixed(0)}</td>
+            <td>${wpaText(m.wpa)}</td>
             <td>${consist}</td>
             <td>${clutch}</td>
             <td style="color:var(--text-muted)">${m.gp}</td>
@@ -276,7 +276,7 @@ function renderMvpRace(mvpList, playerStats) {
                 <th title="Composite MVP Score">Score</th>
                 <th title="Avg Performance Index Rating">PIR</th>
                 <th title="Avg Points">PTS</th>
-                <th title="Win Probability Added">WPA</th>
+                <th title="Win probability added: 1.0 = 100 percentage points">WPA</th>
                 <th title="Consistency (inverse CV)">Consist.</th>
                 <th title="Clutch Efficiency (points-per-clutch-game × true shooting %)">Clutch</th>
                 <th>GP</th>

@@ -28,7 +28,7 @@ def test_awards_never_call_a_vote_wrong():
 
 
 def test_awards_are_reachable():
-    assert re.search(r"'records\.html', text: 'All-Time Records' \},\s*\{ href: 'awards\.html', text: 'Awards' \}", _read("nav.js"))
+    assert re.search(r"'records\.html', text: 'All-Time Records',[^}]*\},\s*\{ href: 'awards\.html', text: 'Awards'", _read("nav.js"))
     assert re.search(r'href="awards\.html"[^>]*>Past MVPs<', _read("mvp.html"))
     about = _read("about.html")
     assert 'href="#awards"' in about and 'href="awards.html"' in about

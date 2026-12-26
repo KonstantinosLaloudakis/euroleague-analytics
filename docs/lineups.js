@@ -146,7 +146,7 @@ function renderTable() {
     const players  = names.map(n => `<span class="lu-name-short">${PlayerLinks.link(n, PlayerNames.short(n))}</span><span class="lu-name-sur">${PlayerLinks.link(n, PlayerNames.surname(n))}</span>`).join(', ');
     return `<tr>
       <td class="text-left players-cell">${players}</td>
-      <td class="text-left">${r.team}</td>
+      <td class="text-left lu-team">${TeamLogos.html(r.team, { size: 16, decorative: true })} ${TeamLogos.name(r.team)}</td>
       <td class="text-right">${r.gp}</td>
       <td class="text-right">${r.poss}</td>
       <td class="text-right">${r.ortg.toFixed(1)}</td>

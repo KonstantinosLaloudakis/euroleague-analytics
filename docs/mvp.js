@@ -114,7 +114,7 @@ function renderLadder() {
         html += `<tr onclick="selectPlayer(${i}, event)" class="${_selectedIdx === i ? 'selected' : ''}">
             <td class="mvp-rank-cell ${rankCls}">${m.rank}</td>
             <td class="mvp-player-cell">${PlayerLinks.link(m.player)}</td>
-            <td>${TeamLogos.html(m.team, { size: 16 })} ${m.team}</td>
+            <td>${TeamLogos.html(m.team, { size: 16, decorative: true })} ${TeamLogos.name(m.team)}</td>
             <td class="num mvp-score-cell">${m.mvp_score.toFixed(1)}</td>
             <td><div class="mvp-bar-wrap"><div class="mvp-bar-track">${barHtml}</div></div></td>
             <td class="num">${m.avg_pir.toFixed(1)}</td>
@@ -173,7 +173,7 @@ function selectPlayer(idx, ev) {
     // Raw values for display
     const rawVals = {
         pir: m.avg_pir.toFixed(1),
-        wpa: m.wpa.toFixed(0),
+        wpa: wpaText(m.wpa),
         team_win: m.team_win_pct.toFixed(0) + '%',
         clutch: m.clutch_eff.toFixed(3),
         consistency: m.consistency.toFixed(3),

@@ -22,7 +22,7 @@ def test_shotquality_page_shell_and_scripts_in_order():
 
 def test_shotquality_in_players_nav_after_shot_lab():
     js = _read("nav.js")
-    assert "{ href: 'shotquality.html', text: 'Shot Quality' }" in js
+    assert "{ href: 'shotquality.html', text: 'Shot Quality'," in js
     assert js.index("'shots.html'") < js.index("'shotquality.html'") < js.index("'moments.html'")
 
 

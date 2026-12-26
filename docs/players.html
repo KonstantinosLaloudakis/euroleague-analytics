@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f1117">
-    <title>Player Stats Hub — EuroLeague Analytics</title>
+    <title>Player Stats — EuroLeague Analytics</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="description"
         content="EuroLeague Player Stats Hub: season leaderboards, averages, shooting splits, and MVP race.">
-    <meta property="og:title" content="Player Stats Hub — EuroLeague Analytics">
+    <meta property="og:title" content="Player Stats — EuroLeague Analytics">
     <meta property="og:description" content="Season leaderboards, RAPM ratings, MVP race, and head-to-head player comparisons with radar charts.">
     <meta property="og:image" content="og-image.png">
     <meta property="og:type" content="website">
@@ -513,7 +513,7 @@
     <main>
         <header class="page-head">
         <div class="page-head-row">
-            <h1>Player Stats Hub</h1>
+            <h1>Player Stats</h1>
             <p id="last-updated" class="last-updated" hidden></p>
         </div>
         <p class="subtitle">Season Leaderboards · Shooting Splits · MVP Race · Player Comparison</p>
@@ -541,12 +541,12 @@
                 <h3>Season Averages</h3>
 
                 <div class="players-filters" id="lb-filters">
-                    <input type="text" id="lb-search" placeholder="Search player…"
+                    <input type="text" id="lb-search" aria-label="Search player" placeholder="Search player…"
                         oninput="_lbShowAll=false;_renderLeaderboard()" autocomplete="off">
-                    <select id="lb-team" onchange="_lbShowAll=false;_renderLeaderboard()">
+                    <select id="lb-team" aria-label="Team" onchange="_lbShowAll=false;_renderLeaderboard()">
                         <option value="">All Teams</option>
                     </select>
-                    <select id="lb-mingp" onchange="_lbShowAll=false;_renderLeaderboard()">
+                    <select id="lb-mingp" aria-label="Minimum games" onchange="_lbShowAll=false;_renderLeaderboard()">
                         <option value="5">Min 5 GP</option>
                         <option value="10">Min 10 GP</option>
                         <option value="15">Min 15 GP</option>
@@ -591,9 +591,9 @@
                 <p class="help-text" style="margin-bottom:1rem;"><a href="greatest.html" style="color:var(--text-blue);font-weight:600;">Other seasons and all-time leaders: Greatest Players →</a></p>
 
                 <div class="players-filters" id="rapm-filters">
-                    <input type="text" id="rapm-search" placeholder="Search player…"
+                    <input type="text" id="rapm-search" aria-label="Search player" placeholder="Search player…"
                         oninput="_rapmShowAll=false;_renderRapm()" autocomplete="off">
-                    <select id="rapm-team" onchange="_rapmShowAll=false;_renderRapm()">
+                    <select id="rapm-team" aria-label="Team" onchange="_rapmShowAll=false;_renderRapm()">
                         <option value="">All Teams</option>
                     </select>
                     <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
@@ -629,13 +629,13 @@
                 <div class="cmp-pickers">
                     <div class="cmp-picker-wrap">
                         <label>Player A</label>
-                        <input type="text" id="cmp-search-a" placeholder="Type to search…" autocomplete="off">
+                        <input type="text" id="cmp-search-a" aria-label="First player" placeholder="Type to search…" autocomplete="off">
                         <div class="cmp-dropdown" id="cmp-dropdown-a"></div>
                     </div>
                     <div class="cmp-vs">VS</div>
                     <div class="cmp-picker-wrap">
                         <label>Player B</label>
-                        <input type="text" id="cmp-search-b" placeholder="Type to search…" autocomplete="off">
+                        <input type="text" id="cmp-search-b" aria-label="Second player" placeholder="Type to search…" autocomplete="off">
                         <div class="cmp-dropdown" id="cmp-dropdown-b"></div>
                     </div>
                 </div>

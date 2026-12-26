@@ -494,8 +494,14 @@ def build_playoff_player_stats():
 
 # ── Shot stats aggregation ────────────────────────────────────────────────
 def build_shot_stats():
-    """Aggregate shot data by zone for league, team, and player breakdowns."""
+    """Aggregate shot data by zone for league, team, and player breakdowns.
+
+    Zone A, "At Rim", is a two within shot_quality.RIM_CM of the basket, as on Shot Quality and Playmaking; the
+    league's own zone A is only the few centimetres under it. The rest of its zones A-C is the other paint.
+    """
     import csv
+    import math
+    from shot_quality import RIM_CM
     shot_file = f'shot_data_{S}_{S}.csv'
     if not os.path.exists(shot_file):
         print(f"  {shot_file} not found — skipping shot stats.")
@@ -513,6 +519,12 @@ def build_shot_stats():
 
     def new_zone(): return {'attempts': 0, 'makes': 0, 'pts': 0}
 
+    def at_rim(row):
+        try:
+            return math.hypot(float(row['COORD_X']), float(row['COORD_Y'])) <= RIM_CM
+        except (KeyError, ValueError):
+            return False
+
     league = {z: new_zone() for z in ZONES}
     teams = defaultdict(lambda: {z: new_zone() for z in ZONES})
     players = defaultdict(lambda: {'team': '', 'zones': {z: new_zone() for z in ZONES}, 'total_fga': 0})
@@ -520,11 +532,13 @@ def build_shot_stats():
     with open(shot_file, encoding='utf-8') as f:
         for row in csv.DictReader(f):
             zone = row.get('ZONE', '').strip()
-            if zone not in ZONES:
-                continue
             action = row.get('ID_ACTION', '')
             if action == 'FTM':
                 continue  # free throws don't have meaningful zone data
+            if action in ('2FGM', '2FGA') and at_rim(row):
+                zone = 'A'
+            if zone not in ZONES:
+                continue
             team_code = row.get('TEAM', '')
             player = row.get('PLAYER', '')
             pts = int(row.get('POINTS', 0))

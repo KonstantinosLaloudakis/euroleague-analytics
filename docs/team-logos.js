@@ -24,7 +24,15 @@
         '<span class="team-badge" style="background:' + escapeHtml(colorOf(code)) + ';color:' + escapeHtml(onColorOf(code)) + '">' + c + '</span></span>';
     }
 
-    return { html };
+    /* The club's name on wide screens; on phones its code, which reads out as the name. */
+    function name(code) {
+      const c = escapeHtml(code);
+      const n = escapeHtml(Object.prototype.hasOwnProperty.call(nameMap, code) ? nameMap[code] : code);
+      return '<span class="team-name-full">' + n + '</span>' +
+        '<abbr class="team-name-code" title="' + n + '" aria-label="' + n + '">' + c + '</abbr>';
+    }
+
+    return { html, name };
   }
 
   if (typeof window !== 'undefined' && typeof TEAM_NAMES !== 'undefined') {
