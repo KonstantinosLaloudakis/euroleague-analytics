@@ -93,6 +93,25 @@
     .co-axis { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 128px; gap: 16px; font-size: 12px; color: var(--text-muted); padding-bottom: 6px; }
     .co-axis div { grid-column: 2; display: flex; justify-content: space-between; }
 
+    #co-decisions { scroll-margin-top: 5rem; }
+    .co-dec-head { margin: 18px 0 8px; align-items: center; }
+    .co-dec-head h3 { margin: 0; }
+    .co-card h4 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 14px 0 4px; }
+    .co-text { font-size: 14px; line-height: 1.5; margin: 0 0 6px; }
+    .co-dec { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+    .co-dec li { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 46px 76px; gap: 2px 12px; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .co-dec-who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+    .co-dec-bar { position: relative; height: 12px; background: var(--bg-secondary); border-radius: 3px; }
+    .co-dec-bar i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--bar); border-radius: 3px; }
+    .co-dec-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-secondary); }
+    .co-dec-pct, .co-dec-n { text-align: right; font-variant-numeric: tabular-nums; }
+    .co-dec-n { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .co-chip { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; }
+    .co-chip span { padding: 0 7px; font-size: 12px; font-weight: 600; line-height: 1.6; color: var(--accent-gold);
+      border: 1px solid var(--accent-gold); border-radius: 999px; white-space: nowrap; }
+    .co-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
     @media (max-width: 760px) { .co-two { grid-template-columns: minmax(0, 1fr); gap: 0; } }
     @media (max-width: 640px) {
       .co-page { padding: 14px 12px; }
@@ -107,6 +126,11 @@
       .co-table td, .co-table th:not(.sortable), .co-table th button { padding-left: 6px; padding-right: 6px; }
       .co-list td.l { max-width: 150px; white-space: normal; }
       .co-link { min-height: 44px; min-width: 44px; line-height: 1.25; }
+      .co-chip { min-height: 44px; }
+      .co-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .co-dec li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; }
+      .co-dec-pct, .co-dec-n { line-height: 44px; }
+      .co-dec-bar { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 4px; }
       .co-style { grid-template-columns: minmax(0, 1fr) auto; }
       .co-style-bar { grid-column: 1 / -1; grid-row: 2; }
       .co-axis { grid-template-columns: minmax(0, 1fr); }
@@ -139,6 +163,7 @@
   <script src="error-state.js"></script>
   <script src="timeouts-core.js"></script>
   <script src="coaches-core.js"></script>
+  <script src="coach-decisions-core.js"></script>
   <script src="clubs-core.js"></script>
   <script src="awards-core.js"></script>
   <script src="honours.js"></script>

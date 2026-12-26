@@ -165,3 +165,15 @@ def test_teammate_shots_are_built_right_after_the_scoring_clock():
     assert 'docs/data/teammate_shots.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]
     flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     assert 'data_cache/teammate_shots_*.json' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+
+
+def test_coaching_decisions_are_built_right_after_the_coach_pages():
+    # they read this run's rotations, team strength and coach cache
+    order = _step_order()
+    for step in ('fetch_coaches.py', 'team_strength.py', 'build_rotations.py'):
+        assert order.index(step) < order.index('build_coach_decisions.py')
+    assert order.index('build_coach_decisions.py') == order.index('build_coaches.py') + 1
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert 'docs/data/coach_decisions.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]
+    flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
+    assert 'data_cache/coach_decisions_*.json' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)

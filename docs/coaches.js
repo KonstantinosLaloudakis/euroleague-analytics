@@ -3,13 +3,16 @@
 /* Coaches page: the list without ?code=, one coach with it. Numbers and wording come from CoachesCore (coaches-core.js). */
 
 const CO_DIR = 'data/coaches/';
+const CO_DECISIONS = 'data/coach_decisions.json';
 const CO_FIRST_ROWS = 25;
 const CO_EXTREMES = 5;
 const CO_FEW_RUNS = 40;   // the Timeouts page lists a coach from this many runs
 
-const co = { index: null, rows: [], minGames: 50, currentOnly: false, sort: { col: 'w', dir: 'desc' }, allRows: false, allChanges: false };
+const co = { index: null, rows: [], minGames: 50, currentOnly: false, sort: { col: 'w', dir: 'desc' }, allRows: false, allChanges: false,
+  decisions: null, decAll: false, decCurrent: false };
 
 const C = CoachesCore;
+const D = CoachDecisionsCore;
 const $ = id => document.getElementById(id);
 const esc = s => PlayerNames.escape(s);
 const teamName = t => TEAM_NAMES[t] || t;
@@ -97,13 +100,73 @@ function bounceCard(b) {
     + ' games can swing a lot by luck, so one change proves little about a coach.</p><div id="co-changes"></div>');
 }
 
+/* ── Coaching decisions ───────────────────────────────────────── */
+
+const HOW = '<a class="co-back" href="about.html#coaching-decisions">How it works</a>';
+const CHIP = '<a class="co-chip" href="about.html#coaching-decisions"><span>Beyond chance</span></a>';
+const lead = text => '<p class="co-lead">' + esc(text) + '</p>';
+
+function renderDecRows() {
+  const found = D.list(co.decisions, co.rows, { all: co.decAll, currentOnly: co.decCurrent });
+  const line = '<b style="left:' + (100 * found.league).toFixed(1) + '%"></b>';
+  const row = r => '<li><div class="co-dec-who">' + link(r.code, r.name) + (r.beyond ? CHIP : '') + '</div>'
+    + '<div class="co-dec-bar" aria-hidden="true"><i style="width:' + (100 * r.share).toFixed(1) + '%"></i>' + line + '</div>'
+    + '<b class="co-dec-pct">' + r.pct + '</b><span class="co-dec-n">' + r.cases + '</span></li>';
+  $('co-dec-rows').innerHTML = (found.groups.length ? found.groups.map(g => (g.title ? '<h4>' + g.title + '</h4>' : '')
+    + '<ul class="co-dec">' + g.rows.map(row).join('') + '</ul>').join('') : '<p class="co-lead">No coach has enough cases.</p>')
+    + (found.more ? '<button type="button" class="co-btn co-more" id="co-dec-all">' + found.more + '</button>' : '');
+}
+
+function decisionsCard(s) {
+  let body = lead(s.lead);
+  if (s.early) {
+    body += '<div class="co-head co-dec-head"><h3>Early foul trouble</h3><button type="button" class="co-btn" id="co-dec-current" aria-pressed="false">Coached in '
+      + C.season(co.index.season) + '</button></div><p class="co-sentence">' + esc(s.early) + '</p>'
+      + '<div id="co-dec-rows" aria-live="polite"></div><p class="co-note">' + esc(s.note) + ' The line on each bar is the league&rsquo;s share.</p>'
+      + (s.rest ? '<h3>Does taking him off help?</h3><p class="co-text">' + esc(s.rest) + '</p>' : '');
+  }
+  if (s.two) body += '<h3>Two-for-one</h3><p class="co-text">' + esc(s.two) + '</p><p class="co-note">' + esc(s.twoNote) + '</p>';
+  if (s.tiles) {
+    body += '<h3>Fouling when up three</h3><div class="co-tiles co-tiles-2">' + s.tiles.map(t => tile(t.value, t.label, t.small)).join('')
+      + '</div><p class="co-note">' + esc(s.three) + '</p>';
+  }
+  return card('co-dec-h', 'Coaching decisions', body + HOW);
+}
+
+/* Drawn after the page, which reads the same without the file. */
+async function fillDecisions(draw) {
+  try {
+    co.decisions = await fetchJSON(CO_DECISIONS);
+    draw();
+  } catch (e) {
+    console.warn('coaching decisions unavailable:', e);
+    $(draw === drawDecisions ? 'co-decisions' : 'co-decisions-coach').innerHTML = '';
+  }
+}
+
+function drawDecisions() {
+  const s = D.sentences(co.decisions);
+  if (!s) return;
+  $('co-decisions').innerHTML = decisionsCard(s);
+  if (s.early) renderDecRows();
+  if (location.hash === '#co-decisions') $('co-decisions').scrollIntoView();
+}
+
+function drawCoachDecisions(code) {
+  const m = D.coach(co.decisions, code);
+  if (!m) return;
+  const body = m.line ? '<p class="co-text">' + esc(m.line) + '</p>'
+    : '<div class="co-tiles">' + tile(m.value, m.label, m.small) + '</div>' + (m.beyond ? CHIP : '') + '<p class="co-note">' + esc(m.note) + '</p>';
+  $('co-decisions-coach').innerHTML = card('co-dec-h', 'Early foul trouble', body + '<a class="co-back" href="coaches.html#co-decisions">Compare all coaches</a>');
+}
+
 function showList() {
   const mins = [0, 10, 50, 100, 200];
   $('co-body').innerHTML = '<section class="co-card" aria-labelledby="co-list-h"><div class="co-head"><h2 id="co-list-h">Career records</h2>'
     + '<div class="co-controls"><label class="co-field"><span>Games coached</span><select id="co-min">'
     + mins.map(m => '<option value="' + m + '"' + (m === co.minGames ? ' selected' : '') + '>' + (m ? m + ' or more' : 'Any number') + '</option>').join('') + '</select></label>'
     + '<button type="button" class="co-btn" id="co-current" aria-pressed="false">Coached in ' + C.season(co.index.season) + '</button></div></div>'
-    + '<div id="co-list" aria-live="polite"></div></section>' + bounceCard(co.index.bounce);
+    + '<div id="co-list" aria-live="polite"></div></section>' + bounceCard(co.index.bounce) + '<div id="co-decisions"></div>';
   renderTable();
   if ($('co-changes')) renderChanges();
   $('co-min').addEventListener('change', e => { co.minGames = +e.target.value; co.allRows = false; renderTable(); });
@@ -124,6 +187,14 @@ function showList() {
       co.allRows = !co.allRows;
       renderTable();
       $('co-allrows').focus({ preventScroll: co.allRows });
+    } else if (b.id === 'co-dec-all') {
+      co.decAll = !co.decAll;
+      renderDecRows();
+      $('co-dec-all').focus({ preventScroll: co.decAll });
+    } else if (b.id === 'co-dec-current') {
+      co.decCurrent = !co.decCurrent;
+      b.setAttribute('aria-pressed', String(co.decCurrent));
+      renderDecRows();
     } else if (b.id === 'co-allchanges') {
       co.allChanges = !co.allChanges;
       renderChanges();
@@ -258,8 +329,9 @@ function showCoach(p) {
   const now = Object.keys(co.index.current).find(t => co.index.current[t] === p.code);
   setTitle(p.name, [now ? teamName(now) + ' coach' : null, C.country(p.country), C.bornTxt(p, new Date()), C.span(p.first, p.last)].filter(Boolean).join(' · '));
   $('co-body').innerHTML = BACK + headerCard(p) + seasonCard(p) + '<div class="co-two">' + splitsCard(p) + rivalsCard(p) + '</div>' + styleCard(p)
-    + '<div id="co-timeouts"></div>' + changesCard(p);
+    + '<div id="co-timeouts"></div><div id="co-decisions-coach"></div>' + changesCard(p);
   fillTimeouts(p.code);
+  fillDecisions(() => drawCoachDecisions(p.code));
   Honours.ready.then(() => fillHonours(p.code));
 }
 
@@ -272,6 +344,7 @@ async function init() {
     if (!raw) {
       showList();
       if (location.hash === '#co-bounce-h') $('co-bounce-h').scrollIntoView();
+      fillDecisions(drawDecisions);
     } else if (!co.rows.some(r => r.code === code)) showUnknown();
     else {
       const [coach] = await Promise.all([fetchJSON(CO_DIR + code + '.json'), ClubLinks.ready]);
