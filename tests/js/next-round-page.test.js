@@ -9,7 +9,10 @@ const SPEC = { page: 'next-round.html', body: 'nr-body' };
 const FILE = 'current/next_round.json';
 const NOTES = 'current/rivalry_notes.json';
 const data = json(FILE);
-const load = (search, files, hash) => open(SPEC, search || '', files, hash ? { location: { search: '', hash, pathname: '/next-round.html' } } : {});
+const load = (search, files, hash, extra) => open(SPEC, search || '', { [NOTES]: FIXED_NOTES, ...files },
+  Object.assign(hash ? { location: { search: '', hash, pathname: '/next-round.html' } } : {}, extra));
+const fact = text => ({ fresh: false, text, type: 'series' });
+const FIXED_NOTES = { since: '2007-08', players: {}, pairs: { 'PAR-ZAL': { facts: ['one', 'two', 'three', 'four'].map(n => fact('{t:ZAL} fact ' + n + '.')) } } };
 const ids = body => [...body.matchAll(/<section class="cl-card nr-card" id="([^"]+)"/g)].map(m => m[1]);
 
 /* The real file may be of a finished season; these tests need an open round. */
@@ -33,8 +36,7 @@ test('an open round: round in the subtitle, links, history filled in', async () 
   assert.match(page.body, /href="player\.html\?code=012606">McKinley Wright IV<\/a>/);
   const history = page.el('nr-history-PAR-ZAL');
   assert.equal(history.hidden, false);
-  assert.equal((history.innerHTML.match(/<li>/g) || []).length, 3);
-  assert.doesNotMatch(history.innerHTML, /\{[tp]:/);
+  assert.deepEqual([...history.innerHTML.matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]), ['one', 'two', 'three'].map(n => 'Zalgiris fact ' + n + '.'));
   assert.deepEqual(page.errors, []);
 });
 
@@ -60,7 +62,7 @@ test('each status', async () => {
   const over = await load('', { [FILE]: { ...OPEN, round: null, status: 'over', games: [] } });
   assert.match(over.body, /The regular season is over\./);
   const waiting = await load('', { [FILE]: { ...OPEN, round: null, status: 'waiting', games: [] } });
-  assert.match(waiting.body, /after the next update/);
+  assert.match(waiting.body, /once there is a forecast for them/);
   assert.equal(waiting.el('nr-sub').textContent, 'What each game of the next round is worth, and what to expect.');
 });
 
@@ -70,10 +72,18 @@ test('old dates: the line at the top', async () => {
   assert.match(page.body, /^<p class="nr-stale"/);
 });
 
-test('a hash scrolls to its card, again once the history is in', async () => {
+test('a hash scrolls to its card, again once the history is in, and focuses it', async () => {
   const page = await load('', { [FILE]: OPEN }, '#PAR-ZAL');
   assert.equal(page.el('PAR-ZAL').scrolls.length, 2);
+  assert.equal(page.el('PAR-ZAL').attrs.tabindex, '-1');
+  assert.equal(page.el('PAR-ZAL').focused, true);
   assert.equal(page.el('MAD-DUB') && page.el('MAD-DUB').scrolls, undefined);
+});
+
+test('a reader who has moved is left where they are', async () => {
+  const page = await load('', { [FILE]: OPEN }, '#PAR-ZAL', { addEventListener: (type, fn) => { if (type === 'wheel') fn(); } });
+  assert.equal(page.el('PAR-ZAL').scrolls, undefined);
+  assert.equal(page.el('PAR-ZAL').focused, undefined);
 });
 
 test('an unknown hash (a game of another round) leaves the page at the top', async () => {
@@ -94,28 +104,47 @@ function script(file, names, globals) {
 }
 
 const { previewHref } = script('constants.js', 'previewHref', { document: { addEventListener() {} } });
-const dash = results => ({ oracle: { round: 20 }, teams: [{ team: 'PAR', round_results: results }] });
-const game = { Local: 'PAR', Road: 'ZAL', Round: 20 };
+const team = (code, more) => Object.assign({
+  team: code, name: code, wins: 10, losses: 9, win_pct: 52.6, adj_net: 1, adj_off: 85, adj_def: 84, elo: 1500, sos: 50, remaining: 19,
+  top4_pct: 20, top6_pct: 40, top10_pct: 60, avg_wins: 20, current_wins: 10, last5: ['W', 'L'], home_record: { W: 5, L: 4 },
+  away_record: { W: 5, L: 5 }, round_results: [], position: 1, rank_history: [1], record_history: [[1, 0]],
+  clinched: {}, eliminated: {}, remaining_opponents: [], win_distribution: {}, seed_distribution: {},
+}, more);
+const pred = (h, a) => ({ Round: 20, Local: h, Road: a, HomeWinProb: 60, Margin: 3, Winner: h, Conf: 60 });
+const fixed = (more, teamMore) => Object.assign({
+  round: 19, season: 2026, regular_season_complete: false,
+  teams: ['PAR', 'ZAL', 'OLY', 'BAR'].map(c => team(c, teamMore && teamMore[c])),
+  oracle: { round: 20, predictions: [pred('PAR', 'ZAL'), pred('OLY', 'BAR')] },
+}, more);
+const playedOlyBar = { OLY: { round_results: [{ round: 20, opp: 'BAR', home: true, result: 'W' }] } };
 
 test('a forecast card links to its preview until the game is played', () => {
-  assert.equal(previewHref(dash([]), game), 'next-round.html#PAR-ZAL');
-  assert.equal(previewHref(dash([{ round: 19, opp: 'ZAL', home: true }]), game), 'next-round.html#PAR-ZAL');
-  assert.equal(previewHref(dash([{ round: 20, opp: 'ZAL', home: true }]), game), null);
-  assert.equal(previewHref(dash([{ round: 20, opp: 'ZAL', home: true }]), { Local: 'PAR', Road: 'ZAL' }), null);
+  const at = results => previewHref(fixed({}, { PAR: { round_results: results } }), pred('PAR', 'ZAL'));
+  assert.equal(at([]), 'next-round.html#PAR-ZAL');
+  assert.equal(at([{ round: 19, opp: 'ZAL', home: true }]), 'next-round.html#PAR-ZAL');
+  assert.equal(at([{ round: 20, opp: 'ZAL', home: true }]), null);
+});
+
+test('no preview once the regular season is over, or for a club nobody knows', () => {
+  assert.equal(previewHref(fixed({ regular_season_complete: true }), pred('PAR', 'ZAL')), null);
+  const done = fixed({ regular_season_complete: undefined });
+  done.teams.forEach(t => { t.remaining = 0; });
+  assert.equal(previewHref(done, pred('PAR', 'ZAL')), null);
+  assert.equal(previewHref(fixed(), pred('UNKNOWN', 'UNKNOWN')), null);
+  assert.equal(previewHref(fixed(), pred('PAR', 'UNKNOWN')), null);
+  const archived = json('archive/2025/dashboard.json');   // its play-in forecasts, as round 39
+  assert.ok(archived.oracle.predictions.length);
+  assert.deepEqual(archived.oracle.predictions.map(p => previewHref(archived, p)), archived.oracle.predictions.map(() => null));
 });
 
 test('the Season Hub and Head-to-Head use it', async () => {
-  const dashboard = json('current/dashboard.json');
-  const preds = dashboard.oracle.predictions.slice(0, 2);
-  const played = preds[1];
-  const teams = dashboard.teams.map(t => (t.team === played.Local
-    ? { ...t, round_results: [...t.round_results, { round: played.Round, opp: played.Road, home: true, result: 'W' }] } : t));
-  const changed = { ...dashboard, teams, oracle: { ...dashboard.oracle, predictions: preds } };
-  const hub = await open({ page: 'index.html', body: 'oracle-cards', busy: false }, '', { 'current/dashboard.json': changed },
-    { addEventListener() {}, Plotly: undefined });
-  const hrefs = [...hub.body.matchAll(/href="(next-round\.html[^"]*)"/g)].map(m => m[1]);
-  assert.deepEqual(hrefs, preds.length && ['next-round.html#' + preds[0].Local + '-' + preds[0].Road]);
-
-  const h2h = await open({ page: 'h2h.html', body: 'h2h-oracle', busy: false }, '?a=' + preds[0].Road + '&b=' + preds[0].Local, { 'current/dashboard.json': changed });
-  if (preds.length) assert.match(h2h.body, new RegExp('href="next-round\\.html#' + preds[0].Local + '-' + preds[0].Road + '">Preview of this game'));
+  const files = { 'current/dashboard.json': fixed({}, playedOlyBar), 'current/oracle_backtest_predictions.json': [],
+    'current/highlights.json': {}, [NOTES]: FIXED_NOTES };
+  const hub = await open({ page: 'index.html', body: 'oracle-cards', busy: false }, '', files, { addEventListener() {}, Plotly: undefined });
+  assert.deepEqual([...hub.body.matchAll(/href="(next-round\.html[^"]*)"/g)].map(m => m[1]), ['next-round.html#PAR-ZAL']);
+  const h2h = (a, b) => open({ page: 'h2h.html', body: 'h2h-oracle', busy: false }, '?a=' + a + '&b=' + b, files);
+  assert.match((await h2h('ZAL', 'PAR')).body, /href="next-round\.html#PAR-ZAL">Preview of this game/);
+  const played = await h2h('OLY', 'BAR');
+  assert.match(played.body, /Round 20 Prediction/);
+  assert.doesNotMatch(played.body, /next-round/);
 });

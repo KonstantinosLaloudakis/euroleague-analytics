@@ -231,3 +231,30 @@ def test_the_committed_file():
         assert ('score' in g) != ('p' in g)
         for side in (g.get('stakes') or {}).values():
             assert side is None or (side['k'] in (4, 6, 10) and side['win'] - side['loss'] >= 3)
+
+
+def test_the_schedule_as_the_league_writes_it(tmp_path, monkeypatch):
+    item = ('<item><gameday>{}</gameday><round>{}</round><date>{}</date><startime>{}</startime><gamecode>E{}_{}</gamecode>'
+            '<hometeam>{}</hometeam><awayteam>{}</awayteam><played>{}</played></item>')
+    rows = [item.format(19, 'RS', 'Dec 18, 2026', '20:15', CURRENT_SEASON, 181, 'PANATHINAIKOS AKTOR ATHENS', 'PARIS BASKETBALL', 'true'),
+            item.format(20, 'RS', 'Jan 02, 2027', '19:00', CURRENT_SEASON, 194, 'BESIKTAS FUZUL ISTANBUL', 'VALENCIA BASKET', 'false')]
+    (tmp_path / f'official_schedule_{CURRENT_SEASON}.xml').write_text(f'<schedule>{"".join(rows)}</schedule>', encoding='utf-8')
+    monkeypatch.chdir(tmp_path)
+    assert b.schedule() == {181: {'round': 19, 'date': '2026-12-18', 'time': '20:15', 'h': 'PAN', 'a': 'PRS'},
+                            194: {'round': 20, 'date': '2027-01-02', 'time': '19:00', 'h': 'BES', 'a': 'PAM'}}
+
+
+def test_what_to_expect_from_the_games_of_this_season():
+    data, games = _season()
+    cols = ['gc', 'date', 'ph', 'team', 'home', 'ot', 'fg2a', 'fg3a', 'fta', 'oreb', 'tov']
+    rows = []
+    for day in range(1, 9):     # eight games each before round 2: T07 and T02 shoot 60% threes, T00 and T01 20%
+        for gc, home, away, threes in ((day, 'T07', 'T02', 36), (100 + day, 'T00', 'T01', 12)):
+            for team, at_home in ((home, 1), (away, 0)):
+                rows.append([gc, f'2026-09-0{day}', 'RS', team, at_home, 0, 60 - threes, threes, 20, 10, 12])
+    current = nr.style_games(cols, [list(c) for c in zip(*rows)])
+    out = b.payload(data, games, _dashboard(games), 2, _box(games, [10]), current, MODEL, {})
+    style = {(g['h'], g['a']): g['style'] for g in out['games'] if 'style' in g}
+    assert out['league']['threes'] == 40.0
+    assert style.pop(('T07', 'T02')) == {'threes': [80.0, 1]}
+    assert set(map(str, style.values())) == {'{}'}

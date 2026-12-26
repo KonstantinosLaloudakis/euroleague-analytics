@@ -51,9 +51,9 @@ test('two different lines: each row names its own, and they are explained once',
 
 test('a club without a line, and neither', () => {
   const one = text(N.stakesHtml(game({ stakes: { h: stake(6, 46.9, 51.47, 32.48), a: null } }), ctx));
-  assert.match(one, /Top 6 \(straight to the playoffs\) .* Partizan 47% 51% 32% Žalgiris little at stake in the standings/);
+  assert.match(one, /Top 6 \(straight to the playoffs\) .* Partizan 47% 51% 32% Žalgiris no clear change in the chance of the top 4, 6 or 10/);
   const none = text(N.stakesHtml(game({ stakes: { h: null, a: null } }), ctx));
-  assert.match(none, /Little at stake in the standings for either club\./);
+  assert.match(none, /The result changes neither club’s chance of the top 4, 6 or 10 by much\./);
   assert.doesNotMatch(none, /after a win/);
 });
 
@@ -76,7 +76,7 @@ test('missed the last game', () => {
 test('the card: id, order of its parts, compare link with home first', () => {
   const html = N.cardHtml(game(), ctx);
   assert.match(html, /<section class="cl-card nr-card" id="PAR-ZAL" aria-labelledby="nr-PAR-ZAL">/);
-  assert.match(html, /href="h2h\.html\?a=PAR&amp;b=ZAL"/);
+  assert.match(html, /href="h2h\.html\?a=PAR&amp;b=ZAL" aria-label="Compare the teams: Partizan and Žalgiris"/);
   const at = ['29 Dec', 'Partizan', 'Forecast', 'What’s at stake', 'What to expect', 'Missed the last game', 'id="nr-history-PAR-ZAL" hidden', 'Compare the teams'].map(x => html.indexOf(x));
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
   assert.ok(at[0] > 0);
@@ -86,7 +86,7 @@ test('the card: id, order of its parts, compare link with home first', () => {
 test('a played game: the score and the recap, nothing about what it was worth', () => {
   const html = N.cardHtml({ h: 'PAR', a: 'ZAL', date: '2026-12-29', time: '20:45', gc: 194, score: [84, 79] }, ctx);
   assert.match(text(html), /Final score 84–79/);
-  assert.match(html, /href="recap\.html\?round=20&amp;game=194"/);
+  assert.match(html, /href="recap\.html\?round=20&amp;game=194" aria-label="Game Recap: Partizan and Žalgiris"/);
   assert.doesNotMatch(html, /Forecast|at stake|What to expect|Missed/);
 });
 
@@ -95,11 +95,21 @@ test('the date is the calendar day of the file, whatever the time zone', () => {
   assert.match(N.whenText('2027-01-01', ''), /^Fri,? 1 Jan$/);
 });
 
-test('stale: every unplayed game more than a day ago', () => {
-  const data = { games: [game(), game({ date: '2026-12-30' }), game({ date: '2027-01-02', score: [1, 2] })] };
-  assert.equal(N.stale(data, new Date(2026, 11, 31, 23)), false);
-  assert.equal(N.stale(data, new Date(2027, 0, 1, 1)), true);
+test('stale: from the day after the last unplayed game of the round', () => {
+  const data = { games: [game(), game({ date: '2026-12-30' })] };
+  assert.equal(N.stale(data, new Date(2026, 11, 30, 23, 59)), false);   // 0 days
+  assert.equal(N.stale(data, new Date(2026, 11, 31, 0, 1)), true);      // 1 day
   assert.equal(N.stale({ games: [game({ score: [1, 2] })] }, new Date(2027, 0, 9)), false);
+});
+
+test('stale: a moved game does not silence it, and alone it brings no line', () => {
+  const moved = game({ date: '2027-01-20' });
+  assert.equal(N.stale({ games: [game(), moved] }, new Date(2026, 11, 30)), true);
+  assert.equal(N.stale({ games: [game({ score: [1, 2] }), moved] }, new Date(2027, 1, 1)), false);
+  // three days after the round's first game (played or not) is still the round
+  const late = game({ date: '2027-01-01' });
+  assert.equal(N.stale({ games: [game({ score: [1, 2] }), late] }, new Date(2027, 0, 2)), true);
+  assert.equal(N.stale({ games: [game(), late] }, new Date(2026, 11, 31)), false);
 });
 
 test('page: each status', () => {
@@ -114,7 +124,7 @@ test('page: each status', () => {
   assert.match(over, /The regular season is over\./);
   assert.match(over, /href="playoffs\.html"/);
   for (const d of [{ status: 'waiting', games: [] }, { status: 'open', games: [] }]) {
-    assert.match(N.pageHtml(d, ctx, now), /The next round’s games will show here after the next update\./);
+    assert.match(N.pageHtml(d, ctx, now), /The next round’s games will show here once there is a forecast for them\./);
   }
 });
 

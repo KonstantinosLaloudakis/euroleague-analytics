@@ -5,7 +5,7 @@
   'use strict';
 
   const LINES = { 4: ['Top 4', 'home advantage in the playoffs'], 6: ['Top 6', 'straight to the playoffs'], 10: ['Top 10', 'at least the play-in'] };
-  const LITTLE = 'little at stake in the standings';
+  const LITTLE = 'no clear change in the chance of the <span class="nr-nb">top 4, 6 or 10</span>';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -33,7 +33,7 @@
   function stakesHtml(g, ctx) {
     const clubs = [g.h, g.a].map(t => ({ t, s: g.stakes[t === g.h ? 'h' : 'a'] }));
     const ks = [...new Set(clubs.filter(c => c.s).map(c => c.s.k))].sort((a, b) => a - b);
-    if (!ks.length) return '<p class="nr-none">Little at stake in the standings for either club.</p>';
+    if (!ks.length) return '<p class="nr-none">The result changes neither club’s chance of the top 4, 6 or 10 by much.</p>';
     const shared = ks.length === 1;
     const row = ({ t, s }) => {
       const head = '<th scope="row" class="l">' + esc(ctx.name(t)) + (s && !shared ? '<small>' + LINES[s.k][0] + '</small>' : '') + '</th>';
@@ -66,14 +66,15 @@
 
   const dayNumber = (y, m, d) => Date.UTC(y, m, d) / 864e5;
 
-  /* Every unplayed game's day is more than a day ago: an update failed. */
+  const MOVED_AFTER = 3;   // days after the round's first game; a later game was moved
+
+  /* The day of every unplayed game has passed: an update failed. A moved game says nothing either way. */
   function stale(data, now) {
     const today = dayNumber(now.getFullYear(), now.getMonth(), now.getDate());
-    const open = data.games.filter(g => !g.score);
-    return open.length > 0 && open.every(g => {
-      const [y, m, d] = g.date.split('-').map(Number);
-      return today - dayNumber(y, m - 1, d) > 1;
-    });
+    const day = g => { const [y, m, d] = g.date.split('-').map(Number); return dayNumber(y, m - 1, d); };
+    const first = Math.min(...data.games.map(day));
+    const open = data.games.filter(g => !g.score && day(g) - first <= MOVED_AFTER);
+    return open.length > 0 && open.every(g => today > day(g));
   }
 
   const gameId = g => g.h + '-' + g.a;
@@ -92,18 +93,21 @@
         + (expect ? part('What to expect', '<p>' + esc(expect) + '</p>') : '')
         + (g.out && g.out.length ? part('Missed the last game', '<ul class="nr-out">' + g.out.map(o => '<li>' + ctx.player(o) + ' (' + esc(ctx.name(o.t)) + '): ' + missedText(o.k) + '</li>').join('') + '</ul>') : '');
     }
-    const recap = g.score ? '<a href="recap.html?round=' + encodeURIComponent(ctx.round) + '&amp;game=' + encodeURIComponent(g.gc) + '">Game Recap →</a>' : '';
+    const both = esc(ctx.name(g.h)) + ' and ' + esc(ctx.name(g.a));
+    const link = (href, words) => '<a href="' + href + '" aria-label="' + words + ': ' + both + '">' + words + ' →</a>';
+    const recap = g.score ? link('recap.html?round=' + encodeURIComponent(ctx.round) + '&amp;game=' + encodeURIComponent(g.gc), 'Game Recap') : '';
     return '<section class="cl-card nr-card" id="' + id + '" aria-labelledby="nr-' + id + '">'
       + '<p class="nr-when">' + esc(whenText(g.date, g.time)) + '</p>'
       + '<h2 id="nr-' + id + '">' + ctx.club(g.h) + '<span class="nr-away"><span class="nr-dash">–</span>' + ctx.club(g.a) + '</span></h2>'
       + body
       + '<div class="nr-part" id="nr-history-' + id + '" hidden></div>'
-      + '<p class="nr-links">' + recap + '<a href="h2h.html?a=' + encodeURIComponent(g.h) + '&amp;b=' + encodeURIComponent(g.a) + '">Compare the teams →</a></p>'
+      + '<p class="nr-links">' + recap + link('h2h.html?a=' + encodeURIComponent(g.h) + '&amp;b=' + encodeURIComponent(g.a), 'Compare the teams') + '</p>'
       + '</section>';
   }
 
   const HOW = '<details class="nr-how"><summary>How to read this</summary>'
     + '<p>The chances under “What’s at stake” come from 10,000 simulated seasons, split by the result of this game. A win also says something about how good a club is, so part of the difference comes from that.</p>'
+    + '<p>Places inside the top 4, 6 and 10, such as first place or 8th against 9th, are not counted.</p>'
     + '<p>The forecast and the simulation are two different models. On a close game they can disagree about who is more likely to win.</p>'
     + '<p>The page does not know why a player was out, or who plays next.</p>'
     + '<p><a href="about.html#next-round">How it works</a></p></details>';
@@ -112,7 +116,7 @@
 
   function pageHtml(data, ctx, now) {
     if (data.status === 'over') return message('The regular season is over. <a href="playoffs.html">Playoffs →</a>');
-    if (data.status !== 'open' || !data.games.length) return message('The next round’s games will show here after the next update.');
+    if (data.status !== 'open' || !data.games.length) return message('The next round’s games will show here once there is a forecast for them.');
     return (stale(data, now) ? '<p class="nr-stale" role="status">These games are being played or over; the next update brings the results.</p>' : '')
       + data.games.map(g => cardHtml(g, ctx)).join('') + HOW;
   }

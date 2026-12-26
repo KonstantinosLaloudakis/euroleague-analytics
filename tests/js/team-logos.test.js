@@ -21,6 +21,13 @@ test('html carries the full name as alt and title', () => {
   assert.ok(h.includes('title="Olympiacos"'));
 });
 
+test('a decorative logo is not read: the name stands beside it', () => {
+  const h = L.html('OLY', { decorative: true });
+  assert.ok(h.startsWith('<span class="team-logo-wrap" aria-hidden="true">'));
+  assert.ok(h.includes('alt=""'));
+  assert.ok(!h.includes('title='));
+});
+
 test('test_html_fallback_badge: badge has team colors and code', () => {
   const h = L.html('OLY');
   assert.ok(h.includes('class="team-badge" style="background:#ff0000;color:#ffffff">OLY</span>'));

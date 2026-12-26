@@ -197,6 +197,19 @@ function isEmptyData(v) {
     if (typeof v === 'object') return Object.keys(v).length === 0;
     return false;
 }
+/* The Next Round card of an Oracle prediction. null once the game is played (dashboard `teams[].round_results`), for a club
+   the site does not know, and once the regular season is over: the Oracle then forecasts play-in games under a round number
+   of their own. Older dashboards have no `regular_season_complete`; there every club has no game `remaining`. */
+function previewHref(dash, p) {
+    const teams = (dash && dash.teams) || [];
+    if ((dash && dash.regular_season_complete) || (teams.length && teams.every(t => t.remaining === 0))) return null;
+    if (!TEAM_NAMES[p.Local] || !TEAM_NAMES[p.Road]) return null;
+    const round = p.Round || ((dash && dash.oracle) || {}).round;
+    const home = teams.find(t => t.team === p.Local);
+    const played = home && (home.round_results || []).some(r => r.round === round && r.home && r.opp === p.Road);
+    return played ? null : 'next-round.html#' + p.Local + '-' + p.Road;
+}
+
 // Playoffs have started once any series has games played. Pre-playoff
 // projections export every slot as 'awaiting_teams' or 'not_started'.
 function playoffsStarted(dash) {
@@ -204,14 +217,6 @@ function playoffsStarted(dash) {
         s => s && s.status !== 'awaiting_teams' && s.status !== 'not_started');
 }
 // Playoff-only pages show last season's final playoffs until the new ones start.
-/* The Next Round card of an Oracle prediction; null once the game is played (dashboard `teams[].round_results`). */
-function previewHref(dash, p) {
-    const round = p.Round || ((dash && dash.oracle) || {}).round;
-    const home = ((dash && dash.teams) || []).find(t => t.team === p.Local);
-    const played = home && (home.round_results || []).some(r => r.round === round && r.home && r.opp === p.Road);
-    return played ? null : 'next-round.html#' + p.Local + '-' + p.Road;
-}
-
 async function loadPlayoffDashboard() {
     const cur = await fetchJSON('data/current/dashboard.json');
     if (playoffsStarted(cur)) return { dash: cur, archived: false };

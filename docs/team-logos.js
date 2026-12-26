@@ -14,12 +14,13 @@
   function createTeamLogos({ names, colorOf, onColorOf }) {
     const nameMap = names || {};
 
-    function html(code, { size = 20 } = {}) {
+    /* decorative: for a logo beside the club's written name, so that the name is not read twice. */
+    function html(code, { size = 20, decorative = false } = {}) {
       const c = escapeHtml(code);
       const name = escapeHtml(Object.prototype.hasOwnProperty.call(nameMap, code) ? nameMap[code] : code);
-      return '<span class="team-logo-wrap" title="' + name + '">' +
+      return '<span class="team-logo-wrap" ' + (decorative ? 'aria-hidden="true"' : 'title="' + name + '"') + '>' +
         '<img class="team-logo" src="logos/64/' + c + '.png" width="' + size + '" height="' + size +
-        '" alt="' + name + '" loading="lazy" onerror="this.parentNode.classList.add(\'no-logo\')">' +
+        '" alt="' + (decorative ? '' : name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'no-logo\')">' +
         '<span class="team-badge" style="background:' + escapeHtml(colorOf(code)) + ';color:' + escapeHtml(onColorOf(code)) + '">' + c + '</span></span>';
     }
 

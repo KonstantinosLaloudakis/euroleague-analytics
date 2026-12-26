@@ -36,11 +36,12 @@ def test_figures_as_built():
             f"{pct(style['pace']['right'])} for pace") in TEXT
     assert f"prediction and game were {style['threes']['r']:.2f} and {style['pace']['r']:.2f}" in TEXT
     assert (f"{pct(back['one']['share'])} of the time after one missed game, {pct(back['two']['share'])} after two and "
-            f"{pct(back['more']['share'])} after three to five; when he had not missed, {pct(back['none']['share'])}") in TEXT
+            f"{pct(back['more']['share'])} after three to five; when the player had not missed one, {pct(back['none']['share'])}") in TEXT
 
 
 def test_what_about_says():
-    for words in ("10,000 simulated seasons", "rounds 6 to 18 of 2026-27", "within 2.7 points", "different model",
+    for words in ("10,000 simulated seasons", "rounds 6 to 18 of 2026-27", "within 2.7 points", "of the chance Title Race gave once the round was over", "not whether the chances themselves are right",
+                  "8th against 9th", "in at least five games", "different model",
                   "played 8 games", "Days of rest", "last five games", "the last meeting", "clashes of style",
                   "on the morning of that round"):
         assert words in TEXT, words

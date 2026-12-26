@@ -15,7 +15,7 @@ function nrContext(data) {
     season: data.season, round: data.round, league: data.league || {},
     name: nrTeam,
     club(t) {
-      const html = TeamLogos.html(t, { size: 24 }) + '<span>' + PlayerNames.escape(nrTeam(t)) + '</span>';
+      const html = TeamLogos.html(t, { size: 24, decorative: true }) + '<span>' + PlayerNames.escape(nrTeam(t)) + '</span>';
       // this season's page; a club that has not played yet gets its club page
       const season = ClubLinks.url(t, data.season) ? data.season : undefined;
       return ClubLinks.url(t, season) ? ClubLinks.link(t, season, html, 'nr-club') : '<span class="nr-club">' + html + '</span>';
@@ -24,11 +24,15 @@ function nrContext(data) {
   };
 }
 
-/* The card named in the address: it was not there when the page opened. */
+/* The card named in the address: it was not there when the page opened. It gets the focus too, so that the keyboard and a
+   screen reader start there. */
 function nrShow(data) {
   const id = location.hash.slice(1);
   const card = data.games.some(g => NextRoundCore.gameId(g) === id) && nrById(id);
-  if (card) card.scrollIntoView({ block: 'start', behavior: 'instant' });
+  if (!card) return;
+  card.scrollIntoView({ block: 'start', behavior: 'instant' });
+  card.setAttribute('tabindex', '-1');
+  card.focus({ preventScroll: true });
 }
 
 async function nrHistory(data) {
@@ -56,7 +60,7 @@ async function nrInit() {
     [data] = await Promise.all([fetchJSON(NR_FILE), PlayerLinks.ready, ClubLinks.ready]);
     if (data.status === 'open') nrById('nr-sub').textContent = 'What each game of round ' + data.round + ' is worth, and what to expect.';
     body.innerHTML = NextRoundCore.pageHtml(data, nrContext(data), new Date());
-    nrShow(data);
+    if (!moved) nrShow(data);
   } catch (e) {
     console.error('Next Round failed to load:', e);
     body.innerHTML = ErrorState.loadFailed();
