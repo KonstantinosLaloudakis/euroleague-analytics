@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Next Round — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="What each game of the next EuroLeague round is worth: the forecast, what a win or a loss does to each club's chances, and what to expect.">
+  <meta property="og:title" content="Next Round — EuroLeague Analytics">
+  <meta property="og:description" content="What each game of the next round is worth, and what to expect.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="club-ui.css">
+  <style>
+    .nr-page { max-width: 760px; }
+    .nr-card { scroll-margin-top: 5rem; }
+    .nr-when { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+    .nr-card h2 { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin: 0; }
+    .nr-club { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-primary); text-decoration: none; }
+    a.nr-club:hover, a.nr-club:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+    .nr-away { display: inline-flex; align-items: center; gap: 10px; }
+    .nr-dash { color: var(--text-muted); }
+    .nr-forecast, .nr-score { font-size: 14px; margin: 0; }
+    .nr-forecast > span { color: var(--text-muted); margin-right: 6px; }
+    .nr-nb { white-space: nowrap; }
+    .nr-forecast b { font-weight: 600; }
+    .nr-score b { font-size: 18px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+    .nr-part { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+    .nr-part h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-bottom: 4px; }
+    .nr-part p { margin: 0; }
+    .nr-part ul { list-style: none; margin: 0; padding: 0; }
+    .nr-none { color: var(--text-primary); }
+    .cl-table.nr-stakes { table-layout: fixed; }
+    .cl-table.nr-stakes th, .cl-table.nr-stakes td { white-space: normal; padding: 8px 6px; font-size: 16px; }
+    .cl-table.nr-stakes thead th { font-size: 12px; text-transform: none; letter-spacing: 0; line-height: 1.35; vertical-align: bottom; width: 17%; }
+    .cl-table.nr-stakes thead th:first-child { width: 49%; padding-left: 0; }
+    .cl-table.nr-stakes thead th:first-child { color: var(--text-secondary); }
+    .cl-table.nr-stakes tbody th { font-size: 14px; font-weight: 600; text-align: left; color: var(--text-primary); border-bottom: 1px solid var(--border);
+      padding-left: 0; text-transform: none; letter-spacing: 0; }
+    .cl-table.nr-stakes tbody tr:last-child th { border-bottom: 0; }
+    .cl-table.nr-stakes td { font-weight: 700; color: var(--text-primary); }
+    .cl-table.nr-stakes td.nr-now { font-weight: 400; color: var(--text-secondary); }
+    .cl-table.nr-stakes td.nr-little { font-size: 13px; font-weight: 400; color: var(--text-muted); white-space: normal; }
+    .nr-lines { font-size: 12px; color: var(--text-muted); margin-top: 6px !important; }
+    .nr-out li { padding: 3px 0; }
+    .nr-history li { padding: 6px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    .nr-history li:first-child { border-top: 0; padding-top: 0; }
+    .nr-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 8px 0 -10px; }
+    .nr-links a, .nr-message a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+    .nr-links a:hover { text-decoration: underline; }
+    .nr-message { color: var(--text-secondary); }
+    .nr-message a { margin-left: 10px; }
+    .nr-stale { font-size: 14px; padding: 10px 14px; margin-bottom: 18px; border: 1px solid var(--accent-gold); border-radius: var(--radius); }
+    .nr-how { font-size: 13px; line-height: 1.6; color: var(--text-secondary); max-width: 80ch; }
+    .nr-how summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: var(--text-primary); }
+    .nr-how summary::before { content: '▸'; }
+    .nr-how[open] summary::before { content: '▾'; }
+    .nr-how p { margin: 0 0 8px; }
+    .nr-how a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    @media (max-width: 640px) {
+      .nr-card h2 { font-size: 18px; }
+      .cl-table.nr-stakes thead th:first-child { width: 46%; }
+      .cl-table.nr-stakes thead th { width: 18%; }
+      .cl-table.nr-stakes th, .cl-table.nr-stakes td { padding-left: 4px; padding-right: 4px; }
+      .nr-out li { padding: 10px 0; }   /* room for the names' touch areas (style.css) */
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="cl-page nr-page">
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Next Round</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle" id="nr-sub">What each game of the next round is worth, and what to expect.</p>
+    </header>
+
+    <div id="nr-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="player-links.js"></script>
+  <script src="club-links.js"></script>
+  <script src="rivalry-text.js"></script>
+  <script src="error-state.js"></script>
+  <script src="next-round-core.js"></script>
+  <script src="next-round.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

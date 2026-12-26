@@ -292,6 +292,7 @@ function renderOraclePrediction(codeA, codeB) {
     const homeProb    = match.HomeWinProb;
     const isHome      = match.Local === winnerCode;
     const coinFlip    = Math.abs(match.Margin) <= 3;
+    const preview     = previewHref(_data, match);
 
     el.innerHTML = `
         <div class="h2h-oracle-card" style="border-top:3px solid ${winnerColor}">
@@ -313,6 +314,7 @@ function renderOraclePrediction(codeA, codeB) {
                     ${match.Road} ${(100 - homeProb).toFixed(1)}%
                 </span>
             </div>
+            ${preview ? `<a class="oracle-preview" href="${preview}">Preview of this game →</a>` : ''}
         </div>`;
 }
 

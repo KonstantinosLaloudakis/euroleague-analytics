@@ -204,6 +204,14 @@ function playoffsStarted(dash) {
         s => s && s.status !== 'awaiting_teams' && s.status !== 'not_started');
 }
 // Playoff-only pages show last season's final playoffs until the new ones start.
+/* The Next Round card of an Oracle prediction; null once the game is played (dashboard `teams[].round_results`). */
+function previewHref(dash, p) {
+    const round = p.Round || ((dash && dash.oracle) || {}).round;
+    const home = ((dash && dash.teams) || []).find(t => t.team === p.Local);
+    const played = home && (home.round_results || []).some(r => r.round === round && r.home && r.opp === p.Road);
+    return played ? null : 'next-round.html#' + p.Local + '-' + p.Road;
+}
+
 async function loadPlayoffDashboard() {
     const cur = await fetchJSON('data/current/dashboard.json');
     if (playoffsStarted(cur)) return { dash: cur, archived: false };

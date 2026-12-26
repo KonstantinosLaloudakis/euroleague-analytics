@@ -12,6 +12,7 @@
   const NAV_GROUPS = [
     { label: 'Season', links: [
       { href: 'index.html', text: 'Season Hub' },
+      { href: 'next-round.html', text: 'Next Round' },
       { href: 'recap.html', text: 'Game Recap' },
       { href: 'mvp.html', text: 'MVP Race' },
       { href: 'playoffs.html', text: 'Playoffs' },

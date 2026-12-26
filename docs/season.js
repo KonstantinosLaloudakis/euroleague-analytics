@@ -24,7 +24,7 @@ async function init() {
         // Tables and text first; charts once Plotly (loaded async in index.html) is ready.
         renderStandings(data.teams || []);
         renderOracleHeader(data);
-        renderOracleCards(data.oracle);
+        renderOracleCards(data);
         renderPlayerForecasts(
             (data.oracle && data.oracle.player_forecasts) ? data.oracle.player_forecasts : [],
             data.teams || []
@@ -481,7 +481,8 @@ function parseInsight(raw) {
     return { headline, pills, keyPlayers };
 }
 
-function renderOracleCards(oracle) {
+function renderOracleCards(data) {
+    const oracle = data.oracle;
     const container = document.getElementById('oracle-cards');
     if (!oracle || !oracle.predictions || !oracle.predictions.length) {
         container.innerHTML = '<div class="oracle-placeholder">'
@@ -535,6 +536,7 @@ function renderOracleCards(oracle) {
             } catch (_) { dateStr = p.Date; }
         }
         const timeStr = p.Time ? p.Time.substring(0, 5) : '';
+        const preview = previewHref(data, p);
 
         html += `<div class="oracle-card" style="border-top:2px solid ${teamInk(isHomeWinner ? p.Local : p.Road)}99">
             ${dateStr ? `<div class="oracle-game-date">${dateStr}${timeStr ? ' · ' + timeStr : ''}</div>` : ''}
@@ -568,6 +570,7 @@ function renderOracleCards(oracle) {
             ${headline ? `<div class="oracle-headline">${headline}</div>` : ''}
             ${pillsHtml ? `<div class="insight-pills">${pillsHtml}</div>` : ''}
             ${keyHtml}
+            ${preview ? `<a class="oracle-preview" href="${preview}" aria-label="Preview of ${p.LocalName || p.Local} against ${p.RoadName || p.Road}">Preview →</a>` : ''}
         </div>`;
     });
 

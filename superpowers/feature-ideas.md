@@ -62,6 +62,9 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **Next Round** (2026-12-26, branch `feat/next-round`): `next-round.html`, a preview of every game of the next round: the
+  forecast, what a win or a loss does to each club's chances, threes and pace for the clear cases, regulars who missed the
+  last game and rivalry notes. Spec: `superpowers/specs/2026-12-26-next-round-design.md`.
 - **0. Player-game table** (2026-12-09, merge `562dfbfa`): official API box scores for every game since 2007-08
   (`data_cache/player_games_{S}.csv`, ~108k rows; `fetch_player_games.py`, `check_player_games.py`). Past seasons
   committed; the current season lives in the CI cache. 2018-19 game 21 is blank in

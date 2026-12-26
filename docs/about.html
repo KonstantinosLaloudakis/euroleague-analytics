@@ -331,6 +331,7 @@
                 <li><a href="#player-metrics">Player Metrics</a></li>
                 <li><a href="#team-metrics">Team Metrics</a></li>
                 <li><a href="#predictive-models">Predictive Models</a></li>
+                <li><a href="#next-round">Next Round</a></li>
                 <li><a href="#game-control-metrics">Game Control Metrics</a></li>
                 <li><a href="#player-career-pages">Player Career Pages</a></li>
                 <li><a href="#all-time-records">All-Time Records</a></li>
@@ -408,6 +409,7 @@
             <ul>
                 <li><span class="metric-name">Menus &amp; Search</span> — The top menu groups every page under Season, Teams, Players, and History. The search box finds any player, head coach or club since 2007-08. It ignores capitals and accents, and you can type words in any order or only part of a name ("sasha vez"). Team codes like "oly" work too. Players and coaches open their career page (someone who did both is listed twice), the current season's teams open the Team Deep-Dive and former clubs their club page. Player names across the site open that player's career page. Press <kbd>/</kbd> on any page to jump to the search box; on phones, use the search button next to Menu. Pages that would otherwise open empty show this round's highlights instead: the Head-to-Head headline matchup, the standings leader on Team Deep-Dive and Playmaking, the game of the round on Replay, the MVP #1 vs #2 on Compare, and the top performers on Careers.</li>
                 <li><span class="metric-name">Season Hub</span> — Opens with the latest round: every result (each score links to its recap) and the game of the round, with a one-line story of how it was decided (a last-second winner, a comeback or the margin), a win-probability sparkline and a replay link. Below that: league standings, power ratings scatter plot (Adj Off vs Adj Def), MVP race top 10, remaining schedule difficulty, and standings race timeline. Standings positions (the table order and the standings race after every round) are the official EuroLeague standings, taken from the EuroLeague API. Three cards follow the results: <strong>Milestones</strong> (career totals reached last round and coming up, counted since 2007-08), <strong>Hot streaks</strong> (this season; a missed game does not end a streak) and <strong>On this day</strong> (the best performances on today's date in past seasons, plus birthdays). Includes the Oracle Forecast tab with game predictions, player forecasts, and accuracy tracking.</li>
+                <li><span class="metric-name">Next Round</span> &mdash; <a href="next-round.html">What each game of the next round is worth</a>: the forecast, what a win or a loss does to each club&rsquo;s chances, what to expect and who missed the last game. The forecast cards of the Season Hub and Head-to-Head link to it. <a href="#next-round">Method</a>.</li>
                 <li><span class="metric-name">Is It Real Yet?</span> &mdash; <a href="starts.html">What teams with a similar start did next</a>: this season&rsquo;s teams beside past teams that started like them, any start you pick, and how much of a start lasts. <a href="#starts">Method</a>.</li>
                 <li><span class="metric-name">Team Deep-Dive</span> — Select any team to see adjusted ratings, four factors breakdown, Elo history, home/away splits, round-by-round results, roster stats, and Monte Carlo playoff probability distributions. The header links to the page of the team's coach and to the club's history.</li>
                 <li><span class="metric-name">Clubs</span> — <a href="clubs.html">Every club</a> that has played in the EuroLeague since 2007-08. A club page opens with the club's story and its best seasons, then every season with its rating, the greatest players, the club records and the coaches. Each season has its own page with the roster, team stats, rotation, most used lineups and all games. Team names in the season tables of Careers and Coaches and on each playoff series open that season. A club&rsquo;s season page also says what share of the minutes its local players had, with a link to <a href="local-players.html">Local Players</a>. <a href="#clubs">Method</a>.</li>
@@ -636,6 +638,24 @@
                     Ridge penalties: 8000 for players' own deviations, 700 for team effects. The box-score part counts at 70%.
                     Its weights are learned once from all completed seasons, always from games the stats did not come from.
                 </li>
+            </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <!-- Next Round -->
+        <div class="about-section" id="next-round">
+            <h3>Next Round</h3>
+            <p>
+                The <a href="next-round.html">Next Round</a> page has a card for each game of the next regular-season round, the games with the most at stake first. Each forecast card on the Season Hub and the prediction on Head-to-Head link to it. In weeks with two rounds, the preview of the second comes on the morning of that round.
+            </p>
+            <ul>
+                <li><span class="metric-name">What&rsquo;s at stake</span> &mdash; Each club&rsquo;s chance of finishing in the top 4, the top 6 or the top 10, now, after a win and after a loss, whichever of the three a result moves most. It comes from the 10,000 simulated seasons of <a href="title-race.html">Title Race</a>, split by the result of the game, so a win also says something about how good a club is. A line is shown only when the difference is at least 3 points and clearly more than the simulation&rsquo;s own noise.</li>
+                <li><span class="metric-name">How it was checked</span> &mdash; Replayed for rounds 6 to 18 of 2026-27: for the lines the page shows, the chance after the result that happened was within 2.7 points of the club&rsquo;s real chance after the round, on average.</li>
+                <li><span class="metric-name">Two models</span> &mdash; The forecast&rsquo;s win chance is the <a href="#predictive-models">Oracle</a>&rsquo;s; the stakes come from the season simulation, which is a different model. On a close game the two can differ.</li>
+                <li><span class="metric-name">What to expect</span> &mdash; The share of threes and the pace, only when a game is clearly unlike a usual one and both clubs have played 8 games. Over 2,223 games from 2015-16 to 2025-26, the clear cases went the predicted way 74% of the time for threes and 76% for pace; the correlations between prediction and game were 0.44 and 0.46.</li>
+                <li><span class="metric-name">Missed the last game</span> &mdash; Players averaging 20 minutes or more in the games they played for the club this season who missed its latest game, up to five in a row. In the finished seasons such a player played the next game 48% of the time after one missed game, 30% after two and 23% after three to five; when he had not missed, 95%. The page does not know why a player was out.</li>
+                <li><span class="metric-name">History</span> &mdash; Up to three of the Rivalry Notes of Head-to-Head.</li>
+                <li><span class="metric-name">What is left out</span> &mdash; Days of rest, form over the last five games, the last meeting and clashes of style, because none added anything beyond the forecast.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
