@@ -281,15 +281,55 @@ def test_unknown_coach_only_in_the_league():
     assert out['early']['n'] == 1 and out['coaches'] == {}
 
 
-def test_diff_takes_the_edge_of_the_rest_of_the_half_off_from_the_teams_side():
-    # t = 100: (1200 - 160) / 2400 of the edge; home edge 24 points
-    share = (1200 - 160) / 2400
-    cases = [(1, 1, 100, 1, 2, 12), (1, 1, 100, 1, 2, 14), (1, 0, 100, 0, 2, -5), (1, 0, 100, 0, 2, -3)]
-    out = cd.payload({2013: totals(2013, cases)}, coach_of, lambda s, g: 24.0)
-    rested = np.array([12, 14]) - 24 * share
-    stayed = np.array([-5, -3]) + 24 * share
-    assert out['early']['diff'] == round(rested.mean() - stayed.mean(), 2)
-    assert out['early']['pm'] == round(1.96 * np.sqrt(rested.var(ddof=1) / 2 + stayed.var(ddof=1) / 2), 2)
+def diff_of(cases, edges):
+    """payload's diff and pm for cases (rested, net) at t = 100, one game per edge."""
+    rows = [(gc, 1, 100, r, 2, net) for gc, (r, net) in enumerate(cases, 1)]
+    early = cd.payload({2013: totals(2013, rows)}, coach_of, lambda s, g: edges[g - 1])['early']
+    return early['diff'], early['pm']
+
+
+SHARE = (1200 - 160) / 2400          # of the game, from 60 s after a foul at 100 s to half-time
+
+
+def test_diff_lets_the_cases_set_the_size_of_the_edge():
+    # net = 2 + 3 * rested + 0.5 * (edge x share of the game), exactly
+    rested, x = [1, 1, 1, 0, 0, 0], [4, -2, 6, 0, 2, -4]
+    cases = [(r, 2 + 3 * r + 0.5 * v) for r, v in zip(rested, x)]
+    assert diff_of(cases, [v / SHARE for v in x]) == (3.0, 0.0)
+
+
+def test_diff_and_its_error_are_those_of_least_squares():
+    rng = np.random.default_rng(2)
+    rested = rng.integers(0, 2, 80)
+    edges = rng.normal(0, 8, 80)
+    net = rng.integers(-9, 10, 80)
+    cases = [(1, 1, 100, int(r), 2, int(n)) for r, n in zip(rested, net)]
+    cases = [(gc, *c[1:]) for gc, c in enumerate(cases, 1)]
+    early = cd.payload({2013: totals(2013, cases)}, coach_of, lambda s, g: float(edges[g - 1]))['early']
+    X = np.column_stack([np.ones(80), rested, edges * SHARE])
+    beta = np.linalg.lstsq(X, net, rcond=None)[0]
+    rss = ((net - X @ beta) ** 2).sum()
+    se = np.sqrt(rss / 77 * np.linalg.inv(X.T @ X)[1, 1])
+    assert early['diff'] == pytest.approx(beta[1], abs=5e-3)
+    assert early['pm'] == pytest.approx(1.96 * se, abs=5e-3)
+
+
+def test_diff_without_any_edge_is_the_plain_difference():
+    cases = [(1, 5), (1, 7), (0, 1), (0, 3)]
+    assert diff_of(cases, [0.0] * 4) == (4.0, round(1.96 * np.sqrt(2 * (1 / 2 + 1 / 2)), 2))
+
+
+@pytest.mark.parametrize('cases, edges', [
+    ([(1, 5), (1, 7), (1, 1)], [1.0, 2.0, 3.0]),            # everybody rested
+    ([(0, 5), (0, 7), (0, 1)], [1.0, 2.0, 3.0]),            # nobody
+    ([(1, 5), (1, 7), (0, 1), (0, 3)], [9.0, 9.0, 2.0, 2.0]),   # the edge says the same as who rested
+])
+def test_no_diff_when_it_cannot_be_worked_out(cases, edges):
+    assert diff_of(cases, edges) == (None, None)
+
+
+def test_too_few_cases_for_an_error():
+    assert diff_of([(1, 5), (0, 1)], [0.0, 0.0])[1] is None
 
 
 @pytest.mark.parametrize('n', [24, 25])
@@ -363,3 +403,14 @@ def test_a_foul_written_before_the_row_that_gave_the_ball():
             (4, 24, 'CMU_FL', 'HOM', 'h1'), (4, 24, 'FTM', 'HOM', 'h9'), (4, 24, 'FTM', 'HOM', 'h9'),
             (4, 24, 'FTM', 'AWY', 'v9'), (4, 24, 'FTA', 'AWY', 'v9')]
     assert cd.game_totals(game(rows), None)['up3'] == [[1, 1]]
+
+
+def test_a_foul_without_free_throws_before_a_foul_on_a_three_counts():
+    # the leader did foul first
+    after = [(4, 9, 'CM', 'HOM', 'h1'), (4, 5, 'CM', 'HOM', 'h1')] + [(4, 5, 'FTM', 'AWY', 'v9')] * 3
+    assert up_three(10, after)[0][0] == 1
+
+
+def test_a_foul_on_a_three_stamped_a_second_before_its_free_throws_is_still_one():
+    after = [(4, 8, 'CM', 'HOM', 'h1')] + [(4, 7, 'FTM', 'AWY', 'v9')] * 3
+    assert up_three(10, after)[0][0] == 0

@@ -120,3 +120,15 @@ test('a coach page: no case, 1, 24 and 25 cases', async () => {
   assert.match(textOf(full), /^Early foul trouble 36% Starter taken off 25 cases, league 81% in the same seasons Beyond chance Within a minute/);
   assert.match(full, /href="coaches\.html#co-decisions"/);
 });
+
+test('without coach-decisions-core.js (an old cached page) the rest works and the cards are left out', async () => {
+  const bare = search => openPage({ page: 'coaches.html', body: 'co-body', title: 'co-title', busy: false, skip: ['coach-decisions-core.js'] }, search, { [FILE]: data() });
+  const p = await bare('');
+  assert.deepEqual(p.errors, []);
+  assert.match(p.el('co-list').innerHTML, /co-table/);
+  assert.equal(p.el('co-decisions').innerHTML, '');
+  const one = await bare('?code=WCL');
+  assert.deepEqual(one.errors, []);
+  assert.match(one.body, /Season by season/);
+  assert.equal(one.el('co-decisions-coach').innerHTML, '');
+});

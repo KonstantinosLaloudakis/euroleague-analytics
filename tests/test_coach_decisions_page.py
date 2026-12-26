@@ -73,6 +73,13 @@ def test_about_says_the_rules_who_is_listed_and_what_is_not_seen():
         assert word not in text, word
 
 
+def test_about_describes_the_resting_comparison_and_the_fouls():
+    text = about_section()
+    assert "is taken from the cases themselves" in text
+    assert "The foul may not have been deliberate, and technical fouls and fouls by the bench do not count." in text
+    assert "From a minute after the foul to half-time the difference was" in text
+
+
 def test_about_quotes_the_built_figures():
     text = about_section()
     last = int(re.search(r"2011-12 to (\d{4})-\d\d", text).group(1))

@@ -34,11 +34,12 @@ function element() {
 
 /* Loads `spec.page` at `search` and waits until it stops asking for files. spec = {page, body, title, sub, busy}: the file in docs/
    and the ids of its parts; the page sets .cl-page properties. busy: false for a page that never marks its body as loading.
+   spec.skip = scripts of the page that do not load.
    files: path under data/ -> replacement, or null for a failed request. Scripts waiting for DOMContentLoaded are started.
    `global` = the page's window, to call what its scripts define. extra = further properties of that window. */
 async function open(spec, search, files = {}, extra = {}) {
   const html = fs.readFileSync(path.join(DOCS, spec.page), 'utf8');
-  const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s) && !/^https?:/.test(s));   // outside libraries are not run
+  const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !SKIP.includes(s) && !(spec.skip || []).includes(s) && !/^https?:/.test(s));   // outside libraries are not run
   const els = new Map(), asked = [], errors = [], replaced = [];
   const get = id => {   // an element exists once its tag is in the HTML file or in something the page wrote
     if (els.has(id)) return els.get(id);

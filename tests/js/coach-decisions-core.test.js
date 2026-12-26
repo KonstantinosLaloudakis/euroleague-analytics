@@ -25,8 +25,8 @@ const codes = g => g.rows.map(r => r.code);
 test('the sentences as the spec words them', () => {
   const s = D.sentences(FILE);
   assert.equal(s.lead, 'Every season since 2011-12, when the play-by-play clock starts to show seconds.');
-  assert.equal(s.early, 'When a starter picks up a second foul in the first quarter, coaches take him off within a minute 82% of the time. With only one foul it is 22%.');
-  assert.equal(s.rest, 'We can’t see that it does. From a minute after the foul to half-time, teams did the same either way (0.0 points, give or take 0.6). '
+  assert.equal(s.early, 'When a starter picks up a second foul in the first quarter, coaches take him off within a minute 82% of the time. After a first foul it is 22%.');
+  assert.equal(s.rest, 'We can’t see that it does. From a minute after the foul to half-time, teams did about the same either way (0.0 points, give or take 0.6). '
     + 'Coaches choose whom to take off, so this is not proof. 8% of those taken off and 10% of the others ended up fouling out.');
   assert.equal(s.two, 'Shoot early enough near the end of a quarter and you usually get the ball back. From 32 to 43 seconds left, going early (with 28 or more to go) '
     + 'was worth about 0.3 points more than waiting (give or take 0.1). Teams did it 28% of the time.');
@@ -38,7 +38,7 @@ test('the sentences as the spec words them', () => {
 
 test('resting: the words follow the numbers', () => {
   const rest = (diff, pm) => D.sentences(file({ early: Object.assign({}, FILE.early, { diff, pm }) })).rest;
-  assert.match(rest(0.6, 0.6), /did the same either way \(\+0\.6 points, give or take 0\.6\)/);
+  assert.match(rest(0.6, 0.6), /did about the same either way \(\+0\.6 points, give or take 0\.6\)/);
   assert.match(rest(0.8, 0.6), /^From a minute after the foul to half-time, teams did better when they took him off, by 0\.8 points \(give or take 0\.6\)\. Coaches choose/);
   assert.match(rest(-0.8, 0.6), /teams did worse when they took him off, by 0\.8 points/);
   assert.match(rest(-0.04, 0.6), /\(0\.0 points/);

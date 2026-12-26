@@ -13,7 +13,8 @@ import shot_quality
 from big_moments import _is_minute_only
 from onoff import player_code
 from possessions import SHOTS, game_possessions
-from timeouts import FT_TYPES, prepare_game, row_clock
+from timeouts import FT_TYPES, detect_teams, prepare_game, row_clock
+from wp_model_utils import seconds_elapsed
 
 FIRST = 2011            # the first season whose play-by-play clock shows seconds
 MIN_CASES = 25          # a coach is listed from this many early second fouls
@@ -38,19 +39,13 @@ def _strings(g, column):
     return [str(v).strip() if isinstance(v, str) else '' for v in g[column].to_numpy()]
 
 
-def _elapsed(per, rem):
-    """Seconds since tip-off of each row, by its own clock."""
-    per, rem = np.asarray(per), np.asarray(rem)
-    return np.where(per <= 4, per * 600 - rem, GAME + (per - 4) * 300 - rem)
-
-
 def _early_fouls(g, per, rem, margin, kinds, rotation):
     """(cases [home, t, rested, fouls, net], [first fouls of starters in quarter 1, taken off]).
 
     A case is a starter on court getting his second personal foul in the first quarter. net = his team's margin at
     half-time less its margin RESTED seconds after the foul."""
     players = {p['code']: p for p in rotation['players'] if p.get('code')}
-    elapsed = _elapsed(per, rem)
+    elapsed = np.array([seconds_elapsed(p, r) for p, r in zip(per, rem)])   # each row by its own clock
     running = np.maximum.accumulate(elapsed)        # for "the score at a time": a misstamped row is not later
     half = np.flatnonzero(np.asarray(per) <= 2)
     half = margin[half[-1]] if len(half) else 0
@@ -92,6 +87,14 @@ def _add(rows, key, at, value, width):
     row[at + 2] += value * value
 
 
+def _add_sums(into, two):
+    """Adds the two-for-one sums `two` ({win, ctl}) to `into`."""
+    for part, rows in two.items():
+        for key, row in rows.items():
+            have = into[part].setdefault(key, [0] * len(row))
+            into[part][key] = [a + b for a, b in zip(have, row)]
+
+
 def _two_for_one(possessions, per, rem, margin, side):
     """{win: {start second: [n, sum, squares of the early ones, the same of the later]},
     ctl: {seconds to the first event: [n, sum, squares]}} of quarters 1-3."""
@@ -125,7 +128,8 @@ def _free_throws(i, team, kinds, codes):
 
 def _fouled(begin, stop, leader, trailing, at, kinds, codes):
     """Whether the leader fouled between rows `begin` and `stop` before the trailing side's shot or turnover, and not
-    on a three (which gives three free throws). `at` = (period, seconds left) per row."""
+    on a three (which gives three free throws). The last foul before those three is theirs; a foul before that one
+    (without free throws) wins over it: the leader did foul first. `at` = (period, seconds left) per row."""
     def by_leader(i):
         return codes[i] == leader and kinds[i] in UP3_FOULS
 
@@ -136,8 +140,9 @@ def _fouled(begin, stop, leader, trailing, at, kinds, codes):
         foul = foul or by_leader(i)
         if codes[i] == trailing and kinds[i] in FT_TYPES:
             # the free throws' foul can be written after them, or before the row that gave the ball
-            same = [k for k in range(len(kinds)) if at[k] == at[i]]
-            return _free_throws(i, trailing, kinds, codes) < 3 and (foul or any(map(by_leader, same)))
+            if _free_throws(i, trailing, kinds, codes) >= 3:
+                return sum(map(by_leader, range(begin + 1, i))) > 1
+            return foul or any(by_leader(k) and at[k] == at[i] for k in range(len(kinds)))
     return foul
 
 
@@ -156,20 +161,6 @@ def _up_three(possessions, per, rem, margin, side, kinds, codes):
     return out
 
 
-def _sides(g, kinds, codes):
-    """{team code: 1 or -1} from whose baskets move POINTS_A, None when both cannot be told."""
-    moved = {}
-    a, b = g['POINTS_A'].to_numpy(dtype=float), g['POINTS_B'].to_numpy(dtype=float)
-    for i in range(len(g)):
-        if codes[i]:
-            before = (a[i - 1], b[i - 1]) if i else (0, 0)
-            moved[codes[i]] = moved.get(codes[i], 0) + int(a[i] > before[0]) - int(b[i] > before[1])
-    if len(moved) != 2:
-        return None
-    high, low = max(moved, key=moved.get), min(moved, key=moved.get)
-    return {high: 1, low: -1} if moved[high] > 0 > moved[low] else None
-
-
 def game_totals(game, rotation):
     """One game's cases and sums: {early: [[home, t, rested, fouls, net]] or None without a rotation file,
     one: [n, off], two: {win, ctl}, up3: [[fouled, won]]}; None for a game with a minute-only clock or without two
@@ -179,9 +170,10 @@ def game_totals(game, rotation):
     g = prepare_game(game).reset_index(drop=True)
     per, rem = row_clock(g)
     kinds, codes = _strings(g, 'PLAYTYPE'), _strings(g, 'CODETEAM')
-    side = _sides(g, kinds, codes)
-    if side is None:
+    teams = detect_teams(g)
+    if teams is None:
         return None
+    side = dict(zip(teams, (1, -1)))        # the margin is the home side's (points A)
     margin = (g['POINTS_A'] - g['POINTS_B']).to_numpy(dtype=float)
     possessions = [p for p in game_possessions(g) if p['team'] in side]
     cases, one = (None, [0, 0]) if rotation is None else _early_fouls(g, per, rem, margin, kinds, rotation)
@@ -208,10 +200,7 @@ def season_totals(season, games):
             out['early'] += [[gc] + case for case in one['early']]
         out['one'] = [a + b for a, b in zip(out['one'], one['one'])]
         out['three'] += [[gc] + case for case in one['up3']]
-        for part, rows in one['two'].items():
-            for key, row in rows.items():
-                have = out['two'][part].setdefault(key, [0] * len(row))
-                out['two'][part][key] = [a + b for a, b in zip(have, row)]
+        _add_sums(out['two'], one['two'])
     return out
 
 
@@ -266,11 +255,33 @@ def two_for_one(sums, team_games):
             'later': _round(later, 3), 'gain': _round(gain, 3), 'pm': _round(pm, 3)}
 
 
+def _rest_effect(cases):
+    """(diff, pm) from [(net, rested, edge x share of the game left to half-time)]: least squares of net on
+    [1, rested, edge], so the cases set how many points the edge is worth. diff = the coefficient of rested, pm = 1.96
+    of its standard errors. None for what cannot be worked out. Without any edge the column is left out."""
+    if not cases:
+        return None, None
+    net, rested, edge = np.array(cases, dtype=float).T
+    columns = [np.ones(len(cases)), rested]
+    if np.any(edge):
+        columns.append(edge)
+    x = np.column_stack(columns)
+    if np.linalg.matrix_rank(x) < x.shape[1]:
+        return None, None
+    beta = np.linalg.lstsq(x, net, rcond=None)[0]
+    spare = len(cases) - x.shape[1]
+    if spare <= 0:
+        return beta[1], None
+    residual = net - x @ beta
+    return beta[1], Z * np.sqrt(residual @ residual / spare * np.linalg.inv(x.T @ x)[1, 1])
+
+
 def _early(totals, seasons, coach_of, edge_of):
     """The league's early-foul numbers and {coach: [cases, rested, expected, variance]}."""
     n = k = games = 0
     one = [0, 0]
-    sides = {1: [], 0: []}                  # rested: (net less what the edge gives, fouled out)
+    cases = []                              # (net, rested, edge x share of the game left to half-time)
+    taken, out = [0, 0], [0, 0]             # by rested: cases, fouled out
     coaches = {}
     for season in seasons:
         t = totals[season]
@@ -283,7 +294,9 @@ def _early(totals, seasons, coach_of, edge_of):
             n += 1
             k += rested
             edge = edge_of(season, gc) * (1 if home else -1)
-            sides[rested].append((net - edge * (HALF - at - RESTED) / GAME, fouls >= FOULED_OUT))
+            cases.append((net, rested, edge * (HALF - at - RESTED) / GAME))
+            taken[rested] += 1
+            out[rested] += fouls >= FOULED_OUT
             coach = coach_of(season, gc, home)
             if coach:
                 row = coaches.setdefault(coach, [0, 0, 0.0, 0.0])
@@ -291,16 +304,10 @@ def _early(totals, seasons, coach_of, edge_of):
                 row[1] += rested
                 row[2] += share
                 row[3] += share * (1 - share)
-    stats = {}
-    for rested, rows in sides.items():
-        net = np.array([r[0] for r in rows], dtype=float)
-        stats[rested] = (len(rows), net.mean() if len(rows) else None,
-                         net.var(ddof=1) / len(rows) if len(rows) > 1 else None, sum(r[1] for r in rows))
-    (n1, mean1, var1, out1), (n0, mean0, var0, out0) = stats[1], stats[0]
-    diff = mean1 - mean0 if n1 and n0 else None
-    pm = Z * np.sqrt(var1 + var0) if var1 is not None and var0 is not None else None
+    diff, pm = _rest_effect(cases)
     league = {'n': n, 'share': _share(k, n), 'one': _share(one[1], one[0]), 'games': games,
-              'rested': {'n': n1, 'out': _share(out1, n1)}, 'stayed': {'n': n0, 'out': _share(out0, n0)},
+              'rested': {'n': taken[1], 'out': _share(out[1], taken[1])},
+              'stayed': {'n': taken[0], 'out': _share(out[0], taken[0])},
               'diff': _round(diff, 2), 'pm': _round(pm, 2)}
     return league, coaches
 
@@ -331,10 +338,7 @@ def _numbers(totals, seasons, coach_of, edge_of):
     early, coaches = _early(totals, seasons, coach_of, edge_of)
     sums = {'win': {}, 'ctl': {}}
     for season in seasons:
-        for part, rows in totals[season]['two'].items():
-            for key, row in rows.items():
-                have = sums[part].setdefault(key, [0] * len(row))
-                sums[part][key] = [a + b for a, b in zip(have, row)]
+        _add_sums(sums, totals[season]['two'])
     two = two_for_one(sums, 2 * sum(totals[s]['games'] for s in seasons))
     return early, coaches, _marked(coaches), two, _three(totals, seasons)
 

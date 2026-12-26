@@ -12,7 +12,7 @@ const co = { index: null, rows: [], minGames: 50, currentOnly: false, sort: { co
   decisions: null, decAll: false, decCurrent: false };
 
 const C = CoachesCore;
-const D = CoachDecisionsCore;
+const D = window.CoachDecisionsCore;   // an old cached coaches.html may not load it: the cards are then left out
 const $ = id => document.getElementById(id);
 const esc = s => PlayerNames.escape(s);
 const teamName = t => TEAM_NAMES[t] || t;
@@ -135,6 +135,7 @@ function decisionsCard(s) {
 
 /* Drawn after the page, which reads the same without the file. */
 async function fillDecisions(draw) {
+  if (!D) return;
   try {
     co.decisions = await fetchJSON(CO_DECISIONS);
     draw();

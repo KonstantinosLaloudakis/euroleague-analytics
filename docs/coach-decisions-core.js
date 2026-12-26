@@ -27,7 +27,7 @@
     const body = clear
       ? lead + 'teams did ' + (e.diff > 0 ? 'better' : 'worse') + ' when they took him off, by ' + Math.abs(e.diff).toFixed(1)
         + ' points (give or take ' + e.pm.toFixed(1) + ').'
-      : 'We can\u2019t see that it does. ' + lead + 'teams did the same either way (' + signed(e.diff) + ' points, give or take ' + e.pm.toFixed(1) + ').';
+      : 'We can\u2019t see that it does. ' + lead + 'teams did about the same either way (' + signed(e.diff) + ' points, give or take ' + e.pm.toFixed(1) + ').';
     const out = e.rested.out == null || e.stayed.out == null ? ''
       : ' ' + pct(e.rested.out) + ' of those taken off and ' + pct(e.stayed.out) + ' of the others ended up fouling out.';
     return body + ' Coaches choose whom to take off, so this is not proof.' + out;
@@ -76,7 +76,7 @@
       lead: 'Every season since ' + season(file.from) + ', when the play-by-play clock starts to show seconds.',
       early: e.share == null || e.one == null ? null
         : 'When a starter picks up a second foul in the first quarter, coaches take him off within a minute ' + pct(e.share)
-          + ' of the time. With only one foul it is ' + pct(e.one) + '.',
+          + ' of the time. After a first foul it is ' + pct(e.one) + '.',
       rest: restSentence(e),
       note: 'Coaches with ' + file.min + ' or more cases. Beyond chance: further from the league, in the seasons that coach worked, than luck usually gives. It is a habit, not a grade.',
       two: twoSentence(file.two),
