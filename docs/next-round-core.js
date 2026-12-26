@@ -4,8 +4,10 @@
 (function () {
   'use strict';
 
-  const LINES = { 4: ['Top 4', 'home advantage in the playoffs'], 6: ['Top 6', 'straight to the playoffs'], 10: ['Top 10', 'at least the play-in'] };
-  const LITTLE = 'no clear change in the chance of the <span class="nr-nb">top 4, 6 or 10</span>';
+  const LINES = { 1: ['First place', 'meets the last play-in team'], 4: ['Top 4', 'home advantage in the playoffs'],
+    6: ['Top 6', 'straight to the playoffs'], 8: ['Top 8', 'a second chance in the play-in'], 10: ['Top 10', 'at least the play-in'] };
+  const ALL_LINES = '<span class="nr-nb">first place</span> or the <span class="nr-nb">top 4, 6, 8 or 10</span>';
+  const LITTLE = 'no clear change for ' + ALL_LINES;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -33,7 +35,7 @@
   function stakesHtml(g, ctx) {
     const clubs = [g.h, g.a].map(t => ({ t, s: g.stakes[t === g.h ? 'h' : 'a'] }));
     const ks = [...new Set(clubs.filter(c => c.s).map(c => c.s.k))].sort((a, b) => a - b);
-    if (!ks.length) return '<p class="nr-none">The result changes neither club’s chance of the top 4, 6 or 10 by much.</p>';
+    if (!ks.length) return '<p class="nr-none">The result clearly changes neither club’s chance of ' + ALL_LINES + '.</p>';
     const shared = ks.length === 1;
     const row = ({ t, s }) => {
       const head = '<th scope="row" class="l">' + esc(ctx.name(t)) + (s && !shared ? '<small>' + LINES[s.k][0] + '</small>' : '') + '</th>';
@@ -108,7 +110,7 @@
 
   const HOW = '<details class="nr-how"><summary>How to read this</summary>'
     + '<p>The chances under “What’s at stake” come from 10,000 simulated seasons, split by the result of this game. A win also says something about how good a club is, so part of the difference comes from that.</p>'
-    + '<p>Places inside the top 4, 6 and 10, such as first place or 8th against 9th, are not counted.</p>'
+    + '<p>Other places, such as second against third, are not counted.</p>'
     + '<p>The forecast and the simulation are two different models. On a close game they can disagree about who is more likely to win.</p>'
     + '<p>The page does not know why a player was out, or who plays next.</p>'
     + '<p><a href="about.html#next-round">How it works</a></p></details>';

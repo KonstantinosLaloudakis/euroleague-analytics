@@ -118,10 +118,29 @@ def test_now_is_published_by_the_dashboard_with_the_simulation_as_fallback():
     def now(teams):
         out = _payload(data, games, {**_dashboard(games), 'teams': teams})
         return next(g for g in out['games'] if g['gc'] == gc)['stakes'][side]
-    row = {'team': club, 'top4_pct': 12.3, 'top6_pct': 45.6, 'top10_pct': 78.9}
-    assert now([row]) == {**stake, 'now': row[f"top{stake['k']}_pct"]}      # only `now` changes
+    row = {'team': club, 'top4_pct': 12.3, 'top6_pct': 45.6, 'top10_pct': 78.9, 'seed_distribution': _seeds(2.5, 8.0)}
+    published = {1: 2.5, 4: 12.3, 6: 45.6, 8: 58.5, 10: 78.9}
+    assert now([row]) == {**stake, 'now': published[stake['k']]}            # only `now` changes
     assert now([{**row, 'team': 'XXX'}]) == stake                          # a club the dashboard lacks
     assert now([{'team': club, 'top4_pct': 0.0, 'top6_pct': 0.0, 'top10_pct': 0.0}]) == stake   # no Title Race run
+
+
+def _seeds(first, each):
+    """A seed distribution as dashboard.json holds it: `first` for position 1, `each` for positions 2 to 8."""
+    return {'1': first, **{str(p): each for p in range(2, 9)}, '9': 5.0, '10': 4.0}
+
+
+def test_published_first_place_and_top_eight_come_from_the_seed_distribution():
+    row = {'team': 'AAA', 'top4_pct': 12.3, 'top6_pct': 45.6, 'top10_pct': 78.9}
+
+    def of(**more):
+        return b.published_chances({'teams': [{**row, **more}]})['AAA']
+    assert of(seed_distribution=_seeds(2.5, 0.1)) == {1: 2.5, 4: 12.3, 6: 45.6, 8: 3.2, 10: 78.9}
+    assert of(seed_distribution=_seeds(30.0, 10.1))[8] == 100.0              # rounded parts may add up to more
+    for missing in ({}, {'seed_distribution': {}}, {'seed_distribution': None}):
+        assert (of(**missing)[1], of(**missing)[8], of(**missing)[4]) == (None, None, 12.3)
+    no_run = {'team': 'AAA', 'top4_pct': 0.0, 'top6_pct': 0.0, 'top10_pct': 0.0, 'seed_distribution': _seeds(1.0, 1.0)}
+    assert b.published_chances({'teams': [no_run]}) == {}
 
 
 def test_before_the_first_game():
@@ -230,7 +249,7 @@ def test_the_committed_file():
     for g in out['games']:
         assert ('score' in g) != ('p' in g)
         for side in (g.get('stakes') or {}).values():
-            assert side is None or (side['k'] in (4, 6, 10) and side['win'] - side['loss'] >= 3)
+            assert side is None or (side['k'] in (1, 4, 6, 8, 10) and side['win'] - side['loss'] >= 3)
 
 
 def test_the_schedule_as_the_league_writes_it(tmp_path, monkeypatch):

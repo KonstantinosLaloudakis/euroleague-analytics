@@ -1,8 +1,52 @@
 """The numbers of the Next Round page, on hand-made data."""
 import numpy as np
 import pandas as pd
+import pytest
 
 import next_round as nr
+
+
+def _split(gaps, n=10000):
+    """Places of one club in `n` seasons with the game won and `n` lost, in which the chance of each line is
+    gaps[line] points higher after a win (0 for a line not named)."""
+    levels = [gaps.get(k, 0.0) for k in nr.LINES]     # the win-loss gap of the lines 1, 4, 6, 8, 10
+    won, lost = [], []
+    for i, k in enumerate(nr.LINES):
+        step = levels[i] - (levels[i - 1] if i else 0.0)
+        side = won if step >= 0 else lost
+        side += [k - 1] * round(abs(step) * n / 100)
+    ranks = np.array(won + [29] * (n - len(won)) + lost + [29] * (n - len(lost)))
+    return ranks, np.array([True] * n + [False] * n)
+
+
+@pytest.mark.parametrize('gaps, line', [
+    ({1: 22.9, 4: 20, 6: 20, 8: 20, 10: 20}, 4),        # first place 2.9 points more: not enough
+    ({1: 23.0, 4: 20, 6: 20, 8: 20, 10: 20}, 1),        # 3.0 more
+    ({4: 20, 6: 20, 8: 22.9, 10: 20}, 4),
+    ({4: 20, 6: 20, 8: 23.0, 10: 20}, 8),
+    ({4: 10, 6: 10, 8: 10, 10: 30}, 10),                # 8 against 10: the usual line stays
+    ({4: 10, 6: 10, 8: 33, 10: 30}, 8),
+    ({1: 40}, 1),                                       # only first place counts
+    ({8: 40}, 8),                                       # only the top 8
+    ({1: 20, 4: 2, 6: 2, 8: 20, 10: 2}, 1),             # first place and top 8 alone, a tie: first place
+    ({1: 20, 4: 2, 6: 2, 8: 21, 10: 2}, 8),             # else the larger of the two
+    ({1: 30, 4: 2, 6: 2, 8: 20, 10: 2}, 1),
+    ({1: 5, 4: 5, 6: 5, 8: 5, 10: 5}, 4),
+])
+def test_first_place_and_top_eight_need_to_move_clearly_more(gaps, line):
+    ranks, won = _split(gaps)
+    for k in nr.LINES:                                  # the data is what the case says
+        assert np.isclose(100 * ((ranks < k)[won].mean() - (ranks < k)[~won].mean()), gaps.get(k, 0.0))
+    assert nr.club_stake(ranks, won)['k'] == line
+
+
+def test_the_last_round_with_chances_of_none_and_all():
+    n = 1000
+    won = np.array([True] * n + [False] * n)
+    ranks = np.concatenate([np.zeros(n, dtype=int), np.full(n, 1)])     # first if won, second if lost
+    assert nr.club_stake(ranks, won) == {'k': 1, 'now': 50.0, 'win': 100.0, 'loss': 0.0}
+    ranks = np.concatenate([np.zeros(n, dtype=int), np.full(n, 29)])    # every line 100 to 0: the usual ones keep it
+    assert nr.club_stake(ranks, won)['k'] == 4
 
 
 def _season(wins, inside_in_wins, losses, inside_in_losses, k=4):

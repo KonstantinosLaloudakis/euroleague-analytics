@@ -6,7 +6,9 @@ from collections import Counter
 
 import numpy as np
 
-LINES = (4, 6, 10)          # finishing places a club plays for
+LINES = (1, 4, 6, 8, 10)    # finishing places a club plays for
+EXTRA_LINES = (1, 8)        # shown only when a result moves them clearly more than the others:
+EXTRA_GAP = 3.0             # by this many points at least (or when none of the others counts)
 MIN_GAP = 3.0               # points between "after a win" and "after a loss" before a line counts
 MIN_ERRORS = 3.0            # and that many standard errors of the simulation
 MIN_SIMULATED = 100         # seasons with the game won, and with it lost, before a split says anything
@@ -33,6 +35,9 @@ def _now(inside):
 def club_stake(ranks, won, published=None):
     """{k, now, win, loss} for the line a club's game matters most to, or None.
 
+    Of the lines that count, the one of top 4, 6 and 10 that differs most (a tie: the better place); first place or
+    the top 8 (the larger, a tie: first place) instead when it differs EXTRA_GAP points more, or alone.
+
     ranks: its finishing place (0 = first) in every simulated season; won: whether it won this game there;
     published: {k: chance Title Race shows}, which `now` is wherever it has the line.
     """
@@ -40,17 +45,25 @@ def club_stake(ranks, won, published=None):
     losses = len(won) - wins
     if min(wins, losses) < MIN_SIMULATED:
         return None
-    best = None
+    counting = {}
     for k in LINES:
         inside = ranks < k
         p, q = float(inside[won].mean()), float(inside[~won].mean())
         gap = round((p - q) * 100, 6)
         error = 100 * np.sqrt(p * (1 - p) / wins + q * (1 - q) / losses)
-        if gap >= MIN_GAP and gap >= MIN_ERRORS * error and (best is None or gap > best[0]):
+        if gap >= MIN_GAP and gap >= MIN_ERRORS * error:
             now = (published or {}).get(k)
-            best = gap, {'k': k, 'now': _now(inside) if now is None else now,
-                         'win': round(p * 100, 2), 'loss': round(q * 100, 2)}
-    return best and best[1]
+            counting[k] = gap, {'k': k, 'now': _now(inside) if now is None else now,
+                                'win': round(p * 100, 2), 'loss': round(q * 100, 2)}
+
+    def largest(lines):
+        return max((counting[k] for k in lines if k in counting), key=lambda c: c[0], default=None)
+
+    usual = largest(k for k in LINES if k not in EXTRA_LINES)
+    extra = largest(EXTRA_LINES)
+    if extra and (usual is None or round(extra[0] - usual[0], 6) >= EXTRA_GAP):
+        return extra[1]
+    return usual and usual[1]
 
 
 def game_stakes(ranks, margin, home, away, published=(None, None)):

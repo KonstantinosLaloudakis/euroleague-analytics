@@ -51,10 +51,23 @@ test('two different lines: each row names its own, and they are explained once',
 
 test('a club without a line, and neither', () => {
   const one = text(N.stakesHtml(game({ stakes: { h: stake(6, 46.9, 51.47, 32.48), a: null } }), ctx));
-  assert.match(one, /Top 6 \(straight to the playoffs\) .* Partizan 47% 51% 32% Žalgiris no clear change in the chance of the top 4, 6 or 10/);
+  assert.match(one, /Top 6 \(straight to the playoffs\) .* Partizan 47% 51% 32% Žalgiris no clear change for first place or the top 4, 6, 8 or 10/);
   const none = text(N.stakesHtml(game({ stakes: { h: null, a: null } }), ctx));
-  assert.match(none, /The result changes neither club’s chance of the top 4, 6 or 10 by much\./);
+  assert.match(none, /The result clearly changes neither club’s chance of first place or the top 4, 6, 8 or 10 ?\./);
   assert.doesNotMatch(none, /after a win/);
+});
+
+test('first place and the top 8, shared and beside another line', () => {
+  const first = text(N.stakesHtml(game({ stakes: { h: stake(1, 62, 65, 45), a: stake(1, 2, 5, 0) } }), ctx));
+  assert.match(first, /^First place \(meets the last play-in team\) now after a win after a loss Partizan 62% 65% 45% /);
+  const mixed = text(N.stakesHtml(game({ stakes: { h: stake(8, 50, 100, 13), a: stake(1, 2, 5, 0) } }), ctx));
+  assert.match(mixed, /Partizan Top 8 50% 100% 13% Žalgiris First place 2% 5% 0%/);
+  assert.match(mixed, /First place \(meets the last play-in team\)\. Top 8 \(a second chance in the play-in\)\.$/);
+});
+
+test('how to read it names what is left out', () => {
+  const page = text(N.pageHtml({ status: 'open', games: [game()] }, ctx, new Date(2026, 11, 26)));
+  assert.match(page, /Other places, such as second against third, are not counted\./);
 });
 
 test('what to expect: both, one, none', () => {

@@ -40,8 +40,8 @@ def test_figures_as_built():
 
 
 def test_what_about_says():
-    for words in ("10,000 simulated seasons", "rounds 6 to 18 of 2026-27", "within 2.7 points", "of the chance Title Race gave once the round was over", "not whether the chances themselves are right",
-                  "8th against 9th", "in at least five games", "different model",
+    for words in ("10,000 simulated seasons", "rounds 6 to 37 of 2025-26", "within 2.8 points", "of the chance the same simulation gave once the round was over", "not whether the chances themselves are right",
+                  "second against third", "first place", "top 8", "at least 3 points more", "in at least five games", "different model",
                   "played 8 games", "Days of rest", "last five games", "the last meeting", "clashes of style",
                   "on the morning of that round"):
         assert words in TEXT, words
