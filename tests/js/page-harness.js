@@ -21,7 +21,8 @@ function element() {
       add(c) { this.names.add(c); }, remove(c) { this.names.delete(c); }, contains(c) { return this.names.has(c); },
       toggle(c, on) { if (on === undefined ? !this.names.has(c) : on) this.names.add(c); else this.names.delete(c); },
     },
-    querySelector(sel) {   // '.name', '#id' or a tag
+    querySelector(sel) {   // '.name', '#id' or a tag; nothing is found for anything longer
+      if (!/^[.#]?[\w-]+$/.test(sel)) return null;
       if (!new RegExp(sel[0] === '.' ? 'class="(?:[^"]* )?' + sel.slice(1) + '[ "]' : sel[0] === '#' ? ' id="' + sel.slice(1) + '"' : '<' + sel + '[ >]').test(el.innerHTML)) return null;
       if (!parts.has(sel)) parts.set(sel, element());
       return parts.get(sel);

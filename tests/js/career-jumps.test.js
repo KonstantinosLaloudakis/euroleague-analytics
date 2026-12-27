@@ -17,12 +17,14 @@ function page(cards, hash = '') {
   els.set('shortcuts', el('shortcuts'));
   const draw = (id, html) => { if (!els.has(id)) els.set(id, el(id)); els.get(id).innerHTML = html; };
   for (const [id, html] of Object.entries(cards)) draw(id, html);
-  const win = { location: { hash },
+  const timers = [];
+  const win = { location: { hash }, scrollY: 0, setTimeout: (fn, ms) => timers.push([fn, ms]),
     addEventListener(t, fn) { (heard[t] = heard[t] || []).push(fn); } };
-  return { doc: { getElementById: id => els.get(id) || null }, win, draw, scrolls, els, heard, say: (t, e) => heard[t].slice().forEach(fn => fn(e)),
+  return { timers, doc: { getElementById: id => els.get(id) || null, documentElement: { scrollHeight: 9000 } }, win, draw, scrolls, els, heard, say: (t, e) => heard[t].slice().forEach(fn => fn(e)),
     state: id => { const a = els.get('to-' + id); return a.hidden ? 'gone' : a.classList.contains('pj-wait') ? 'waits' : 'shown'; } };
 }
 const later = () => { let done; const p = new Promise(r => { done = r; }); return [p, done]; };
+const on = (hash, keys = {}) => ({ ...keys, target: { closest: s => (hash && s === 'a[href^="#"]' ? { hash } : null) } });   // a click
 const tick = () => new Promise(r => setImmediate(r));
 
 test('the row names every card once, in page order, and links straight to it', () => {
@@ -73,7 +75,7 @@ test('opened with a card in the address: scrolls there once it is in, and again 
   assert.deepEqual(p.scrolls, ['clock-card', 'clock-card']);
 });
 
-test('a reader who scrolls is left alone; a new address is followed', async () => {
+test('a reader who scrolls is left alone; a tap on a link is followed', async () => {
   for (const how of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
     const p = page({ 'seasons-card': 'x' }, '#seasons-card');
     const [impact, impactDone] = later(), [twins, twinsDone] = later();
@@ -82,9 +84,10 @@ test('a reader who scrolls is left alone; a new address is followed', async () =
     p.say(how);
     impactDone(); await tick();
     assert.equal(p.scrolls.length, 1, how);
+    p.say('click', on('#shortcuts'));
     p.win.location.hash = '#shortcuts'; p.say('hashchange');
     twinsDone(); await all;
-    assert.deepEqual(p.scrolls, ['seasons-card', 'shortcuts'], how);
+    assert.deepEqual(p.scrolls, ['seasons-card', 'shortcuts', 'shortcuts'], how);
   }
 });
 
@@ -93,27 +96,68 @@ test('a second tap on the same link is held too, although the address stays', as
   const [impact, impactDone] = later();
   const all = J.start(p.doc, p.win, [[impact, ['impact-card']]]);
   p.say('pointerdown');
-  p.say('click', { target: { closest: s => (s === 'a[href^="#"]' ? { hash: '#seasons-card' } : null) } });
+  p.say('click', on('#seasons-card'));
   impactDone(); await all;
-  assert.equal(p.scrolls.length, 2);
+  assert.equal(p.scrolls.length, 3);   // the address, the tap, the late card
   const q = page({ 'seasons-card': 'x' }, '#seasons-card');   // a tap elsewhere is no such thing
   const [twins, twinsDone] = later();
   const end = J.start(q.doc, q.win, [[twins, ['twins-card']]]);
-  q.say('pointerdown'); q.say('click', { target: { closest: () => null } });
+  q.say('click', on(null));   // without a pointer event, as from a screen reader
   twinsDone(); await end;
   assert.equal(q.scrolls.length, 1);
 });
 
-test('whatever else changes the height of the page, the reader stays on the card until they scroll', async () => {
+test('a link opened in another tab leaves this page alone', async () => {
+  for (const key of ['ctrlKey', 'metaKey', 'shiftKey']) {
+    const p = page({ 'seasons-card': 'x' });
+    const [impact, impactDone] = later();
+    const all = J.start(p.doc, p.win, [[impact, ['impact-card']]]);
+    p.say('click', on('#seasons-card', { [key]: true }));
+    impactDone(); await all;
+    assert.deepEqual(p.scrolls, [], key);
+  }
+});
+
+test('a scroll of any other kind lets go; one from the page growing does not', async () => {
+  const run = async change => {
+    const p = page({ 'seasons-card': 'x' }, '#seasons-card');
+    const [impact, impactDone] = later();
+    const all = J.start(p.doc, p.win, [[impact, ['impact-card']]]);
+    change(p); p.say('scroll');
+    impactDone(); await all;
+    return p.scrolls.length;
+  };
+  assert.equal(await run(() => {}), 2);   // its own scroll
+  assert.equal(await run(p => { p.win.scrollY = 700; }), 1);
+  assert.equal(await run(p => { p.win.scrollY = 700; p.doc.documentElement.scrollHeight += 700; }), 2);
+});
+
+test('Back leaves the page where the browser puts it', async () => {
+  const p = page({ 'seasons-card': 'x' });
+  const [impact, impactDone] = later();
+  const all = J.start(p.doc, p.win, [[impact, ['impact-card']]]);
+  p.say('click', on('#shortcuts')); p.win.location.hash = '#shortcuts'; p.say('hashchange');
+  p.win.location.hash = '#seasons-card'; p.say('hashchange');
+  impactDone(); await all;
+  assert.deepEqual(p.scrolls, ['shortcuts']);
+});
+
+test('whatever else changes the height of the page while it loads, the reader stays on the card', async () => {
   const p = page({ 'seasons-card': 'x', 'player-content': 'x' }, '#seasons-card');
-  let grow, seen;
-  p.win.ResizeObserver = class { constructor(fn) { grow = fn; } observe(el) { seen = el; } };
+  let grow, seen, off = false;
+  p.win.ResizeObserver = class { constructor(fn) { grow = fn; } observe(el) { seen = el; } disconnect() { off = true; } };
   await J.start(p.doc, p.win, []);
   assert.equal(seen, p.els.get('player-content'));
   grow();   // a line in the hero or the web font, after every card
   assert.equal(p.scrolls.length, 2);
-  p.say('wheel'); grow();
+  const [[stop, ms]] = p.timers;
+  assert.equal(ms, J.CALM);
+  assert.ok(!off);
+  stop(); grow();   // settled: turning the phone or opening a fold moves nobody
   assert.equal(p.scrolls.length, 2);
+  assert.ok(off);
+  p.say('click', on('#seasons-card')); grow();
+  assert.equal(p.scrolls.length, 2);   // the browser's own jump is enough
 });
 
 test('the keyboard goes to the card in the address, once', async () => {
@@ -124,7 +168,7 @@ test('the keyboard goes to the card in the address, once', async () => {
   const q = page({ 'seasons-card': 'x' });
   const [impact, impactDone] = later();
   const all = J.start(q.doc, q.win, [[impact, ['impact-card']]]);
-  q.win.location.hash = '#seasons-card'; q.say('hashchange');   // the browser moves it itself after a tap
+  q.say('click', on('#seasons-card'));   // the browser moves it itself after a tap
   impactDone(); await all;
   assert.ok(!q.els.get('seasons-card').focused);
 });

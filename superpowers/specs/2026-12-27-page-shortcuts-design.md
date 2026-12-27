@@ -11,7 +11,8 @@ Closes item 46 of `superpowers/ui-ux-backlog.md`.
   Career highs, Game log, Splits, When he scores. Plain `#id` links, so Back, copying and new tabs work, and `player.html?code=JUO#clock-card` can be shared.
 - All visible (wraps to three rows at 360 px, one at 1280); 40 px high; not sticky, the menu bar already is.
 - Cards load one by one. A link takes its place at once but stays invisible until its card is there; it goes when the card turns out not to exist.
-  After a tap, or when opened with a `#id`, the card stays in view while others load above it, until the reader scrolls.
+  After a tap, or when opened with a `#id`, the card stays in view while others load above it, until the reader does
+  anything else or the page has settled.
 - "Back to shortcuts" at the foot of the last three cards (Game log, Splits, When he scores).
 - Splits, Opponent: the first 10 rows of the current order (most games at first), then "Show all N"; no fold for 12 or fewer.
 

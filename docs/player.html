@@ -227,7 +227,7 @@
     .pj-row a.pj-wait { visibility: hidden; }   /* keeps its place until its card is in */
     .pj-row a[hidden] { display: none; }
     .pj-row, #player-content [id$="-card"] { scroll-margin-top: 5rem; }   /* clear of the menu bar */
-    #player-content [id$="-card"]:focus { outline: none; }   /* a card reached by its address */
+    .pj-row:focus, #player-content [id$="-card"]:focus { outline: none; }   /* reached by the address */
     .pj-back { margin: 8px 0 0; text-align: right; }
     .pj-back a { display: inline-flex; align-items: center; min-height: 40px; font-size: 12px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
     .pj-back a:hover { text-decoration: underline; }
