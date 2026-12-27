@@ -136,7 +136,9 @@ test('Back leaves the page where the browser puts it', async () => {
   const p = page({ 'seasons-card': 'x' });
   const [impact, impactDone] = later();
   const all = J.start(p.doc, p.win, [[impact, ['impact-card']]]);
-  p.say('click', on('#shortcuts')); p.win.location.hash = '#shortcuts'; p.say('hashchange');
+  p.say('click', on('#shortcuts'));
+  assert.deepEqual(p.scrolls, []);   // not before the browser has noted the old place
+  p.win.location.hash = '#shortcuts'; p.say('hashchange');
   p.win.location.hash = '#seasons-card'; p.say('hashchange');
   impactDone(); await all;
   assert.deepEqual(p.scrolls, ['shortcuts']);

@@ -47,13 +47,15 @@
       if (!live || e.ctrlKey || e.metaKey || e.shiftKey) return;   // the last three open another tab or window
       letGo();
       const a = e.target.closest('a[href^="#"]');
-      if (a) { target = known(a.hash); hold(); }
+      if (!a) return;
+      target = known(a.hash);
+      if (a.hash === win.location.hash) hold();   // else on hashchange: before it, the browser would note the new place as the one to go Back to
     };
     // Find in page, a screen reader or a tap on the status bar scroll without any of the events below. A page of another height is still loading.
     const scrolled = () => { if (held && doc.documentElement.scrollHeight === held.height && Math.abs(win.scrollY - held.y) > 2) letGo(); };
     ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(t => win.addEventListener(t, letGo, { passive: true }));
     win.addEventListener('scroll', scrolled, { passive: true });
-    win.addEventListener('hashchange', () => { if (known(win.location.hash) !== target) letGo(); });   // Back: the browser puts the page where it was
+    win.addEventListener('hashchange', () => { if (known(win.location.hash) === target) hold(); else letGo(); });   // else = Back: the browser puts the page where it was
     win.addEventListener('click', tap);
     const growth = win.ResizeObserver ? new win.ResizeObserver(hold) : null;
     if (growth) growth.observe(doc.getElementById('player-content'));
