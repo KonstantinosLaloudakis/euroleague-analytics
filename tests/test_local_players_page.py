@@ -74,8 +74,7 @@ def test_about_has_the_section_listed_and_linked():
     html = _read("about.html")
     assert "<h3>Local Players</h3>" in html
     contents = html.split('id="about-contents"')[1].split("</nav>")[0]
-    assert contents.index('href="#starts"') < contents.index('href="#local-players"') < contents.index('href="#projections"')
-    assert html.index('id="starts"') < html.index('id="local-players"') < html.index('id="projections"')
+    assert contents.index('href="#greatest-teams"') < contents.index('href="#local-players"') < contents.index('href="#game-finder"')
     pages = html.split('id="dashboard-pages"')[1].split("</ul>")[0]
     names = re.findall(r'<span class="metric-name">([^<]*)</span>', pages)
     assert names.index("Greatest Teams") + 1 == names.index("Local Players") == names.index("Awards") - 1

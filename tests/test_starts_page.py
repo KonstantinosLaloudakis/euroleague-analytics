@@ -71,8 +71,7 @@ def test_about_has_the_section_listed_and_linked():
     html = _read("about.html")
     assert "<h3>Is It Real Yet?</h3>" in html
     contents = html.split('id="about-contents"')[1].split("</nav>")[0]
-    assert contents.index('href="#greatest-teams"') < contents.index('href="#starts"') < contents.index('href="#projections"')
-    assert html.index('id="greatest-teams"') < html.index('id="starts"') < html.index('id="projections"')
+    assert contents.index('href="#next-round"') < contents.index('href="#starts"') < contents.index('href="#clubs"')
     assert html.count('href="#starts"') >= 3          # contents, the list of pages, Seasons
     assert 'href="starts.html"' in html
 

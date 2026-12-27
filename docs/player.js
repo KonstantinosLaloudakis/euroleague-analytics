@@ -31,21 +31,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${PlayerNames.full(player.name)} — EuroLeague Analytics`;
 
     const el = document.getElementById('player-content');
-    el.innerHTML = renderHero(player) + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + '<div class="card" id="moves-card" hidden></div>';
+    el.innerHTML = renderHero(player) + CareerJumps.rowHtml() + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + '<div class="card" id="moves-card" hidden></div>';
     setupTabs(player);
     setupSort(player);
     Honours.ready.then(() => fillHonours(code));   // not awaited
-    Moves.ready.then(() => fillMoves(code));   // not awaited
-    loadPercentileCard(player);   // not awaited
+    const moves = Moves.ready.then(() => fillMoves(code));   // not awaited
+    const percentiles = loadPercentileCard(player);   // not awaited
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
     loadShotsLine(code);   // not awaited
     loadScoutingLink(code);   // not awaited
-    loadProjectionCard(code);   // not awaited
-    loadImpactCard(code);   // not awaited
-    loadTwinsCard(code);   // not awaited
+    const projection = loadProjectionCard(code);   // not awaited
+    const impact = loadImpactCard(code);   // not awaited
+    const twins = loadTwinsCard(code);   // not awaited
     const gameCards = loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
-    loadClockCard(code, el, gameCards);   // not awaited
+    const clock = loadClockCard(code, el, gameCards);   // not awaited
+    CareerJumps.start(document, window, [[percentiles, ['pct-card']], [projection, ['projection-card']], [impact, ['impact-card']], [twins, ['twins-card']],
+        [moves, ['moves-card']], [gameCards, ['highs-card', 'gc-log-card', 'gc-splits-card']], [clock, ['clock-card']]]);   // not awaited
 });
 
 // ── Hero card ──────────────────────────────────────────────────────────────────
@@ -117,7 +119,7 @@ function renderChart(seasons) {
     }).join('');
 
     return `
-    <div class="card">
+    <div class="card" id="trend-card">
       <div class="chart-header">
         <div>
           <div class="card-title">Career PIR Trend</div>
@@ -156,7 +158,7 @@ function renderTableSection(player) {
         `<button class="tab-btn${k === 'scoring' ? ' active' : ''}" data-tab="${k}">${t.label}</button>`
     ).join('');
     return `
-    <div class="card" style="padding:0;margin-bottom:0">
+    <div class="card" id="seasons-card" style="padding:0;margin-bottom:0">
       <div class="tab-bar" id="season-tabs">${tabs}</div>
       <div style="padding:12px 0 0"><div id="table-wrap" class="scroll-x">${buildTable(player, 'scoring')}</div></div>
       ${player.seasons.some(s => s.source === 'box')
@@ -645,7 +647,7 @@ function clockCardHtml(file, code, view, open) {
             + (lists.freeThrows ? `<p class="sc-note">${lists.freeThrows}</p>` : '') + `<div class="sc-lists">`
             + list('Score more late than the rest of their game suggests', lists.more)
             + list('Score less late than the rest of their game suggests', lists.less) + '</div></details>' : '')
-        + `<p class="sc-note">${model.notes.join(' ')} <a href="about.html#scoring-clock">How it works</a></p>`;
+        + `<p class="sc-note">${model.notes.join(' ')} <a href="about.html#scoring-clock">How it works</a></p>` + CareerJumps.BACK;
 }
 
 async function loadGameCards(code, el) {
@@ -684,7 +686,7 @@ function renderHighsCard(games) {
           <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
           <div class="ctx">${gcDate(g.date)}</div></a>`;
     }).join('');
-    return `<div class="card">
+    return `<div class="card" id="highs-card">
       <div class="card-title">Career Highs</div>
       <div class="card-sub">Best single game in each category \u00b7 click for the game replay</div>
       <div class="gc-highs">${tiles}</div>
@@ -721,7 +723,7 @@ function setupLogCard(file, seasons) {
               <div class="tab-bar">${btns}</div></div></div>
           <div class="gc-scroll scroll-x">${rows.length
             ? `<table class="stat-table" data-sticky-cols="1"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
-            : '<div class="gc-empty">No games.</div>'}</div></div>`;
+            : '<div class="gc-empty">No games.</div>'}</div>${CareerJumps.BACK}</div>`;
         host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
         host.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { state.phase = b.dataset.phase; draw(); }));
         host.querySelectorAll('th[data-gc]').forEach(th => th.addEventListener('click', () => {
@@ -740,6 +742,8 @@ function setupSplitsCard(file, seasons, allGames) {
     const SPLIT_COLS = [['', 'label'], ['GP', 'gp'], ['MIN', 'min'], ['PTS', 'pts'], ['REB', 'reb'], ['AST', 'ast'],
         ['PIR', 'pir'], ['2P%', 'fg2_pct'], ['3P%', 'fg3_pct'], ['FT%', 'ft_pct']];
     const oppSort = { key: null, asc: false };
+    const OPP_SHOWN = 10, OPP_FOLD = 12;   // rows before "Show all"; no fold for up to 12
+    let allOpps = false;
     function draw(scope) {
         const games = scope === 'career' ? allGames : CareerGames.decode(file, scope);
         const tables = CareerGames.splits(games).map(grp => {
@@ -757,7 +761,8 @@ function setupSplitsCard(file, seasons, allGames) {
             const head = SPLIT_COLS.map(([lbl, k]) => sortable
                 ? `<th data-split-sort="${k}" style="cursor:pointer">${lbl}${oppSort.key === k ? (oppSort.asc ? ' \u25b2' : ' \u25bc') : ''}</th>`
                 : `<th>${lbl}</th>`).join('');
-            const body = rows.map(r => {
+            const fold = grp.group === 'Opponent' && rows.length > OPP_FOLD;
+            const body = (fold && !allOpps ? rows.slice(0, OPP_SHOWN) : rows).map(r => {
                 const label = grp.group === 'Opponent'
                     ? `<span class="gc-opp-cell">${gcOppCode(r.key, 18)}</span>` : gcEsc(r.label);
                 return `<tr><td>${label}</td><td>${r.gp}</td><td>${gcMinutes(r.min)}</td><td>${gcFixed(r.pts, 1)}</td>
@@ -765,14 +770,15 @@ function setupSplitsCard(file, seasons, allGames) {
                   <td>${fmtPct(r.fg2_pct)}</td><td>${fmtPct(r.fg3_pct)}</td><td>${fmtPct(r.ft_pct)}</td></tr>`;
             }).join('');
             return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll scroll-x">
-              <table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+              <table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
+              + (fold ? `<button type="button" class="gc-all" aria-expanded="${allOpps}">${allOpps ? `Show ${OPP_SHOWN}` : `Show all ${rows.length}`}</button>` : '');
         }).join('');
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>
             `<option value="${k}"${k === scope ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
         host.innerHTML = `<div class="card">
           <div class="gc-head"><div class="card-title">Splits</div>
             <div class="gc-controls"><select class="gc-select" aria-label="Splits scope">${opts}</select></div></div>
-          ${tables}</div>`;
+          ${tables}${CareerJumps.BACK}</div>`;
         host.querySelector('select').addEventListener('change', e => draw(e.target.value));
         host.querySelectorAll('th[data-split-sort]').forEach(th => th.addEventListener('click', () => {
             const k = th.dataset.splitSort;
@@ -780,6 +786,13 @@ function setupSplitsCard(file, seasons, allGames) {
             oppSort.key = k;
             draw(scope);
         }));
+        const more = host.querySelector('.gc-all');
+        if (more) more.addEventListener('click', () => {
+            allOpps = !allOpps;
+            draw(scope);
+            const again = host.querySelector('.gc-all');
+            again.focus({ preventScroll: allOpps });   // folding moves the button up: follow it
+        });
     }
     draw('career');
 }
@@ -856,5 +869,5 @@ function loadPercentileCard(player) {
             }
         });
     }
-    draw();
+    return draw();
 }

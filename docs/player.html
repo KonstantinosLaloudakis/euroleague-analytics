@@ -220,6 +220,16 @@
     .tw-line { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
     .tw-score { color: var(--accent-gold); font-weight: 700; font-variant-numeric: tabular-nums; }
     @media (max-width: 480px) { #twins-card { padding: 12px; } .tw-head, .tw-row { grid-template-columns: minmax(0, 1fr) 96px 32px; } }
+    .pj-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .pj-row a { display: flex; align-items: center; min-height: 40px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg-secondary); color: var(--text-secondary); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .pj-row a:hover, .pj-row a:focus-visible { border-color: var(--border-hover); color: var(--text-primary); }
+    .pj-row a.pj-wait { visibility: hidden; }   /* keeps its place until its card is in */
+    .pj-row a[hidden] { display: none; }
+    .pj-row, #player-content [id$="-card"] { scroll-margin-top: 5rem; }   /* clear of the menu bar */
+    .pj-back { margin: 8px 0 0; text-align: right; }
+    .pj-back a { display: inline-flex; align-items: center; min-height: 40px; font-size: 12px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
+    .pj-back a:hover { text-decoration: underline; }
     .gc-stack { margin-top: 20px; }
     .gc-stack:empty { display: none; }
     .gc-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -257,6 +267,9 @@
     .gc-counters { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
     .gc-counters b { color: var(--text-primary); font-size: 15px; margin-right: 4px; }
     .gc-split-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
+    .gc-all { display: block; min-height: 40px; margin-top: 6px; padding: 0 14px; background: transparent; border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-blue); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .gc-all:hover { border-color: var(--border-hover); }
     .gc-opp-code { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
     .gc-opp-cell { display: inline-flex; align-items: center; gap: 6px; }
 
@@ -345,6 +358,7 @@
   <script src="transfers-core.js"></script>
   <script src="moves.js"></script>
   <script src="scoring-clock-core.js"></script>
+  <script src="career-jumps.js"></script>
   <script src="player.js"></script>
 <script src="updated-stamp.js"></script>
 </body>

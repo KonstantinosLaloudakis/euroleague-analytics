@@ -56,7 +56,7 @@ async function open(spec, search, files = {}, extra = {}) {
     createElement: element, createElementNS: element,   // for the pages that draw SVG
   };
   const sandbox = {
-    document, location: { search, hash: '', pathname: '/' + spec.page }, history: { replaceState: (s, t, url) => replaced.push(url) }, URLSearchParams, innerWidth: 1280, addEventListener() {},
+    document, location: { search, hash: '', pathname: '/' + spec.page }, history: { replaceState: (s, t, url) => replaced.push(url) }, URLSearchParams, innerWidth: 1280, addEventListener() {}, removeEventListener() {},
     setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
     setInterval: () => 0, clearInterval() {},
     console: { error: (...a) => errors.push(a), warn() {}, log() {} },

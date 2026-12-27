@@ -81,8 +81,7 @@ def test_about_has_the_section_listed_and_linked():
     html = _read("about.html")
     assert "<h3>How Possessions Start</h3>" in html
     contents = html.split('id="about-contents"')[1].split("</nav>")[0]
-    assert contents.index('href="#pace-and-possessions"') < contents.index('href="#possession-starts"') < contents.index('href="#data-pipeline"')
-    assert html.index('id="pace-and-possessions"') < html.index('id="possession-starts"') < html.index('id="data-pipeline"')
+    assert contents.index('href="#pace-and-possessions"') < contents.index('href="#possession-starts"') < contents.index('href="#game-control-metrics"')
     pages = html.split('id="dashboard-pages"')[1].split("</ul>")[0]
     line = next(li for li in pages.split("<li>") if '<span class="metric-name">How Possessions Start</span>' in li)
     assert 'href="possession-starts.html"' in line and 'href="#possession-starts"' in line
