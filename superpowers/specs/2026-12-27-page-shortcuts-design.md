@@ -27,5 +27,5 @@ Closes item 46 of `superpowers/ui-ux-backlog.md`.
 ## Build
 1. `docs/career-jumps.js` (row, late cards, back link) + `player.js`, `player.html`; `tests/js/career-jumps.test.js`.
 2. Opponent fold in `player.js`.
-3. `about.html` regrouped by script; `tests/test_about_contents.py` checks groups, order, folds, and that no text was lost.
+3. `about.html` regrouped by script; `tests/test_about_contents.py` checks groups, order and folds (that no text was lost was checked once, by script).
 4. About's Player Career Pages entry, CLAUDE.md, backlog. Browser check at 360/820/1280, slow network, shared link. Full tests, one review.

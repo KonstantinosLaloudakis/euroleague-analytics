@@ -61,7 +61,7 @@ async function open(page, search, files = {}) {
   const sandbox = {
     document: { title: '', readyState: 'complete', body: element(), documentElement: element(), getElementById: get, createElement: element, querySelector: () => element(), querySelectorAll: () => [],
       addEventListener(type, fn) { if (type === 'DOMContentLoaded') ready.push(fn); } },
-    location: { search, hash: '', pathname: '/' + page + '.html' }, history: { replaceState() {}, pushState() {} }, URLSearchParams, URL, innerWidth: 1280, addEventListener() {}, removeEventListener() {},
+    location: { search, hash: '', pathname: '/' + page + '.html' }, history: { replaceState() {}, pushState() {} }, URLSearchParams, URL, innerWidth: 1280, addEventListener() {},
     setTimeout: (fn, ms) => setTimeout(fn, ms).unref(), setInterval: () => 0, clearInterval() {}, requestAnimationFrame() {},
     getComputedStyle: () => ({ getPropertyValue: () => '' }), matchMedia: () => ({ matches: false, addEventListener() {} }), Plotly: { newPlot: async () => {}, react: async () => {}, purge() {} },
     console: { error: (...a) => errors.push(a), warn() {}, log() {} },

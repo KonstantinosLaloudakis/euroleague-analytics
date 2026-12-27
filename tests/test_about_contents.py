@@ -44,6 +44,8 @@ def test_contents_come_in_groups_that_say_how_many():
     menu = re.findall(r"^    { label: '([^']+)', links", (Path(__file__).resolve().parent.parent / "docs" / "nav.js").read_text(encoding="utf-8"), re.M)
     assert menu and [g[0] for g in groups] == ["About this site", "Ratings and forecasts"] + menu
     assert sum((g[2] for g in groups), []) == [i for i, _ in _sections()]
+    after = HTML.split("</nav>")[2].split("</script>")[0]
+    assert "matchMedia('(max-width: 640px)').matches" in after and "querySelectorAll('.toc-group')" in after and "open = false" in after
     for name, count, links in groups:
         assert count == len(links), name
 

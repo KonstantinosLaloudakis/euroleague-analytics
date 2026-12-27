@@ -21,8 +21,8 @@ function element() {
       add(c) { this.names.add(c); }, remove(c) { this.names.delete(c); }, contains(c) { return this.names.has(c); },
       toggle(c, on) { if (on === undefined ? !this.names.has(c) : on) this.names.add(c); else this.names.delete(c); },
     },
-    querySelector(sel) {
-      if (!new RegExp('class="(?:[^"]* )?' + sel.slice(1) + '[ "]').test(el.innerHTML)) return null;
+    querySelector(sel) {   // '.name', '#id' or a tag
+      if (!new RegExp(sel[0] === '.' ? 'class="(?:[^"]* )?' + sel.slice(1) + '[ "]' : sel[0] === '#' ? ' id="' + sel.slice(1) + '"' : '<' + sel + '[ >]').test(el.innerHTML)) return null;
       if (!parts.has(sel)) parts.set(sel, element());
       return parts.get(sel);
     },
@@ -43,9 +43,12 @@ async function open(spec, search, files = {}, extra = {}) {
   const els = new Map(), asked = [], errors = [], replaced = [];
   const get = id => {   // an element exists once its tag is in the HTML file or in something the page wrote
     if (els.has(id)) return els.get(id);
-    const tag = [html, ...[...els.values()].map(e => e.innerHTML)].map(h => new RegExp('<[^>]* id="' + id + '"[^>]*>([^<]*)').exec(h)).find(Boolean);
+    const added = [...els.values()].flatMap(e => e.appended || []).find(e => e.id === id);   // made by the page, not written as HTML
+    if (added) return added;
+    const tag = [html, ...[...els.values()].flatMap(e => [e, ...(e.appended || [])]).map(e => e.innerHTML)].map(h => new RegExp('<[^>]* id="' + id + '"[^>]*>([^<]*)').exec(h)).find(Boolean);
     if (!tag) return null;
     els.set(id, Object.assign(element(), { hidden: / hidden[ >]/.test(tag[0]), textContent: tag[1] }));
+    for (const c of (/ class="([^"]*)"/.exec(tag[0]) || ['', ''])[1].split(' ').filter(Boolean)) els.get(id).classList.add(c);
     return els.get(id);
   };
   if (spec.busy !== false) get(spec.body).attrs['aria-busy'] = 'true';
@@ -56,7 +59,7 @@ async function open(spec, search, files = {}, extra = {}) {
     createElement: element, createElementNS: element,   // for the pages that draw SVG
   };
   const sandbox = {
-    document, location: { search, hash: '', pathname: '/' + spec.page }, history: { replaceState: (s, t, url) => replaced.push(url) }, URLSearchParams, innerWidth: 1280, addEventListener() {}, removeEventListener() {},
+    document, location: { search, hash: '', pathname: '/' + spec.page }, history: { replaceState: (s, t, url) => replaced.push(url) }, URLSearchParams, innerWidth: 1280, addEventListener() {},
     setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
     setInterval: () => 0, clearInterval() {},
     console: { error: (...a) => errors.push(a), warn() {}, log() {} },

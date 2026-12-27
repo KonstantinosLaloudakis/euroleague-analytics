@@ -1,6 +1,6 @@
 /* Shortcuts on a career page: a row of links under the hero, one per card.
    The cards load one by one. A link keeps its place, unseen, until its card is there and goes when there is no such card.
-   A reader sent to a card stays on it while others load above it, until they scroll.
+   A reader sent to a card stays on it whatever grows above it (cards, lines in the hero, the web font), until they scroll.
    Defines one browser global, CareerJumps; also exported for Node. */
 (function () {
   'use strict';
@@ -21,8 +21,14 @@
      Returns a promise for the moment every card is settled. */
   function start(doc, win, loads) {
     let target = null;   // the card the reader was sent to
+    let focus = false;   // sent there by the address: the keyboard goes too, as after a tap
     const known = hash => { const id = hash.slice(1); return id === ROW || CARDS.some(c => c[0] === id) ? id : null; };
-    const hold = () => { const el = target && doc.getElementById(target); if (el && (target === ROW || there(el))) el.scrollIntoView(); };
+    const hold = () => {
+      const el = target && doc.getElementById(target);
+      if (!el || !(target === ROW || there(el))) return;
+      if (focus) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); focus = false; }
+      el.scrollIntoView();
+    };
     const settle = ids => {
       for (const id of ids) {
         const link = doc.getElementById('to-' + id);
@@ -31,19 +37,19 @@
       }
       hold();
     };
-    const letGo = () => { target = null; };
+    const letGo = () => { target = null; focus = false; };
     const follow = () => { target = known(win.location.hash); };
-    const moves = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
-    moves.forEach(t => win.addEventListener(t, letGo, { passive: true }));
+    const tap = e => { const a = e.target.closest('a[href^="#"]'); if (a) target = known(a.hash); };   // also a second tap, when the address stays
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(t => win.addEventListener(t, letGo, { passive: true }));
     win.addEventListener('hashchange', follow);
+    win.addEventListener('click', tap);
+    if (win.ResizeObserver) new win.ResizeObserver(hold).observe(doc.getElementById('player-content'));
 
     follow();
+    focus = target !== null;
     const listed = new Set(loads.flatMap(l => l[1]));
     settle(CARDS.map(c => c[0]).filter(id => !listed.has(id)));
-    return Promise.all(loads.map(([p, ids]) => Promise.resolve(p).catch(() => {}).then(() => settle(ids)))).then(() => {
-      moves.forEach(t => win.removeEventListener(t, letGo));
-      win.removeEventListener('hashchange', follow);
-    });
+    return Promise.all(loads.map(([p, ids]) => Promise.resolve(p).catch(() => {}).then(() => settle(ids))));
   }
 
   const api = { CARDS, BACK, rowHtml, start };

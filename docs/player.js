@@ -771,7 +771,7 @@ function setupSplitsCard(file, seasons, allGames) {
             }).join('');
             return `<div class="gc-split-title">${gcEsc(grp.group)}</div><div class="gc-scroll scroll-x">
               <table class="stat-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
-              + (fold ? `<button type="button" class="gc-all" aria-expanded="${allOpps}">${allOpps ? `Show ${OPP_SHOWN}` : `Show all ${rows.length}`}</button>` : '');
+              + (fold ? `<button type="button" class="gc-all">${allOpps ? `Show ${OPP_SHOWN}` : `Show all ${rows.length}`}</button>` : '');
         }).join('');
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>
             `<option value="${k}"${k === scope ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
