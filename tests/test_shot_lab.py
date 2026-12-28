@@ -15,7 +15,8 @@ def test_a_two_within_reach_of_the_basket_is_at_the_rim(tmp_path, monkeypatch):
             ("3FGM", 0, 700, "I", 3), ("FTM", 0, 0, "A", 1), ("2FGA", "", "", "D", 0)]
     lines = ["TEAM,PLAYER,ID_ACTION,COORD_X,COORD_Y,ZONE,POINTS"] + [f"OLY,X,{a},{x},{y},{z},{p}" for a, x, y, z, p in rows]
     monkeypatch.chdir(tmp_path)
-    Path(f"shot_data_{export.S}_{export.S}.csv").write_text("\n".join(lines), encoding="utf-8")
+    Path("data").mkdir()
+    Path(f"data/shot_data_{export.S}_{export.S}.csv").write_text("\n".join(lines), encoding="utf-8")
     zones = export.build_shot_stats()["league"]
     assert {z: (v["attempts"], v["makes"]) for z, v in zones.items()} == {"A": (3, 2), "B": (1, 0), "C": (1, 0), "D": (1, 0), "I": (1, 1)}
 

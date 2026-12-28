@@ -503,7 +503,7 @@ def build_shot_stats():
     import csv
     import math
     from shot_quality import RIM_CM
-    shot_file = f'shot_data_{S}_{S}.csv'
+    shot_file = f'data/shot_data_{S}_{S}.csv'
     if not os.path.exists(shot_file):
         print(f"  {shot_file} not found — skipping shot stats.")
         return None
@@ -668,9 +668,9 @@ def build_paint_profiles():
     """Build paint finishing profiles: L/R/C breakdown for players and teams."""
     import csv
     import math
-    shot_file = f'shot_data_{S}_{S}.csv'
+    shot_file = f'data/shot_data_{S}_{S}.csv'
     if not os.path.exists(shot_file):
-        print(f"  shot_data_{S}_{S}.csv not found — skipping paint profiles.")
+        print(f"  {shot_file} not found — skipping paint profiles.")
         return None
 
     # Accumulators: {key: {left_att, left_made, right_att, right_made, center_att, center_made}}

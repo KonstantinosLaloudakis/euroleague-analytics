@@ -27,6 +27,13 @@ def test_no_charts_or_round_outputs_in_the_root():
     assert not bad, f'move to outputs/rounds/ or legacy/: {bad}'
 
 
+def test_sources_are_stored_once():
+    """Shots in data/, play-by-play in data_cache/; both were once kept twice, and the copies drifted apart."""
+    assert not [n for n in _root_files() if n.endswith('.csv')]
+    names = subprocess.run(['git', 'ls-files', 'data'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    assert names and all(re.fullmatch(r'data/shot_data_(\d{4})_\1\.csv', n) for n in names)
+
+
 def test_scripts_take_round_outputs_from_round_files():
     bad = []
     for name in _root_files():

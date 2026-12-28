@@ -1,6 +1,6 @@
 """Build the data of Where assists land (Playmaking page): the spot of every assisted basket and what it is worth.
 
-Reads:  PBP via build_lineups.pbp_source(S), shot_data_{S}_{S}.csv, data_cache/player_games_{S}.csv,
+Reads:  PBP via build_lineups.pbp_source(S), data/shot_data_{S}_{S}.csv, data_cache/player_games_{S}.csv,
         docs/data/shots/index.json (constants)
 Writes: docs/data/assists/{S}.json and docs/data/assists/index.json
 

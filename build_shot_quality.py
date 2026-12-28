@@ -1,6 +1,6 @@
 """Build the shot-location quality files: expected points (xPTS) per field goal, from where it was taken.
 
-Reads:  shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names),
+Reads:  data/shot_data_{S}_{S}.csv (shots with coordinates), data_cache/player_games_{S}.csv (opponents, names),
         data_cache/pbp_{S}.csv (what came before each shot, for clock.json)
 Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, per season),
         docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals, three-point luck; needs constants.win_a and win_b),
@@ -71,7 +71,7 @@ def load_season(season, root='.', cache_dir=CACHE_DIR):
     Adds `team` (shooter's team), `opp` (the other team of the game, keyed by gamecode) and `name`.
     The frame's attrs carry gp_max (most regular-season games by a team).
     """
-    shot_path = os.path.join(root, f'shot_data_{season}_{season}.csv')
+    shot_path = os.path.join(root, 'data', f'shot_data_{season}_{season}.csv')
     box_path = os.path.join(root, cache_dir, f'player_games_{season}.csv')
     if not (os.path.exists(shot_path) and os.path.exists(box_path)):
         return None
@@ -497,7 +497,7 @@ def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
             return 1
         build = build_seasons if args.seasons else build_games if args.games else build_clock
         code = build(root, cache_dir, out_dir, constants)
-    elif not (os.path.exists(os.path.join(root, f'shot_data_{CURRENT_SEASON}_{CURRENT_SEASON}.csv'))
+    elif not (os.path.exists(os.path.join(root, 'data', f'shot_data_{CURRENT_SEASON}_{CURRENT_SEASON}.csv'))
               and os.path.exists(os.path.join(root, cache_dir, f'player_games_{CURRENT_SEASON}.csv'))):
         print(f'{CURRENT_SEASON}: shot or player_games file missing, nothing to build')
         return 0

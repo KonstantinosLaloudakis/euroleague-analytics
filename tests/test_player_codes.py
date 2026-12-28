@@ -12,8 +12,7 @@ from fetch_player_career_stats import normalize_name
 from player_games import CODE_FIXES, DTYPES, fix_code, fix_codes, game_rows
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-RAW = [('data_cache/pbp_{}.csv', 'PLAYER_ID'), ('data/pbp_{}.csv', 'PLAYER_ID'),
-       ('data/shot_data_{0}_{0}.csv', 'ID_PLAYER'), ('shot_data_{0}_{0}.csv', 'ID_PLAYER'),
+RAW = [('data_cache/pbp_{}.csv', 'PLAYER_ID'), ('data/shot_data_{0}_{0}.csv', 'ID_PLAYER'),
        ('data_cache/player_games_{}.csv', 'player_id')]
 
 

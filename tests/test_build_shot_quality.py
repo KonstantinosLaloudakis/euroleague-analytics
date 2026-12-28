@@ -45,10 +45,11 @@ def _write_season(root, season, seed, traded=False):
     cols = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts',
             'player_id', 'player_name', 'starter', 'minutes', 'ftm']
     os.makedirs(os.path.join(root, 'cache'), exist_ok=True)
+    os.makedirs(os.path.join(root, 'data'), exist_ok=True)
     pd.DataFrame(box, columns=cols).to_csv(os.path.join(root, 'cache', f'player_games_{season}.csv'), index=False)
     pd.DataFrame(shots, columns=['Season', 'Phase', 'Round', 'Gamecode', 'TEAM', 'ID_PLAYER', 'PLAYER',
                                  'ID_ACTION', 'COORD_X', 'COORD_Y']
-                 ).to_csv(os.path.join(root, f'shot_data_{season}_{season}.csv'), index=False)
+                 ).to_csv(os.path.join(root, 'data', f'shot_data_{season}_{season}.csv'), index=False)
 
 
 def _dirs(tmp_path):

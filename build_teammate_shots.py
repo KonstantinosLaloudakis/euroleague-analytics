@@ -1,6 +1,6 @@
 """Build the data of "Better shots for teammates" (the career card on the On/Off page).
 
-Reads:  data_cache/pbp_lineups_{S}.csv, shot_data_{S}_{S}.csv, data_cache/player_games_{S}.csv,
+Reads:  data_cache/pbp_lineups_{S}.csv, data/shot_data_{S}_{S}.csv, data_cache/player_games_{S}.csv,
         docs/data/shots/index.json (constants), docs/data/current/player_index.json
 Writes: data_cache/teammate_shots_{S}.json (a season's totals, committed) and docs/data/teammate_shots.json
 

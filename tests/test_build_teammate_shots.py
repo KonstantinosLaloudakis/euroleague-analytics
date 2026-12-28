@@ -47,7 +47,8 @@ def _write(tmp_path, season, gcs=(1, 2), lineups=True, box=True, shots=True, unm
     if box:
         pd.DataFrame(box_rows).to_csv(tmp_path / f'player_games_{season}.csv', index=False)
     if shots:
-        pd.DataFrame([r for r in shot_rows if r['Gamecode'] not in shotless]).to_csv(tmp_path / f'shot_data_{season}_{season}.csv', index=False)
+        (tmp_path / 'data').mkdir(exist_ok=True)
+        pd.DataFrame([r for r in shot_rows if r['Gamecode'] not in shotless]).to_csv(tmp_path / 'data' / f'shot_data_{season}_{season}.csv', index=False)
 
 
 @pytest.fixture
@@ -109,7 +110,7 @@ def test_the_default_run_needs_one_lineup_file_and_changes_nothing(world):
     before = snapshot(world)
     for s in (2013, 2014):
         os.remove(world / f'pbp_lineups_{s}.csv')                     # CI has none of the past seasons
-        os.remove(world / f'shot_data_{s}_{s}.csv')
+        os.remove(world / 'data' / f'shot_data_{s}_{s}.csv')
     assert run(world) == 0
     assert snapshot(world) == before
 
@@ -137,7 +138,7 @@ def test_current_season_trouble_keeps_the_old_files(world, capsys, monkeypatch, 
     if break_it == 'no lineups':
         os.remove(world / 'pbp_lineups_2015.csv')
     elif break_it == 'no shots':
-        os.remove(world / 'shot_data_2015_2015.csv')
+        os.remove(world / 'data' / 'shot_data_2015_2015.csv')
     elif break_it == 'no box':
         os.remove(world / 'player_games_2015.csv')
     elif break_it == 'few matched':
@@ -185,7 +186,7 @@ def test_a_completed_season_without_its_sources_writes_nothing(world, capsys, mo
     elif break_it == 'no lineups':
         os.remove(world / 'pbp_lineups_2013.csv')
     elif break_it == 'no shots':
-        os.remove(world / 'shot_data_2013_2013.csv')
+        os.remove(world / 'data' / 'shot_data_2013_2013.csv')
     else:
         real = teammate_shots.match
 

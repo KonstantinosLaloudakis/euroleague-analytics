@@ -1,7 +1,7 @@
 """Build the data of How Possessions Start: what each kind of possession start is worth, for the league and each team.
 
 Reads:  PBP via build_lineups.pbp_source(S), data_cache/player_games_{S}.csv, data_cache/team_totals_{S}.json,
-        shot_data_{S}_{S}.csv, docs/data/shots/index.json (constants)
+        data/shot_data_{S}_{S}.csv, docs/data/shots/index.json (constants)
 Writes: docs/data/possession_starts/{S}.json and docs/data/possession_starts/index.json
 
   python build_possession_starts.py        # current season + index; earlier season files are read from disk

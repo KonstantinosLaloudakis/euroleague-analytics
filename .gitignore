@@ -27,6 +27,7 @@ legacy/local/
 # Current-season fetch caches — CI persists these via actions/cache
 # (already-tracked historical copies are unaffected)
 /pbp_[0-9][0-9][0-9][0-9].csv
+# (the root shot file: still in the CI cache's path list, see refresh_data.yml)
 /shot_data_*_*.csv
 data/shot_data_*_*.csv
 data_cache/pbp_lineups_*.csv

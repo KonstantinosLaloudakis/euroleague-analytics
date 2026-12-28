@@ -145,9 +145,10 @@ def test_without_any_file_there_is_no_index(world):
 def test_shot_spots_splits_the_threes(tmp_path):
     shots = [('1', 'P1', '2FGM', 0, 50), ('2', 'P1', '3FGM', 680, 0), ('3', 'P1', '3FGM', 0, 700),
              ('4', 'P1', '2FGM', 300, 300), ('5', 'P1', '3FGA', 0, 700)]
+    (tmp_path / 'data').mkdir()
     pd.DataFrame([(1, 'OLY', p, t, x, y, n, 'N') for n, p, t, x, y in shots],
                  columns=['Gamecode', 'TEAM', 'ID_PLAYER', 'ID_ACTION', 'COORD_X', 'COORD_Y', 'NUM_ANOT', 'PLAYER']
-                 ).to_csv(tmp_path / 'shot_data_2025_2025.csv', index=False)
+                 ).to_csv(tmp_path / 'data' / 'shot_data_2025_2025.csv', index=False)
     _write(tmp_path, 2025)
     got = ba.shot_spots(2025, str(tmp_path), '.', {'k': 25, 'pooled_rates': [[2, 'middle', 1, 10, 5]]})
     assert {k: v[0] for k, v in got.items()} == {(1, 1, '1'): 'rim', (1, 2, '1'): 'corner', (1, 3, '1'): 'above',

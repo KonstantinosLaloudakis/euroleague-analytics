@@ -33,6 +33,9 @@ jobs:
 
     # Large current-season fetch caches are not committed; persist them between
     # runs so fetchers only request new games. Saved even if the pipeline fails.
+    # The path list is part of the cache's identity: with another list a run finds no earlier cache and fetches the
+    # season again. The root shot_data file is no longer used; drop its line (here and in the save step) only together
+    # with a new season, whose cache is new anyway.
     - name: Restore fetch caches
       uses: actions/cache/restore@v4
       with:
