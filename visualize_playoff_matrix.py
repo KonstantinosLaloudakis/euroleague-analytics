@@ -1,4 +1,5 @@
 import json
+from round_files import round_out
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from chart_utils import add_logo
@@ -122,8 +123,7 @@ def create_playoff_matrix():
     # Save Output
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'playoff_matrix{round_suffix}.png'
-    
+    outfile = round_out(f'playoff_matrix{round_suffix}.png')
     plt.tight_layout()
     plt.savefig(outfile, dpi=200, bbox_inches='tight', facecolor='#0f172a')
     print(f"Poster saved to {outfile}!")

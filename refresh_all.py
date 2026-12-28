@@ -15,6 +15,7 @@ import sys
 import time
 import os
 
+from round_files import round_path
 from season_config import CURRENT_SEASON, season_label
 
 # Colors for terminal output
@@ -353,7 +354,7 @@ def main():
     if '--commit' in args and round_suffix:
         print(f"\n{BOLD}📦 PHASE 5: Git Automation{RESET}")
         import glob
-        files_to_add = glob.glob(f"*{round_suffix}.png") + glob.glob(f"*{round_suffix}.json")
+        files_to_add = glob.glob(round_path(f"*{round_suffix}.png")) + glob.glob(round_path(f"*{round_suffix}.json"))
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
         # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)

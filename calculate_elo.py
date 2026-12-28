@@ -10,6 +10,7 @@ predictions reflect last year's team quality rather than resetting to 1500.
 """
 
 import json
+from round_files import round_out
 import numpy as np
 import os
 
@@ -128,8 +129,7 @@ def compute_elo_ratings():
         })
     
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'elo_ratings{round_suffix}.json'
-    
+    outfile = round_out(f'elo_ratings{round_suffix}.json')
     with open(outfile, 'w') as f:
         json.dump(output, f, indent=4)
     print(f"\nSaved {outfile}")

@@ -1,4 +1,5 @@
 from season_config import CURRENT_SEASON, season_label
+from round_files import round_out, round_path
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -7,9 +8,9 @@ import os
 def plot_mvp_ladder():
     # Load rankings (respects EUROLEAGUE_ROUND_SUFFIX env var)
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    in_file = f'mvp_rankings_{CURRENT_SEASON}{round_suffix}.json'
+    in_file = round_path(f'mvp_rankings_{CURRENT_SEASON}{round_suffix}.json')
     if not os.path.exists(in_file):
-        in_file = f'mvp_rankings_{CURRENT_SEASON}.json'
+        in_file = round_path(f'mvp_rankings_{CURRENT_SEASON}.json')
     try:
         df = pd.read_json(in_file)
     except Exception as e:
@@ -84,7 +85,7 @@ def plot_mvp_ladder():
     plt.xlim(0, top_10['MVP_Score'].max() * 1.15)
     
     plt.tight_layout()
-    outfile = f'mvp_ladder_{CURRENT_SEASON}{round_suffix}.png'
+    outfile = round_out(f'mvp_ladder_{CURRENT_SEASON}{round_suffix}.png')
     plt.savefig(outfile, dpi=300)
     print(f"Saved {outfile}")
 

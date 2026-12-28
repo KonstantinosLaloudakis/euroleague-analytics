@@ -5,6 +5,7 @@ Uses a color-intensity heatmap where brighter = higher probability.
 """
 
 import json
+from round_files import round_out
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import matplotlib.colors as mcolors
@@ -180,8 +181,7 @@ def create_seed_heatmap():
     
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'seed_distribution{round_suffix}.png'
-
+    outfile = round_out(f'seed_distribution{round_suffix}.png')
     plt.savefig(outfile, dpi=200, bbox_inches='tight',
                 facecolor='#0f172a')
     print(f"Chart saved to {outfile}!")

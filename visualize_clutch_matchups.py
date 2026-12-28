@@ -6,6 +6,7 @@ if Team A wins vs Team B wins.
 """
 
 from season_config import CURRENT_SEASON
+from round_files import round_out
 import json
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -273,8 +274,7 @@ def create_clutch_chart():
     plt.tight_layout()
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'clutch_matchups{round_suffix}.png'
-    
+    outfile = round_out(f'clutch_matchups{round_suffix}.png')
     plt.savefig(outfile, dpi=200, bbox_inches='tight', facecolor='#0f172a')
     print(f"Chart saved to {outfile}!")
 

@@ -4,7 +4,23 @@ A comprehensive EuroLeague basketball analytics suite built in Python. This proj
 
 ---
 
+## 🗂️ Repository Layout
+
+| Folder | What it holds |
+|---|---|
+| root | The live pipeline: `refresh_all.py` runs it, `build_*.py`, `calculate_*.py` and `fetch_*.py` are its steps |
+| `docs/` | The website (GitHub Pages) and its data |
+| `outputs/rounds/` | Ratings, forecasts and charts of each round this season |
+| `archive/` | Round outputs of past seasons |
+| `data/`, `data_cache/` | Play-by-play, shots, box scores and other cached sources |
+| `tests/` | Python and JavaScript tests |
+| `legacy/` | Early analysis scripts with their data and charts |
+
+---
+
 ## 📊 Analytics Modules
+
+Except for the impact metrics (WIR, TPM, WPA), the modules below are early analyses: their scripts are in `legacy/scripts/`, their charts in `legacy/charts/` and their results in `legacy/data/`.
 
 ### The Gravity Map (`the_gravity_map.py`)
 Shot chart heatmaps using hexbin density plots on an accurate EuroLeague half-court diagram.
@@ -223,14 +239,14 @@ Same comprehensive analysis for the rival club.
 | File Pattern | Description | Seasons |
 |---|---|---|
 | `shot_data_{year}_{year}.csv` | Shot-level data (coordinates, action type, player, team) | 2007–2025 |
-| `pbp_data_2023_2025.csv` | Play-by-play data with lineup tracking | 2023–2025 |
+| `legacy/data/pbp_data_2023_2025.csv` | Play-by-play data with lineup tracking | 2023–2025 |
 | `data/pbp_{year}.csv` | Cached play-by-play data per season | 2007–2025 |
-| `coach_tactics_final*.csv` | After-timeout play analysis | 2024–2025 |
-| `lineup_stats_*.json` | Lineup analysis results (5-man, 2-man, anchor) | 2024–2025 |
-| `oly_history.json` / `pan_history.json` | Historical shot analysis per season | 2007–2025 |
-| `clutch_*.json` | Clutch performance rankings | 2007–2024 |
-| `heat_checks_*.json` | Scoring streak data | 2007–2024 |
-| `team_code_mapping.json` | Team code → full name lookup table | — |
+| `legacy/data/coach_tactics_final*.csv` | After-timeout play analysis | 2024–2025 |
+| `legacy/data/lineup_stats_*.json` | Lineup analysis results (5-man, 2-man, anchor) | 2024–2025 |
+| `legacy/data/oly_history.json` / `pan_history.json` | Historical shot analysis per season | 2007–2025 |
+| `legacy/data/clutch_*.json` | Clutch performance rankings | 2007–2024 |
+| `legacy/data/heat_checks_*.json` | Scoring streak data | 2007–2024 |
+| `legacy/data/team_code_mapping.json` | Team code → full name lookup table | — |
 
 ---
 
@@ -257,17 +273,13 @@ python -m venv .venv
 # source .venv/bin/activate  # macOS/Linux
 
 # Install dependencies
-pip install pandas numpy matplotlib seaborn euroleague_api
+pip install -r requirements.txt
 
-# Run any module
-python the_gravity_map.py
-python the_lineup_analyzer.py
-python streaks_and_bursts.py
-python teeter_totter.py
-python comeback_kings.py
+# Run the pipeline: fetch, compute, draw, export to docs/
+python refresh_all.py
 ```
 
-Configure seasons in each script's `SEASON` / `START_SEASON` / `END_SEASON` variables.
+The early analysis scripts are described in [legacy/README.md](legacy/README.md).
 
 ---
 

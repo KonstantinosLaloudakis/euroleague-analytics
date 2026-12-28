@@ -1,4 +1,5 @@
 import pandas as pd
+from round_files import round_out
 import numpy as np
 import xml.etree.ElementTree as ET
 import json
@@ -336,8 +337,7 @@ def run_monte_carlo(num_simulations=10000):
         print(f"{t}: Avg Wins: {data['Avg_Wins']} | Top 4: {data['Top4_Pct']:>5.1f}% | Top 6: {data['Top6_Pct']:>5.1f}% | Top 10: {data['Top10_Pct']:>5.1f}%")
 
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'monte_carlo_results{round_suffix}.json'
-
+    outfile = round_out(f'monte_carlo_results{round_suffix}.json')
     with open(outfile, 'w') as f:
         json.dump(final_json, f, indent=4)
         

@@ -18,6 +18,7 @@ Usage:
 """
 
 from season_config import CURRENT_SEASON
+from round_files import ROUNDS_DIR, round_out, round_path
 import json
 import os
 import argparse
@@ -159,7 +160,7 @@ def run_backtest():
     rounds, dates = load_schedule(schedule)
     records = backtest(results, rounds, dates, _load_prior_season_elos(CURRENT_SEASON), neutral_games(schedule))
 
-    with open('oracle_backtest_predictions.json', 'w') as f:
+    with open(round_out('oracle_backtest_predictions.json'), 'w') as f:
         json.dump(records, f, indent=2)
     print(f"Backtest saved: {len(records)} games across "
           f"{len(set(r['Round'] for r in records))} rounds.")
@@ -185,7 +186,7 @@ def load_oracle_forecasts():
     # Grade only each round's pre-round forecast, so a game is graded once
     # and never with a forecast made after it was played.
     records = []
-    for round_num, fname in sorted(official_forecasts('.').items()):
+    for round_num, fname in sorted(official_forecasts(ROUNDS_DIR).items()):
         with open(fname) as f:
             data = json.load(f)
 
@@ -380,7 +381,7 @@ def visualize(metrics, records):
     )
 
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'oracle_accuracy{round_suffix}.png'
+    outfile = round_out(f'oracle_accuracy{round_suffix}.png')
     plt.savefig(outfile, dpi=150, bbox_inches='tight', facecolor='#0f172a')
     print(f"Saved {outfile}")
 
@@ -392,10 +393,10 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     # 1. Backtest
-    if not args.no_backtest or not os.path.exists('oracle_backtest_predictions.json'):
+    if not args.no_backtest or not os.path.exists(round_path('oracle_backtest_predictions.json')):
         backtest_records = run_backtest()
     else:
-        with open('oracle_backtest_predictions.json') as f:
+        with open(round_path('oracle_backtest_predictions.json')) as f:
             backtest_records = json.load(f)
         print(f"Loaded existing backtest: {len(backtest_records)} games.")
 
@@ -422,7 +423,7 @@ if __name__ == '__main__':
 
     # 4. Save metrics JSON
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    out_json = f'oracle_accuracy{round_suffix}.json'
+    out_json = round_out(f'oracle_accuracy{round_suffix}.json')
     with open(out_json, 'w') as f:
         json.dump(metrics, f, indent=2)
     print(f"\nMetrics saved to {out_json}")

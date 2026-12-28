@@ -20,6 +20,7 @@ env/
 local_config.py
 
 mvp_race_images/
+legacy/local/
 /pbp_2025.csv
 /mvp_all_game_stats_2025.json
 

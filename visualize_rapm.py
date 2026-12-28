@@ -6,6 +6,7 @@ RAPM Visualizations — EuroLeague (current season)
 """
 
 from season_config import season_label
+from round_files import round_out
 from chart_utils import ratings_path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -118,7 +119,7 @@ def create_orapm_drapm_chart():
 
     plt.tight_layout()
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'rapm_orapm_vs_drapm{round_suffix}.png'
+    outfile = round_out(f'rapm_orapm_vs_drapm{round_suffix}.png')
     plt.savefig(outfile, dpi=150, facecolor=fig.get_facecolor(), bbox_inches='tight')
     plt.close(fig)
     print(f"Saved {outfile}")
@@ -212,7 +213,7 @@ def create_rapm_vs_tpm_chart():
 
     plt.tight_layout()
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'rapm_vs_tpm{round_suffix}.png'
+    outfile = round_out(f'rapm_vs_tpm{round_suffix}.png')
     plt.savefig(outfile, dpi=150, facecolor=fig.get_facecolor(), bbox_inches='tight')
     plt.close(fig)
     print(f"Saved {outfile}")

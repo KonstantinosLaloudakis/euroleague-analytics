@@ -5,6 +5,7 @@ normalized per 40 minutes, ignoring traditional box score stats.
 """
 
 import json
+from round_files import round_out
 import pandas as pd
 import numpy as np
 import os
@@ -119,7 +120,7 @@ def calculate_tpm():
 
     # Save results
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'tpm_ratings{round_suffix}.json'
+    outfile = round_out(f'tpm_ratings{round_suffix}.json')
     df.to_json(outfile, orient='records', indent=4)
     print(f"\n  Saved full rankings to {outfile}")
 

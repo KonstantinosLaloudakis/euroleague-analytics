@@ -8,6 +8,7 @@ strength going into the game.
 """
 
 import pandas as pd
+from round_files import round_out
 import numpy as np
 import os
 
@@ -122,7 +123,7 @@ def calculate_action_wpa():
         
     # Save to JSON
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'wpa_ratings{round_suffix}.json'
+    outfile = round_out(f'wpa_ratings{round_suffix}.json')
     res_df.to_json(outfile, orient='records', indent=4)
     print(f"\nSaved Action WPA to {outfile}")
 

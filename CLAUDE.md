@@ -23,9 +23,15 @@ python refresh_all.py --commit         # Auto-stage and commit round-suffixed ou
 python3 calculate_rapm.py                     # macOS/Linux
 ```
 
-Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. Ad-hoc validation scripts: `inspect_*.py`, `check_*.py`, `debug_*.py`.
+Tests: `.venv/Scripts/python.exe -m pytest tests/ -q`. No linter is configured. Ad-hoc validation scripts still in use: `check_birth_countries.py`, `check_player_games.py`, `backtest_monte_carlo.py`.
 
 ## Architecture
+
+### Where files go
+
+- Root: live scripts and the inputs the pipeline reads there. No chart, one-off script or result belongs in it (`tests/test_repo_layout.py`).
+- `outputs/rounds/`: every output of a round, through `round_files.py` (`round_path` to read, `round_out` to write). The refresh workflow commits it.
+- `archive/{year}/`: past seasons' round outputs. `legacy/`: old experiments with their data and charts, used by nothing; never import or read from it.
 
 ### Data Pipeline (refresh_all.py orchestrates all phases)
 
@@ -47,12 +53,12 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 - `chart_utils.ratings_path(base)` returns the current-round ratings file or None; scripts skip rather than read last season's unsuffixed files (export uses `load_with_fallback(..., strict=True)`).
 - Early season: metrics with minimum-games thresholds (MVP ≥5 GP, TPM/WIR ≥10 GP, GCI needs WP replay data) skip gracefully and fill in as rounds accumulate.
 - Oracle: game win probabilities and margins come from `oracle_model.game_forecast` (logistic model of the adjusted net gap and the Elo gap; coefficients in `oracle_model_coefs.json`, fitted by `fit_oracle_model.py`). The adjusted net it takes is `oracle_model.forecast_net`, which counts three-point luck at `shot_games.THREE_KEEP` (0.5) using the box scores in `data_cache/player_games_{S}.csv` (a game without one keeps its real score); the published `Adj_Net`, Elo and everything else use real scores. Changing `THREE_KEEP` needs a refit. Final Four games (`oracle_model.NEUTRAL_PHASE`) get no home edge in the forecast, the backtest or the fit; the Oracle itself forecasts only the regular season, so playoff game odds are the ones on the Playoffs and Series pages. `mvp_oracle.py` and the accuracy backtest in `oracle_accuracy_tracker.py` (each round rated only from games before it) share it. The round it forecasts comes from `oracle_forecasts.round_to_forecast` (the current round until its last game, then the next).
-- MVP race: each round's ladder is a committed snapshot, `mvp_rankings_{S}_R{N}.json`. After changing the MVP formula (`compute_mvp_rankings` in `calculate_mvp_scores.py`), run `rebuild_mvp_race.py` to recompute every earlier round from the season as it stood after that round (box scores, standings, clutch and WPA from `data_cache/pbp_{S}.csv`).
+- MVP race: each round's ladder is a committed snapshot, `outputs/rounds/mvp_rankings_{S}_R{N}.json`. After changing the MVP formula (`compute_mvp_rankings` in `calculate_mvp_scores.py`), run `rebuild_mvp_race.py` to recompute every earlier round from the season as it stood after that round (box scores, standings, clutch and WPA from `data_cache/pbp_{S}.csv`).
 - `archive/{year}/` holds that season's round outputs; `docs/data/archive/{year}/dashboard.json` is its final dashboard, shown (with a banner) on series/title-race pages until the new playoffs start; the Series page also uses it for that season's own link (`?season={year}`).
 
 **Annual season rollover:**
 1. Bump `CURRENT_SEASON` in `season_config.py`, and only after the previous season's final is in the box scores: `build_seasons.py` stops (exit 1, nothing written) when a completed season has no final (2019-20 aside). The previous season's `data_cache/player_games_{prev}.csv` (step 6) must be committed in the same change: once it is in `COMPLETED_SEASONS`, `build_player_pages.py` refuses to run (exit 1, nothing written) when its CSV is missing.
-2. Move root `*_R[0-9]*.*` and `oracle_forecast_round_*` files to `archive/{prev}/`, plus last season's unsuffixed outputs (`adjusted_ratings.json`, `elo_ratings.json`, `monte_carlo_results.json`, `wpa_ratings.json`, `tpm_ratings.json`, `wir_ratings.json`, `rapm_ratings.json`, `oracle_accuracy_ml.json`, `team_advanced_stats.json`), `player_forecast_*` and `manual_round_*`. (The MVP race timeline is rebuilt from the round-suffixed `mvp_rankings_{S}_R{N}.json` files, so archiving those resets it.)
+2. Move every file in `outputs/rounds/` to `archive/{prev}/` (unsuffixed ones too, such as `gci_ratings.json` and `oracle_backtest_predictions.json`). (The MVP race timeline is rebuilt from the round-suffixed `mvp_rankings_{S}_R{N}.json` files, so archiving those resets it.)
    Also copy `schedule_{prev}.json` to `data_cache/schedule_{prev}.json` (past seasons' schedules live in data_cache).
 3. Copy `docs/data/current/dashboard.json` to `docs/data/archive/{prev}/dashboard.json`.
 4. Check new teams in `team_aliases.py`, `docs/constants.js`, `transfer_clubs.py` (add a new club to `EUROLEAGUE`, moving it out of `OUTSIDE`, and new sponsor spellings; `build_transfers.py` prints the current season's names no table knows), and the Python color dicts. A new club also needs its country in `origins.CLUBS`, and a new birth country or nationality a name in `origins.COUNTRIES` (`tests/test_origins.py` fails until then; `build_local_players.py` keeps its old files while a club of the season has none). After adding a logo to `docs/logos/`, run `make_logo_thumbs.py`.
@@ -72,7 +78,7 @@ Phase 5: Git       → auto-commit round-suffixed files (optional)
 
 ### Round Suffixing
 
-Outputs are tagged with the current round (e.g., `adjusted_ratings_R34.json`, `gravity_map_OLY_R34.png`). The suffix is derived from `max(GP)` in `mvp_standings_derived.json` and passed via `EUROLEAGUE_ROUND_SUFFIX` env var.
+Outputs are tagged with the current round (e.g., `adjusted_ratings_R34.json`, `playoff_matrix_R34.png`) and written to `outputs/rounds/`. The suffix is derived from `max(GP)` in `mvp_standings_derived.json` and passed via `EUROLEAGUE_ROUND_SUFFIX` env var.
 
 ### Frontend (docs/)
 

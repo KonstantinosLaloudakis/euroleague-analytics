@@ -5,6 +5,7 @@ Re-runs the iterative adjustment engine at each round checkpoint.
 """
 
 import json
+from round_files import round_out
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
@@ -204,8 +205,7 @@ def create_trajectory_chart():
     plt.tight_layout(rect=[0, 0, 0.92, 0.90])
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'power_trajectory{round_suffix}.png'
-    
+    outfile = round_out(f'power_trajectory{round_suffix}.png')
     plt.savefig(outfile, dpi=200, bbox_inches='tight', facecolor='#0f172a')
     print(f"Chart saved to {outfile}!")
 

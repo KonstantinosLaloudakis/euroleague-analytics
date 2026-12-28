@@ -12,6 +12,7 @@ the unplayed games in the official schedule.
 """
 
 import contextlib
+from round_files import round_out
 import io
 import json
 import os
@@ -436,8 +437,7 @@ def main():
     # Save to JSON
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'adjusted_ratings{round_suffix}.json'
-    
+    outfile = round_out(f'adjusted_ratings{round_suffix}.json')
     with open(outfile, 'w') as f:
         json.dump(output_data, f, indent=4)
     

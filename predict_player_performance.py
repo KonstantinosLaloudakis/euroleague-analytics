@@ -14,6 +14,7 @@ Usage:
 """
 
 import json
+from round_files import round_out, round_path
 import os
 import argparse
 import xml.etree.ElementTree as ET
@@ -319,14 +320,13 @@ if __name__ == '__main__':
 
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
     if args.oracle is None:
-        args.oracle = f'oracle_forecast_round_{args.round}{round_suffix}.json'
-
+        args.oracle = round_path(f'oracle_forecast_round_{args.round}{round_suffix}.json')
     preds = predict_round(target_round=args.round, oracle_path=args.oracle, top_n=args.top)
 
     if preds:
         print_leaderboard(preds, args.round, top_n=args.top)
 
-        out = f'player_forecast_round_{args.round}{round_suffix}.json'
+        out = round_out(f'player_forecast_round_{args.round}{round_suffix}.json')
         with open(out, 'w') as f:
             json.dump(preds, f, indent=2)
         print(f"Saved {out}")

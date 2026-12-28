@@ -18,6 +18,7 @@ import pandas as pd
 import playoff_bracket
 from season_config import CURRENT_SEASON, COMPLETED_SEASONS, season_label
 from oracle_forecasts import display_forecast, played_pairs
+from round_files import ROUNDS_DIR, round_path
 
 S = CURRENT_SEASON
 
@@ -242,7 +243,7 @@ def build_highlights(teams, oracle, game_control, mvp, player_stats, recaps,
     }
 
 
-def build_mvp_race(season, round_num, top_n=10, root='.'):
+def build_mvp_race(season, round_num, top_n=10, root=ROUNDS_DIR):
     """MVP race timeline: the top `top_n` of each round's mvp_rankings_{S}_R{N}.json.
 
     Each round's rankings are committed as that round's snapshot, so the timeline
@@ -252,7 +253,7 @@ def build_mvp_race(season, round_num, top_n=10, root='.'):
     race = []
     pattern = re.compile(rf'^mvp_rankings_{season}_R(\d+)\.json$')
     snapshots = []
-    for name in os.listdir(root):
+    for name in os.listdir(root) if os.path.isdir(root) else []:
         m = pattern.match(name)
         if m and int(m.group(1)) <= round_num:
             snapshots.append((int(m.group(1)), name))
@@ -287,7 +288,7 @@ def load_with_fallback(suffix, base_name, fallback_name=None, strict=False):
         print(f"  [SKIP] {base_name}: no round suffix, cannot trust an unsuffixed file (strict)")
         return None
     if suffix:
-        candidate = base_name.replace('.json', f'{suffix}.json')
+        candidate = round_path(base_name.replace('.json', f'{suffix}.json'))
         if strict and not os.path.exists(candidate):
             print(f"  [SKIP] {candidate} not found (no stale fallback)")
             return None
@@ -295,7 +296,7 @@ def load_with_fallback(suffix, base_name, fallback_name=None, strict=False):
         if data is not None:
             print(f"  Loaded: {candidate}")
             return data
-    fallback = fallback_name or base_name
+    fallback = round_path(fallback_name or base_name)
     data = load_json(fallback)
     if data is not None:
         print(f"  Loaded: {fallback}")
@@ -326,8 +327,8 @@ def find_latest_player_forecast(oracle_round):
     if oracle_round and oracle_round > 0:
         # Try ML variant first
         candidates = [
-            f'player_forecast_round_{oracle_round}_ml.json',
-            f'player_forecast_round_{oracle_round}.json',
+            round_path(f'player_forecast_round_{oracle_round}_ml.json'),
+            round_path(f'player_forecast_round_{oracle_round}.json'),
         ]
         for c in candidates:
             if os.path.exists(c):
@@ -831,7 +832,7 @@ def build_paint_profiles():
 def build_game_recaps():
     """Build per-round game recaps with box scores from game stats + backtest."""
     all_stats = load_json(f'mvp_all_game_stats_{S}.json')
-    backtest = load_json('oracle_backtest_predictions.json')
+    backtest = load_json(round_path('oracle_backtest_predictions.json'))
     if not all_stats or not backtest:
         print("  Missing game stats or backtest — skipping game recaps.")
         return None
@@ -1815,7 +1816,7 @@ def main():
     # The latest round's pre-round forecast, with games not yet played
     # refreshed from the newest run (see oracle_forecasts.py).
     oracle_data, oracle_round = display_forecast(
-        '.', played_pairs(load_json('mvp_game_results.json') or []))
+        ROUNDS_DIR, played_pairs(load_json('mvp_game_results.json') or []))
     if oracle_round:
         print(f"  Oracle forecast: Round {oracle_round} (pre-round, unplayed games refreshed)")
 
@@ -3431,7 +3432,7 @@ def main():
 
     # Copy backtest predictions for H2H page
     import shutil
-    backtest_src = f'oracle_backtest_predictions.json'
+    backtest_src = round_path('oracle_backtest_predictions.json')
     if os.path.exists(backtest_src):
         shutil.copy2(backtest_src, os.path.join(out_dir, 'oracle_backtest_predictions.json'))
         print(f"  Copied backtest predictions to {out_dir}")

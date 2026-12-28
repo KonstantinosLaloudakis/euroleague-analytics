@@ -5,6 +5,7 @@ with win probabilities, team form, and stakes for each game.
 """
 
 from season_config import CURRENT_SEASON
+from round_files import round_out, round_path
 import json
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -132,9 +133,9 @@ def create_round_preview():
     try:
         import os
         round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-        in_file = f'adjusted_ratings{round_suffix}.json'
+        in_file = round_path(f'adjusted_ratings{round_suffix}.json')
         if not os.path.exists(in_file):
-            in_file = 'adjusted_ratings.json'
+            in_file = round_path('adjusted_ratings.json')
         with open(in_file, 'r') as f:
             for t in json.load(f):
                 adj_ratings[t['Team']] = t
@@ -146,9 +147,9 @@ def create_round_preview():
     try:
         import os
         round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-        in_file = f'monte_carlo_results{round_suffix}.json'
+        in_file = round_path(f'monte_carlo_results{round_suffix}.json')
         if not os.path.exists(in_file):
-            in_file = 'monte_carlo_results.json'
+            in_file = round_path('monte_carlo_results.json')
         with open(in_file, 'r') as f:
             for t in json.load(f):
                 mc_lookup[t['Team']] = t
@@ -321,8 +322,7 @@ def create_round_preview():
     plt.tight_layout()
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'round_preview{round_suffix}.png'
-    
+    outfile = round_out(f'round_preview{round_suffix}.png')
     plt.savefig(outfile, dpi=200, bbox_inches='tight', facecolor='#0f172a')
     print(f"Card saved to {outfile}!")
 

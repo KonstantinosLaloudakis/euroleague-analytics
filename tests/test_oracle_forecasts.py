@@ -112,7 +112,9 @@ def test_a_playoff_rematch_leaves_the_regular_season_forecast_alone(tmp_path, mo
                                                                                         orient='records')
     (tmp_path / f'schedule_{tracker.CURRENT_SEASON}.json').write_text(json.dumps(
         [{'gamecode': 'E_7', 'round': 'RS', 'gameday': '1'}, {'gamecode': 'E_385', 'round': 'PO', 'gameday': '41'}]))
-    _write(tmp_path, 'oracle_forecast_round_1.json', [('OLY', 'PAN', 60)])
+    rounds = tmp_path / 'outputs' / 'rounds'
+    rounds.mkdir(parents=True)
+    _write(rounds, 'oracle_forecast_round_1.json', [('OLY', 'PAN', 60)])
     live = tracker.load_oracle_forecasts()
     assert [(r['GameCode'], r['ActualWinner'], r['Correct']) for r in live] == [(7, 'OLY', True)]
     backtest = [{'GameCode': 7, 'Src': 'bt'}, {'GameCode': 385, 'Src': 'bt'}]

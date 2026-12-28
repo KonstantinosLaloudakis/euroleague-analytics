@@ -4,6 +4,8 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from PIL import Image
 import os
 
+from round_files import round_path
+
 def add_logo(ax, team_code, x, y, zoom=1.0):
     logo_path = f"docs/logos/{team_code}.png"
     if os.path.exists(logo_path):
@@ -122,5 +124,5 @@ def ratings_path(base):
     silently charting a previous season's unsuffixed file.
     """
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    path = f'{base}{round_suffix}.json'
+    path = round_path(f'{base}{round_suffix}.json')
     return path if os.path.exists(path) else None

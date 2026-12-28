@@ -192,8 +192,9 @@ def create_standings_race():
     for _ in range(5):
         images.append(images[-1].copy())
     
+    os.makedirs('outputs', exist_ok=True)
     images[0].save(
-        'standings_race.gif',
+        os.path.join('outputs', 'standings_race.gif'),
         save_all=True,
         append_images=images[1:],
         duration=400,  # ms per frame
@@ -205,7 +206,7 @@ def create_standings_race():
         os.remove(f)
     os.rmdir(temp_dir)
     
-    print("Animation saved to standings_race.gif!")
+    print("Animation saved to outputs/standings_race.gif!")
 
 
 if __name__ == '__main__':

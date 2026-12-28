@@ -9,6 +9,7 @@ Usage:
 """
 
 import json
+from round_files import round_out
 import os
 import statistics
 
@@ -600,7 +601,7 @@ def main():
     }
 
     # Write output
-    outfile = f"gci_ratings{round_suffix}.json"
+    outfile = round_out(f"gci_ratings{round_suffix}.json")
     with open(outfile, 'w', encoding='utf-8') as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
     print(f"\n  Output: {outfile}")
@@ -609,7 +610,7 @@ def main():
 
     # Also write without suffix for fallback
     if round_suffix:
-        with open('gci_ratings.json', 'w', encoding='utf-8') as f:
+        with open(round_out('gci_ratings.json'), 'w', encoding='utf-8') as f:
             json.dump(output, f, ensure_ascii=False, indent=2)
 
     print("\n=== GCI computation complete ===")

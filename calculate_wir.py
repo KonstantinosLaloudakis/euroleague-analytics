@@ -5,6 +5,7 @@ per-minute normalized impact score. Uses local game-by-game data.
 """
 
 import json
+from round_files import round_out
 import pandas as pd
 import numpy as np
 
@@ -168,7 +169,7 @@ def calculate_wir():
     
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'wir_ratings{round_suffix}.json'
+    outfile = round_out(f'wir_ratings{round_suffix}.json')
     df[cols_to_save].to_json(outfile, orient='records', indent=4)
     print(f"\n  Saved full rankings to {outfile}")
 

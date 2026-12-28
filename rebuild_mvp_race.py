@@ -14,6 +14,7 @@ Usage:
     python rebuild_mvp_race.py --through 12
 """
 import argparse
+from round_files import round_out
 import json
 import os
 import tempfile
@@ -93,7 +94,7 @@ def main():
             clutch_frame(pbp[pbp['Gamecode'].isin(codes)], season),
             wpa_lookup(plays[plays['Gamecode'].isin(codes)]),
         )
-        out = f'mvp_rankings_{season}_R{n}.json'
+        out = round_out(f'mvp_rankings_{season}_R{n}.json')
         if ranking.empty:
             print(f"R{n}: nobody has 5 games yet, skipped")
             continue

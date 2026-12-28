@@ -1,4 +1,5 @@
 from season_config import season_label
+from round_files import round_out
 import pandas as pd
 from chart_utils import ratings_path
 import matplotlib.pyplot as plt
@@ -58,7 +59,7 @@ def create_wpa_chart():
     plt.tight_layout()
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'wpa_leaders{round_suffix}.png'
+    outfile = round_out(f'wpa_leaders{round_suffix}.png')
     plt.savefig(outfile, dpi=150, facecolor=fig.get_facecolor(), bbox_inches='tight')
     print(f"Saved {outfile}")
 

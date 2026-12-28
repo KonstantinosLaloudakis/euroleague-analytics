@@ -5,6 +5,7 @@ Inspired by @g_giase's EuroLeague sims model.
 """
 
 import json
+from round_files import round_out, round_path
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
@@ -57,9 +58,9 @@ def create_wins_profile():
     
     # Load SOS data
     try:
-        sos_file = f'adjusted_ratings{round_suffix}.json'
+        sos_file = round_path(f'adjusted_ratings{round_suffix}.json')
         if not os.path.exists(sos_file):
-            sos_file = 'adjusted_ratings.json'
+            sos_file = round_path('adjusted_ratings.json')
         with open(sos_file, 'r') as f:
             sos_data = json.load(f)
     except:
@@ -235,8 +236,7 @@ def create_wins_profile():
     plt.tight_layout()
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'wins_profile_matrix{round_suffix}.png'
-    
+    outfile = round_out(f'wins_profile_matrix{round_suffix}.png')
     plt.savefig(outfile, dpi=200, bbox_inches='tight', facecolor='#0f172a')
     print(f"Chart saved to {outfile}!")
 

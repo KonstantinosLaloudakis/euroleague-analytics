@@ -1,4 +1,5 @@
 import pandas as pd
+from round_files import round_out
 from chart_utils import ratings_path
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -99,7 +100,7 @@ def create_wir_visualization():
     plt.subplots_adjust(bottom=0.07)
     import os
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    outfile = f'wir_vs_pir{round_suffix}.png'
+    outfile = round_out(f'wir_vs_pir{round_suffix}.png')
     plt.savefig(outfile, dpi=150, facecolor=fig.get_facecolor())
     print(f"Visualization saved to {outfile}")
 

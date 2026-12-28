@@ -1,6 +1,6 @@
 """Which Oracle forecast counts for a round.
 
-mvp_oracle.py writes oracle_forecast_round_{T}{suffix}.json, where T is the
+mvp_oracle.py writes oracle_forecast_round_{T}{suffix}.json (in outputs/rounds/), where T is the
 round forecast and the suffix (_R{N}) is the round the pipeline was on when it
 ran. CI runs several times a week, so a round can get a forecast before it
 starts and more while it is being played.
@@ -15,6 +15,8 @@ import json
 import os
 import re
 from collections import Counter
+
+from round_files import ROUNDS_DIR
 
 FORECAST_RE = re.compile(r'^oracle_forecast_round_(\d+)(?:_R(\d+))?(?:_ml)?\.json$')
 
@@ -39,13 +41,13 @@ def round_to_forecast(games_played, rounds, dates, played, today):
     return current + 1
 
 
-def forecast_files(root='.'):
+def forecast_files(root=ROUNDS_DIR):
     """{target round: [paths, earliest issued first]}.
 
     Files without an _R{N} suffix (older naming) count as issued earliest.
     """
     rounds = {}
-    for name in os.listdir(root):
+    for name in os.listdir(root) if os.path.isdir(root) else []:
         m = FORECAST_RE.match(name)
         if not m:
             continue
@@ -56,7 +58,7 @@ def forecast_files(root='.'):
             for t, files in rounds.items()}
 
 
-def official_forecasts(root='.'):
+def official_forecasts(root=ROUNDS_DIR):
     """{target round: path of its pre-round (earliest-issued) forecast}."""
     return {t: paths[0] for t, paths in forecast_files(root).items()}
 
@@ -72,7 +74,7 @@ def _load(path):
         return json.load(f)
 
 
-def display_forecast(root='.', played=frozenset()):
+def display_forecast(root=ROUNDS_DIR, played=frozenset()):
     """(forecast dict, target round) for the site, or (None, None).
 
     The latest round's pre-round forecast, with each game not yet played

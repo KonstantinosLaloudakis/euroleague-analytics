@@ -1,4 +1,5 @@
 from season_config import CURRENT_SEASON
+from round_files import round_out, round_path
 import pandas as pd
 import matplotlib.pyplot as plt
 import argparse
@@ -56,9 +57,9 @@ def run_oracle(target_round=None):
     adj_net_lookup = {}
     sos_lookup = {}
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    in_file = f'adjusted_ratings{round_suffix}.json'
+    in_file = round_path(f'adjusted_ratings{round_suffix}.json')
     if not os.path.exists(in_file):
-        in_file = 'adjusted_ratings.json'
+        in_file = round_path('adjusted_ratings.json')
     if os.path.exists(in_file):
         with open(in_file, 'r') as f:
             adj_data = json.load(f)
@@ -76,9 +77,9 @@ def run_oracle(target_round=None):
 
     # 3.2 Load Rolling Elo Ratings
     elo_lookup = {}
-    elo_file = f'elo_ratings{round_suffix}.json'
+    elo_file = round_path(f'elo_ratings{round_suffix}.json')
     if not os.path.exists(elo_file):
-        elo_file = 'elo_ratings.json'
+        elo_file = round_path('elo_ratings.json')
     if os.path.exists(elo_file):
         with open(elo_file, 'r') as f:
             elo_data = json.load(f)
@@ -91,9 +92,9 @@ def run_oracle(target_round=None):
     # 3.3 Load WPA ratings for per-team key player context
     wpa_lookup = {}  # team -> {'player': str, 'wpa': float}
     wpa_file = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    wpa_file = f'wpa_ratings{wpa_file}.json'
+    wpa_file = round_path(f'wpa_ratings{wpa_file}.json')
     if not os.path.exists(wpa_file):
-        wpa_file = 'wpa_ratings.json'
+        wpa_file = round_path('wpa_ratings.json')
     if os.path.exists(wpa_file):
         with open(wpa_file, 'r') as f:
             wpa_data = json.load(f)
@@ -263,8 +264,7 @@ def run_oracle(target_round=None):
         round_games = round_games[keep].copy()
 
     round_suffix = os.environ.get('EUROLEAGUE_ROUND_SUFFIX', '')
-    json_out = f"oracle_forecast_round_{target_round}{round_suffix}.json"
-
+    json_out = round_out(f"oracle_forecast_round_{target_round}{round_suffix}.json")
     if round_games.empty:
         print(f"No upcoming games for Round {target_round} — writing empty forecast.")
         with open(json_out, 'w') as f:
@@ -567,7 +567,7 @@ def run_oracle(target_round=None):
     plt.tight_layout()
     plt.subplots_adjust(top=0.92)
     
-    outfile = f"oracle_forecast_round_{target_round}{round_suffix}.png"
+    outfile = round_out(f"oracle_forecast_round_{target_round}{round_suffix}.png")
     plt.savefig(outfile, dpi=150)
     print(f"Forecast saved to {outfile}")
 
