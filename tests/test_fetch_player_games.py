@@ -279,7 +279,7 @@ def test_an_early_season_reads_the_v2_stats_only_a_second_apart(season_dir, monk
     slept = []
     df, failed = fetch_season(EARLY, box=NoLiveBox(), sleep=slept.append, fallback=lambda s, g: _v2_game())
     assert failed == [] and set(df['gamecode']) == {1, 2} and df['plus_minus'].isna().all()
-    assert slept == [1.0, 1.0]
+    assert [x for x in slept if x] == [1.0, 1.0]
 
 
 def test_the_first_season_with_play_by_play_still_tries_the_live_box_score(season_dir):
@@ -372,3 +372,47 @@ def test_an_early_schedule_waits_out_a_rate_limit(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_schedule.requests, 'get', session.get)
     assert len(fetch_schedule.fetch_and_cache_schedule(2005, out_dir=str(tmp_path))) == 2
     assert slept == [98]
+
+
+def _events(season_dir, answers, *gamecodes):
+    """fetch_season of `gamecodes` with v2 answers {gamecode: payload}; returns (failed, requests and pauses in order)."""
+    events = []
+
+    def v2(season, gamecode):
+        events.append(f'game {gamecode}')
+        return answers[gamecode]
+    _schedule(EARLY, *gamecodes)
+    _, failed = fetch_season(EARLY, box=NoLiveBox(), sleep=events.append, fallback=v2)
+    return failed, events
+
+
+def _pause_between(events, first, second):
+    start = len(events) - 1 - events[::-1].index(first)         # the last request of the first
+    return sum(x for x in events[start:events.index(second)] if not isinstance(x, str))
+
+
+@pytest.mark.parametrize('answer', [_v2_game(listed=86), {'local': None, 'road': None}])
+def test_a_refused_early_box_score_is_asked_once_and_the_next_game_waits(season_dir, answer):
+    failed, events = _events(season_dir, {1: answer, 2: _v2_game()}, 1, 2)
+    assert failed == [1] and events.count('game 1') == 1
+    assert _pause_between(events, 'game 1', 'game 2') >= 1.0
+    failed, events = _events(season_dir, {1: answer}, 1, 2)                       # a rerun asks it again, only it
+    assert failed == [1] and [x for x in events if isinstance(x, str)] == ['game 1']
+
+
+def test_an_early_request_that_failed_keeps_its_retries_and_the_next_game_waits(season_dir):
+    failed, events = _events(season_dir, {1: None, 2: _v2_game()}, 1, 2)          # None: the request itself failed
+    assert failed == [1] and events.count('game 1') == 5
+    assert _pause_between(events, 'game 1', 'game 2') >= 1.0
+
+
+def test_an_early_schedule_request_is_a_second_from_the_requests_around_it(season_dir, monkeypatch):
+    events = []
+
+    def schedule(season, out_dir):
+        events.append('schedule')
+        _schedule(season, 1)
+    monkeypatch.setattr('fetch_player_games.fetch_and_cache_schedule', schedule)
+    fetch_season(EARLY, box=NoLiveBox(), sleep=events.append,
+                 fallback=lambda s, g: events.append('game') or _v2_game())
+    assert events[:4] == [1.0, 'schedule', 1.0, 'game']

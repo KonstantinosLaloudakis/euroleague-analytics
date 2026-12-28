@@ -89,16 +89,23 @@ def _is_empty(result):
     return len(result) == 0
 
 
+class NoRetry(Exception):
+    """Raised by a `fetch_one` whose answer will not change: the game fails without being asked again."""
+
+
 def fetch_with_retry(fetch_one, gc, max_retries=4, sleep=time.sleep):
     """Call fetch_one(gc), retrying with exponential backoff (4, 8, 16, 32s).
 
     An exception or an empty result (euroleague_api turns 429s into empty
     frames) counts as a failure. Returns the first non-empty result, or None
-    if every attempt failed.
+    if every attempt failed or `fetch_one` raised NoRetry.
     """
     for attempt in range(1 + max_retries):
         try:
             result = fetch_one(gc)
+        except NoRetry as e:
+            print(f"    game {gc}: {e}")
+            return None
         except Exception as e:
             print(f"    game {gc}: {type(e).__name__}: {e}")
             result = None

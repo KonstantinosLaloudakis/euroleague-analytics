@@ -28,7 +28,8 @@ from euroleague_api.boxscore_data import BoxScoreData
 import fetch_coaches
 import team_totals
 from fetch_schedule import fetch_and_cache_schedule
-from incremental_fetch import fetch_log_path, fetch_missing_games, played_game_dates, played_gamecodes
+from incremental_fetch import (NoRetry, fetch_log_path, fetch_missing_games, played_game_dates,
+                               played_gamecodes)
 from player_games import (COLUMNS, DTYPES, FORFEITS, SCORE_DIFFERENCES, fix_team, game_rows, schedule_context,
                           v2_box)
 from season_config import ALL_SEASONS, CURRENT_SEASON, EARLY_SEASONS, FIRST_SEASON
@@ -101,10 +102,13 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
             if os.path.exists(p):
                 os.remove(p)
     early = season < FIRST_SEASON
-    asked_schedule = early and not os.path.exists(schedule_path(season))
-    path = _ensure_schedule(season)
-    if asked_schedule:
+    def pause():
+        # before every request of an early season: a pause after it would be skipped when a game fails
         (sleep or time.sleep)(fetch_coaches.EARLY_PAUSE)
+
+    if early and not os.path.exists(schedule_path(season)):
+        pause()         # the request before it may be the last game of the season before
+    path = _ensure_schedule(season)
     gamecodes = [gc for gc in played_gamecodes(path) if (season, gc) not in FORFEITS]
     with open(path, encoding='utf-8') as f:
         context = schedule_context(json.load(f))
@@ -123,12 +127,14 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
             print(f"    game {gc}: live box score failed ({type(e).__name__})")
             raw = None
         if (raw is None or raw.empty) and fallback is not None:
+            if early:
+                pause()
             payload = fallback(season, gc)
             raw = v2_box(payload, check=(season, gc) not in SCORE_DIFFERENCES)
             if raw is not None:
                 print(f"    game {gc}: box score from the v2 game stats")
-            elif early and payload is not None:
-                print(f"    game {gc}: v2 box score refused (blank, or the players' points miss the team total)")
+            elif early and payload is not None:     # None: the request itself failed, so it is worth repeating
+                raise NoRetry("v2 box score refused (blank, or the players' points miss the team total)")
         if raw is None or raw.empty:
             return pd.DataFrame(columns=COLUMNS)
         raw = raw.assign(Team=raw['Team'].map(lambda code: fix_team(season, code)))
@@ -138,7 +144,7 @@ def fetch_season(season, box=None, sleep=None, rebuild=False, fallback=None):
     os.makedirs(CACHE_DIR, exist_ok=True)
     kwargs = {} if sleep is None else {'sleep': sleep}
     if early:
-        kwargs['delay'] = fetch_coaches.EARLY_PAUSE
+        kwargs['delay'] = 0
     if season == CURRENT_SEASON:
         # the league corrects box scores after the game: also refetch recent and longest-unfetched games
         kwargs['refresh_dates'] = played_game_dates(path)
