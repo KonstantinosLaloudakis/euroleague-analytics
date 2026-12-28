@@ -153,6 +153,9 @@ const COL_LABELS = {
     fg2_pct:'2P%', fg3_pct:'3P%', ft_pct:'FT%', pir:'PIR',
 };
 
+// The dagger marks a season missing from the official season stats. Those start where play-by-play does, so no earlier one.
+function hasDagger(s) { return s.source === 'box' && Number(String(s.season_code).slice(1)) >= FIRST_PBP_SEASON; }
+
 function renderTableSection(player) {
     const tabs = Object.entries(TABS).map(([k, t]) =>
         `<button class="tab-btn${k === 'scoring' ? ' active' : ''}" data-tab="${k}">${t.label}</button>`
@@ -161,7 +164,7 @@ function renderTableSection(player) {
     <div class="card" id="seasons-card" style="padding:0;margin-bottom:0">
       <div class="tab-bar" id="season-tabs">${tabs}</div>
       <div style="padding:12px 0 0"><div id="table-wrap" class="scroll-x">${buildTable(player, 'scoring')}</div></div>
-      ${player.seasons.some(s => s.source === 'box')
+      ${player.seasons.some(hasDagger)
         ? '<div class="dagger-note">\u2020 From box scores; not in the official season stats</div>' : ''}
     </div>`;
 }
@@ -190,7 +193,7 @@ function buildTable(player, tabKey) {
         const isCur = s.season_code === CURRENT_SEASON_CODE;
         const cells = cols.map(c => `<td class="${hl(c)}">${fmt(s[c])}</td>`).join('');
         return `<tr class="${isCur ? 'current-szn' : ''}">
-          <td><span class="szn-link">${s.season}${s.source === 'box' ? '\u2020' : ''}</span></td>
+          <td><span class="szn-link">${s.season}${hasDagger(s) ? '\u2020' : ''}</span></td>
           <td>${clubCell(s)}</td>
           <td style="text-align:right">${s.gp ?? '—'}</td>${cells}</tr>`;
     }).join('');
@@ -269,7 +272,7 @@ async function showWelcome() {
         index = idx.players;
         const lastYear = idx.seasons.length ? idx.seasons[idx.seasons.length - 1] : '';
         document.getElementById('player-count').textContent =
-            `${index.length.toLocaleString()} players · ${idx.seasons.length} seasons · 2007–${lastYear}`;
+            `${index.length.toLocaleString()} players · ${idx.seasons.length} seasons · ${idx.seasons[0] ?? ''}–${lastYear}`;
     } catch (e) {
         console.error('player data load failed', e);
         showError(ErrorState.loadFailed());
@@ -355,6 +358,8 @@ function gcDate(iso) {
     return m ? `${Number(m[3])} ${GC_MONTHS[Number(m[2]) - 1]} ${m[1]}` : gcEsc(iso ?? '');
 }
 function gcReplayUrl(g) { return `replay.html?season=${g.season}&game=${g.gc}`; }
+// Replay needs play-by-play, which the early seasons lack.
+function gcDateLink(g) { return hasReplay(g.season) ? `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>` : gcDate(g.date); }
 function gcOppCode(code, size) {
     return TeamLogos.html(code, { size }) + `<span class="gc-opp-code">${gcEsc(code)}</span>`;
 }
@@ -365,12 +370,12 @@ function gcFixed(v, d) { return v == null ? gcDash : v.toFixed(d); }
 
 // Sortable game-log columns: [header, cell html, sort value]
 const GC_COLS = [
-    ['Date', g => `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>`, g => g.date],
+    ['Date', gcDateLink, g => g.date],
     ['Rd',   g => g.rd ?? '\u2014', g => g.rd ?? -1],
     ['Opp',  g => `<span class="gc-opp-cell">${gcOpp(g)}</span>`, g => g.opp],
     ['Res',  g => `<span class="${g.won === 1 ? 'gc-win' : 'gc-loss'}">${g.won === 1 ? 'W' : 'L'} ${g.tp}-${g.op}</span>`,
              g => (g.won === 1 ? 1000 : -1000) + (g.tp - g.op)],
-    ['GS',   g => g.st === 1 ? '\u2713' : '', g => g.st],
+    ['GS',   g => g.st == null ? '<span title="Starters unknown">\u2013</span>' : g.st === 1 ? '\u2713' : '', g => g.st ?? -1],
     ['MIN',  g => gcMinutes(g.min), g => g.min],
     ['PTS',  g => g.pts, g => g.pts],
     ['2P',   g => `${g.fg2m}-${g.fg2a}`, g => g.fg2m],
@@ -681,14 +686,15 @@ function renderHighsCard(games) {
             return `<div class="gc-high"><div class="lbl">${lbl}</div><div class="val">\u2014</div></div>`;
         }
         const v = k === 'min' ? gcMinutes(h.value) : (Number.isInteger(h.value) ? h.value : h.value.toFixed(1));
-        return `<a class="gc-high" href="${gcReplayUrl(g)}">
+        const tag = hasReplay(g.season) ? 'a' : 'div';
+        return `<${tag} class="gc-high"${tag === 'a' ? ` href="${gcReplayUrl(g)}"` : ''}>
           <div class="lbl">${lbl}</div><div class="val">${v}</div>
           <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
-          <div class="ctx">${gcDate(g.date)}</div></a>`;
+          <div class="ctx">${gcDate(g.date)}</div></${tag}>`;
     }).join('');
     return `<div class="card" id="highs-card">
       <div class="card-title">Career Highs</div>
-      <div class="card-sub">Best single game in each category \u00b7 click for the game replay</div>
+      <div class="card-sub">Best single game in each category${tiles.includes('<a ') ? ' \u00b7 click for the game replay' : ''}</div>
       <div class="gc-highs">${tiles}</div>
       <div class="gc-counters">
         <span><b>${cnt.pts20}</b>20+ point games</span>
@@ -814,8 +820,8 @@ function loadPercentileCard(player) {
     if (!host || !player.seasons.length) return;
     const code = new URLSearchParams(window.location.search).get('code');
     const seen = new Set();
-    const seasons = player.seasons.filter(s => {
-        const ok = s.season_code && !seen.has(s.season_code);
+    const seasons = player.seasons.filter(s => {   // percentiles start with play-by-play
+        const ok = s.season_code && Number(s.season_code.slice(1)) >= FIRST_PBP_SEASON && !seen.has(s.season_code);
         if (ok) seen.add(s.season_code);
         return ok;
     });

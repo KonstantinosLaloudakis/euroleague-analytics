@@ -20,6 +20,11 @@ const TEAM_COLORS = {
     LIE:'#1A5C2A', LJU:'#00843D', MAL:'#007848', ROM:'#FFD700',
     SIE:'#003399', SOP:'#004F9E', UNK:'#00573F',
     BIL:'#1B1B1B', TIV:'#006847',
+    // Seasons before 2007-08 only
+    AEK:'#FFD100', COL:'#D2001E', DYN:'#0057B8', EST:'#1E4FA3', FOR:'#1D4289', FRA:'#00A3E0', JER:'#D71920',
+    LON:'#5B2A86', LUG:'#8C8C8C', MES:'#00965E', NAP:'#12A0D7', OOS:'#FFD200', OVA:'#00A19A', PAO:'#4D4D4D',
+    PAU:'#00954C', PEM:'#7A1FA2', PER:'#0A67B1', PES:'#C8102E', PET:'#B08D57', TRE:'#00A651', UKS:'#6A1B9A',
+    VER:'#FFCD00', WRO:'#00843D', ZAD:'#0072CE',
 };
 
 const TEAM_NAMES = {
@@ -43,6 +48,12 @@ const TEAM_NAMES = {
     ARI:'Aris', AVE:'Avellino', CHA:'Charleroi', CHO:'Cholet', CTU:'Cantu',
     JOV:'Joventut', KSK:'Karsiyaka', MAR:'Maroussi', NIO:'Panionios', OLD:'Oldenburg',
     ORL:'Orleans', SAS:'Dinamo Sassari', ZAG:'KK Zagreb',
+    // Seasons before 2007-08 only; as player_games.CLUB_NAMES
+    AEK:'AEK Athens', COL:'Cologne', DYN:'Dynamo Moscow', EST:'Estudiantes', FOR:'Fortitudo Bologna',
+    FRA:'Skyliners Frankfurt', JER:'Hapoel Jerusalem', LON:'London Towers', LUG:'Lugano', MES:'Krka Novo Mesto',
+    NAP:'Napoli', OOS:'Oostende', OVA:'Ovarense', PAO:'PAOK', PAU:'Pau-Orthez', PEM:'Ural Great Perm',
+    PER:'Peristeri', PES:'Pesaro', PET:'St. Petersburg Lions', TRE:'Treviso', UKS:'Ulker', VER:'Verona',
+    WRO:'Slask Wroclaw', ZAD:'Zadar',
 };
 
 // ── Team home-arena timezones (IANA) ────────────────────────────────────

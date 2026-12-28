@@ -85,7 +85,7 @@
     const out = [];
     out.push({ group: 'Location', rows: [row('Home', 'home', by(g => g.home === 1)), row('Away', 'away', by(g => g.home !== 1))] });
     out.push({ group: 'Result', rows: [row('Wins', 'win', by(g => g.won === 1)), row('Losses', 'loss', by(g => g.won !== 1))] });
-    out.push({ group: 'Role', rows: [row('Starter', 'starter', by(g => g.st === 1)), row('Bench', 'bench', by(g => g.st !== 1))] });
+    out.push({ group: 'Role', rows: [row('Starter', 'starter', by(g => g.st === 1)), row('Bench', 'bench', by(g => g.st === 0))] });
 
     const phaseRows = [];
     PHASES.forEach(([key, label]) => {

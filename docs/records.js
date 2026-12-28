@@ -76,7 +76,7 @@ function renderPage() {
         <option value="200"${_minGpCareer === 200 ? ' selected' : ''}>200 GP</option>
         <option value="0"${_minGpCareer ===   0 ? ' selected' : ''}>No minimum</option>
       </select>
-      <span class="filter-legend">· Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
+      <span class="filter-legend">· Seasons since ${seasonLbl(_data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
     </div>`;
 
         const tab  = TABS.find(t => t.key === _activeTab);

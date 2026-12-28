@@ -6,6 +6,8 @@
 (function () {
   'use strict';
 
+  const NO_LOGO = ['UKS'];   // no image to ask for: the badge with the code
+
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -18,9 +20,10 @@
     function html(code, { size = 20, decorative = false } = {}) {
       const c = escapeHtml(code);
       const name = escapeHtml(Object.prototype.hasOwnProperty.call(nameMap, code) ? nameMap[code] : code);
-      return '<span class="team-logo-wrap" ' + (decorative ? 'aria-hidden="true"' : 'title="' + name + '"') + '>' +
-        '<img class="team-logo" src="logos/64/' + c + '.png" width="' + size + '" height="' + size +
-        '" alt="' + (decorative ? '' : name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'no-logo\')">' +
+      const bare = NO_LOGO.indexOf(code) >= 0;
+      return '<span class="team-logo-wrap' + (bare ? ' no-logo' : '') + '" ' + (decorative ? 'aria-hidden="true"' : 'title="' + name + '"') + '>' +
+        (bare ? '' : '<img class="team-logo" src="logos/64/' + c + '.png" width="' + size + '" height="' + size +
+        '" alt="' + (decorative ? '' : name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'no-logo\')">') +
         '<span class="team-badge" style="background:' + escapeHtml(colorOf(code)) + ';color:' + escapeHtml(onColorOf(code)) + '">' + c + '</span></span>';
     }
 

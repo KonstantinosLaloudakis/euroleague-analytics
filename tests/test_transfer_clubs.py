@@ -4,6 +4,7 @@ import re
 import pytest
 
 import fetch_transfers
+import player_games
 import transfer_clubs as tc
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -229,7 +230,8 @@ def test_no_variant_is_listed_twice():
 
 def test_our_table_only_has_codes_the_site_knows():
     assert set(tc.EUROLEAGUE) <= set(team_names())
-    assert not set(tc.OUTSIDE) & set(team_names().values())
+    # a club that played only before 2007-08 is outside the EuroLeague for every move on the site
+    assert not set(tc.OUTSIDE) & (set(team_names().values()) - set(player_games.CLUB_NAMES.values()))
 
 
 def test_every_roster_name_of_a_euroleague_code_resolves_to_it():

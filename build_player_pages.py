@@ -15,7 +15,7 @@ from fetch_player_career_stats import (
 from player_pages import (
     fill_gaps, find_aliases, finder_season, finder_team_season, game_file, records_rankings,
 )
-from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
 FINDER_DIR = os.path.join('docs', 'data', 'finder')
@@ -125,7 +125,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
               'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0,
               'summed_games': {}, 'careers_written': 0, 'careers_unchanged': 0, 'careers_removed': 0}
 
-    required = list(COMPLETED_SEASONS if required_seasons is None else required_seasons)
+    required = list(COMPLETED_BOX_SEASONS if required_seasons is None else required_seasons)
     missing = [s for s in required
                if not glob.glob(csv_glob.replace('*', str(s)) if '*' in csv_glob else csv_glob)]
     if missing:
@@ -134,9 +134,13 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
                            f"(it would drop their box-score rows). Fetch or commit them first.")
         return report
 
-    paths = player_games.of_seasons(sorted(glob.glob(csv_glob)), ALL_SEASONS)
+    paths = player_games.of_seasons(sorted(glob.glob(csv_glob)), BOX_SEASONS)
     frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in paths]
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
+
+    if len(games):   # decided on whole teams, so before the rows are split up by player
+        unknown = player_games.unknown_starters(games)
+        games['starter'] = games['starter'].astype('boolean').mask(unknown)
 
     with open(career_path, encoding='utf-8') as f:
         career = json.load(f)
@@ -154,7 +158,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     seasons = sorted({int(s) for s in games['season'].dropna()})
     schedules = {s: schedule_loader(s) for s in seasons}
     api_names = api_team_names(players)
-    names_by_season = {s: {**_team_names(rows), **api_names} for s, rows in schedules.items()}
+    names_by_season = {s: {**_team_names(rows), **player_games.CLUB_NAMES, **api_names} for s, rows in schedules.items()}
 
     new_players, gaps = fill_gaps(players, games, names_by_season)
     touched = {g['code'] for g in gaps}

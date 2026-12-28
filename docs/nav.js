@@ -138,7 +138,8 @@
   // What people call a club when neither its name nor its code says it.
   const CLUB_WORDS = { BAR: 'barca barsa', OLY: 'olympiakos', RED: 'red star belgrade', ULK: 'fener', PAN: 'pao', PAR: 'belgrade',
     ZAL: 'kaunas', MUN: 'munchen', VIR: 'bologna', PRS: 'paris', ASV: 'lyon', HTA: 'hapoel', TEL: 'maccabi',
-    MIL: 'olimpia milano', IST: 'efes', BAS: 'vitoria' };
+    MIL: 'olimpia milano', IST: 'efes', BAS: 'vitoria',
+    COL: 'koln', DYN: 'dinamo', OOS: 'ostend', PAO: 'thessaloniki', PET: 'saint', TRE: 'benetton', WRO: 'wroclaw' };
 
   function currentPage(pathname) {
     let last = String(pathname).split('/').pop();

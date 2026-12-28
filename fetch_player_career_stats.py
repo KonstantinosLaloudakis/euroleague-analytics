@@ -4,7 +4,7 @@ import sys
 import unicodedata
 import pandas as pd
 from euroleague_api.player_stats import PlayerStats
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import ALL_SEASONS, CURRENT_SEASON, FIRST_SEASON
 
 OUT_FULL  = os.path.join('docs', 'data', 'current', 'player_career_stats.json')
 OUT_INDEX = os.path.join('docs', 'data', 'current', 'player_index.json')
@@ -83,14 +83,21 @@ def career_summary(seasons):
 
 
 def build_name_index(players):
-    """normalized name -> code (later players win on collision) and the set of colliding names."""
+    """normalized name -> code and the set of colliding names. On a collision the later listed player wins, but one whose
+    career ended before FIRST_SEASON never takes the name from a later career, and of two such the later career wins."""
     name_to_code = {}
     collisions = set()
+    ranks = {}
     for code, p in players.items():
         key = normalize_name(p['name'])
+        last = max((int(s['season_code'][1:]) for s in p.get('seasons') or []), default=FIRST_SEASON)
+        rank = min(last, FIRST_SEASON)       # every career from FIRST_SEASON on ranks the same
         if key in name_to_code and name_to_code[key] != code:
             collisions.add(key)
+            if rank < ranks[key]:
+                continue
         name_to_code[key] = code
+        ranks[key] = rank
     return name_to_code, collisions
 
 

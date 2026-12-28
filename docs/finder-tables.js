@@ -29,8 +29,13 @@
   const teamCell = (code, h) =>
     '<span class="team-cell">' + h.teamLogo(code) + '<span>' + h.esc(code) + '</span></span>';
 
-  const dateLink = (r, h) => '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' +
-    h.esc(FC.formatDate(r.date)) + '</a>';
+  // Replay needs play-by-play, which the early seasons lack.
+  function dateLink(r, h) {
+    const date = h.esc(FC.formatDate(r.date));
+    return h.hasReplay(r.season) ? '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' +
+      date + '</a>' : date;
+  }
+  const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
 
   // The opponent with "@" for an away game; nobody is away at a Final Four.
   function oppCell(r, h) {
@@ -72,7 +77,7 @@
       ];
     const res = { key: 'won', label: 'Result', left: true, sortable: true, html: r => result(r, h) };
     const playing = team ? [] : [
-      { key: 'st', label: 'GS', sortable: true, html: r => (r.st ? '\u2713' : '') },
+      { key: 'st', label: 'GS', sortable: true, html: r => (r.st == null ? UNKNOWN_STARTER : r.st ? '\u2713' : '') },
       { key: 'min', label: 'MIN', sortable: true, html: r => fmtMin(r.sec) },
     ];
     return [date].concat(who, res, playing, base.concat(extra).map(k => statColumn(k, s, h)));
@@ -117,7 +122,7 @@
         : h.playerName(g.p)) + '</button></td>' +
       '<td class="key">' + g.games + '</td><td>' + h.esc(FC.formatDate(g.first)) + '</td><td>' +
       h.esc(FC.formatDate(g.last)) + '</td><td>' +
-      h.esc(stat === 'min' ? fmtMin(g.best * 60) : fmtValue(stat, g.best)) + '</td></tr>').join('');
+      h.esc(stat === 'min' ? fmtMin(g.best == null ? null : g.best * 60) : fmtValue(stat, g.best)) + '</td></tr>').join('');
     return card(head, body, groups.length, shown, 'class="finder-table" data-sticky-cols="1"');
   }
 
@@ -198,6 +203,13 @@
     }).join('');
   }
 
+  // Under a search on plus-minus that reaches back to seasons without it. `h` needs firstPbp, seasonLabel and esc.
+  function pmNote(s, h) {
+    const asked = s.conds.some(c => c.stat === 'pm') || !!(s.sort && s.sort.key === 'pm');
+    return asked && s.from < h.firstPbp
+      ? resultNote(h.esc('Plus-minus covers games since ' + h.seasonLabel(h.firstPbp) + '.')) : '';
+  }
+
   // Beside the number of streaks, above the table: what does not end one (plain text).
   function streakRules(s) {
     const rules = [];
@@ -221,7 +233,7 @@
     return text;
   }
 
-  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, streakRules, streakNote,
+  const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, pmNote, streakRules, streakNote,
     noStreaksText, count };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

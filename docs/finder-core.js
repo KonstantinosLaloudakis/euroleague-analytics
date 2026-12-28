@@ -20,7 +20,7 @@
     const out = {};
     defs.forEach(([k, label]) => {
       out[k] = k === 'min'
-        ? { label, get: r => r.sec / 60 }
+        ? { label, get: r => (r.sec == null ? null : r.sec / 60) }
         : { label, get: r => r[k] };
     });
     return out;
@@ -107,14 +107,15 @@
     if (s.ha === 'away' && row.home) return false;
     if (s.res === 'W' && !row.won) return false;
     if (s.res === 'L' && row.won) return false;
-    if (s.role === 'starter' && !row.st) return false;
-    if (s.role === 'bench' && row.st) return false;
+    // st null: the box score does not say who started
+    if (s.role === 'starter' && row.st !== 1) return false;
+    if (s.role === 'bench' && row.st !== 0) return false;
     if (s.player && row.p !== s.player) return false;
     if (s.td ? tens(row) < 3 : (s.dd && tens(row) < 2)) return false;
     const stats = statsFor(s.who);
     for (const c of s.conds) {
       const v = stats[c.stat].get(row);
-      if (c.op === 'ge' ? !(v >= c.val) : !(v <= c.val)) return false;
+      if (v == null || (c.op === 'ge' ? !(v >= c.val) : !(v <= c.val))) return false;
     }
     return true;
   }
@@ -137,11 +138,15 @@
   }
   function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
+  // A row without the value comes last whatever the direction.
   function sortRows(rows, sort) {
     const mul = sort.dir === 'asc' ? 1 : -1;
-    return rows.slice().sort((a, b) =>
-      mul * cmp(sortValue(a, sort.key), sortValue(b, sort.key))
-      || cmp(b.date, a.date) || cmp(a.gc, b.gc) || cmp(a.p, b.p));
+    return rows.slice().sort((a, b) => {
+      const va = sortValue(a, sort.key), vb = sortValue(b, sort.key);
+      return (va == null) - (vb == null)
+        || (va == null ? 0 : mul * cmp(va, vb))
+        || cmp(b.date, a.date) || cmp(a.gc, b.gc) || cmp(a.p, b.p);
+    });
   }
 
   // Matching games per player, or per team.
@@ -161,11 +166,11 @@
       g.games++;
       if (r.date < g.first) g.first = r.date;
       if (r.date > g.last) g.last = r.date;
-      if (higher ? v > g.best : v < g.best) g.best = v;
+      if (v != null && (g.best == null || (higher ? v > g.best : v < g.best))) g.best = v;
     });
     const mul = higher ? -1 : 1;
     return Array.from(by.values()).sort((a, b) =>
-      (b.games - a.games) || mul * cmp(a.best, b.best) || cmp(a.p, b.p));
+      (b.games - a.games) || ((a.best == null) - (b.best == null)) || mul * cmp(a.best, b.best) || cmp(a.p, b.p));
   }
 
   function seasonsInRange(s, seasons) {

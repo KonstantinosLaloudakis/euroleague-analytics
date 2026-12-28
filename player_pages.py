@@ -276,7 +276,10 @@ def records_rankings(players):
         season[cat] = top(rows)
         used.update(r[0] for r in season[cat])
 
+    first = min((s['season'] for p in players.values() for s in p.get('seasons') or []), default=None)
+
     return {
+        'first_season': None if first is None else int(first[:4]),
         'top': RECORDS_TOP, 'min_season_gp': RECORDS_MIN_SEASON_GP,
         'min_gp_options': list(RECORDS_MIN_GP_OPTIONS),
         'players': {code: [players[code]['name'], len(players[code].get('seasons') or []),

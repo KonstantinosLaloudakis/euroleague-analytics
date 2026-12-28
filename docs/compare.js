@@ -363,7 +363,7 @@ function pctSeasonFile(season) {
 function pctSeasons(player) {
   const seen = new Set();
   return (player.seasons || []).filter(s => {
-    const ok = s.season_code && !seen.has(s.season_code);
+    const ok = s.season_code && Number(s.season_code.slice(1)) >= FIRST_PBP_SEASON && !seen.has(s.season_code);
     if (ok) seen.add(s.season_code);
     return ok;
   });

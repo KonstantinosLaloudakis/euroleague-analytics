@@ -13,6 +13,7 @@ const h = {
   teamLogo: c => '<img data-logo="' + PN.escape(c) + '">',
   teamLink: (c, season, html) => '<a class="club-link" href="clubs.html?team=' + PN.escape(c) + '&amp;season=' + season + '">' + html + '</a>',
   teamText: c => ({ OLY: 'Olympiacos', BAD: '<i>Bad</i>' })[c] || c,
+  hasReplay: season => season >= 2007, firstPbp: 2007,
 };
 
 const row = o => Object.assign({
