@@ -9,6 +9,7 @@ Player numbers (leaders, best games) include the annulled games of 2021-22, as o
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 
 import clubs
+import season_formats
 from coach_pages import STAGES
 
 LEADERS = ['pts', 'reb', 'ast', 'stl', 'blk', 'pir']        # per game; `impact` comes with them
@@ -55,22 +56,27 @@ def standings(season, tables, rows):
 
 
 def format_facts(season, tables, series, playin=()):
-    """{teams, groups, top16, playin, qf, final_four}. teams = all that started the season, expelled clubs too; None without
-    a table. groups = regular-season tables, 1 = everybody in one. The playoffs are described once `series` (the season's
+    """{teams, groups, top16, playin, qf, final_four}, and `r16` where there was a round of 16 series. teams = all that started the
+    season, expelled clubs too; None without a table. groups = regular-season tables, 1 = everybody in one. The playoffs are described once `series` (the season's
     entries of docs/data/series) has any; played play-in games (`playin`) show there is a play-in before that."""
     table = tables.get(str(season), {})
     regular = table.get('RS', [])
-    return {'teams': len({r['code'] for r in regular} | clubs.VOID.get(season, set())) if regular else None,
+    formats = {}
+    for e in series.values():
+        formats.setdefault(e['round'], e['format'])
+    return {**({'r16': formats['r16']} if 'r16' in formats else {}),
+            'teams': len({r['code'] for r in regular} | clubs.VOID.get(season, set())) if regular else None,
             'groups': len({r['group'] for r in regular}), 'top16': bool(table.get('TS')),
             'playin': bool(playin) or bool(series) and season >= clubs.FIRST_PLAYIN,
-            'qf': next((e['format'] for e in series.values() if e['round'] == 'qf'), None),
-            'final_four': any(e['round'] in ('sf', 'final') for e in series.values())}
+            'qf': formats.get('qf'),
+            'final_four': season_formats.has_final_four(season) and bool({'sf', 'final'} & set(formats))}
 
 
 # ── Playoffs ─────────────────────────────────────────────────────────────────
 
-ROUNDS = ['pi', 'qf', 'sf', 'third', 'final']       # in the order they are played
-LABELS = {'qf': 'Quarterfinal', 'sf': 'Semifinal', 'third': 'Third-place game', 'final': 'Final'}     # for an entry without one
+ROUNDS = ['pi', 'r16', 'qf', 'sf', 'third', 'final']       # in the order they are played
+LABELS = {'r16': 'Round of 16', 'qf': 'Quarterfinal', 'sf': 'Semifinal', 'third': 'Third-place game',
+          'final': 'Final'}     # for an entry without one
 
 
 def _one_game(line, g):
@@ -202,11 +208,17 @@ def status(season, tg, current):
 
 
 def final(season, pg, tg):
-    """{winner, loser, score: [winner's, loser's], date, gamecode, ot (overtimes)}; None while there was no final."""
+    """{winner, loser, score: [winner's, loser's], date, gamecode, ot (overtimes)}; None while there was no final. For a
+    final series the score is its wins, `best_of` is added and the rest is of the deciding game."""
     won = tg[(tg['season'] == season) & (tg['stage'] == STAGES.index('title'))]
     if won.empty:
         return None
-    r = won.iloc[0]
+    r = won.iloc[-1]        # a final series has a row per game, in playing order
+    need = season_formats.wins_needed(season, 'final')
+    if need:
+        w = int(won['won'].sum())
+        return {'winner': r['team'], 'loser': r['opp'], 'score': [w, len(won) - w], 'date': r['date'],
+                'gamecode': int(r['gamecode']), 'ot': int(r['ot']), 'best_of': 2 * need - 1}
     box = pg[(pg['season'] == season) & (pg['gamecode'] == r['gamecode']) & (pg['team'] == r['team'])].iloc[0]
     return {'winner': r['team'], 'loser': r['opp'], 'score': [int(box['team_pts']), int(box['opp_pts'])], 'date': r['date'],
             'gamecode': int(r['gamecode']), 'ot': int(r['ot'])}

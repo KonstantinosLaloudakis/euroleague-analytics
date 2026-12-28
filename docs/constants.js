@@ -198,6 +198,12 @@ function fetchJSON(url) {
 // Season of a dashboard.json payload (pre-2026 dashboards had no field → 2025).
 function dashboardSeason(dash) { return (dash && dash.season) || 2025; }
 function seasonLabel(s) { return `${s}-${String(s + 1).slice(-2)}`; }
+// As season_config.py and season_formats.py: box scores go back further than play-by-play, so than replays.
+const FIRST_BOX_SEASON = 2000;
+const FIRST_PBP_SEASON = 2007;
+const SERIES_FINAL = 2000;      // a final series instead of a Final Four
+function hasReplay(season) { return season >= FIRST_PBP_SEASON; }
+function hasFinalFour(season) { return season !== SERIES_FINAL; }
 function isEmptyData(v) {
     if (v == null) return true;
     if (Array.isArray(v)) return v.length === 0;

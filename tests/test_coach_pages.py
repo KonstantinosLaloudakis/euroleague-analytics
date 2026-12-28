@@ -42,7 +42,7 @@ def rec(tg, current=2020, people=None):
 def box(season=2020, gc=1, team='AAA', opp='BBB', home=True, pts=80, opp_pts=70, minutes=(40,) * 5, bench=(), **stats):
     rows = []
     for i, m in enumerate(list(minutes) + list(bench)):
-        row = {'season': season, 'gamecode': gc, 'date': '2020-10-01', 'phase': 'RS', 'team': team, 'opp': opp,
+        row = {'season': season, 'gamecode': gc, 'date': '2020-10-01', 'phase': 'RS', 'round': 1, 'team': team, 'opp': opp,
                'home': home, 'won': pts > opp_pts, 'team_pts': pts, 'opp_pts': opp_pts, 'starter': i < len(minutes),
                'minutes': float(m)}
         row.update({c: (stats.get(c, 0) if i == 0 else 0) for c in cp.BOX})     # the first player has all the stats

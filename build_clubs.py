@@ -35,7 +35,7 @@ from page_data import (DATA_DIR, load_games, load_impact, load_series, load_stan
                        write_files)
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
-USECOLS = clubs.USECOLS + ['round', 'stl', 'blk']
+USECOLS = clubs.USECOLS + ['stl', 'blk']
 
 
 # ── Payloads ─────────────────────────────────────────────────────────────────

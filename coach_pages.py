@@ -9,6 +9,7 @@ import math
 import numpy as np
 import pandas as pd
 
+import season_formats
 from player_games import unknown_starters
 
 MIN_RANK = 100          # games for the win-percentage rank
@@ -28,11 +29,19 @@ POSTSEASON = ('PI', 'PO', 'FF')
 PO_LOSSES = 3           # play-off defeats that end a season (best of five)
 STAGES = ['rs', 'ts', 'pi', 'po', 'ff', 'final', 'title']      # `finish`, lowest first
 BOX = ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'ast', 'tov', 'pf']
-USECOLS = ['season', 'gamecode', 'date', 'phase', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts', 'starter',
-           'minutes'] + BOX
+USECOLS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts',
+           'starter', 'minutes'] + BOX
 # metric -> decimals of the shown values
 METRICS = {'pace': 1, 'ortg': 1, 'drtg': 1, 'fg3_rate': 4, 'ast_rate': 4, 'tov_rate': 4, 'oreb_rate': 4,
            'fta_rate': 4, 'pf_rate': 4, 'rotation': 2, 'bench': 4}
+
+
+class UnknownRound(ValueError):
+    """Playoff games of `season_formats.SERIES_FINAL` with a round no stage has."""
+
+    def __init__(self, rounds):
+        super().__init__(f"unknown playoff round(s) {', '.join(map(str, rounds))} in {season_formats.SERIES_FINAL}")
+        self.seasons = [season_formats.SERIES_FINAL]
 
 
 class UnknownPhase(ValueError):
@@ -69,10 +78,13 @@ def official(tg, totals):
 
 def team_games(pg, totals=None):
     """One row per team per game in playing order: result, stage, overtime flag, effective shooting (`efg`) and the
-    style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without."""
+    style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without.
+    `pg` needs `round` only for `season_formats.SERIES_FINAL`."""
     pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES, _bench=pg['minutes'].where(~pg['starter'].astype(bool), 0.0),
                    _unknown=unknown_starters(pg))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
+    if 'round' in pg:
+        first['round'] = ('round', 'first')
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
         **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'), unknown=('_unknown', 'any'))
@@ -125,6 +137,24 @@ def final_game(ff):
     return None
 
 
+def _series_stages(tg, stage):
+    """Sets the playoff stages of `season_formats.SERIES_FINAL`: the round tells them, and the winner of the final series
+    has `title` in all its games. Until the final is decided both teams are only semifinalists (`ff`)."""
+    season = season_formats.SERIES_FINAL
+    mine = tg[(tg['season'] == season) & (tg['phase'] == 'PO')]
+    if mine.empty:
+        return
+    rounds = pd.Series([season_formats.playoff_round(season, 'PO', r) for r in mine['round']], index=mine.index)
+    if rounds.isna().any():
+        raise UnknownRound(sorted({int(r) for r in mine.loc[rounds.isna(), 'round']}))
+    reached = {'r16': 'ts', 'qf': 'po', 'sf': 'ff', 'final': 'ff'}
+    stage[mine.index] = rounds.map({k: STAGES.index(v) for k, v in reached.items()})
+    final = mine[rounds == 'final']
+    wins = final.groupby('team')['won'].sum()
+    if len(wins) and wins.max() >= season_formats.wins_needed(season, 'final'):
+        stage[final.index] = np.where(final['team'] == wins.idxmax(), STAGES.index('title'), STAGES.index('final'))
+
+
 def _stages(tg):
     """Index into STAGES per row; the final is `title` for its winner."""
     stage = tg['phase'].str.lower().map({s: i for i, s in enumerate(STAGES)})
@@ -136,6 +166,7 @@ def _stages(tg):
         if gc is not None:
             m = (tg['season'] == season) & (tg['gamecode'] == gc)
             stage[m] = np.where(tg.loc[m, 'won'], STAGES.index('title'), STAGES.index('final'))
+    _series_stages(tg, stage)
     return stage.astype(int)
 
 
