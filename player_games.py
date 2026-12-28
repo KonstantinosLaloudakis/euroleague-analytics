@@ -48,6 +48,7 @@ CODE_FIXES = {
 # Reviewed: codes of players who share their full name with another player (different birth dates): never merged by name.
 NAMESAKES = {
     '012711',       # Marko Simonovic, born 1999 (Red Star 2023-24); LRU is the one born 1986
+    'BEL',          # John Brown, born 1974; 010588 is the one born 1992
     'AFS',          # Patrick Baldwin, born 1972; 014728 is the one born 2002
     'JMJ',          # Petar Popovic; 007398 is the one born 1996
 }
@@ -70,7 +71,12 @@ FORFEITS = {
 
 # Reviewed: (season, gamecode) -> why the players' points miss the final score. The game is kept and the official score
 # counts; any other such game is refused.
-SCORE_DIFFERENCES = {}
+SCORE_DIFFERENCES = {
+    # a player with points but no playing time in the box score gets no row (`game_rows`); the league's season
+    # statistics leave that line out too
+    (2000, 132): 'Evans, David Scott (Ljubljana): 1 point, no playing time',
+    (2003, 34): 'Llompart, Pedro (Valencia): 2 points, no playing time',
+}
 
 
 def fix_team(season, code):

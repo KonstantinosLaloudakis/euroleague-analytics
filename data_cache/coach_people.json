@@ -334,6 +334,11 @@
 "country": "Lithuania",
 "name": "ADOMAITIS, DAINIUS"
 },
+"AZJ": {
+"born": "1965-09-28",
+"country": "France",
+"name": "GADOU, DIDIER"
+},
 "BAS": {
 "born": "1971-11-11",
 "country": "Lithuania",
@@ -404,6 +409,16 @@
 "country": "Greece",
 "name": "PRIFTIS, DIMITRIS"
 },
+"BXT": {
+"born": "1972-10-17",
+"country": "Spain",
+"name": "LEZCANO, IGNACIO"
+},
+"BYA": {
+"born": "1965-05-08",
+"country": "Slovenia",
+"name": "MARTIC, ZORAN"
+},
 "BYO": {
 "born": "1967-05-07",
 "country": "Croatia",
@@ -434,6 +449,11 @@
 "country": "Slovenia",
 "name": "FILIPOVSKI, SASO"
 },
+"CBA": {
+"born": "1973-04-09",
+"country": "Slovenia",
+"name": "OKORN, GASPER"
+},
 "CBO": {
 "born": "1971-03-23",
 "country": "Serbia",
@@ -449,10 +469,20 @@
 "country": "Brazil",
 "name": "SPLITTER, TIAGO"
 },
+"CCQ": {
+"born": "1966-03-31",
+"country": "Turkiye",
+"name": "OZYER, MURAT"
+},
 "CCR": {
 "born": "1970-08-25",
 "country": "Turkiye",
 "name": "ERNAK, SELCUK"
+},
+"CCZ": {
+"born": "1956-12-21",
+"country": "Spain",
+"name": "ALONSO, FRANCISCO"
 },
 "CDA": {
 "born": "1968-11-30",
@@ -464,10 +494,20 @@
 "country": "Italy",
 "name": "PIANIGIANI, SIMONE"
 },
+"CGC": {
+"born": "1951-07-23",
+"country": "Spain",
+"name": "FLORES, MANUEL"
+},
 "CGT": {
 "born": "1961-07-06",
 "country": "Lithuania",
 "name": "KRAPIKAS, GINTARAS"
+},
+"CHG": {
+"born": "1954-11-30",
+"country": "Israel",
+"name": "KATZURIN, MULI"
 },
 "COG": {
 "born": "1969-02-27",
@@ -498,6 +538,16 @@
 "born": "1964-09-11",
 "country": "Croatia",
 "name": "VULIC, JAKSA"
+},
+"CTT": {
+"born": "1943-11-23",
+"country": "Croatia",
+"name": "SKANSI, PETAR"
+},
+"CUN": {
+"born": "1954-12-24",
+"country": "Serbia",
+"name": "MINIC, MILAN"
 },
 "CWX": {
 "born": "1961-06-29",
@@ -559,6 +609,11 @@
 "country": "Latvia",
 "name": "BAGATSKIS, AINARS"
 },
+"JJI": {
+"born": "1960-10-28",
+"country": "Spain",
+"name": "MONTES, JUAN"
+},
 "JLH": {
 "born": "1968-05-11",
 "country": "Russian Federation",
@@ -594,6 +649,11 @@
 "country": "Italy",
 "name": "BONICIOLLI, MATTEO"
 },
+"KAS": {
+"born": "1966-02-23",
+"country": "Italy",
+"name": "MAZZON, ANDREA"
+},
 "KBM": {
 "born": "1967-03-21",
 "country": "Greece",
@@ -624,10 +684,25 @@
 "country": "Israel",
 "name": "EDELSHTEIN, EREZ"
 },
+"KPI": {
+"born": "1968-06-07",
+"country": "Greece",
+"name": "KAKIOUSIS, ELEFTHERIOS"
+},
 "KPZ": {
 "born": "1971-01-25",
 "country": "Slovenia",
 "name": "DEDEK, DAVID"
+},
+"KQW": {
+"born": "1959-07-16",
+"country": "Italy",
+"name": "LARDO, LINO"
+},
+"KRR": {
+"born": "1953-03-05",
+"country": "Croatia",
+"name": "GRDOVIC, JOSIP"
 },
 "KSY": {
 "born": "1968-06-17",
@@ -638,6 +713,11 @@
 "born": "1959-03-27",
 "country": "Croatia",
 "name": "SUNARA, IVAN"
+},
+"KUS": {
+"born": "1964-07-07",
+"country": "France",
+"name": "GIRARD, ERIC"
 },
 "KXA": {
 "born": "1973-07-04",
@@ -653,6 +733,11 @@
 "born": "1965-02-09",
 "country": "Croatia",
 "name": "PERASOVIC, VELIMIR"
+},
+"LHS": {
+"born": "1946-01-01",
+"country": "Turkiye",
+"name": "ORS, AYDIN"
 },
 "LHU": {
 "born": "1959-04-13",
@@ -704,6 +789,21 @@
 "country": "Israel",
 "name": "KATTASH, ODED"
 },
+"WAA": {
+"born": "1970-10-14",
+"country": "Lithuania",
+"name": "BRAZYS, ALGIRDAS"
+},
+"WAB": {
+"born": "1945-09-11",
+"country": "Italy",
+"name": "RECALCATI, CARLO"
+},
+"WAC": {
+"born": "",
+"country": "Croatia",
+"name": "VANJAK, VLADO"
+},
 "WAD": {
 "born": "1960-10-28",
 "country": "North Macedonia",
@@ -744,15 +844,55 @@
 "country": "Italy",
 "name": "BUCCHI, PIERO"
 },
+"WAL": {
+"born": "1952-11-01",
+"country": "Slovenia",
+"name": "SAGADIN, ZMAGOSLAV"
+},
 "WAM": {
 "born": "1951-12-18",
 "country": "Israel",
 "name": "SHERF, ZVI"
 },
+"WAN": {
+"born": "1942-11-11",
+"country": "Portugal",
+"name": "ARAUJO, JORGE"
+},
+"WAO": {
+"born": "1956-01-08",
+"country": "Serbia",
+"name": "NIKOLIC, MIROSLAV"
+},
+"WAP": {
+"born": "",
+"country": "Italy",
+"name": "FAINA, FILIPPO"
+},
+"WAQ": {
+"born": "1967-07-24",
+"country": "United States of America",
+"name": "NURSE, NICK"
+},
+"WAR": {
+"born": "1964-04-24",
+"country": "Germany",
+"name": "KOCH, STEFAN"
+},
+"WAS": {
+"born": "",
+"country": "Greece",
+"name": "FLEVARAKIS, KOSTAS"
+},
 "WAT": {
 "born": "1946-12-20",
 "country": "Spain",
 "name": "GARCIA RENESES, AITO"
+},
+"WAU": {
+"born": "1958-02-11",
+"country": "Spain",
+"name": "HERNANDEZ, PEPU"
 },
 "WAV": {
 "born": "1961-04-01",
@@ -763,6 +903,16 @@
 "born": "1957-09-01",
 "country": "Montenegro",
 "name": "IVANOVIC, DUSKO"
+},
+"WAX": {
+"born": "1950-01-01",
+"country": "Serbia",
+"name": "VESKOVIC, MIODRAG"
+},
+"WAZ": {
+"born": "",
+"country": "Israel",
+"name": "HARUST, YORAN"
 },
 "WBA": {
 "born": "1947-02-13",
@@ -779,6 +929,11 @@
 "country": "Serbia",
 "name": "OBRADOVIC, ZELJKO"
 },
+"WBD": {
+"born": "1944-01-23",
+"country": "Russian Federation",
+"name": "BELOV, SERGEY"
+},
 "WBF": {
 "born": "1961-07-19",
 "country": "Italy",
@@ -794,6 +949,41 @@
 "country": "Serbia",
 "name": "VUJOSEVIC, DUSKO"
 },
+"WBI": {
+"born": "1964-08-19",
+"country": "Russian Federation",
+"name": "TIKHONENKO, VALERY"
+},
+"WBL": {
+"born": "1964-08-05",
+"country": "Serbia",
+"name": "SRETENOVIC, ZORAN"
+},
+"WBM": {
+"born": "1959-05-24",
+"country": "Slovenia",
+"name": "PIPAN, ALES"
+},
+"WBN": {
+"born": "1959-07-13",
+"country": "Croatia",
+"name": "POPOVIC, PETAR"
+},
+"WBO": {
+"born": "1960-04-30",
+"country": "France",
+"name": "BERGEAUD, CLAUDE"
+},
+"WBP": {
+"born": "1955-03-19",
+"country": "Turkiye",
+"name": "DIDIN, MURAT"
+},
+"WBQ": {
+"born": "1962-01-01",
+"country": "Italy",
+"name": "FRATTIN, LINO"
+},
 "WBR": {
 "born": "1959-02-16",
 "country": "Finland",
@@ -804,30 +994,110 @@
 "country": "Serbia",
 "name": "MALJKOVIC, BOZIDAR"
 },
+"WBT": {
+"born": "1960-05-27",
+"country": "Germany",
+"name": "MUTAPCIC, EMIR"
+},
 "WBU": {
 "born": "1968-03-06",
 "country": "Turkiye",
 "name": "MAHMUTI, OKTAY"
+},
+"WBV": {
+"born": "1951-05-09",
+"country": "United States of America",
+"name": "D'ANTONI, MIKE"
+},
+"WBW": {
+"born": "",
+"country": "United States of America",
+"name": "MCCARTHY, AARON"
 },
 "WCD": {
 "born": "1961-06-01",
 "country": "Croatia",
 "name": "REPESA, JASMIN"
 },
+"WCE": {
+"born": "1960-08-19",
+"country": "Belgium",
+"name": "CASTEELS, EDDY"
+},
+"WCF": {
+"born": "1962-09-27",
+"country": "Serbia",
+"name": "KADIJA, MIODRAG"
+},
+"WCG": {
+"born": "1957-07-19",
+"country": "Slovenia",
+"name": "URLEP, ANDREJ"
+},
+"WCH": {
+"born": "1946-11-24",
+"country": "United States of America",
+"name": "LINDSTROM, DAVID"
+},
+"WCI": {
+"born": "1969-07-16",
+"country": "Croatia",
+"name": "VLASIC, HRVOJE"
+},
+"WCJ": {
+"born": "1956-08-15",
+"country": "Slovenia",
+"name": "SUBOTIC , SLOBODAN"
+},
+"WCK": {
+"born": "1962-03-28",
+"country": "Serbia",
+"name": "RUSSO, DARKO"
+},
 "WCL": {
 "born": "1966-01-07",
 "country": "Turkiye",
 "name": "ATAMAN, ERGIN"
+},
+"WCM": {
+"born": "1961-01-08",
+"country": "Spain",
+"name": "IMBRODA, JAVIER"
+},
+"WCO": {
+"born": "1963-08-18",
+"country": "Turkiye",
+"name": "ONGOREN, MEVLUT"
+},
+"WCP": {
+"born": "1948-05-16",
+"country": "Serbia",
+"name": "DUROVIC, VLADE"
 },
 "WCQ": {
 "born": "1963-02-13",
 "country": "France",
 "name": "HERVE, PHILIPPE"
 },
+"WCR": {
+"born": "1965-04-28",
+"country": "Slovenia",
+"name": "MAHORIC, TOMO"
+},
+"WCS": {
+"born": "1961-04-28",
+"country": "France",
+"name": "SARRE, FREDERIC"
+},
 "WCT": {
 "born": "1949-08-28",
 "country": "Germany",
 "name": "PESIC, SVETISLAV"
+},
+"WDE": {
+"born": "1959-07-16",
+"country": "Italy",
+"name": "FRATES, FABRIZIO"
 },
 "WDF": {
 "born": "1957-10-07",
@@ -839,6 +1109,11 @@
 "country": "Bosnia and Herzegovina",
 "name": "KRUNIC, PREDRAG"
 },
+"WDH": {
+"born": "1952-10-26",
+"country": "Italy",
+"name": "MELILLO, PHILIP"
+},
 "WDJ": {
 "born": "1951-06-05",
 "country": "France",
@@ -848,6 +1123,31 @@
 "born": "1959-10-14",
 "country": "Serbia",
 "name": "PETROVIC, ACO"
+},
+"WDN": {
+"born": "1970-07-10",
+"country": "Spain",
+"name": "OLMOS, FRANCISCO"
+},
+"WDO": {
+"born": "1967-09-07",
+"country": "Poland",
+"name": "WINNICKI, JACEK"
+},
+"WDR": {
+"born": "1956-05-11",
+"country": "Lithuania",
+"name": "SIREIKA, ANTANAS"
+},
+"WDT": {
+"born": "1943-07-22",
+"country": "Italy",
+"name": "BIANCHINI, VALERIO"
+},
+"WDU": {
+"born": "1948-10-15",
+"country": "Serbia",
+"name": "BALETIC, MIODRAG"
 },
 "WEC": {
 "born": "1962-09-17",

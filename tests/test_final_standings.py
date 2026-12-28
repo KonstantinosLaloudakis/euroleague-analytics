@@ -9,7 +9,8 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, ROOT)
 import clubs
 import fetch_final_standings as ffs
-from season_config import COMPLETED_SEASONS, CURRENT_SEASON
+from player_games import FORFEITS
+from season_config import COMPLETED_BOX_SEASONS, CURRENT_SEASON
 from tests.test_fetch_coaches import Resp, Session
 
 PENALIZED = {(2022, 'PAN'): ((11, 23), (9, 23))}     # as played, official
@@ -110,12 +111,28 @@ def _records(season):
 
 
 def test_covers_every_completed_season():
-    assert sorted(map(int, _committed())) == COMPLETED_SEASONS
+    assert sorted(map(int, _committed())) == COMPLETED_BOX_SEASONS
 
 
-@pytest.mark.parametrize('season', COMPLETED_SEASONS)
+def _with_forfeits(season, played):
+    """`played` plus the win and loss of the season's forfeits, which have no box score."""
+    with open(os.path.join(ROOT, 'tests', 'fixtures', 'early_scores.json'), encoding='utf-8') as f:
+        scores = json.load(f)
+    for s, gamecode in FORFEITS:
+        if s != season:
+            continue
+        with open(os.path.join(ROOT, 'data_cache', f'schedule_{season}.json'), encoding='utf-8') as f:
+            row = next(r for r in json.load(f) if r['gamecode'] == f'E{season}_{gamecode}')
+        (home, away), of = scores[str(season)][str(gamecode)], played[row['round']]
+        for code, won in ((row['homecode'], home > away), (row['awaycode'], away > home)):
+            wins, losses = of[code]
+            of[code] = (wins + won, losses + (not won))
+    return played
+
+
+@pytest.mark.parametrize('season', COMPLETED_BOX_SEASONS)
 def test_matches_the_results_as_played(season):
-    tables, played = _committed()[str(season)], _records(season)
+    tables, played = _committed()[str(season)], _with_forfeits(season, _records(season))
     assert set(tables) == set(played)
     for phase, rows in tables.items():
         codes = [r['code'] for r in rows]

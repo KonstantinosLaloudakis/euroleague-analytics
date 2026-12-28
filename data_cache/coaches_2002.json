@@ -1,0 +1,1322 @@
+{
+"1": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WBT",
+"kb": "WBU"
+},
+"10": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "BRAZYS, ALGIRDAS",
+"ka": "WBA",
+"kb": "WAA"
+},
+"100": {
+"ca": "MESSINA, ETTORE",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WAF",
+"kb": "WBU"
+},
+"101": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "MAHORIC, TOMO",
+"ka": "WAW",
+"kb": "WCR"
+},
+"102": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "DUROVIC, VLADE",
+"ka": "WBS",
+"kb": "WCP"
+},
+"103": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "SIREIKA, ANTANAS",
+"ka": "WBC",
+"kb": "WDR"
+},
+"104": {
+"ca": "ATAMAN, ERGIN",
+"cb": "BLATT, DAVID",
+"ka": "WCL",
+"kb": "WBB"
+},
+"105": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WBH",
+"kb": "WAG"
+},
+"106": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WCO",
+"kb": "WCJ"
+},
+"107": {
+"ca": "WINNICKI, JACEK",
+"cb": "HERVE, PHILIPPE",
+"ka": "WDO",
+"kb": "WCQ"
+},
+"108": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "IMBRODA, JAVIER",
+"ka": "WBA",
+"kb": "WCM"
+},
+"109": {
+"ca": "MESSINA, ETTORE",
+"cb": "MUTAPCIC, EMIR",
+"ka": "WAF",
+"kb": "WBT"
+},
+"11": {
+"ca": "SHERF, ZVI",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WAM",
+"kb": "WCJ"
+},
+"110": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WBU",
+"kb": "WDQ"
+},
+"111": {
+"ca": "SARRE, FREDERIC",
+"cb": "PESIC, SVETISLAV",
+"ka": "WCS",
+"kb": "WCT"
+},
+"112": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "REPESA, JASMIN",
+"ka": "WBG",
+"kb": "WCD"
+},
+"113": {
+"ca": "ATAMAN, ERGIN",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WCL",
+"kb": "WAW"
+},
+"114": {
+"ca": "BLATT, DAVID",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WBB",
+"kb": "WBC"
+},
+"115": {
+"ca": "SIREIKA, ANTANAS",
+"cb": "",
+"ka": "WDR",
+"kb": ""
+},
+"116": {
+"ca": "DUROVIC, VLADE",
+"cb": "MAHORIC, TOMO",
+"ka": "WCP",
+"kb": "WCR"
+},
+"117": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WBA",
+"kb": "WBH"
+},
+"118": {
+"ca": "WINNICKI, JACEK",
+"cb": "IMBRODA, JAVIER",
+"ka": "WDO",
+"kb": "WCM"
+},
+"119": {
+"ca": "HERVE, PHILIPPE",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WCQ",
+"kb": "WCO"
+},
+"12": {
+"ca": "BRAZYS, ALGIRDAS",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WAA",
+"kb": "WAG"
+},
+"120": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WCJ",
+"kb": "WAG"
+},
+"121": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "SAKOTA, DRAGAN",
+"ka": "WBT",
+"kb": "WBG"
+},
+"122": {
+"ca": "REPESA, JASMIN",
+"cb": "SARRE, FREDERIC",
+"ka": "WCD",
+"kb": "WCS"
+},
+"123": {
+"ca": "PESIC, SVETISLAV",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WCT",
+"kb": "WBU"
+},
+"124": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "MESSINA, ETTORE",
+"ka": "WDQ",
+"kb": "WAF"
+},
+"125": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "DUROVIC, VLADE",
+"ka": "WAW",
+"kb": "WCP"
+},
+"126": {
+"ca": "MAHORIC, TOMO",
+"cb": "SIREIKA, ANTANAS",
+"ka": "WCR",
+"kb": "WDR"
+},
+"127": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "BLATT, DAVID",
+"ka": "WBS",
+"kb": "WBB"
+},
+"128": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "ATAMAN, ERGIN",
+"ka": "WBC",
+"kb": "WCL"
+},
+"129": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WBH",
+"kb": "WCJ"
+},
+"13": {
+"ca": "BONICIOLLI, MATTEO",
+"cb": "MUTAPCIC, EMIR",
+"ka": "JZO",
+"kb": "WBT"
+},
+"130": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "HERVE, PHILIPPE",
+"ka": "WAG",
+"kb": "WCQ"
+},
+"131": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "IMBRODA, JAVIER",
+"ka": "WCO",
+"kb": "WCM"
+},
+"132": {
+"ca": "WINNICKI, JACEK",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WDO",
+"kb": "WBA"
+},
+"133": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "MUTAPCIC, EMIR",
+"ka": "WDQ",
+"kb": "WBT"
+},
+"134": {
+"ca": "MESSINA, ETTORE",
+"cb": "PESIC, SVETISLAV",
+"ka": "WAF",
+"kb": "WCT"
+},
+"135": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "REPESA, JASMIN",
+"ka": "WBU",
+"kb": "WCD"
+},
+"136": {
+"ca": "SARRE, FREDERIC",
+"cb": "SAKOTA, DRAGAN",
+"ka": "WCS",
+"kb": "WBG"
+},
+"137": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WBC",
+"kb": "WAW"
+},
+"138": {
+"ca": "ATAMAN, ERGIN",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WCL",
+"kb": "WBS"
+},
+"139": {
+"ca": "BLATT, DAVID",
+"cb": "MAHORIC, TOMO",
+"ka": "WBB",
+"kb": "WCR"
+},
+"14": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "PESIC, SVETISLAV",
+"ka": "WBG",
+"kb": "WCT"
+},
+"140": {
+"ca": "SIREIKA, ANTANAS",
+"cb": "DUROVIC, VLADE",
+"ka": "WDR",
+"kb": "WCP"
+},
+"141": {
+"ca": "WINNICKI, JACEK",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WDO",
+"kb": "WBH"
+},
+"142": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WBA",
+"kb": "WCO"
+},
+"143": {
+"ca": "IMBRODA, JAVIER",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WCM",
+"kb": "WAG"
+},
+"144": {
+"ca": "HERVE, PHILIPPE",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WCQ",
+"kb": "WCJ"
+},
+"145": {
+"ca": "SARRE, FREDERIC",
+"cb": "MUTAPCIC, EMIR",
+"ka": "WCS",
+"kb": "WBT"
+},
+"146": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WBG",
+"kb": "WBU"
+},
+"147": {
+"ca": "REPESA, JASMIN",
+"cb": "MESSINA, ETTORE",
+"ka": "WCD",
+"kb": "WAF"
+},
+"148": {
+"ca": "PESIC, SVETISLAV",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WCT",
+"kb": "WDQ"
+},
+"149": {
+"ca": "SIREIKA, ANTANAS",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WDR",
+"kb": "WAW"
+},
+"15": {
+"ca": "SARRE, FREDERIC",
+"cb": "REPESA, JASMIN",
+"ka": "WCS",
+"kb": "WCD"
+},
+"150": {
+"ca": "DUROVIC, VLADE",
+"cb": "BLATT, DAVID",
+"ka": "WCP",
+"kb": "WBB"
+},
+"151": {
+"ca": "MAHORIC, TOMO",
+"cb": "ATAMAN, ERGIN",
+"ka": "WCR",
+"kb": "WCL"
+},
+"152": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WBS",
+"kb": "WBC"
+},
+"153": {
+"ca": "HERVE, PHILIPPE",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WCQ",
+"kb": "WBH"
+},
+"154": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "IMBRODA, JAVIER",
+"ka": "WCJ",
+"kb": "WCM"
+},
+"155": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WAG",
+"kb": "WBA"
+},
+"156": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "WINNICKI, JACEK",
+"ka": "WCO",
+"kb": "WDO"
+},
+"157": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "PESIC, SVETISLAV",
+"ka": "WBT",
+"kb": "WCT"
+},
+"158": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "REPESA, JASMIN",
+"ka": "WDQ",
+"kb": "WCD"
+},
+"159": {
+"ca": "MESSINA, ETTORE",
+"cb": "SAKOTA, DRAGAN",
+"ka": "WAF",
+"kb": "WBG"
+},
+"16": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "MESSINA, ETTORE",
+"ka": "WBU",
+"kb": "WAF"
+},
+"160": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "SARRE, FREDERIC",
+"ka": "WBU",
+"kb": "WCS"
+},
+"161": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WAW",
+"kb": "WBS"
+},
+"162": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "MAHORIC, TOMO",
+"ka": "WBC",
+"kb": "WCR"
+},
+"163": {
+"ca": "ATAMAN, ERGIN",
+"cb": "BALETIC, MIODRAG",
+"ka": "WCL",
+"kb": "WDU"
+},
+"164": {
+"ca": "BLATT, DAVID",
+"cb": "SIREIKA, ANTANAS",
+"ka": "WBB",
+"kb": "WDR"
+},
+"165": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WBH",
+"kb": "WCO"
+},
+"166": {
+"ca": "WINNICKI, JACEK",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WDO",
+"kb": "WAG"
+},
+"167": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WBA",
+"kb": "WCJ"
+},
+"168": {
+"ca": "IMBRODA, JAVIER",
+"cb": "HERVE, PHILIPPE",
+"ka": "WCM",
+"kb": "WCQ"
+},
+"169": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WBS",
+"kb": "WAG"
+},
+"17": {
+"ca": "MAHORIC, TOMO",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WCR",
+"kb": "WAW"
+},
+"170": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WBU",
+"kb": "WDQ"
+},
+"171": {
+"ca": "ATAMAN, ERGIN",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WCL",
+"kb": "WCO"
+},
+"172": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "REPESA, JASMIN",
+"ka": "WBC",
+"kb": "WCD"
+},
+"173": {
+"ca": "BIANCHINI, VALERIO",
+"cb": "BLATT, DAVID",
+"ka": "WDT",
+"kb": "WBB"
+},
+"174": {
+"ca": "MESSINA, ETTORE",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WAF",
+"kb": "WAW"
+},
+"175": {
+"ca": "MAHORIC, TOMO",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WCR",
+"kb": "WCJ"
+},
+"176": {
+"ca": "PESIC, SVETISLAV",
+"cb": "HERVE, PHILIPPE",
+"ka": "WCT",
+"kb": "WCQ"
+},
+"177": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WAG",
+"kb": "WDQ"
+},
+"178": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WBS",
+"kb": "WBU"
+},
+"179": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "REPESA, JASMIN",
+"ka": "WCO",
+"kb": "WCD"
+},
+"18": {
+"ca": "DUROVIC, VLADE",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WCP",
+"kb": "WBS"
+},
+"180": {
+"ca": "ATAMAN, ERGIN",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCL",
+"kb": "WBC"
+},
+"181": {
+"ca": "BLATT, DAVID",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WBB",
+"kb": "WAW"
+},
+"182": {
+"ca": "BIANCHINI, VALERIO",
+"cb": "MESSINA, ETTORE",
+"ka": "WDT",
+"kb": "WAF"
+},
+"183": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "HERVE, PHILIPPE",
+"ka": "WCJ",
+"kb": "WCQ"
+},
+"184": {
+"ca": "MAHORIC, TOMO",
+"cb": "PESIC, SVETISLAV",
+"ka": "WCR",
+"kb": "WCT"
+},
+"185": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WBU",
+"kb": "WAG"
+},
+"186": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WDQ",
+"kb": "WBS"
+},
+"187": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WBC",
+"kb": "WCO"
+},
+"188": {
+"ca": "REPESA, JASMIN",
+"cb": "ATAMAN, ERGIN",
+"ka": "WCD",
+"kb": "WCL"
+},
+"189": {
+"ca": "MESSINA, ETTORE",
+"cb": "BLATT, DAVID",
+"ka": "WAF",
+"kb": "WBB"
+},
+"19": {
+"ca": "BRAZYS, ALGIRDAS",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WAA",
+"kb": "WBC"
+},
+"190": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "BIANCHINI, VALERIO",
+"ka": "WAW",
+"kb": "WDT"
+},
+"191": {
+"ca": "PESIC, SVETISLAV",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WCT",
+"kb": "WCJ"
+},
+"192": {
+"ca": "HERVE, PHILIPPE",
+"cb": "MAHORIC, TOMO",
+"ka": "WCQ",
+"kb": "WCR"
+},
+"193": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WAG",
+"kb": "WBS"
+},
+"194": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WDQ",
+"kb": "WBU"
+},
+"195": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "ATAMAN, ERGIN",
+"ka": "WCO",
+"kb": "WCL"
+},
+"196": {
+"ca": "REPESA, JASMIN",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCD",
+"kb": "WBC"
+},
+"197": {
+"ca": "BLATT, DAVID",
+"cb": "BIANCHINI, VALERIO",
+"ka": "WBB",
+"kb": "WDT"
+},
+"198": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "MESSINA, ETTORE",
+"ka": "WAW",
+"kb": "WAF"
+},
+"199": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "MAHORIC, TOMO",
+"ka": "WCJ",
+"kb": "WCR"
+},
+"2": {
+"ca": "MESSINA, ETTORE",
+"cb": "SARRE, FREDERIC",
+"ka": "WAF",
+"kb": "WCS"
+},
+"20": {
+"ca": "BLATT, DAVID",
+"cb": "ATAMAN, ERGIN",
+"ka": "WBB",
+"kb": "WCL"
+},
+"200": {
+"ca": "HERVE, PHILIPPE",
+"cb": "PESIC, SVETISLAV",
+"ka": "WCQ",
+"kb": "WCT"
+},
+"201": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WAG",
+"kb": "WBU"
+},
+"202": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WBS",
+"kb": "WDQ"
+},
+"203": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCO",
+"kb": "WBC"
+},
+"204": {
+"ca": "ATAMAN, ERGIN",
+"cb": "REPESA, JASMIN",
+"ka": "WCL",
+"kb": "WCD"
+},
+"205": {
+"ca": "BLATT, DAVID",
+"cb": "MESSINA, ETTORE",
+"ka": "WBB",
+"kb": "WAF"
+},
+"206": {
+"ca": "BIANCHINI, VALERIO",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WDT",
+"kb": "WAW"
+},
+"207": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "PESIC, SVETISLAV",
+"ka": "WCJ",
+"kb": "WCT"
+},
+"208": {
+"ca": "MAHORIC, TOMO",
+"cb": "HERVE, PHILIPPE",
+"ka": "WCR",
+"kb": "WCQ"
+},
+"209": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WDQ",
+"kb": "WAG"
+},
+"21": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WAG",
+"kb": "WBH"
+},
+"210": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WBU",
+"kb": "WBS"
+},
+"211": {
+"ca": "REPESA, JASMIN",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WCD",
+"kb": "WCO"
+},
+"212": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "ATAMAN, ERGIN",
+"ka": "WBC",
+"kb": "WCL"
+},
+"213": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "BLATT, DAVID",
+"ka": "WAW",
+"kb": "WBB"
+},
+"214": {
+"ca": "MESSINA, ETTORE",
+"cb": "BIANCHINI, VALERIO",
+"ka": "WAF",
+"kb": "WDT"
+},
+"215": {
+"ca": "HERVE, PHILIPPE",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WCQ",
+"kb": "WCJ"
+},
+"216": {
+"ca": "PESIC, SVETISLAV",
+"cb": "MAHORIC, TOMO",
+"ka": "WCT",
+"kb": "WCR"
+},
+"217": {
+"ca": "ATAMAN, ERGIN",
+"cb": "MESSINA, ETTORE",
+"ka": "WCL",
+"kb": "WAF"
+},
+"218": {
+"ca": "PESIC, SVETISLAV",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WCT",
+"kb": "WAG"
+},
+"219": {
+"ca": "ATAMAN, ERGIN",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WCL",
+"kb": "WAG"
+},
+"22": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WCJ",
+"kb": "WCO"
+},
+"220": {
+"ca": "PESIC, SVETISLAV",
+"cb": "MESSINA, ETTORE",
+"ka": "WCT",
+"kb": "WAF"
+},
+"23": {
+"ca": "HERVE, PHILIPPE",
+"cb": "SHERF, ZVI",
+"ka": "WCQ",
+"kb": "WAM"
+},
+"24": {
+"ca": "IMBRODA, JAVIER",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WCM",
+"kb": "WBA"
+},
+"25": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "MESSINA, ETTORE",
+"ka": "WBT",
+"kb": "WAF"
+},
+"26": {
+"ca": "REPESA, JASMIN",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WCD",
+"kb": "WBU"
+},
+"27": {
+"ca": "PESIC, SVETISLAV",
+"cb": "SARRE, FREDERIC",
+"ka": "WCT",
+"kb": "WCS"
+},
+"28": {
+"ca": "BONICIOLLI, MATTEO",
+"cb": "SAKOTA, DRAGAN",
+"ka": "JZO",
+"kb": "WBG"
+},
+"29": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "ATAMAN, ERGIN",
+"ka": "WAW",
+"kb": "WCL"
+},
+"3": {
+"ca": "REPESA, JASMIN",
+"cb": "SAKOTA, DRAGAN",
+"ka": "WCD",
+"kb": "WBG"
+},
+"30": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "BLATT, DAVID",
+"ka": "WBC",
+"kb": "WBB"
+},
+"31": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "BRAZYS, ALGIRDAS",
+"ka": "WBS",
+"kb": "WAA"
+},
+"32": {
+"ca": "MAHORIC, TOMO",
+"cb": "DUROVIC, VLADE",
+"ka": "WCR",
+"kb": "WCP"
+},
+"33": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WBH",
+"kb": "WBA"
+},
+"34": {
+"ca": "IMBRODA, JAVIER",
+"cb": "WINNICKI, JACEK",
+"ka": "WCM",
+"kb": "WDO"
+},
+"35": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "HERVE, PHILIPPE",
+"ka": "WCO",
+"kb": "WCQ"
+},
+"36": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WAG",
+"kb": "WCJ"
+},
+"37": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "MUTAPCIC, EMIR",
+"ka": "WBG",
+"kb": "WBT"
+},
+"38": {
+"ca": "SARRE, FREDERIC",
+"cb": "BONICIOLLI, MATTEO",
+"ka": "WCS",
+"kb": "JZO"
+},
+"39": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "PESIC, SVETISLAV",
+"ka": "WBU",
+"kb": "WCT"
+},
+"4": {
+"ca": "",
+"cb": "BONICIOLLI, MATTEO",
+"ka": "",
+"kb": "JZO"
+},
+"40": {
+"ca": "MESSINA, ETTORE",
+"cb": "REPESA, JASMIN",
+"ka": "WAF",
+"kb": "WCD"
+},
+"41": {
+"ca": "DUROVIC, VLADE",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WCP",
+"kb": "WAW"
+},
+"42": {
+"ca": "BRAZYS, ALGIRDAS",
+"cb": "MAHORIC, TOMO",
+"ka": "WAA",
+"kb": "WCR"
+},
+"43": {
+"ca": "BLATT, DAVID",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WBB",
+"kb": "WBS"
+},
+"44": {
+"ca": "ATAMAN, ERGIN",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCL",
+"kb": "WBC"
+},
+"45": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WCJ",
+"kb": "WBH"
+},
+"46": {
+"ca": "HERVE, PHILIPPE",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WCQ",
+"kb": "WAG"
+},
+"47": {
+"ca": "IMBRODA, JAVIER",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WCM",
+"kb": "WCO"
+},
+"48": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "WINNICKI, JACEK",
+"ka": "WBA",
+"kb": "WDO"
+},
+"49": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "REPESA, JASMIN",
+"ka": "WBT",
+"kb": "WCD"
+},
+"5": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "BLATT, DAVID",
+"ka": "WAW",
+"kb": "WBB"
+},
+"50": {
+"ca": "PESIC, SVETISLAV",
+"cb": "MESSINA, ETTORE",
+"ka": "WCT",
+"kb": "WAF"
+},
+"51": {
+"ca": "BONICIOLLI, MATTEO",
+"cb": "MAHMUTI, OKTAY",
+"ka": "JZO",
+"kb": "WBU"
+},
+"52": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "SARRE, FREDERIC",
+"ka": "WBG",
+"kb": "WCS"
+},
+"53": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WAW",
+"kb": "WBC"
+},
+"54": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "ATAMAN, ERGIN",
+"ka": "WBS",
+"kb": "WCL"
+},
+"55": {
+"ca": "MAHORIC, TOMO",
+"cb": "BLATT, DAVID",
+"ka": "WCR",
+"kb": "WBB"
+},
+"56": {
+"ca": "DUROVIC, VLADE",
+"cb": "BRAZYS, ALGIRDAS",
+"ka": "WCP",
+"kb": "WAA"
+},
+"57": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "WINNICKI, JACEK",
+"ka": "WBH",
+"kb": "WDO"
+},
+"58": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WCO",
+"kb": "WBA"
+},
+"59": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "IMBRODA, JAVIER",
+"ka": "WAG",
+"kb": "WCM"
+},
+"6": {
+"ca": "ATAMAN, ERGIN",
+"cb": "BRAZYS, ALGIRDAS",
+"ka": "WCL",
+"kb": "WAA"
+},
+"60": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "HERVE, PHILIPPE",
+"ka": "WCJ",
+"kb": "WCQ"
+},
+"61": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "SARRE, FREDERIC",
+"ka": "WBT",
+"kb": "WCS"
+},
+"62": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "SAKOTA, DRAGAN",
+"ka": "WBU",
+"kb": "WBG"
+},
+"63": {
+"ca": "MESSINA, ETTORE",
+"cb": "BONICIOLLI, MATTEO",
+"ka": "WAF",
+"kb": "JZO"
+},
+"64": {
+"ca": "REPESA, JASMIN",
+"cb": "PESIC, SVETISLAV",
+"ka": "WCD",
+"kb": "WCT"
+},
+"65": {
+"ca": "IVANOVIC, DUSKO",
+"cb": "BRAZYS, ALGIRDAS",
+"ka": "WAW",
+"kb": "WAA"
+},
+"66": {
+"ca": "BLATT, DAVID",
+"cb": "DUROVIC, VLADE",
+"ka": "WBB",
+"kb": "WCP"
+},
+"67": {
+"ca": "ATAMAN, ERGIN",
+"cb": "MAHORIC, TOMO",
+"ka": "WCL",
+"kb": "WCR"
+},
+"68": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WBC",
+"kb": "WBS"
+},
+"69": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "HERVE, PHILIPPE",
+"ka": "WBH",
+"kb": "WCQ"
+},
+"7": {
+"ca": "OBRADOVIC, ZELJKO",
+"cb": "DUROVIC, VLADE",
+"ka": "WBC",
+"kb": "WCP"
+},
+"70": {
+"ca": "IMBRODA, JAVIER",
+"cb": "SUBOTIC , SLOBODAN",
+"ka": "WCM",
+"kb": "WCJ"
+},
+"71": {
+"ca": "TANJEVIC, BOGDAN",
+"cb": "IVKOVIC, DUSAN",
+"ka": "WBA",
+"kb": "WAG"
+},
+"72": {
+"ca": "WINNICKI, JACEK",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WDO",
+"kb": "WCO"
+},
+"73": {
+"ca": "PESIC, SVETISLAV",
+"cb": "MUTAPCIC, EMIR",
+"ka": "WCT",
+"kb": "WBT"
+},
+"74": {
+"ca": "REPESA, JASMIN",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WCD",
+"kb": "WDQ"
+},
+"75": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "MESSINA, ETTORE",
+"ka": "WBG",
+"kb": "WAF"
+},
+"76": {
+"ca": "SARRE, FREDERIC",
+"cb": "MAHMUTI, OKTAY",
+"ka": "WCS",
+"kb": "WBU"
+},
+"77": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WBS",
+"kb": "WAW"
+},
+"78": {
+"ca": "MAHORIC, TOMO",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCR",
+"kb": "WBC"
+},
+"79": {
+"ca": "DUROVIC, VLADE",
+"cb": "ATAMAN, ERGIN",
+"ka": "WCP",
+"kb": "WCL"
+},
+"8": {
+"ca": "MALJKOVIC, BOZIDAR",
+"cb": "MAHORIC, TOMO",
+"ka": "WBS",
+"kb": "WCR"
+},
+"80": {
+"ca": "SIREIKA, ANTANAS",
+"cb": "BLATT, DAVID",
+"ka": "WDR",
+"kb": "WBB"
+},
+"81": {
+"ca": "ONGOREN, MEVLUT",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WCO",
+"kb": "WBH"
+},
+"82": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "WINNICKI, JACEK",
+"ka": "WAG",
+"kb": "WDO"
+},
+"83": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WCJ",
+"kb": "WBA"
+},
+"84": {
+"ca": "HERVE, PHILIPPE",
+"cb": "IMBRODA, JAVIER",
+"ka": "WCQ",
+"kb": "WCM"
+},
+"85": {
+"ca": "MAHMUTI, OKTAY",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WBU",
+"kb": "WDQ"
+},
+"86": {
+"ca": "SARRE, FREDERIC",
+"cb": "MESSINA, ETTORE",
+"ka": "WCS",
+"kb": "WAF"
+},
+"87": {
+"ca": "SAKOTA, DRAGAN",
+"cb": "PETROVIC, ALEKSANDR",
+"ka": "WBG",
+"kb": "WDQ"
+},
+"88": {
+"ca": "REPESA, JASMIN",
+"cb": "PESIC, SVETISLAV",
+"ka": "WCD",
+"kb": "WCT"
+},
+"89": {
+"ca": "BLATT, DAVID",
+"cb": "IVANOVIC, DUSKO",
+"ka": "WBB",
+"kb": "WAW"
+},
+"9": {
+"ca": "VUJOSEVIC, DUSKO",
+"cb": "BRAZYS, ALGIRDAS",
+"ka": "WBH",
+"kb": "WAA"
+},
+"90": {
+"ca": "SIREIKA, ANTANAS",
+"cb": "ATAMAN, ERGIN",
+"ka": "WDR",
+"kb": "WCL"
+},
+"91": {
+"ca": "DUROVIC, VLADE",
+"cb": "OBRADOVIC, ZELJKO",
+"ka": "WCP",
+"kb": "WBC"
+},
+"92": {
+"ca": "MAHORIC, TOMO",
+"cb": "MALJKOVIC, BOZIDAR",
+"ka": "WCR",
+"kb": "WBS"
+},
+"93": {
+"ca": "IMBRODA, JAVIER",
+"cb": "VUJOSEVIC, DUSKO",
+"ka": "WCM",
+"kb": "WBH"
+},
+"94": {
+"ca": "HERVE, PHILIPPE",
+"cb": "TANJEVIC, BOGDAN",
+"ka": "WCQ",
+"kb": "WBA"
+},
+"95": {
+"ca": "SUBOTIC , SLOBODAN",
+"cb": "WINNICKI, JACEK",
+"ka": "WCJ",
+"kb": "WDO"
+},
+"96": {
+"ca": "IVKOVIC, DUSAN",
+"cb": "ONGOREN, MEVLUT",
+"ka": "WAG",
+"kb": "WCO"
+},
+"97": {
+"ca": "MUTAPCIC, EMIR",
+"cb": "REPESA, JASMIN",
+"ka": "WBT",
+"kb": "WCD"
+},
+"98": {
+"ca": "PESIC, SVETISLAV",
+"cb": "SAKOTA, DRAGAN",
+"ka": "WCT",
+"kb": "WBG"
+},
+"99": {
+"ca": "PETROVIC, ALEKSANDR",
+"cb": "SARRE, FREDERIC",
+"ka": "WDQ",
+"kb": "WCS"
+}
+}

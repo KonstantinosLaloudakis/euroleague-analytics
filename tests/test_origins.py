@@ -7,7 +7,7 @@ import pytest
 
 import origins
 import player_games
-from season_config import COMPLETED_SEASONS
+from season_config import ALL_SEASONS, COMPLETED_SEASONS
 
 CACHE = os.path.join(os.path.dirname(__file__), '..', 'data_cache')
 
@@ -87,7 +87,7 @@ def test_every_country_has_a_name(people):
 
 
 def test_every_club_of_every_season_has_a_country():
-    files = glob.glob(os.path.join(CACHE, 'player_games_*.csv'))
+    files = player_games.of_seasons(glob.glob(os.path.join(CACHE, 'player_games_*.csv')), ALL_SEASONS)
     clubs = {t for f in files for t in pd.read_csv(f, usecols=['team'])['team']}
     assert clubs and not clubs - set(origins.CLUBS)
 

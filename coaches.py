@@ -24,6 +24,22 @@ CORRECTIONS = {
     (2007, 22): {'ka': '', 'ca': ''},   # Roanne - Partizan: lists Partizan's Vujosevic for both teams
     # Khimki - Efes: no coach listed; both coached their team in every game around it
     (2018, 21): {'ka': '001869', 'ca': 'BARTZOKAS, GEORGIOS', 'kb': 'WCL', 'cb': 'ATAMAN, ERGIN'},
+    # the two coaches are on each other's sides
+    (2000, 159): {'ka': 'WAB', 'ca': 'RECALCATI, CARLO', 'kb': 'WAF', 'cb': 'MESSINA, ETTORE'},   # Fortitudo - Virtus
+    (2004, 140): {'ka': 'CAA', 'ca': 'GERSHON, PINI', 'kb': 'BVS', 'cb': 'KATSIKARIS, FOTIS'},     # Maccabi - AEK
+    # one coach listed for several teams of one round: left unknown where it is not that coach's own team
+    (2002, 9): {'kb': '', 'cb': ''},      # Real Madrid: Brazys, who coached Zalgiris
+    (2002, 10): {'kb': '', 'cb': ''},     # ASVEL: the same
+    (2002, 12): {'ka': '', 'ca': ''},     # Ulker: the same
+    (2002, 85): {'kb': '', 'cb': ''},     # ALBA: Petrovic, who coached Cibona that day
+    (2003, 14): {'kb': '', 'cb': ''},     # Cibona: Messina, who coached Treviso that day
+    # a player's code listed as the coach, and not among the league's coaches
+    **{(2004, gc): {'ka': '', 'ca': ''} for gc in (23, 46)},                    # Baskonia: Alfonso Reyes
+    **{(2004, gc): {'ka': '', 'ca': ''} for gc in (29, 53)},                    # Pesaro: Arturas Karnisovas
+    **{(2004, gc): {'kb': '', 'cb': ''} for gc in (17, 41)},
+    # Real Madrid: Michael Polite, 18 games
+    **{(2004, gc): {'ka': '', 'ca': ''} for gc in (40, 63, 100, 109, 134, 159, 172, 187, 212)},
+    **{(2004, gc): {'kb': '', 'cb': ''} for gc in (25, 50, 75, 86, 124, 147, 180, 196, 203)},
 }
 
 # Reviewed: code -> display name. The league's listed name varies between feeds and seasons for these.

@@ -10,8 +10,8 @@ import os
 PATH = os.path.join('data_cache', 'origins.json')
 
 # the league's codes for the same country
-ALIASES = {'UK ': 'GBR', 'ENG': 'GBR', 'SCO': 'GBR', 'IVO': 'CIV', 'ZAI': 'COD'}
-UNKNOWN = {'YUG'}       # says nothing about today's country
+ALIASES = {'UK ': 'GBR', 'ENG': 'GBR', 'SCO': 'GBR', 'IVO': 'CIV', 'ZAI': 'COD', 'FYR': 'MKD'}
+UNKNOWN = {'YUG', 'NAT'}    # say nothing about today's country
 
 # club -> the countries whose players are local. A club not listed here needs an entry before the page can be built.
 CLUBS = {club: {country} for country, clubs in {
@@ -150,7 +150,7 @@ BIRTHS = {
 }
 
 COUNTRIES = {
-    'ALB': 'Albania', 'AND': 'Andorra', 'ANG': 'Angola', 'ARG': 'Argentina', 'AUS': 'Australia', 'AUT': 'Austria',
+    'ALB': 'Albania', 'ALG': 'Algeria', 'AND': 'Andorra', 'ANG': 'Angola', 'ARG': 'Argentina', 'AUS': 'Australia', 'AUT': 'Austria',
     'AZE': 'Azerbaijan', 'BAH': 'Bahamas', 'BEL': 'Belgium', 'BEN': 'Benin', 'BIH': 'Bosnia and Herzegovina',
     'BIZ': 'Belize', 'BLR': 'Belarus', 'BRA': 'Brazil', 'BUL': 'Bulgaria', 'BUR': 'Burkina Faso',
     'CAF': 'Central African Republic', 'CAM': 'Cambodia', 'CAN': 'Canada', 'CGO': 'Congo', 'CHA': 'Chad',
@@ -161,7 +161,7 @@ COUNTRIES = {
     'GUY': 'Guyana', 'HAI': 'Haiti', 'HUN': 'Hungary', 'IRI': 'Iran', 'IRL': 'Ireland', 'IRQ': 'Iraq', 'ISL': 'Iceland',
     'ISR': 'Israel', 'ITA': 'Italy', 'JAM': 'Jamaica', 'KAZ': 'Kazakhstan', 'KOS': 'Kosovo', 'LAT': 'Latvia', 'LTU': 'Lithuania',
     'LUX': 'Luxembourg', 'MDA': 'Moldova', 'MEX': 'Mexico', 'MKD': 'North Macedonia', 'MLI': 'Mali', 'MNE': 'Montenegro',
-    'MON': 'Monaco', 'NED': 'Netherlands', 'NGR': 'Nigeria', 'NIG': 'Niger', 'NZL': 'New Zealand', 'POL': 'Poland',
+    'MON': 'Monaco', 'NED': 'Netherlands', 'NGR': 'Nigeria', 'NIG': 'Niger', 'NZL': 'New Zealand', 'PAN': 'Panama', 'POL': 'Poland',
     'POR': 'Portugal', 'PUR': 'Puerto Rico', 'ROU': 'Romania', 'RSA': 'South Africa', 'RUS': 'Russia',
     'SEN': 'Senegal', 'SEY': 'Seychelles', 'SLE': 'Sierra Leone', 'SLO': 'Slovenia', 'SRB': 'Serbia',
     'SSD': 'South Sudan', 'SUD': 'Sudan', 'SUI': 'Switzerland', 'SVK': 'Slovakia', 'SWE': 'Sweden',
