@@ -2,6 +2,7 @@ import os
 import sys
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from player_games import (COLUMNS, FORFEITS, STAT_COLUMNS, fix_team, game_rows, normalize_player_id, parse_minutes,
@@ -151,12 +152,16 @@ def test_the_forfeits_are_listed():
     assert FORFEITS == {(2001, 264), (2003, 200)}
 
 
-def test_unknown_starters():
-    """A team-game with fewer than five starters: nobody can say which of the others started."""
+@pytest.mark.parametrize('marked, unknown', [
+    (4, [False] * 4 + [True] * 8),      # nobody can say which of the others started
+    (5, [False] * 12),
+    (6, [True] * 12),                   # too many marks: none of them can be trusted
+    (11, [True] * 12),
+])
+def test_unknown_starters(marked, unknown):
     rows = [{'season': 2001, 'gamecode': 1, 'team': team, 'starter': i < starters}
-            for team, starters in (('AAA', 4), ('BBB', 5)) for i in range(7)]
-    out = unknown_starters(pd.DataFrame(rows))
-    assert list(out) == [False] * 4 + [True] * 3 + [False] * 7
+            for team, starters in (('AAA', marked), ('BBB', 5)) for i in range(12)]
+    assert list(unknown_starters(pd.DataFrame(rows))) == unknown + [False] * 12
 
 
 def _v2(points, listed):

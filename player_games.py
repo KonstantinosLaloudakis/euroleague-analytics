@@ -86,11 +86,11 @@ def fix_team(season, code):
 
 
 def unknown_starters(games):
-    """Rows of a player-games frame not marked as starter in a team-game that has fewer than five starters: whether
-    they started is not known (old box scores)."""
+    """Rows of a player-games frame for which whether the player started is not known (old box scores): in a team-game
+    with fewer than five marked starters the unmarked rows, with more than five all of its rows, marked or not."""
     starter = games['starter'].astype(bool)
     starters = starter.groupby([games['season'], games['gamecode'], games['team']]).transform('sum')
-    return ~starter & (starters < 5)
+    return (~starter & (starters < 5)) | (starters > 5)
 
 
 def of_seasons(paths, seasons):

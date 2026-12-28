@@ -9,7 +9,7 @@
 - **Final scores match** in all 1,561 games with a box score.
 - **Champions match** in all seven seasons.
 - **Win-loss records match** the official group tables.
-- **One thing to decide before the starts and coaching figures are shown:** some teams have more than five starters marked (below).
+- **Starter marks are faulty in some games:** some teams have fewer or more than five (below). We treat these as unknown.
 
 ## Per season
 
@@ -28,10 +28,10 @@
 ## Gaps and faults in the league's data
 
 - **Forfeits:** 2001-02 game 264 (Maccabi - Ulker 2-0) and 2003-04 game 200 (Maccabi - Valencia 20-0). They count in the standings only.
-- **Two games where the players' points miss the final score.** A player has points but no playing time, so he has no row. The league's season statistics leave the points out too.
+- **Two games where the players' points miss the final score.** A player has points but no playing time, so there is no row for that player. The league's season statistics leave the points out too.
   - 2000-01 game 132: David Scott Evans, 1 point.
   - 2003-04 game 34: Pedro Llompart, 2 points.
-- **Starters:** 298 are missing. In 48 team-games more than five are marked, sometimes the whole team (128 too many). Those marks are wrong, and we do not know who started. Nothing handles this yet.
+- **Starters:** 298 are missing. In 48 team-games more than five are marked, sometimes the whole team (128 too many). Those marks are wrong and we do not know who started, so all of that team's marks in the game are treated as unknown.
 - **Coaches:** unknown where the league gives none, and in games where it gives a wrong one:
   - 2000-01 game 159 and 2004-05 game 140: the two coaches were on each other's sides. Swapped back.
   - 2002-03 games 9, 10, 12: Brazys (Zalgiris) listed for Real Madrid, ASVEL and Ulker too.
