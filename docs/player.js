@@ -375,7 +375,7 @@ const GC_COLS = [
     ['Opp',  g => `<span class="gc-opp-cell">${gcOpp(g)}</span>`, g => g.opp],
     ['Res',  g => `<span class="${g.won === 1 ? 'gc-win' : 'gc-loss'}">${g.won === 1 ? 'W' : 'L'} ${g.tp}-${g.op}</span>`,
              g => (g.won === 1 ? 1000 : -1000) + (g.tp - g.op)],
-    ['GS',   g => g.st == null ? '<span title="Starters unknown">\u2013</span>' : g.st === 1 ? '\u2713' : '', g => g.st ?? -1],
+    ['GS',   g => g.st == null ? UNKNOWN_STARTER : g.st === 1 ? '\u2713' : '', g => g.st ?? -1],
     ['MIN',  g => gcMinutes(g.min), g => g.min],
     ['PTS',  g => g.pts, g => g.pts],
     ['2P',   g => `${g.fg2m}-${g.fg2a}`, g => g.fg2m],

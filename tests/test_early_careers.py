@@ -8,9 +8,9 @@ import pandas as pd
 
 import build_player_pages
 import player_games
-from fetch_player_career_stats import build_name_index, normalize_name
-from player_pages import _cell, records_rankings
-from season_config import FIRST_SEASON, season_label
+from fetch_player_career_stats import build_name_index, normalize_name, since_first_season
+from player_pages import _cell, protect_later_names, records_rankings
+from season_config import ALL_SEASONS, season_label
 from tests.test_build_player_pages import _setup
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,12 +121,63 @@ def test_built_careers_reach_back_to_2000():
 
 def test_built_name_links_go_where_they_went_without_the_early_seasons():
     players = _load('player_career_stats.json')['players']
-    later = {}
-    for code, p in players.items():
-        seasons = [s for s in p['seasons'] if int(s['season_code'][1:]) >= FIRST_SEASON]
-        if seasons:
-            later[code] = {**p, 'seasons': seasons}
+    later = since_first_season(players)
     assert len(later) < len(players)
     before, _ = build_name_index(later)
     index = _load('player_index.json')
     assert {n: index.get(n) for n in before} == before
+
+
+def test_a_later_box_score_spelling_is_not_taken_by_an_early_career():
+    players = {'NEW': _player(2022, name='BROWN III, JOHN'), 'OLD': _player(2002, name='BROWN, JOHN')}
+    games = pd.DataFrame({'season': [2002, 2022], 'player_name': ['BROWN, JOHN'] * 2, 'player_id': ['OLD', 'NEW']})
+    index, _ = build_name_index(players)
+    assert protect_later_names(index, players, games) == {'BROWN, JOHN': 'NEW', 'BROWN III, JOHN': 'NEW'}
+
+
+def test_a_later_spelling_the_index_lacks_is_added():
+    players = {'NEW': _player(2022, name='BROWN III, JOHN')}
+    games = pd.DataFrame({'season': [2022], 'player_name': ['Brown, John'], 'player_id': ['NEW']})
+    assert protect_later_names({'BROWN III, JOHN': 'NEW'}, players, games)['BROWN, JOHN'] == 'NEW'
+
+
+def test_a_spelling_two_later_players_share_never_leads_to_an_early_career():
+    players = {'A': _player(2022, name='A'), 'B': _player(2023, name='B'), 'OLD': _player(2002)}
+    games = pd.DataFrame({'season': [2022, 2023], 'player_name': ['DOE, JOHN'] * 2, 'player_id': ['A', 'B']})
+    assert protect_later_names({'DOE, JOHN': 'OLD'}, players, games) == {}
+    assert protect_later_names({'DOE, JOHN': 'B'}, players, games) == {'DOE, JOHN': 'B'}
+    assert protect_later_names({}, players, games) == {}
+
+
+def test_build_gives_a_later_spelling_to_the_later_player(tmp_path):
+    kw = _setup(tmp_path, [{'player_id': 'P1', 'player_name': 'DOE JR, JOHN'},
+                           {'season': 2002, 'player_id': 'OLD', 'player_name': 'DOE JR, JOHN', 'date': '2002-10-20'}])
+    games = pd.read_csv(tmp_path / 'cache' / 'player_games_2008.csv', dtype=player_games.DTYPES)
+    games[games['season'] == 2002].to_csv(tmp_path / 'cache' / 'player_games_2002.csv', index=False)
+    games[games['season'] == 2008].to_csv(tmp_path / 'cache' / 'player_games_2008.csv', index=False)
+    build_player_pages.build(**kw)
+    index = json.loads((tmp_path / 'index.json').read_text(encoding='utf-8'))
+    assert index['DOE JR, JOHN'] == 'P1'
+
+
+def _lineup_names():
+    names = set()
+    for path in glob.glob(str(ROOT / 'docs' / 'data' / 'lineups' / '*.json')):
+        for rows in json.loads(Path(path).read_text(encoding='utf-8')).values():
+            if isinstance(rows, list):
+                for r in (r for r in rows if isinstance(r, dict)):
+                    players = r.get('players') or []
+                    names.update(players if isinstance(players, list) else [players])
+    return {normalize_name(n) for n in names}
+
+
+def test_built_names_of_later_games_never_lead_to_an_early_career():
+    players = _load('player_career_stats.json')['players']
+    early = players.keys() - since_first_season(players).keys()
+    index = _load('player_index.json')
+    box = set()
+    for path in player_games.of_seasons(glob.glob(str(ROOT / 'data_cache' / 'player_games_*.csv')), ALL_SEASONS):
+        box |= {normalize_name(n) for n in pd.read_csv(path, usecols=['player_name'])['player_name']}
+    lineups = _lineup_names()
+    assert early and box and lineups
+    assert {n: index[n] for n in box | lineups if index.get(n) in early} == {}

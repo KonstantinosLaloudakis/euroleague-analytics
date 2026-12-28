@@ -1,6 +1,7 @@
 /* Table HTML for the Game Finder: games, grouped, streaks and the games of one streak. No DOM, no fetch.
    `h` supplies what the page knows: esc(text), playerLink(code), playerName(code) (markup), playerText(code),
-   teamLogo(code), teamText(code) and teamLink(code, season, html).
+   teamLogo(code), teamText(code), teamLink(code, season, html), hasReplay(season), unknownStarter (markup),
+   firstPbp and seasonLabel(season).
    Defines one browser global, FinderTables; also exported for Node. */
 
 (function () {
@@ -35,7 +36,6 @@
     return h.hasReplay(r.season) ? '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' +
       date + '</a>' : date;
   }
-  const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
 
   // The opponent with "@" for an away game; nobody is away at a Final Four.
   function oppCell(r, h) {
@@ -77,7 +77,7 @@
       ];
     const res = { key: 'won', label: 'Result', left: true, sortable: true, html: r => result(r, h) };
     const playing = team ? [] : [
-      { key: 'st', label: 'GS', sortable: true, html: r => (r.st == null ? UNKNOWN_STARTER : r.st ? '\u2713' : '') },
+      { key: 'st', label: 'GS', sortable: true, html: r => (r.st == null ? h.unknownStarter : r.st ? '\u2713' : '') },
       { key: 'min', label: 'MIN', sortable: true, html: r => fmtMin(r.sec) },
     ];
     return [date].concat(who, res, playing, base.concat(extra).map(k => statColumn(k, s, h)));

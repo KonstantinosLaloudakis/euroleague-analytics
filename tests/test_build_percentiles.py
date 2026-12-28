@@ -90,3 +90,11 @@ def test_dashboard_current_adds_impact(tmp_path):
     assert cur['peers']['position'] == {'Guard': 1, 'Forward': 1}
     p = cur['players']['001']
     assert p['pos'] == 'Guard' and p['iv'][0] == 1.0 and 'is' in p and 'p' in p
+
+
+def test_a_retired_namesake_does_not_stop_an_alias(tmp_path):
+    kw = _setup(tmp_path, career={'P009': {'name': 'NINE, PLAYER', 'seasons': [{'season_code': f'E{CURRENT_SEASON}'}]},
+                                  'OLD': {'name': 'NINE, PLAYER', 'seasons': [{'season_code': 'E2001'}]}})
+    build_percentiles.main(**kw)
+    players = _load(tmp_path, CURRENT_SEASON)['players']
+    assert 'P009' in players and 'B9' not in players

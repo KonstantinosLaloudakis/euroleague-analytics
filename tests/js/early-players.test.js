@@ -13,7 +13,10 @@ const row = o => Object.assign({
 }, o);
 const search = o => Object.assign(FC.decodeSearch('', [2000, 2004, 2007, 2020], 2020), { from: 2000, to: 2020 }, o);
 const cond = (stat, op, val) => ({ stat, op, val });
+const constants = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/constants.js'), 'utf8');
+const UNKNOWN_STARTER = require('node:vm').runInNewContext(constants.match(/^const UNKNOWN_STARTER = (.*);/m)[1]);
 const h = {
+  unknownStarter: UNKNOWN_STARTER,
   esc: PN.escape, playerLink: c => c, playerName: c => c, playerText: c => c, teamLogo: () => '', teamText: c => c,
   teamLink: (c, s, html) => html, seasonLabel: y => y + '-' + String(y + 1).slice(-2),
   hasReplay: s => s >= 2007, firstPbp: 2007,
@@ -62,6 +65,8 @@ test('an unknown starter shows a dash with a title', () => {
   const table = st => FT.gamesTable([row({ st })], search(), { key: 'date', dir: 'desc' }, 10, h);
   assert.ok(table(null).includes('<span title="Starters unknown">\u2013</span>'));
   assert.ok(!table(0).includes('Starters unknown'));
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/finder.js'), 'utf8');
+  assert.match(page, /unknownStarter: UNKNOWN_STARTER,/);
 });
 
 test('a plus-minus search that starts earlier says what it covers', () => {
@@ -151,6 +156,26 @@ test('Careers: the player count line takes its seasons from the index', async ()
 test('Compare: percentiles offer the seasons from 2007-08', async () => {
   const p = await open({ page: 'compare.html', body: 'compare-heroes', busy: false }, '?a=ZZZ');
   assert.deepEqual(p.global.pctSeasons(career([season(2008), season(2004)])).map(s => s.season_code), ['E2008']);
+});
+
+// Navarro played on both sides of 2007-08, Bodiroga only before it.
+const compare = q => open({ page: 'compare.html', body: 'compare-heroes', busy: false }, q);
+const NONE = /Percentiles start in 2007-08, so there are none for ([^<]*)\./;
+
+test('Compare: a player from before 2007-08 does not take the other\u2019s percentiles away', async () => {
+  for (const q of ['?a=ADI&b=APN', '?a=APN&b=ADI']) {
+    const html = (await compare(q)).el('compare-pct').innerHTML;
+    assert.equal(html.match(NONE)[1], 'Dejan Bodiroga', q);
+    assert.match(html, /class="pct-card"><div class="pct-head">/, q);
+    assert.match(html, />Juan Carlos Navarro<\/div>/, q);
+    assert.equal(html.match(/data-pct-slot=/g).length, 1, q);
+  }
+});
+
+test('Compare: two players from before 2007-08 get the sentence and no card', async () => {
+  const html = (await compare('?a=APN&b=APN')).el('compare-pct').innerHTML;
+  assert.equal(html.match(NONE)[1], 'Dejan Bodiroga');
+  assert.doesNotMatch(html, /pct-rows|data-pct-slot|data-pct-mode/);
 });
 
 /* ---------- Records ---------- */

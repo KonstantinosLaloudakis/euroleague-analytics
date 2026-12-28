@@ -8,6 +8,7 @@ import pandas as pd
 import percentiles as P
 from build_player_pages import _dump, _write_if_changed
 from player_games import DTYPES, of_seasons
+from fetch_player_career_stats import since_first_season
 from player_pages import find_aliases
 from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON, season_label
 
@@ -31,7 +32,7 @@ def main(csv_glob='data_cache/player_games_*.csv', career_path='docs/data/curren
 
     career = (_load_json(career_path) or {}).get('players', {})
     latest = games.sort_values(['date', 'gamecode'], kind='stable').groupby('player_id')['player_name'].last()
-    aliases = find_aliases(latest.to_dict(), career)
+    aliases = find_aliases(latest.to_dict(), since_first_season(career))   # not the retired names
     games['player_id'] = games['player_id'].map(lambda c: aliases.get(c, c))
 
     totals = P.season_totals(games)

@@ -47,6 +47,7 @@
     seasonLabel: y => seasonLabel(y),
     hasReplay: y => hasReplay(y),
     firstPbp: FIRST_PBP_SEASON,
+    unknownStarter: UNKNOWN_STARTER,
     annulled: {},              // season -> codes of the clubs whose games the league annulled
   };
 

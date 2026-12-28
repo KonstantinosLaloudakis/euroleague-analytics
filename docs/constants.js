@@ -215,6 +215,8 @@ const FIRST_PBP_SEASON = 2007;
 const SERIES_FINAL = 2000;      // a final series instead of a Final Four
 function hasReplay(season) { return season >= FIRST_PBP_SEASON; }
 function hasFinalFour(season) { return season !== SERIES_FINAL; }
+// In a table of games, where the box score does not say who started.
+const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
 function isEmptyData(v) {
     if (v == null) return true;
     if (Array.isArray(v)) return v.length === 0;

@@ -10,9 +10,9 @@ import pytest
 
 import fetch_birth_dates
 import player_games
-from fetch_player_career_stats import OUT_FULL, normalize_name
+from fetch_player_career_stats import OUT_FULL, normalize_name, since_first_season
 from player_games import DTYPES, FORFEITS, NAMESAKES, SCORE_DIFFERENCES
-from season_config import ALL_SEASONS, EARLY_SEASONS, FIRST_SEASON
+from season_config import ALL_SEASONS, EARLY_SEASONS
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 CACHE = os.path.join(ROOT, 'data_cache')
@@ -100,9 +100,8 @@ def _names(seasons):
 def test_a_new_player_with_a_known_name_is_another_person():
     """Without an entry in NAMESAKES the Careers page would add such a player's games to the other one's career."""
     old, later = _names(EARLY_SEASONS), _names(ALL_SEASONS)
-    for code, p in _json(*OUT_FULL.split(os.sep))['players'].items():
-        if any(int(s['season_code'][1:]) >= FIRST_SEASON for s in p['seasons']):   # the file holds the early careers too
-            later.setdefault(code, set()).add(normalize_name(p['name']))
+    for code, p in since_first_season(_json(*OUT_FULL.split(os.sep))['players']).items():   # it holds early careers too
+        later.setdefault(code, set()).add(normalize_name(p['name']))
     born = fetch_birth_dates.load(os.path.join(CACHE, 'birth_dates.json'))
     shared = [(code, other) for code in sorted(set(old) - set(later))
               for other, names in later.items() if other != code and names & old[code]]

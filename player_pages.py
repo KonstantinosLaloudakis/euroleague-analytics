@@ -9,9 +9,10 @@ import pandas as pd
 import clubs
 import coach_pages
 from fetch_player_career_stats import (
-    build_name_index, career_summary, normalize_name, season_label,
+    build_name_index, career_summary, normalize_name, season_label, since_first_season,
 )
 from player_games import NAMESAKES
+from season_config import FIRST_SEASON
 
 GAME_COLS = ['gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'min', 'pts',
              'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov',
@@ -86,6 +87,25 @@ def find_aliases(box_codes_names, career_players):
         if target is not None:
             aliases[code] = target
     return aliases
+
+
+def protect_later_names(name_to_code, players, games):
+    """The name index, where a name the box scores carry since FIRST_SEASON never leads to a career that ended before it:
+    the feeds can spell a later player unlike the career file does. A name that is missing or held by such a career goes
+    to the later code, and is left out when several later codes share it."""
+    early = players.keys() - since_first_season(players).keys()
+    later = games[games['season'] >= FIRST_SEASON]
+    codes = {}
+    for name, code in zip(later['player_name'], later['player_id']):
+        codes.setdefault(normalize_name(name), set()).add(code)
+    index = dict(name_to_code)
+    for name, found in codes.items():
+        if name not in index or index[name] in early:
+            if len(found) == 1:
+                index[name] = next(iter(found))
+            else:
+                index.pop(name, None)
+    return index
 
 
 def fill_gaps(career_players, games, team_names_by_season):

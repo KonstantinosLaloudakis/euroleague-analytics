@@ -82,6 +82,16 @@ def career_summary(seasons):
     return career
 
 
+def _last_season(p):
+    """The last season of a career; one without season rows counts as FIRST_SEASON."""
+    return max((int(s['season_code'][1:]) for s in p.get('seasons') or []), default=FIRST_SEASON)
+
+
+def since_first_season(players):
+    """The careers that reach FIRST_SEASON or later: the only ones a feed of those seasons can mean."""
+    return {code: p for code, p in players.items() if _last_season(p) >= FIRST_SEASON}
+
+
 def build_name_index(players):
     """normalized name -> code and the set of colliding names. On a collision the later listed player wins, but one whose
     career ended before FIRST_SEASON never takes the name from a later career, and of two such the later career wins."""
@@ -90,8 +100,7 @@ def build_name_index(players):
     ranks = {}
     for code, p in players.items():
         key = normalize_name(p['name'])
-        last = max((int(s['season_code'][1:]) for s in p.get('seasons') or []), default=FIRST_SEASON)
-        rank = min(last, FIRST_SEASON)       # every career from FIRST_SEASON on ranks the same
+        rank = min(_last_season(p), FIRST_SEASON)       # every career from FIRST_SEASON on ranks the same
         if key in name_to_code and name_to_code[key] != code:
             collisions.add(key)
             if rank < ranks[key]:

@@ -13,7 +13,7 @@ from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary,
 )
 from player_pages import (
-    fill_gaps, find_aliases, finder_season, finder_team_season, game_file, records_rankings,
+    fill_gaps, find_aliases, finder_season, finder_team_season, game_file, protect_later_names, records_rankings,
 )
 from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON
 
@@ -188,7 +188,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     report['taken_over_names'] = sorted(
         n for n in api_collisions
         if name_to_code.get(n) in created)
-    _write_if_changed(index_path, _dump(name_to_code))
+    _write_if_changed(index_path, _dump(protect_later_names(name_to_code, new_players, games)))
 
     current_rows = schedules.get(CURRENT_SEASON)
     if current_rows is None:
