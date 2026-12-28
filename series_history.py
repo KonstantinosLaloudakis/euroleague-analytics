@@ -6,7 +6,6 @@ team that hosted game 1 (for one game: the home team on paper).
 """
 import coach_pages
 import season_formats
-from season_config import FIRST_SEASON
 
 EARLIER = ('RS', 'TS')      # regular season and, until 2015-16, the Top 16
 BEST_OF_5_WINS = 3
@@ -91,16 +90,25 @@ def _winner(games, need):
     return games[0]['home'] if wins[0] >= need else games[0]['away'] if wins[1] >= need else None
 
 
-def _feeders(slots, prefix, later, series, need):
-    """{prefix1: series, ...}: `series` in the order of the teams of the round after, `later` = [(high, low)] of its slots
-    in the order they are fed. Until all of those are known, by game code."""
-    if len(later) * 2 < slots:
+def _feeders(prefix, order, series, need):
+    """{prefix1: series, ...}: each of `series` in the slot of its winner, `order` = the teams of the round after in slot
+    order. While that is unknown (None), by game code."""
+    if not order:
         return {f'{prefix}{i}': p for i, p in enumerate(_by_code(series), 1)}
     won_by = {w: p for p in series for w in [_winner(p, need)] if w}
-    order = [t for pair in later for t in pair]
     if set(order) != set(won_by):
-        raise ValueError(f"{prefix} winners {', '.join(sorted(won_by))} but the next round has {', '.join(sorted(order))}")
+        name = 'quarterfinals' if prefix == 'qf' else 'round of 16'
+        raise ValueError(f"{name} won by {', '.join(sorted(won_by))} but the next round has {', '.join(sorted(order))}")
     return {f'{prefix}{i}': won_by[t] for i, t in enumerate(order, 1)}
+
+
+def _quarterfinals(semifinals, series, need):
+    """qf1 and qf4 lead to sf1, qf2 and qf3 to sf2, home team's side first. semifinals = [(home, away)] of sf1 and sf2."""
+    order = None
+    if len(semifinals) == 2:
+        (a, d), (b, c) = semifinals
+        order = [a, b, c, d]
+    return _feeders('qf', order, series, need)
 
 
 def _final_series(pg, games, complete):
@@ -126,14 +134,9 @@ def _final_series(pg, games, complete):
         return p[0]['home'], p[0]['away']
     final = {'final': p for p in found['final']}
     sf = {f'sf{i}': p for i, p in enumerate(found['sf'], 1)}
-    # qf1 and qf4 lead to sf1, qf2 and qf3 to sf2
-    feed = [hosts(sf['sf1']), hosts(sf['sf2'])] if len(sf) == 2 else []
-    if feed:
-        (a, d), (b, c) = feed
-        feed = [(a, b), (c, d)]
-    qf = _feeders(4, 'qf', feed, found['qf'], need['qf'])
-    r16 = _feeders(ROUND_OF_16, 'r', [hosts(qf[f'qf{i}']) for i in range(1, 5)] if len(qf) == 4 else [], found['r16'],
-                   need['r16'])
+    qf = _quarterfinals([hosts(p) for p in sf.values()], found['qf'], need['qf'])
+    order = [t for i in range(1, 5) for t in hosts(qf[f'qf{i}'])] if len(qf) == 4 else None
+    r16 = _feeders('r', order, found['r16'], need['r16'])
 
     out = {s: _entry(s, 'r16', 'Round of 16', p, need['r16'], games, pg) for s, p in r16.items()}
     out.update({s: _entry(s, 'qf', f'Quarterfinal {s[2:]}', p, need['qf'], games, pg) for s, p in qf.items()})
@@ -164,21 +167,14 @@ def season_series(pg, complete):
         return {}
     quarterfinals = 4 if season_formats.has_quarterfinals(season) else 0
     required = {'sf1', 'sf2', 'final'}
-    if season < FIRST_SEASON and season_formats.has_third_place(season):     # later, one was not always played
+    if season_formats.third_place_required(season):
         required.add('third')
     if len(pairs) > quarterfinals or (complete and (len(pairs) < quarterfinals or not required <= set(ff))):
         raise ValueError(f"{len(pairs)} quarterfinals and {', '.join(sorted(ff)) or 'no Final Four games'}")
 
     need = max((max(_wins(p)) for p in pairs.values()), default=BEST_OF_5_WINS) if ff else BEST_OF_5_WINS
-    by_code = sorted(pairs.values(), key=lambda p: min(g['gamecode'] for g in p))
-    slots = {f'qf{i}': p for i, p in enumerate(by_code, 1)}
-    if 'sf2' in ff and quarterfinals:
-        won_by = {p[0]['home'] if _wins(p)[0] >= need else p[0]['away']: p for p in by_code if max(_wins(p)) >= need}
-        order = [ff['sf1']['home'], ff['sf2']['home'], ff['sf2']['away'], ff['sf1']['away']]
-        if set(order) != set(won_by):
-            raise ValueError(f"semifinalists {', '.join(sorted(order))} but quarterfinals won by "
-                             f"{', '.join(sorted(won_by))}")
-        slots = {f'qf{i}': won_by[t] for i, t in enumerate(order, 1)}
+    semifinals = [(ff[s]['home'], ff[s]['away']) for s in ('sf1', 'sf2') if s in ff and quarterfinals]
+    slots = _quarterfinals(semifinals, list(pairs.values()), need)
 
     out = {s: _entry(s, 'qf', f'Quarterfinal {s[2:]}', p, need, games, pg) for s, p in slots.items()}
     for s in ('sf1', 'sf2', 'final', 'third'):

@@ -62,6 +62,7 @@ def test_the_table():
     years = range(2000, 2027)
     assert [s for s in years if not sf.has_quarterfinals(s)] == [2001, 2002, 2003]
     assert [s for s in years if not sf.has_third_place(s)] == [2000, 2001]
+    assert [s for s in years if sf.third_place_required(s)] == [2002, 2003, 2004, 2005, 2006]
     assert [s for s in years if not sf.has_final_four(s)] == [2000]
     assert [s for s in years if sf.has_top16(s)] == list(range(2001, 2016))
     assert clubs.LAST_TOP16 == 2015
@@ -170,6 +171,26 @@ def test_a_missing_game_of_a_completed_season_is_an_error():
     third = sh.season_series(pg, True)['third']['games'][0]['gamecode']
     with pytest.raises(ValueError):
         sh.season_series(pg[pg['gamecode'] != third], True)
+
+
+def test_a_series_round_outside_the_table_is_an_error():
+    pg = box(2000).copy()
+    pg.loc[pg['gamecode'] == 169, 'round'] = 27
+    with pytest.raises(ValueError, match='round') as e:
+        sh.season_series(pg, False)
+    assert e.value.seasons == [2000]
+
+
+@pytest.mark.parametrize('season', [2000, 2007])
+def test_winners_that_are_not_in_the_next_round_are_an_error(season):
+    pg = box(season).copy()
+    semifinal = sh.season_series(pg, True)['sf1']
+    team = semifinal['high_seed']['team']
+    games = pg['gamecode'].isin([g['gamecode'] for g in semifinal['games']])
+    for column in ('team', 'opp'):
+        pg.loc[games & (pg[column] == team), column] = 'ZZZ'
+    with pytest.raises(ValueError, match='quarterfinals won by .* but the next round has .*ZZZ'):
+        sh.season_series(pg, False)
 
 
 # ── season pages ──
