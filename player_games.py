@@ -4,6 +4,8 @@ Normalizes the frames returned by ``BoxScoreData.get_players_boxscore_stats`` (o
 ``v2_box``, the league's v2 game stats) into the ``COLUMNS`` schema. The table is written to ``data_cache/player_games_{season}.csv``;
 this module is pure normalization (no network, no file I/O).
 """
+import os
+import re
 from datetime import datetime
 
 import pandas as pd
@@ -45,6 +47,13 @@ CODE_FIXES = {
 NAMESAKES = {
     '012711',       # Marko Simonovic, born 1999 (Red Star 2023-24); LRU is the one born 1986
 }
+
+
+def of_seasons(paths, seasons):
+    """The paths named ``player_games_{S}.csv`` with S in `seasons`, order kept. The folder also holds seasons with box
+    scores only, so whoever globs it says which seasons it wants."""
+    named = ((path, re.fullmatch(r'player_games_(\d{4})\.csv', os.path.basename(path))) for path in paths)
+    return [path for path, m in named if m and int(m[1]) in seasons]
 
 
 def fix_code(season, value, prefix='P'):

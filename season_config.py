@@ -6,11 +6,15 @@ Seasons are identified by their start year (2026 = 2026-27).
 """
 import os
 
-FIRST_SEASON = 2007
+FIRST_SEASON = 2007          # play-by-play and everything built from it
+FIRST_BOX_SEASON = 2000      # box scores only before FIRST_SEASON
 CURRENT_SEASON = int(os.environ.get('EUROLEAGUE_SEASON', '2026'))
 
 ALL_SEASONS = list(range(FIRST_SEASON, CURRENT_SEASON + 1))
 COMPLETED_SEASONS = list(range(FIRST_SEASON, CURRENT_SEASON))
+# for the pages switched to the box-score seasons by name; everything else stays with the two lists above
+BOX_SEASONS = list(range(FIRST_BOX_SEASON, CURRENT_SEASON + 1))
+COMPLETED_BOX_SEASONS = list(range(FIRST_BOX_SEASON, CURRENT_SEASON))
 
 
 def season_label(season=None):

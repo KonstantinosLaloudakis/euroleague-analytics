@@ -31,3 +31,10 @@ def test_labels():
     assert season_config.season_label(2099) == '2099-00'
     assert season_config.season_code(2026) == 'E2026'
     assert season_config.season_label() == season_config.season_label(season_config.CURRENT_SEASON)
+
+
+def test_box_seasons_start_earlier():
+    cfg = season_config
+    assert cfg.FIRST_BOX_SEASON == 2000
+    assert cfg.BOX_SEASONS[:2] == [2000, 2001] and cfg.BOX_SEASONS[-1] == cfg.CURRENT_SEASON
+    assert cfg.COMPLETED_BOX_SEASONS == cfg.BOX_SEASONS[:-1] and cfg.ALL_SEASONS[0] == 2007

@@ -13,7 +13,7 @@ import pandas as pd
 import player_games
 import twins
 from fetch_player_career_stats import OUT_FULL
-from season_config import COMPLETED_SEASONS
+from season_config import ALL_SEASONS, COMPLETED_SEASONS
 
 OUT_DIR = os.path.join('docs', 'data', 'twins')
 
@@ -47,7 +47,7 @@ def _write_if_changed(path, payload):
 
 def build(csv_glob='data_cache/player_games_*.csv', career_path=OUT_FULL, out_dir=OUT_DIR,
           completed=COMPLETED_SEASONS):
-    files = sorted(glob.glob(csv_glob))
+    files = player_games.of_seasons(sorted(glob.glob(csv_glob)), ALL_SEASONS)
     frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in files]
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
     profiles = twins.season_profiles(games)

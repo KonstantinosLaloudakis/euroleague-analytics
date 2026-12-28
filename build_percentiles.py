@@ -7,9 +7,9 @@ import pandas as pd
 
 import percentiles as P
 from build_player_pages import _dump, _write_if_changed
-from player_games import DTYPES
+from player_games import DTYPES, of_seasons
 from player_pages import find_aliases
-from season_config import COMPLETED_SEASONS, CURRENT_SEASON, season_label
+from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON, season_label
 
 
 def _load_json(path):
@@ -21,7 +21,7 @@ def _load_json(path):
 
 def main(csv_glob='data_cache/player_games_*.csv', career_path='docs/data/current/player_career_stats.json',
          dashboard_path='docs/data/current/dashboard.json', out_dir='docs/data/percentiles'):
-    paths = sorted(glob.glob(csv_glob))
+    paths = of_seasons(sorted(glob.glob(csv_glob)), ALL_SEASONS)
     report = {'written': 0, 'unchanged': 0, 'unmatched_impact': [], 'impact': False}
     if not paths:
         print('No player_games CSVs found; nothing to do.')

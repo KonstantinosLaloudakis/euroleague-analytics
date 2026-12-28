@@ -30,6 +30,7 @@ import pandas as pd
 import requests
 
 import fetch_coaches
+import player_games
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 CACHE_DIR = 'data_cache'
@@ -525,7 +526,7 @@ def fetch_wiki(seasons, folder, web, budget=None):
 def players(cache_dir):
     """Codes of everyone in the box scores."""
     codes = set()
-    for path in glob(os.path.join(cache_dir, 'player_games_*.csv')):
+    for path in player_games.of_seasons(glob(os.path.join(cache_dir, 'player_games_*.csv')), ALL_SEASONS):
         codes.update(pd.read_csv(path, usecols=['player_id'], dtype=str)['player_id'].dropna().str.strip())
     return sorted(c for c in codes if c)
 

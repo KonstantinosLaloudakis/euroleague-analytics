@@ -15,7 +15,7 @@ from fetch_player_career_stats import (
 from player_pages import (
     fill_gaps, find_aliases, finder_season, finder_team_season, game_file, records_rankings,
 )
-from season_config import COMPLETED_SEASONS, CURRENT_SEASON
+from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
 FINDER_DIR = os.path.join('docs', 'data', 'finder')
@@ -134,7 +134,8 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
                            f"(it would drop their box-score rows). Fetch or commit them first.")
         return report
 
-    frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in sorted(glob.glob(csv_glob))]
+    paths = player_games.of_seasons(sorted(glob.glob(csv_glob)), ALL_SEASONS)
+    frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in paths]
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
 
     with open(career_path, encoding='utf-8') as f:

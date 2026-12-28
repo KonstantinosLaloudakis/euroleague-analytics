@@ -17,6 +17,7 @@ import requests
 
 import origins
 import player_games
+from season_config import ALL_SEASONS
 
 URL = 'https://query.wikidata.org/sparql'
 QUERY = '''SELECT ?id ?placeLabel ?iso WHERE {
@@ -81,8 +82,8 @@ def main():
     with open(origins.PATH, encoding='utf-8') as f:
         people = json.load(f)
     raw = {c: origins.clean(p['birth']) for c, p in people.items()}
-    pg = pd.concat(pd.read_csv(f, usecols=['player_id', 'minutes'], dtype=player_games.DTYPES)
-                   for f in glob.glob('data_cache/player_games_*.csv'))
+    files = player_games.of_seasons(glob.glob('data_cache/player_games_*.csv'), ALL_SEASONS)
+    pg = pd.concat(pd.read_csv(f, usecols=['player_id', 'minutes'], dtype=player_games.DTYPES) for f in files)
     minutes = pg.groupby('player_id')['minutes'].sum()
     ours = {c: birth for c, (birth, _) in origins.load().items() if minutes.get(c, 0) > 0}
     wiki = ask_wikidata()
