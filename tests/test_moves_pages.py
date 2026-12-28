@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import project_docs
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -39,6 +41,6 @@ def test_moves_never_call_a_signing_good_or_bad():
 
 
 def test_claude_md_names_the_page_the_data_and_the_scripts():
-    text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    text = project_docs.read_all()
     for needle in ["transfers.html", "docs/data/transfers/", "data_cache/transfers/", "fetch_transfers.py", "build_transfers.py", "moves.js"]:
         assert needle in text, needle

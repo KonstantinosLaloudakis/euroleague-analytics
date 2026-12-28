@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from tests import project_docs
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -98,7 +100,7 @@ def test_every_coached_team_has_a_name():
 
 
 def test_claude_md_documents_coaches():
-    md = _read(ROOT / "CLAUDE.md")
+    md = project_docs.read_all()
     for text in ("coaches.html", "build_coaches.py", "docs/data/coaches/", "coach_people.json"):
         assert text in md, text
     assert "--coach-report" not in md

@@ -1,0 +1,43 @@
+# Sources and caches
+
+How the data is fetched and stored. {S} = a season's starting year.
+
+## Fetching, refetching and corrections
+
+`fetch_schedule.py` runs first and writes `schedule_{S}.json` / `official_schedule_{S}.xml`; `fetch_pbp.py`, `fetch_shot_data.py`, `fetch_lineups.py` use `incremental_fetch.py` to fetch only played games not yet cached (`--rebuild` deletes a cache to refetch). Play-by-play (`fetch_pbp.py` for root `pbp_{S}.csv`, `fetch_all_seasons.py` for `data_cache/pbp_{S}.csv`) also refetches, every run, the games played in the last 7 days plus the 20 fetched longest ago, because the league corrects play-by-play for weeks; fetch dates live in `pbp_{S}_fetched.json` next to each cache (the root one is in the CI cache and also committed by the refresh workflow's `git add -f *.json`; committed for `data_cache/`). The current season's box scores (`fetch_mvp_data_v2.py` → `mvp_all_game_stats_{S}.json`, log committed at the root; `fetch_player_games.py` → `data_cache/player_games_{S}.csv`) and shot data (`fetch_shot_data.py` → `data/shot_data_{S}_{S}.csv`) are refreshed the same way, with their `_fetched.json` logs next to each file (the two CSV logs live in the CI cache). `fetch_player_games.py` (writes `data_cache/player_games_{S}.csv`; read it with `player_games.DTYPES`) also takes `--rebuild` (delete the season CSV) and `--refetch GC [GC ...]` (drop just those games, then refetch); from the same download it keeps the official team totals, `data_cache/team_totals_{S}.json` (`team_totals.py`; every season committed, the current one by the refresh workflow; a cached game without totals that match its score is fetched again); a player the live feeds list under a second code is corrected at download by the reviewed `player_games.CODE_FIXES` (season, stray code -> code; also applied to play-by-play and shots, and the stored files are corrected), and `NAMESAKES` are different players with the same name (`tests/test_player_codes.py` fails when a roster lists one person twice: add the code, correct the stored files, rebuild that season); the games in its `WRONG_LIVE` (live box score complete but wrong, e.g. 2017-18 game 14) are read from the league's v2 game stats. `fetch_lineups.py` writes `data_cache/games_{S}.csv`; `build_lineups.py` writes `data_cache/pbp_lineups_{S}.csv`. To regenerate every season: `build_lineups.py --all`, then `calculate_lineups.py`, then `build_onoff.py`, then `build_impact.py --all`.
+
+## Box scores: player_games
+
+`data_cache/player_games_{season}.csv` — Official per-player per-game box scores, all seasons since 2007-08 (written by fetch_player_games.py)
+
+## Box scores of the current season
+
+`mvp_all_game_stats_{season}.json` — Per-player per-game box scores
+
+## Game results
+
+`data_cache/games_{season}.csv` — Game results with scores
+
+## Standings
+
+`mvp_standings_derived.json` — Current season standings, source of truth for round number
+
+## Coaches per game
+
+`data_cache/coaches_{S}.json` — Head coaches per game, every season (`{gamecode: {ka, kb, ca, cb}}`: the league's person code and "SURNAME, FIRST" name of the home (A) and away (B) coach; '' = unknown), and `data_cache/coach_people.json` (`{code: {name, country, born}}`), from the league's v2 game stats and people endpoints; written by `fetch_coaches.py` (Phase 1, after `fetch_player_games.py`: games = play-by-play or box scores; incremental; current-season games with an unknown coach are refetched each run; the default run stops after 6 minutes lost to rate limits or failures, saves and exits 0; `--season S` and `--all` wait patiently); both committed by the refresh workflow. Read through `coaches.py`: a coach is a code, with the reviewed `ALIASES` (two codes, one person), `CORRECTIONS` (wrong game records) and `DISPLAY_NAMES`; after changing any of them run `build_timeouts.py --all` and `build_coaches.py`
+
+## Birth dates
+
+`data_cache/birth_dates.json` — `{code: {name, birthDate}}` of players, written by `fetch_birth_dates.py` (Phase 1, after `fetch_coaches.py`; the current season's people list, `--all` every season; only adds or corrects, a failure keeps the file and exits 0); committed by the refresh workflow, read through `fetch_birth_dates.load`
+
+## Birth countries and nationality
+
+`data_cache/origins.json` — `{code: {name, birth, nat}}` of players: the league's raw country codes of birth country and nationality ('' = none; today's, one nationality per player), written by `fetch_birth_dates.py` from the same request; only adds and corrects (a blank never replaces a known country); committed by the refresh workflow. Read through `origins.load`, which turns them into today's countries (`ALIASES`, e.g. 'UK ' = GBR; `YUG` = unknown) and puts the reviewed `origins.BIRTHS` over the league's birth country (the league sometimes gives the nationality there; each entry agrees between Wikidata and Wikipedia; never edit `origins.json` instead, the fetch would write it back; Kosovo counts as a country, as in the league's own list; after changing it run `build_local_players.py` and check the About figures). `check_birth_countries.py` (by hand, writes nothing) lists players Wikidata puts elsewhere and entries the league now agrees with; `origins.CLUBS` = the countries whose players are local at each club (MCO also France), `origins.COUNTRIES` = names
+
+## Roster birthdays
+
+`data_cache/roster_{S}.json` — Roster birth-date cache for On this day birthdays (from the people endpoint; gitignored, lives in the CI cache)
+
+## Transfer sources
+
+`data_cache/transfers/` — What the sources say about players changing clubs, written by `fetch_transfers.py` (Phase 1, after `fetch_birth_dates.py`): `rosters_{S}.json` (EuroLeague and EuroCup registrations with the previous club the league names), `bios.json` (dated clubs from each player's league bio) and `wiki_{S}.json` (Wikipedia's transaction list, since 2016-17, CC BY-SA). Facts only, never a bio's or article's text. The default run reads the current season and at most 60 bios (new players first, then those seen this season or the last, then the rest, oldest first) and loses at most 90 s to rate limits; a failed request keeps the old file and exits 0 (an EuroCup list that answers empty keeps the stored EuroCup part and stores the EuroLeague rosters); `--all` (every season, every bio not yet stored) for first fills and the rollover; committed by the refresh workflow

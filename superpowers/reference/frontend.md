@@ -1,0 +1,63 @@
+# Frontend
+
+The site in `docs/`: shared code, conventions and every page.
+
+## Conventions and shared code
+
+- Python scripts export to `docs/data/current/dashboard.json` (main data source for all pages)
+- Per-game WP replay data lives in `docs/data/{season}/{gamecode}.json`
+- Nav and search live only in `docs/nav.js`; each page has just `<nav class="site-nav" id="site-nav" aria-label="Main"></nav>` + `<script src="nav.js"></script>`. Add new pages to `NAV_GROUPS` there, each with `text` (also the page's `<h1>` and tab title), `desc` (at most 50 characters; shown in the menu and in "All pages" on the Season Hub, drawn by `docs/hub-pages.js`) and `words` (what else people type to find it); club nicknames for the search are in `CLUB_WORDS` (`tests/test_nav_pages.py` enforces the placeholder and that targets exist)
+- Player links go through `docs/player-links.js` (`PlayerLinks.link/url`; `bindChartClicks` for Plotly charts); links only when a career page exists
+- Links to a club or team-season go through `docs/club-links.js` (`ClubLinks.link/url(team, season)`, after `ClubLinks.ready`); no link for an unknown club or a season outside its first and last one. The index doesn't list seasons missed in between (e.g. PAR 2015), so pass only seasons from rows that show the club played
+- Links to a season's page go through `docs/season-links.js` (`SeasonLinks.link/url(season)`, after `SeasonLinks.ready`); only seasons in `docs/data/season_pages/index.json`, and pages read the same without it. It also writes the Season Hub's `#hub-season` line
+- The Clubs, Seasons, Greatest Teams and Awards pages share `docs/club-ui.js` and `docs/club-ui.css` (`cl-` classes: cards, tables, finish marks, story list, award winners, tiles, tabs, previous/next)
+- Moves on other pages come from `docs/moves.js` (`Moves.player(code)` after `Moves.ready`, `Moves.clubSeason(code, season)`, `Moves.has(season)`; load `transfers-core.js` first, its wording is reused): the Moves card on Careers, "In and out" on a Clubs team-season, one link each on Seasons and Projections. Files are asked for only when used (`players.json` is large); pages draw first and read the same without them
+- Honours on the Careers, Coaches, Clubs and Seasons pages come from `docs/honours.js` (`Honours.player/coach(code)`, `club(code)`, `clubSeason(code, season)`, `season(season)`, after `Honours.ready`; needs `clubs-core.js` and `awards-core.js`); pages fill them in afterwards, nothing waits for them and they read the same without the file. Player codes and coach codes are separate: the same code can be both (`ADG`)
+- Player names go through `docs/names.js` (`PlayerNames.full/short/surname/responsiveHtml/chartLabels/matches`); never format names ad hoc
+- Team logos go through `docs/team-logos.js` (`TeamLogos.html(code, {size})`), 64px thumbnails in `docs/logos/64/`; `TeamLogos.name(code)` is the club's name beside a logo in a table (its code on phones)
+- Spell the competition "EuroLeague" in all text (`tests/test_league_spelling.py`); URLs, the `euroleague_api` package and `EUROLEAGUE_*` variables keep their names. The link-preview image is drawn by `make_og_image.py`
+- WPA is stored in percentage points and shown as 1.0 = 100 of them, like Scoring WPA: `wpaText` in `constants.js` (percentile card: `formatValue`)
+- Shot Lab (`shot_stats.json`): zone `A`, "At Rim", is a two within `shot_quality.RIM_CM`, as on Shot Quality, not the league's own zone A
+- Title Race shows the last playoffs until the new ones start: links to "this season's odds" go to `index.html#tab-standings`
+- About: a new section goes into its group in the contents (`.toc-group`, with its count) and at the same place in the page; a new page also into Dashboard Pages, folded under its name (`tests/test_about_contents.py`)
+
+## Pages
+
+- index.html (Season Hub)
+- next-round.html (Next Round, second in the Season menu; `#PAR-ZAL` = home-away lands on a game; the Season Hub forecast cards and Head-to-Head link to it through `previewHref` in `constants.js`; `next-round.js`/`next-round-core.js`)
+- team.html
+- players.html
+- player.html (Careers; `?code=`; the When he scores card; the row of shortcuts under the hero is `career-jumps.js`, a new card needs an entry in its `CARDS`, and `#clock-card`, `#gc-splits-card`… lands on a card)
+- h2h.html
+- recap.html
+- shots.html
+- network.html (Playmaking; `?season=` = starting year, `?team=`; the Where assists land card)
+- replay.html
+- playoffs.html
+- mvp.html
+- pace.html (Pace)
+- possession-starts.html (How Possessions Start, Teams menu; `?season=` = starting year or `all`, `?team=`)
+- finder.html (Game Finder; player or team games and streaks: `?who=team`, `?mode=streaks`, `one=1` = within one season, `active=1`)
+- onoff.html (On/Off; the Better shots for teammates career card under the results, `#teammates`)
+- moments.html (Big Moments)
+- shotquality.html (Shot Quality, with a Games tab: expected standings and steals, and a 3PT luck tab: `?tab=luck`)
+- greatest.html (Greatest Players)
+- timeouts.html (Timeouts)
+- coaches.html (Coaches; `?code=` for one coach; `#co-decisions` = the Coaching decisions card)
+- clubs.html (Clubs; `?team=` for one club, `&season=` = starting year for one team-season)
+- series.html (Playoff Series; `?season=` = starting year, `?id=` = qf1..qf4/sf1/sf2/final/third for one series)
+- seasons.html (Seasons; `?season=` = starting year for one season)
+- starts.html (Is It Real Yet?, Season menu; `?games=`&`wins=` pick a start)
+- greatest-teams.html (Greatest Teams; `?by=strength`, `?team=`, `?era=old|new`, `?a=OLY-2011&b=PAN-2023` for "Who wins?")
+- local-players.html (Local Players; `?season=` = starting year, `&team=`, `#club` lands on the One club card)
+- awards.html (Awards; `?award=` = `mvp`, `f4mvp`, `all`, `defender`, `rising`, `scorer`, `coach` or `most`)
+- projections.html (Projections; `?stat=`, `?team=`, `?order=exp|diff|now`, `?view=next|now` once the season is over)
+- transfers.html (Transfers, Teams menu; `?season=` = starting year from 2008, `?team=`, `?view=results` for How they turned out)
+- scouting.html (Scouting Report, Players menu; `?player=`&`team=`; a what-if, not transfer news)
+- compare.html (Compare Players; `?a=`&`b=` = player codes)
+- lineups.html (Lineups)
+- game-control.html (Game Control; `?team=`)
+- gci-history.html (Game Control History)
+- records.html (All-Time Records)
+- title-race.html (Title Race)
+- about.html

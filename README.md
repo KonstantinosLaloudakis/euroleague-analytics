@@ -58,6 +58,7 @@ Python scripts download the data, compute the ratings and write JSON files. The 
 | `outputs/rounds/` | Ratings, forecasts and charts of each round this season |
 | `archive/` | The same for past seasons |
 | `tests/` | Python and JavaScript tests |
+| `superpowers/` | Design notes, plans and reference for working on the code |
 | `legacy/` | [Early analyses](legacy/README.md), no longer used |
 
 ## Run it yourself

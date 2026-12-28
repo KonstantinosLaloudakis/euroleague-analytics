@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+from tests import project_docs
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -33,7 +35,7 @@ def test_about_has_big_moments_section():
 
 
 def test_claude_md_documents_big_moments():
-    md = _read(ROOT / "CLAUDE.md")
+    md = project_docs.read_all()
     assert "moments.html" in md
     assert "build_big_moments.py" in md
     assert "docs/data/moments/" in md

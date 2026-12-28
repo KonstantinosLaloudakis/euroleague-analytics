@@ -5,6 +5,8 @@ from pathlib import Path
 
 import season_config
 
+from tests import project_docs
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 CLUBS = DOCS / "data" / "clubs"
@@ -212,9 +214,9 @@ def test_about_facts_match_the_code():
 
 
 def test_claude_md_documents_the_clubs():
-    md = _read(ROOT / "CLAUDE.md")
+    md = project_docs.read_all()
     for text in ("clubs.html", "build_clubs.py", "docs/data/clubs/", "final_standings.json", "clubs.VOID", "clubs.PENALTIES", "club_history.py", "WRONG_LIVE",
                  "club-links.js"):
         assert text in md, text
-    rollover = md[md.index("**Annual season rollover:**"):md.index("### Round Suffixing")]
+    rollover = _read(project_docs.REFERENCE / "season-rollover.md")
     assert "fetch_final_standings.py" in rollover

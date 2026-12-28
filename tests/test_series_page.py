@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from tests import project_docs
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -57,6 +59,6 @@ def test_about_and_claude_md():
     entry = next(line for line in about.splitlines() if ">Playoff Series</" in line)
     for text in ("2007-08", "Home court", "at least half", "PIR", 'href="series.html"'):
         assert text in entry, text
-    md = _read(ROOT / "CLAUDE.md")
+    md = project_docs.read_all()
     for text in ("series.html", "build_series.py", "docs/data/series/", "playoff_bracket.py", "series_history.py"):
         assert text in md, text

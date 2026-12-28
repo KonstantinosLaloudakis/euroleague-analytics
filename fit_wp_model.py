@@ -8,7 +8,7 @@ coefficients. Run once a season, after the rollover:
     python fit_wp_model.py --check    # also predict each season from the ones before it (takes a minute)
 
 New coefficients change Replay, Big Moments, Game Control, WPA and the garbage-time flags: rebuild every season after
-a refit (see CLAUDE.md).
+a refit (see "Win probability" in superpowers/reference/models.md).
 """
 import argparse
 import json

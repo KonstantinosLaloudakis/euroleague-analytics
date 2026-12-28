@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from tests import project_docs
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -26,6 +28,6 @@ def test_about_documents_shot_battle_with_fitted_constants():
 
 
 def test_claude_md_mentions_games_files():
-    md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    md = project_docs.read_all()
     assert "docs/data/shots/games/" in md
     assert "win_b" in md
