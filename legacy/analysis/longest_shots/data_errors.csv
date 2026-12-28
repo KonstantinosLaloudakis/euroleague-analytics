@@ -1,0 +1,310 @@
+ISSUE,SEASON_LABEL,Season,Phase,Round,Gamecode,TEAM,PLAYER,ID_ACTION,COORD_X,COORD_Y,DIST_M,ZONE,MINUTE,CONSOLE,SCORE_AFTER,PBP_CLOCK,PERIOD,buzzer_strict,buzzer_pbp,buzzer_rounded,BUZZER,NEAR_HALF_COURT
+"2-pt make over 690 cm, not corner",2007-08,2007,RS,5.0,53,MIL,"SESAY, ANSU",2FGM,-371,605,7.1,J,30,01:00,ARI 51-61 MIL,01:00,3.0,False,False,False,"unknown (minute-only clock, not last shot of period)",False
+"2-pt make over 690 cm, not corner",2007-08,2007,RS,6.0,63,VIR,"GIOVANNONI, GUILHERME",2FGM,-689,210,7.2,F,32,09:00,VIR 81-59 LJU,09:00,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2008-09,2008,RS,2.0,15,MAL,"HAISLIP, MARCUS",2FGM,-188,683,7.08,J,1,10:00,OLY 0-2 MAL,10:00,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2008-09,2008,RS,3.0,30,ZAL,"SALENGA, DAINIUS",2FGM,457,583,7.41,G,40,01:00,SOP 65-60 ZAL,01:00,4.0,False,False,False,"unknown (minute-only clock, not last shot of period)",False
+"2-pt make over 690 cm, not corner",2008-09,2008,RS,7.0,78,BAR,"ILYASOVA, ERSAN",2FGM,432,539,6.91,G,7,04:00,PAN 10-15 BAR,04:00,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2008-09,2008,RS,9.0,97,AVE,"BEST, TRAVIS",2FGM,263,658,7.09,G,27,04:00,LEM 60-45 AVE,04:00,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2008-09,2008,RS,10.0,119,CSK,"SISKAUSKAS, RAMUNAS",2FGM,-508,489,7.05,J,14,07:00,CSK 23-20 PAR,07:00,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2008-09,2008,TS,15.0,153,BAS,"ILIEVSKI, VLADO",2FGM,-457,595,7.5,J,16,05:00,SOP 28-31 BAS,05:00,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2008-09,2008,TS,16.0,165,PAN,"NICHOLAS, DREW",2FGM,457,539,7.07,G,40,01:00,PAN 84-83 MAL,01:00,4.0,False,False,False,"unknown (minute-only clock, not last shot of period)",False
+"2-pt make over 690 cm, not corner",2009-10,2009,RS,4.0,41,ORL,"BANKS, CEDRICK",2FGM,-577,414,7.1,H,21,10:00,ORL 30-43 MAL,10:00,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2009-10,2009,TS,13.0,142,CSK,"HOLDEN, J.R.",2FGM,564,432,7.1,I,11,10:00,CSK 26-21 SOP,10:00,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2009-10,2009,TS,16.0,168,KHI,"McCARTY, KELLY",2FGM,570,470,7.39,I,3,08:00,KHI 12-4 OLY,08:00,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2009-10,2009,TS,16.0,168,KHI,"LANGFORD, KEITH",2FGM,131,702,7.14,I,24,07:00,KHI 64-42 OLY,07:00,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2010-11,2010,RS,3.0,31,BAR,"LORBEK, ERAZEM",LAYUPMD,-495,514,7.14,H,36,05:00,BAR 53-54 ULK,05:00,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2010-11,2010,RS,6.0,66,ROM,"WASHINGTON, DARIUS",2FGM,-495,577,7.6,H,24,07:00,BAM 35-39 ROM,07:00,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2010-11,2010,RS,10.0,109,KHI,"LANGFORD, KEITH",2FGM,87,696,7.01,I,45,01:00,KHI 92-86 ZAL,01:00,5.0,False,False,False,"unknown (minute-only clock, not last shot of period)",False
+"2-pt make over 690 cm, not corner",2010-11,2010,TS,11.0,125,PAR,"MILOSAVLJEVIC, DRAGAN",2FGM,-589,483,7.62,H,5,06:00,MAD 6-5 PAR,06:00,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,6.0,62,BIL,"VASILIADIS, KOSTAS",2FGM,-407,621,7.42,H,14,06:28,OLY 31-31 BIL,06:28,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,6.0,70,BAR,"HUERTAS, MARCELINHO",2FGM,-658,326,7.34,H,8,02:37,BAR 19-8 LJU,02:37,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,7.0,77,CSK,"SHVED, ALEXEY",2FGM,552,495,7.41,I,13,07:02,BAM 26-29 CSK,07:02,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,8.0,92,IST,"ILYASOVA, ERSAN",2FGM,-388,589,7.05,H,23,07:41,IST 47-29 MIL,07:41,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,9.0,103,PAR,"MILOSAVLJEVIC, DRAGAN",LAYUPMD,577,514,7.73,I,39,01:15,MAD 98-79 PAR,01:15,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,9.0,106,GAL,"YILDIRIM, HALUK",2FGM,602,388,7.16,I,17,03:24,GAL 37-31 LJU,03:24,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,RS,10.0,118,LJU,"MOCNIK, JAN",2FGM,-577,439,7.25,H,24,06:29,LJU 32-44 UNK,06:29,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,TS,16.0,161,OLY,"SPANOULIS, VASSILIS",2FGM,288,721,7.76,I,37,03:05,OLY 81-72 GAL,03:05,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,TS,16.0,164,MAD,"VELICKOVIC, NOVICA",2FGM,-464,545,7.16,H,35,05:57,SIE 77-87 MAD,05:57,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,PO,17.0,172,BAR,"NAVARRO, JUAN CARLOS",2FGM,633,376,7.36,I,7,03:53,BAR 15-9 UNK,03:53,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2011-12,2011,PO,18.0,174,SIE,"LAVRINOVIC, KSISTOF",2FGM,-225,715,7.5,H,14,06:34,SIE 35-24 OLY,06:34,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,RS,1.0,5,SIE,"MOSS, DAVID",2FGM,-664,363,7.57,H,31,09:08,SIE 63-69 BER,09:08,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,RS,3.0,27,LJU,"PAGE, DYLAN",2FGM,401,639,7.54,I,34,06:45,LJU 57-75 PAN,06:45,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,RS,3.0,35,BAM,"NACHBAR, BOSTJAN",2FGM,608,407,7.32,I,25,05:02,CSK 43-42 BAM,05:02,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,RS,5.0,54,BER,"AVDALOVIC, VULE",2FGM,-677,326,7.51,H,40,00:30,BER 76-78 TEL,00:30,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,RS,7.0,84,BAM,"GAVEL, ANTON",2FGM,520,520,7.35,I,13,07:27,BES 23-24 BAM,07:27,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,14.0,146,BAM,"NACHBAR, BOSTJAN",2FGM,464,583,7.45,I,12,08:04,BAM 34-26 IST,08:04,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,14.0,148,MAL,"PANKO, ANDY",2FGM,-539,545,7.67,H,16,04:01,MAL 26-25 MAD,04:01,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,15.0,157,BAS,"HEURTEL, THOMAS",2FGM,627,301,6.96,I,4,06:44,BAS 8-5 BAR,06:44,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,18.0,178,MAL,"VIDAL, SERGI",2FGM,501,539,7.36,I,27,03:36,BAM 35-50 MAL,03:36,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,19.0,191,KHI,"MONYA, SERGEY",2FGM,658,282,7.16,I,6,04:44,BAR 8-8 KHI,04:44,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,19.0,191,KHI,"PLANINIC, ZORAN",2FGM,-345,677,7.6,H,25,05:44,BAR 48-40 KHI,05:44,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,21.0,204,MAL,"LIMA, AUGUSTO CESAR",2FGM,-31,765,7.66,H,10,00:28,MAD 19-15 MAL,00:28,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,21.0,204,MAD,"RODRIGUEZ, SERGIO",2FGM,-545,564,7.84,H,10,00:21,MAD 21-15 MAL,00:21,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,22.0,209,MAD,"CARROLL, JAYCEE",2FGM,658,382,7.61,I,29,01:59,MAD 49-46 PAN,01:59,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,TS,24.0,226,IST,"FARMAR, JORDAN",2FGM,357,664,7.54,I,1,09:17,MAD 3-4 IST,09:17,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2012-13,2012,FF,31.0,253,OLY,"POWELL, JOSH",2FGM,-382,646,7.5,H,3,07:50,OLY 4-3 MAD,07:50,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,1.0,2,NTR,"DANIELS, WILL",2FGM,-558,489,7.42,H,7,03:22,NTR 13-11 CSK,03:22,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,2.0,16,MAD,"LLULL, SERGIO",2FGM,614,501,7.92,I,20,00:52,MAD 40-21 BAM,00:52,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,3.0,26,PAR,"MILOSAVLJEVIC, DRAGAN",2FGM,608,395,7.25,I,28,02:05,NIK 52-51 PAR,02:05,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,4.0,48,BAS,"MAINOLDI, LEO",2FGM,-646,345,7.32,H,31,09:35,BAS 53-54 RED,09:35,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,5.0,53,IST,"HOPSON, SCOTTY",2FGM,-244,708,7.49,H,15,05:43,MAD 32-19 IST,05:43,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,7.0,74,CSK,"TEODOSIC, MILOS",2FGM,533,508,7.36,I,39,02:00,NIK 67-78 CSK,02:00,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,8.0,94,BAS,"HEURTEL, THOMAS",2FGM,476,570,7.43,I,19,01:19,BAS 30-34 LIE,01:19,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,RS,9.0,108,BAS,"HEURTEL, THOMAS",2FGM,420,570,7.08,I,16,04:51,RED 32-17 BAS,04:51,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,17.0,173,PAR,"BOGDANOVIC, BOGDAN",2FGM,426,545,6.92,I,2,08:01,PAR 8-2 GAL,08:01,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,17.0,174,MAD,"REYES, FELIPE",2FGM,-621,370,7.23,H,16,04:32,MAD 49-31 ZAL,04:32,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,18.0,179,BAS,"HEURTEL, THOMAS",2FGM,457,602,7.56,I,36,04:12,BAS 60-76 MAL,04:12,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,19.0,187,MAL,"CALLOWAY, EARL",2FGM,683,301,7.46,I,5,05:07,MAL 17-1 IST,05:07,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,20.0,196,BAS,"CAUSEUR, FABIEN",2FGM,-702,207,7.32,H,26,04:03,BAS 52-58 MIL,04:03,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,23.0,217,OLY,"SLOUKAS, KOSTAS",2FGM,-470,533,7.11,H,10,00:01,IST 18-19 OLY,00:01,1.0,True,True,False,yes (clock 0:00-0:02),False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,23.0,218,ULK,"KLEIZA, LINAS",2FGM,288,708,7.64,I,19,01:41,BAS 40-34 ULK,01:41,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,TS,23.0,222,TEL,"RICE, TYRESE",2FGM,495,514,7.14,I,26,04:24,MUN 66-63 TEL,04:24,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,PO,26.0,237,GAL,"DOMERCANT, HENRY",2FGM,-558,451,7.17,H,36,04:55,BAR 75-52 GAL,04:55,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2013-14,2013,PO,27.0,242,OLY,"SPANOULIS, VASSILIS",2FGM,-357,639,7.32,H,27,03:50,OLY 56-49 MAD,03:50,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2014-15,2014,RS,1.0,1,MAD,"NOCIONI, ANDRES",LAYUPMD,-627,451,7.72,H,38,02:55,MAD 73-65 ZAL,02:55,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2014-15,2014,RS,1.0,3,IST,"DRAPER, DONTAYE",2FGM,6,708,7.08,I,36,04:44,IST 70-62 UNK,04:44,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2014-15,2014,RS,6.0,62,NOV,"THOMPKINS, TREY",2FGM,-476,508,6.96,H,26,04:56,SAS 58-57 NOV,04:56,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2014-15,2014,TS,14.0,147,PAN,"FOTSIS, ANTONIS",2FGM,376,690,7.86,I,2,08:34,MAD 2-2 PAN,08:34,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2014-15,2014,TS,18.0,177,RED,"JENKINS, CHARLES",2FGM,100,746,7.53,I,8,02:18,MAD 12-16 RED,02:18,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2014-15,2014,PO,27.0,244,BAR,"OLESON, BRAD",2FGM,495,602,7.79,I,25,05:58,OLY 48-46 BAR,05:58,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,RS,2.0,20,PAN,"JANKOVIC, VLADIMIR",2FGM,526,533,7.49,I,30,00:27,PAN 64-49 KSK,00:27,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,RS,5.0,52,MIL,"McLEAN, JAMEL",2FGM,646,338,7.29,I,26,04:38,LMG 47-39 MIL,04:38,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,RS,5.0,60,BAM,"WANAMAKER, BRADLEY",2FGM,37,752,7.53,I,20,01:00,SAS 34-36 BAM,01:00,2.0,False,False,True,"likely (last shot of period, clock rounded to 01:00)",False
+"2-pt make over 690 cm, not corner",2015-16,2015,RS,8.0,96,SAS,"STIPCEVIC, ROK",2FGM,-671,269,7.23,H,30,00:27,SAS 49-57 TEL,00:27,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,RS,9.0,107,TEL,"LANDESBERG, SYLVEN",2FGM,-570,570,8.06,H,6,04:08,TEL 14-4 BAM,04:08,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,RS,10.0,117,ZAL,"HANLAN, OLIVIER",2FGM,388,602,7.16,I,15,05:08,ZAL 26-23 PAN,05:08,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,TS,12.0,134,BAR,"PERPEROGLOU, STRATOS",2FGM,589,539,7.98,I,27,03:22,BAR 65-46 KHI,03:22,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,TS,14.0,149,MAD,"RIVERS, K.C.",2FGM,-307,652,7.21,H,11,09:32,MAD 29-17 BAR,09:32,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,TS,15.0,157,OLY,"HACKETT, DANIEL",2FGM,-75,752,7.56,H,35,05:45,MAD 68-55 OLY,05:45,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,TS,18.0,181,BAM,"MILLER, DARIUS",2FGM,-476,614,7.77,H,7,03:49,BAM 21-12 MAD,03:49,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2015-16,2015,FF,30.0,248,CSK,"DE COLO, NANDO",2FGM,558,583,8.07,I,30,00:09,CSK 68-56 TIV,00:09,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,2.0,12,IST,"HONEYCUTT, TYLER",2FGM,-6,759,7.59,H,37,03:37,OLY 82-63 IST,03:37,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,7.0,55,PAN,"RIVERS, K.C.",2FGM,401,608,7.28,I,11,09:18,MAD 23-25 PAN,09:18,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,9.0,66,MIL,"ABASS, AWUDU",2FGM,564,552,7.89,I,8,02:36,MIL 9-17 ULK,02:36,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,9.0,67,OLY,"SPANOULIS, VASSILIS",2FGM,351,683,7.68,I,37,03:12,OLY 61-72 TEL,03:12,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,14.0,105,BAM,"STRELNIEKS, JANIS",2FGM,294,646,7.1,I,31,09:46,BAM 61-50 OLY,09:46,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,15.0,118,BAR,"VEZENKOV, ALEKSANDAR",2FGM,-677,213,7.1,H,40,00:04,BAR 81-77 DAR,00:06,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,16.0,126,OLY,"SPANOULIS, VASSILIS",2FGM,-363,683,7.73,H,39,01:27,OLY 77-65 PAN,01:27,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,21.0,164,OLY,"GREEN, ERICK",2FGM,539,470,7.15,I,27,03:30,UNK 51-67 OLY,03:30,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,23.0,183,PAN,"SINGLETON, CHRIS",2FGM,627,526,8.18,I,24,06:42,PAN 46-49 UNK,06:41,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,28.0,223,MAD,"RANDOLPH, ANTHONY",2FGM,639,420,7.65,I,9,01:34,OLY 18-14 MAD,01:34,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,29.0,225,IST,"HEURTEL, THOMAS",2FGM,583,395,7.04,I,9,01:09,IST 17-15 OLY,01:09,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2016-17,2016,RS,29.0,231,ULK,"BOGDANOVIC, BOGDAN",2FGM,-250,727,7.69,H,17,03:24,MAD 26-27 ULK,03:24,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,1.0,2,BAM,"LO, MAODO",2FGM,420,558,6.98,I,17,03:02,BAM 34-29 TEL,03:02,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,1.0,3,CSK,"CLYBURN, WILL",2FGM,-457,570,7.31,H,22,08:45,CSK 42-48 MIL,08:45,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,1.0,6,BAR,"KOPONEN, PETTERI",2FGM,501,589,7.73,I,34,06:47,BAR 72-56 PAN,06:47,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,2.0,15,OLY,"ROBERTS, BRIAN",2FGM,-407,627,7.48,H,16,04:02,OLY 35-22 MAL,04:02,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,3.0,20,MAD,"CAMPAZZO, FACUNDO",2FGM,552,501,7.45,I,40,00:38,MAD 100-90 MIL,00:38,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,3.0,21,BAS,"GRANGER, JAYSON",2FGM,351,608,7.02,I,18,02:04,BAS 35-48 PAM,02:04,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,10.0,74,ULK,"SLOUKAS, KOSTAS",2FGM,200,677,7.06,I,39,01:21,BAS 64-81 ULK,01:21,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,10.0,80,MAD,"CAUSEUR, FABIEN",2FGM,-614,414,7.41,H,21,09:38,MAD 41-46 RED,09:38,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,16.0,121,IST,"ADAMS, JOSH",2FGM,-420,646,7.71,H,2,08:44,PAN 0-2 IST,08:44,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,16.0,123,BAR,"KOPONEN, PETTERI",2FGM,520,520,7.35,I,29,01:07,BAR 64-52 CSK,01:07,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,19.0,152,MAL,"WACZYNSKI, ADAM",2FGM,420,564,7.03,I,7,03:46,MAL 11-3 MAD,03:46,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,21.0,166,RED,"ROCHESTIE, TAYLOR",2FGM,-533,470,7.11,H,21,09:23,BAS 53-42 RED,09:23,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,23.0,182,RED,"LAZIC, BRANKO",2FGM,-483,539,7.24,H,5,05:51,BAM 8-11 RED,05:51,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,RS,28.0,217,ULK,"MUHAMMED, ALI",2FGM,207,708,7.38,I,23,07:51,RED 31-45 ULK,07:51,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,PO,31.0,243,OLY,"PAPAPETROU, IOANNIS",2FGM,-646,476,8.02,H,38,02:23,OLY 69-66 ZAL,02:23,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2017-18,2017,PO,31.0,244,ULK,"NUNNALLY, JAMES",2FGM,-627,319,7.03,H,23,08:00,ULK 47-30 BAS,07:00,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,1.0,3,PAN,"LANGFORD, KEITH",2FGM,282,752,8.03,I,30,00:29,PAN 70-67 TEL,00:29,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,2.0,13,IST,"MICIC, VASILIJE",2FGM,363,621,7.19,I,1,09:10,IST 4-0 ZAL,09:10,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,5.0,36,KHI,"BOST, DEE",2FGM,-307,740,8.01,H,17,03:36,KHI 41-30 CAN,03:36,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,7.0,51,OLY,"STRELNIEKS, JANIS",2FGM,595,382,7.07,I,27,03:08,OLY 49-45 ULK,03:08,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,12.0,92,BAS,"SHENGELIA, TORNIKE",2FGM,552,470,7.25,I,30,01:00,TEL 61-54 BAS,00:00,3.0,False,True,False,yes (clock 0:00-0:02),False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,12.0,93,MAD,"CARROLL, JAYCEE",2FGM,-621,345,7.1,H,13,07:55,MAD 26-19 BAR,07:55,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,12.0,95,DAR,"DIEBLER, JON",2FGM,-439,558,7.1,H,12,08:03,PAN 26-20 DAR,08:03,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,13.0,102,KHI,"VIALTSEV, EGOR",2FGM,-646,294,7.1,H,31,09:44,TEL 61-44 KHI,09:44,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,14.0,105,IST,"BEAUBOIS, RODRIGUE",2FGM,276,696,7.49,I,28,02:04,CSK 73-66 IST,02:04,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,RS,15.0,120,CAN,"ERIKSSON, MARCUS",2FGM,363,721,8.07,I,37,03:12,CAN 67-59 ZAL,03:12,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2018-19,2018,FF,37.0,259,MAD,"THOMPKINS, TREY",2FGM,-646,351,7.35,H,25,05:47,ULK 48-53 MAD,05:47,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,3.0,22,RED,"PERPEROGLOU, STRATOS",2FGM,-533,483,7.19,H,6,04:22,TEL 17-4 RED,04:22,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,3.0,26,BAR,"ABRINES, ALEX",2FGM,451,595,7.47,I,14,06:18,BAR 25-32 BER,06:18,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,5.0,38,IST,"PLEISS, TIBOR",2FGM,-31,727,7.28,H,14,06:34,IST 29-14 RED,06:34,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,12.0,103,PAM,"LABEYRIE, LOUIS",2FGM,401,570,6.97,I,34,06:49,MAD 89-80 PAM,06:49,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,12.0,104,BAR,"KURIC, KYLE",2FGM,-451,577,7.32,H,15,05:21,KHI 30-46 BAR,05:21,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,17.0,147,OLY,"PRINTEZIS, GEORGIOS",2FGM,-677,200,7.06,H,23,07:16,OLY 44-61 ULK,07:16,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2019-20,2019,RS,25.0,219,ASV,"JEKIRI, TONYE",2FGM,583,370,6.9,I,21,09:34,OLY 43-35 ASV,09:34,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,6.0,48,ULK,"DE COLO, NANDO",2FGM,439,602,7.45,I,39,01:10,TEL 65-73 ULK,01:10,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,8.0,64,BAS,"PETERS, ALEC",2FGM,552,420,6.94,I,13,07:12,CSK 26-22 BAS,07:12,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,13.0,109,OLY,"SLOUKAS, KOSTAS",2FGM,-313,708,7.74,H,22,08:49,RED 47-41 OLY,08:49,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,14.0,119,MIL,"DELANEY, MALCOLM",2FGM,495,495,7.0,I,15,05:41,ULK 27-35 MIL,05:41,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,17.0,151,RED,"O'BRYANT, JOHNNY",2FGM,232,759,7.94,I,6,04:22,RED 9-10 PAN,04:22,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,17.0,153,CSK,"KURBANOV, NIKITA",2FGM,533,508,7.36,I,42,03:21,MIL 82-84 CSK,03:21,5.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,24.0,213,OLY,"SLOUKAS, KOSTAS",2FGM,-658,263,7.09,H,40,00:39,OLY 77-82 PAN,00:39,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,27.0,242,ULK,"DE COLO, NANDO",2FGM,520,489,7.14,I,26,04:56,MIL 60-63 ULK,04:56,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,27.0,243,OLY,"SLOUKAS, KOSTAS",2FGM,257,671,7.19,I,23,07:14,BAS 48-41 OLY,07:14,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,29.0,256,BER,"GIFFEY, NIELS",2FGM,-633,301,7.01,H,24,06:41,ASV 57-54 BER,06:41,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,RS,30.0,267,PAN,"SANT-ROOS, HOWARD",2FGM,570,426,7.12,I,35,05:13,PAN 67-71 RED,05:13,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2020-21,2020,PO,35.0,307,DYR,"ZUBKOV, ANDREY",2FGM,-526,539,7.53,H,13,07:25,BAR 24-27 DYR,07:25,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,3.0,24,PAN,"PERRY, KENDRICK",2FGM,671,288,7.3,I,10,00:04,BAS 15-17 PAN,00:04,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,8.0,64,CSK,"HACKETT, DANIEL",2FGM,-301,633,7.01,H,20,00:14,CSK 44-47 ULK,00:14,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,16.0,141,RED,"KALINIC, NIKOLA",2FGM,420,746,8.56,I,32,08:59,RED 67-69 MUN,08:59,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,17.0,145,RED,"LAZAREVIC, STEFAN",2FGM,238,658,7.0,I,36,04:49,IST 72-76 RED,04:49,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,17.0,152,MUN,"HUNTER, OTHELLO",2FGM,602,351,6.97,I,39,01:44,MUN 69-77 BAS,01:44,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,18.0,157,BER,"OLINDE, LOUIS",2FGM,633,357,7.27,I,28,02:24,MIL 53-54 BER,02:24,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,18.0,158,UNK,"SPISSU, MARCO",2FGM,464,564,7.3,I,31,09:43,UNK 59-49 IST,09:43,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,19.0,166,MAD,"ABALDE, ALBERTO",2FGM,-407,608,7.32,H,38,02:18,MAD 85-58 UNK,02:18,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,22.0,192,ZAL,"KALNIETIS, MANTAS",2FGM,602,338,6.9,I,14,06:21,ULK 10-19 ZAL,06:21,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,RS,33.0,291,ASV,"LIGHTY, DAVID",2FGM,690,144,7.05,I,22,08:54,TEL 46-41 ASV,08:54,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2021-22,2021,FF,41.0,330,IST,"PLEISS, TIBOR",2FGM,-558,608,8.25,H,3,07:21,MAD 2-3 IST,07:21,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,6.0,48,MAD,"HEZONJA, MARIO",2FGM,-420,595,7.28,H,14,06:41,MIL 35-32 MAD,06:41,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,6.0,52,PAM,"PREPELIC, KLEMEN",2FGM,-338,633,7.18,H,7,03:26,OLY 20-16 PAM,03:26,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,6.0,53,BAS,"HOWARD, MARKUS",2FGM,313,664,7.34,I,12,08:39,BAS 39-22 TEL,08:39,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,6.0,54,ASV,"DE COLO, NANDO",2FGM,533,583,7.9,I,27,03:41,VIR 59-55 ASV,03:41,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,12.0,106,ASV,"MATHEWS, JONAH",2FGM,464,520,6.97,I,7,03:36,BAR 8-15 ASV,03:36,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,14.0,120,ASV,"MATHEWS, JONAH",2FGM,-533,457,7.02,H,7,03:23,ASV 13-24 OLY,03:23,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,16.0,143,PAN,"WILLIAMS, DERRICK",2FGM,-476,501,6.91,H,18,02:06,PAN 31-49 OLY,02:06,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,27.0,242,IST,"BEAUBOIS, RODRIGUE",2FGM,476,602,7.67,I,36,04:18,RED 83-74 IST,04:18,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,28.0,248,IST,"CLYBURN, WILL",2FGM,464,583,7.45,I,34,06:01,IST 56-72 TEL,06:01,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,33.0,291,ASV,"MATHEWS, JONAH",2FGM,608,457,7.61,I,19,01:45,BAS 49-44 ASV,01:45,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,34.0,299,BER,"OLINDE, LOUIS",2FGM,595,370,7.01,I,25,05:43,BER 52-44 ASV,05:43,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,RS,34.0,304,PAM,"RIVERO, JASIEL",2FGM,50,696,6.98,I,10,00:20,BAR 24-21 PAM,00:20,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2022-23,2022,PO,39.0,323,ULK,"DORSEY, TYLER",2FGM,326,633,7.12,I,6,04:04,OLY 13-10 ULK,04:04,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,1.0,1,RED,"GIEDRAITIS, ROKAS",2FGM,100,840,8.46,I,4,06:45,RED 14-6 ASV,06:45,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,2.0,12,TEL,"BROWN, LORENZO",2FGM,483,520,7.1,I,6,04:15,MIL 17-20 TEL,04:15,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,2.0,16,OLY,"PETERS, ALEC",2FGM,-664,257,7.12,H,40,00:19,OLY 68-73 BAR,00:19,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,8.0,64,IST,"THOMPSON, DARIUS",2FGM,181,803,8.23,I,23,07:19,MCO 50-55 IST,07:19,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,9.0,73,IST,"CLYBURN, WILL",2FGM,-671,269,7.23,H,24,06:36,MIL 51-50 IST,06:36,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,9.0,80,BER,"THIEMANN, JOHANNES",2FGM,244,652,6.96,I,37,03:31,PAR 76-67 BER,03:31,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,10.0,83,BAR,"ABRINES, ALEX",2FGM,-395,658,7.67,H,15,05:59,TEL 36-36 BAR,05:59,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,15.0,131,OLY,"PETERS, ALEC",2FGM,-664,238,7.05,H,20,00:15,VIR 28-40 OLY,00:15,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,18.0,160,BAS,"MONEKE, CHIMA",2FGM,-457,577,7.36,H,35,05:48,BAS 59-63 PAN,05:48,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,22.0,191,RED,"MITROVIC, LUKA",2FGM,-401,608,7.28,H,6,04:59,RED 18-13 BAS,04:59,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,23.0,203,OLY,"PETERS, ALEC",2FGM,-608,476,7.72,H,25,05:34,MAD 60-38 OLY,05:34,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,26.0,233,ULK,"BIBEROVIC, TARIK",2FGM,520,526,7.4,I,10,00:08,PAN 13-21 ULK,00:08,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,30.0,264,ASV,"THOMAS, DESHAUN",2FGM,-715,144,7.29,H,16,04:38,TEL 37-35 ASV,04:38,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,34.0,298,RED,"NEDOVIC, NEMANJA",2FGM,-552,432,7.01,H,24,06:51,IST 54-35 RED,06:51,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,RS,34.0,299,MUN,"BOLMARO, LEANDRO",2FGM,-508,621,8.02,H,1,09:13,MCO 0-2 MUN,09:13,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,FF,43.0,332,ULK,"PIERRE, DYSHAWN",2FGM,-526,451,6.93,H,7,03:33,OLY 10-11 ULK,03:33,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2023-24,2023,FF,43.0,333,PAN,"GRANT, JERIAN",2FGM,-18,690,6.9,H,33,07:12,MAD 65-73 PAN,07:12,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,2.0,15,PAR,"MARINKOVIC, VANJA",2FGM,-577,577,8.16,H,13,07:01,MAD 35-31 PAR,07:01,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,6.0,54,VIR,"CORDINIER, ISAIA",2FGM,282,721,7.74,I,21,09:35,VIR 35-40 MUN,09:35,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,18.0,159,PAR,"POKUSEVSKI, ALEKSEJ",2FGM,12,702,7.02,I,13,07:16,PAR 33-26 ULK,07:16,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,18.0,159,ULK,"HAYES-DAVIS, NIGEL",2FGM,583,376,6.94,I,26,04:28,PAR 54-52 ULK,04:28,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,20.0,178,RED,"MILLER-MCINTYRE, CODI",2FGM,125,809,8.19,I,4,06:18,RED 4-11 PRS,06:18,1.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,27.0,241,OLY,"DORSEY, TYLER",2FGM,-633,332,7.15,H,19,01:38,VIR 24-50 OLY,01:38,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,30.0,269,ZAL,"SIRVYDIS, DEIVIDAS",2FGM,232,721,7.57,I,17,03:41,BAR 31-26 ZAL,03:41,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2024-25,2024,RS,31.0,279,TEL,"DIBARTOLOMEO, JOHN",2FGM,-451,533,6.98,H,12,08:40,TEL 24-25 PAN,08:40,2.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2025-26,2025,RS,10.0,91,TEL,"BLATT, TAMIR",2FGM,-552,476,7.29,H,34,06:58,ULK 66-63 TEL,06:58,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2025-26,2025,RS,23.0,230,ULK,"BIBEROVIC, TARIK",2FGM,-326,658,7.34,H,25,06:00,VIR 48-49 ULK,06:00,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2025-26,2025,RS,24.0,240,RED,"MONEKE, CHIMA",2FGM,671,225,7.08,I,32,08:49,VIR 68-86 RED,08:49,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2025-26,2025,RS,29.0,290,MUN,"JESSUP, JUSTINIAN",2FGM,520,627,8.15,I,27,03:09,MAD 68-43 MUN,03:09,3.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2026-27,2026,RS,5.0,42,DUB,"DIAKITE, MAMADI",2FGM,-545,483,7.28,H,36,04:58,BAS 71-83 DUB,04:58,4.0,False,False,False,no,False
+"2-pt make over 690 cm, not corner",2026-27,2026,RS,13.0,125,PAM,"TAYLOR, KAMERON",2FGM,439,583,7.3,I,9,01:07,PAM 25-19 VIR,01:07,1.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,1.0,2,VIR,"CONROY, WILL",3FGM,56,51,0.76,C,8,03:00,VIR 14-17 ZAL,03:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,2.0,22,ROA,"HESS, ADAM",3FGM,-97,479,4.89,I,14,07:00,ROA 29-29 PAR,07:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,5.0,49,OLY,"BLAKNEY, RODERICK",3FGM,-458,166,4.87,E,21,10:00,OLY 55-32 SOP,10:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,5.0,55,LEM,"BOGAVAC, NEBOJSA",3FGM,638,38,6.39,A,26,05:00,LEM 51-58 MAL,05:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,10.0,110,BAS,"RAKOCEVIC, IGOR",3FGM,620,156,6.39,A,8,03:00,BAS 24-18 SOP,03:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,11.0,126,IST,"GREGORY, KENNY",3FGM,-558,310,6.38,F,4,07:00,LEM 11-7 IST,07:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,13.0,145,ZAL,"COLLINS, DeJUAN",3FGM,-469,230,5.22,E,22,09:00,ZAL 52-36 OLY,09:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,14.0,157,SIE,"CARRARETTO, MARCO",3FGM,-558,302,6.34,F,18,03:00,OLY 29-37 SIE,03:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,14.0,159,CSK,"SHVED, ALEXEY",3FGM,-407,433,5.94,I,36,05:00,VIR 53-86 CSK,05:00,4.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,RS,14.0,163,CIB,"KELLEY, TRE",3FGM,-84,25,0.88,D,29,02:00,CIB 58-59 LIE,02:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,TS,15.0,174,TEL,"HALPERIN, YOTAM",3FGM,-417,479,6.35,J,35,06:00,OLY 55-64 TEL,06:00,4.0,False,False,False,no,False
+3FGM under 640 cm,2007-08,2007,PO,23.0,225,BAS,"RAKOCEVIC, IGOR",3FGM,415,56,4.19,B,23,08:00,BAS 43-36 PAR,08:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2008-09,2008,RS,1.0,1,AVE,"BEST, TRAVIS",3FGM,0,0,0.0,A,9,02:00,AVE 22-14 OLY,02:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2008-09,2008,RS,1.0,5,ZAL,"VARDA, RATKO",3FGM,263,483,5.5,H,2,09:00,PAN 2-3 ZAL,09:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2008-09,2008,RS,1.0,11,CSK,"KHRYAPA, VIKTOR",3FGM,-639,31,6.4,F,15,06:00,CSK 33-19 MIL,06:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2008-09,2008,RS,7.0,74,CIB,"ROZIC, MARIN",3FGM,-169,614,6.37,J,11,10:00,CIB 23-18 LEM,10:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,RS,2.0,16,MAL,"COOK, OMAR",3FGM,363,420,5.55,G,5,06:00,MAL 15-7 OLY,06:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,RS,2.0,23,PAN,"GOLEMAC, JURICA",3FGM,-50,552,5.54,F,16,05:00,PAN 40-21 KHI,05:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,RS,8.0,85,ULK,"GIRICEK, GORDAN",3FGM,-595,-6,5.95,F,27,04:00,CIB 46-55 ULK,04:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,RS,9.0,103,BAS,"SAN EMETERIO, FERNANDO",3FGM,627,-18,6.27,I,28,03:00,BAS 52-37 MAR,03:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,TS,11.0,125,CSK,"HOLDEN, J.R.",3FGM,-526,69,5.31,F,36,05:00,CSK 75-68 MAL,05:00,4.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,TS,12.0,135,BAS,"HERRMANN, WALTER",3FGM,-112,62,1.28,B,7,04:00,CIB 11-10 BAS,04:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,TS,16.0,166,MAL,"DOWDELL, ZABIAN",3FGM,-401,294,4.97,F,23,08:00,SOP 46-42 MAL,08:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2009-10,2009,TS,16.0,168,OLY,"KLEIZA, LINAS",3FGM,56,94,1.09,C,20,01:00,KHI 53-40 OLY,01:00,2.0,False,False,False,"unknown (minute-only clock, not last shot of period)",False
+3FGM under 640 cm,2010-11,2010,RS,1.0,10,PAM,"MARTINEZ, RAFA",3FGM,37,87,0.95,C,39,02:00,PAM 56-71 PAN,02:00,4.0,False,False,False,no,False
+3FGM under 640 cm,2010-11,2010,RS,10.0,112,OLY,"SPANOULIS, VASSILIS",3FGM,351,163,3.87,E,2,09:00,OLY 5-2 ROM,09:00,1.0,False,False,False,no,False
+3FGM under 640 cm,2010-11,2010,RS,10.0,120,MIL,"FINLEY, MORRIS",3FGM,-501,-12,5.01,F,19,02:00,PAN 44-32 MIL,02:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2010-11,2010,TS,15.0,156,LJU,"OZBOLT, SASO",3FGM,-457,445,6.38,H,37,04:00,LJU 70-80 ROM,04:00,4.0,False,False,False,no,False
+3FGM under 640 cm,2010-11,2010,PO,17.0,169,BAS,"TELETOVIC, MIRZA",3FGM,-633,50,6.35,H,13,08:00,BAS 32-18 TEL,08:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2011-12,2011,RS,1.0,1,NAN,"BATUM, NICOLAS",3FGM,-156,150,2.16,B,13,07:51,CTU 27-30 NAN,07:51,2.0,False,False,False,no,False
+3FGM under 640 cm,2011-12,2011,RS,4.0,39,ULK,"ONAN, OMER",3FGM,0,0,0.0,H,14,06:14,BIL 28-32 ULK,06:14,2.0,False,False,False,no,False
+3FGM under 640 cm,2011-12,2011,RS,6.0,72,UNK,"DOMERCANT, HENRY",3FGM,-539,238,5.89,F,31,09:42,SIE 61-60 UNK,09:42,4.0,False,False,False,no,False
+3FGM under 640 cm,2011-12,2011,RS,7.0,77,CSK,"SHVED, ALEXEY",3FGM,169,382,4.18,E,15,05:33,BAM 30-34 CSK,05:33,2.0,False,False,False,no,False
+3FGM under 640 cm,2011-12,2011,TS,15.0,160,TEL,"SMITH, DEVIN",3FGM,-401,319,5.12,F,31,09:02,TEL 50-49 ZAL,09:02,4.0,False,False,False,no,False
+3FGM under 640 cm,2012-13,2012,RS,2.0,19,IST,"FARMAR, JORDAN",3FGM,-577,18,5.77,F,6,04:33,IST 19-6 OLY,04:33,1.0,False,False,False,no,False
+3FGM under 640 cm,2012-13,2012,RS,10.0,113,SOP,"BLASSINGAME, JEREL",3FGM,0,0,0.0,H,28,03:00,SIE 63-45 SOP,03:00,3.0,False,False,False,no,False
+3FGM under 640 cm,2012-13,2012,TS,14.0,145,BER,"DJEDOVIC, NIHAD",3FGM,-18,514,5.14,F,28,02:53,BER 54-59 PAN,02:53,3.0,False,False,False,no,False
+3FGM under 640 cm,2012-13,2012,TS,15.0,157,BAR,"NAVARRO, JUAN CARLOS",3FGM,439,457,6.34,G,4,06:30,BAS 8-8 BAR,06:30,1.0,False,False,False,no,False
+3FGM under 640 cm,2012-13,2012,TS,23.0,222,OLY,"LAW, ACIE",3FGM,608,138,6.23,G,38,02:05,ULK 69-74 OLY,02:05,4.0,False,False,False,no,False
+3FGM under 640 cm,2012-13,2012,FF,31.0,253,MAD,"LLULL, SERGIO",3FGM,-294,225,3.7,D,40,00:32,OLY 94-85 MAD,00:32,4.0,False,False,False,no,False
+3FGM under 640 cm,2013-14,2013,RS,4.0,37,BAR,"PAPANIKOLAOU, KOSTAS",3FGM,-69,119,1.38,B,24,06:10,BAR 46-40 CSK,06:10,3.0,False,False,False,no,False
+3FGM under 640 cm,2013-14,2013,RS,5.0,52,ZAL,"DENTMON, JUSTIN",3FGM,-545,144,5.64,F,40,00:13,ZAL 91-79 BAM,00:13,4.0,False,False,False,no,False
+3FGM under 640 cm,2013-14,2013,TS,12.0,134,PAR,"LAUVERGNE, JOFFREY",3FGM,370,470,5.98,G,1,09:36,MUN 2-3 PAR,09:36,1.0,False,False,False,no,False
+3FGM under 640 cm,2013-14,2013,TS,14.0,150,MAD,"MIROTIC, NIKOLA",3FGM,125,570,5.84,G,30,00:50,CSK 58-54 MAD,00:50,3.0,False,False,False,no,False
+3FGM under 640 cm,2013-14,2013,TS,23.0,221,GAL,"HAIRSTON, MALIK",3FGM,420,163,4.51,G,6,04:21,CSK 11-13 GAL,04:21,1.0,False,False,False,no,False
+3FGM under 640 cm,2014-15,2014,RS,6.0,67,PAN,"BLUMS, JANIS",3FGM,-451,401,6.03,F,31,09:44,ZGO 53-64 PAN,09:44,4.0,False,False,False,no,False
+3FGM under 640 cm,2014-15,2014,RS,9.0,108,PAM,"RIBAS, PAU",3FGM,-426,326,5.36,F,36,04:21,BAS 81-72 PAM,04:21,4.0,False,False,False,no,False
+3FGM under 640 cm,2014-15,2014,RS,10.0,111,ZAL,"ANDERSON, JAMES",3FGM,-439,332,5.5,F,20,00:56,ZAL 46-33 SAS,00:56,2.0,False,False,False,no,False
+3FGM under 640 cm,2014-15,2014,RS,10.0,117,ZGO,"MOLDOVEANU, VLAD",3FGM,0,0,0.0,H,14,07:00,ZGO 30-27 MIL,07:00,2.0,False,False,False,no,False
+3FGM under 640 cm,2015-16,2015,RS,2.0,23,CSK,"VORONTSEVICH, ANDREY",3FGM,100,56,1.15,C,5,05:16,SAS 15-15 CSK,05:16,1.0,False,False,False,no,False
+3FGM under 640 cm,2015-16,2015,RS,4.0,44,BAR,"NAVARRO, JUAN CARLOS",3FGM,313,533,6.18,G,28,02:28,ZAL 53-65 BAR,02:28,3.0,False,False,False,no,False
+3FGM under 640 cm,2015-16,2015,RS,4.0,46,MAL,"SMITH, JAMAR",3FGM,-1,-1,0.01, ,40,00:05,MAL 80-62 SAS,00:05,4.0,False,False,False,no,False
+3FGM under 640 cm,2015-16,2015,RS,5.0,52,MIL,"LAFAYETTE, OLIVER",3FGM,-508,313,5.97,F,22,08:41,LMG 41-33 MIL,08:41,3.0,False,False,False,no,False
+3FGM under 640 cm,2015-16,2015,RS,10.0,115,KSK,"CARTER, JUSTIN",3FGM,451,87,4.59,G,20,00:25,GSS 36-49 KSK,00:25,2.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,7.0,51,BAS,"LARKIN, SHANE",3FGM,445,282,5.27,G,1,09:39,MIL 0-3 BAS,09:39,1.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,8.0,63,DAR,"BERTANS, DAIRIS",3FGM,-432,439,6.16,F,8,02:47,GAL 15-15 DAR,02:47,1.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,11.0,84,GAL,"SCHILB, BLAKE",3FGM,-539,131,5.55,F,10,00:03,PAN 20-13 GAL,00:03,1.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,19.0,148,ULK,"BOGDANOVIC, BOGDAN",3FGM,-589,-50,5.91,F,25,05:40,UNK 42-54 ULK,05:40,3.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,27.0,212,IST,"GRANGER, JAYSON",3FGM,426,420,5.98,G,27,03:25,ZAL 48-56 IST,03:25,3.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,27.0,214,DAR,"WILBEKIN, SCOTTIE",3FGM,-131,144,1.95,B,37,03:54,CSK 87-73 DAR,03:54,4.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,29.0,227,TEL,"MEKEL, GAL",3FGM,-301,319,4.39,F,24,06:10,BAR 46-40 TEL,06:10,3.0,False,False,False,no,False
+3FGM under 640 cm,2016-17,2016,RS,30.0,240,IST,"THOMAS, DESHAUN",3FGM,-6,570,5.7,F,12,08:10,MAD 18-26 IST,08:10,2.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,2.0,9,BAR,"HEURTEL, THOMAS",3FGM,257,451,5.19,G,36,04:02,RED 77-76 BAR,04:02,4.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,3.0,17,ZAL,"PANGOS, KEVIN",3FGM,219,483,5.3,G,12,08:35,BAR 21-27 ZAL,08:35,2.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,4.0,26,BAR,"NAVARRO, JUAN CARLOS",3FGM,75,94,1.2,C,15,05:56,MIL 19-32 BAR,05:56,2.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,4.0,26,BAR,"RIBAS, PAU",3FGM,-112,169,2.03,B,40,00:06,MIL 76-74 BAR,00:06,4.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,5.0,33,RED,"ROCHESTIE, TAYLOR",3FGM,-307,508,5.94,F,30,00:13,RED 53-57 BAM,00:13,3.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,12.0,91,MAD,"CAMPAZZO, FACUNDO",3FGM,250,520,5.77,G,3,07:45,MAD 3-2 BAR,07:45,1.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,12.0,93,BAS,"JANNING, MATT",3FGM,-288,526,6.0,F,23,07:30,IST 47-52 BAS,07:30,3.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,13.0,99,PAM,"MARTINEZ, RAFA",3FGM,-313,470,5.65,F,12,08:49,MAD 27-22 PAM,08:49,2.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,15.0,113,ULK,"SLOUKAS, KOSTAS",3FGM,451,382,5.91,G,3,07:20,ULK 5-2 MAD,07:20,1.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,RS,20.0,154,KHI,"HONEYCUTT, TYLER",3FGM,-81,37,0.89,B,14,06:40,PAM 28-29 KHI,06:40,2.0,False,False,False,no,False
+3FGM under 640 cm,2017-18,2017,PO,32.0,246,PAN,"GABRIEL, KENNY",3FGM,6,6,0.08,A,17,03:45,PAN 32-30 MAD,03:45,2.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,5.0,36,KHI,"JENKINS, CHARLES",3FGM,-156,56,1.66,B,16,04:05,KHI 39-26 CAN,04:05,2.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,6.0,43,CSK,"DE COLO, NANDO",3FGM,-232,539,5.87,F,6,04:09,MIL 8-12 CSK,04:09,1.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,16.0,125,ULK,"MELLI, NICOLO",3FGM,-583,150,6.02,F,18,02:51,ULK 43-35 BAS,02:51,2.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,20.0,153,ULK,"GREEN, ERICK",3FGM,-514,232,5.64,F,27,03:39,ULK 58-39 OLY,03:39,3.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,23.0,177,CAN,"ERIKSSON, MARCUS",3FGM,0,12,0.12,A,13,07:35,CSK 33-25 CAN,07:35,2.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,23.0,184,MAD,"DECK, GABRIEL",3FGM,-144,188,2.37,B,10,00:04,MAD 22-17 MUN,00:04,1.0,False,False,False,no,False
+3FGM under 640 cm,2018-19,2018,RS,25.0,198,IST,"MOERMAN, ADRIEN",3FGM,-257,131,2.88,D,5,05:53,IST 9-8 BAR,05:53,1.0,False,False,False,no,False
+3FGM under 640 cm,2019-20,2019,RS,1.0,3,ASV,"PAYNE, ADREIAN",3FGM,395,188,4.37,E,15,05:51,ASV 31-25 OLY,05:51,2.0,False,False,False,no,False
+3FGM under 640 cm,2019-20,2019,RS,2.0,15,BAS,"JANNING, MATT",3FGM,-470,269,5.42,F,20,00:26,KHI 43-39 BAS,00:26,2.0,False,False,False,no,False
+3FGM under 640 cm,2019-20,2019,RS,22.0,198,PAM,"DOORNEKAMP, AARON",3FGM,0,639,6.39,F,7,03:57,PAM 16-12 PAN,03:57,1.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,2.0,10,TEL,"DORSEY, TYLER",3FGM,-100,608,6.16,F,6,04:10,CSK 10-8 TEL,04:10,1.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,2.0,11,DYR,"RIVERS, KC",3FGM,-464,319,5.63,F,24,06:14,DYR 40-43 BAR,06:14,3.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,4.0,33,ULK,"ULANOVAS, EDGARAS",3FGM,-508,181,5.39,F,6,04:33,ULK 16-5 MUN,04:33,1.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,14.0,119,MIL,"DATOME, LUIGI",3FGM,313,125,3.37,E,8,02:07,ULK 21-21 MIL,02:07,1.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,14.0,124,OLY,"VEZENKOV, SASHA",3FGM,589,69,5.93,G,10,00:28,OLY 16-23 PAM,00:28,1.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,17.0,151,PAN,"KASELAKIS, LEONIDAS",3FGM,-533,-12,5.33,F,28,02:48,RED 55-44 PAN,02:48,3.0,False,False,False,no,False
+3FGM under 640 cm,2020-21,2020,RS,33.0,297,OLY,"SLOUKAS, KOSTAS",3FGM,-282,106,3.01,D,24,06:05,MAD 41-33 OLY,06:05,3.0,False,False,False,no,False
+3FGM under 640 cm,2021-22,2021,RS,6.0,50,MUN,"HILLIARD, DARRUN",3FGM,-520,244,5.74,F,4,06:29,MUN 11-4 MIL,06:29,1.0,False,False,False,no,False
+3FGM under 640 cm,2021-22,2021,RS,11.0,93,UNK,"SPISSU, MARCO",3FGM,31,602,6.03,G,12,08:51,UNK 19-29 BER,08:51,2.0,False,False,False,no,False
+3FGM under 640 cm,2021-22,2021,RS,13.0,114,UNK,"CANAAN, ISAIAH",3FGM,489,345,5.98,G,39,01:07,UNK 75-75 OLY,01:07,4.0,False,False,False,no,False
+3FGM under 640 cm,2021-22,2021,RS,18.0,160,ASV,"JONES, CHRIS",3FGM,-363,439,5.7,F,35,05:08,ASV 57-67 MUN,05:08,4.0,False,False,False,no,False
+3FGM under 640 cm,2021-22,2021,RS,22.0,198,BAS,"SEDEKERSKIS, TADAS",3FGM,-388,451,5.95,F,1,09:17,BAS 3-0 MUN,09:17,1.0,False,False,False,no,False
+3FGM under 640 cm,2021-22,2021,RS,23.0,202,BAR,"KURIC, KYLE",3FGM,12,602,6.02,G,20,00:38,BAR 45-30 ASV,00:38,2.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,2.0,11,IST,"WILLIS, DEREK",3FGM,445,207,4.91,G,34,06:30,IST 70-85 MAD,06:30,4.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,3.0,21,ULK,"GUDURIC, MARKO",3FGM,100,37,1.07,C,6,04:47,ULK 11-6 PAN,04:47,1.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,7.0,57,MUN,"GIFFEY, NIELS",3FGM,489,313,5.81,G,30,00:35,TEL 67-63 MUN,00:35,3.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,16.0,144,BAR,"KALINIC, NIKOLA",3FGM,-564,-37,5.65,F,6,04:07,ZAL 14-13 BAR,04:07,1.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,20.0,172,ULK,"DORSEY, TYLER",3FGM,-508,307,5.94,F,13,07:22,ULK 27-36 PAR,07:22,2.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,28.0,248,ULK,"HAYES-DAVIS, NIGEL",3FGM,-476,225,5.26,F,8,02:23,MAD 15-18 ULK,02:23,1.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,28.0,250,PAR,"PONITKA, MATEUSZ",3FGM,-207,539,5.77,F,6,04:04,MIL 12-13 PAR,04:04,1.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,29.0,256,BAS,"COSTELLO, MATTHEW",3FGM,-470,338,5.79,F,13,07:12,BAS 32-20 MIL,07:12,2.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,RS,30.0,266,ZAL,"EVANS, KEENAN",3FGM,87,570,5.77,G,25,05:53,ZAL 58-51 VIR,05:53,3.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,PI,35.0,308,IST,"BRYANT, ELIJAH",3FGM,602,-18,6.02,G,40,00:08,IST 64-67 VIR,00:08,4.0,False,False,False,no,False
+3FGM under 640 cm,2023-24,2023,PO,38.0,316,ULK,"DORSEY, TYLER",3FGM,-213,445,4.93,F,22,08:10,MCO 59-56 ULK,08:10,3.0,False,False,False,no,False
+3FGM under 640 cm,2024-25,2024,RS,10.0,84,MUN,"OBST, ANDREAS",3FGM,451,382,5.91,G,22,08:03,MUN 69-49 BER,08:03,3.0,False,False,False,no,False
+3FGM under 640 cm,2024-25,2024,RS,27.0,242,BAS,"MONEKE, CHIMA",3FGM,288,545,6.16,G,3,07:15,PAR 7-10 BAS,07:15,1.0,False,False,False,no,False
+3FGM under 640 cm,2024-25,2024,RS,32.0,286,VIR,"CLYBURN, WILL",3FGM,420,112,4.35,E,10,00:01,BER 15-27 VIR,00:01,1.0,True,True,False,yes (clock 0:00-0:02),False
+3FGM under 640 cm,2025-26,2025,RS,2.0,14,HTA,"JONES, CHRIS",3FGM,552,100,5.61,G,10,00:21,IST 20-21 HTA,00:21,1.0,False,False,False,no,False
+3FGM under 640 cm,2025-26,2025,RS,9.0,88,BAR,"PUNTER, KEVIN",3FGM,-12,595,5.95,F,8,02:53,BAR 16-19 MAD,02:53,1.0,False,False,False,no,False
+3FGM under 640 cm,2025-26,2025,RS,11.0,101,HTA,"MICIC, VASILIJE",3FGM,395,426,5.81,G,14,06:13,ULK 14-19 HTA,06:13,2.0,False,False,False,no,False
+3FGM under 640 cm,2025-26,2025,RS,13.0,128,OLY,"DORSEY, TYLER",3FGM,238,319,3.98,E,23,07:02,RED 44-52 OLY,07:02,3.0,False,False,False,no,False
+3FGM under 640 cm,2025-26,2025,RS,17.0,161,ULK,"COLSON, BONZIE",3FGM,-376,464,5.97,F,20,00:55,MIL 30-37 ULK,00:55,2.0,False,False,False,no,False
+3FGM under 640 cm,2026-27,2026,RS,9.0,89,VIR,"KLINTMAN, BO",3FGM,94,119,1.52,C,33,07:37,VIR 82-78 BES,07:37,4.0,False,False,False,no,False
+3FGM under 640 cm,2026-27,2026,RS,11.0,104,MIL,"COLE, RJ",3FGM,-508,263,5.72,F,32,08:12,MIL 58-68 ZAL,08:12,4.0,False,False,False,no,False
