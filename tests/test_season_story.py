@@ -43,6 +43,45 @@ def kinds(data):
     return [f['kind'] for f in season_story.summary(data)]
 
 
+# ── 2000-01: a final series and no Final Four ──
+
+def season_2000(others=(3, 4), out='ts', runner_up=2):
+    data = season(1, runner_up, others, year=2000, out=out, finals=OTHERS)
+    data['finals'][2000] = {'winner': 'AAA', 'loser': 'BBB', 'score': [3, 2], 'ot': 1, 'best_of': 5}
+    return data
+
+
+def test_a_final_series():
+    out = told(season_2000())
+    assert out['title'] == '{t:AAA} won the title, beating {t:BBB} 3-2 in the final series.'
+    assert 'final' not in out                 # neither closest nor in overtime
+
+
+def test_a_final_series_counts_for_no_other_finals_superlative():
+    data = season(result=(101, 70), finals={**OTHERS, 2000: {'winner': 'X', 'loser': 'Y', 'score': [3, 2], 'ot': 1,
+                                                            'best_of': 5}})
+    assert told(data)['final'] == 'It was the most one-sided final since 2000-01.'
+    data = season(result=(71, 70), ot=1, finals={2000: {'winner': 'X', 'loser': 'Y', 'score': [3, 2], 'ot': 1, 'best_of': 5}})
+    assert told(data)['final'] == 'It was the only final since 2000-01 that went to overtime.'
+
+
+@pytest.mark.parametrize('reached, said', [('ts', 'lost in the round of 16'), ('po', 'lost in the quarterfinals'),
+                                           ('ff', 'lost in the semifinals')])
+def test_where_the_best_team_of_2000_went_out(reached, said):
+    data = season_2000(others=(2, 3), out=reached, runner_up=4)
+    data['teams'] = [t for t in data['teams'] if t['code'] != 'EEE'] + [team('EEE', 1, reached)]
+    data['teams'] = sorted([{**t, 'rank': 5} if t['code'] == 'AAA' else t for t in data['teams']], key=lambda t: t['rank'])
+    assert told(data)['best'] == f'The best rating belonged to {{t:EEE}}, which {said}.'
+
+
+def test_no_final_four_in_2000():
+    out = told(season_2000(others=(3, 9)))
+    assert out['surprise'] == 'The biggest surprise among the last four was {t:DDD}, rated only 9th in the league.'
+    out = told(season_2000(runner_up=8, others=(3, 4)))
+    assert out['surprise'] == 'The losing finalist was the surprise among the last four, rated only 8th in the league.'
+    assert not any('Final Four' in t for t in out.values())
+
+
 # ── the champion ──
 
 def test_champion():
@@ -104,21 +143,21 @@ def test_a_surprising_finalist_and_a_surprising_champion():
 # ── the final ──
 
 def test_a_close_final_among_the_others():
-    assert told(season(result=(71, 70)))['final'] == 'It was one of two finals since 2007-08 decided by a single point.'
-    assert told(season(result=(73, 70)))['final'] == 'It was one of two finals since 2007-08 decided by three points or fewer.'
-    assert told(season(result=(71, 70), finals={2008: OTHERS[2008]}))['final'] == 'It was the closest final since 2007-08.'
+    assert told(season(result=(71, 70)))['final'] == 'It was one of two finals since 2000-01 decided by a single point.'
+    assert told(season(result=(73, 70)))['final'] == 'It was one of two finals since 2000-01 decided by three points or fewer.'
+    assert told(season(result=(71, 70), finals={2008: OTHERS[2008]}))['final'] == 'It was the closest final since 2000-01.'
     assert 'final' not in told(season(result=(74, 70)))
 
 
 def test_overtime():
-    assert told(season(ot=1))['final'] == 'It was the only final since 2007-08 that went to overtime.'
+    assert told(season(ot=1))['final'] == 'It was the only final since 2000-01 that went to overtime.'
     finals = {**OTHERS, 2011: final('XXX', 'YYY', 90, 80, 2)}
-    assert told(season(result=(71, 70), ot=1, finals=finals))['final'] == 'It was one of two finals since 2007-08 that went to overtime.'
+    assert told(season(result=(71, 70), ot=1, finals=finals))['final'] == 'It was one of two finals since 2000-01 that went to overtime.'
 
 
 def test_the_most_one_sided_final():
-    assert told(season(result=(101, 70)))['final'] == 'It was the most one-sided final since 2007-08.'
-    assert told(season(result=(100, 70)))['final'] == 'No final since 2007-08 has had a bigger winning margin.'      # as big as another
+    assert told(season(result=(101, 70)))['final'] == 'It was the most one-sided final since 2000-01.'
+    assert told(season(result=(100, 70)))['final'] == 'No final since 2000-01 has had a bigger winning margin.'      # as big as another
     assert 'final' not in told(season(result=(99, 70)))
     assert 'final' not in told(season(result=(99, 70), finals={}))         # nothing to compare it with
 
@@ -291,15 +330,15 @@ def said_of_the_final(margin, ot, margins, overtimes):
     """The whole sentence that belongs to a final, None for one without."""
     words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', *map(str, range(11, 99))]
     if ot:
-        return ('It was the only final since 2007-08 that went to overtime.' if overtimes == 1 else
-                f'It was one of {words[overtimes]} finals since 2007-08 that went to overtime.')
+        return ('It was the only final since 2000-01 that went to overtime.' if overtimes == 1 else
+                f'It was one of {words[overtimes]} finals since 2000-01 that went to overtime.')
     if margin <= 3:
         n = sum(m <= margin for m in margins)
-        return ('It was the closest final since 2007-08.' if n == 1 else f'It was one of {words[n]} finals since 2007-08 decided by '
+        return ('It was the closest final since 2000-01.' if n == 1 else f'It was one of {words[n]} finals since 2000-01 decided by '
                 + ('a single point.' if margin == 1 else f'{words[margin]} points or fewer.'))
     if margin == max(margins):
-        return ('It was the most one-sided final since 2007-08.' if margins.count(margin) == 1 else
-                'No final since 2007-08 has had a bigger winning margin.')
+        return ('It was the most one-sided final since 2000-01.' if margins.count(margin) == 1 else
+                'No final since 2000-01 has had a bigger winning margin.')
     return None
 
 

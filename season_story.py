@@ -8,6 +8,7 @@ scorers (seasons.scorers), regular (clubs.regular_records; only needed while the
 """
 from club_story import CLOSE_FINAL, MAX_LISTED, MIN_RATED, SHOWN_RANK
 from clubs import LAST_TOP16
+from season_formats import SERIES_FINAL
 from story_text import SINCE, _and, _count, _n, _nth, _t, _wl
 
 MAX_FACTS = 5
@@ -47,15 +48,18 @@ def _title(data):
         return
     rank = next(t['rank'] for t in data['teams'] if t['code'] == f['winner'])
     low = f' with only the {_nth(rank)}-best rating in the league' if rank >= SHOWN_RANK else ''
-    verb = 'edging' if _margin(f) <= CLOSE_FINAL else 'beating'
+    series = f.get('best_of')        # the score of a final series is its wins, not points
+    verb = 'edging' if not series and _margin(f) <= CLOSE_FINAL else 'beating'
+    where = 'final series' if series else 'final'
     yield _fact(data, 'title', f"{_t(f['winner'])} won the title{low}, {verb} {_t(f['loser'])} {f['score'][0]}-{f['score'][1]} "
-                               'in the final.')
+                               f'in the {where}.')
 
 
 def _the_final(data):
-    """What was special about the final, next to those of the other seasons. It follows the sentence about the title."""
-    f, finals = _final(data), data['finals'].values()
-    if not f:
+    """What was special about the final, next to those of the other seasons that were one game. It follows the sentence
+    about the title."""
+    f, finals = _final(data), [x for x in data['finals'].values() if not x.get('best_of')]
+    if not f or f.get('best_of'):
         return
     margin, margins = _margin(f), [_margin(x) for x in finals]
     if f['ot']:
@@ -96,22 +100,24 @@ def _best(data):
     elif f and best['code'] == f['loser']:
         yield _fact(data, 'best', 'The losing finalist had the best rating in the league.')
     elif f and best['code'] != f['winner']:
+        second = 'lost in the round of 16' if data['season'] == SERIES_FINAL else 'went out in the Top 16'
         how = {'ff': 'lost in the semifinals', 'po': 'lost in the quarterfinals', 'pi': 'lost in the play-in',
-               'ts': 'went out in the Top 16'}.get(reached) or (
+               'ts': second}.get(reached) or (
                    'missed the playoffs' if data['season'] > LAST_TOP16 else 'went out in the regular season')
         yield _fact(data, 'best', f'The best rating belonged to {code}, which {how}.')
 
 
 def _surprise(data):
-    """The lowest-rated Final Four team. The champion's rank is in its own sentence."""
+    """The lowest-rated team of the last four. The champion's rank is in its own sentence."""
     f = _final(data)
     if not f:
         return
     low = [t for t in _ranked(data) if t['reached'] in ('ff', 'final', 'title')][-1]
     if low['rank'] < SURPRISE_RANK or low['code'] == f['winner']:
         return
-    who = ('The losing finalist was the surprise of the Final Four' if low['code'] == f['loser'] else
-           f"The biggest surprise of the Final Four was {_t(low['code'])}")
+    of = 'among the last four' if data['season'] == SERIES_FINAL else 'of the Final Four'
+    who = (f'The losing finalist was the surprise {of}' if low['code'] == f['loser'] else
+           f"The biggest surprise {of} was {_t(low['code'])}")
     yield _fact(data, 'surprise', f"{who}, rated only {_nth(low['rank'])} in the league.")
 
 

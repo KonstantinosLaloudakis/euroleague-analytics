@@ -1,7 +1,8 @@
 """Build the season pages: one file per EuroLeague season with games, and the index.
 
 Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (as build_clubs.py does), data_cache/final_standings.json,
-        standings_{S}.json (current season), schedule_{S}.json, docs/data/series/{S}.json, docs/data/impact/{S}.json,
+        standings_{S}.json (current season), schedule_{S}.json, docs/data/series/{S}.json, docs/data/impact/{S}.json
+        (seasons with play-by-play only),
         docs/data/current/pace.json (from calculate_game_records.py), dashboard.json (archived and current: numbering of the
         series), docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons)
 Writes: docs/data/season_pages/index.json, docs/data/season_pages/{S}.json
@@ -22,18 +23,35 @@ import sys
 
 import clubs
 import coach_pages
+import player_games
 import season_story
 import seasons
 import series_history
-from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, read_json, replay_check,
-                       write_files)
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from page_data import (DATA_DIR, load_games, load_impact, load_schedule, load_series, load_standings, read_json,
+                       replay_check, write_files)
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 USECOLS = clubs.USECOLS + ['stl', 'blk']
 
 
 def _league(d):
     return [{k: r[k] for k in ('season', 'pace', 'pts_per_game')} for r in d['league']]
+
+
+def forfeits(season, cache_dir):
+    """[{gamecode, home, away, score}] of the season's games that were not played (`player_games.FORFEIT_SCORES`), in the
+    order of the schedule. Without a schedule the list is empty, with a warning."""
+    wanted = {gc: list(score) for (s, gc), score in player_games.FORFEIT_SCORES.items() if s == season}
+    if not wanted:
+        return []
+    found = []
+    for r in load_schedule(season, cache_dir) or []:
+        gc = int(str(r['gamecode']).split('_')[-1])
+        if gc in wanted:
+            found.append({'gamecode': gc, 'home': r['homecode'], 'away': r['awaycode'], 'score': wanted[gc]})
+    if len(found) != len(wanted):
+        print(f'WARNING {season}: forfeited games missing in schedule_{season}.json')
+    return found
 
 
 def check_finals(played, status, finals):
@@ -85,7 +103,7 @@ def build(pg, codes, schedule, cache_dir, data_dir):
                 'scorers': seasons.scorers(pg, tg, s), 'regular': clubs.regular_records(tg, s)}),
             'standings': seasons.standings(s, tables, rows), 'series': lines, 'ratings': seasons.ratings(s, rows),
             'min_gp': seasons.min_gp(tg, s), 'leaders': leaders, 'best_games': best_games,
-            'trend': seasons.trend(s, pace, pg), 'notes': seasons.notes(s, rows)}
+            'trend': seasons.trend(s, pace, pg), 'notes': seasons.notes(s, rows, forfeits(s, cache_dir))}
         index.append(row)
     files['index.json'] = {'season': played[-1], 'current': CURRENT_SEASON if CURRENT_SEASON in played else None,
                            'seasons': index[::-1]}
@@ -99,7 +117,7 @@ def main(argv=None):
     ap.add_argument('--out', help='default: season_pages/ in the data folder')
     args = ap.parse_args(argv)
     try:
-        loaded = load_games(args.cache_dir, ALL_SEASONS, CURRENT_SEASON, USECOLS)
+        loaded = load_games(args.cache_dir, BOX_SEASONS, CURRENT_SEASON, USECOLS)
         if not loaded:
             return 0
         files = build(*loaded, args.cache_dir, args.data_dir)

@@ -1,8 +1,8 @@
 """Wording shared by the club stories and the season summaries. Their texts carry tokens the page fills in: {t:CODE} a club,
 {p:code} a player, {c:code} a coach, {s:2012} a season."""
-from season_config import FIRST_SEASON, season_label
+from season_config import FIRST_BOX_SEASON, season_label
 
-SINCE = f'since {season_label(FIRST_SEASON)}'
+SINCE = f'since {season_label(FIRST_BOX_SEASON)}'
 WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
 

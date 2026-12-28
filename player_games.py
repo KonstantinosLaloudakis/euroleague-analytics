@@ -61,12 +61,13 @@ TEAM_FIXES = {
 }
 
 
-# Reviewed: games given to a team without being played. They have no box score: they count in the official standings
-# only.
-FORFEITS = {
-    (2001, 264),        # Maccabi - Ulker 2-0
-    (2003, 200),        # Maccabi - Valencia 20-0
+# Reviewed: games given to a team without being played, with the score (home, away) they were given with. They have no
+# box score: they count in the official standings only.
+FORFEIT_SCORES = {
+    (2001, 264): (2, 0),        # Maccabi - Ulker
+    (2003, 200): (20, 0),       # Maccabi - Valencia
 }
+FORFEITS = set(FORFEIT_SCORES)
 
 
 # Reviewed: (season, gamecode) -> why the players' points miss the final score. The game is kept and the official score

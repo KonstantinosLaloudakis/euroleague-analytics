@@ -170,7 +170,7 @@ def test_top_players_ties_by_points_then_code():
 @pytest.fixture
 def small(tmp_path, monkeypatch):
     """Cache with 2019 and 2024 complete and 2025 as the current season."""
-    monkeypatch.setattr(bs, 'ALL_SEASONS', [2019, 2024, 2025])
+    monkeypatch.setattr(bs, 'BOX_SEASONS', [2019, 2024, 2025])
     monkeypatch.setattr(bs, 'CURRENT_SEASON', 2025)
     for s in (2019, 2024, 2025):
         box(s).to_csv(tmp_path / f'player_games_{s}.csv', index=False)

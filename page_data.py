@@ -8,6 +8,7 @@ import os
 
 from build_coaches import load, load_schedule
 from build_onoff import write_if_changed
+from season_config import FIRST_SEASON
 
 DATA_DIR = os.path.join('docs', 'data')
 MIN_SHARE = 0.8         # of the current season's played games that must have box scores
@@ -115,7 +116,10 @@ def load_series(season, data_dir, current):
 
 
 def load_impact(season, data_dir, keys=('code', 'rapm', 'wins', 'q'), ratings=('rapm',)):
-    """The players of the season's impact file: [{`keys`}], without those who lack one of the `ratings`."""
+    """The players of the season's impact file: [{`keys`}], without those who lack one of the `ratings`. Seasons before
+    play-by-play have none."""
+    if season < FIRST_SEASON:
+        return []
     path = os.path.join(data_dir, 'impact', f'{season}.json')
     rows = read_json(path, lambda d: [{k: r[k] for k in keys} for r in d['rows']], [])
     bad = [r['code'] for r in rows if not all(isinstance(r[k], (int, float)) for k in ratings)]

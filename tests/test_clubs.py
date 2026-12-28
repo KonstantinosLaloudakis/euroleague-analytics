@@ -1,5 +1,6 @@
 import json
 import os
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -10,7 +11,7 @@ import clubs
 import coach_pages as cp
 import coaches
 import player_games
-from season_config import ALL_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 CACHE = os.path.join(ROOT, 'data_cache')
@@ -333,14 +334,76 @@ def test_coaches_in_stopped_and_expelled_seasons():
 
 def test_earlier_titles():
     assert club_history.earlier('OLY') == [{'year': 1997, 'note': None}]
-    assert club_history.earlier('PAN') == [{'year': y, 'note': None} for y in (1996, 2000, 2002, 2007)]
-    assert [t['note'] for t in club_history.earlier('TEL')] == [None, None, 'SuproLeague', None, None]
-    assert club_history.earlier('VIR')[-1] == {'year': 2001, 'note': None} and club_history.earlier('ORL') == []
+    assert club_history.earlier('PAN') == [{'year': y, 'note': None} for y in (1996, 2000)]
+    assert [(t['year'], t['note']) for t in club_history.earlier('TEL')] == [(1977, None), (1981, None), (2001, 'SuproLeague')]
+    assert club_history.earlier('VIR') == [{'year': 1998, 'note': None}] and club_history.earlier('ORL') == []
+    assert club_history.earlier('CSK')[-1]['year'] == 1971 and club_history.earlier('BAR') == []
 
 
 def test_one_earlier_champion_a_year():
     years = sorted(y for ys in club_history.EARLIER_TITLES.values() for y in ys)
-    assert [y for y in set(years) if years.count(y) > 1] == [2000] and max(years) < COMPLETED_SEASONS[0]
+    assert len(years) == len(set(years))
+    assert max(years) == 2000 and club_history.NOTES == {('TEL', 2000): 'SuproLeague'}       # only the other competition's
+
+
+# titles of each club before the early seasons were counted: `ti` + `et` of clubs/index.json then
+TITLES_EVER = {'MAD': 11, 'OLY': 4, 'CSK': 8, 'PAN': 7, 'ULK': 2, 'IST': 2, 'TEL': 6, 'BAR': 2, 'ZAL': 1, 'MIL': 3, 'PAR': 1,
+               'VIR': 2, 'ROM': 1, 'CIB': 2, 'CTU': 2, 'LMG': 1, 'JOV': 1}
+
+
+def test_counted_and_earlier_titles_add_up_to_the_same_as_before():
+    with open(os.path.join(ROOT, 'docs', 'data', 'clubs', 'index.json'), encoding='utf-8') as f:
+        found = {r['c']: r['ti'] + r['et'] for r in json.load(f)['clubs'] if r['ti'] + r['et']}
+    assert found == TITLES_EVER
+
+
+def test_the_clubs_of_the_champions_agree_on_every_page():
+    def read(*p):
+        with open(os.path.join(ROOT, 'docs', 'data', *p), encoding='utf-8') as f:
+            return json.load(f)
+    by_series = {r['season']: r['champion'] for r in read('series', 'index.json')['seasons'] if r.get('champion')}
+    by_pages = {r['season']: r['champion'] for r in read('season_pages', 'index.json')['seasons'] if r['champion']}
+    assert by_series == by_pages and len([s for s in by_series if s <= 2025]) == 25
+    counted = Counter(by_series.values())
+    assert {r['c']: r['ti'] for r in read('clubs', 'index.json')['clubs'] if r['ti']} == counted
+    coached = Counter(r['team'] for c in read('coaches', 'index.json')['coaches']
+                      for r in read('coaches', f"{c['c']}.json")['seasons'] if r['finish'] == 'title')
+    assert coached == counted
+
+
+def test_forfeits_are_in_the_official_standings_and_in_no_record():
+    def read(*p):
+        with open(os.path.join(ROOT, 'docs', 'data', *p), encoding='utf-8') as f:
+            return json.load(f)
+    for (season, gamecode), score in player_games.FORFEIT_SCORES.items():
+        page = read('season_pages', f'{season}.json')
+        note = next(n for n in page['notes'] if n['key'] == 'forfeit')
+        game = next(g for g in note['games'] if g['gamecode'] == gamecode)
+        assert game['score'] == list(score) and game['home'] == 'TEL'
+        for code, won in ((game['home'], 1), (game['away'], 0)):
+            mine = read('clubs', code, f'{season}.json')
+            assert gamecode not in [g['gc'] for g in mine['games']]
+            official = next(r for g in page['standings']['TS'] for r in g['rows'] if r['code'] == code)
+            ours = [g['won'] for g in mine['games'] if g['phase'] == 'TS']
+            assert (official['w'], official['l']) == (sum(ours) + won, len(ours) - sum(ours) + 1 - won), (season, code)
+
+
+def test_starts_nobody_knows_are_no_number(real):
+    pg = real[0]
+    unknown = player_games.unknown_starters(pg)
+    teams = pg[unknown][['season', 'team', 'player_id']].drop_duplicates()
+    assert len(teams) and set(teams['season']) <= {2000, 2001, 2002, 2010}       # 2010: one team-game with four starters
+    s, t, code = teams.iloc[0]
+    assert next(p for p in clubs.rosters(pg[(pg['season'] == s) & (pg['team'] == t)])[s, t] if p['code'] == code)['gs'] is None
+
+
+def test_the_early_finals_are_told_as_they_were_played():
+    with open(os.path.join(ROOT, 'docs', 'data', 'season_pages', '2000.json'), encoding='utf-8') as f:
+        page = json.load(f)
+    said = [f['text'] for f in page['summary']]
+    assert said[0].endswith('beating {t:BAS} 3-2 in the final series.')
+    assert not any('Final Four' in t or 'edging' in t or 'closest' in t or 'one-sided' in t for t in said)
+    assert {'key': 'split_europe'} in page['notes']
 
 
 # ── team-season pages ──
@@ -403,9 +466,21 @@ def test_rosters():
         p(1, 'BAR', 'CSK', '02', 'B, B', minutes=30.0, pir=-3), p(3, 'MAD', 'BAR', '02', 'B, B', minutes=5.0)])
     r = clubs.rosters(pg)
     a, b = r[2021, 'BAR']
-    assert a == {'code': '01', 'name': 'ZAYTSEV, A', 'gp': 2, 'gs': 1, 'min': 40.2, 'pts': 12, 'reb': 0, 'ast': 0, 'stl': 2,
+    # nobody is marked as a starter in game 2: whether 01 started it is not known
+    assert a == {'code': '01', 'name': 'ZAYTSEV, A', 'gp': 2, 'gs': None, 'min': 40.2, 'pts': 12, 'reb': 0, 'ast': 0, 'stl': 2,
                  'tov': 0, 'blk': 1, 'pir': 0, 'fg2': 33.3, 'fg3': None, 'ft': None, 'shared': False}
     assert b['shared'] and b['gp'] == 1 and b['pir'] == -3 and r[2021, 'MAD'][0]['shared']
+
+
+def test_starts_are_counted_where_the_starters_are_known():
+    base = {**{c: 0 for c in clubs.USECOLS + ['stl', 'blk']}, 'season': 2021, 'team': 'BAR', 'opp': 'MAD', 'minutes': 10.0}
+    pg = pd.DataFrame([{**base, 'gamecode': gc, 'date': f'2021-10-{gc:02d}', 'player_id': f'P{i}', 'player_name': f'P{i}',
+                        'starter': i < 5 and (gc < 3 or i < 4)} for gc in (1, 2, 3) for i in range(7)])
+    two = clubs.rosters(pg[pg['gamecode'] < 3])[2021, 'BAR']
+    assert {p['code']: p['gs'] for p in two} == {**{f'P{i}': 2 for i in range(5)}, 'P5': 0, 'P6': 0}
+    # game 3 has four marked starters: the four stay counted, the three unmarked are not known
+    three = clubs.rosters(pg)[2021, 'BAR']
+    assert {p['code']: p['gs'] for p in three} == {**{f'P{i}': 3 for i in range(4)}, 'P4': None, 'P5': None, 'P6': None}
 
 
 def test_game_lists():
@@ -425,7 +500,7 @@ def test_game_lists():
 def real():
     """(player-games, team-games, season rows) of every season; the current one only when its cache is here."""
     frames_, codes = [], {}
-    for s in ALL_SEASONS:
+    for s in BOX_SEASONS:
         path = os.path.join(CACHE, f'player_games_{s}.csv')
         if s == CURRENT_SEASON and not (os.path.exists(path) and os.path.getsize(path)):
             continue
@@ -447,17 +522,17 @@ def at(real, team, season):
 
 def test_clubs_and_team_seasons(real):
     done = {t: [r for r in rs if r['season'] <= 2025] for t, rs in real[2].items()}
-    assert sum(map(len, done.values())) == 392 and sum(map(bool, done.values())) == 66      # with 2026-27: 412 and 66
+    assert sum(map(len, done.values())) == 568 and sum(map(bool, done.values())) == 90      # with 2026-27: 588 and 90
     played = real[1][['season', 'team']].drop_duplicates()
     assert sum(map(len, real[2].values())) == len(played) and len(real[2]) == played['team'].nunique()
 
 
 def test_titles_are_the_champions_of_the_series_files(real):
     with open(os.path.join(ROOT, 'docs', 'data', 'series', 'index.json'), encoding='utf-8') as f:
-        index = [s for s in json.load(f)['seasons'] if s['season'] in COMPLETED_SEASONS]
+        index = [s for s in json.load(f)['seasons'] if s['season'] in COMPLETED_BOX_SEASONS]
     for finish, key in (('title', 'champion'), ('final', 'runner_up')):
         ours = {r['season']: t for t, rs in real[2].items() for r in rs if r['finish'] == finish}
-        assert {s: t for s, t in ours.items() if s in COMPLETED_SEASONS} == {s['season']: s[key] for s in index if key in s}
+        assert {s: t for s, t in ours.items() if s in COMPLETED_BOX_SEASONS} == {s['season']: s[key] for s in index if key in s}
 
 
 def test_known_seasons(real):

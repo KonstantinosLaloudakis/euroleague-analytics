@@ -56,7 +56,7 @@ def coach_file(root, season, n=6):
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(bc, 'ALL_SEASONS', [2016, 2017, 2018, 2020])
+    monkeypatch.setattr(bc, 'BOX_SEASONS', [2016, 2017, 2018, 2020])
     monkeypatch.setattr(bc, 'CURRENT_SEASON', 2020)
     (tmp_path / 'data_cache').mkdir()
     for s in (2016, 2017, 2018, 2020):

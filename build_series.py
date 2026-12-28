@@ -20,7 +20,7 @@ import pandas as pd
 import player_games
 import series_history
 from build_onoff import write_if_changed
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 OUT_DIR = os.path.join('docs', 'data', 'series')
 ARCHIVE_DIR = os.path.join('docs', 'data', 'archive')
@@ -71,7 +71,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     seasons = {}
     try:
-        for s in ALL_SEASONS:
+        for s in BOX_SEASONS:
             if s == CURRENT_SEASON:
                 seasons[s] = load_current(s, args.cache_dir, args.out)
             else:

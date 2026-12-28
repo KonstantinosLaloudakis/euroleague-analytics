@@ -292,7 +292,7 @@
   /* Season totals -> texts. `shared`: impact and wins added also cover games for another club. */
   function rosterRows(roster) {
     return roster.map(p => {
-      const r = { code: p.code, name: p.name, gp: p.gp, gs: p.gs, shared: p.shared && p.impact != null, impact: signed(p.impact), wins: signed(p.wins) };
+      const r = { code: p.code, name: p.name, gp: p.gp, gs: p.gs == null ? DASH : p.gs, shared: p.shared && p.impact != null, impact: signed(p.impact), wins: signed(p.wins) };
       PER_GAME.forEach(k => { r[k] = fixed(p.gp ? p[k] / p.gp : null); });
       ['fg2', 'fg3', 'ft'].forEach(k => { r[k] = fixed(p[k]); });
       return r;
@@ -352,15 +352,21 @@
     };
   }
 
-  const SERIES = { qf: 'Quarterfinal', sf: 'Semifinal', final: 'Final', third: 'Third-place game' };
+  const SERIES = { r: 'Round of 16', qf: 'Quarterfinal', sf: 'Semifinal', final: 'Final', third: 'Third-place game' };
+  /* The season with a round of 16 (ids r1 to r8) had a series in every round, all in phase PO: the round tells which is which
+     (season_formats.FINAL_SERIES_ROUNDS). */
+  const SERIES_ROUNDS = { r: [11, 13], qf: [14, 16], sf: [17, 21], final: [22, 26] };
 
   /* ids = the club's playoff series in playing order. A quarterfinal is all its playoff games, then come its Final Four games. */
   function seriesRows(s, ids, games) {
     const po = games.filter(g => g.phase === 'PO'), ff = games.filter(g => g.phase === 'FF');
+    const byRound = ids.some(id => /^r\d$/.test(id));
     return ids.map(id => {
       const kind = id.replace(/\d$/, '');
-      const g = kind === 'qf' ? po[0] : ff[kind === 'sf' ? 0 : 1];
-      const score = !g ? '' : kind === 'qf' ? wl(po.filter(x => x.won).length, po.filter(x => !x.won).length) : wl(g.pf, g.pa);
+      const series = byRound ? po.filter(x => x.round >= SERIES_ROUNDS[kind][0] && x.round <= SERIES_ROUNDS[kind][1])
+        : kind === 'qf' ? po : null;        // null: one game of the Final Four
+      const g = series ? series[0] : ff[kind === 'sf' ? 0 : 1];
+      const score = !g ? '' : series ? wl(series.filter(x => x.won).length, series.filter(x => !x.won).length) : wl(g.pf, g.pa);
       return { title: SERIES[kind], opp: g ? g.opp : null, score, url: 'series.html?season=' + s + '&id=' + id };
     });
   }

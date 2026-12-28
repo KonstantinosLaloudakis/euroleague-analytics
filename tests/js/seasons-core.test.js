@@ -116,7 +116,9 @@ const gaps = () => ({ v: null, prev: null, diff: null });
 const empty = () => ({ pace: gaps(), pts: gaps(), fg3_rate: { v: 34.5, prev: 32.8, diff: 1.7 } });
 
 test('liveTrend: on the same pace.json it gives what Python wrote for every completed season', () => {
-  const rows = json('season_pages/index.json').seasons.filter(r => r.status !== 'playing');
+  // where pace.json has the season and the one before: earlier points a game come from the box scores
+  const covered = new Set(league().map(r => r.season));
+  const rows = json('season_pages/index.json').seasons.filter(r => r.status !== 'playing' && covered.has(r.season - 1));
   assert.ok(rows.length > 0);
   for (const r of rows) {
     const t = season(r.season).trend;

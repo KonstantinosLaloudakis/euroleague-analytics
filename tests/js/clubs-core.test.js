@@ -369,6 +369,11 @@ test('rosterRows: per game from the totals, shares and impact as they are', () =
   assert.equal(r.shared, false);
 });
 
+test('rosterRows: starts nobody knows are a dash, no number and no zero', () => {
+  assert.equal(C.rosterRows([man({ gs: null })])[0].gs, '\u2013');
+  assert.equal(C.rosterRows([man({ gs: 0 })])[0].gs, 0);
+});
+
 test('rosterRows: no attempts and no impact are dashes; a negative PIR has a real minus', () => {
   const [r] = C.rosterRows([man({ gp: 2, pir: -4, fg3: null, ft: null, impact: null, wins: null, shared: true })]);
   assert.deepEqual([r.pir, r.fg3, r.ft, r.impact, r.wins, r.shared], ['−2.0', '–', '–', '–', '–', false]);   // no impact, nothing to mark
@@ -385,6 +390,12 @@ test('seriesRows: opponent and result of each playoff series, from the season\'s
   ]);
   assert.deepEqual(C.seriesRows(2026, ['qf1'], [game()]), [{ title: 'Quarterfinal', opp: null, score: '', url: 'series.html?season=2026&id=qf1' }]);
   assert.deepEqual(C.seriesRows(2012, [], games), []);
+});
+
+test('seriesRows: 2000-01 had a series in every round, each with its own opponent and wins', () => {
+  const d = read('VIR/2000.json');
+  assert.deepEqual(C.seriesRows(2000, d.series, d.games).map(r => [r.title, r.opp, r.score]), [
+    ['Round of 16', 'EST', '2–0'], ['Quarterfinal', 'LJU', '2–0'], ['Semifinal', 'FOR', '3–0'], ['Final', 'BAS', '3–2']]);
 });
 
 test('seriesRows agrees with the series files, address included', () => {
@@ -427,7 +438,7 @@ test('every lineup player of the completed seasons gets the roster\'s name, exce
   const current = read('index.json').season, rot = new Map(), lin = new Map();
   const load = (m, dir, s) => m.get(s) || m.set(s, JSON.parse(fs.readFileSync(path.join(DATA, '..', dir, s + '.json'), 'utf8'))).get(s);
   for (const [f, d] of seasonFiles()) {
-    if (d.season === current) continue;
+    if (d.season === current || d.season < 2007) continue;     // lineups start with the play-by-play
     const team = load(rot, 'rotations/teams', d.season).teams[d.code];
     const find = C.playerFinder(d.roster, team && team.players);
     for (const l of C.lineupRows(load(lin, 'lineups', d.season), d.code)) {

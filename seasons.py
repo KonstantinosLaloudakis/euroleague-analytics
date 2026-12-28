@@ -10,6 +10,7 @@ from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 
 import clubs
 import season_formats
+import series_history
 from coach_pages import STAGES
 
 LEADERS = ['pts', 'reb', 'ast', 'stl', 'blk', 'pir']        # per game; `impact` comes with them
@@ -102,13 +103,16 @@ def playoffs(series, playin):
     return sorted(out, key=lambda r: (ROUNDS.index(r['round']), r['id'] or ''))
 
 
-def notes(season, rows):
-    """What the page has to explain: {'key': 'stopped'}, {'key': 'annulled', 'teams'} (expelled clubs) and
-    {'key': 'penalty', 'team', 'wins'} (wins the league took off)."""
+def notes(season, rows, forfeits=()):
+    """What the page has to explain: {'key': 'stopped'}, {'key': 'annulled', 'teams'} (expelled clubs),
+    {'key': 'penalty', 'team', 'wins'} (wins the league took off), {'key': 'forfeit', 'games'} (games not played,
+    [{gamecode, home, away, score}]; they are in the standings only) and {'key': 'split_europe'}."""
     mine = sorted(teams(season, rows), key=lambda r: r['code'])
     gone = [r['code'] for r in mine if r['finish'] == EXPELLED]
     return ([{'key': 'stopped'}] if season == clubs.STOPPED else []) + ([{'key': 'annulled', 'teams': gone}] if gone else []) \
-        + [{'key': 'penalty', 'team': r['code'], 'wins': r['penalty']} for r in mine if r['penalty']]
+        + [{'key': 'penalty', 'team': r['code'], 'wins': r['penalty']} for r in mine if r['penalty']] \
+        + ([{'key': 'forfeit', 'games': list(forfeits)}] if forfeits else []) \
+        + ([{'key': 'split_europe'}] if season == season_formats.SPLIT_EUROPE else [])
 
 
 # ── Players ──────────────────────────────────────────────────────────────────
@@ -186,8 +190,16 @@ def _shown(v):
 
 def trend(season, pace_league, pg):
     """{pace, pts, fg3_rate}, each {v, prev, diff}: the season, the one before (None without it) and the difference between
-    the two as shown with one decimal. pace_league = `league` of pace.json; fg3_rate = three-pointers per 100 shots tried."""
+    the two as shown with one decimal. pace_league = `league` of pace.json; fg3_rate = three-pointers per 100 shots tried.
+    A season pace.json lacks has no pace, and its points a game (per team, regular season and Top 16) come from the box
+    scores."""
     pace = {r['season']: r for r in pace_league}
+    games = pg[pg['season'].isin([season - 1, season]) & pg['phase'].isin(series_history.EARLIER)]
+    scored = games.drop_duplicates(['season', 'gamecode', 'team']).groupby('season')['team_pts'].mean()
+
+    def points(s):
+        v = pace.get(s, {}).get('pts_per_game')
+        return round(float(scored[s]), 2) if v is None and s in scored else v
     shots = pg[pg['season'].isin([season - 1, season])].groupby('season')[['fg2a', 'fg3a']].sum()
     share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), 1) for s, r in shots.iterrows()
              if r['fg2a'] + r['fg3a'] > 0}
@@ -195,7 +207,7 @@ def trend(season, pace_league, pg):
     def change(value):
         v, prev = value(season), value(season - 1)
         return {'v': v, 'prev': prev, 'diff': None if None in (v, prev) else float(_shown(v) - _shown(prev)) + 0.0}
-    return {'pace': change(lambda s: pace.get(s, {}).get('pace')), 'pts': change(lambda s: pace.get(s, {}).get('pts_per_game')),
+    return {'pace': change(lambda s: pace.get(s, {}).get('pace')), 'pts': change(points),
             'fg3_rate': change(share.get)}
 
 

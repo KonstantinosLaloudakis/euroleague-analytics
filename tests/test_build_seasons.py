@@ -50,7 +50,7 @@ FINAL_FOUR = {'final': single('final', *LAST[1], 16), 'third': single('third', *
 def root(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     for module in (bs, build_clubs):
-        monkeypatch.setattr(module, 'ALL_SEASONS', [2016, 2017, 2018, 2020])
+        monkeypatch.setattr(module, 'BOX_SEASONS', [2016, 2017, 2018, 2020])
         monkeypatch.setattr(module, 'CURRENT_SEASON', 2020)
     (tmp_path / 'data_cache').mkdir()
     data = tmp_path / 'docs' / 'data'
@@ -93,6 +93,21 @@ def test_writes_every_file_once_and_removes_stale_ones(root, capsys):
     assert bs.main([]) == 0 and files(root) == first
     text = capsys.readouterr().out
     assert '5 file(s) changed, 1 removed' in text and '0 file(s) changed, 0 removed' in text and 'WARNING' not in text
+
+
+def test_an_early_season_has_no_impact_leaders_and_no_warning(root, monkeypatch, capsys):
+    for module in (bs, build_clubs):
+        monkeypatch.setattr(module, 'BOX_SEASONS', [2006, 2016, 2020])
+    write(root, 2006, regular(2006) + after(2006, SEMIS + LAST))
+    coach_file(root, 2006, 16)
+    put(root / 'docs' / 'data' / 'series' / '2006.json', {'season': 2006, 'series': FINAL_FOUR})
+    table = json.loads((root / 'data_cache' / 'final_standings.json').read_text(encoding='utf-8'))
+    put(root / 'data_cache' / 'final_standings.json', {**table, '2006': table['2016']})
+    assert bs.main([]) == 0
+    page = read(root, 2006)
+    assert page['leaders']['impact'] == [] and 'impact' not in capsys.readouterr().out
+    assert page['trend']['pace'] == {'v': None, 'prev': None, 'diff': None}
+    assert page['trend']['pts']['v'] == 81.25         # the regular season alone: (90 + 85 + 80 + 70) / 4
 
 
 def test_index(root):
@@ -322,7 +337,8 @@ def test_missing_or_broken_side_files_leave_gaps(root, capsys, content):
     for s in (2018, 2020):
         page = read(root, s)
         assert page['standings'] == {'RS': [], 'TS': [], 'expelled': []} and page['format']['teams'] is None
-        assert page['trend']['pace'] == page['trend']['pts'] == {'v': None, 'prev': None, 'diff': None}
+        assert page['trend']['pace'] == {'v': None, 'prev': None, 'diff': None}
+        assert page['trend']['pts']['v'] == 81.25       # from the box scores without pace.json
         assert page['trend']['fg3_rate']['v'] is not None and page['leaders']['pts'] and page['ratings']
     assert read(root, 2018)['leaders']['impact'] == [] and read(root, 2017)['leaders']['impact']
 

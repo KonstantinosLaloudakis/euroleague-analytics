@@ -26,7 +26,7 @@ def e(ka, kb):
 
 @pytest.fixture
 def cache(tmp_path, monkeypatch):
-    monkeypatch.setattr(bc, 'ALL_SEASONS', [2019, 2020])
+    monkeypatch.setattr(bc, 'BOX_SEASONS', [2019, 2020])
     monkeypatch.setattr(bc, 'CURRENT_SEASON', 2020)
     for s in (2019, 2020):
         season_csv(tmp_path, s)

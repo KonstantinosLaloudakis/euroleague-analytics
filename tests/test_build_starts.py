@@ -16,7 +16,7 @@ INDEX = ['first', 'last', 'min_left', 'min_similar', 'stopped', 'seasons', 'team
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(bs, 'ALL_SEASONS', [2015, 2016, 2018, 2020])
+    monkeypatch.setattr(bs, 'BOX_SEASONS', [2015, 2016, 2018, 2020])
     monkeypatch.setattr(bs, 'CURRENT_SEASON', 2020)
     (tmp_path / 'data_cache').mkdir()
     (tmp_path / 'docs' / 'data').mkdir(parents=True)
@@ -111,6 +111,11 @@ def test_every_season_page_has_its_file():
         s = load('starts', f"{row['season']}.json")
         assert s['season'] == row['season'] and s['teams']
         assert all(len(t['w']) == len(t['o']) == len(t['d']) for t in s['teams'])
+
+
+def test_the_early_seasons_have_their_files():
+    for s in range(2000, 2007):
+        assert load('starts', f'{s}.json')['teams']
 
 
 def test_the_committed_index():

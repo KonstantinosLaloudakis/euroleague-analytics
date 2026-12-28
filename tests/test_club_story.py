@@ -146,7 +146,7 @@ def test_no_final_lost():
 
 def test_the_only_final_four():
     assert one(club(row(2012, 'ff'), row(2014)), 'ff') == (
-        '@ reached its only Final Four since 2007-08 in {s:2012} under {c:C1}.')
+        '@ reached its only Final Four since 2000-01 in {s:2012} under {c:C1}.')
 
 
 def test_final_fours_are_one_sentence():
@@ -164,9 +164,9 @@ def test_no_also_before_the_sentence_it_adds_to():
 def test_many_final_fours_are_counted():
     four = [row(s, 'ff') for s in (2008, 2010, 2012, 2014)]
     c = club(*four, row(2016, 'final'), row(2018, 'final'), finals={s: final('BBB', 'AAA') for s in (2016, 2018)})
-    assert one(c, 'ff') == '@ reached six Final Fours since 2007-08, and the final in two of them.'
-    assert one({**c, 'active': True}, 'ff').startswith('@ has reached six Final Fours since 2007-08, ')
-    assert one(club(*four), 'ff') == '@ reached four Final Fours since 2007-08.'
+    assert one(c, 'ff') == '@ reached six Final Fours since 2000-01, and the final in two of them.'
+    assert one({**c, 'active': True}, 'ff').startswith('@ has reached six Final Fours since 2000-01, ')
+    assert one(club(*four), 'ff') == '@ reached four Final Fours since 2000-01.'
 
 
 def test_no_final_four_sentence_when_all_led_to_a_final():
@@ -177,20 +177,20 @@ def test_no_final_four_sentence_when_all_led_to_a_final():
 
 def test_furthest_stage():
     c = club(row(2010, 'ts'), row(2012, 'po', po=(1, 3)), row(2014, 'po', po=(0, 3)))
-    assert one(c, 'furthest') == 'The furthest @ went since 2007-08 was the playoffs, in {s:2012} and {s:2014}.'
+    assert one(c, 'furthest') == 'The furthest @ went since 2000-01 was the playoffs, in {s:2012} and {s:2014}.'
     c = club(*(row(s, 'ts') for s in (2009, 2010, 2012, 2014)), row(2025), active=True)
     assert one(c, 'furthest') == (
-        'The furthest @ has gone since 2007-08 is the Top 16, reached four times, most recently in {s:2014}.')
+        'The furthest @ has gone since 2000-01 is the Top 16, reached four times, most recently in {s:2014}.')
 
 
 def test_one_win_from_the_final_four():
     c = club(row(2010, 'ts'), row(2012, 'po', po=(2, 3)), row(2014, 'po', po=(0, 3)))
     assert one(c, 'furthest') == (
-        'The furthest @ went since 2007-08 was the playoffs, in {s:2012} and {s:2014}, and in {s:2012} it was one '
+        'The furthest @ went since 2000-01 was the playoffs, in {s:2012} and {s:2014}, and in {s:2012} it was one '
         'win short of the Final Four.')
     c = club(row(2010, 'ts'), row(2012, 'po', po=(2, 3)))
     assert one(c, 'furthest') == (
-        'The furthest @ went since 2007-08 was the playoffs, in {s:2012}, one win short of the Final Four.')
+        'The furthest @ went since 2000-01 was the playoffs, in {s:2012}, one win short of the Final Four.')
     c = club(row(2010, 'ts'), row(2012, 'po', po=(2, 3)), row(2014, 'po', po=(2, 3)))
     assert one(c, 'furthest').endswith(', in {s:2012} and {s:2014}, one win short of the Final Four both times.')
 
@@ -212,14 +212,14 @@ def test_a_former_club_that_never_got_past_the_regular_season():
                                   'season, winning 5 of 20 games.')
     # the stopped season is a season like the others: it counts
     c = club(row(2009, w=3, l=7), row(2019, 'stopped', w=10, l=18), *(row(s, w=10, l=20) for s in (2020, 2021)))
-    assert one(c, 'furthest') == ('@ played four EuroLeague seasons since 2007-08 without getting past the regular season, '
+    assert one(c, 'furthest') == ('@ played four EuroLeague seasons since 2000-01 without getting past the regular season, '
                                   'winning 33 of 98 games.')
 
 
 def test_the_best_record_of_an_active_club_that_never_got_past_the_regular_season():
     full = [row(s, w=s - 2010, l=20) for s in (2018, 2020, 2021)]
     now = row(NOW, 'playing', w=30, l=1)
-    start = 'Since 2007-08 @ has not gone past the regular season; its best record '
+    start = 'Since 2000-01 @ has not gone past the regular season; its best record '
     # what is compared: every earlier season, the stopped one included, not the one in progress
     c = club(*full, row(2019, 'stopped', w=1, l=20), now, active=True)
     assert one(c, 'furthest') == start + 'before this season is 11-20, in {s:2021}.'
@@ -251,7 +251,7 @@ def test_a_season_in_progress_is_not_how_far_a_club_got():
     c = club(row(2025, w=19, l=19), row(NOW, 'playing', w=3, l=9), active=True)
     assert one(c, 'furthest') == '@ went 19-19 in {s:2025} and missed the playoffs.'
     c = club(row(2025), row(NOW, 'playing', reached='po'), active=True)
-    assert one(c, 'furthest') == 'The furthest @ has gone since 2007-08 is the playoffs, in {s:2026}.'
+    assert one(c, 'furthest') == 'The furthest @ has gone since 2000-01 is the playoffs, in {s:2026}.'
 
 
 # ── 5. playoff runs ──
@@ -422,7 +422,7 @@ def test_expulsion():
 
 def test_leading_scorer():
     c = club(row(2010), row(2012), scorer=('P1', 3538, 281, 2010, 2020))
-    assert one(c, 'scorer') == '{p:P1} scored more points for @ than anyone else since 2007-08: 3,538 in 281 games.'
+    assert one(c, 'scorer') == '{p:P1} scored more points for @ than anyone else since 2000-01: 3,538 in 281 games.'
     c = club(row(2010), row(NOW, 'playing'), active=True, scorer=('P1', 3538, 281, 2010, NOW))
     assert one(c, 'scorer').startswith('{p:P1} has scored more points')
     assert not texts(club(row(2010), row(2012, 'po'), row(2015), scorer=None), 'scorer')
@@ -438,7 +438,7 @@ def tied(c, *players):
 def test_two_players_level_at_the_top():
     two = ('P1', 50, NOW), ('P2', 54, NOW)
     c = tied(club(row(2010), row(NOW, 'playing'), active=True), *two)
-    assert one(c, 'scorer') == '{p:P1} and {p:P2} have each scored 745 points for @, more than anyone else since 2007-08.'
+    assert one(c, 'scorer') == '{p:P1} and {p:P2} have each scored 745 points for @, more than anyone else since 2000-01.'
     c = tied(club(row(2010), row(NOW, 'playing'), active=True), two[0], ('P2', 54, 2012))
     assert one(c, 'scorer').startswith('{p:P1} and {p:P2} each scored 745 points')
     assert one(tied(club(row(2009)), *two), 'scorer') == '{p:P1} and {p:P2} led the team with 745 points each.'
@@ -556,7 +556,7 @@ def test_what_is_kept_of_a_long_history():
              row(2019, 'stopped', place=1), row(2020, 'final'), row(2021, 'expelled'),
              finals={**{s: final('AAA', 'BBB') for s in titles}, 2020: final('BBB', 'AAA')})
     assert [f['kind'] for f in club_story.story(c)] == ['title'] * 3 + ['final', 'ff', 'expelled', 'scorer']
-    assert '@ reached ten Final Fours since 2007-08' in one(c, 'ff')
+    assert '@ reached ten Final Fours since 2000-01' in one(c, 'ff')
 
 
 def test_going_from_a_bad_season_counts_as_a_mention_of_it():
@@ -566,13 +566,64 @@ def test_going_from_a_bad_season_counts_as_a_mention_of_it():
     assert title['about'] == {2011, 2012} and 'a year after going 3-7' in title['text']
 
 
+# ── 2000-01 had no Final Four ──
+
+def series_final(winner, loser):
+    return {'winner': winner, 'loser': loser, 'score': [3, 2], 'best_of': 5}
+
+
+def test_a_final_series_is_told_as_one():
+    c = club(row(2000, 'title', rank=1), finals={2000: series_final('AAA', 'BBB')})
+    assert one(c, 'title') == '@ won the title in {s:2000}, beating {t:BBB} 3-2 in the final series under {c:C1}.'
+    c = club(row(2000, 'final', rank=1), row(2012), finals={2000: series_final('BBB', 'AAA')})
+    assert one(c, 'final') == '@ reached the final in {s:2000} under {c:C1}, losing the final series 3-2 to {t:BBB}.'
+    c = club(row(2000, 'title', rank=1), row(2001, 'title', rank=1),
+             finals={2000: series_final('AAA', 'BBB'), 2001: final('AAA', 'CCC', 80, 70)})
+    assert one(c, 'title') == ('@ won back-to-back titles under {c:C1}, beating {t:BBB} 3-2 in the {s:2000} final series and '
+                               '{t:CCC} 80-70 in the {s:2001} final.')
+
+
+def test_the_only_time_among_the_last_four_was_2000():
+    c = club(row(2000, 'ff'), row(2012))
+    assert one(c, 'ff') == '@ reached the semifinals in {s:2000} under {c:C1}.'
+
+
+def test_the_last_four_with_2000_among_them():
+    c = club(row(2000, 'ff'), *(row(s, 'ff') for s in (2012, 2014, 2016, 2018, 2021)), active=True)
+    assert one(c, 'ff') == '@ has been among the last four six times since 2000-01.'
+    finals = {2009: final('BBB', 'AAA'), 2010: final('BBB', 'AAA')}
+    c = club(row(2000, 'ff'), row(2009, 'final'), row(2010, 'final'), *(row(s, 'ff') for s in (2012, 2014, 2016, 2018)),
+             finals=finals)
+    assert one(c, 'ff') == '@ was among the last four seven times since 2000-01, reaching the final in two of them.'
+    c = club(row(2000, 'ff'), row(2003, 'ff'))
+    assert one(c, 'ff') == '@ was among the last four in {s:2000} and {s:2003}.'
+
+
+def test_a_quarterfinal_exit_of_2000_is_not_one_win_short():
+    # the playoff record of that season also holds the round of 16
+    c = club(row(2000, 'po', po=(3, 4)), row(2004, 'po', po=(1, 2)), row(2012), active=False)
+    assert one(c, 'furthest') == ('The furthest @ went since 2000-01 was the playoffs, in {s:2000} and {s:2004}, and in '
+                                  '{s:2004} it was one win short of the Final Four.')
+    c = club(row(2000, 'po', po=(2, 3)), row(2012))
+    assert 'Final Four' not in one(c, 'furthest')
+
+
+def test_the_second_stage_of_2000_was_the_round_of_16():
+    c = club(row(2000, 'ts'), row(2012), active=False)
+    assert one(c, 'furthest') == 'The furthest @ went since 2000-01 was the round of 16, in {s:2000}.'
+    c = club(row(2000, 'ts'), row(2002, 'ts'), row(2012))
+    assert one(c, 'furthest') == 'The furthest @ went since 2000-01 was the last 16, in {s:2000} and {s:2002}.'
+    c = club(row(2000, 'ts'), active=False)
+    assert one(c, 'furthest').endswith('going 5-5 and reaching the round of 16.')
+
+
 # ── the real clubs ──
 
 @pytest.fixture(scope='module')
 def stories(real):  # noqa: F811
     pg, tg, by_team = real
     with open(os.path.join(ROOT, 'docs', 'data', 'series', 'index.json'), encoding='utf-8') as f:
-        finals = {s['season']: {'winner': s['champion'], 'loser': s['runner_up'], 'score': s['score']}
+        finals = {s['season']: {'winner': s['champion'], 'loser': s['runner_up'], 'score': s['score'], 'best_of': s.get('best_of')}
                   for s in json.load(f)['seasons'] if s.get('champion')}
     names = coaches.coach_names(CACHE)
     return {t: club_story.story({
@@ -592,7 +643,7 @@ def test_every_real_story_is_clean(real, stories):  # noqa: F811
             assert not re.sub(r'\{t:[A-Z]{3}\}|\{[pc]:\w+\}|\{s:\d{4}\}', '', text).count('{'), (t, text)
             said += set(re.findall(r'\{s:(\d+)\}', text))
             if re.search(r'\b(only Final Four|anyone else|furthest|Final Fours|gone past)\b', text):
-                assert 'since 2007-08' in text.lower(), (t, text)
+                assert 'since 2000-01' in text.lower(), (t, text)
         played = {str(r['season']) for r in real[2][t]}
         assert set(said) <= played and all(said.count(s) <= 2 for s in said), t
 

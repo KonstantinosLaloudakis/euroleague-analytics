@@ -163,13 +163,13 @@ test('no impact file of the season: no impact tab', async () => {
   assert.doesNotMatch(p.body, /Impact/);
 });
 
-test('2007-08: three groups and the Top 16, best-of-three, no previous season', async () => {
+test('2007-08: three groups and the Top 16, best-of-three, the season before it', async () => {
   const p = await open('?season=2007');
   assert.match(p.sub, /3 groups, Top 16, best-of-three/);
   const card = cardOf(p.body, 'sn-standings-h');
   assert.equal((card.match(/<h3>Group [A-C]<\/h3>/g) || []).length, 3);
   assert.equal((card.match(/<h3>Top 16, group [D-G]<\/h3>/g) || []).length, 4);
-  assert.doesNotMatch(p.body, /Previous season/);
+  assert.match(p.body, /Previous season 2006-07/);
   assert.match(p.body, /Next season 2008-09/);
 });
 

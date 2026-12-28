@@ -4,6 +4,7 @@
 format.
 """
 SERIES_FINAL = 2000         # the one season with a final series and no Final Four
+SPLIT_EUROPE = 2000         # some of Europe's best clubs played in a rival competition, the SuproLeague
 # its playoff games all have phase PO; the round number tells the stage
 FINAL_SERIES_ROUNDS = {'r16': range(11, 14), 'qf': range(14, 17), 'sf': range(17, 22), 'final': range(22, 27)}
 FINAL_SERIES_WINS = {'r16': 2, 'qf': 2, 'sf': 3, 'final': 3}

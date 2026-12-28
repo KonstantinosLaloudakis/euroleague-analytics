@@ -235,7 +235,8 @@ def test_best_games():
 
 def test_trend():
     pace = [{'season': 2008, 'pace': 70.65, 'pts_per_game': 76.37}, {'season': 2007, 'pace': 71.46, 'pts_per_game': 77.11}]
-    pg = pd.DataFrame({'season': [2007, 2007, 2008], 'fg2a': [6, 7, 5], 'fg3a': [4, 3, 5]})
+    pg = pd.DataFrame({'season': [2007, 2007, 2008], 'fg2a': [6, 7, 5], 'fg3a': [4, 3, 5], 'phase': 'RS', 'gamecode': [1, 2, 1],
+                       'team': 'AAA', 'team_pts': [70, 80, 90]})
     out = seasons.trend(2008, pace, pg)
     assert out == {'pace': {'v': 70.65, 'prev': 71.46, 'diff': -0.8}, 'pts': {'v': 76.37, 'prev': 77.11, 'diff': -0.7},
                    'fg3_rate': {'v': 50.0, 'prev': 35.0, 'diff': 15.0}}
@@ -243,15 +244,25 @@ def test_trend():
     assert seasons.trend(2007, pace, pg)['fg3_rate'] == {'v': 35.0, 'prev': None, 'diff': None}
 
 
+def test_points_a_game_come_from_the_box_scores_where_pace_has_no_season():
+    # regular season and Top 16, each team-game once, however many players it has
+    pg = pd.DataFrame({'season': [2006] * 4 + [2007], 'phase': ['RS', 'TS', 'RS', 'PO', 'RS'], 'gamecode': [1, 2, 1, 3, 1],
+                       'team': ['AAA', 'AAA', 'AAA', 'AAA', 'AAA'], 'team_pts': [70, 81, 70, 200, 90], 'fg2a': 1, 'fg3a': 1})
+    pace = [{'season': 2007, 'pace': 70.0, 'pts_per_game': 77.11}]
+    assert seasons.trend(2006, pace, pg)['pts'] == {'v': 75.5, 'prev': None, 'diff': None}
+    assert seasons.trend(2007, pace, pg)['pts'] == {'v': 77.11, 'prev': 75.5, 'diff': 1.6}
+    assert seasons.trend(2007, pace, pg)['pace'] == {'v': 70.0, 'prev': None, 'diff': None}
+
+
 def test_the_difference_is_that_of_the_shown_numbers():
     pace = [{'season': 2007, 'pace': 70.04, 'pts_per_game': 71.25}, {'season': 2008, 'pace': 70.06, 'pts_per_game': 71.5}]
-    out = seasons.trend(2008, pace, pd.DataFrame({'season': [], 'fg2a': [], 'fg3a': []}))
+    out = seasons.trend(2008, pace, pd.DataFrame(columns=['season', 'fg2a', 'fg3a', 'phase', 'gamecode', 'team', 'team_pts']))
     assert out['pace']['diff'] == 0.1 and out['pts']['diff'] == 0.2         # 70.1 - 70.0, 71.5 - 71.3
     assert out['fg3_rate'] == {'v': None, 'prev': None, 'diff': None}
 
 
 def test_trend_without_the_season_or_the_one_before():
-    pg = pd.DataFrame({'season': [2010], 'fg2a': [6], 'fg3a': [4]})
+    pg = pd.DataFrame({'season': [2010], 'fg2a': [6], 'fg3a': [4], 'phase': 'PO', 'gamecode': 1, 'team': 'AAA', 'team_pts': 80})
     out = seasons.trend(2010, [{'season': 2008, 'pace': 70.0, 'pts_per_game': 76.0}], pg)
     assert out['pace'] == {'v': None, 'prev': None, 'diff': None} and out['fg3_rate'] == {'v': 40.0, 'prev': None, 'diff': None}
 

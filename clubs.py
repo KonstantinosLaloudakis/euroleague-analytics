@@ -8,6 +8,7 @@ import pandas as pd
 
 import coach_pages
 from coach_pages import PLAYOFFS, STAGES
+from player_games import unknown_starters
 from season_formats import LAST_TOP16
 
 # The league expelled these clubs and annulled all their results. Their games are left out of every team result and
@@ -270,17 +271,19 @@ def _pct(made, attempts):
 def rosters(pg):
     """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2, fg3
     and ft are percentages, None without an attempt. pg also needs `stl` and `blk`. shared = the player also played for
-    another team that season."""
+    another team that season. gs = None when it is not known for one of the player's games whether they started it
+    (`player_games.unknown_starters`)."""
     sums = ['minutes', 'pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
     names = player_names(pg, set(pg['player_id']))
     teams = pg.groupby(['season', 'player_id'])['team'].nunique()
-    t = pg.groupby(['season', 'team', 'player_id']).agg(gp=('gamecode', 'size'), gs=('starter', 'sum'),
+    t = pg.assign(_unknown=unknown_starters(pg)).groupby(['season', 'team', 'player_id']).agg(
+        gp=('gamecode', 'size'), gs=('starter', 'sum'), unknown=('_unknown', 'any'),
                                                         **{k: (k, 'sum') for k in sums}).reset_index()
     out = {}
     for r in t.sort_values(['minutes', 'player_id'], ascending=[False, True]).to_dict('records'):
         code = r['player_id']
         out.setdefault((r['season'], r['team']), []).append({
-            'code': code, 'name': names[code], 'gp': r['gp'], 'gs': int(r['gs']), 'min': round(r['minutes'], 1),
+            'code': code, 'name': names[code], 'gp': r['gp'], 'gs': None if r['unknown'] else int(r['gs']), 'min': round(r['minutes'], 1),
             **{k: int(r[k]) for k in ('pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir')},
             'fg2': _pct(r['fg2m'], r['fg2a']), 'fg3': _pct(r['fg3m'], r['fg3a']), 'ft': _pct(r['ftm'], r['fta']),
             'shared': bool(teams[r['season'], code] > 1)})

@@ -33,7 +33,7 @@ import coaches
 import team_totals
 from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, read_json, replay_check,
                        write_files)
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 USECOLS = clubs.USECOLS + ['stl', 'blk']
 
@@ -41,7 +41,8 @@ USECOLS = clubs.USECOLS + ['stl', 'blk']
 # ── Payloads ─────────────────────────────────────────────────────────────────
 
 def _finals(d):
-    return {r['season']: {'winner': r['champion'], 'loser': r['runner_up'], 'score': r['score']}
+    return {r['season']: {'winner': r['champion'], 'loser': r['runner_up'], 'score': r['score'],
+                          'best_of': r.get('best_of')}        # a final series: the score is its wins
             for r in d['seasons'] if r.get('champion')}
 
 
@@ -75,7 +76,7 @@ def index_page(pages, tg):
 
 def build(pg, codes, schedule, cache_dir, data_dir):
     """{path below the output folder: payload}, the index last."""
-    tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(ALL_SEASONS, cache_dir)), codes)
+    tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(BOX_SEASONS, cache_dir)), codes)
     seasons = sorted(int(s) for s in tg['season'].unique())
     names = coaches.coach_names(cache_dir)
     playing = coach_pages.still_playing(tg, CURRENT_SEASON, schedule)
@@ -119,7 +120,7 @@ def main(argv=None):
     ap.add_argument('--out', help='default: clubs/ in the data folder')
     args = ap.parse_args(argv)
     try:
-        loaded = load_games(args.cache_dir, ALL_SEASONS, CURRENT_SEASON, USECOLS)
+        loaded = load_games(args.cache_dir, BOX_SEASONS, CURRENT_SEASON, USECOLS)
         if not loaded:
             return 0
         files = build(*loaded, args.cache_dir, args.data_dir)

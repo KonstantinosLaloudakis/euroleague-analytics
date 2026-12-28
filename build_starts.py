@@ -24,12 +24,12 @@ import coach_pages
 import starts
 import team_totals
 from page_data import DATA_DIR, load_games, write_files
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 
 def build(pg, codes, schedule, cache_dir):
     """{file name: payload}."""
-    tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(ALL_SEASONS, cache_dir)), codes)
+    tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(BOX_SEASONS, cache_dir)), codes)
     playing = coach_pages.still_playing(tg, CURRENT_SEASON, schedule)
     rows = clubs.season_rows(tg, {}, CURRENT_SEASON, playing)        # only the finishes: no standings needed
     finishes = {(r['season'], t): r['finish'] for t, team_rows in rows.items() for r in team_rows}
@@ -51,7 +51,7 @@ def main(argv=None):
     ap.add_argument('--out', help='default: starts/ in the data folder')
     args = ap.parse_args(argv)
     try:
-        loaded = load_games(args.cache_dir, ALL_SEASONS, CURRENT_SEASON, coach_pages.USECOLS)
+        loaded = load_games(args.cache_dir, BOX_SEASONS, CURRENT_SEASON, coach_pages.USECOLS)
         if not loaded:
             return 0
         files = build(*loaded, args.cache_dir)
