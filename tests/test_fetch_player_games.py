@@ -9,9 +9,10 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.dirname(__file__))
 import team_totals
-from fetch_player_games import WRONG_LIVE, drop_games, fetch_season, schedule_path
+from fetch_player_games import WRONG_LIVE, drop_games, fetch_season, fetch_v2_stats, main, schedule_path
 from player_games import COLUMNS
 from season_config import ALL_SEASONS, CURRENT_SEASON
+from test_fetch_coaches import Resp, Session
 from test_player_games import _box
 
 PAST = ALL_SEASONS[0]
@@ -245,3 +246,129 @@ def test_v2_fallback_gives_team_totals_too(season_dir):
     fetch_season(PAST, box=FakeBox(empty_for=[2]), sleep=no_sleep,
                  fallback=lambda s, g: {'local': side('KHI', 84), 'road': side('IST', 85)})
     assert _totals_file()[2]['KHI']['reb'] == 9 and _totals_file()[2]['IST']['pts'] == 85
+
+
+# ── seasons before play-by-play ──────────────────────────────────────────────
+
+EARLY = 2004
+
+
+def _schedule(season, *gamecodes):
+    rows = [{'gamecode': f'E{season}_{n}', 'date': 'Oct 25, 2004', 'round': 'RS', 'gameday': '1', 'played': 'true'}
+            for n in gamecodes]
+    with open(schedule_path(season), 'w', encoding='utf-8') as f:
+        json.dump(rows, f)
+
+
+class NoLiveBox:
+    def get_players_boxscore_stats(self, season, gamecode):
+        raise AssertionError('the live box score was asked')
+
+
+def _v2_game(home='TEL', away='ULK', listed=None):
+    def side(team, points, listed=None):
+        s = _v2_side(team, points, listed)
+        s['total'] = {**s['players'][0]['stats'], 'points': float(points if listed is None else listed)}
+        return s
+    return {'local': side(home, 84, listed), 'road': side(away, 85)}
+
+
+def test_an_early_season_reads_the_v2_stats_only_a_second_apart(season_dir, monkeypatch):
+    monkeypatch.setattr('fetch_player_games.WRONG_LIVE', set())
+    _schedule(EARLY, 1, 2)
+    slept = []
+    df, failed = fetch_season(EARLY, box=NoLiveBox(), sleep=slept.append, fallback=lambda s, g: _v2_game())
+    assert failed == [] and set(df['gamecode']) == {1, 2} and df['plus_minus'].isna().all()
+    assert slept == [1.0, 1.0]
+
+
+def test_the_first_season_with_play_by_play_still_tries_the_live_box_score(season_dir):
+    live = FakeBox()
+    fetch_season(PAST, box=live, sleep=no_sleep, fallback=lambda s, g: pytest.fail('v2 asked'))
+    assert live.calls == 2
+
+
+def test_ulker_has_its_own_code_in_rows_and_totals(season_dir):
+    _schedule(2005, 1)
+    df, _ = fetch_season(2005, box=NoLiveBox(), sleep=no_sleep, fallback=lambda s, g: _v2_game())
+    assert set(df['team']) == {'TEL', 'UKS'} and set(df['opp']) == {'TEL', 'UKS'}
+    assert set(team_totals.load(2005)[1]) == {'TEL', 'UKS'}
+
+
+def test_a_forfeit_is_neither_requested_nor_failed(season_dir):
+    _schedule(2001, 263, 264)
+    asked = []
+
+    def v2(season, gamecode):
+        asked.append(gamecode)
+        return _v2_game()
+    _, failed = fetch_season(2001, box=NoLiveBox(), sleep=no_sleep, fallback=v2)
+    assert asked == [263] and failed == []
+
+
+def test_a_reviewed_score_difference_is_stored_with_the_official_score(season_dir, monkeypatch, capsys):
+    _schedule(EARLY, 1)
+
+    def v2(season, gamecode):
+        return _v2_game(listed=86)
+    df, failed = fetch_season(EARLY, box=NoLiveBox(), sleep=no_sleep, fallback=v2)
+    assert failed == [1] and df.empty and 'refused' in capsys.readouterr().out
+    monkeypatch.setattr('fetch_player_games.SCORE_DIFFERENCES', {(EARLY, 1): 'two points credited to nobody'})
+    df, failed = fetch_season(EARLY, box=NoLiveBox(), sleep=no_sleep, fallback=v2)
+    assert failed == [] and set(df[df['team'] == 'TEL']['team_pts']) == {86}
+    assert team_totals.load(EARLY)[1]['TEL']['pts'] == 86
+
+
+def test_a_rate_limit_is_waited_out_for_an_early_season(monkeypatch):
+    slept = []
+    monkeypatch.setattr('fetch_coaches.time.sleep', slept.append)
+    session = Session(None, [Resp(None, 429, {'Retry-After': '97'}), Resp({'local': None})])
+    monkeypatch.setattr('fetch_player_games.requests.get', session.get)
+    assert fetch_v2_stats(EARLY, 1) == {'local': None}
+    assert slept == [98] and session.calls[0][0].endswith('/seasons/E2004/games/1/stats')
+
+
+def test_a_later_season_still_raises_on_a_rate_limit(monkeypatch):
+    session = Session(None, [Resp(None, 429, {'Retry-After': '97'})])
+    monkeypatch.setattr('fetch_player_games.requests.get', session.get)
+    with pytest.raises(RuntimeError):
+        fetch_v2_stats(PAST, 1)
+    assert len(session.calls) == 1
+
+
+@pytest.mark.parametrize('args, seasons', [([], [CURRENT_SEASON]), (['--all'], ALL_SEASONS),
+                                           (['--early'], list(range(2000, 2007))), (['--season', '2004'], [2004])])
+def test_which_seasons_a_run_fetches(monkeypatch, args, seasons):
+    asked = []
+    monkeypatch.setattr('fetch_player_games.fetch_season',
+                        lambda s, rebuild=False: asked.append(s) or (pd.DataFrame(), []))
+    main(args)
+    assert asked == seasons
+
+
+def _xml(home, away):
+    item = (f'<item><date>Oct 25, 2005</date><homecode>{home}</homecode><awaycode>{away}</awaycode>'
+            '<played>true</played></item>')
+    return f'<schedule>{item}{item}</schedule>'
+
+
+@pytest.mark.parametrize('season, code', [(2005, 'UKS'), (2007, 'ULK')])
+def test_the_schedule_is_written_with_the_clubs_own_code(tmp_path, monkeypatch, season, code):
+    import fetch_schedule
+    for home, away in (('ULK', 'TEL'), ('TEL', 'ULK')):
+        monkeypatch.setattr(fetch_schedule.requests, 'get',
+                            lambda *a, **k: Resp(None, headers={}, text=_xml(home, away)))
+        out = tmp_path / home
+        rows = fetch_schedule.fetch_and_cache_schedule(season, out_dir=str(out))
+        stored = json.loads((out / f'schedule_{season}.json').read_text(encoding='utf-8'))
+        assert rows == stored and {stored[0]['homecode'], stored[0]['awaycode']} == {code, 'TEL'}
+
+
+def test_an_early_schedule_waits_out_a_rate_limit(tmp_path, monkeypatch):
+    import fetch_schedule
+    slept = []
+    monkeypatch.setattr(fetch_schedule.time, 'sleep', slept.append)
+    session = Session(None, [Resp(None, 429, {'Retry-After': '97'}), Resp(None, text=_xml('TEL', 'BAR'))])
+    monkeypatch.setattr(fetch_schedule.requests, 'get', session.get)
+    assert len(fetch_schedule.fetch_and_cache_schedule(2005, out_dir=str(tmp_path))) == 2
+    assert slept == [98]

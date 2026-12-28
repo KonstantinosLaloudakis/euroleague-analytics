@@ -15,6 +15,7 @@ COMPLETED_SEASONS = list(range(FIRST_SEASON, CURRENT_SEASON))
 # for the pages switched to the box-score seasons by name; everything else stays with the two lists above
 BOX_SEASONS = list(range(FIRST_BOX_SEASON, CURRENT_SEASON + 1))
 COMPLETED_BOX_SEASONS = list(range(FIRST_BOX_SEASON, CURRENT_SEASON))
+EARLY_SEASONS = list(range(FIRST_BOX_SEASON, FIRST_SEASON))   # fetched once, by hand (--early)
 
 
 def season_label(season=None):

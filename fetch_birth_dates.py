@@ -6,18 +6,22 @@ Only adds players and corrects values. A date that gives an age outside 14 to 50
 taken as unknown, and a blank country or name never replaces a known one. When a request fails both files are kept as they
 are; trouble with one file does not stop the other (a warning, exit 0).
 
-Usage: python fetch_birth_dates.py [--all]        (default: the current season)
+The seasons before play-by-play are fetched once, by hand, with --early: a request a second, no limit on waiting, and
+only new persons are added (an old list must not replace newer values).
+
+Usage: python fetch_birth_dates.py [--all | --early]        (default: the current season)
 """
 import argparse
 import json
 import os
+import time
 from datetime import date
 
 import requests
 
 import fetch_coaches
 from projections import whole_age
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import ALL_SEASONS, CURRENT_SEASON, EARLY_SEASONS, FIRST_SEASON
 
 PATH = os.path.join('data_cache', 'birth_dates.json')
 ORIGINS_PATH = os.path.join('data_cache', 'origins.json')
@@ -54,7 +58,9 @@ def load(path=PATH):
 def _people(season, session, budget):
     """The season's players; ValueError when the request fails or the list may be cut off."""
     d = fetch_coaches._get_json(session, f'{fetch_coaches.BASE.format(season=season)}/people',
-                                {'personType': 'J', 'limit': LIMIT}, budget)
+                                {'personType': 'J', 'limit': LIMIT}, budget, fetch_coaches.pause_for(season))
+    if season < FIRST_SEASON:
+        time.sleep(fetch_coaches.pause_for(season))
     rows = d.get('data') if isinstance(d, dict) else d
     if rows is None:
         raise ValueError(f'no list of players for {season}')
@@ -95,7 +101,7 @@ def _origins(seasons):
     return found
 
 
-def _merge(data, found):
+def _merge(data, found, add_only=False):
     """Put the fetched (name, day) of each code into `data`; returns how many were added or corrected."""
     changed = 0
     for code in sorted(found):
@@ -103,7 +109,7 @@ def _merge(data, found):
         old = data.get(code)
         if old is None:
             data[code] = {'name': name, 'birthDate': f'{day}T00:00:00'}
-        elif _day(old.get('birthDate')) != day:
+        elif not add_only and _day(old.get('birthDate')) != day:
             old['birthDate'] = f'{day}T00:00:00'
         else:
             continue
@@ -111,11 +117,13 @@ def _merge(data, found):
     return changed
 
 
-def _merge_origins(data, found):
+def _merge_origins(data, found, add_only=False):
     """Put the fetched countries into `data`, kept in order of code; returns how many persons were added or corrected."""
     changed = 0
     for code, new in found.items():
         old = data.get(code)
+        if add_only and old is not None:
+            continue
         merged = new if old is None else {**old, **{k: v for k, v in new.items() if v}}
         if merged != old:
             data[code] = merged
@@ -153,10 +161,10 @@ def _update(path, merge):
         return None
 
 
-def fetch(seasons, path=PATH, session=None, budget=None, origins_path=None):
+def fetch(seasons, path=PATH, session=None, budget=None, origins_path=None, add_only=False):
     """Add the players of `seasons` to both files and correct their values; returns how many birth dates were added or
-    corrected. origins_path: default origins.json beside `path`. Never raises for trouble with the requests, the answers
-    or the files."""
+    corrected. With add_only a code a file already has is left as it is. origins_path: default origins.json beside
+    `path`. Never raises for trouble with the requests, the answers or the files."""
     session = session or requests.Session()
     origins_path = origins_path or os.path.join(os.path.dirname(path), os.path.basename(ORIGINS_PATH))
     try:
@@ -164,10 +172,10 @@ def fetch(seasons, path=PATH, session=None, budget=None, origins_path=None):
     except Exception as e:  # noqa: BLE001
         print(f'WARNING fetch_birth_dates: {type(e).__name__}: {e}; {path} and {origins_path} kept as they are')
         return 0
-    born = _update(path, lambda data: _merge(data, _birth_dates(people)))
+    born = _update(path, lambda data: _merge(data, _birth_dates(people), add_only))
     if born:
         print(f'birth dates: {born[0]} added or corrected, {born[1]} players')
-    countries = _update(origins_path, lambda data: _merge_origins(data, _origins(people)))
+    countries = _update(origins_path, lambda data: _merge_origins(data, _origins(people), add_only))
     if countries:
         print(f'countries: {countries[0]} added or corrected, {countries[1]} players')
     return born[0] if born else 0
@@ -175,10 +183,13 @@ def fetch(seasons, path=PATH, session=None, budget=None, origins_path=None):
 
 def main(argv=None, path=PATH, session=None, origins_path=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--all', action='store_true', help='every season')
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument('--all', action='store_true', help='every season with play-by-play')
+    which.add_argument('--early', action='store_true', help='every season before play-by-play')
     args = ap.parse_args(argv)
-    budget = fetch_coaches.Budget(None if args.all else fetch_coaches.WAIT_BUDGET)
-    fetch(ALL_SEASONS if args.all else [CURRENT_SEASON], path, session, budget, origins_path)
+    budget = fetch_coaches.Budget(None if args.all or args.early else fetch_coaches.WAIT_BUDGET)
+    seasons = EARLY_SEASONS if args.early else ALL_SEASONS if args.all else [CURRENT_SEASON]
+    fetch(seasons, path, session, budget, origins_path, add_only=args.early)
     return 0
 
 

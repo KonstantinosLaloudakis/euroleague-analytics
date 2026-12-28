@@ -13,7 +13,8 @@ import pandas as pd
 import requests
 import xmltodict
 
-from season_config import CURRENT_SEASON, season_code
+from player_games import fix_team
+from season_config import CURRENT_SEASON, FIRST_SEASON, season_code
 
 
 SCHEDULE_COLUMNS = [
@@ -33,7 +34,11 @@ def _download_schedule_xml(season, retries=3, wait=10):
             return r.text
         print(f"Schedule request failed (HTTP {r.status_code}), attempt {attempt}/{retries}")
         if attempt < retries:
-            time.sleep(wait)
+            pause = wait
+            if r.status_code == 429 and season < FIRST_SEASON:     # the one-off download waits as long as it is told to
+                from fetch_coaches import retry_after
+                pause = retry_after(r.headers.get('Retry-After')) + 1
+            time.sleep(pause)
     raise RuntimeError(f"Could not fetch schedule for {season} after {retries} attempts")
 
 
@@ -59,6 +64,10 @@ def fetch_and_cache_schedule(season=CURRENT_SEASON, out_dir='.'):
     for col in ('gameday', 'gamecode'):
         if col in df.columns:
             df[col] = df[col].astype(str)
+
+    for col in ('homecode', 'awaycode'):
+        if col in df.columns:
+            df[col] = df[col].map(lambda code: fix_team(season, code))
 
     records = df.to_dict(orient='records')
     with open(out_path, 'w', encoding='utf-8') as f:

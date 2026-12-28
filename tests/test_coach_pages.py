@@ -439,3 +439,16 @@ def test_known_champions(season, champion):
     won = tg[tg['stage'] == cp.STAGES.index('title')]
     assert list(won['team']) == ([champion] if champion else [])
     assert (tg['stage'] == cp.STAGES.index('final')).sum() == len(won)
+
+
+def test_bench_share_leaves_out_a_game_without_five_starters():
+    full = dict(minutes=(30,) * 5, bench=(25, 25))
+    a = box(gc=1, **full)
+    b = box(gc=2, **full)
+    b.loc[0, 'starter'] = False                     # four starters: the bench share cannot be known
+    tg = cp.team_games(join(a, b))
+    assert tg['bench'].iloc[0] == pytest.approx(50 / 200) and pd.isna(tg['bench'].iloc[1])
+    assert tg['rotation'].tolist() == [7, 7]        # the rest of the game counts
+    tg['coach'] = 'AA'
+    tg = pd.concat([tg] * cp.MIN_STYLE, ignore_index=True)
+    assert cp.styles(tg)['AA']['metrics']['bench']['v'] == 0.25

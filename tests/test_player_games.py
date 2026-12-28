@@ -4,7 +4,8 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from player_games import COLUMNS, game_rows, normalize_player_id, parse_minutes, schedule_context
+from player_games import (COLUMNS, FORFEITS, STAT_COLUMNS, fix_team, game_rows, normalize_player_id, parse_minutes,
+                          schedule_context, unknown_starters, v2_box)
 
 CTX = {'date': '2007-10-25', 'phase': 'RS', 'round': 1}
 
@@ -130,3 +131,45 @@ def test_string_typed_total_points_are_coerced():
     out = game_rows(box, 2007, 1, CTX)
     home = out[out['home']].iloc[0]
     assert (home['team_pts'], home['opp_pts'], home['won']) == (88, 81, True)
+
+
+def test_the_old_seasons_have_no_plus_minus():
+    """The box scores before 2007-08 give 0 for everybody: missing, not zero."""
+    assert game_rows(_box(), 2004, 1, CTX)['plus_minus'].isna().all()
+    box = _box()
+    box.loc[box['Player_ID'] == 'PBBB', 'Plusminus'] = 0.0
+    assert game_rows(box, 2007, 1, CTX).set_index('player_id').loc['BBB', 'plus_minus'] == 0
+
+
+def test_fix_team_only_for_the_listed_code_and_seasons():
+    assert fix_team(2005, 'ULK') == 'UKS' and fix_team(2001, 'ULK ') == 'UKS'
+    assert fix_team(2006, 'ULK') == 'ULK' and fix_team(2005, 'TEL') == 'TEL'
+    assert pd.isna(fix_team(2005, float('nan')))
+
+
+def test_the_forfeits_are_listed():
+    assert FORFEITS == {(2001, 264), (2003, 200)}
+
+
+def test_unknown_starters():
+    """A team-game with fewer than five starters: nobody can say which of the others started."""
+    rows = [{'season': 2001, 'gamecode': 1, 'team': team, 'starter': i < starters}
+            for team, starters in (('AAA', 4), ('BBB', 5)) for i in range(7)]
+    out = unknown_starters(pd.DataFrame(rows))
+    assert list(out) == [False] * 4 + [True] * 3 + [False] * 7
+
+
+def _v2(points, listed):
+    stats = {src[0].lower() + src[1:]: 0.0 for src in STAT_COLUMNS.values()}
+    stats.update(timePlayed=600.0, points=points, plusMinus=0.0, startFive=True)
+    player = {'player': {'person': {'code': 'AAA', 'name': 'X, Y'}, 'club': {'code': 'OLY'}}, 'stats': stats}
+    side = {'players': [player], 'total': {'points': listed}}
+    return {'local': side, 'road': side}
+
+
+def test_v2_box_takes_a_score_difference_only_when_told_to():
+    assert v2_box(_v2(80.0, 81.0)) is None
+    box = v2_box(_v2(80.0, 81.0), check=False)
+    assert list(box[box['Player_ID'] == 'Total']['Points']) == [81.0, 81.0]
+    assert v2_box(_v2(0.0, 0.0), check=False) is None                       # still blank
+    assert v2_box({'local': {'players': [], 'total': {'points': 2.0}}}, check=False) is None

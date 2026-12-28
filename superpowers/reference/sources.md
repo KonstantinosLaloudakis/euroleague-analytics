@@ -10,6 +10,10 @@ How the data is fetched and stored. {S} = a season's starting year.
 
 `data_cache/player_games_{season}.csv` — Official per-player per-game box scores, all seasons since 2007-08 (written by fetch_player_games.py)
 
+## Seasons before 2007-08
+
+Box scores, official standings, coaches and birth data only (no play-by-play), fetched once, by hand, never by CI: `fetch_player_games.py --early`, `fetch_coaches.py --early`, `fetch_birth_dates.py --early`, `fetch_final_standings.py --early`, in that order (coaches take their games from the box scores, standings their last rounds). Each goes on where it stopped; a box score run that was killed also asks again for that season's cached games without stored team totals. One request a second, rate limits waited out. Box scores come from the v2 game stats only; `plus_minus` is stored empty (the source gives 0 for everybody); `coach_people.json`, `birth_dates.json` and `origins.json` only gain new codes (`add_only`). Reviewed tables in `player_games.py`: `FORFEITS` (no box score, never requested: they count in the standings only), `SCORE_DIFFERENCES` (games kept although the players' points miss the final score, which counts) and `TEAM_FIXES` (`ULK` is `UKS`, Ulker, to 2005-06; `ULK` is Fenerbahce after that; applied to box scores, totals, `schedule_{S}.json` and standings, not to the raw schedule XML). A team-game with fewer than five starters marked (`unknown_starters`) has no bench share in coaching styles, in any season
+
 ## Box scores of the current season
 
 `mvp_all_game_stats_{season}.json` — Per-player per-game box scores

@@ -8,8 +8,8 @@ import fetch_coaches as fc
 
 
 class Resp:
-    def __init__(self, payload, status=200, headers=None):
-        self.payload, self.status_code, self.headers = payload, status, headers or {}
+    def __init__(self, payload, status=200, headers=None, text=None):
+        self.payload, self.status_code, self.headers, self.text = payload, status, headers or {}, text
 
     def raise_for_status(self):
         if self.status_code >= 400:
@@ -162,3 +162,27 @@ def test_people_merge(tmp_path):
     people = fc.fetch_people([2019, 2020], str(tmp_path), session=s)
     assert people['WBC'] == {'name': 'OBRADOVIC, ZELJKO', 'country': 'Serbia', 'born': '1960-03-09'}
     assert 'OLD' in people and json.loads((tmp_path / 'coach_people.json').read_text()) == people
+
+
+def person(code, name, country='', born=''):
+    return {'person': {'code': code, 'name': name, 'country': {'name': country}, 'birthDate': born}}
+
+
+def test_add_only_keeps_what_the_people_file_has(tmp_path):
+    old = {'WBC': {'name': 'OBRADOVIC, ZELJKO', 'country': 'Serbia', 'born': '1960-03-09'}}
+    (tmp_path / 'coach_people.json').write_text(json.dumps(old))
+    s = Session({'data': [person('WBC', 'OTHER, NAME', 'Greece', '1950-01-01'), person('NEW', 'NEW, ONE')]})
+    people = fc.fetch_people([2001], str(tmp_path), session=s, add_only=True)
+    assert people == {**old, 'NEW': {'name': 'NEW, ONE', 'country': '', 'born': ''}}
+    assert json.loads((tmp_path / 'coach_people.json').read_text()) == people
+
+
+@pytest.mark.parametrize('args, seasons', [(['--early'], list(range(2000, 2007))), (['--season', '2004'], [2004])])
+def test_early_seasons_add_people_only_and_pause_a_second(tmp_path, monkeypatch, quick, args, seasons):
+    old = {'WBC': {'name': 'KEPT, NAME', 'country': '', 'born': ''}}
+    (tmp_path / 'coach_people.json').write_text(json.dumps(old))
+    s = Session(dict(GAME, data=[person('WBC', 'OTHER, NAME')]), [Resp(None, **LIMITED), Resp(None, 500)])
+    fc.main(args, str(tmp_path), s)
+    assert [y for y in range(2000, 2027) if (tmp_path / f'coaches_{y}.json').exists()] == seasons
+    assert json.loads((tmp_path / 'coach_people.json').read_text()) == old
+    assert quick[0] == 291 and min(quick) >= 1.0        # no limit on waiting, never two requests in a second

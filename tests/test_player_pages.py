@@ -289,3 +289,8 @@ def test_finder_team_overtimes_match_coach_pages():
     tg = coach_pages.team_games(games[coach_pages.USECOLS])
     want = {(int(g), t): int(o) for g, t, o in zip(tg['gamecode'], tg['team'], tg['ot'])}
     assert got == want and any(got.values())
+
+
+@pytest.mark.parametrize('old, later, name', [('AFS', '014728', 'BALDWIN, PATRICK'), ('JMJ', '007398', 'POPOVIC, PETAR')])
+def test_find_aliases_keeps_the_early_namesakes_apart(old, later, name):
+    assert find_aliases({old: name}, {later: {'name': name}}) == {}

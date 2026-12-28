@@ -9,19 +9,24 @@ wins and losses are kept: the official points leave out overtime in some seasons
 A season already in the file is not asked again (--season S asks again). If a request fails the file stays as it
 was and the script exits 1.
 
-Usage: python fetch_final_standings.py [--season S]
+The seasons before play-by-play come only with --early: one request at a time, a second apart, waiting out rate limits.
+
+Usage: python fetch_final_standings.py [--early] [--season S]
 """
 import argparse
 import json
 import os
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 import requests
 
+import fetch_coaches
 from build_onoff import write_if_changed
-from season_config import COMPLETED_SEASONS
+from player_games import fix_team
+from season_config import COMPLETED_SEASONS, EARLY_SEASONS
 
 CACHE_DIR = 'data_cache'
 OUT_PATH = os.path.join(CACHE_DIR, 'final_standings.json')
@@ -37,9 +42,16 @@ def get_standings(season, rnd):
     return r.json()
 
 
-def parse(payload):
-    """Rows {"group", "pos", "code", "w", "l"} of a standings payload, sorted by group and place."""
-    rows = [{'group': t['groupName'], 'pos': int(t['position']), 'code': t['club']['code'],
+def get_standings_patiently(season, rnd):
+    """`get_standings` that waits out a rate limit; None after repeated failures."""
+    return fetch_coaches._get_json(requests, URL.format(season=season, rnd=rnd), pause=fetch_coaches.EARLY_PAUSE)
+
+
+def parse(payload, season=None):
+    """Rows {"group", "pos", "code", "w", "l"} of a standings payload, sorted by group and place; with `season`, the
+    club codes are fixed (`player_games.TEAM_FIXES`)."""
+    rows = [{'group': t['groupName'], 'pos': int(t['position']),
+             'code': t['club']['code'] if season is None else fix_team(season, t['club']['code']),
              'w': int(t['gamesWon']), 'l': int(t['gamesLost'])} for t in (payload or {}).get('teams') or []]
     if not rows:
         raise ValueError('no teams in the standings')
@@ -53,10 +65,23 @@ def last_rounds(season, cache_dir=CACHE_DIR):
     return {phase: int(last[phase]) for phase in PHASES if phase in last.index}
 
 
-def main(argv=None, path=OUT_PATH, cache_dir=CACHE_DIR, get=get_standings, seasons=COMPLETED_SEASONS):
+def main(argv=None, path=OUT_PATH, cache_dir=CACHE_DIR, get=None, seasons=COMPLETED_SEASONS):
     parser = argparse.ArgumentParser(description='Fetch official final standings')
-    parser.add_argument('--season', type=int, choices=seasons, help='Fetch this completed season again')
+    parser.add_argument('--season', type=int, help='Fetch this completed season again')
+    parser.add_argument('--early', action='store_true', help='The seasons before play-by-play')
     args = parser.parse_args(argv)
+    if args.early:
+        seasons = EARLY_SEASONS
+    if args.season is not None and args.season not in seasons:
+        parser.error(f'--season {args.season}: not one of {seasons[0]} to {seasons[-1]}')
+    get = get or (get_standings_patiently if args.early else get_standings)
+
+    def fetch_one(job):
+        season, _, rnd = job
+        payload = get(season, rnd)
+        if args.early:
+            time.sleep(fetch_coaches.EARLY_PAUSE)
+        return parse(payload, season)
 
     tables = {}
     if os.path.exists(path):
@@ -65,8 +90,8 @@ def main(argv=None, path=OUT_PATH, cache_dir=CACHE_DIR, get=get_standings, seaso
     wanted = [args.season] if args.season is not None else [s for s in seasons if str(s) not in tables]
     jobs = [(s, phase, rnd) for s in wanted for phase, rnd in last_rounds(s, cache_dir).items()]
     try:
-        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            fetched = list(pool.map(lambda job: parse(get(job[0], job[2])), jobs))
+        with ThreadPoolExecutor(max_workers=1 if args.early else WORKERS) as pool:
+            fetched = list(pool.map(fetch_one, jobs))
     except Exception as e:  # noqa: BLE001 - any failed or unreadable answer
         print(f'Final standings not written: {type(e).__name__}: {e}')
         return 1

@@ -9,6 +9,8 @@ import math
 import numpy as np
 import pandas as pd
 
+from player_games import unknown_starters
+
 MIN_RANK = 100          # games for the win-percentage rank
 MIN_STYLE = 30          # games for a style profile and for the coaches it is compared with
 MIN_MEETINGS = 4        # games against another coach to be listed
@@ -68,11 +70,12 @@ def official(tg, totals):
 def team_games(pg, totals=None):
     """One row per team per game in playing order: result, stage, overtime flag, effective shooting (`efg`) and the
     style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without."""
-    pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES, _bench=pg['minutes'].where(~pg['starter'].astype(bool), 0.0))
+    pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES, _bench=pg['minutes'].where(~pg['starter'].astype(bool), 0.0),
+                   _unknown=unknown_starters(pg))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
-        **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'))
+        **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'), unknown=('_unknown', 'any'))
     if totals is not None:
         tg = official(tg, totals)
     other = tg[['season', 'gamecode', 'team', 'minutes'] + BOX].rename(
@@ -100,7 +103,7 @@ def team_games(pg, totals=None):
     tg['fta_rate'] = tg['fta'] / fga.where(fga > 0)
     tg['pf_rate'] = tg['pf'] / ps
     tg['rotation'] = tg['rotation'].astype(float)
-    tg['bench'] = tg['bench_min'] / tg['minutes'].where(tg['minutes'] > 0)
+    tg['bench'] = (tg['bench_min'] / tg['minutes'].where(tg['minutes'] > 0)).mask(tg['unknown'])
     tg = tg.sort_values(['season', 'date', 'gamecode', 'home'], ascending=[True, True, True, False], kind='stable')
     tg = tg.reset_index(drop=True)
     tg['stage'] = _stages(tg)

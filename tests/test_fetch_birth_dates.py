@@ -234,3 +234,23 @@ def test_trouble_with_the_birth_dates_does_not_stop_the_countries(path, origins,
     assert fb.fetch([2019], str(path), session=people(born_in('BBB', 'LTU'))) == 0
     assert path.read_text(encoding='utf-8') == '{' and read(origins)['BBB']['birth'] == 'LTU'
     assert 'birth_dates.json kept as it is' in capsys.readouterr().out
+
+
+def test_add_only_keeps_every_person_the_files_have(path):
+    origins = path.parent / 'origins.json'
+    origins.write_text(json.dumps({'AAA': {'name': 'OLD, ONE', 'birth': 'USA', 'nat': ''}}), encoding='utf-8')
+    other = {'person': {'code': 'AAA', 'name': 'OTHER, NAME', 'birthDate': '1970-01-01T00:00:00',
+                        'birthCountry': {'code': 'GRE'}, 'country': {'code': 'GRE'}}}
+    s = people(other, person('BBB', '1980-03-04T00:00:00'))
+    assert fb.fetch([2001], str(path), session=s, add_only=True) == 1
+    assert read(path)['AAA'] == OLD['AAA'] and read(path)['BBB']['birthDate'] == '1980-03-04T00:00:00'
+    assert read(origins)['AAA'] == {'name': 'OLD, ONE', 'birth': 'USA', 'nat': ''} and 'BBB' in read(origins)
+
+
+def test_early_seasons_add_only_without_a_wait_limit_a_second_apart(path, monkeypatch):
+    slept = []
+    monkeypatch.setattr(fc.time, 'sleep', slept.append)
+    s = Session({'data': [person('AAA', '1970-01-01T00:00:00')]}, [Resp(None, 429, {'Retry-After': '600'})])
+    assert fb.main(['--early'], str(path), session=s) == 0
+    assert [url.split('/')[-2] for url, _ in s.calls[1:]] == [f'E{y}' for y in range(2000, 2007)]
+    assert read(path) == OLD and slept == [601] + [1.0] * 7

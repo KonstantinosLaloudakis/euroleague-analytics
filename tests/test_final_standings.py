@@ -10,6 +10,7 @@ sys.path.insert(0, ROOT)
 import clubs
 import fetch_final_standings as ffs
 from season_config import COMPLETED_SEASONS, CURRENT_SEASON
+from tests.test_fetch_coaches import Resp, Session
 
 PENALIZED = {(2022, 'PAN'): ((11, 23), (9, 23))}     # as played, official
 
@@ -130,3 +131,37 @@ def test_matches_the_results_as_played(season):
         assert table == expected
         if len({r['group'] for r in rows}) == 1:
             assert rows[0]['group'] == 'Regular Season'
+
+
+# ── seasons before play-by-play ──────────────────────────────────────────────
+
+def test_the_old_seasons_come_only_with_early(caches, monkeypatch):
+    slept = []
+    monkeypatch.setattr(ffs.time, 'sleep', slept.append)
+    monkeypatch.setattr(ffs, 'EARLY_SEASONS', [2004, 2005])
+    for season in (2004, 2005):
+        _cache(caches, season, [('RS', 14), ('TS', 20)])
+    assert _run(caches)[1] == [(2012, 10), (2012, 24), (2016, 30)]
+    with pytest.raises(SystemExit):
+        _run(caches, ['--season', '2004'])
+    assert _run(caches, ['--early']) == (0, [(2004, 14), (2004, 20), (2005, 14), (2005, 20)])
+    assert slept == [1.0] * 4                       # one request at a time, a second apart
+    assert list(json.loads((caches / 'final.json').read_text())) == ['2004', '2005', '2012', '2016']
+    assert _run(caches, ['--early']) == (0, [])
+    assert _run(caches, ['--early', '--season', '2004']) == (0, [(2004, 14), (2004, 20)])
+
+
+def test_ulker_has_its_own_code_in_the_standings():
+    payload = {'teams': [_team('ULK', 1, 9, 1, 'A')]}
+    assert ffs.parse(payload, 2005)[0]['code'] == 'UKS' and ffs.parse(payload, 2007)[0]['code'] == 'ULK'
+
+
+def test_an_early_run_waits_out_a_rate_limit(caches, monkeypatch):
+    slept = []
+    monkeypatch.setattr(ffs.time, 'sleep', slept.append)
+    monkeypatch.setattr(ffs, 'EARLY_SEASONS', [2004])
+    _cache(caches, 2004, [('RS', 14)])
+    session = Session(None, [Resp(None, 429, {'Retry-After': '97'}), Resp(PAYLOAD)])
+    monkeypatch.setattr(ffs.requests, 'get', session.get)
+    assert ffs.main(['--early'], path=str(caches / 'final.json'), cache_dir=str(caches)) == 0
+    assert slept[0] == 98 and len(session.calls) == 2

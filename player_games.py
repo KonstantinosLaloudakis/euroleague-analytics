@@ -10,6 +10,8 @@ from datetime import datetime
 
 import pandas as pd
 
+from season_config import FIRST_SEASON
+
 COLUMNS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts',
            'player_id', 'player_name', 'starter', 'minutes', 'pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta',
            'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov', 'blk', 'blk_against', 'pf', 'fd', 'pir', 'plus_minus']
@@ -46,7 +48,43 @@ CODE_FIXES = {
 # Reviewed: codes of players who share their full name with another player (different birth dates): never merged by name.
 NAMESAKES = {
     '012711',       # Marko Simonovic, born 1999 (Red Star 2023-24); LRU is the one born 1986
+    'AFS',          # Patrick Baldwin, born 1972; 014728 is the one born 2002
+    'JMJ',          # Petar Popovic; 007398 is the one born 1996
 }
+
+
+# Reviewed: a code the league uses for two clubs. code -> (last season of the club that gets a code of its own, that
+# code). Applied to everything downloaded with a club code, so no reader has to know.
+TEAM_FIXES = {
+    'ULK': (2005, 'UKS'),       # Ulker, which closed in 2006; 'ULK' is Fenerbahce from 2006-07
+}
+
+
+# Reviewed: games given to a team without being played. They have no box score: they count in the official standings
+# only.
+FORFEITS = {
+    (2001, 264),        # Maccabi - Ulker 2-0
+    (2003, 200),        # Maccabi - Valencia 20-0
+}
+
+
+# Reviewed: (season, gamecode) -> why the players' points miss the final score. The game is kept and the official score
+# counts; any other such game is refused.
+SCORE_DIFFERENCES = {}
+
+
+def fix_team(season, code):
+    """A club code of the league with `TEAM_FIXES` applied; a code that needs no fix comes back unchanged."""
+    fix = TEAM_FIXES.get(str(code).strip())
+    return fix[1] if fix and season <= fix[0] else code
+
+
+def unknown_starters(games):
+    """Rows of a player-games frame not marked as starter in a team-game that has fewer than five starters: whether
+    they started is not known (old box scores)."""
+    starter = games['starter'].astype(bool)
+    starters = starter.groupby([games['season'], games['gamecode'], games['team']]).transform('sum')
+    return ~starter & (starters < 5)
 
 
 def of_seasons(paths, seasons):
@@ -93,15 +131,16 @@ def normalize_player_id(value):
     return text[1:] if text.startswith('P') else text
 
 
-def v2_box(payload):
+def v2_box(payload, check=True):
     """The league's v2 game stats payload as a live box-score frame, for `game_rows`; None unless both teams have
-    points and their players' points add up to the team total (the feed is blank or half filled otherwise)."""
+    points and their players' points add up to the team total (the feed is blank or half filled otherwise).
+    check=False accepts players whose points miss the total (`SCORE_DIFFERENCES`)."""
     rows = []
     for side, home in (('local', 1), ('road', 0)):
         data = (payload or {}).get(side) or {}
         players = data.get('players') or []
         total = (data.get('total') or {}).get('points') or 0
-        if not total or sum(p['stats']['points'] for p in players) != total:
+        if not total or not players or (check and sum(p['stats']['points'] for p in players) != total):
             return None
         team = players[0]['player']['club']['code']
         for p in players:
@@ -164,5 +203,7 @@ def game_rows(box, season, gamecode, context):
     out['minutes'] = players['minutes']
     for col, src in STAT_COLUMNS.items():
         out[col] = pd.to_numeric(players[src], errors='coerce').fillna(0).astype(int)
-    out['plus_minus'] = pd.array(pd.to_numeric(players['Plusminus'], errors='coerce').round(), dtype='Int64')
+    # before play-by-play the box scores give 0 for everybody: missing, not zero
+    plus_minus = pd.to_numeric(players['Plusminus'], errors='coerce').round() if season >= FIRST_SEASON else None
+    out['plus_minus'] = pd.array([None] * len(out) if plus_minus is None else plus_minus, dtype='Int64')
     return out[COLUMNS].reset_index(drop=True)
