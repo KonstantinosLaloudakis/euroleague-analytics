@@ -17,7 +17,7 @@ Corrected on 2026-12-29 while planning: the first version counted twos recorded 
 | **Seasons:** listed in 2025-26 | 159 | 89 | 47 | 116 |
 | "Beyond chance" per finished season, average | 4.6 | 0.3 | 0.0 | 0.3 |
 | From one season to the next (correlation) | 0.49 | 0.22 | 0.14 | 0.23 |
-| Five most accurate of a season: points of FG% above the league, then the season after (those listed again) | 14.6, then 8.1 | 15.8, then 6.6 | 13.5, then 4.8 | 11.2, then 4.0 |
+| Five most accurate of a season: points of FG% above the league, then the season after (those listed again) | 14.6, then 8.1 | 15.8, then 6.6 | 13.5, then 4.1 | 11.2, then 4.0 |
 | **Careers:** listed | 284 | 193 | 106 | 181 |
 | Careers marked "Beyond chance" (above the league) | 101 (61) | 20 (17) | 1 (1) | 15 (10) |
 | Odd against even seasons (correlation) | 0.74 | 0.40 | 0.24 | 0.46 |
