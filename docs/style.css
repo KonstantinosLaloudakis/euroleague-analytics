@@ -2363,3 +2363,10 @@ select.rh-season { width:auto; background:var(--bg-card, transparent); color:inh
 .supro-word { white-space: nowrap; }
 .supro-note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
 .supro-inset { padding: 0 12px 10px; }
+
+/* The competition in a season cell: the word where the table is wide, "S" where it is narrow. */
+.cl-narrow { display: none; }
+@media (max-width: 640px) {
+  .cl-wide { display: none; }
+  .cl-narrow { display: inline; }
+}

@@ -6,7 +6,7 @@
   const DASH = '\u2013';
   const MINUS = '\u2212';
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH };
+    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, SUPRO, seasonId, isSupro };
 
   /* ── Address ────────────────────────────────────────────────── */
 
@@ -28,6 +28,9 @@
   /* ── Small formats ──────────────────────────────────────────── */
 
   const season = s => s + '-' + String(s + 1).slice(-2);
+  /* The season cell of a row: the competition in words where the table is wide, "S" where it is narrow. Ready HTML. */
+  const seasonCellText = row => season(row.season) + (row.comp
+    ? ' <span class="supro-word cl-wide">' + K.SUPRO.name + '</span><abbr class="supro-mark cl-narrow" title="' + K.SUPRO.name + '">S</abbr>' : '');
   const SINCE = 'since ' + season(K.FIRST_BOX_SEASON);   // first season of the data
   const span = (f, l) => (f === l ? season(f) : season(f) + ' to ' + season(l));
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
@@ -83,8 +86,10 @@
     stopped: 'Season stopped', expelled: 'Expelled, results annulled', playing: 'In progress',
   };
 
-  /* `reached` = the stage so far, for a season still being played. `year` = the season, when the finish is of one season. */
-  function finishText(finish, reached, year) {
+  /* `reached` = the stage so far, for a season still being played. `year` = the season, when the finish is of one season.
+     `comp` = the SuproLeague's, whose stage before the quarterfinals was a round of 16, not a Top 16. */
+  function finishText(finish, reached, year, comp) {
+    if (comp && finish === 'ts') return 'Round of 16';
     if (finish === 'playing' && reached && reached !== 'rs' && FINISH[reached]) return FINISH[reached] + ', in progress';
     return (year === K.SERIES_FINAL && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
   }
@@ -93,7 +98,7 @@
   const coachFinishSeason = coach => coach.finish_season || null;
 
   /* Are these rows all of the season with a final series? Then a word for them is that season's. */
-  const onlySeriesFinal = rows => rows.length > 0 && rows.every(r => r.season === K.SERIES_FINAL);
+  const onlySeriesFinal = rows => rows.length > 0 && rows.every(r => r.season === K.SERIES_FINAL && !r.comp);
   const FOUR = ['ff', 'final', 'title'];   // reached the last four
 
   const headline = t => [count(t.seasons, 'season'), count(t.gp, 'game')].concat(t.titles ? count(t.titles, 'title') : []).join(' \u00b7 ') + ' ' + SINCE;
@@ -129,6 +134,7 @@
   /* The coaches of a season row. Before the play-by-play many games have no coach: they get an entry of their own (code and
      name null), so that the one known coach does not look like the season's. */
   function coachList(row) {
+    if (row.comp) return row.coaches;   // its data names no coaches
     const sum = key => row.coaches.reduce((n, c) => n + c[key], 0);
     const gp = row.gp - sum('gp');
     if (!(row.season < K.FIRST_PBP_SEASON && gp > 0)) return row.coaches;
@@ -239,7 +245,8 @@
     } else {
       const best = bestFinish(club.seasons);
       const year = onlySeriesFinal(club.seasons.filter(r => r.reached === best)) ? K.SERIES_FINAL : null;
-      if (best) out.push({ value: finishText(best, null, year), label: 'Best finish', small: '', words: true });
+      const comp = club.seasons.filter(r => r.reached === best).every(r => r.comp) ? K.SUPRO.comp : undefined;
+      if (best) out.push({ value: finishText(best, null, year, comp), label: 'Best finish', small: '', words: true });
     }
     return out;
   }
@@ -268,7 +275,9 @@
   /* score = [club, opponent]. Final Four games have only a listed home side, so nothing here says home or away. */
   function recordRows(rec) {
     const run = (r, label) => (r && r.n >= MIN_RUN
-      ? [{ label, value: r.n + ' games', detail: date(r.from.date) + ' to ' + date(r.to.date) }] : []);
+      // `from`: the run's first game, kept when it is one of the SuproLeague, so that the page can mark the run
+      ? [{ label, value: r.n + ' games', detail: date(r.from.date) + ' to ' + date(r.to.date),
+        ...(K.isSupro(r.from.season, r.from.gamecode) ? { from: r.from } : {}) }] : []);
     return {
       team: TEAM_RECORDS.filter(([k]) => rec[k]).map(([k, label, value, showScore]) => ({ label, value: value(rec[k]), showScore, game: rec[k] })),
       runs: run(rec.win_run, 'Longest winning run').concat(run(rec.loss_run, 'Longest losing run')),
@@ -293,10 +302,12 @@
     }
     if (row.rating != null) out.push({ value: signed(row.rating), label: 'Rating', small: rankText(row) });
     if (row.po[0] + row.po[1]) {
-      out.push({ value: wl(row.po[0], row.po[1]), label: 'Playoffs W' + DASH + 'L', small: FOUR.includes(row.reached) && row.season !== K.SERIES_FINAL ? 'Final Four included' : '' });
+      out.push({ value: wl(row.po[0], row.po[1]), label: 'Playoffs W' + DASH + 'L', small: FOUR.includes(row.reached) && (row.comp || row.season !== K.SERIES_FINAL) ? 'Final Four included' : '' });
     }
     return out;
   }
+
+  const SIENA_NOTE = 'The game logs of Ron Rowan of Siena are missing, so Siena\u2019s team figures are left out.';
 
   /* What a visitor must know to read the season's record; plain text. */
   function seasonNotes(row, name) {
@@ -306,6 +317,7 @@
     }
     if (row.finish === 'stopped') out.push('The season was stopped early and never finished: no playoffs and no champion.');
     if (row.penalty) out.push(penaltyText(row, name));
+    if (row.comp) out.push('The ' + K.SUPRO.name + '\u2019s statistics have no PIR, starters or coaches.');
     return out;
   }
 
@@ -320,7 +332,11 @@
   function rosterRows(roster) {
     return roster.map(p => {
       const r = { code: p.code, name: p.name, gp: p.gp, gs: p.gs == null ? DASH : p.gs, shared: p.shared && p.impact != null, impact: signed(p.impact), wins: signed(p.wins) };
-      PER_GAME.forEach(k => { r[k] = fixed(p.gp ? p[k] / p.gp : null); });
+      // a figure nobody has stays a dash; `min_gp` = the games whose minutes are known, where not all are
+      PER_GAME.forEach(k => {
+        const games = k === 'min' && p.min_gp != null ? p.min_gp : p.gp;
+        r[k] = fixed(games && p[k] != null ? p[k] / games : null);
+      });
       ['fg2', 'fg3', 'ft'].forEach(k => { r[k] = fixed(p[k]); });
       return r;
     });
@@ -383,23 +399,26 @@
   /* The season with a round of 16 (ids r1 to r8) had a series in every round, all in phase PO: the round tells which is which
      (season_formats.FINAL_SERIES_ROUNDS). */
   const SERIES_ROUNDS = { r: [11, 13], qf: [14, 16], sf: [17, 21], final: [22, 26] };
+  const SUPRO_ROUNDS = { r: [19, 21], qf: [22, 24] };     // season_formats.SUPRO_ROUNDS; it had a Final Four
 
-  /* ids = the club's playoff series in playing order. A quarterfinal is all its playoff games, then come its Final Four games. */
-  function seriesRows(s, ids, games) {
+  /* ids = the club's playoff series in playing order. A quarterfinal is all its playoff games, then come its Final Four games.
+     comp: the season's competition, for the SuproLeague. */
+  function seriesRows(s, ids, games, comp) {
     const po = games.filter(g => g.phase === 'PO'), ff = games.filter(g => g.phase === 'FF');
     const byRound = ids.some(id => /^r\d$/.test(id));
     return ids.map(id => {
       const kind = id.replace(/\d$/, '');
-      const series = byRound ? po.filter(x => x.round >= SERIES_ROUNDS[kind][0] && x.round <= SERIES_ROUNDS[kind][1])
-        : kind === 'qf' ? po : null;        // null: one game of the Final Four
+      const rounds = comp ? SUPRO_ROUNDS : byRound ? SERIES_ROUNDS : null;
+      const series = rounds && rounds[kind] ? po.filter(x => x.round >= rounds[kind][0] && x.round <= rounds[kind][1])
+        : !rounds && kind === 'qf' ? po : null;        // null: one game of the Final Four
       const g = series ? series[0] : ff[kind === 'sf' ? 0 : 1];
       const score = !g ? '' : series ? wl(series.filter(x => x.won).length, series.filter(x => !x.won).length) : wl(g.pf, g.pa);
-      return { title: SERIES[kind], opp: g ? g.opp : null, score, url: 'series.html?season=' + s + '&id=' + id };
+      return { title: SERIES[kind], opp: g ? g.opp : null, score, url: 'series.html?season=' + K.seasonId(s, comp) + '&id=' + id };
     });
   }
 
   const api = {
-    SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
+    SINCE, DEFAULT_SORT, LEADERS, SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     FOUR, finishText, coachFinishSeason, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };

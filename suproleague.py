@@ -118,6 +118,12 @@ def people(cache_dir):
     return {} if data is None else data['people.json']
 
 
+def with_rows(pg, cache_dir):
+    """The league's player-games with the SuproLeague's rows after them; `pg` itself without the folder."""
+    rows = load(cache_dir)
+    return pg if rows is None else pd.concat([pg, rows.drop(columns='ot')], ignore_index=True)
+
+
 def standings(games):
     """{'RS': [{group, pos, code, w, l}, ...]} from the group games: by wins, then wins and point difference in the
     games among the tied clubs, then the difference in all games."""

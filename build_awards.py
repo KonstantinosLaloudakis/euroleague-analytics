@@ -1,7 +1,7 @@
 """Build the Awards files: every winner (awards_history.py), the players' titles and our numbers beside each winner.
 
 Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache/coach_people.json,
-        data_cache/birth_dates.json, docs/data/impact/{S}.json, schedule_{S}.json
+        data_cache/birth_dates.json, docs/data/impact/{S}.json, schedule_{S}.json, data_cache/suproleague/
 Writes: docs/data/awards/index.json, docs/data/awards/details.json
 
   python build_awards.py [--cache-dir D] [--data-dir D] [--out D]
@@ -14,7 +14,7 @@ A missing impact file or birth-date file only gives a warning.
 index.json: `rows` = every winner, newest season first (`n` = name: "LAST, FIRST" for a player, "First Last" for a coach as
 on the coach pages; `c` = code or null; `t` = club code, or its name; `one` = named by one source only), `rs_trophy` =
 the first season whose Top Scorer counts the regular season only, `titles` =
-{player: [[season, club]]} from `numbers_from` on, `names` = theirs, `early` = the players with awards or titles who were
+{player: [[season, club]]} from `numbers_from` on, a SuproLeague title as [season, club, 'S'], `names` = theirs, `early` = the players with awards or titles who were
 old enough to have played before `numbers_from` (or have no birth date): their lists here may not be their whole career.
 details.json: per season with numbers, `lists` (the best five of each) and `win` = {award: [numbers]} in the order of the
 rows of `index.json`; a value is [number, place or null] and is left out when we have none. Seasons before play-by-play
@@ -32,7 +32,8 @@ import coach_pages
 import coaches
 import fetch_birth_dates
 import seasons
-from page_data import DATA_DIR, load_games, load_impact, write_files
+import suproleague
+from page_data import DATA_DIR, load_games, load_impact, load_supro, write_files
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
 
@@ -88,6 +89,17 @@ def build(pg, codes, schedule, cache_dir, data_dir):
 
     finals = {s: seasons.final(s, pg, tg) for s in played}
     titles = awards.titles(pg, {s: f['winner'] for s, f in finals.items() if f})
+    supro = load_supro(cache_dir, clubs.USECOLS)
+    if supro:       # the season of two competitions has two champions
+        spg, stg = supro
+        s = suproleague.SEASON
+        champion = seasons.final(s, spg, stg, comp=suproleague.COMP)['winner']
+        for code, won in awards.titles(spg, {s: champion}).items():
+            titles[code] = sorted(titles.get(code, []) + [[*t, suproleague.COMP] for t in won], key=lambda t: t[0])
+        names = {**clubs.player_names(spg, set(spg['player_id'])), **names}
+        if born:
+            people = suproleague.people(cache_dir)
+            born = {**{c: p['born'] for c, p in people.items() if p['born']}, **born}
     details = {}
     for s in played:
         if s in awards_history.WINNERS:

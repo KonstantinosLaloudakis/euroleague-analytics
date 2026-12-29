@@ -391,7 +391,9 @@ def test_the_clubs_of_the_champions_agree_on_every_page():
     by_pages = {r['season']: r['champion'] for r in read('season_pages', 'index.json')['seasons'] if r['champion']}
     assert by_series == by_pages and len([s for s in by_series if s <= 2025]) == 25
     counted = Counter(by_series.values())
-    assert {r['c']: r['ti'] for r in read('clubs', 'index.json')['clubs'] if r['ti']} == counted
+    second = read('series', 'index.json')['suproleague']                # the season of two competitions has two champions
+    assert read('season_pages', 'index.json')['suproleague']['champion'] == second['champion']
+    assert {r['c']: r['ti'] for r in read('clubs', 'index.json')['clubs'] if r['ti']} == counted + Counter([second['champion']])
     coached = Counter(r['team'] for c in read('coaches', 'index.json')['coaches']
                       for r in read('coaches', f"{c['c']}.json")['seasons'] if r['finish'] == 'title')
     assert coached == counted

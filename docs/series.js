@@ -9,6 +9,7 @@ const SR_DIR = 'data/series/';
 const TITLE = 'Playoff Series — EuroLeague Analytics';
 
 let _dashSeason = 2025;
+let _comp;                      // the SuproLeague's `comp` while one of its series is shown
 let _run = 0;                   // the latest route() call; an older one still loading must not draw
 const _json = new Map();
 
@@ -29,20 +30,24 @@ function loadDefault() {
   return _default;
 }
 
-const indexRows = () => orNull(load(SR_DIR + 'index.json').then(x => x.seasons), 'series index');
+const indexRows = () => orNull(load(SR_DIR + 'index.json').then(x => withSuproRow(x.seasons, x.suproleague)), 'series index');
 const seasonFile = s => load(SR_DIR + s + '.json').then(x => x.series);
+
+/* The season had two competitions (the index says so): then the name says which. */
+const nameOfSeason = (season, comp, rows) => competitionName(season, comp, !!rows && rows.some(r => r.comp));
 
 async function fromDashboard(dash, banner) {
   const season = dashboardSeason(dash);
   return { season, dash, banner: banner || '', series: S.mergeSeason(dash.series, await orNull(seasonFile(season), 'series data')) };
 }
 
-/* {season, series, dash, banner}, or {none: season} without playoffs, {early: season} before they start,
+/* {season, comp, series, dash, banner}, or {none: season} without playoffs, {early: season} before they start,
    or {unknown: true}. */
 async function pick(state, rows) {
   const source = S.sourceOf(state, rows);
   if (source === 'unknown') return { unknown: true };
   if (source === 'none') return { none: state.season };
+  if (state.comp) return { season: state.season, comp: state.comp, series: await seasonFile(seasonId(state.season, state.comp)) };
   if (source === 'archive') {
     const dash = await orNull(load('data/archive/' + state.season + '/dashboard.json'), 'dashboard');
     return dash ? fromDashboard(dash) : { season: state.season, series: await seasonFile(state.season) };
@@ -74,7 +79,7 @@ async function pick(state, rows) {
 
 /* ── List ─────────────────────────────────────────────────────── */
 
-function cardHTML(c, season) {
+function cardHTML(c, season) {   // season = its id in addresses
   const team = t => {
     if (!t.code) return '<span class="sr-team sr-tbd"><span class="sr-name">TBD</span></span>';
     const value = t.value != null ? String(t.value) : t.chance != null ? fmtOdds(t.chance) : '';
@@ -91,23 +96,33 @@ function cardHTML(c, season) {
     + (note ? '<span class="sr-note">' + esc(note) + '</span>' : '') + '</a>';
 }
 
-function pickerHTML(rows, season, champ) {
+function pickerHTML(rows, season, champ, comp) {
   if (!rows) return '';
-  const options = S.pickerOptions(rows, season == null ? null : { season, champion: champ && champ.winner }, nameOf);
+  const options = S.pickerOptions(rows, season == null ? null : { season, comp, champion: champ && champ.winner }, nameOf);
   return '<label class="sr-field"><span>Season</span><select id="sr-season">' + options.map(o => '<option value="' + o.value + '"'
     + (o.selected ? ' selected' : '') + (o.disabled ? ' disabled' : '') + '>' + esc(o.text) + '</option>').join('') + '</select></label>';
 }
 
 /* The season's own page, next to the picker; nothing when there is none. */
-const seasonPageHTML = season => (SeasonLinks.url(season) ? SeasonLinks.link(season, 'The ' + S.seasonTxt(season) + ' season &rarr;', 'sr-season-link') : '');
+const seasonPageHTML = (season, comp) => (SeasonLinks.url(season, comp)
+  ? SeasonLinks.link(season, 'The ' + seasonName(season, comp) + ' season &rarr;', 'sr-season-link', comp) : '');
+
+/* The playoffs of the season's other competition, where it had one. */
+function twinHTML(rows, season, comp) {
+  const two = (rows || []).filter(r => r.season === season);
+  const other = two.length > 1 && two.find(r => r.comp !== comp);
+  return other ? '<p class="sr-twin"><a class="sr-season-link" href="' + esc(S.url(seasonId(season, other.comp), null)) + '">The '
+    + esc(nameOfSeason(season, other.comp, rows)) + ' playoffs &rarr;</a></p>' : '';
+}
 
 function renderList(root, view, rows) {
   const champ = S.champion(view.series, nameOf);
-  root.innerHTML = (view.banner || '') + '<div class="sr-top">' + pickerHTML(rows, view.season, champ)
-    + (champ ? '<p class="sr-champion">' + TeamLogos.html(champ.winner, { size: 32 }) + '<span>' + esc(champ.text) + '</span></p>' : '') + seasonPageHTML(view.season) + '</div>'
+  root.innerHTML = (view.banner || '') + '<div class="sr-top">' + pickerHTML(rows, view.season, champ, view.comp)
+    + (champ ? '<p class="sr-champion">' + TeamLogos.html(champ.winner, { size: 32 }) + '<span>' + esc(champ.text) + '</span></p>' : '')
+    + seasonPageHTML(view.season, view.comp) + '</div>' + twinHTML(rows, view.season, view.comp)
     + S.groups(view.series).map(g => '<section class="series-section"><h2 class="series-section-title">' + g.title + '</h2><div class="sr-grid">'
-      + g.cards.map(c => cardHTML(c, view.season)).join('') + '</div></section>').join('');
-  document.title = S.seasonTxt(view.season) + ' ' + TITLE;
+      + g.cards.map(c => cardHTML(c, seasonId(view.season, view.comp))).join('') + '</div></section>').join('');
+  document.title = nameOfSeason(view.season, view.comp, rows) + ' ' + TITLE;
 }
 
 function renderNone(root, season, rows) {
@@ -157,11 +172,12 @@ async function route() {
   } else if (state.id === null) {
     renderList(root, view, rows);
   } else {
-    const list = S.url(state.season === null ? null : view.season, null);
+    const list = S.url(state.season === null ? null : seasonId(view.season, view.comp), null);
     const entry = state.id && view.series[state.id];
-    setBack(list, 'All ' + S.seasonTxt(view.season) + ' series');
-    if (entry) renderSeries(root, entry, view);
-    else renderNotFound(root, 'Series not found', 'There is no such series in the ' + S.seasonTxt(view.season) + ' playoffs.', list, 'See all ' + S.seasonTxt(view.season) + ' series');
+    const name = nameOfSeason(view.season, view.comp, rows);
+    setBack(list, 'All ' + name + ' series');
+    if (entry) renderSeries(root, entry, view, name);
+    else renderNotFound(root, 'Series not found', 'There is no such series in the ' + name + ' playoffs.', list, 'See all ' + name + ' series');
   }
 }
 
@@ -174,14 +190,15 @@ window.addEventListener('popstate', route);
 
 /* ── One series ───────────────────────────────────────────────── */
 
-function renderSeries(root, entry, view) {
+function renderSeries(root, entry, view, name) {
   _dashSeason = view.season;
+  _comp = view.comp;
   const [high, low] = S.teamsOf(entry);
-  document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + S.seasonTxt(view.season) + ' playoffs — EuroLeague Analytics';
+  document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + name + ' playoffs — EuroLeague Analytics';
   const ids = ['hero', 'timeline', 'players', 'tale', 'momentum', 'simulate', 'h2h', 'recaps'];
   root.innerHTML = (view.banner || '') + ids.map(id => `<section id="series-${id}" class="series-section"></section>`).join('');
   const box = id => document.getElementById('series-' + id);
-  renderHero(box('hero'), entry, view.season);
+  renderHero(box('hero'), entry, view.season, view.comp, name);
   renderTimeline(box('timeline'), entry);
   renderPlayers(box('players'), entry);
   renderTaleOfTheTape(box('tale'), entry);
@@ -194,13 +211,13 @@ function renderSeries(root, entry, view) {
   PlayerLinks.ready.then(() => { const p = box('players'); if (p && p.dataset.series === seriesKey(entry)) renderPlayers(p, entry); });
 }
 
-const seriesKey = e => _dashSeason + '/' + e.id;
+const seriesKey = e => seasonId(_dashSeason, _comp) + '/' + e.id;
 
 function teamColor(code) {
   return (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[code] && typeof teamInk === 'function' && teamInk(code)) || '#6b7280';
 }
 
-function renderHero(container, entry, season) {
+function renderHero(container, entry, season, comp, name) {
   const { high_seed, low_seed, status, winner, series_win_prob } = entry;
   const isAwaiting = status === 'awaiting_teams';
   const isCompleted = status === 'completed';
@@ -245,10 +262,10 @@ function renderHero(container, entry, season) {
   container.innerHTML = `
     <div class="series-hero">
       <div class="series-hero-top">
-        <h2 class="series-title">${esc(S.roundTitle(entry))} · ${SeasonLinks.link(season, S.seasonTxt(season), 'sr-season-link')}</h2>
+        <h2 class="series-title">${esc(S.roundTitle(entry))} · ${SeasonLinks.link(season, esc(name), 'sr-season-link', comp)}</h2>
         <div class="series-hero-meta">
           <span class="series-status-chip ${chip[0]}">${esc(chip[1])}</span>
-          <span class="series-format-chip">${S.formatTxt(entry)}</span>
+          <span class="series-format-chip">${S.formatTxt(entry, comp)}</span>
         </div>
       </div>
       <div class="series-teams">
@@ -270,7 +287,10 @@ function renderPlayers(container, entry) {
     return;
   }
   const one = S.single(entry);
-  const cols = [['gp', 'GP'], ['min', 'Min'], ['pts', 'Pts'], ['reb', 'Reb'], ['ast', 'Ast'], ['pir', 'PIR']].filter(c => !(one && c[0] === 'gp'));
+  const noPir = teams.every(t => entry.players[t].every(p => p.pir == null));     // the SuproLeague has none
+  const cols = [['gp', 'GP'], ['min', 'Min'], ['pts', 'Pts'], ['reb', 'Reb'], ['ast', 'Ast'], ['pir', 'PIR']]
+    .filter(c => !(one && c[0] === 'gp') && !(noPir && c[0] === 'pir'));
+  const by = noPir ? 'points' : 'PIR (Performance Index Rating)';
   const val = (p, k) => (p[k] == null ? '–' : k === 'gp' ? String(p[k]) : Number(p[k]).toFixed(one && k !== 'min' ? 0 : 1));
   const table = t => `<div class="sr-players"><h3>${TeamLogos.html(t, { size: 22 })}${ClubLinks.link(t, _dashSeason, esc(nameOf(t)))}</h3>
     <div class="scroll-x"><table><thead><tr><th scope="col">Player</th>${cols.map(c => `<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>
@@ -278,8 +298,8 @@ function renderPlayers(container, entry) {
     </tbody></table></div></div>`;
   container.dataset.series = seriesKey(entry);
   container.innerHTML = `<h2 class="series-section-title">Best players</h2><div class="sr-two">${teams.map(table).join('')}</div>
-    <p class="sr-foot">${one ? 'The five players of each team with the highest PIR (Performance Index Rating) in this game.'
-      : 'Averages per game in this series. The best five of each team by PIR (Performance Index Rating), among players who played in at least half of its games.'}</p>`;
+    <p class="sr-foot">${one ? `The five players of each team with the ${noPir ? 'most points' : 'highest ' + by} in this game.`
+      : `Averages per game in this series. The best five of each team by ${by}, among players who played in at least half of its games.`}</p>`;
 }
 
 // ── Timeline ────────────────────────────────────────────────────────────

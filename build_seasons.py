@@ -5,8 +5,9 @@ Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (as build_c
         standings_{S}.json (current season), schedule_{S}.json, docs/data/series/{S}.json, docs/data/impact/{S}.json
         (seasons with play-by-play only),
         docs/data/current/pace.json (from calculate_game_records.py), dashboard.json (archived and current: numbering of the
-        series), docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons)
-Writes: docs/data/season_pages/index.json, docs/data/season_pages/{S}.json
+        series), docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons),
+        data_cache/suproleague/ and docs/data/series/{S}s.json (the second competition of 2000-01, when the folder is there)
+Writes: docs/data/season_pages/index.json, docs/data/season_pages/{S}.json and {S}s.json
 
   python build_seasons.py [--cache-dir D] [--data-dir D] [--out D]
 
@@ -16,7 +17,8 @@ written), and here also one without a final, except the stopped season. Trouble 
 message, exit 0). A missing standings, series, impact, pace or team totals file only leaves gaps (a warning).
 
 In the files: `score` of a final is [winner's, loser's]; `summary` has {t:CODE} and {p:code} tokens, and every player in it
-is in leaders.pts; `min_gp` = the games a player needs to be in `leaders`.
+is in leaders.pts; `min_gp` = the games a player needs to be in `leaders`. The SuproLeague's page has `comp` and no `prev`,
+`next` or trend; its row in the index is `suproleague`, beside `seasons`.
 """
 import argparse
 import os
@@ -28,9 +30,10 @@ import player_games
 import season_story
 import seasons
 import series_history
+import suproleague
 import team_totals
-from page_data import (DATA_DIR, load_games, load_impact, load_schedule, load_series, load_standings, read_json,
-                       replay_check, write_files)
+from page_data import (DATA_DIR, load_games, load_impact, load_schedule, load_series, load_standings,
+                       load_supro, read_json, replay_check, write_files)
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
 USECOLS = clubs.USECOLS + ['stl', 'blk']
@@ -80,6 +83,39 @@ def check_finals(played, status, finals):
         raise e
 
 
+def supro_page(cache_dir, data_dir):
+    """(the SuproLeague's season page, its row for the index), None without its folder."""
+    found = load_supro(cache_dir, USECOLS)
+    if not found:
+        return None
+    pg, tg = found
+    s, comp = suproleague.SEASON, suproleague.COMP
+    tables = {str(s): suproleague.tables(cache_dir)}
+    rows = clubs.season_rows(tg, tables, CURRENT_SEASON, [], comp=comp)
+    final = seasons.final(s, pg, tg, comp=comp)
+    check_finals([s], {s: 'done'}, {s: final} if final else {})
+    series = load_series(suproleague.PAGE_ID, data_dir, CURRENT_SEASON)
+    if not series:
+        print(f'WARNING {suproleague.PAGE_ID}: no playoff series; run build_series.py')
+    leaders = seasons.leaders(pg, tg, [], s)
+    row = seasons.index_row(s, tg, rows, final, leaders, CURRENT_SEASON, comp=comp)
+    lines = seasons.playoffs(series, [])
+    best_games = seasons.best_games(pg, s, comp=comp)
+    for g in lines + [g for top in best_games.values() for g in top]:
+        g['replay'] = False         # no play-by-play
+    page = {
+        'season': s, 'comp': comp, 'status': row['status'], 'prev': None, 'next': None,
+        'format': seasons.format_facts(s, tables, {e['id']: e for e in series}, comp=comp),
+        'champion': row['champion'], 'runner_up': row['runner_up'], 'final': {**final, 'replay': False},
+        'summary': season_story.summary({
+            'season': s, 'comp': comp, 'status': row['status'], 'teams': seasons.teams(s, rows), 'finals': {s: final},
+            'scorers': seasons.scorers(pg, tg, s), 'regular': clubs.regular_records(tg, s)}),
+        'standings': seasons.standings(s, tables, rows), 'series': lines, 'ratings': seasons.ratings(s, rows),
+        'min_gp': seasons.min_gp(tg, s), 'leaders': leaders, 'best_games': best_games, 'trend': {},
+        'notes': seasons.notes(s, rows, comp=comp)}
+    return page, row
+
+
 def build(pg, codes, schedule, cache_dir, data_dir):
     """{path below the output folder: payload}, the index last."""
     tg = coach_pages.add_coaches(coach_pages.team_games(pg), codes)
@@ -127,6 +163,9 @@ def build(pg, codes, schedule, cache_dir, data_dir):
         index.append(row)
     files['index.json'] = {'season': played[-1], 'current': CURRENT_SEASON if CURRENT_SEASON in played else None,
                            'seasons': index[::-1]}
+    supro = supro_page(cache_dir, data_dir)
+    if supro:
+        files[f'{suproleague.PAGE_ID}.json'], files['index.json']['suproleague'] = supro
     return files
 
 
@@ -145,7 +184,7 @@ def main(argv=None):
         print(f'build_seasons: {e}; nothing written', file=sys.stderr)
         return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1
     changed, removed = write_files(args.out or os.path.join(args.data_dir, 'season_pages'), files)
-    print(f'{len(files) - 1} seasons; {changed} file(s) changed, {removed} removed')
+    print(f'{len(files) - 1} season pages; {changed} file(s) changed, {removed} removed')
     return 0
 
 

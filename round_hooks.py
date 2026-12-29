@@ -11,6 +11,7 @@ import os
 import pandas as pd
 import requests
 
+import suproleague
 from player_games import normalize_player_id
 
 STEPS = {'pts': 1000, 'reb': 500, 'ast': 500, 'fg3m': 100, 'gp': 100}
@@ -186,6 +187,7 @@ def _int_or_none(v):
 def on_this_day(games, birthdays, per_group=3):
     """'MM-DD' -> games (PIR, then points) plus birthdays.
 
+    A SuproLeague game has no PIR (`pir` is None, `comp` = 'S'): it is ordered by its points among the others' PIR.
     Per day: the top ``per_group`` games from years before the latest game's year, plus the top
     ``per_group`` from that year on, so the page (which drops the current year) always has history.
     """
@@ -194,12 +196,15 @@ def on_this_day(games, birthdays, per_group=3):
         for d in range(1, calendar.monthrange(2024, m)[1] + 1):
             out[f'{m:02d}-{d:02d}'] = {'games': [], 'birthdays': []}
     df = games[games['date'].notna()].copy()
-    df['_pir'] = pd.to_numeric(df['pir'], errors='coerce').fillna(0)
-    df['_pts'] = pd.to_numeric(df['pts'], errors='coerce').fillna(0)
+    df['_pts'] = pd.to_numeric(df['pts'], errors='coerce').astype(float).fillna(0)
+    pir = pd.to_numeric(df['pir'], errors='coerce').astype(float)
+    df['_supro'] = suproleague.is_supro(pd.to_numeric(df['season'], errors='coerce'),
+                                        pd.to_numeric(df['gamecode'], errors='coerce')).astype(bool)
+    df['_pir'] = pir.mask(df['_supro'] & pir.isna(), df['_pts']).fillna(0)
     df = df.sort_values(['_pir', '_pts'], ascending=False, kind='stable')
     build_year = int(str(df['date'].max())[:4]) if len(df) else 0
     counts = {}
-    for r in df.itertuples():
+    for r, supro, rank in zip(df.itertuples(), df['_supro'], df['_pir']):
         date = str(r.date)
         day = out.get(date[5:10])
         if day is None:
@@ -208,13 +213,15 @@ def on_this_day(games, birthdays, per_group=3):
         if counts.get(group, 0) >= per_group:
             continue
         counts[group] = counts.get(group, 0) + 1
-        day['games'].append({
+        ordered = (-rank, -int(r.pts))
+        day['games'].append((ordered, {
             'year': int(date[:4]), 'season': int(r.season), 'gamecode': int(r.gamecode),
             'player_id': r.player_id, 'name': r.player_name, 'team': r.team, 'opp': r.opp,
-            'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast), 'pir': int(r.pir),
-            'team_pts': _int_or_none(r.team_pts), 'opp_pts': _int_or_none(r.opp_pts)})
+            'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast),
+            'pir': _int_or_none(r.pir) if supro else int(r.pir),
+            'team_pts': _int_or_none(r.team_pts), 'opp_pts': _int_or_none(r.opp_pts), **({'comp': 'S'} if supro else {})}))
     for day in out.values():
-        day['games'].sort(key=lambda x: (-x['pir'], -x['pts']))
+        day['games'] = [g for _, g in sorted(day['games'], key=lambda x: x[0])]
     for b in sorted(birthdays, key=lambda b: (b['birth_date'][:4], b['name'])):
         day = out.get(b['birth_date'][5:10])
         if day is not None:

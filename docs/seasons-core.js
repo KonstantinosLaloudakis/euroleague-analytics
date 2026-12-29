@@ -5,10 +5,13 @@
   'use strict';
 
   const C = typeof module !== 'undefined' && module.exports ? require('./clubs-core.js') : window.ClubsCore;
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SUPRO };
 
-  /* The season asked for: null when none, NaN when it is not a 4-digit year. */
+  /* The season asked for: null when none, {season, comp} for the SuproLeague ("2000s"), NaN when it is neither that nor a
+     4-digit year. */
   function parseQuery(search) {
     const s = new URLSearchParams(search).get('season') || '';
+    if (s === K.SUPRO.id) return { season: K.SUPRO.season, comp: K.SUPRO.comp };
     return !s ? null : /^\d{4}$/.test(s) ? +s : NaN;
   }
 

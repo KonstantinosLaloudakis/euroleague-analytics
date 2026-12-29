@@ -7,6 +7,7 @@
 
   const A = typeof window !== 'undefined' ? window.AwardsCore : require('./awards-core.js');
   const C = typeof window !== 'undefined' ? window.ClubsCore : require('./clubs-core.js');
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { seasonId, seasonName };
 
   const INDEX_URL = 'data/awards/index.json';
   const LABELS = new Map(A.AWARDS);
@@ -33,8 +34,11 @@
     function player(code) {
       const list = held(code, false);
       if (Object.prototype.hasOwnProperty.call(titles, code)) {
-        const seasons = titles[code].map(t => t[0]).sort((a, b) => a - b);
-        list.push({ key: 'title', label: 'Champion', seasons, one: [], url: 'seasons.html' + (seasons.length === 1 ? '?season=' + seasons[0] : '') });
+        const held = titles[code].slice().sort((a, b) => a[0] - b[0]);     // [season, club], a SuproLeague one with its comp
+        const seasons = held.map(t => t[0]);
+        const comps = Object.fromEntries(held.filter(t => t[2]).map(t => [t[0], t[2]]));
+        list.push({ key: 'title', label: 'Champion', seasons, ...(held.some(t => t[2]) ? { comps } : {}), one: [],
+          url: 'seasons.html' + (seasons.length === 1 ? '?season=' + K.seasonId(seasons[0], comps[seasons[0]]) : '') });
       }
       return list;
     }
@@ -45,7 +49,7 @@
 
     /* The list items of an entry's chips: "MVP 2010-11", "5× Best Defender" with the seasons in small text. */
     const chips = list => list.map(h => '<li><a class="hon-chip" href="' + h.url + '"><b>' + (h.seasons.length > 1 ? h.seasons.length + '\u00d7 ' : '')
-      + h.label + '</b> <small>' + h.seasons.map(s => '<span>' + C.season(s) + (h.one.includes(s) ? ' (one source)' : '') + '</span>').join(', ')
+      + h.label + '</b> <small>' + h.seasons.map(s => '<span>' + K.seasonName(s, h.comps && h.comps[s]) + (h.one.includes(s) ? ' (one source)' : '') + '</span>').join(', ')
       + '</small></a></li>').join('');
 
     return {

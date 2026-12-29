@@ -6,6 +6,7 @@
 
   const FIRST_WITH_TOP16 = 2001, FIRST_WITHOUT_TOP16 = 2016;
   const CANCELLED = 2019;   // stopped in March 2020
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SUPRO, seasonId, competitionName };
 
   const seasonTxt = s => s + '-' + String(s + 1).slice(-2);
 
@@ -13,12 +14,15 @@
 
   const SLOT = /^(r[1-8]|qf[1-4]|sf[12]|final|third)$/;
 
-  /* {season, id}: null when absent; season NaN and id '' when present but not usable. */
+  /* {season, id}: null when absent; season NaN and id '' when present but not usable. The SuproLeague's "2000s" also
+     gives `comp`. */
   function parseState(search) {
     const p = new URLSearchParams(search);
     const s = p.get('season'), id = p.get('id');
+    const second = s === K.SUPRO.id;
     return {
-      season: s === null ? null : (/^\d{4}$/.test(s) ? Number(s) : NaN),
+      season: s === null ? null : second ? K.SUPRO.season : (/^\d{4}$/.test(s) ? Number(s) : NaN),
+      ...(second ? { comp: K.SUPRO.comp } : {}),
       id: id === null ? null : (SLOT.test(id) ? id : ''),
     };
   }
@@ -77,9 +81,10 @@
   const ROUND_TITLE = { qf: 'Quarterfinal', sf: 'Semifinal', third: 'Third-place game', final: 'Final' };
   const roundTitle = e => ROUND_TITLE[e.round] || e.label || '';
 
-  function formatTxt(e) {
+  /* comp: the SuproLeague, whose home order we do not state. */
+  function formatTxt(e, comp) {
     if (e.format === 'best_of_5') return 'Best-of-5 · 2-2-1 home pattern';
-    if (e.format === 'best_of_3') return 'Best-of-3 · 1-1-1 home pattern';
+    if (e.format === 'best_of_3') return comp ? 'Best-of-3' : 'Best-of-3 · 1-1-1 home pattern';
     return 'Final Four · Single game';
   }
 
@@ -146,17 +151,21 @@
 
   /* ── Seasons ────────────────────────────────────────────────── */
 
-  /* Options newest first. `shown` = {season, champion}: what is on screen, listed even when the index lacks it (the
-     current playoffs before the index knows them) and with its own champion when the index has none yet. */
+  const sameSeason = (a, b) => a.season === b.season && a.comp === b.comp;
+
+  /* Options newest first. `shown` = {season, comp, champion}: what is on screen, listed even when the index lacks it (the
+     current playoffs before the index knows them) and with its own champion when the index has none yet. rows = the
+     index's, with the SuproLeague's (`comp`) after its season's. */
   function pickerOptions(rows, shown, nameOf) {
     const all = rows.slice();
-    if (shown && !all.some(r => r.season === shown.season)) all.push({ season: shown.season, champion: null });
+    if (shown && !all.some(r => sameSeason(r, shown))) all.push({ season: shown.season, champion: null });
+    const two = all.some(r => r.comp);
     return all.sort((a, b) => b.season - a.season).map(r => {
-      const here = !!shown && r.season === shown.season;
+      const here = !!shown && sameSeason(r, shown);
       const champ = r.champion || (here && shown.champion) || null;
       return {
-        value: r.season, selected: here, disabled: r.played === false,
-        text: seasonTxt(r.season) + ' · ' + (r.played === false ? 'no playoffs' : champ ? nameOf(champ) : 'in progress'),
+        value: K.seasonId(r.season, r.comp), selected: here, disabled: r.played === false,
+        text: K.competitionName(r.season, r.comp, two) + ' · ' + (r.played === false ? 'no playoffs' : champ ? nameOf(champ) : 'in progress'),
       };
     });
   }
@@ -173,8 +182,9 @@
   function sourceOf(state, rows) {
     if (state.season === null) return 'default';
     if (Number.isNaN(state.season)) return 'unknown';
+    if (state.comp) return !rows || rows.some(r => sameSeason(r, state)) ? 'file' : 'unknown';
     if (!rows) return 'default';
-    const row = rows.find(r => r.season === state.season);
+    const row = rows.find(r => r.season === state.season && !r.comp);
     if (!row) return rows.every(r => r.season < state.season) ? 'default' : 'unknown';
     if (row.played === false) return 'none';
     if (row.dash) return 'archive';

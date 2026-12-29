@@ -265,11 +265,11 @@ def test_the_seasons_whose_mvp_led_in_pir(built):
 def test_real_titles(built):
     index, _ = built
     code = {n: c for c, n in index['names'].items()}
-    won = lambda name: [s for s, _ in index['titles'][code[name]] if s <= 2025]
+    won = lambda name: [s for s, *_ in index['titles'][code[name]] if s <= 2025]
     assert won('SPANOULIS, VASSILIS') == [2008, 2011, 2012]
     assert won('SLOUKAS, KOSTAS') == [2011, 2012, 2016, 2023]
     assert won('DONCIC, LUKA') == [2017]
-    assert not [c for c, t in index['titles'].items() if 2019 in {s for s, _ in t}]      # no champion that season
+    assert not [c for c, t in index['titles'].items() if 2019 in {s for s, *_ in t}]      # no champion that season
 
 
 def test_real_early_players(built):

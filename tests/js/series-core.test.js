@@ -201,8 +201,10 @@ test('real data: the archived dashboard gets every date and player from the seas
 
 test('defines no browser globals but SeriesCore', () => {
   const vm = require('node:vm');
-  const sandbox = { window: {}, URLSearchParams };
+  const K = require('../../docs/constants.js');     // series.html loads it first
+  const sandbox = { window: {}, URLSearchParams, SUPRO: K.SUPRO, seasonId: K.seasonId, competitionName: K.competitionName };
+  const given = Object.keys(sandbox);
   vm.runInNewContext(fs.readFileSync(require.resolve('../../docs/series-core.js'), 'utf8'), sandbox);
-  assert.deepEqual(Object.keys(sandbox), ['window', 'URLSearchParams']);
+  assert.deepEqual(Object.keys(sandbox), given);
   assert.deepEqual(Object.keys(sandbox.window), ['SeriesCore']);
 });

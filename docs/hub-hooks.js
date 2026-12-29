@@ -57,7 +57,8 @@
     const key = String(month).padStart(2, '0') + '-' + String(dayOfMonth).padStart(2, '0');
     const entry = (otd && otd[key]) || {};
     const games = (entry.games || []).filter(g => g.year < year)
-      .sort((a, b) => (b.pir - a.pir) || (b.pts - a.pts)).slice(0, MAX_GAMES);
+      // a game without a PIR (the SuproLeague's) is ordered by its points among the others' PIR
+      .sort((a, b) => ((b.pir ?? b.pts) - (a.pir ?? a.pts)) || (b.pts - a.pts)).slice(0, MAX_GAMES);
     const birthdays = (entry.birthdays || []).map(b => Object.assign({}, b, { age: year - b.year }));
     return { month, day: dayOfMonth, games, birthdays };
   }
@@ -121,7 +122,7 @@
       deps.playerLink(g.name, deps.short(g.name), { code: g.player_id }) + ' ' +
       '<strong class="hub-hook-stat">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb) + ' reb ' +
       escapeHtml(g.ast) + ' ast</strong> · ' +
-      match(g));
+      match(g) + (g.comp ? ' · SuproLeague' : ''));
     const bds = day.birthdays || [];
     if (bds.length) {
       const shown = bds.slice(0, MAX_BIRTHDAYS).map(b =>

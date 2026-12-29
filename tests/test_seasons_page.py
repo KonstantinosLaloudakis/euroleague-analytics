@@ -61,9 +61,9 @@ def test_every_team_of_a_season_has_a_name_a_logo_and_a_club_season():
     for path in sorted((DOCS / "data" / "season_pages").glob("[0-9]*.json")):
         d = json.loads(_read(path))
         for code in [r["code"] for r in d["ratings"] + d["standings"]["expelled"]]:
-            # Ulker has no logo: its code is shown instead
-            assert code in known and (code == "UKS" or (DOCS / "logos" / "64" / f"{code}.png").exists()), code
-            assert (clubs / code / f"{path.stem}.json").exists(), (code, path.stem)
+            # Ulker and four clubs of the SuproLeague have no logo: their code is shown instead
+            assert code in known and (code in ("UKS", "IRA", "LEV", "LUL", "RAA") or (DOCS / "logos" / "64" / f"{code}.png").exists()), code
+            assert (clubs / code / f"{path.stem.rstrip('s')}.json").exists(), (code, path.stem)
 
 
 def test_the_finish_under_a_team_name_is_hidden_beside_its_own_column():

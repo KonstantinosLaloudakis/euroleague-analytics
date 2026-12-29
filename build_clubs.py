@@ -3,7 +3,8 @@
 Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache/coach_people.json,
         data_cache/final_standings.json, standings_{S}.json (current season), schedule_{S}.json,
         docs/data/series/, docs/data/impact/{S}.json, dashboard.json (archived and current: numbering of the series),
-        docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons)
+        docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons),
+        data_cache/suproleague/ (the second competition of 2000-01, when the folder is there)
 Writes: docs/data/clubs/index.json, docs/data/clubs/{CODE}.json, docs/data/clubs/{CODE}/{S}.json
 
   python build_clubs.py [--cache-dir D] [--data-dir D] [--out D]
@@ -18,6 +19,9 @@ file only leaves gaps (a warning).
 `replay` is true for every game of the current season: the replay files come hours or days after the box scores, and the
 Replay page says so until then.
 
+The SuproLeague is a table of its own: the same rules run on it apart, and a club's rows of both are put together (no
+club played in both). Its rows have `comp`. A club's all-time parts (leaders, records, coaches) use both tables.
+
 Names: `players` in a club file has every {p:} of its story, `coaches` every {c:}.
 """
 import argparse
@@ -25,14 +29,17 @@ import os
 import re
 import sys
 
+import pandas as pd
+
 import club_history
 import club_story
 import clubs
 import coach_pages
 import coaches
+import suproleague
 import team_totals
-from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, read_json, replay_check,
-                       write_files)
+from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, load_supro, read_json,
+                       replay_check, write_files)
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
 USECOLS = clubs.USECOLS + ['stl', 'blk']
@@ -40,20 +47,38 @@ USECOLS = clubs.USECOLS + ['stl', 'blk']
 
 # ── Payloads ─────────────────────────────────────────────────────────────────
 
+def _final(r):
+    return {'winner': r['champion'], 'loser': r['runner_up'], 'score': r['score'],
+            'best_of': r.get('best_of')}        # a final series: the score is its wins
+
+
 def _finals(d):
-    return {r['season']: {'winner': r['champion'], 'loser': r['runner_up'], 'score': r['score'],
-                          'best_of': r.get('best_of')}        # a final series: the score is its wins
-            for r in d['seasons'] if r.get('champion')}
+    """(the league's finals by season, the SuproLeague's final or None)."""
+    supro = d.get('suproleague')
+    return ({r['season']: _final(r) for r in d['seasons'] if r.get('champion')},
+            _final(supro) if supro and supro.get('champion') else None)
+
+
+def _own_finals(rows, finals):
+    """The finals of the competitions the club played in: its own one of the season of two."""
+    league, supro = finals
+    if not any(r.get('comp') for r in rows):
+        return league
+    out = {s: f for s, f in league.items() if s != suproleague.SEASON}
+    return {**out, suproleague.SEASON: supro} if supro else out
 
 
 def club_page(code, rows, pg, tg, names, finals, playing, latest):
     """The club's file; `rows` = its season rows with `top`, ratings not rounded."""
     leaders = clubs.leaders(pg, code)
+    # a SuproLeague title is counted by its season row, so it is not among the earlier ones as well
+    counted = {r['season'] + 1 for r in rows if r.get('comp') and r['finish'] == 'title'}
     story = club_story.story({'code': code, 'rows': rows, 'leaders': leaders, 'finals': finals, 'current': CURRENT_SEASON,
                               'active': any(r['season'] == CURRENT_SEASON for r in rows), 'names': names})
     told = {p for f in story for p in re.findall(r'\{p:(\w+)\}', f['text'])}
     return {'code': code, 'active': rows[0]['season'] == latest, 'first': rows[-1]['season'], 'last': rows[0]['season'],
-            'totals': clubs.totals(rows), 'earlier': club_history.earlier(code), 'story': story,
+            'totals': clubs.totals(rows), 'earlier': [e for e in club_history.earlier(code) if e['year'] not in counted],
+            'story': story,
             'best': clubs.best(rows, without=clubs.open_season(tg, CURRENT_SEASON)), 'seasons': rows, 'leaders': leaders,
             'records': clubs.records(pg, tg, code),
             'coaches': [{**c, 'name': names.get(c['code'])} for c in clubs.coaches_at(tg, code, CURRENT_SEASON, playing)],
@@ -81,13 +106,37 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     names = coaches.coach_names(cache_dir)
     playing = coach_pages.still_playing(tg, CURRENT_SEASON, schedule)
     rows = clubs.season_rows(tg, load_standings(cache_dir, CURRENT_SEASON, CURRENT_SEASON in seasons), CURRENT_SEASON, playing)
-    finals = read_json(os.path.join(data_dir, 'series', 'index.json'), _finals, {})
+    finals = read_json(os.path.join(data_dir, 'series', 'index.json'), _finals, ({}, None))
     rosters, stats, games = clubs.rosters(pg), clubs.team_stats(tg), clubs.game_lists(pg, tg)
+    supro = load_supro(cache_dir, USECOLS)
     series = {}
     for s in seasons:
         for e in load_series(s, data_dir, CURRENT_SEASON):
             for side in ('high_seed', 'low_seed'):
                 series.setdefault((s, e[side]['team']), []).append(e['id'])
+    if supro:
+        spg, stg = supro
+        standings = {str(suproleague.SEASON): suproleague.tables(cache_dir)}
+        for code, found in clubs.season_rows(stg, standings, CURRENT_SEASON, [], comp=suproleague.COMP).items():
+            rows[code] = sorted(rows.get(code, []) + found, key=lambda r: -r['season'])
+        both = clubs.rosters(spg)
+        for key in both.keys() & rosters.keys():
+            raise ValueError(f'{key[1]} is in both competitions of {key[0]}')
+        # a player of both competitions has played for another club that season, too
+        twice = {(s, p['code']) for (s, _), r in both.items() for p in r} & {(s, p['code']) for (s, _), r in rosters.items() for p in r}
+        for (s, _), roster in [*rosters.items(), *both.items()]:
+            for p in roster:
+                p['shared'] = p['shared'] or (s, p['code']) in twice
+        rosters.update(both)
+        stats.update(clubs.team_stats(stg))
+        games.update(clubs.game_lists(spg, stg))
+        for e in load_series(suproleague.PAGE_ID, data_dir, CURRENT_SEASON):
+            for side in ('high_seed', 'low_seed'):
+                series.setdefault((suproleague.SEASON, e[side]['team']), []).append(e['id'])
+        # the all-time parts of a club use both tables, in playing order
+        pg = pd.concat([pg, spg], ignore_index=True)
+        tg = pd.concat([tg, stg], ignore_index=True).sort_values(
+            ['season', 'date', 'gamecode', 'home'], ascending=[True, True, True, False], kind='stable', ignore_index=True)
     impact = {s: {r['code']: (r['rapm'], r['wins']) for r in load_impact(s, data_dir)} for s in seasons}
     replay = replay_check(data_dir, CURRENT_SEASON)
 
@@ -97,7 +146,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
         for r in mine:
             r['top'] = clubs.top_player(rosters[r['season'], code])
             r['coaches'] = [{'code': c['code'], 'name': names.get(c['code']), 'gp': c['gp'], 'w': c['w']} for c in r['coaches']]
-        pages[code] = files[f'{code}.json'] = club_page(code, mine, pg, tg, names, finals, playing, seasons[-1])
+        pages[code] = files[f'{code}.json'] = club_page(code, mine, pg, tg, names, _own_finals(mine, finals), playing,
+                                                        seasons[-1])
         for i, r in enumerate(mine):
             s = r['season']
             r['rating'] = None if r['rating'] is None else round(r['rating'], 2) + 0.0      # after `best` has used it
@@ -110,6 +160,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
                 'next': mine[i - 1]['season'] if i else None, 'series': series.get((s, code), []),
                 'roster': rosters[s, code], 'stats': stats[s, code], 'games': games[s, code]}
     files['index.json'] = index_page(pages, tg)
+    if supro:
+        files['index.json']['suproleague'] = suproleague.SEASON
     return files
 
 

@@ -151,12 +151,18 @@ def open_season(tg, current):
 
 def best(rows, limit=5, without=None):
     """The club's best seasons, by finish and then rating; [] with fewer than MIN_RANKED seasons to rank.
-    The season `without` is left out: give it `open_season`, which matters for clubs that are already eliminated."""
+    Two ratings of different competitions are each against their own field: with the same finish the newer season of
+    the two comes first. The season `without` is left out: give it `open_season`, which matters for clubs that are already eliminated."""
     ranked = [r for r in rows if r['finish'] not in UNRANKED and r['season'] != without]
     if len(ranked) < MIN_RANKED:
         return []
     ranked.sort(key=lambda r: (-ORDER[r['finish']], -r['rating'], -r['season']))
-    return [r['season'] for r in ranked[:limit]]
+    out = [r for r in ranked if not r.get('comp')]
+    for r in (r for r in ranked if r.get('comp')):        # before the first season of its finish that is older
+        key = (ORDER[r['finish']], r['season'])
+        at = next((i for i, o in enumerate(out) if (ORDER[o['finish']], o['season']) < key), len(out))
+        out.insert(at, r)
+    return [r['season'] for r in out[:limit]]
 
 
 def totals(rows):
@@ -181,14 +187,17 @@ def player_names(pg, codes):
 
 def leaders(pg, team, n=10):
     """{stat: top `n` players by total at the club, [{code, name, gp, v, f, l}]}; f, l = first and last season. Annulled
-    games count. On a tie the player with fewer games comes first."""
+    games count. On a tie the player with fewer games comes first. A game without a PIR (the SuproLeague's) is not among
+    the games of the PIR list."""
     by = pg[pg['team'] == team].groupby('player_id')
     t = by[[k for k in LEADERS if k != 'gp']].sum()
     t['gp'], t['f'], t['l'] = by.size(), by['season'].min(), by['season'].max()
-    top = {k: t[t[k] > 0].sort_values([k, 'gp', 'player_id'], ascending=[False, True, True])[:n] for k in LEADERS}
+    games = {k: 'gp' for k in LEADERS}
+    games['pir'], t['with_pir'] = 'with_pir', by['pir'].count()
+    top = {k: t[t[k] > 0].sort_values([k, games[k], 'player_id'], ascending=[False, True, True])[:n] for k in LEADERS}
     names = player_names(pg, {c for d in top.values() for c in d.index})
     return {k: [{'code': c, 'name': names[c], 'gp': int(gp), 'v': int(v), 'f': int(f), 'l': int(l)}
-                for c, gp, v, f, l in zip(d.index, d['gp'], d[k], d['f'], d['l'])] for k, d in top.items()}
+                for c, gp, v, f, l in zip(d.index, d[games[k]], d[k], d['f'], d['l'])] for k, d in top.items()}
 
 
 # ── Records ──────────────────────────────────────────────────────────────────

@@ -313,8 +313,9 @@ test('statRows covers every stat of the data, and rank 1 in defensive rating is 
     const s = C.statRows(d.stats);
     assert.deepEqual(s.offence.concat(s.defence).map(r => r.key).sort(), Object.keys(d.stats).sort(), f);
     if (d.stats.drtg.rank == null) continue;
-    lowest.set(d.season, Math.min(lowest.has(d.season) ? lowest.get(d.season) : Infinity, d.stats.drtg.v));
-    if (d.stats.drtg.rank === 1) first.set(d.season, d.stats.drtg.v);
+    const s2 = d.season + (d.row.comp || '');      // each competition is ranked on its own
+    lowest.set(s2, Math.min(lowest.has(s2) ? lowest.get(s2) : Infinity, d.stats.drtg.v));
+    if (d.stats.drtg.rank === 1) first.set(s2, d.stats.drtg.v);
   }
   assert.deepEqual([...first].sort(), [...lowest].sort());
 });
@@ -400,12 +401,13 @@ test('seriesRows agrees with the series files, address included', () => {
   const S = require('../../docs/series-core.js');
   for (const [f, d] of seasonFiles()) {
     if (!d.series.length) continue;
-    const file = JSON.parse(fs.readFileSync(path.join(DATA, '../series', d.season + '.json'), 'utf8')).series;
-    C.seriesRows(d.season, d.series, d.games).forEach((r, i) => {
+    const comp = d.row.comp, id = d.season + (comp ? 's' : '');
+    const file = JSON.parse(fs.readFileSync(path.join(DATA, '../series', id + '.json'), 'utf8')).series;
+    C.seriesRows(d.season, d.series, d.games, comp).forEach((r, i) => {
       const e = file[d.series[i]];
       if (!e) return;   // the current season's own numbering can come from the dashboard
       assert.ok([e.high_seed.team, e.low_seed.team].includes(r.opp), f + ' ' + d.series[i] + ' ' + r.opp);
-      assert.equal(r.url, S.url(d.season, d.series[i]));
+      assert.equal(r.url, S.url(id, d.series[i]));
       assert.equal(r.title, S.roundTitle(e));
     });
   }

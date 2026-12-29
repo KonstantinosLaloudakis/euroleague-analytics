@@ -33,10 +33,12 @@
 
   function summary(pair, a, b, since, teamName) {
     if (!pair || !pair.meetings) return 'No EuroLeague meetings since ' + since + '.';
+    // `supro` = how many of the meetings were in the SuproLeague
+    const league = !pair.supro ? 'EuroLeague' : pair.supro === pair.meetings ? 'SuproLeague' : 'EuroLeague and SuproLeague';
     const wa = (pair.wins && pair.wins[a]) || 0;
     const wb = (pair.wins && pair.wins[b]) || 0;
     const n = pair.meetings;
-    const meetings = n + ' EuroLeague meeting' + (n === 1 ? '' : 's') + ' since ' + since;
+    const meetings = n + ' ' + league + ' meeting' + (n === 1 ? '' : 's') + ' since ' + since;
     const lead = wa === wb
       ? 'Series tied ' + wa + '-' + wb
       : teamName(wa > wb ? a : b) + ' lead ' + Math.max(wa, wb) + '-' + Math.min(wa, wb);

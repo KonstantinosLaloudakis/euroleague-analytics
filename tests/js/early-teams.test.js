@@ -123,7 +123,7 @@ test('clubs: games a club has no coach for are shown as unknown', () => {
 
 test('clubs page: the list says where it starts and what 2000-01 counts', async () => {
   const p = await clubs('');
-  assert.ok(p.body.includes(NOTE));
+  assert.ok(p.body.includes('The 2000-01 EuroLeague had no Final Four: its two losing semifinalists are counted in that column.'));
   assert.match(p.body, /Numbers count from 2000-01/);
   assert.doesNotMatch(p.body, /2007-08/);
 });
@@ -222,7 +222,8 @@ test('seasons: a trend without a value is left out', () => {
 
 test('season page 2000-01: its words, its note and its playoffs', async () => {
   const p = await seasons('?season=2000');
-  assert.match(p.body, /Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the SuproLeague\./);
+  assert.match(text(p.body), /Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the SuproLeague ?\./);
+  assert.ok(p.body.includes('href="seasons.html?season=2000s">SuproLeague</a>'));
   assert.match(p.body, /<h3>Round of 16<\/h3>[\s\S]*<h3>Quarterfinals<\/h3>/);
   assert.match(text(p.body), /Semifinals/);
   assert.doesNotMatch(p.body.split('<section ').find(s => s.includes('sn-standings-h')), /Final Four|Top 16/);

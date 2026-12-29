@@ -28,12 +28,15 @@ function setHead(title, sub) {
 
 /* ── List ─────────────────────────────────────────────────────── */
 
+/* The season's name, with its competition where the season had two. */
+const nameOfSeason = (season, comp) => competitionName(season, comp, !!sn.index.suproleague);
+
 function listRow(r) {
-  const s = r.season, none = '<td class="l">' + dash + '</td>';
+  const s = r.season, id = seasonId(s, r.comp), none = '<td class="l">' + dash + '</td>';
   const champion = r.champion ? teamLink(r.champion, s) : r.status === 'stopped' ? 'Stopped, no champion' : r.status === 'playing' ? 'In progress' : dash;
   const final = r.champion && r.score
-    ? '<td class="l">' + cellLink(S.seriesUrl(s, 'final'), esc(C.wl(r.score[0], r.score[1]))) + '<small>vs ' + esc(teamName(r.runner_up)) + '</small></td>' : none;
-  return '<tr><td class="l">' + cellLink(S.url(s), esc(C.season(s))) + '</td><td class="l team">' + champion + '</td>' + final
+    ? '<td class="l">' + cellLink(S.seriesUrl(id, 'final'), esc(C.wl(r.score[0], r.score[1]))) + '<small>vs ' + esc(teamName(r.runner_up)) + '</small></td>' : none;
+  return '<tr><td class="l">' + cellLink(S.url(id), esc(nameOfSeason(s, r.comp))) + '</td><td class="l team">' + champion + '</td>' + final
     + (r.scorer ? '<td class="l">' + playerLink(r.scorer) + '<small>' + Number(r.scorer.v).toFixed(1) + ' points a game</small></td>' : none)
     + (r.top ? '<td class="l team">' + teamLink(r.top.code, s) + '<small>' + C.signed(r.top.rating) + '</small></td>' : none) + '</tr>';
 }
@@ -41,18 +44,18 @@ function listRow(r) {
 function showList() {
   setHead('Seasons', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON));
   $('sn-body').innerHTML = card('sn-list-h', 'All seasons', table([['Season', 1], ['Champion', 1], ['Final', 1], ['Leading scorer', 1], ['Best rating', 1]],
-    sn.index.seasons.map(listRow).join(''), 'sn-list') + '<p class="cl-note">' + RATING_NOTE + '.</p>');
+    withSuproRow(sn.index.seasons, sn.index.suproleague).map(listRow).join(''), 'sn-list') + '<p class="cl-note">' + RATING_NOTE + '.</p>');
 }
 
 /* ── One season ───────────────────────────────────────────────── */
 
 /* Who won and how, or how things stand. */
 function heroCard(d) {
-  const f = d.final, s = d.season, now = s === sn.index.current;
+  const f = d.final, s = d.season, id = seasonId(s, d.comp), now = !d.comp && s === sn.index.current;
   const hub = now ? '<a class="cl-btn" href="index.html">Season Hub &rarr;</a>' : '';
   let body;
   if (d.champion && f) {
-    const links = [cellLink(S.seriesUrl(s, 'final'), 'The final')].concat(f.replay ? cellLink(S.replayUrl(s, f.gamecode), 'Replay') : []);
+    const links = [cellLink(S.seriesUrl(id, 'final'), 'The final')].concat(f.replay ? cellLink(S.replayUrl(s, f.gamecode), 'Replay') : []);
     body = '<span class="sn-label">Champions</span><div class="sn-champion">' + teamLink(d.champion, s, '<span>' + esc(teamName(d.champion)) + '</span>') + '</div>'
       + '<p>Beat ' + textLink(f.loser, s) + ' <b>' + esc(C.wl(f.score[0], f.score[1])) + '</b> in the final' + (f.ot ? ' ' + esc(S.otText(f.ot)) : '')
       + ', ' + esc(C.date(f.date)) + '.</p><div class="sn-links">' + links.join('') + hub + '</div>';
@@ -83,12 +86,18 @@ function annulledCard(d) {
 
 /* What the season's numbers leave out, or who was not there. */
 function notesCard(d) {
-  const lines = d.notes.flatMap(n => (n.key === 'split_europe' ? ['Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the SuproLeague.']
-    .map(esc) : n.key !== 'forfeit' ? [] : n.games.map(g => {
-    const home = g.score[0] > g.score[1], won = home ? g.home : g.away, lost = home ? g.away : g.home;
-    return textLink(won, d.season) + ' was awarded a forfeit against ' + textLink(lost, d.season) + ', '
-      + esc(C.wl(Math.max(...g.score), Math.min(...g.score))) + '. It counts in the official standings, but in no record, rating or streak.';
-  })));
+  const league = sn.index.suproleague ? '<a class="sn-inline" href="' + S.url(SUPRO.id) + '">' + SUPRO.name + '</a>' : SUPRO.name;
+  const note = {
+    split_europe: () => ['Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the ' + league + '.'],
+    supro_missing: () => ['The SuproLeague’s statistics have no PIR, starters or coaches.'],
+    no_team_figures: n => [esc(n.teams.join() === 'SIE' ? C.SIENA_NOTE : 'The team figures of ' + n.teams.map(teamName).join(', ') + ' are left out.')],
+    forfeit: n => n.games.map(g => {
+      const home = g.score[0] > g.score[1], won = home ? g.home : g.away, lost = home ? g.away : g.home;
+      return textLink(won, d.season) + ' was awarded a forfeit against ' + textLink(lost, d.season) + ', '
+        + esc(C.wl(Math.max(...g.score), Math.min(...g.score))) + '. It counts in the official standings, but in no record, rating or streak.';
+    }),
+  };
+  const lines = d.notes.flatMap(n => (note[n.key] ? note[n.key](n) : []));
   return lines.length ? '<section class="cl-card sn-notice" aria-label="About this season">' + lines.map(l => '<p class="cl-lead">' + l + '</p>').join('') + '</section>' : '';
 }
 
@@ -105,7 +114,7 @@ function storyCard(d) {
 }
 
 function playoffsCard(d) {
-  const groups = S.playoffRounds(d.season, d.series);
+  const groups = S.playoffRounds(seasonId(d.season, d.comp), d.series);
   if (!groups.length) return '';
   const line = x => '<li>' + (x.label === x.title ? '' : '<span class="sn-label">' + esc(x.label) + '</span>')
     + x.sides.map(t => '<div class="sn-side' + (t.won ? ' won' : '') + '">' + teamLink(t.code, d.season) + '<b>' + esc(t.score) + '</b>'
@@ -155,8 +164,8 @@ function standingsCard(d) {
   const finish = S.showFinish(blocks.flatMap(b => b.rows));
   const row = r => '<tr><td class="rk">' + esc(r.pos) + '</td><td class="l team">' + teamLink(r.code, d.season)
     + (r.penalty ? '<small>' + esc(C.count(r.penalty, 'win')) + ' taken off</small>' : '')
-    + (finish ? '<small class="sn-under">' + finishHtml({ ...r, season: d.season }) + '</small>' : '') + '</td><td>' + esc(C.wl(r.w, r.l)) + '</td>'
-    + (finish ? '<td class="l fin">' + finishHtml({ ...r, season: d.season }) + '</td>' : '') + '<td>' + C.signed(r.rating) + (r.rank ? '<small>' + esc(C.ordinal(r.rank)) + '</small>' : '') + '</td></tr>';
+    + (finish ? '<small class="sn-under">' + finishHtml({ ...r, season: d.season, comp: d.comp }) + '</small>' : '') + '</td><td>' + esc(C.wl(r.w, r.l)) + '</td>'
+    + (finish ? '<td class="l fin">' + finishHtml({ ...r, season: d.season, comp: d.comp }) + '</td>' : '') + '<td>' + C.signed(r.rating) + (r.rank ? '<small>' + esc(C.ordinal(r.rank)) + '</small>' : '') + '</td></tr>';
   const head = [['#'], ['Team', 1], ['W–L']].concat(finish ? [['<span class="sn-fin-h">Finish</span>', 1]] : [], [['Rating']]);
   const penalties = d.standings.RS.flatMap(g => g.rows).filter(r => r.penalty).map(r => '<p class="cl-note">' + esc(S.penaltyNote(r, teamName(r.code))) + '</p>').join('');
   const gone = d.standings.expelled;
@@ -177,11 +186,11 @@ function ratingsCard(d) {
   if (!d.ratings.length) return '';
   const bars = S.ratingBars(d.ratings), far = ['title', 'final', 'ff'];
   const row = r => '<li><span class="rk">' + esc(r.rank) + '</span><span class="tm">' + teamLink(r.code, d.season)
-    + '<small>' + esc(C.wl(r.w, r.l)) + (far.includes(r.finish) ? ' ' + finishHtml({ ...r, season: d.season }) : '') + '</small></span>'
+    + '<small>' + esc(C.wl(r.w, r.l)) + (far.includes(r.finish) ? ' ' + finishHtml({ ...r, season: d.season, comp: d.comp }) : '') + '</small></span>'
     + '<span class="bar" aria-hidden="true"><i style="left:' + bars.zero + '%"></i><b class="' + r.side + '" style="left:' + r.left + '%;width:' + r.width + '%"></b></span>'
     + '<span class="val">' + C.signed(r.rating) + '</span></li>';
   return card('sn-ratings-h', 'Team ratings' + (d.status === 'playing' ? ' so far' : ''), '<p class="cl-lead">' + RATING_NOTE
-    + '. The record under each team counts all its games' + (d.series.length ? ', playoffs too,' : ',') + ' as played.</p><ol class="sn-rate">' + bars.rows.map(row).join('') + '</ol>');
+    + '. The record under each team counts all its games' + (d.series.length ? ', playoffs too,' : ',') + ' as played.' + (d.comp ? ' The average team is the SuproLeague’s own.' : '') + '</p><ol class="sn-rate">' + bars.rows.map(row).join('') + '</ol>');
 }
 
 function leadersCard(d) {
@@ -237,15 +246,32 @@ function leagueCard(d) {
     + '<p class="cl-note">Every season side by side: <a href="how-the-game-changed.html">How the Game Changed</a></p>');
 }
 
+/* The other competition of the season, where it had one. */
+function twinLink(d) {
+  const other = sn.index.suproleague;
+  if (!other || d.season !== other.season) return '';
+  const comp = d.comp ? undefined : other.comp;
+  return '<p class="sn-links">' + cellLink(S.url(seasonId(d.season, comp)), 'The ' + esc(nameOfSeason(d.season, comp)) + ' season &rarr;') + '</p>';
+}
+
+/* [previous, next] season. The SuproLeague's page has no neighbours of its own: its arrows go to the EuroLeague's. */
+function neighbours(d) {
+  if (!d.comp) return [d.prev, d.next];
+  const all = sn.index.seasons.map(r => r.season);
+  const before = all.filter(s => s < d.season), after = all.filter(s => s > d.season);
+  return [before.length ? Math.max(...before) : null, after.length ? Math.min(...after) : null];
+}
+
 function showSeason(d) {
   sn.page = d;
-  setHead(C.season(d.season) + ' season', S.formatLine(d.format));
-  $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d)
+  setHead(nameOfSeason(d.season, d.comp) + ' season', S.formatLine(d.format));
+  $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(...neighbours(d), S.url)) + twinLink(d) + heroCard(d) + storyCard(d)
     + '<p class="sn-links" id="sn-moves" hidden></p>' + annulledCard(d) + notesCard(d) + playoffsCard(d)
     + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d)
     + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d);
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);
+  if (d.comp) return;   // the awards, the moves and the season's map are the EuroLeague's
   Honours.ready.then(() => fillAwards(d.season));
   Moves.has(d.season).then(there => fillMoves(d.season, there));
   fillReplay(d);
@@ -270,10 +296,13 @@ async function init() {
   const season = S.parseQuery(location.search);
   try {
     sn.index = await fetchJSON(SN_DIR + 'index.json');
-    const row = sn.index.seasons.find(r => r.season === season);
+    const other = sn.index.suproleague;
+    const row = season !== null && typeof season === 'object'
+      ? (other && other.season === season.season && other.comp === season.comp ? other : undefined)
+      : sn.index.seasons.find(r => r.season === season);
     if (season !== null && !row) showUnknownSeason();
     else {
-      const [page, pace] = await Promise.all([row ? fetchJSON(SN_DIR + season + '.json') : null,
+      const [page, pace] = await Promise.all([row ? fetchJSON(SN_DIR + seasonId(row.season, row.comp) + '.json') : null,
         row && row.status === 'playing' ? paceLeague() : null, PlayerLinks.ready, ClubLinks.ready]);
       if (pace) page.trend = S.liveTrend(page.trend, season, pace);
       if (page) showSeason(page);

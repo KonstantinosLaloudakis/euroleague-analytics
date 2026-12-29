@@ -6,6 +6,8 @@ cannot use (a table with a row without a place is left out whole). `current` = C
 import json
 import os
 
+import coach_pages
+import suproleague
 from build_coaches import load, load_schedule
 from build_onoff import write_if_changed
 from season_config import FIRST_SEASON
@@ -45,6 +47,15 @@ def load_games(cache_dir, seasons, current, usecols):
         return None
     check_scores(pg)
     return pg, codes, schedule
+
+
+def load_supro(cache_dir, usecols):
+    """(player-games, team-games) of the SuproLeague, None without its folder."""
+    pg = suproleague.load(cache_dir, usecols=list(usecols) + ['ot'])
+    if pg is None:
+        return None
+    check_scores(pg)
+    return pg, coach_pages.add_coaches(coach_pages.team_games(pg, comp=suproleague.COMP), {})
 
 
 # ── Input files that may be missing ──────────────────────────────────────────

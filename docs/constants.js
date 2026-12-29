@@ -232,6 +232,17 @@ const SUPRO_TOTALS_NOTE = 'Includes the SuproLeague, ' + seasonLabel(SUPRO.seaso
 const SUPRO_MARK = '<abbr class="supro-mark" title="SuproLeague">S</abbr>';
 const SUPRO_KEY = 'S = SuproLeague.';
 function hasSuproSeason(seasons) { return (seasons || []).some(s => s.comp === SUPRO.comp); }
+// Lists and pickers of seasons: `rows` newest first, with the second competition's row (`supro`, the `suproleague` key of
+// an index file) after its season's. Without it `rows` as they are.
+function withSuproRow(rows, supro) {
+    if (!supro) return rows;
+    return rows.concat(supro).sort((a, b) => b.season - a.season || (a.comp ? 1 : 0) - (b.comp ? 1 : 0));
+}
+// A season's name in such a list: with `two` rows for the season of two competitions, each says which it is.
+function competitionName(season, comp, two) {
+    return two && season === SUPRO.season ? seasonLabel(season) + ' ' + (comp === SUPRO.comp ? SUPRO.name : 'EuroLeague')
+        : seasonName(season, comp);
+}
 // A season played in both competitions has two rows and is one season (as fetch_player_career_stats.season_count).
 function seasonCount(seasons) {
     const plain = new Set(seasons.filter(s => !s.comp).map(s => s.season_code));
@@ -314,5 +325,6 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
-        SUPRO, isSupro, seasonId, seasonName, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount };
+        SUPRO, isSupro, seasonId, seasonName, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
+        withSuproRow, competitionName };
 }

@@ -1,7 +1,8 @@
 """Build the playoff series of every season for the Series page.
 
-Reads:  data_cache/player_games_{S}.csv; docs/data/archive/{S}/dashboard.json (only whether it exists)
-Writes: docs/data/series/{S}.json and docs/data/series/index.json
+Reads:  data_cache/player_games_{S}.csv; docs/data/archive/{S}/dashboard.json (only whether it exists);
+        data_cache/suproleague/ (the second competition of 2000-01, when the folder is there)
+Writes: docs/data/series/{S}.json, {S}s.json and docs/data/series/index.json (`suproleague` = the row of {S}s.json)
 
   python build_series.py [--cache-dir D] [--archive-dir D] [--out D]
 
@@ -19,6 +20,7 @@ import pandas as pd
 
 import player_games
 import series_history
+import suproleague
 from build_onoff import write_if_changed
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
@@ -63,6 +65,12 @@ def load_current(season, cache_dir, out_dir):
     return new
 
 
+def load_supro(cache_dir):
+    """{slot: series} of the SuproLeague, None without its folder."""
+    pg = suproleague.load(cache_dir, usecols=series_history.USECOLS)
+    return None if pg is None else series_history.season_series(pg, True, comp=suproleague.COMP)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--cache-dir', default='data_cache')
@@ -76,6 +84,7 @@ def main(argv=None):
                 seasons[s] = load_current(s, args.cache_dir, args.out)
             else:
                 seasons[s] = load_season(s, args.cache_dir, complete=True)
+        supro = load_supro(args.cache_dir)
     except ValueError as e:
         print(f'build_series: {e}; nothing written', file=sys.stderr)
         return 1
@@ -88,11 +97,18 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     changed = sum(write_if_changed(os.path.join(args.out, f'{s}.json'), {'season': s, 'series': series})
                   for s, series in seasons.items() if series)
-    changed += write_if_changed(os.path.join(args.out, 'index.json'), {'seasons': rows})
-    for r in rows:
-        print(f"  {r['season']}: " + ('no playoffs' if 'played' in r else 'no champion yet' if not r['champion'] else
+    index = {'seasons': rows}
+    supro_path = os.path.join(args.out, f'{suproleague.PAGE_ID}.json')
+    if supro:
+        changed += write_if_changed(supro_path, {'season': suproleague.SEASON, 'comp': suproleague.COMP, 'series': supro})
+        index['suproleague'] = series_history.index_row(suproleague.SEASON, supro, False, comp=suproleague.COMP)
+    elif os.path.exists(supro_path):
+        os.remove(supro_path)
+    changed += write_if_changed(os.path.join(args.out, 'index.json'), index)
+    for r in rows + ([index['suproleague']] if supro else []):
+        print(f"  {r['season']}{r.get('comp', '').lower()}: " + ('no playoffs' if 'played' in r else 'no champion yet' if not r['champion'] else
                                       f"{r['champion']} beat {r['runner_up']} {r['score'][0]}-{r['score'][1]}"))
-    print(f'{sum(len(s) for s in seasons.values())} series, {changed} file(s) changed')
+    print(f'{sum(len(s) for s in seasons.values()) + len(supro or {})} series, {changed} file(s) changed')
     return 0
 
 

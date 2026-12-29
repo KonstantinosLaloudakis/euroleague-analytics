@@ -434,7 +434,8 @@ def built():
 def test_every_listed_season_has_a_file(built):
     index, pages = built
     order = [r['season'] for r in index['seasons']]
-    assert sorted(os.listdir(os.path.join(DATA, 'season_pages'))) == sorted([f'{s}.json' for s in order] + ['index.json'])
+    second = [f"{index['suproleague']['season']}s.json"] if 'suproleague' in index else []
+    assert sorted(os.listdir(os.path.join(DATA, 'season_pages'))) == sorted([f'{s}.json' for s in order] + second + ['index.json'])
     assert order == sorted(order, reverse=True) and index['season'] == order[0] and index['current'] in (None, order[0])
     for r in index['seasons']:
         page = pages[r['season']]

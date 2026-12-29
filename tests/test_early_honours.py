@@ -49,7 +49,9 @@ def test_greatest_teams_leaves_2000_01_out_of_rows_and_of_the_odds(tmp_path, mon
 def test_awards_have_our_numbers_since_2004_05_and_titles_since_2000_01():
     index, details = data('awards', 'index.json'), data('awards', 'details.json')
     assert index['numbers_from'] == FIRST_BOX_SEASON
-    assert min((s, club) for won in index['titles'].values() for s, club in won) == (2000, 'VIR')
+    held = [(s, club) for won in index['titles'].values() for s, club, *_ in won]
+    first = min(s for s, _ in held)
+    assert first == 2000 and {club for s, club in held if s == first} == {'VIR', 'TEL'}       # two competitions
     for season in ('2004', '2005', '2006'):
         for award in ('mvp', 'first', 'second'):
             for x in details[season]['win'][award]:

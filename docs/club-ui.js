@@ -30,7 +30,7 @@
   const markSvg = finish => (C.mark(finish) ? '<svg class="cl-mark" viewBox="-7 -7 14 14" aria-hidden="true">' + SHAPES[C.mark(finish)] + '</svg>' : '');
   function finishHtml(row) {
     return '<span class="cl-finish' + (row.finish === 'title' ? ' cl-champ' : row.finish === 'expelled' ? ' long' : '') + '">' + markSvg(row.finish)
-      + esc(C.finishText(row.finish, row.reached, row.season)) + '</span>';
+      + esc(C.finishText(row.finish, row.reached, row.season, row.comp)) + '</span>';
   }
 
   /* facts = [{kind, text}], text with tokens; deps as for ClubsCore.storyHtml. */

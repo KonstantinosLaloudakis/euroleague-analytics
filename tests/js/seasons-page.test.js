@@ -33,8 +33,8 @@ test('no season: the list, newest first, every season with a link', async () => 
   const p = await open('');
   assert.equal(p.title, 'Seasons');
   assert.deepEqual(heads(p.body), ['sn-list-h']);
-  const want = index().seasons.map(r => r.season);
-  assert.deepEqual([...p.body.matchAll(/seasons\.html\?season=(\d{4})/g)].map(m => +m[1]), want);
+  const all = index(), want = all.seasons.flatMap(r => (r.season === all.suproleague.season ? [String(r.season), r.season + 's'] : [String(r.season)]));
+  assert.deepEqual([...p.body.matchAll(/seasons\.html\?season=(\d{4}s?)/g)].map(m => m[1]), want);
   assert.equal(rowsOf(p.body).length, want.length);
   assert.deepEqual(p.asked.filter(f => /^season_pages\/\d/.test(f)), []);
   assert.deepEqual(p.errors, []);
@@ -247,7 +247,7 @@ test('a current season without games: not in the list, and its address says so',
   idx.season = idx.seasons[0].season;
   const files = { 'season_pages/index.json': idx };
   const list = await open('', files);
-  assert.equal(rowsOf(list.body).length, idx.seasons.length);
+  assert.equal(rowsOf(list.body).length, idx.seasons.length + 1);       // and the SuproLeague's
   assert.doesNotMatch(list.body, /In progress/);
   const p = await open('?season=' + (idx.season + 1), files);
   assert.match(p.body, /We don’t have this season/);
