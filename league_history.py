@@ -12,6 +12,7 @@ LINE_MOVED = 2010           # first season with the three-point line at 6.75 m
 LONG_MINUTES = 30
 ON_COURT = 5
 SPLIT_RANGE = (0.05, 0.95)  # outside it one side did nearly all of the rise, and "the rest" would say nothing
+DECIMALS = 5                # of the rows; with 3, rounding again for the page turns 75.2496 into 75.3
 GAME = ['season', 'gamecode']
 
 
@@ -39,12 +40,12 @@ def season_rows(pg, totals, pace_league, current):
     rows = []
     for s, season in box.groupby('season'):
         s = int(s)
-        row = _season_row(s, season)
+        row = {k: v if k in ('s', 'gp') else round(float(v), DECIMALS) for k, v in _season_row(s, season).items()}
         if s in pace:
             row.update(pts=pace[s]['pts_per_game'], pace=pace[s]['pace'], ortg=pace[s]['ortg'])
         elif s != current and s >= FIRST_SEASON:
             raise ValueError(f'pace.json lacks {s}')
-        rows.append({k: v if k in ('s', 'gp') else round(float(v), 3) for k, v in row.items()})
+        rows.append(row)
     return rows
 
 

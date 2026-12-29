@@ -20,10 +20,10 @@ GAMES = [
 EXTRA = [(1, 'RS', 'AAA', 21)]
 
 
-def season(s=2000, games=GAMES):
+def season(s=2000, games=GAMES, extra=EXTRA):
     pg = [(s, gc, phase, team, f'{team}{i}', float(m), row[0]) for gc, phase, team, minutes, row in games
           for i, m in enumerate(minutes)]
-    pg += [(s, gc, phase, team, f'{team}x', float(m), 80) for gc, phase, team, m in EXTRA]
+    pg += [(s, gc, phase, team, f'{team}x', float(m), 80) for gc, phase, team, m in extra]
     totals = []
     for gc, _, team, _, row in games:
         v = dict(zip(COLS, row))
@@ -44,9 +44,9 @@ def test_every_number_of_a_season():
     assert r == {
         's': 2000, 'gp': 2, 'pts': 82.0,
         'pace': 73.22,          # game 1: 72.36 possessions in 40 minutes; game 2: 83.34 in 45
-        'ortg': 105.331,        # 328 points, 258 + 0.44 * 85 - 36 + 52 = 311.4 possessions
-        'fg2': 51.786, 'fg3': 34.444, 'ft': 71.765, 'sh3': 34.884, 'ftr': 32.946,
-        'reb': 33.0, 'ast': 18.5, 'astp': 62.712, 'tov': 13.0, 'tovp': 16.699, 'stl': 5.75, 'blk': 2.5, 'pf': 23.0,
+        'ortg': 105.33076,        # 328 points, 258 + 0.44 * 85 - 36 + 52 = 311.4 possessions
+        'fg2': 51.78571, 'fg3': 34.44444, 'ft': 71.76471, 'sh3': 34.88372, 'ftr': 32.94574,
+        'reb': 33.0, 'ast': 18.5, 'astp': 62.71186, 'tov': 13.0, 'tovp': 16.69878, 'stl': 5.75, 'blk': 2.5, 'pf': 23.0,
         'n30': 4.75,            # 4 + 5 + 5 + 5, the player with exactly 30 among them
     }
 
@@ -65,7 +65,7 @@ def test_seasons_come_oldest_first():
 def test_pace_json_replaces_points_pace_and_rating():
     pace = [{'season': 2000, 'pace': 70.5, 'pts_per_game': 81.25, 'ortg': 110.0, 'games': 2}]
     [r] = rows(*season(), pace=pace)
-    assert (r['pts'], r['pace'], r['ortg'], r['fg2']) == (81.25, 70.5, 110.0, 51.786)
+    assert (r['pts'], r['pace'], r['ortg'], r['fg2']) == (81.25, 70.5, 110.0, 51.78571)
 
 
 def test_a_completed_season_that_pace_json_should_have_is_a_gap():
@@ -254,3 +254,16 @@ def test_a_single_completed_season_is_neutral_everywhere():
     assert found['lede'] == 'League averages of every EuroLeague season since 2000-01.'
     assert found['parts']['pace']['text'] == 'Possessions per 40 minutes: 75.2 in 2000-01, 75.2 in 2000-01.'
     assert found['parts']['scoring']['note'] is None and found['parts']['assists']['note'] is None
+
+
+def test_a_pace_just_under_a_tie_is_not_rounded_twice():
+    # 25 games, 3762.48 possessions of 50 team-games: 75.2496 a game, which 3 decimals would turn into 75.25 and "75.3"
+    games = []
+    for gc in range(1, 26):
+        for i, team in enumerate(('AAA', 'BBB')):
+            n = 2 * (gc - 1) + i
+            values = [80, 20, 40, 8, 20, 16, 37 if n == 0 else 20, 10, 20, 30, 15, 5, 17 if n < 15 else 16, 2, 20]
+            games.append((gc, 'RS', team, [40] * 5, values))
+    found = rows(*season(games=games, extra=()))
+    assert found[0]['pace'] == 75.2496
+    assert lh.findings(found)['parts']['pace']['text'] == 'Possessions per 40 minutes: 75.2 in 2000-01, 75.2 in 2000-01.'
