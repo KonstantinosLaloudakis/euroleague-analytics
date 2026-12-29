@@ -224,12 +224,16 @@ function leagueCard(d) {
   const now = d.status === 'playing';
   const part = now && Object.values(d.trend).some(t => t.diff != null)
     ? '<p class="cl-note">This season’s numbers come from games played so far and are compared with ' + esc(C.season(d.season - 1)) + ', counted the same way.</p>' : '';
-  const names = (d.season < FIRST_PBP_SEASON ? ['Points a game'] : ['Pace', 'points a game'])
-    .concat(d.trend.fg3_rate && d.trend.fg3_rate.v != null ? ['the three-point share'] : []);
+  const shown = new Set(tiles.map(t => t.label));
+  const names = [['Pace', 'pace'], ['Points a game', 'points a game'], ['Three-point share', 'the three-point share']]
+    .filter(([label]) => shown.has(label)).map(n => n[1]);
   const last = names.pop();
+  const listed = (names.length ? names.join(', ') + ' and ' : '') + last;
+  const source = !shown.has('Pace') ? ''
+    : (shown.has('Points a game') ? ' Pace and points a game are those' : ' Pace is that') + ' of the <a href="pace.html">Pace page</a>.';
   return card('sn-league-h', now ? 'The league so far' : 'The league that season', tilesHtml(tiles) + part
-    + '<p class="cl-note">' + (names.length ? names.join(', ') + ' and ' : '') + last + ': regular season '
-    + (d.format.top16 ? 'and Top 16 ' : '') + 'only.' + (d.season < FIRST_PBP_SEASON ? '' : ' Pace and points a game are those of the <a href="pace.html">Pace page</a>.') + '</p>'
+    + '<p class="cl-note">' + listed[0].toUpperCase() + listed.slice(1) + ': regular season '
+    + (d.format.top16 ? 'and Top 16 ' : '') + 'only.' + source + '</p>'
     + '<p class="cl-note">Every season side by side: <a href="how-the-game-changed.html">How the Game Changed</a></p>');
 }
 

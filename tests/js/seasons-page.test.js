@@ -337,6 +337,25 @@ test('the league card names the three-point share only when its tile is shown', 
   assert.match(await note('?season=2000'), /Points a game and the three-point share: regular season only\./);
 });
 
+test('the league card names and credits only the tiles it shows', async () => {
+  const none = { v: null, prev: null, diff: null };
+  const files = hidden => Object.assign(unfinished(2012, d => { hidden.forEach(k => { d.trend[k] = none; }); }),
+    { 'current/pace.json': { league: [] } });   // no row to take pace and points from
+  const note = async hidden => textOf(cardOf((await open('?season=2012', files(hidden))).body, 'sn-league-h'));
+  const all = await note([]);
+  assert.match(all, /Pace, points a game and the three-point share: regular season and Top 16 only\. Pace and points a game are those of the Pace page \./);
+  const noPace = await note(['pace']);
+  assert.match(noPace, /Points a game and the three-point share: regular season and Top 16 only\./);
+  assert.doesNotMatch(noPace, /Pace/);
+  const points = await note(['pace', 'fg3_rate']);
+  assert.match(points, /Points a game: regular season and Top 16 only\./);
+  assert.doesNotMatch(points, /Pace|three-point/);
+  const pace = await note(['pts']);
+  assert.match(pace, /Pace and the three-point share: regular season and Top 16 only\. Pace is that of the Pace page \./);
+  assert.doesNotMatch(pace, /oints a game/);
+  assert.match(await note(['pace', 'pts']), /The three-point share: regular season and Top 16 only\./);
+});
+
 test('under the trend tiles, a link to How the Game Changed', async () => {
   const card = cardOf((await open('?season=2012')).body, 'sn-league-h');
   assert.match(card, /Every season side by side: <a href="how-the-game-changed\.html">How the Game Changed<\/a>/);

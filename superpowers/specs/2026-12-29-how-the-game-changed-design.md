@@ -16,6 +16,8 @@ With 2000-01 to 2006-07 on the site, it covers 27 seasons, but no page says how 
 
 **Left out after a check: era-adjusted player numbers.** Scaling every season to today's scoring keeps the same 12 players at the top of career points and the same 12 seasons at the top of points per game (order changes a little). It would add a second set of numbers and no new insight.
 
+(2026-12-29, correction: that check used all games and a 12-game minimum. Under All-Time Records' 15 games a few names on the season list change, and career points keep the same names at the top 12 and 20, not at every length. What holds is that most names at the top of both lists stay, and About says that.)
+
 ## What the check found
 Regular season and Top 16, official team totals. The build works everything out again.
 

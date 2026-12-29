@@ -38,6 +38,14 @@ def test_pace_links_to_the_page_once_beside_how_possessions_start():
     assert 'href="possession-starts.html"' in sub and 'href="how-the-game-changed.html"' in sub
 
 
+def test_the_claims_are_no_firmer_than_the_evidence():
+    text = section()
+    assert 'they are usually slower' in text      # the quarterfinals of 2017-18 were not
+    assert 'not in how teams played' not in text
+    # under All-Time Records' minimum of games some names do change, so only "most" holds
+    assert 'most names at the top of career points and of points a game in a season stayed the same' in text
+
+
 def test_the_quoted_figures_are_those_of_the_data():
     """The season being played changes none of them; once a later season is finished, About still reads true because it
     names its seasons, and the figures are not checked until it does."""
