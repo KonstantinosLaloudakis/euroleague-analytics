@@ -16,11 +16,13 @@
   function createTeamLogos({ names, colorOf, onColorOf }) {
     const nameMap = names || {};
 
+    const has = code => NO_LOGO.indexOf(code) < 0;   // is there an image file to ask for?
+
     /* decorative: for a logo beside the club's written name, so that the name is not read twice. */
     function html(code, { size = 20, decorative = false } = {}) {
       const c = escapeHtml(code);
       const name = escapeHtml(Object.prototype.hasOwnProperty.call(nameMap, code) ? nameMap[code] : code);
-      const bare = NO_LOGO.indexOf(code) >= 0;
+      const bare = !has(code);
       return '<span class="team-logo-wrap' + (bare ? ' no-logo' : '') + '" ' + (decorative ? 'aria-hidden="true"' : 'title="' + name + '"') + '>' +
         (bare ? '' : '<img class="team-logo" src="logos/64/' + c + '.png" width="' + size + '" height="' + size +
         '" alt="' + (decorative ? '' : name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'no-logo\')">') +
@@ -35,7 +37,7 @@
         '<abbr class="team-name-code" title="' + n + '" aria-label="' + n + '">' + c + '</abbr>';
     }
 
-    return { html, name };
+    return { html, name, has };
   }
 
   if (typeof window !== 'undefined' && typeof TEAM_NAMES !== 'undefined') {

@@ -5,7 +5,8 @@
 
   const DASH = '\u2013';
   const MINUS = '\u2212';
-  const SINCE = 'since 2007-08';   // first season of the data
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
+    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH };
 
   /* ── Address ────────────────────────────────────────────────── */
 
@@ -27,6 +28,7 @@
   /* ── Small formats ──────────────────────────────────────────── */
 
   const season = s => s + '-' + String(s + 1).slice(-2);
+  const SINCE = 'since ' + season(K.FIRST_BOX_SEASON);   // first season of the data
   const span = (f, l) => (f === l ? season(f) : season(f) + ' to ' + season(l));
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
   const wl = (w, l) => w + DASH + l;
@@ -81,21 +83,29 @@
     stopped: 'Season stopped', expelled: 'Expelled, results annulled', playing: 'In progress',
   };
 
-  /* `reached` = the stage so far, for a season still being played. */
-  function finishText(finish, reached) {
+  /* `reached` = the stage so far, for a season still being played. `year` = the season, when the finish is of one season. */
+  function finishText(finish, reached, year) {
     if (finish === 'playing' && reached && reached !== 'rs' && FINISH[reached]) return FINISH[reached] + ', in progress';
-    return FINISH[finish] || finish;
+    return (year === K.SERIES_FINAL && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
   }
+
+  /* Are these rows all of the season with a final series? Then a word for them is that season's. */
+  const onlySeriesFinal = rows => rows.length > 0 && rows.every(r => r.season === K.SERIES_FINAL);
+  const FOUR = ['ff', 'final', 'title'];   // reached the last four
 
   const headline = t => [count(t.seasons, 'season'), count(t.gp, 'game')].concat(t.titles ? count(t.titles, 'title') : []).join(' \u00b7 ') + ' ' + SINCE;
 
   const joinAnd = list => (list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]);
 
-  /* list = [{year, note}], titles = how many since 2007-08 ("Also" only when there is one). */
+  /* list = [{year, note}], titles = how many the data counts ("Also" only when there is one). A title with a note
+     (SuproLeague) is not from before the data, so it stands apart. */
   function earlierText(list, titles) {
     if (!list || !list.length) return '';
-    return (titles === 0 ? 'Champions in ' : 'Also champions in ')
-      + joinAnd(list.map(e => e.year + (e.note ? ' (' + e.note + ')' : ''))) + ' (before our data starts)';
+    const before = list.filter(e => !e.note).map(e => e.year), noted = list.filter(e => e.note).map(e => e.year + ' (' + e.note + ')');
+    const parts = [];
+    if (before.length) parts.push(joinAnd(before) + ' (before ' + season(K.FIRST_BOX_SEASON) + ')');
+    if (noted.length) parts.push(joinAnd(noted));
+    return (titles === 0 ? 'Champions in ' : 'Also champions in ') + parts.join(', and in ');
   }
 
   const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five'];
@@ -113,11 +123,23 @@
 
   const rankText = row => (row.rank == null ? '' : (row.rank === 1 ? 'best' : ordinal(row.rank)) + ' of ' + row.teams);
 
-  /* The coach with the most games of a season, and how many others there were ('' when none). */
+  /* The coaches of a season row. Before the play-by-play many games have no coach: they get an entry of their own (code and
+     name null), so that the one known coach does not look like the season's. */
+  function coachList(row) {
+    const sum = key => row.coaches.reduce((n, c) => n + c[key], 0);
+    const gp = row.gp - sum('gp');
+    if (!(row.season < K.FIRST_PBP_SEASON && gp > 0)) return row.coaches;
+    return row.coaches.concat({ code: null, name: null, gp, w: row.w - sum('w') });
+  }
+
+  /* The coach with the most games of a season, and what else there was ('' when nothing). */
   function coachSplit(coaches) {
+    const coach = coaches.reduce((a, b) => (b.gp > a.gp ? b : a));
+    const others = coaches.filter(c => c !== coach);
+    const unknown = others.find(c => c.code === null), named = others.length - (unknown ? 1 : 0);
     return {
-      coach: coaches.reduce((a, b) => (b.gp > a.gp ? b : a)),
-      more: coaches.length > 1 ? 'and ' + (coaches.length - 1) + '\u00a0more' : '',
+      coach,
+      more: [named ? 'and ' + named + '\u00a0more' : '', unknown ? '(' + count(unknown.gp, 'game') + ' unknown)' : ''].filter(Boolean).join(' '),
     };
   }
 
@@ -204,15 +226,17 @@
 
   function tiles(club) {
     const t = club.totals, out = [];
+    const four = !onlySeriesFinal(club.seasons.filter(r => FOUR.includes(r.reached)));
     out.push({ value: wl(t.w, t.l), label: 'Wins' + DASH + 'losses', small: t.gp ? pctTxt(t.w / t.gp) + ' won' : '' });
-    if (t.po[0] + t.po[1]) out.push({ value: wl(t.po[0], t.po[1]), label: 'Playoffs W' + DASH + 'L', small: t.ff ? 'Final Four included' : '' });
+    if (t.po[0] + t.po[1]) out.push({ value: wl(t.po[0], t.po[1]), label: 'Playoffs W' + DASH + 'L', small: t.ff && four ? 'Final Four included' : '' });
     if (t.ff) {
       out.push({ value: t.ff, label: t.ff === 1 ? 'Final Four' : 'Final Fours', small: '' },
         { value: t.finals, label: t.finals === 1 ? 'Final' : 'Finals', small: '' },
         { value: t.titles, label: t.titles === 1 ? 'Title' : 'Titles', small: SINCE });
     } else {
       const best = bestFinish(club.seasons);
-      if (best) out.push({ value: finishText(best), label: 'Best finish', small: '', words: true });
+      const year = onlySeriesFinal(club.seasons.filter(r => r.reached === best)) ? K.SERIES_FINAL : null;
+      if (best) out.push({ value: finishText(best, null, year), label: 'Best finish', small: '', words: true });
     }
     return out;
   }
@@ -266,7 +290,7 @@
     }
     if (row.rating != null) out.push({ value: signed(row.rating), label: 'Rating', small: rankText(row) });
     if (row.po[0] + row.po[1]) {
-      out.push({ value: wl(row.po[0], row.po[1]), label: 'Playoffs W' + DASH + 'L', small: ['ff', 'final', 'title'].includes(row.reached) ? 'Final Four included' : '' });
+      out.push({ value: wl(row.po[0], row.po[1]), label: 'Playoffs W' + DASH + 'L', small: FOUR.includes(row.reached) && row.season !== K.SERIES_FINAL ? 'Final Four included' : '' });
     }
     return out;
   }
@@ -373,7 +397,7 @@
 
   const api = {
     SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
-    finishText, headline, earlierText, penaltyText, placeText, rankText, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
+    finishText, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;

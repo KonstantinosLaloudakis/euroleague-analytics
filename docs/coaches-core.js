@@ -3,6 +3,7 @@
   'use strict';
 
   const MINUS = '\u2212';
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SERIES_FINAL, SERIES_FINAL_FINISH };
 
   const pct = (w, gp) => (gp ? w / gp : null);
   const pctTxt = x => (x == null ? '\u2013' : (x * 100).toFixed(1) + '%');
@@ -83,13 +84,22 @@
   };
   const CANCELLED = 2019;   // stopped in March 2020, no champion
 
+  const word = row => (row.season === K.SERIES_FINAL && K.SERIES_FINAL_FINISH[row.finish]) || FINISH[row.finish];
+
   /* index = data/coaches/index.json: `season` is the latest one with games, `playing` the teams whose season is not over. */
   function finishTxt(row, index) {
     if (row.season === index.season && !row.left && (index.playing || []).includes(row.team)) {
-      return row.finish === 'rs' ? 'In progress' : FINISH[row.finish] + ', in progress';
+      return row.finish === 'rs' ? 'In progress' : word(row) + ', in progress';
     }
     if (row.finish === 'rs' && !row.left && row.season === CANCELLED) return 'Season cancelled';
-    return FINISH[row.finish] || row.finish;
+    return word(row) || row.finish;
+  }
+
+  /* Under a coach's playoff record. The season with a final series had no Final Four to include. */
+  function playoffsNote(p) {
+    if (!(p.career.po_w + p.career.po_l)) return 'no playoff games';
+    const played = p.seasons.filter(s => s.po_w + s.po_l);
+    return played.length && played.every(s => s.season === K.SERIES_FINAL) ? '' : 'Final Four included';
   }
 
   /* took_over / left are literal: another coach had the team's first / last game (so far). `before` = the team's games
@@ -205,7 +215,7 @@
 
   const api = {
     pct, pctTxt, signed, ordinal, season, span, games, cleanCode, url, listRows, filterRows, sortRows, country, age, bornTxt,
-    finishTxt, seasonNote, splitRows, STYLE, rankTxt, styleRows, bounceVerdict, bounceSentence, changeRows, extremes,
+    finishTxt, playoffsNote, seasonNote, splitRows, STYLE, rankTxt, styleRows, bounceVerdict, bounceSentence, changeRows, extremes,
   };
   if (typeof window !== 'undefined') window.CoachesCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

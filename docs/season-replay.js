@@ -57,8 +57,8 @@
       const club = i => {
         const t = teams[i], c = esc(t.t);
         return '<g class="rp-club" id="rp-c-' + i + '" data-i="' + i + '"><title>' + esc(teamName(t.t)) + '</title><circle r="' + rad + '"/>'
-          + '<text y="4" text-anchor="middle">' + c + '</text><image href="logos/64/' + c + '.png" x="' + -size / 2 + '" y="' + -size / 2
-          + '" width="' + size + '" height="' + size + '" onerror="this.parentNode.classList.add(\'no-logo\')"/></g>';
+          + '<text y="4" text-anchor="middle">' + c + '</text>' + (TeamLogos.has(t.t) ? '<image href="logos/64/' + c + '.png" x="' + -size / 2 + '" y="' + -size / 2
+          + '" width="' + size + '" height="' + size + '" onerror="this.parentNode.classList.add(\'no-logo\')"/>' : '') + '</g>';
       };
       const order = teams.map((t, i) => i).sort((a, b) => (teams[a].t === followed) - (teams[b].t === followed));
       const svg = $('rp-svg');
@@ -77,7 +77,7 @@
       teams.forEach((t, i) => {
         const g = $('rp-c-' + i), p = R.at(t, n);
         g.style.display = p ? '' : 'none';
-        g.setAttribute('class', 'rp-club' + (t.t === followed ? ' followed' : '') + (n < R.EARLY || (p && p.over && !playing) ? ' faded' : ''));
+        g.setAttribute('class', 'rp-club' + (TeamLogos.has(t.t) ? '' : ' no-logo') + (t.t === followed ? ' followed' : '') + (n < R.EARLY || (p && p.over && !playing) ? ' faded' : ''));
         if (!p) return;
         const at = xy(p);
         g.style.transform = 'translate(' + at.x + 'px, ' + at.y + 'px)';

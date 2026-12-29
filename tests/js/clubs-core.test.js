@@ -91,18 +91,16 @@ test('every finish in the data has words', () => {
 });
 
 test('headline: titles only when there are some, singular forms', () => {
-  assert.equal(C.headline({ seasons: 20, gp: 604, titles: 3 }), '20 seasons · 604 games · 3 titles since 2007-08');
-  assert.equal(C.headline({ seasons: 1, gp: 1, titles: 1 }), '1 season · 1 game · 1 title since 2007-08');
-  assert.equal(C.headline({ seasons: 1, gp: 10, titles: 0 }), '1 season · 10 games since 2007-08');
+  assert.equal(C.headline({ seasons: 20, gp: 604, titles: 3 }), '20 seasons · 604 games · 3 titles since 2000-01');
+  assert.equal(C.headline({ seasons: 1, gp: 1, titles: 1 }), '1 season · 1 game · 1 title since 2000-01');
+  assert.equal(C.headline({ seasons: 1, gp: 10, titles: 0 }), '1 season · 10 games since 2000-01');
 });
 
 test('earlierText', () => {
   const y = (...years) => years.map(year => ({ year, note: null }));
-  assert.equal(C.earlierText(y(1996, 2000, 2002, 2007), 3), 'Also champions in 1996, 2000, 2002 and 2007 (before our data starts)');
-  assert.equal(C.earlierText(y(1997), 3), 'Also champions in 1997 (before our data starts)');
-  assert.equal(C.earlierText(y(1982, 1983), 0), 'Champions in 1982 and 1983 (before our data starts)');
-  assert.equal(C.earlierText([{ year: 2000, note: null }, { year: 2001, note: 'SuproLeague' }, { year: 2004, note: null }], 1),
-    'Also champions in 2000, 2001 (SuproLeague) and 2004 (before our data starts)');
+  assert.equal(C.earlierText(y(1996, 1999), 3), 'Also champions in 1996 and 1999 (before 2000-01)');
+  assert.equal(C.earlierText(y(1997), 3), 'Also champions in 1997 (before 2000-01)');
+  assert.equal(C.earlierText(y(1982, 1983), 0), 'Champions in 1982 and 1983 (before 2000-01)');
   assert.equal(C.earlierText([], 2), '');
 });
 
@@ -195,7 +193,7 @@ test('tiles: record, playoffs, then honours', () => {
   const t = C.tiles(club());
   assert.deepEqual(t.map(x => x.label), ['Wins–losses', 'Playoffs W–L', 'Final Four', 'Finals', 'Titles']);
   assert.deepEqual(t.map(x => x.value), ['60–30', '5–4', 1, 0, 0]);
-  assert.equal(t[4].small, 'since 2007-08');
+  assert.equal(t[4].small, 'since 2000-01');
 });
 
 test('tiles: a club that never reached a Final Four shows its best finish, no row of zeros', () => {

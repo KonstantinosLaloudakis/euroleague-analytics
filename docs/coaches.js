@@ -60,8 +60,8 @@ function renderTable() {
     + body + '</tbody></table></div>'
     + (all.length > CO_FIRST_ROWS ? '<button type="button" class="co-btn co-more" id="co-allrows">'
       + (co.allRows ? 'Show the first ' + CO_FIRST_ROWS : 'Show all ' + all.length + ' coaches') + '</button>' : '')
-    + '<p class="co-note">Avg margin = average points won or lost by. Playoffs W–L includes the Final Four. Only EuroLeague games since 2007-08 count. '
-    + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night.</p>';
+    + '<p class="co-note">Avg margin = average points won or lost by. Playoffs W–L includes the Final Four. Only EuroLeague games since ' + C.season(FIRST_BOX_SEASON) + ' count. '
+    + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night. ' + NO_FINAL_FOUR_NOTE + '</p>';
 }
 
 const change = c => '<div class="co-change"><span>' + link(c.old, c.old_name) + '</span> <span>&rarr;&nbsp;' + link(c.new, c.new_name)
@@ -210,17 +210,19 @@ function headerCard(p) {
   const c = p.career;
   const atLeast = n => co.rows.filter(r => r.gp >= n).length;
   const ranked = atLeast(co.index.min_rank);
+  const fourThen = p.seasons.some(s => s.season === SERIES_FINAL && ['ff', 'final', 'title'].includes(s.finish));
   return '<section class="co-card" aria-label="Career record"><ul class="co-teams">'
     + p.teams.map(t => '<li>' + logo(t, 28) + esc(teamName(t)) + '</li>').join('') + '</ul>'
     + '<ul class="hon-chips co-honours" id="co-honours" aria-label="Honours" hidden></ul><div class="co-tiles">'
     + tile(c.w + '–' + c.l, 'Wins–losses', C.games(c.gp))
     + tile(C.pctTxt(C.pct(c.w, c.gp)), 'Win %', c.rank_pct ? C.ordinal(c.rank_pct) + ' of ' + ranked + ' with ' + co.index.min_rank + '+ games' : 'ranked from ' + co.index.min_rank + ' games')
     + tile(C.ordinal(c.rank_w), 'Rank in wins', 'of ' + co.rows.length + ' coaches')
-    + tile(c.po_w + c.po_l ? c.po_w + '–' + c.po_l : '–', 'Playoffs', c.po_w + c.po_l ? 'Final Four included' : 'no playoff games')
+    + tile(c.po_w + c.po_l ? c.po_w + '–' + c.po_l : '–', 'Playoffs', C.playoffsNote(p))
     + tile(c.ff, c.ff === 1 ? 'Final Four' : 'Final Fours', c.finals ? c.finals + (c.finals === 1 ? ' final' : ' finals') : '')
     + tile(c.titles, c.titles === 1 ? 'Title' : 'Titles', '') + '</div>'
-    + '<p class="co-note">Only EuroLeague games since 2007-08 count; earlier seasons and other competitions are not here. '
-    + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night.</p></section>';
+    + '<p class="co-note">Only EuroLeague games since ' + C.season(FIRST_BOX_SEASON) + ' count; earlier seasons and other competitions are not here. '
+    + 'Each game goes to the head coach the league lists for it, who was sometimes missing on the night.'
+    + (fourThen ? ' ' + C.season(SERIES_FINAL) + ' had no Final Four: a semifinal of that season counts as one.' : '') + '</p></section>';
 }
 
 function fillHonours(code) {
@@ -272,7 +274,7 @@ function styleCard(p) {
   return card('co-style-h', 'Style of play', '<p class="co-lead">How this coach&rsquo;s teams played, over ' + C.games(p.style.gp)
     + ', against the league average of the same seasons. The line in the middle is the league average; a longer bar means further from it.</p>'
     + '<div class="co-axis" aria-hidden="true"><div><span>&larr; lower</span><span>higher &rarr;</span></div></div>' + rows
-    + '<p class="co-note">&ldquo;Coaches&rdquo; = the ' + co.rows.filter(r => r.gp >= min).length + ' with ' + min + '+ games, each compared with their own seasons, because the game has changed since 2007-08. '
+    + '<p class="co-note">&ldquo;Coaches&rdquo; = the ' + co.rows.filter(r => r.gp >= min).length + ' with ' + min + '+ games, each compared with their own seasons, because the game has changed since ' + C.season(FIRST_BOX_SEASON) + '. '
     + 'Attack and defence are coloured green when better than average and red when worse. They depend heavily on the players a coach had; the other bars are style, not good or bad.</p>');
 }
 
@@ -318,10 +320,10 @@ function setTitle(title, sub) {
 const BACK = '<a class="co-back" href="coaches.html">&larr; All coaches</a>';
 
 function showUnknown() {
-  setTitle('Coach not found', 'Every EuroLeague head coach since 2007-08');
+  setTitle('Coach not found', 'Every EuroLeague head coach since ' + C.season(FIRST_BOX_SEASON));
   $('co-body').innerHTML = ErrorState.html({
     title: 'We don’t have this coach',
-    text: 'The link may be old or mistyped. The list has every head coach with a EuroLeague game since 2007-08.',
+    text: 'The link may be old or mistyped. The list has every head coach with a EuroLeague game since ' + C.season(FIRST_BOX_SEASON) + '.',
     actions: [{ label: 'See all coaches', href: 'coaches.html' }],
   });
 }

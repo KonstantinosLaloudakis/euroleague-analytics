@@ -18,15 +18,17 @@
 
   const QF = { best_of_3: 'best-of-three', best_of_5: 'best-of-five' };
 
-  /* "24 teams, 4 groups, Top 16, best-of-five quarterfinals, Final Four": what is known of it. */
+  /* "24 teams, 4 groups, Top 16, best-of-five quarterfinals, Final Four": what is known of it. `r16` marks the one season
+     with a round of 16 and, in place of the Final Four, best-of-five series. */
   function formatLine(f) {
     return [
       f.teams && C.count(f.teams, 'team'),
       f.groups === 1 ? 'one table' : f.groups > 1 && f.groups + ' groups',
       f.top16 && 'Top 16',
       f.playin && 'play-in',
+      f.r16 && 'round of 16',
       QF[f.qf] && QF[f.qf] + ' quarterfinals',
-      f.final_four && 'Final Four',
+      f.final_four ? 'Final Four' : f.r16 && 'best-of-five semifinals and final',
     ].filter(Boolean).join(', ');
   }
 
@@ -34,7 +36,7 @@
 
   /* ── Playoffs ───────────────────────────────────────────────── */
 
-  const ROUNDS = [['pi', 'Play-in'], ['qf', 'Quarterfinals'], ['sf', 'Semifinals'], ['third', 'Third place'], ['final', 'Final']];
+  const ROUNDS = [['pi', 'Play-in'], ['r16', 'Round of 16'], ['qf', 'Quarterfinals'], ['sf', 'Semifinals'], ['third', 'Third place'], ['final', 'Final']];
 
   /* [{title, lines}] of the rounds that have games. A line: {label, title, sides: [{code, score, won}], note, series, replay};
      series and replay = addresses or null (the play-in has no series page). */

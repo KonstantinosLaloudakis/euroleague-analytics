@@ -4,14 +4,14 @@
 (function () {
   'use strict';
 
-  const FIRST_WITHOUT_TOP16 = 2016;
+  const FIRST_WITH_TOP16 = 2001, FIRST_WITHOUT_TOP16 = 2016;
   const CANCELLED = 2019;   // stopped in March 2020
 
   const seasonTxt = s => s + '-' + String(s + 1).slice(-2);
 
   /* ── URL ────────────────────────────────────────────────────── */
 
-  const SLOT = /^(qf[1-4]|sf[12]|final|third)$/;
+  const SLOT = /^(r[1-8]|qf[1-4]|sf[12]|final|third)$/;
 
   /* {season, id}: null when absent; season NaN and id '' when present but not usable. */
   function parseState(search) {
@@ -103,8 +103,9 @@
     return (recaps || []).filter(r => r.gamecode != null && codes.includes(r.gamecode));
   }
 
-  const meetingsTitle = season => (season < FIRST_WITHOUT_TOP16 ? 'Regular-season and Top 16 meetings' : 'Regular-season meetings');
-  const meetingsNone = season => 'These teams did not meet in the regular season' + (season < FIRST_WITHOUT_TOP16 ? ' or the Top 16.' : '.');
+  const hasTop16 = season => season >= FIRST_WITH_TOP16 && season < FIRST_WITHOUT_TOP16;
+  const meetingsTitle = season => (hasTop16(season) ? 'Regular-season and Top 16 meetings' : 'Regular-season meetings');
+  const meetingsNone = season => 'These teams did not meet in the regular season' + (hasTop16(season) ? ' or the Top 16.' : '.');
   const meetingStage = m => (m.phase === 'TS' ? 'Top 16' : 'Round ' + m.round);
 
   /* ── List ───────────────────────────────────────────────────── */
@@ -127,7 +128,8 @@
     };
   }
 
-  const GROUPS = [['Final', ['final']], ['Semifinals', ['sf1', 'sf2']], ['Third place', ['third']], ['Quarterfinals', ['qf1', 'qf2', 'qf3', 'qf4']]];
+  const GROUPS = [['Final', ['final']], ['Semifinals', ['sf1', 'sf2']], ['Third place', ['third']], ['Quarterfinals', ['qf1', 'qf2', 'qf3', 'qf4']],
+    ['Round of 16', ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']]];
 
   function groups(series) {
     return GROUPS.map(([title, ids]) => ({ title, cards: ids.filter(id => series[id]).map(id => cardOf(series[id])) }))

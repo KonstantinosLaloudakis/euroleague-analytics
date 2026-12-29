@@ -22,7 +22,7 @@
       sizex: sx, sizey: sy,
       xanchor: 'center', yanchor: 'middle',
       sizing: 'contain', layer: 'above',
-    }));
+    })).filter((image, i) => typeof TeamLogos === 'undefined' || TeamLogos.has(codes[i]));
   }
 
   // Range [min, max] widened by padLowPx / padHighPx pixels at each end of a

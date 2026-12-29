@@ -9,7 +9,7 @@ import pandas as pd
 import build_player_pages
 import player_games
 from fetch_player_career_stats import build_name_index, normalize_name, since_first_season
-from player_pages import _cell, protect_later_names, records_rankings
+from player_pages import _cell, add_codes, protect_later_names, records_rankings
 from season_config import ALL_SEASONS, season_label
 from tests.test_build_player_pages import _setup
 
@@ -158,6 +158,11 @@ def test_build_gives_a_later_spelling_to_the_later_player(tmp_path):
     build_player_pages.build(**kw)
     index = json.loads((tmp_path / 'index.json').read_text(encoding='utf-8'))
     assert index['DOE JR, JOHN'] == 'P1'
+
+
+def test_a_career_no_name_leads_to_is_a_value_of_the_index():
+    players = {'NEW': _player(2022, name='BROWN, JOHN'), 'OLD': _player(2002, name='BROWN, JOHN')}
+    assert add_codes({'BROWN, JOHN': 'NEW'}, players) == {'BROWN, JOHN': 'NEW', '#OLD': 'OLD'}
 
 
 def _lineup_names():

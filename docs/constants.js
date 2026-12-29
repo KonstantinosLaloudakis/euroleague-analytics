@@ -110,7 +110,7 @@ function switchTab(tabId, tabIds, opts = {}) {
 }
 
 // ── Keyboard navigation for tab bars ────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.tab-bar, #paint-tabs').forEach(bar => {
         bar.setAttribute('role', 'tablist');
         bar.addEventListener('keydown', e => {
@@ -215,6 +215,9 @@ const FIRST_PBP_SEASON = 2007;
 const SERIES_FINAL = 2000;      // a final series instead of a Final Four
 function hasReplay(season) { return season >= FIRST_PBP_SEASON; }
 function hasFinalFour(season) { return season !== SERIES_FINAL; }
+// Where a team of the season with a final series finished, in the words of the table columns' other seasons.
+const SERIES_FINAL_FINISH = { ts: 'Round of 16', ff: 'Semifinals' };
+const NO_FINAL_FOUR_NOTE = seasonLabel(SERIES_FINAL) + ' had no Final Four: its two losing semifinalists are counted in that column.';
 // In a table of games, where the box score does not say who started.
 const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
 function isEmptyData(v) {
@@ -289,4 +292,9 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
     if (v >= 100 - step / 2) return '>' + (100 - step).toFixed(d) + '%';
     if (v <= step / 2) return '<' + step.toFixed(d) + '%';
     return v.toFixed(d) + '%';
+}
+
+// For the pure helpers of the pages, run in Node.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel };
 }

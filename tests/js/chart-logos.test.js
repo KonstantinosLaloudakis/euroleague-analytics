@@ -85,3 +85,11 @@ test('a synchronous throw inside run clears the busy lock', async () => {
   await flush(); await flush();
   assert.strictEqual(calls.length, 1);
 });
+
+test('images: a club without a logo asks for none', () => {
+  global.TeamLogos = { has: c => c !== 'UKS' };
+  const axis = { range: [0, 1], _length: 100 };
+  const got = require('../../docs/chart-logos.js').images(['UKS', 'VIR'], [0, 1], [0, 1], 24, axis, axis);
+  delete global.TeamLogos;
+  assert.deepEqual(got.map(i => i.source), ['logos/64/VIR.png']);
+});

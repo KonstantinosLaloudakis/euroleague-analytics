@@ -108,6 +108,13 @@ def protect_later_names(name_to_code, players, games):
     return index
 
 
+def add_codes(name_to_code, players):
+    """The name index with a '#CODE' entry for each career no name leads to (a retired namesake). The site links a code only
+    when it is a value of the index; no name starts with '#'."""
+    named = set(name_to_code.values())
+    return {**name_to_code, **{f'#{code}': code for code in players if code not in named}}
+
+
 def fill_gaps(career_players, games, team_names_by_season):
     """Add (player, season) pairs present in the box scores but absent from career data.
 

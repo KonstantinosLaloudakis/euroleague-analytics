@@ -39,7 +39,7 @@ function listRow(r) {
 }
 
 function showList() {
-  setHead('Seasons', 'Every EuroLeague season since 2007-08');
+  setHead('Seasons', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON));
   $('sn-body').innerHTML = card('sn-list-h', 'All seasons', table([['Season', 1], ['Champion', 1], ['Final', 1], ['Leading scorer', 1], ['Best rating', 1]],
     sn.index.seasons.map(listRow).join(''), 'sn-list') + '<p class="cl-note">' + RATING_NOTE + '.</p>');
 }
@@ -79,6 +79,17 @@ function annulledCard(d) {
     + ' not in the table or the ratings, and games against them count in no team’s record.</p>'
     + '<p class="cl-lead">Players’ numbers still count those games, as on the Careers pages. Pace and points a game, as on the Pace page, '
     + 'and the three-point share include the annulled games too.</p></section>';
+}
+
+/* What the season's numbers leave out, or who was not there. */
+function notesCard(d) {
+  const lines = d.notes.flatMap(n => (n.key === 'split_europe' ? ['Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the SuproLeague.']
+    .map(esc) : n.key !== 'forfeit' ? [] : n.games.map(g => {
+    const home = g.score[0] > g.score[1], won = home ? g.home : g.away, lost = home ? g.away : g.home;
+    return textLink(won, d.season) + ' was awarded a forfeit against ' + textLink(lost, d.season) + ', '
+      + esc(C.wl(Math.max(...g.score), Math.min(...g.score))) + '. It counts in the official standings, but in no record, rating or streak.';
+  })));
+  return lines.length ? '<section class="cl-card sn-notice" aria-label="About this season">' + lines.map(l => '<p class="cl-lead">' + l + '</p>').join('') + '</section>' : '';
 }
 
 function storyCard(d) {
@@ -144,8 +155,8 @@ function standingsCard(d) {
   const finish = S.showFinish(blocks.flatMap(b => b.rows));
   const row = r => '<tr><td class="rk">' + esc(r.pos) + '</td><td class="l team">' + teamLink(r.code, d.season)
     + (r.penalty ? '<small>' + esc(C.count(r.penalty, 'win')) + ' taken off</small>' : '')
-    + (finish ? '<small class="sn-under">' + finishHtml(r) + '</small>' : '') + '</td><td>' + esc(C.wl(r.w, r.l)) + '</td>'
-    + (finish ? '<td class="l fin">' + finishHtml(r) + '</td>' : '') + '<td>' + C.signed(r.rating) + (r.rank ? '<small>' + esc(C.ordinal(r.rank)) + '</small>' : '') + '</td></tr>';
+    + (finish ? '<small class="sn-under">' + finishHtml({ ...r, season: d.season }) + '</small>' : '') + '</td><td>' + esc(C.wl(r.w, r.l)) + '</td>'
+    + (finish ? '<td class="l fin">' + finishHtml({ ...r, season: d.season }) + '</td>' : '') + '<td>' + C.signed(r.rating) + (r.rank ? '<small>' + esc(C.ordinal(r.rank)) + '</small>' : '') + '</td></tr>';
   const head = [['#'], ['Team', 1], ['W–L']].concat(finish ? [['<span class="sn-fin-h">Finish</span>', 1]] : [], [['Rating']]);
   const penalties = d.standings.RS.flatMap(g => g.rows).filter(r => r.penalty).map(r => '<p class="cl-note">' + esc(S.penaltyNote(r, teamName(r.code))) + '</p>').join('');
   const gone = d.standings.expelled;
@@ -166,7 +177,7 @@ function ratingsCard(d) {
   if (!d.ratings.length) return '';
   const bars = S.ratingBars(d.ratings), far = ['title', 'final', 'ff'];
   const row = r => '<li><span class="rk">' + esc(r.rank) + '</span><span class="tm">' + teamLink(r.code, d.season)
-    + '<small>' + esc(C.wl(r.w, r.l)) + (far.includes(r.finish) ? ' ' + finishHtml(r) : '') + '</small></span>'
+    + '<small>' + esc(C.wl(r.w, r.l)) + (far.includes(r.finish) ? ' ' + finishHtml({ ...r, season: d.season }) : '') + '</small></span>'
     + '<span class="bar" aria-hidden="true"><i style="left:' + bars.zero + '%"></i><b class="' + r.side + '" style="left:' + r.left + '%;width:' + r.width + '%"></b></span>'
     + '<span class="val">' + C.signed(r.rating) + '</span></li>';
   return card('sn-ratings-h', 'Team ratings' + (d.status === 'playing' ? ' so far' : ''), '<p class="cl-lead">' + RATING_NOTE
@@ -214,15 +225,15 @@ function leagueCard(d) {
   const part = now && Object.values(d.trend).some(t => t.diff != null)
     ? '<p class="cl-note">This season’s numbers come from games played so far and are compared with ' + esc(C.season(d.season - 1)) + ', counted the same way.</p>' : '';
   return card('sn-league-h', now ? 'The league so far' : 'The league that season', tilesHtml(tiles) + part
-    + '<p class="cl-note">Pace and points a game as on the <a href="pace.html">Pace page</a>: regular season ' + (d.format.top16 ? 'and Top 16 ' : '')
-    + 'only. The three-point share counts every game.</p>');
+    + '<p class="cl-note">' + (d.season < FIRST_PBP_SEASON ? 'Points a game: regular season ' : 'Pace and points a game as on the <a href="pace.html">Pace page</a>: regular season ')
+    + (d.format.top16 ? 'and Top 16 ' : '') + 'only. The three-point share counts every game.</p>');
 }
 
 function showSeason(d) {
   sn.page = d;
   setHead(C.season(d.season) + ' season', S.formatLine(d.format));
   $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(d.prev, d.next, S.url)) + heroCard(d) + storyCard(d)
-    + '<p class="sn-links" id="sn-moves" hidden></p>' + annulledCard(d) + playoffsCard(d)
+    + '<p class="sn-links" id="sn-moves" hidden></p>' + annulledCard(d) + notesCard(d) + playoffsCard(d)
     + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d)
     + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d);
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
@@ -233,10 +244,10 @@ function showSeason(d) {
 }
 
 function showUnknownSeason() {
-  setHead('Season not found', 'Every EuroLeague season since 2007-08');
+  setHead('Season not found', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON));
   $('sn-body').innerHTML = ErrorState.html({
     title: 'We don’t have this season',
-    text: 'The link may be old or mistyped, or the season has no games yet. The list has every season with games since 2007-08.',
+    text: 'The link may be old or mistyped, or the season has no games yet. The list has every season with games since ' + C.season(FIRST_BOX_SEASON) + '.',
     actions: [{ label: 'See all seasons', href: S.url() }],
   });
 }

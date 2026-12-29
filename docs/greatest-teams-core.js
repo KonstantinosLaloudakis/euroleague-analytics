@@ -114,7 +114,7 @@
   }
 
   /* Strength = points a game above the average of the seven best other teams of the season (greatest_teams.py). */
-  function strengthSentence(r) {
+  function strengthSentence(r, since) {
     const points = Math.abs(r.st).toFixed(1);
     if (Number(points) === 0) return 'They were level with the average of the season\u2019s seven best other teams.';
     if (r.st < 0) {
@@ -122,18 +122,21 @@
         + (r.f === 'title' ? ', and won it anyway.' : '.');
     }
     return 'They were ' + points + ' points a game better than the average of the season\u2019s seven best other teams'
-      + (r.b === 1 ? ', the most ' + C.SINCE : '') + '.';
+      + (r.b === 1 ? ', the most ' + since : '') + '.';
   }
 
   /* What a filtered list's first team is the best of; '' without a filter. */
+  /* This list's first season is its own: build_greatest_teams.py. */
+  const sinceOf = data => 'since ' + C.season(data.seasons[0]);
+
   function scopeSentence(state, data) {
     if (!state.team && !state.era) return '';
-    const when = !state.era ? C.SINCE
+    const when = !state.era ? sinceOf(data)
       : state.era === 'old' ? 'from ' + C.season(data.seasons[0]) + ' to ' + C.season(LAST_OLD) : 'since ' + C.season(LAST_OLD + 1);
     return ' No ' + (state.team ? name(state.team) + ' ' : '') + 'team ' + when + ' ranks higher.';
   }
 
-  const sentence = (row, state, data) => finishSentence(row) + ' ' + strengthSentence(row) + scopeSentence(state, data);
+  const sentence = (row, state, data) => finishSentence(row) + ' ' + strengthSentence(row, sinceOf(data)) + scopeSentence(state, data);
 
   /* ── The line on a team-season page ─────────────────────────── */
 

@@ -148,7 +148,7 @@ async function route() {
   root.removeAttribute('aria-busy');
   setBack('playoffs.html', 'Playoff bracket');
   if (view.unknown) {
-    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since 2007-08.',
+    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since ' + seasonLabel(FIRST_BOX_SEASON) + '.',
       S.url(null, null), 'See all playoff series');
   } else if (view.early != null) {
     renderNotFound(root, 'Not started yet', 'The ' + S.seasonTxt(view.early) + ' playoffs start in April.', S.url(null, null), 'See the latest playoffs');
@@ -309,7 +309,7 @@ function renderGameBox(g, entry) {
 
   if (g.status === 'completed') {
     const winnerCls = g.winner === g.home ? 'home-win' : 'away-win';
-    const link = g.gamecode
+    const link = g.gamecode && hasReplay(_dashSeason)
       ? `replay.html?season=${_dashSeason}&gamecode=${g.gamecode}`
       : null;
     const inner = `
@@ -469,7 +469,7 @@ function renderH2H(container, entry, season) {
           </div>
         </div>`;
     const attrs = `class="series-h2h-card" style="--winner-color:${teamColor(m.winner)}"`;
-    return m.gamecode != null
+    return m.gamecode != null && hasReplay(season)
       ? `<a ${attrs} href="replay.html?season=${season}&gamecode=${encodeURIComponent(m.gamecode)}">${inner}</a>`
       : `<div ${attrs}>${inner}</div>`;
   }).join('');

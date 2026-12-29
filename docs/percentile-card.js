@@ -296,6 +296,7 @@
   // Loads logos/{CODE}.png for the canvas; resolves null when missing.
   function loadLogo(code) {
     return new Promise(resolve => {
+      if (window.TeamLogos && !window.TeamLogos.has(code)) return resolve(null);
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);

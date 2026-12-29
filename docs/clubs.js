@@ -60,8 +60,8 @@ function renderTable() {
 function showList() {
   $('cl-body').innerHTML = '<section class="cl-card" aria-labelledby="cl-list-h"><div class="cl-head"><h2 id="cl-list-h">All ' + cl.rows.length + ' clubs</h2>'
     + '<button type="button" class="cl-btn" id="cl-active" aria-pressed="false">This season&rsquo;s teams</button></div>'
-    + '<div id="cl-list"></div><p class="cl-note">Numbers count from 2007-08, EuroLeague games only. &ldquo;Earlier&rdquo; = titles won before that. '
-    + 'Playoff and Final Four games are part of W–L.</p></section>';
+    + '<div id="cl-list"></div><p class="cl-note">Numbers count from ' + C.season(FIRST_BOX_SEASON) + ', EuroLeague games only. &ldquo;Earlier&rdquo; = titles won before that, '
+    + 'and Maccabi&rsquo;s 2001 SuproLeague title. Playoff and Final Four games are part of W–L. ' + NO_FINAL_FOUR_NOTE + '</p></section>';
   renderTable();
   $('cl-active').addEventListener('click', e => {
     cl.activeOnly = !cl.activeOnly;
@@ -132,7 +132,7 @@ function bestCard(club) {
   return card('cl-best-h', 'Best seasons', '<p class="cl-lead">Ordered by how far the club went, then by rating. ' + RATING_NOTE + '.</p><ol class="cl-best">'
     + rows.map(r => '<li><a href="' + esc(C.url(club.code, r.season)) + '"><span class="yr">' + C.season(r.season) + '</span><span class="fin">' + finishHtml(r) + '</span>'
       + '<span class="rec"><b>' + C.wl(r.w, r.l) + '</b></span><span class="rat">Rating ' + C.signed(r.rating) + (r.rank ? ', ' + C.rankText(r) : '') + '</span>'
-      + (r.coaches.length ? '<span class="who"><small>Coach</small>' + esc(C.mainCoach(r.coaches)) + '</span>' : '')
+      + (r.coaches.length ? '<span class="who"><small>Coach</small>' + esc(C.mainCoach(C.coachList(r))) + '</span>' : '')
       + (r.top ? '<span class="who"><small>Best player</small>' + esc(PlayerNames.full(r.top.name)) + '</span>' : '') + '</a></li>').join('') + '</ol>');
 }
 
@@ -144,13 +144,13 @@ function mainCoachHtml(coaches) {
 
 function seasonRow(club, r) {
   const note = C.penaltyText(r, teamName(club.code));
-  const many = r.coaches.length > 1;
+  const coaches = C.coachList(r), many = coaches.length > 1;
   return '<tr><td class="l">' + cellLink(C.url(club.code, r.season), C.season(r.season)) + '</td><td>' + C.wl(r.w, r.l) + '</td>'
     + '<td class="l' + (note ? ' wrap' : '') + '">' + finishHtml(r) + (note ? '<small>' + esc(note) + '</small>' : '') + '</td>'
     + '<td class="l">' + C.placeText(r) + '</td><td>' + C.signed(r.rating) + (r.rank ? '<small>' + C.rankText(r) + '</small>' : '') + '</td>'
     + '<td>' + (r.po[0] + r.po[1] ? C.wl(r.po[0], r.po[1]) : '–') + '</td>'
-    + '<td class="l"><div class="cl-names' + (many ? ' cl-coach-all' : '') + '">' + (r.coaches.map(c => '<span>' + coachLink(c) + (many ? '<small>' + C.count(c.gp, 'game') + '</small>' : '') + '</span>').join('') || '–') + '</div>'
-    + (many ? mainCoachHtml(r.coaches) : '') + '</td>'
+    + '<td class="l"><div class="cl-names' + (many ? ' cl-coach-all' : '') + '">' + (coaches.map(c => '<span>' + coachLink(c) + (many ? '<small>' + C.count(c.gp, 'game') + '</small>' : '') + '</span>').join('') || '–') + '</div>'
+    + (many ? mainCoachHtml(coaches) : '') + '</td>'
     + '<td class="l">' + (r.top ? playerLink(r.top) + '<small>' + r.top.pts.toFixed(1) + ' points a game</small>' : '–') + '</td></tr>';
 }
 
@@ -159,7 +159,9 @@ const LEGEND = ['title', 'final', 'ff', 'po', 'stopped', 'expelled'];
 function seasonsCard(club) {
   const chart = C.chart(club.seasons);
   const has = f => club.seasons.some(r => r.finish === f);
-  const legend = chart ? LEGEND.filter(has).map(f => '<li>' + markSvg(f) + C.finishText(f) + '</li>')
+  const word = f => C.finishText(f, null, C.onlySeriesFinal(club.seasons.filter(r => r.finish === f)) ? SERIES_FINAL : null);
+  const fourThen = club.seasons.some(r => r.season === SERIES_FINAL && ['ff', 'final', 'title'].includes(r.reached));
+  const legend = chart ? LEGEND.filter(has).map(f => '<li>' + markSvg(f) + word(f) + '</li>')
     .concat(has('playing') ? '<li><svg class="cl-mark" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-5.5" width="8" height="11" rx="2" fill="var(--team)" fill-opacity=".25" stroke="var(--team)" stroke-width="1.5"/></svg>In progress</li>' : [])
     .concat(chart.bars.some(b => !b.row) ? '<li>Gap: not in the EuroLeague</li>' : []).join('') : '';
   const lead = (chart ? 'Each bar is the rating of one season. Open a season from its bar or its row. ' : '') + (club.best.length ? '' : RATING_NOTE + '.');
@@ -167,7 +169,8 @@ function seasonsCard(club) {
     + (chart ? '<div class="cl-chart" id="cl-chart"></div><ul class="cl-legend">' + legend + '</ul>' : '')
     + table([['Season', 1], ['W–L'], ['Finish', 1], ['Place', 1], ['Rating'], ['Playoffs'], ['Coach', 1], ['Best player', 1]],
       club.seasons.map(r => seasonRow(club, r)).join(''))
-    + '<p class="cl-note">Place = in the regular season. Playoffs include the Final Four. Best player = the highest total PIR for the club that season.</p>');
+    + '<p class="cl-note">Place = in the regular season. Playoffs include the Final Four. Best player = the highest total PIR for the club that season.'
+    + (fourThen ? ' ' + seasonLabel(SERIES_FINAL) + ' had no Final Four: a semifinal of that season counts as one.' : '') + '</p>');
 }
 
 /* The rating chart, drawn at the real width of its box so text keeps its size. Decoration for screen readers: the table has the same numbers and links. */
@@ -204,7 +207,7 @@ function drawChart(club) {
     a.addEventListener('pointerenter', e => {
       if (e.pointerType === 'touch') return;
       const b = data.bars[+a.dataset.i];
-      tip.innerHTML = '<b>' + C.season(b.season) + '</b>' + C.finishText(b.finish, b.row.reached) + ', ' + C.wl(b.row.w, b.row.l)
+      tip.innerHTML = '<b>' + C.season(b.season) + '</b>' + C.finishText(b.finish, b.row.reached, b.season) + ', ' + C.wl(b.row.w, b.row.l)
         + (b.rating == null ? '' : '<br>Rating ' + C.signed(b.rating) + ', ' + C.rankText(b.row));
       tip.hidden = false;
       const mid = LEFT + band * (+a.dataset.i + 0.5), w = tip.offsetWidth;
@@ -232,12 +235,18 @@ function leadersTable(key) {
 
 function recordsCard(club) {
   const r = C.recordRows(club.records);
-  const game = (g, score) => '<a class="game" href="' + esc(C.replayUrl(g)) + '">' + (score ? C.wl(g.score[0], g.score[1]) + ' ' : '') + 'vs ' + esc(teamName(g.opp)) + ', ' + C.date(g.date) + '</a>';
+  const game = (g, score) => {
+    const text = (score ? C.wl(g.score[0], g.score[1]) + ' ' : '') + 'vs ' + esc(teamName(g.opp)) + ', ' + C.date(g.date);
+    return hasReplay(g.season) ? '<a class="game" href="' + esc(C.replayUrl(g)) + '">' + text + '</a>' : '<span class="game">' + text + '</span>';
+  };
+  const games = r.team.concat(r.players).map(x => x.game);
+  const opens = games.every(g => hasReplay(g.season)) ? ' Each game opens in Replay.'
+    : games.some(g => hasReplay(g.season)) ? ' Games from ' + seasonLabel(FIRST_PBP_SEASON) + ' on open in Replay.' : '';
   const li = (label, value, detail) => '<li><span class="what">' + label + '</span><span class="val">' + value + '</span>' + detail + '</li>';
   const team = r.team.map(x => li(x.label, x.value, '<div>' + game(x.game, x.showScore) + '</div>')).join('')
     + r.runs.map(x => li(x.label, x.value, '<div><span class="game">' + x.detail + '</span></div>')).join('');
   const players = r.players.map(x => li(x.label, x.value, '<div class="who">' + playerLink(x) + '</div><div>' + game(x.game, false) + '</div>')).join('');
-  return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.SINCE + '. Each game opens in Replay.</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
+  return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.SINCE + '.' + opens + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
     + '</ul></div><div><h3>Players</h3><ul class="cl-rec">' + players + '</ul></div></div>'
     + (club.seasons.some(s => s.finish === 'expelled') ? '<p class="cl-note">Player totals and player records include the games that were annulled; team records do not.</p>' : ''));
 }
@@ -274,11 +283,12 @@ const ANNULLED = 'Includes games that were later annulled.';   // the lineup and
 /* Finish, coaches and playoff series, then whatever needs explaining about the season. */
 function factsCard(d) {
   const r = d.row, item = (label, body) => '<div><dt>' + label + '</dt><dd>' + body + '</dd></div>';
-  const coaches = r.coaches.map(c => '<span>' + coachLink(c) + ' ' + C.wl(c.w, c.gp - c.w) + '</span>').join('');
+  const list = C.coachList(r);
+  const coaches = list.map(c => '<span>' + coachLink(c) + ' ' + C.wl(c.w, c.gp - c.w) + '</span>').join('');
   const series = C.seriesRows(d.season, d.series, d.games)
     .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
   const notes = C.seasonNotes(r, teamName(d.code)).concat(C.uncoachedText(r.gp, r.coaches) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
-  return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(r.coaches.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
+  return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(list.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
     + (series ? item('Playoff series', series) : '') + '<div id="cl-awards" hidden></div></dl><p class="cl-note" id="cl-greatest" hidden></p><p class="cl-note" id="cl-local" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
 }
 
@@ -379,10 +389,10 @@ async function fillLocal(d) {
 
 /* `season` is one the club played. Waits for the season's own file only; rotation and lineups fill in when they arrive. */
 async function renderSeason(club, season) {
-  setHead({ title: teamName(club.code) + ' ' + C.season(season), sub: C.finishText(club.seasons.find(r => r.season === season).finish), team: club.code });
+  setHead({ title: teamName(club.code) + ' ' + C.season(season), sub: C.finishText(club.seasons.find(r => r.season === season).finish, null, season), team: club.code });
   const d = await fetchJSON(CL_DIR + club.code + '/' + season + '.json');
   const note = C.hasAnnulled(d.games) ? ANNULLED : '';
-  $('cl-sub').textContent = C.finishText(d.row.finish, d.row.reached);
+  $('cl-sub').textContent = C.finishText(d.row.finish, d.row.reached, season);
   if (SeasonLinks.url(season)) {
     $('cl-season').innerHTML = SeasonLinks.link(season, 'The ' + esc(C.season(season)) + ' season, all clubs &rarr;', 'cl-season-link');
     $('cl-season').hidden = false;
@@ -390,10 +400,12 @@ async function renderSeason(club, season) {
   $('cl-body').innerHTML = topRow(C.url(club.code), teamName(club.code), steps(d.prev, d.next, s => C.url(club.code, s))) + tilesHtml(C.seasonTiles(d.row)) + factsCard(d) + rosterCard(d)
     + '<section class="cl-card" id="cl-moves" aria-labelledby="cl-moves-h" hidden></section>' + statsCard(d)
     + '<div class="stat-card cl-rot" id="cl-rotation" hidden></div><section class="cl-card" id="cl-lineups" aria-labelledby="cl-lineups-h" hidden></section>' + gamesCard(d);
-  RotationHeatCard.mount($('cl-rotation'), {
-    team: club.code, season, picker: false, heading: 2, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
-  });
-  fillLineups(d, note);
+  if (hasReplay(season)) {   // rotations and lineups come from the play-by-play, as replays do
+    RotationHeatCard.mount($('cl-rotation'), {
+      team: club.code, season, picker: false, heading: 2, note, names: new Map(d.roster.map(p => [p.code, p.name])), played: d.games.length,
+    });
+    fillLineups(d, note);
+  }
   fillPlace(d);
   fillLocal(d);
   Moves.clubSeason(club.code, season).then(entry => fillMoves(entry, season));
@@ -401,10 +413,10 @@ async function renderSeason(club, season) {
 }
 
 function showUnknownClub() {
-  setHead({ title: 'Club not found', sub: 'Every EuroLeague club since 2007-08' });
+  setHead({ title: 'Club not found', sub: 'Every EuroLeague club ' + C.SINCE });
   $('cl-body').innerHTML = ErrorState.html({
     title: 'We don’t have this club',
-    text: 'The link may be old or mistyped. The list has every club with a EuroLeague game since 2007-08.',
+    text: 'The link may be old or mistyped. The list has every club with a EuroLeague game ' + C.SINCE + '.',
     actions: [{ label: 'See all clubs', href: C.url() }],
   });
 }
@@ -414,7 +426,7 @@ function showUnknownSeason(club) {
   setHead({ title: name, sub: 'Season not found', team: club.code });
   $('cl-body').innerHTML = topRow(C.url(club.code), name) + ErrorState.html({
     title: 'We don’t have this season',
-    text: 'Either ' + name + ' did not play in the EuroLeague then, or the link is mistyped. The club page lists every season it played since 2007-08.',
+    text: 'Either ' + name + ' did not play in the EuroLeague then, or the link is mistyped. The club page lists every season it played ' + C.SINCE + '.',
     actions: [{ label: 'See ' + name, href: C.url(club.code) }],
   });
 }
