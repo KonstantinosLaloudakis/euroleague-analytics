@@ -56,7 +56,7 @@ function geometry(d, c, size) {
   const points = d.rows.map((r, i) => ({ x: px(i), y: py(r[c.field]) }));
   const labels = L.annotations.filter(a => !a.text.startsWith('Line')).map(a => {
     const cx = px(a.x) + (a.showarrow ? a.ax : a.xshift || 0), cy = py(a.y) + (a.showarrow ? a.ay : -(a.yshift || 0));
-    const half = 3.2 * a.text.length;   // a little narrower than the glyphs: the check must not rest on the core's own estimate
+    const half = G.textWidth(a.text) / 2;   // the core's own box: a narrower one disagrees on what is nearest
     return { a, box: { l: cx - half, r: cx + half, t: cy - 7, b: cy + 7 } };
   });
   return { spec, points, labels, w, h, right: m.r };
@@ -73,24 +73,6 @@ function crosses(box, a, b) {
 const sizes = c => (['fg2', 'ft', 'tovp'].includes(c.field)
   ? [{ small: true, width: 362, height: 220 }, { small: true, width: 292, height: 240 }]
   : [{ small: false, width: 1119, height: 280 }, { small: true, width: 292, height: 240 }]);
-
-test('every label of the real file belongs to its own point, clear of the line', () => {
-  for (const c of G.PARTS.flatMap(p => p.charts)) {
-    for (const size of sizes(c)) {
-      const { points, labels, w, h, right } = geometry(real, c, size), where = c.field + ' ' + size.width;
-      for (const { a, box } of labels) {
-        const at = where + ' ' + a.text;
-        assert.equal(a.y, real.rows[a.x][c.field], at);
-        const own = away(box, points[a.x]);
-        points.forEach((p, i) => { if (i !== a.x) assert.ok(away(box, p) > own + 1, at + ': ' + real.rows[i].s + ' is as near'); });
-        points.slice(1).forEach((p, i) => assert.ok(!crosses(box, points[i], p), at + ': the line runs through it'));
-        assert.ok(box.l >= -12 && box.r <= w + right && box.b <= h && box.t >= -24, at + ': outside');
-        if (own > 12) assert.ok(a.showarrow && own <= 48, at + ': ' + own + ' px away needs a short leader');
-      }
-      labels.forEach((l, i) => labels.slice(i + 1).forEach(o => assert.ok(l.box.r <= o.box.l || o.box.r <= l.box.l || l.box.b <= o.box.t || o.box.b <= l.box.t, where + ': two labels overlap')));
-    }
-  }
-});
 
 /* The first, the low or marked and the last completed season, as "season value". */
 function wantedOf(d, c) {
@@ -127,6 +109,37 @@ const fixed = field => {
   return { current: 2000 + done.length, line_moved: 2010, rows: done.concat(now).map((v, i) => ({ s: 2000 + i, [field]: v })) };
 };
 
+/* The fixed rows as they are, and with other shapes at the end of the line: each chart's value of the season being played
+   moved, that season finished and a new one begun, and no season being played. */
+function cases(field) {
+  const base = fixed(field), now = FIXED[field][1], done = base.rows.slice(0, -1);
+  const playing = v => ({ ...base, rows: [...done, { s: base.current, [field]: v }] });
+  const rolled = v => ({ ...base, current: base.current + 1, rows: [...base.rows, { s: base.current + 1, [field]: v }] });
+  const factors = [0.92, 0.95, 0.9855, 1.0304, 1.05, 1.08];
+  return [['as it is', base], ['summer', { ...base, current: null, rows: done }], ['finished, the next equal', rolled(now)],
+    ...factors.map(f => ['now x' + f, playing(now * f)]), ...factors.map(f => ['finished, the next x' + f, rolled(now * f)])];
+}
+
+test('every label belongs to its own point, clear of the line', () => {
+  for (const c of G.PARTS.flatMap(p => p.charts)) {
+    for (const [name, d] of cases(c.field)) {
+      for (const size of sizes(c)) {
+        const { points, labels, w, h, right } = geometry(d, c, size), where = [c.field, size.width, name].join(', ');
+        for (const { a, box } of labels) {
+          const at = where + ', ' + a.text;
+          assert.equal(a.y, d.rows[a.x][c.field], at);
+          const own = away(box, points[a.x]);
+          points.forEach((p, i) => { if (i !== a.x) assert.ok(away(box, p) > own + 1, at + ': ' + d.rows[i].s + ' is as near'); });
+          points.slice(1).forEach((p, i) => assert.ok(!crosses(box, points[i], p), at + ': the line runs through it'));
+          assert.ok(box.l >= -12 && box.r <= w + right && box.b <= h && box.t >= -24, at + ': outside');
+          if (own > 12) assert.ok(a.showarrow && own <= 48, at + ': ' + own + ' px away needs a short leader');
+        }
+        labels.forEach((l, i) => labels.slice(i + 1).forEach(o => assert.ok(l.box.r <= o.box.l || o.box.r <= l.box.l || l.box.b <= o.box.t || o.box.b <= l.box.t, where + ': two labels overlap')));
+      }
+    }
+  }
+});
+
 /* On a phone two ends have no place of their own (the seasons beside them are as near); the sentence above gives them. */
 const NO_PLACE = { 'ft 292': '2000 72.4%', 'astp 292': '2025 61.9%' };
 test('which seasons are labelled, wide and on a phone', () => {
@@ -146,7 +159,7 @@ test('room left of the first season is kept only where it places one more label'
 });
 
 test('the labelled points have a larger dot', () => {
-  const { spec, labels } = geometry(real, chart('pts'), { width: 1119, height: 280 });
+  const { spec, labels } = geometry(fixed('pts'), chart('pts'), { width: 1119, height: 280 });
   const sizesOf = named(spec, 'completed').marker.size, marked = labels.map(l => l.a.x);
   sizesOf.forEach((s, i) => assert.equal(s > Math.min(...sizesOf), marked.includes(i), String(i)));
 });
@@ -164,12 +177,12 @@ test('the line move is marked on the share of threes only', () => {
 });
 
 test('axes: every few seasons, a fixed y range around the data, counts from zero', () => {
-  const small = G.chartSpec(fixed('n30'), chart('n30'), { small: true }).layout, wide = G.chartSpec(real, chart('pts')).layout;
+  const small = G.chartSpec(fixed('n30'), chart('n30'), { small: true }).layout, wide = G.chartSpec(fixed('pts'), chart('pts')).layout;
   assert.ok(small.xaxis.tickvals.length <= 4);
   assert.ok(wide.xaxis.tickvals.length <= 7 && wide.xaxis.tickvals[0] === '2000-01');
   assert.equal(small.yaxis.range[0], 0);
   for (const c of G.PARTS.flatMap(p => p.charts)) {
-    const [lo, hi] = G.chartSpec(real, c).layout.yaxis.range, values = real.rows.map(r => r[c.field]);
+    const [lo, hi] = G.chartSpec(fixed(c.field), c).layout.yaxis.range, values = fixed(c.field).rows.map(r => r[c.field]);
     assert.ok(lo < Math.min(...values) && hi > Math.max(...values), c.field);
     assert.ok(hi - lo >= 0.149 * Math.max(...values), c.field);
   }

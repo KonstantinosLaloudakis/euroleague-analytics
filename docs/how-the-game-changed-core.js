@@ -210,7 +210,7 @@
       cells: COLUMNS.map(c => (c.field === 'gp' ? String(r.gp) : one(r[c.field]))) }));
   }
 
-  const api = { PARTS, COLUMNS, headTiles, chartSpec, tableRows };
+  const api = { PARTS, COLUMNS, headTiles, chartSpec, tableRows, textWidth };
   if (typeof window !== 'undefined') window.GameChangedCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();
