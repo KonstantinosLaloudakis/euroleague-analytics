@@ -125,10 +125,10 @@
       + (r.b === 1 ? ', the most ' + since : '') + '.';
   }
 
-  /* What a filtered list's first team is the best of; '' without a filter. */
   /* This list's first season is its own: build_greatest_teams.py. */
   const sinceOf = data => 'since ' + C.season(data.seasons[0]);
 
+  /* What a filtered list's first team is the best of; '' without a filter. */
   function scopeSentence(state, data) {
     if (!state.team && !state.era) return '';
     const when = !state.era ? sinceOf(data)

@@ -330,6 +330,13 @@ def test_coaches_in_stopped_and_expelled_seasons():
         assert clubs.coaches_at(both, 'CSK')[0]['finish'] == 'rs'
 
 
+def test_a_finish_reached_only_in_the_season_with_a_final_series_says_so():
+    early = games([('AAA', 'BBB', 1, 'TS', 'X'), ('AAA', 'BBB', 1, 'TS', 'Y')], 2000)
+    tg = join(early, games([('AAA', 'BBB', 1, 'TS', 'Y'), ('AAA', 'BBB', 1, 'RS', 'X')], 2003))
+    x, y = sorted(clubs.coaches_at(tg, 'AAA'), key=lambda c: c['code'])
+    assert x['finish_season'] == 2000 and 'finish_season' not in y
+
+
 # ── before 2007-08 ──
 
 def test_earlier_titles():

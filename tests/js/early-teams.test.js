@@ -131,7 +131,7 @@ test('clubs page: records before 2007-08 are text, the lead says which games ope
   assert.doesNotMatch(rec, /replay\.html\?season=200[0-6]&/);
   assert.match(rec, /<span class="game">/);
   assert.match(rec, /since 2000-01\./);
-  assert.match((await clubs('?team=VIR&season=2000')).body, /Semifinal/);
+  assert.equal((await clubs('?team=FOR&season=2000')).sub, 'Semifinals');
   const oly = await clubs('?team=OLY');
   assert.match(oly.body, /Totals for this club since 2000-01/);
 });
@@ -148,6 +148,29 @@ test('clubs page: an old season asks for no rotation or lineup file', async () =
 test('clubs page: a season the club did not play is a plain not found', async () => {
   const p = await clubs('?team=ULK&season=2004');
   assert.match(p.body, /We don’t have this season[\s\S]*since 2000-01/);
+});
+
+const bestOf = (club, name) => {
+  const c = json('clubs/' + club + '.json').coaches.find(x => x.name === name);
+  return C.finishText(c.finish, c.reached, C.coachFinishSeason(c));
+};
+
+test('clubs: a coach whose best finish was reached only in 2000-01 has its words', () => {
+  assert.equal(bestOf('AEK', 'Dusan Ivkovic'), 'Semifinals');
+  assert.equal(bestOf('FOR', 'Carlo Recalcati'), 'Semifinals');
+  assert.equal(bestOf('PER', 'Argyris Pedoulakis'), 'Round of 16');
+  assert.equal(bestOf('ZAL', 'Algirdas Brazys'), 'Round of 16');      // coached there again, without reaching it
+  assert.equal(bestOf('BAR', 'Aito Garcia Reneses'), 'Top 16');       // reached again in 2001-02
+});
+
+test('clubs page: the Coaches table and an old roster', async () => {
+  const card = (await clubs('?team=AEK')).body.split('<section ').find(s => s.includes('cl-coaches-h'));
+  const ivkovic = card.split('<tr').find(r => r.includes('Dusan Ivkovic'));
+  assert.match(text('<tr' + ivkovic), /Semifinals/);
+  assert.doesNotMatch(text('<tr' + ivkovic), /Final Four/);
+  const note = /Impact and wins start in 2007-08\./;
+  assert.match((await clubs('?team=VIR&season=2000')).body, note);
+  assert.doesNotMatch((await clubs('?team=OLY&season=2012')).body, note);
 });
 
 /* ---------- Coaches ---------- */

@@ -160,7 +160,7 @@ function seasonsCard(club) {
   const chart = C.chart(club.seasons);
   const has = f => club.seasons.some(r => r.finish === f);
   const word = f => C.finishText(f, null, C.onlySeriesFinal(club.seasons.filter(r => r.finish === f)) ? SERIES_FINAL : null);
-  const fourThen = club.seasons.some(r => r.season === SERIES_FINAL && ['ff', 'final', 'title'].includes(r.reached));
+  const fourThen = club.seasons.some(r => r.season === SERIES_FINAL && C.FOUR.includes(r.reached));
   const legend = chart ? LEGEND.filter(has).map(f => '<li>' + markSvg(f) + word(f) + '</li>')
     .concat(has('playing') ? '<li><svg class="cl-mark" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-5.5" width="8" height="11" rx="2" fill="var(--team)" fill-opacity=".25" stroke="var(--team)" stroke-width="1.5"/></svg>In progress</li>' : [])
     .concat(chart.bars.some(b => !b.row) ? '<li>Gap: not in the EuroLeague</li>' : []).join('') : '';
@@ -254,7 +254,7 @@ function recordsCard(club) {
 function coachesCard(club) {
   if (!club.coaches.length) return '';
   const body = club.coaches.map(c => '<tr><td class="l">' + coachLink(c) + '</td><td>' + c.seasons + '</td><td>' + (c.gp ? C.wl(c.w, c.l) : '–') + '</td><td>' + C.pctTxt(c.gp ? c.w / c.gp : null) + '</td>'
-    + '<td class="l">' + finishHtml(c) + '</td></tr>').join('');
+    + '<td class="l">' + finishHtml({ finish: c.finish, reached: c.reached, season: C.coachFinishSeason(c) }) + '</td></tr>').join('');
   return card('cl-coaches-h', 'Coaches', table([['Coach', 1], ['Seasons'], ['W–L'], ['Win %'], ['Best finish', 1]], body)
     + '<p class="cl-note">Most games first. Each game goes to the head coach the league lists for it, who was sometimes missing on the night. '
     + C.uncoachedText(club.totals.gp, club.coaches) + '</p>');
@@ -299,6 +299,7 @@ function rosterCard(d) {
   return card('cl-roster-h', 'Roster', table([['Player', 1]].concat(C.ROSTER.map(([, label]) => [label])), body, 'cl-roster')
     + '<p class="cl-note">Averages per game, most total minutes first. Impact = points added per 100 possessions compared with an average player; wins = wins added. '
     + '<a href="about.html#impact">How impact works</a>.'
+    + (hasReplay(d.season) ? '' : ' Impact and wins start in ' + C.season(FIRST_PBP_SEASON) + '.')
     + (shared ? ' Season total: the player also played for another club that season, and the number covers both.' : '')
     + (C.hasAnnulled(d.games) ? ' Player numbers include the games that were later annulled, as on the Careers pages.' : '') + '</p>');
 }

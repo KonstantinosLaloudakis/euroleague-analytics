@@ -210,7 +210,7 @@ function headerCard(p) {
   const c = p.career;
   const atLeast = n => co.rows.filter(r => r.gp >= n).length;
   const ranked = atLeast(co.index.min_rank);
-  const fourThen = p.seasons.some(s => s.season === SERIES_FINAL && ['ff', 'final', 'title'].includes(s.finish));
+  const fourThen = p.seasons.some(s => s.season === SERIES_FINAL && ClubsCore.FOUR.includes(s.finish));
   return '<section class="co-card" aria-label="Career record"><ul class="co-teams">'
     + p.teams.map(t => '<li>' + logo(t, 28) + esc(teamName(t)) + '</li>').join('') + '</ul>'
     + '<ul class="hon-chips co-honours" id="co-honours" aria-label="Honours" hidden></ul><div class="co-tiles">'

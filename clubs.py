@@ -9,7 +9,7 @@ import pandas as pd
 import coach_pages
 from coach_pages import PLAYOFFS, STAGES
 from player_games import unknown_starters
-from season_formats import LAST_TOP16
+from season_formats import LAST_TOP16, SERIES_FINAL
 
 # The league expelled these clubs and annulled all their results. Their games are left out of every team result and
 # kept in player totals, so those agree with the Careers pages.
@@ -240,7 +240,8 @@ def coaches_at(tg, team, current=None, playing=()):
     """The club's head coaches, most games first: [{code, seasons, gp, w, l, finish, reached}].
 
     `seasons` = how many; `finish` = the best finish with the club, from the coach's own games; `reached` = the furthest
-    stage of those games, also in a season in progress. Annulled games are left out, except that a season in which the
+    stage of those games, also in a season in progress. `finish_season` = SERIES_FINAL where a Top 16 or Final Four finish
+    was reached only in that season, which had its own words for them. Annulled games are left out, except that a season in which the
     club itself was expelled counts as a season. current, playing: as in `season_rows`; only the coach of the club's
     latest game (with a known coach) is still playing."""
     mine = tg[tg['team'] == team]
@@ -250,12 +251,14 @@ def coaches_at(tg, team, current=None, playing=()):
     for code, g in mine.groupby('coach'):
         valid = counted(g)
         w, l = _wl(valid)
-        finishes = [_finish(int(s), team, stage, current, playing if code in now else ())
+        finishes = [(int(s), _finish(int(s), team, stage, current, playing if code in now else ()))
                     for s, stage in g.groupby('season')['stage'].max().items()]
         # of a full season and a stopped one with the same rank, the full one
-        out.append({'code': code, 'seasons': g['season'].nunique(), 'gp': len(valid), 'w': w, 'l': l,
-                    'finish': max(finishes, key=lambda f: (ORDER[f], f != 'stopped')),
+        best = max((f for _, f in finishes), key=lambda f: (ORDER[f], f != 'stopped'))
+        out.append({'code': code, 'seasons': g['season'].nunique(), 'gp': len(valid), 'w': w, 'l': l, 'finish': best,
                     'reached': None if valid.empty else STAGES[valid['stage'].max()]})
+        if best in ('ts', 'ff') and {s for s, f in finishes if f == best} == {SERIES_FINAL}:
+            out[-1]['finish_season'] = SERIES_FINAL
     return sorted(out, key=lambda c: (-c['gp'], -c['w'], c['code']))
 
 

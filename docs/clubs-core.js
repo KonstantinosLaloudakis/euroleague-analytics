@@ -89,6 +89,9 @@
     return (year === K.SERIES_FINAL && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
   }
 
+  /* The season a coach of a club file reached the best finish in, when its words are that season's (clubs.coaches_at). */
+  const coachFinishSeason = coach => coach.finish_season || null;
+
   /* Are these rows all of the season with a final series? Then a word for them is that season's. */
   const onlySeriesFinal = rows => rows.length > 0 && rows.every(r => r.season === K.SERIES_FINAL);
   const FOUR = ['ff', 'final', 'title'];   // reached the last four
@@ -397,7 +400,7 @@
 
   const api = {
     SINCE, DEFAULT_SORT, LEADERS, parseQuery, url, replayUrl, season, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
-    finishText, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
+    FOUR, finishText, coachFinishSeason, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;
