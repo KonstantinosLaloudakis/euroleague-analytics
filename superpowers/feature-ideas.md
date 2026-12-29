@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **The SuproLeague of 2000-01** (2026-12-29, branch `feat/suproleague`, not yet published): the season's second top
+- **The SuproLeague of 2000-01** (2026-12-29, published): the season's second top
   competition from FIBA's history pages (213 games, 20 clubs) in careers, records, the Game Finder, clubs, a season
   page and playoffs of its own, awards and head-to-head, always marked. 1991-92 to 1999-2000 from the same source
   stays a later idea. Spec: `superpowers/specs/2026-12-29-suproleague-design.md`.
