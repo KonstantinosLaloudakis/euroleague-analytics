@@ -226,7 +226,7 @@ test('season page 2000-01: its words, its note and its playoffs', async () => {
   assert.match(p.body, /<h3>Round of 16<\/h3>[\s\S]*<h3>Quarterfinals<\/h3>/);
   assert.match(text(p.body), /Semifinals/);
   assert.doesNotMatch(p.body.split('<section ').find(s => s.includes('sn-standings-h')), /Final Four|Top 16/);
-  assert.match(p.body, /Points a game: regular season only/);
+  assert.match(p.body, /Points a game and the three-point share: regular season only\.</);
   assert.doesNotMatch(p.body, /Pace page|replay\.html/);
   assert.deepEqual(p.errors, []);
 });
@@ -234,7 +234,7 @@ test('season page 2000-01: its words, its note and its playoffs', async () => {
 test('season page: a forfeit is said, with its clubs and score', async () => {
   const p = await seasons('?season=2003');
   assert.match(text(p.body), /Maccabi Tel Aviv was awarded a forfeit against Valencia Basket , 20–0\. It counts in the official standings, but in no record, rating or streak\./);
-  assert.match(p.body, /Points a game: regular season and Top 16 only/);
+  assert.match(p.body, /Points a game and the three-point share: regular season and Top 16 only\.</);
   assert.match((await seasons('?season=2012')).body, /Pace page/);
   assert.match((await seasons('?season=1999')).body, /since 2000-01/);
 });

@@ -325,7 +325,7 @@ function leagueView(clock) {
         { label: 'Points per shot', color: cp, pts: Q.trendSeries(ix, 'pts_per_shot') },
         { label: 'Expected points per shot', color: cx, pts: Q.trendSeries(ix, 'xpts_per_shot') },
       ], dec))
-    + card('Three-point share of shots', 'The share of field-goal attempts that were threes.',
+    + card('Three-point share of shots', 'The share of field-goal attempts that were threes, every game counted, playoffs too.',
       lineChart(w, [{ label: 'Three-point share', color: cg, pts: Q.trendSeries(ix, 'three_share') }], pc))
     + card('Rim and mid-range share of shots', 'Rim: twos within 1.5 m of the basket. Mid-range: all other twos.',
       lineChart(w, [

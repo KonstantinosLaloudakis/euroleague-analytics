@@ -10,6 +10,7 @@ import build_seasons as bs
 import clubs
 from season_config import COMPLETED_SEASONS
 from tests.test_build_clubs import coach_file, game, put, schedule, write
+from tests.test_build_league_history import totals
 
 DATA = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
 POINTS = {'AAA': 90, 'BBB': 85, 'CCC': 80, 'DDD': 70}
@@ -60,6 +61,7 @@ def root(tmp_path, monkeypatch):
     write(tmp_path, 2020, regular(2020))
     for s in (2016, 2017, 2018, 2020):
         coach_file(tmp_path, s, 16)
+        totals(tmp_path, s, regular(s) + (after(s, SEMIS + LAST) if s != 2020 else []))
         put(data / 'impact' / f'{s}.json', {'rows': [{'code': 'BBB0', 'rapm': 4.5, 'wins': 1.25, 'q': True}]})
     put(tmp_path / 'data_cache' / 'final_standings.json', {str(s): {'RS': [
         {'group': 'Regular Season', 'pos': i, 'code': t, 'w': 8 - 2 * i, 'l': 2 * i - 2} for i, t in enumerate(POINTS, 1)]}
@@ -100,6 +102,7 @@ def test_an_early_season_has_no_impact_leaders_and_no_warning(root, monkeypatch,
         monkeypatch.setattr(module, 'BOX_SEASONS', [2006, 2016, 2020])
     write(root, 2006, regular(2006) + after(2006, SEMIS + LAST))
     coach_file(root, 2006, 16)
+    totals(root, 2006, regular(2006) + after(2006, SEMIS + LAST))
     put(root / 'docs' / 'data' / 'series' / '2006.json', {'season': 2006, 'series': FINAL_FOUR})
     table = json.loads((root / 'data_cache' / 'final_standings.json').read_text(encoding='utf-8'))
     put(root / 'data_cache' / 'final_standings.json', {**table, '2006': table['2016']})
@@ -322,6 +325,17 @@ def test_only_a_completed_season_may_fail_the_refresh(root, capsys, season, code
 def test_current_season_without_coach_codes_still_builds(root):
     (root / 'data_cache' / 'coaches_2020.json').unlink()
     assert bs.main([]) == 0 and read(root, 2020)['ratings']
+
+
+@pytest.mark.parametrize('text', [None, '{', '{"cols": [], "games": []}'])
+def test_a_season_without_readable_totals_has_no_three_point_share(root, capsys, text):
+    path = root / 'data_cache' / 'team_totals_2017.json'
+    path.unlink() if text is None else path.write_text(text, encoding='utf-8')
+    assert bs.main([]) == 0
+    out_text = capsys.readouterr().out
+    assert 'WARNING 2017: no three-point share' in out_text and 'team_totals_2017.json' in out_text
+    assert read(root, 2017)['trend']['fg3_rate'] == {'v': None, 'prev': 33.33333, 'diff': None}
+    assert read(root, 2018)['trend']['fg3_rate'] == {'v': 33.33333, 'prev': None, 'diff': None}
 
 
 @pytest.mark.parametrize('content', [None, '', '[]', '{"rounds": {"1": [{"team": 1}]}}'])

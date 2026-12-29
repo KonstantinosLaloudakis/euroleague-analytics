@@ -315,11 +315,11 @@ test('every season on disk renders without a gap', async () => {
 test('the league card says which games each number counts, the Top 16 only where there was one', async () => {
   const note = async (q, files) => textOf(cardOf((await open(q, files)).body, 'sn-league-h'));
   for (const s of [2007, 2012]) {
-    assert.match(await note('?season=' + s), /Pace and points a game as on the Pace page : regular season and Top 16 only\. The three-point share counts every game\./);
+    assert.match(await note('?season=' + s), /Pace, points a game and the three-point share: regular season and Top 16 only\. Pace and points a game are those of the Pace page \./);
   }
   for (const [q, files] of [['?season=2016'], ['?season=2021'], ['?season=2012', unfinished(2012, d => { d.format.top16 = false; })]]) {
     const t = await note(q, files);
-    assert.match(t, /Pace and points a game as on the Pace page : regular season only\. The three-point share counts every game\./, q);
+    assert.match(t, /Pace, points a game and the three-point share: regular season only\. Pace and points a game are those of the Pace page \./, q);
     assert.doesNotMatch(t, /Top 16/);
   }
 });

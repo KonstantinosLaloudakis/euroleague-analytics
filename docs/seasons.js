@@ -225,8 +225,8 @@ function leagueCard(d) {
   const part = now && Object.values(d.trend).some(t => t.diff != null)
     ? '<p class="cl-note">This season’s numbers come from games played so far and are compared with ' + esc(C.season(d.season - 1)) + ', counted the same way.</p>' : '';
   return card('sn-league-h', now ? 'The league so far' : 'The league that season', tilesHtml(tiles) + part
-    + '<p class="cl-note">' + (d.season < FIRST_PBP_SEASON ? 'Points a game: regular season ' : 'Pace and points a game as on the <a href="pace.html">Pace page</a>: regular season ')
-    + (d.format.top16 ? 'and Top 16 ' : '') + 'only. The three-point share counts every game.</p>');
+    + '<p class="cl-note">' + (d.season < FIRST_PBP_SEASON ? 'Points a game' : 'Pace, points a game') + ' and the three-point share: regular season '
+    + (d.format.top16 ? 'and Top 16 ' : '') + 'only.' + (d.season < FIRST_PBP_SEASON ? '' : ' Pace and points a game are those of the <a href="pace.html">Pace page</a>.') + '</p>');
 }
 
 function showSeason(d) {

@@ -1,6 +1,7 @@
 """Build the season pages: one file per EuroLeague season with games, and the index.
 
-Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (as build_clubs.py does), data_cache/final_standings.json,
+Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (as build_clubs.py does), data_cache/team_totals_{S}.json,
+        data_cache/final_standings.json,
         standings_{S}.json (current season), schedule_{S}.json, docs/data/series/{S}.json, docs/data/impact/{S}.json
         (seasons with play-by-play only),
         docs/data/current/pace.json (from calculate_game_records.py), dashboard.json (archived and current: numbering of the
@@ -12,7 +13,7 @@ Writes: docs/data/season_pages/index.json, docs/data/season_pages/{S}.json
 Every season is read on each run; files are rewritten only when their bytes change. The rules are those of build_clubs.py,
 so both pages always show the same: a completed season without box scores or coach codes is an error (exit 1, nothing
 written), and here also one without a final, except the stopped season. Trouble with the current season keeps the old files (a
-message, exit 0). A missing standings, series, impact or pace file only leaves gaps (a warning).
+message, exit 0). A missing standings, series, impact, pace or team totals file only leaves gaps (a warning).
 
 In the files: `score` of a final is [winner's, loser's]; `summary` has {t:CODE} and {p:code} tokens, and every player in it
 is in leaders.pts; `min_gp` = the games a player needs to be in `leaders`.
@@ -27,6 +28,7 @@ import player_games
 import season_story
 import seasons
 import series_history
+import team_totals
 from page_data import (DATA_DIR, load_games, load_impact, load_schedule, load_series, load_standings, read_json,
                        replay_check, write_files)
 from season_config import BOX_SEASONS, CURRENT_SEASON
@@ -54,6 +56,21 @@ def forfeits(season, cache_dir):
     return found
 
 
+def load_totals(played, cache_dir):
+    """`team_totals.frame` of the seasons; one without a readable file has no three-point share, with a warning."""
+    frames = []
+    for s in played:
+        try:
+            found = team_totals.read(s, cache_dir)
+            problem = f'{team_totals.path(s, cache_dir)} has no games'
+        except ValueError as e:
+            found, problem = team_totals.frame([]), str(e)
+        if found.empty:
+            print(f'WARNING {s}: no three-point share; {problem}')
+        frames.append(found)
+    return team_totals.joined(frames)
+
+
 def check_finals(played, status, finals):
     """Raises ValueError (`seasons` = where) for a season that is over but has no final."""
     missing = [s for s in played if status[s] == 'done' and s not in finals]
@@ -75,6 +92,7 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     rows = clubs.season_rows(tg, tables, CURRENT_SEASON, playing)
     pace = read_json(os.path.join(data_dir, 'current', 'pace.json'), _league, [])
     replay = replay_check(data_dir, CURRENT_SEASON)
+    totals = load_totals(played, cache_dir)
 
     files, index = {}, []
     for i, s in enumerate(played):
@@ -103,7 +121,7 @@ def build(pg, codes, schedule, cache_dir, data_dir):
                 'scorers': seasons.scorers(pg, tg, s), 'regular': clubs.regular_records(tg, s)}),
             'standings': seasons.standings(s, tables, rows), 'series': lines, 'ratings': seasons.ratings(s, rows),
             'min_gp': seasons.min_gp(tg, s), 'leaders': leaders, 'best_games': best_games,
-            'trend': seasons.trend(s, pace, pg), 'notes': seasons.notes(s, rows, forfeits(s, cache_dir))}
+            'trend': seasons.trend(s, pace, pg, totals), 'notes': seasons.notes(s, rows, forfeits(s, cache_dir))}
         index.append(row)
     files['index.json'] = {'season': played[-1], 'current': CURRENT_SEASON if CURRENT_SEASON in played else None,
                            'seasons': index[::-1]}

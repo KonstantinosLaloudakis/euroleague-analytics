@@ -14,8 +14,6 @@ import argparse
 import os
 import sys
 
-import pandas as pd
-
 import clubs
 import coach_pages
 import league_history
@@ -33,17 +31,8 @@ def _league(d):
 
 
 def load_totals(cache_dir):
-    """`team_totals.frame` of all seasons; a ValueError about a file that cannot be read has its season in `seasons`."""
-    frames = []
-    for s in BOX_SEASONS:
-        try:
-            frames.append(team_totals.frame([s], cache_dir))
-        except (ValueError, KeyError, TypeError, AttributeError) as e:
-            error = ValueError(f'{team_totals.path(s, cache_dir)} is not readable ({e})')
-            error.seasons = [s]
-            raise error from e
-    found = [f for f in frames if not f.empty]
-    return pd.concat(found, ignore_index=True) if found else team_totals.frame([])
+    """`team_totals.frame` of all seasons; an unreadable file is the ValueError of `team_totals.read`."""
+    return team_totals.joined([team_totals.read(s, cache_dir) for s in BOX_SEASONS])
 
 
 def build(pg, totals, pace_league):

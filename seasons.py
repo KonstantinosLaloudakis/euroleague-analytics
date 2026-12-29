@@ -8,6 +8,8 @@ Player numbers (leaders, best games) include the annulled games of 2021-22, as o
 """
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 
+import pandas as pd
+
 import clubs
 import season_formats
 import series_history
@@ -188,21 +190,27 @@ def shown(v):
     return Decimal(v).quantize(Decimal('0.1'), ROUND_HALF_UP)
 
 
-def trend(season, pace_league, pg):
+def trend(season, pace_league, pg, totals):
     """{pace, pts, fg3_rate}, each {v, prev, diff}: the season, the one before (None without it) and the difference between
-    the two as shown with one decimal. pace_league = `league` of pace.json; fg3_rate = three-pointers per 100 shots tried.
-    A season pace.json lacks has no pace, and its points a game (per team, regular season and Top 16) come from the box
-    scores."""
+    the two as shown with one decimal. pace_league = `league` of pace.json; totals = `team_totals.frame`.
+
+    A season pace.json lacks has no pace, and its points a game (per team) come from the box scores. fg3_rate = threes per
+    100 shots tried, from the official totals as on How the Game Changed: a game that lacks one team's totals is left out,
+    and a season without any has none. Points and threes are those of the regular season and Top 16."""
     pace = {r['season']: r for r in pace_league}
     games = pg[pg['season'].isin([season - 1, season]) & pg['phase'].isin(series_history.EARLIER)]
-    scored = games.drop_duplicates(['season', 'gamecode', 'team']).groupby('season')['team_pts'].mean()
+    team_games = games.drop_duplicates(['season', 'gamecode', 'team'])
+    scored = team_games.groupby('season')['team_pts'].mean()
 
     def points(s):
         v = pace.get(s, {}).get('pts_per_game')
         return round(float(scored[s]), 2) if v is None and s in scored else v
-    shots = pg[pg['season'].isin([season - 1, season])].groupby('season')[['fg2a', 'fg3a']].sum()
-    share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), 1) for s, r in shots.iterrows()
-             if r['fg2a'] + r['fg3a'] > 0}
+    tried = totals.set_index(['season', 'gamecode', 'team'])[['fg2a', 'fg3a']].reindex(
+        pd.MultiIndex.from_frame(team_games[['season', 'gamecode', 'team']]))
+    whole = tried.notna().all(axis=1).groupby(level=['season', 'gamecode']).transform('all').astype(bool)
+    # 5 decimals, as in the league history: rounding to 1 here and again on the page could differ from it
+    share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), 5)
+             for s, r in tried[whole].groupby(level='season').sum().iterrows() if r['fg2a'] + r['fg3a'] > 0}
 
     def change(value):
         v, prev = value(season), value(season - 1)

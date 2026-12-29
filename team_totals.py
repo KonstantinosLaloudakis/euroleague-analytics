@@ -51,6 +51,22 @@ def frame(seasons, cache_dir=CACHE_DIR):
                          for t, v in teams.items()], columns=['season', 'gamecode', 'team'] + COLS)
 
 
+def read(season, cache_dir=CACHE_DIR):
+    """`frame` of one season; a ValueError naming the file when it cannot be read, with the season in its `seasons`."""
+    try:
+        return frame([season], cache_dir)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        error = ValueError(f'{path(season, cache_dir)} is not readable ({e})')
+        error.seasons = [season]
+        raise error from e
+
+
+def joined(frames):
+    """The `frame`s of several seasons as one; those without games add nothing (their columns have no type)."""
+    found = [f for f in frames if not f.empty]
+    return pd.concat(found, ignore_index=True) if found else frame([])
+
+
 def save(season, games, cache_dir=CACHE_DIR):
     """Write {gamecode: {team: {column: value}}}, only when the file changes. Returns True if written."""
     lines = [f'{json.dumps(str(gc))}: ' + json.dumps({t: [games[gc][t][c] for c in COLS] for t in sorted(games[gc])},

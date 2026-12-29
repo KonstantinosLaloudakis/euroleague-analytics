@@ -7,7 +7,8 @@ import pytest
 import clubs
 import coach_pages as cp
 import seasons
-from season_config import COMPLETED_SEASONS
+import team_totals
+from season_config import COMPLETED_BOX_SEASONS, COMPLETED_SEASONS
 from tests.test_clubs import CACHE, ROOT, SEMIS, games, join, lines, real, rows  # noqa: F401  (`real` is a fixture)
 
 DATA = os.path.join(ROOT, 'docs', 'data')
@@ -233,38 +234,63 @@ def test_best_games():
 
 # ── trend ──
 
+def shot_totals(*games):
+    """`team_totals.frame` of (season, gamecode, team, two-pointers tried, threes tried)."""
+    return pd.DataFrame(list(games), columns=['season', 'gamecode', 'team', 'fg2a', 'fg3a'])
+
+
+NO_TOTALS = team_totals.frame([])
+NONE = {'v': None, 'prev': None, 'diff': None}
+
+
 def test_trend():
     pace = [{'season': 2008, 'pace': 70.65, 'pts_per_game': 76.37}, {'season': 2007, 'pace': 71.46, 'pts_per_game': 77.11}]
-    pg = pd.DataFrame({'season': [2007, 2007, 2008], 'fg2a': [6, 7, 5], 'fg3a': [4, 3, 5], 'phase': 'RS', 'gamecode': [1, 2, 1],
-                       'team': 'AAA', 'team_pts': [70, 80, 90]})
-    out = seasons.trend(2008, pace, pg)
+    pg = pd.DataFrame({'season': [2007, 2007, 2008], 'phase': 'RS', 'gamecode': [1, 2, 1], 'team': 'AAA', 'team_pts': [70, 80, 90]})
+    totals = shot_totals((2007, 1, 'AAA', 6, 4), (2007, 2, 'AAA', 7, 3), (2008, 1, 'AAA', 5, 5))
+    out = seasons.trend(2008, pace, pg, totals)
     assert out == {'pace': {'v': 70.65, 'prev': 71.46, 'diff': -0.8}, 'pts': {'v': 76.37, 'prev': 77.11, 'diff': -0.7},
                    'fg3_rate': {'v': 50.0, 'prev': 35.0, 'diff': 15.0}}
-    assert seasons.trend(2007, pace, pg)['pace'] == {'v': 71.46, 'prev': None, 'diff': None}
-    assert seasons.trend(2007, pace, pg)['fg3_rate'] == {'v': 35.0, 'prev': None, 'diff': None}
+    assert seasons.trend(2007, pace, pg, totals)['pace'] == {'v': 71.46, 'prev': None, 'diff': None}
+    assert seasons.trend(2007, pace, pg, totals)['fg3_rate'] == {'v': 35.0, 'prev': None, 'diff': None}
+
+
+def test_the_three_point_share_is_that_of_the_official_totals_without_the_playoffs():
+    # the players' own shots do not count, the playoff game (2) does not either
+    pg = pd.DataFrame({'season': 2008, 'phase': ['RS', 'PO', 'TS'], 'gamecode': [1, 2, 3], 'team': 'AAA', 'team_pts': 80,
+                       'fg2a': 1, 'fg3a': 9})
+    totals = shot_totals((2008, 1, 'AAA', 6, 3), (2008, 2, 'AAA', 0, 50), (2008, 3, 'AAA', 6, 3))
+    assert seasons.trend(2008, [], pg, totals)['fg3_rate']['v'] == 33.33333
+
+
+def test_a_game_without_totals_is_left_out_of_the_share_as_a_whole():
+    pg = pd.DataFrame({'season': 2008, 'phase': 'RS', 'gamecode': [1, 1, 2, 2], 'team': ['AAA', 'BBB'] * 2, 'team_pts': 80})
+    totals = shot_totals((2008, 1, 'AAA', 6, 4), (2008, 1, 'BBB', 6, 4), (2008, 2, 'AAA', 0, 10))
+    assert seasons.trend(2008, [], pg, totals)['fg3_rate']['v'] == 40.0
+    assert seasons.trend(2008, [], pg, NO_TOTALS)['fg3_rate'] == NONE
 
 
 def test_points_a_game_come_from_the_box_scores_where_pace_has_no_season():
     # regular season and Top 16, each team-game once, however many players it has
     pg = pd.DataFrame({'season': [2006] * 4 + [2007], 'phase': ['RS', 'TS', 'RS', 'PO', 'RS'], 'gamecode': [1, 2, 1, 3, 1],
-                       'team': ['AAA', 'AAA', 'AAA', 'AAA', 'AAA'], 'team_pts': [70, 81, 70, 200, 90], 'fg2a': 1, 'fg3a': 1})
+                       'team': ['AAA', 'AAA', 'AAA', 'AAA', 'AAA'], 'team_pts': [70, 81, 70, 200, 90]})
     pace = [{'season': 2007, 'pace': 70.0, 'pts_per_game': 77.11}]
-    assert seasons.trend(2006, pace, pg)['pts'] == {'v': 75.5, 'prev': None, 'diff': None}
-    assert seasons.trend(2007, pace, pg)['pts'] == {'v': 77.11, 'prev': 75.5, 'diff': 1.6}
-    assert seasons.trend(2007, pace, pg)['pace'] == {'v': 70.0, 'prev': None, 'diff': None}
+    assert seasons.trend(2006, pace, pg, NO_TOTALS)['pts'] == {'v': 75.5, 'prev': None, 'diff': None}
+    assert seasons.trend(2007, pace, pg, NO_TOTALS)['pts'] == {'v': 77.11, 'prev': 75.5, 'diff': 1.6}
+    assert seasons.trend(2007, pace, pg, NO_TOTALS)['pace'] == {'v': 70.0, 'prev': None, 'diff': None}
 
 
 def test_the_difference_is_that_of_the_shown_numbers():
     pace = [{'season': 2007, 'pace': 70.04, 'pts_per_game': 71.25}, {'season': 2008, 'pace': 70.06, 'pts_per_game': 71.5}]
-    out = seasons.trend(2008, pace, pd.DataFrame(columns=['season', 'fg2a', 'fg3a', 'phase', 'gamecode', 'team', 'team_pts']))
+    pg = pd.DataFrame(columns=['season', 'phase', 'gamecode', 'team', 'team_pts'])
+    out = seasons.trend(2008, pace, pg, NO_TOTALS)
     assert out['pace']['diff'] == 0.1 and out['pts']['diff'] == 0.2         # 70.1 - 70.0, 71.5 - 71.3
-    assert out['fg3_rate'] == {'v': None, 'prev': None, 'diff': None}
+    assert out['fg3_rate'] == NONE
 
 
-def test_trend_without_the_season_or_the_one_before():
-    pg = pd.DataFrame({'season': [2010], 'fg2a': [6], 'fg3a': [4], 'phase': 'PO', 'gamecode': 1, 'team': 'AAA', 'team_pts': 80})
-    out = seasons.trend(2010, [{'season': 2008, 'pace': 70.0, 'pts_per_game': 76.0}], pg)
-    assert out['pace'] == {'v': None, 'prev': None, 'diff': None} and out['fg3_rate'] == {'v': 40.0, 'prev': None, 'diff': None}
+def test_trend_with_only_playoff_games_has_no_share():
+    pg = pd.DataFrame({'season': [2010], 'phase': 'PO', 'gamecode': 1, 'team': 'AAA', 'team_pts': 80})
+    out = seasons.trend(2010, [{'season': 2008, 'pace': 70.0, 'pts_per_game': 76.0}], pg, shot_totals((2010, 1, 'AAA', 6, 4)))
+    assert out['pace'] == NONE and out['fg3_rate'] == NONE
 
 
 # ── status, final, teams, index row ──
@@ -438,9 +464,21 @@ def test_trends_are_those_of_the_pace_and_shot_quality_pages(real):  # noqa: F81
     shots = {r['season']: r['three_share'] for r in read('shots', 'index.json')['league']}
     for r in league:
         if r['season'] in COMPLETED_SEASONS:
-            out = seasons.trend(r['season'], league, real[0])
+            out = seasons.trend(r['season'], league, real[0], NO_TOTALS)
             assert (out['pace']['v'], out['pts']['v']) == (r['pace'], r['pts_per_game'])
-            assert out['fg3_rate']['v'] == pytest.approx(100 * shots[r['season']], abs=0.11), r['season']
+    # Shot Quality counts every game, playoffs too
+    made = real[0].groupby('season')[['fg2a', 'fg3a']].sum()
+    for s, share in shots.items():
+        if s in COMPLETED_SEASONS:
+            two, three = made.loc[s]
+            assert 100 * share == pytest.approx(100 * three / (two + three), abs=0.11), s
+
+
+def test_the_three_point_share_is_that_of_the_league_history():
+    history = {r['s']: r['sh3'] for r in read('league_history.json')['rows']}
+    for s in COMPLETED_BOX_SEASONS:
+        v = read('season_pages', f'{s}.json')['trend']['fg3_rate']['v']
+        assert seasons.shown(v) == seasons.shown(history[s]), s
 
 
 def test_entrants_and_games(real, tables):  # noqa: F811
