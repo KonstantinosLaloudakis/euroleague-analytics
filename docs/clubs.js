@@ -58,6 +58,8 @@ function renderTable() {
 }
 
 function showList() {
+  $('cl-sub').textContent = 'Every EuroLeague club ' + C.SINCE
+    + (cl.index.suproleague == null ? '' : ', and every club of the ' + seasonName(cl.index.suproleague, SUPRO.comp));
   const counted = cl.index.suproleague == null
     ? 'EuroLeague games only. &ldquo;Earlier&rdquo; = titles won before that, and Maccabi&rsquo;s 2001 SuproLeague title.'
     : 'EuroLeague games and the SuproLeague of ' + C.season(cl.index.suproleague) + '. &ldquo;Earlier&rdquo; = titles won before that.';

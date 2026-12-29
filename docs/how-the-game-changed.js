@@ -35,7 +35,8 @@ function tableHtml(data) {
     + '<p class="gc-note">Regular season and Top 16. Per team a game unless the column says otherwise.</p>'
     + '<div class="scroll-x"><table class="standings-tbl gc-table" data-sticky-cols="1"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
     + '<div class="gc-notes">'
-    + '<p>2000-01: many of Europe&rsquo;s top clubs played in another competition that season, so part of the change to 2001-02 is a change of teams.</p>'
+    + '<p>2000-01: many of Europe&rsquo;s top clubs played in another competition that season, the '
+    + SeasonLinks.link(SUPRO.season, SUPRO.name, 'season-link', SUPRO.comp) + ', so part of the change to 2001-02 is a change of teams.</p>'
     + '<p>2019-20 was stopped in March 2020; its numbers cover the games played.</p>'
     + '<p>The play-in, playoffs and Final Four are left out: they are usually slower, and not every team plays them.</p>'
     + '<p><a href="about.html#how-the-game-changed">How it works</a></p></div></section>';

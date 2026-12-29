@@ -42,7 +42,8 @@ function listRow(r) {
 }
 
 function showList() {
-  setHead('Seasons', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON));
+  setHead('Seasons', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON)
+    + (sn.index.suproleague ? ', and the ' + seasonName(SUPRO.season, SUPRO.comp) : ''));
   $('sn-body').innerHTML = card('sn-list-h', 'All seasons', table([['Season', 1], ['Champion', 1], ['Final', 1], ['Leading scorer', 1], ['Best rating', 1]],
     withSuproRow(sn.index.seasons, sn.index.suproleague).map(listRow).join(''), 'sn-list') + '<p class="cl-note">' + RATING_NOTE + '.</p>');
 }
@@ -268,7 +269,7 @@ function showSeason(d) {
   $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(...neighbours(d), S.url)) + twinLink(d) + heroCard(d) + storyCard(d)
     + '<p class="sn-links" id="sn-moves" hidden></p>' + annulledCard(d) + notesCard(d) + playoffsCard(d)
     + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d)
-    + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d);
+    + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d) + (d.comp ? SUPRO_CREDIT : '');
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);
   if (d.comp) return;   // the awards, the moves and the season's map are the EuroLeague's

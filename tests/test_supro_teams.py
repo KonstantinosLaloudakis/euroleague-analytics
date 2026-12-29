@@ -1,5 +1,6 @@
 """The SuproLeague on the club, season, series, awards, head-to-head and On this day data."""
 import json
+import os
 import re
 
 import pandas as pd
@@ -250,3 +251,63 @@ def test_the_2000_01_story_names_the_right_opponent(code, kind, rival, other):
     assert all('{t:%s}' % rival in f['text'] for f in told if f['kind'] == kind)
     if code == 'VIR':                                     # a title is always told
         assert [f['kind'] for f in told] == ['title']
+
+
+# every published file: what the SuproLeague's data does not have is null there, never a zero
+MISSING = ('pir', 'pm', 'plus_minus', 'st', 'starter', 'gs', 'fd', 'blk_against')
+
+
+def _supro_objects(node, supro=False, season=False):
+    """(the object or columnar row, its path is the SuproLeague's) for every one that is."""
+    if isinstance(node, dict):
+        supro = supro or node.get('comp') == 'S'
+        season = season or node.get('season') == S
+        code = node.get('gamecode', node.get('gc'))
+        here = supro or (season and isinstance(code, int) and code > suproleague.AFTER)
+        if here:
+            yield node
+        cols = node.get('cols')
+        if isinstance(cols, list) and 'gc' in cols:
+            yield from _supro_rows(node, season)
+            return
+        for key, value in node.items():
+            yield from _supro_objects(value, here, season or key == str(S))
+    elif isinstance(node, list):
+        for value in node:
+            yield from _supro_objects(value, supro, season)
+
+
+def _supro_rows(node, season):
+    """Rows of the columnar files: finder/{season}.json and teams (`data` by column or by row), players' game logs."""
+    cols = node['cols']
+    if 'data' in node:
+        table = node['data']
+        rows = zip(*table) if len(table) == len(cols) else table
+        rows = list(rows) if season else []
+    else:
+        rows = node.get('seasons', {}).get(str(S), [])
+    for row in rows:
+        found = dict(zip(cols, row))
+        if found['gc'] > suproleague.AFTER:
+            yield found
+
+
+def test_no_zero_for_missing():
+    seen, files = 0, 0
+    for folder, _, names in os.walk(DATA_DIR):
+        for name in (n for n in names if n.endswith('.json')):
+            path = os.path.join(folder, name)
+            with open(path, encoding='utf-8') as f:
+                text = f.read()
+            # a file that holds one of the season's rows marks it, or is the season's, or has it under the key "2000"
+            if '"comp"' not in text and f'"{S}"' not in text and name not in (f'{S}.json', f'{S}s.json'):
+                continue
+            for found in _supro_objects(json.loads(text), season=name in (f'{S}.json', f'{S}s.json')):
+                seen += 1
+                for key in MISSING:
+                    # a list under such a key is a leaderboard, not a figure
+                    assert found.get(key) is None or isinstance(found[key], list), (path, key, found[key])
+                for key in ('min', 'sec'):
+                    assert found.get(key) != 0, (path, key)
+            files += 1
+    assert seen > 8000, (seen, files)     # box rows twice (game log, Finder), teams and pages

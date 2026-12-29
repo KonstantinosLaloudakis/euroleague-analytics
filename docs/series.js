@@ -121,7 +121,8 @@ function renderList(root, view, rows) {
     + (champ ? '<p class="sr-champion">' + TeamLogos.html(champ.winner, { size: 32 }) + '<span>' + esc(champ.text) + '</span></p>' : '')
     + seasonPageHTML(view.season, view.comp) + '</div>' + twinHTML(rows, view.season, view.comp)
     + S.groups(view.series).map(g => '<section class="series-section"><h2 class="series-section-title">' + g.title + '</h2><div class="sr-grid">'
-      + g.cards.map(c => cardHTML(c, seasonId(view.season, view.comp))).join('') + '</div></section>').join('');
+      + g.cards.map(c => cardHTML(c, seasonId(view.season, view.comp))).join('') + '</div></section>').join('')
+    + (view.comp ? SUPRO_CREDIT : '');
   document.title = nameOfSeason(view.season, view.comp, rows) + ' ' + TITLE;
 }
 
@@ -161,6 +162,9 @@ async function route() {
   }
   if (run !== _run) return;
   root.removeAttribute('aria-busy');
+  const sub = document.getElementById('sr-sub');
+  if (sub) sub.textContent = 'Every EuroLeague playoff series since ' + seasonLabel(FIRST_BOX_SEASON)
+    + (rows.some(r => r.comp) ? ', and those of the ' + seasonName(SUPRO.season, SUPRO.comp) : '');
   setBack('playoffs.html', 'Playoff bracket');
   if (view.unknown) {
     renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since ' + seasonLabel(FIRST_BOX_SEASON) + '.',
@@ -196,7 +200,8 @@ function renderSeries(root, entry, view, name) {
   const [high, low] = S.teamsOf(entry);
   document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + name + ' playoffs — EuroLeague Analytics';
   const ids = ['hero', 'timeline', 'players', 'tale', 'momentum', 'simulate', 'h2h', 'recaps'];
-  root.innerHTML = (view.banner || '') + ids.map(id => `<section id="series-${id}" class="series-section"></section>`).join('');
+  root.innerHTML = (view.banner || '') + ids.map(id => `<section id="series-${id}" class="series-section"></section>`).join('')
+    + (view.comp ? SUPRO_CREDIT : '');
   const box = id => document.getElementById('series-' + id);
   renderHero(box('hero'), entry, view.season, view.comp, name);
   renderTimeline(box('timeline'), entry);

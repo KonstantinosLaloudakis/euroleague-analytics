@@ -12,11 +12,11 @@ Files in `docs/data/current/`, and what becomes of them after the season.
 
 ## Milestones and On this day
 
-`docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py` from every box score since 2000-01 (career totals too); a game before 2007-08 has no Replay link (`hasReplay`)
+`docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py` from every box score since 2000-01 (career totals too); a game before 2007-08 has no Replay link (`hasReplay`). SuproLeague games count; an On this day game of it has `comp` and `pir: null` and is ordered by points
 
 ## Rivalry Notes
 
-`docs/data/current/rivalry_notes.json` — Rivalry Notes for every pair of current teams, written by `build_rivalry_notes.py`; rules in `rivalry_notes.py`. Counts every box score since 2000-01 (`BOX_SEASONS`; Ulker is `UKS`, not Fenerbahce; forfeits are no meeting). A player whose games reach 2000-01 gets no "first" or new-high fact
+`docs/data/current/rivalry_notes.json` — Rivalry Notes for every pair of current teams, written by `build_rivalry_notes.py`; rules in `rivalry_notes.py`. Counts every box score since 2000-01 (`BOX_SEASONS`; Ulker is `UKS`, not Fenerbahce; forfeits are no meeting). A player whose games reach 2000-01 gets no "first" or new-high fact. SuproLeague meetings count: a pair with some has `supro` (how many) and, when the last one is such, `last.comp`; a fact names the competitions of the games it speaks of, and never cites a SuproLeague win as a EuroLeague one (`_win_since`)
 
 ## Highlights
 

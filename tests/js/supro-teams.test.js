@@ -139,3 +139,45 @@ test('the list of clubs says which competition had no Final Four', () => {
   assert.equal(K.noFinalFourNote(false), '2000-01 had no Final Four: its two losing semifinalists are counted in that column.');
   assert.equal(K.noFinalFourNote(true), 'The 2000-01 EuroLeague had no Final Four: its two losing semifinalists are counted in that column.');
 });
+
+/* ── Task 5: the credit, the general subtitles, the old notes ─── */
+
+const { open } = require('./page-harness.js');
+const series = (q, files) => open({ page: 'series.html', body: 'series-root', title: 'sr-back', sub: 'sr-sub' }, q, files);
+const seasons = (q, files) => open({ page: 'seasons.html', body: 'sn-body', title: 'sn-title', sub: 'sn-sub' }, q, files);
+const clubs = (q, files) => open({ page: 'clubs.html', body: 'cl-body', title: 'cl-title', sub: 'cl-sub' }, q, files);
+const greatest = (q, files) => open({ page: 'greatest-teams.html', body: 'gt-body' }, q, files);
+const changed = (q, files) => open({ page: 'how-the-game-changed.html', body: 'gc-body' }, q, files);
+const CREDIT = /SuproLeague statistics: <a href="https:\/\/www\.fiba\.basketball\/en\/history\/112-fiba-mens-european-club-competitions-tier-1\/2177"[^>]*>FIBA<\/a>/;
+const without = f => { const index = Object.assign({}, data(f)); delete index.suproleague; if (index.seasons) index.seasons = index.seasons.filter(r => !r.comp); return { [f]: index }; };
+
+test('the SuproLeague\'s season and series pages credit FIBA, the EuroLeague\'s do not', async () => {
+  const final = await series('?season=2000s&id=final');
+  assert.match(final.body + final.el('series-root').innerHTML, CREDIT);
+  for (const p of [await seasons('?season=2000s'), await series('?season=2000s')]) assert.match(p.body, CREDIT);
+  for (const p of [await seasons('?season=2000'), await seasons(''), await series('?season=2000'), await series('?season=2000&id=final')]) {
+    assert.doesNotMatch(p.body, /FIBA/);
+  }
+});
+
+test('the list subtitles name the SuproLeague where the lists have it', async () => {
+  const sub = async (run, q, el, files) => (await run(q, files)).el(el).textContent;
+  assert.equal(await sub(seasons, '', 'sn-sub'), 'Every EuroLeague season since 2000-01, and the 2000-01 SuproLeague');
+  assert.equal(await sub(series, '?season=2000s', 'sr-sub'), 'Every EuroLeague playoff series since 2000-01, and those of the 2000-01 SuproLeague');
+  assert.equal(await sub(clubs, '', 'cl-sub'), 'Every EuroLeague club since 2000-01, and every club of the 2000-01 SuproLeague');
+  assert.equal(await sub(seasons, '', 'sn-sub', without('season_pages/index.json')), 'Every EuroLeague season since 2000-01');
+  assert.equal(await sub(series, '', 'sr-sub', without('series/index.json')), 'Every EuroLeague playoff series since 2000-01');
+  assert.equal(await sub(clubs, '', 'cl-sub', without('clubs/index.json')), 'Every EuroLeague club since 2000-01');
+});
+
+test('the old notes on the split link to the SuproLeague\'s season, and are plain text without it', async () => {
+  const link = /href="seasons\.html\?season=2000s"[^>]*>SuproLeague<\/a>/;
+  for (const run of [greatest, changed]) {
+    const with2 = await run('');
+    assert.match(with2.body, link);
+    const plain = await run('', without('season_pages/index.json'));
+    assert.doesNotMatch(plain.body, /2000s/);
+    assert.match(plain.body, /another competition that season, the SuproLeague,|rival competition, the SuproLeague,/);
+    assert.deepEqual([with2.errors, plain.errors], [[], []]);
+  }
+});

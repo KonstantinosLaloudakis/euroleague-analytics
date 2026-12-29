@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!player) { showError(ErrorState.html({
         title: "We don't have a page for this player",
-        text: 'The link may be old, or the player has no EuroLeague games since 2000-01.',
+        text: 'The link may be old, or we have no games of the player since 2000-01.',
         actions: [{ label: 'Search players', action: 'search' }, { label: 'Player Stats', href: 'players.html' }],
     })); return; }
 

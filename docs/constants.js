@@ -227,6 +227,9 @@ function noFinalFourNote(two) { return two ? 'The ' + seasonLabel(SERIES_FINAL) 
 const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
 // 2000-01 had two top competitions. The second one's games have codes above `after`; its rows and files carry `comp`.
 const SUPRO = { season: 2000, id: '2000s', comp: 'S', name: 'SuproLeague', after: 1000 };
+// Its statistics are FIBA's (fetch_suproleague.py): its season and series pages say so and link to FIBA's page of it.
+const SUPRO_SOURCE = 'https://www.fiba.basketball/en/history/112-fiba-mens-european-club-competitions-tier-1/2177';
+const SUPRO_CREDIT = '<p class="supro-note">SuproLeague statistics: <a href="' + SUPRO_SOURCE + '" target="_blank" rel="noopener">FIBA</a></p>';
 function isSupro(season, gamecode) { return Number(season) === SUPRO.season && Number(gamecode) > SUPRO.after; }
 function seasonId(season, comp) { return comp === SUPRO.comp ? SUPRO.id : season; }
 function seasonName(season, comp) { return seasonLabel(season) + (comp === SUPRO.comp ? ' ' + SUPRO.name : ''); }
@@ -329,5 +332,5 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
         SUPRO, isSupro, seasonId, seasonName, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
-        withSuproRow, competitionName, noFinalFourNote };
+        withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT };
 }

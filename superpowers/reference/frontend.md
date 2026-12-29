@@ -11,6 +11,7 @@ The site in `docs/`: shared code, conventions and every page.
 - `addCredit()` in `docs/nav.js` puts "Statistics: euroleague.net" at the foot of every page that loads it, inside `.site-footer` or in a new footer. The league's terms ask for a visible credit wherever its statistics are shown; `tests/js/nav-credit.test.js` checks it
 - Player links go through `docs/player-links.js` (`PlayerLinks.link/url`; `bindChartClicks` for Plotly charts); links only when a career page exists
 - Links to a club or team-season go through `docs/club-links.js` (`ClubLinks.link/url(team, season)`, after `ClubLinks.ready`); no link for an unknown club or a season outside its first and last one. The index doesn't list seasons missed in between (e.g. PAR 2015), so pass only seasons from rows that show the club played
+- The SuproLeague of 2000-01: `constants.js` has `SUPRO` (season, page id, `comp`), `isSupro`, `seasonId`, `seasonName`, the marks (`SUPRO_MARK` with `SUPRO_KEY`, `SUPRO_TOTALS_NOTE`) and `SUPRO_CREDIT` (FIBA). In a browser name these constants directly: a `const` is not on `window`. A page that speaks of it reads the data (`suproleague` in an index file), so that it says nothing of it without the data; `season=2000` stays the EuroLeague.
 - Links to a season's page go through `docs/season-links.js` (`SeasonLinks.link/url(season)`, after `SeasonLinks.ready`); only seasons in `docs/data/season_pages/index.json`, and pages read the same without it. It also writes the Season Hub's `#hub-season` line
 - The Clubs, Seasons, Greatest Teams and Awards pages share `docs/club-ui.js` and `docs/club-ui.css` (`cl-` classes: cards, tables, finish marks, story list, award winners, tiles, tabs, previous/next)
 - Moves on other pages come from `docs/moves.js` (`Moves.player(code)` after `Moves.ready`, `Moves.clubSeason(code, season)`, `Moves.has(season)`; load `transfers-core.js` first, its wording is reused): the Moves card on Careers, "In and out" on a Clubs team-season, one link each on Seasons and Projections. Files are asked for only when used (`players.json` is large); pages draw first and read the same without them
@@ -40,7 +41,7 @@ The site in `docs/`: shared code, conventions and every page.
 - pace.html (Pace)
 - how-the-game-changed.html (How the Game Changed, last in the Season menu; no parameters; `how-the-game-changed.js`/`-core.js` over `data/league_history.json`, see `teams.md`. Text and table draw first; Plotly loads `async` and the charts, hidden until then, follow. Each chart's y range comes from `yRange` in the core. The core also places the value labels, in the pixels of the chart's box: each belongs to its own season and is left out on a narrow chart where it has no clear place, so the page redraws when a chart's width changes)
 - possession-starts.html (How Possessions Start, Teams menu; `?season=` = starting year or `all`, `?team=`)
-- finder.html (Game Finder; player or team games and streaks: `?who=team`, `?mode=streaks`, `one=1` = within one season, `active=1`)
+- finder.html (Game Finder; player or team games and streaks: `?who=team`, `?mode=streaks`, `one=1` = within one season, `active=1`, `comp=E`/`S` = EuroLeague or SuproLeague only)
 - onoff.html (On/Off; the Better shots for teammates career card under the results, `#teammates`)
 - moments.html (Big Moments)
 - shotquality.html (Shot Quality, with a Games tab: expected standings and steals, and a 3PT luck tab: `?tab=luck`)
@@ -48,8 +49,8 @@ The site in `docs/`: shared code, conventions and every page.
 - timeouts.html (Timeouts)
 - coaches.html (Coaches; `?code=` for one coach; `#co-decisions` = the Coaching decisions card)
 - clubs.html (Clubs; `?team=` for one club, `&season=` = starting year for one team-season)
-- series.html (Playoff Series; `?season=` = starting year, `?id=` = r1..r8 (2000-01)/qf1..qf4/sf1/sf2/final/third for one series)
-- seasons.html (Seasons; `?season=` = starting year for one season)
+- series.html (Playoff Series; `?season=` = starting year (`2000s` = the SuproLeague), `?id=` = r1..r8 (2000-01)/qf1..qf4/sf1/sf2/final/third for one series)
+- seasons.html (Seasons; `?season=` = starting year for one season, `2000s` = the SuproLeague of 2000-01)
 - starts.html (Is It Real Yet?, Season menu; `?games=`&`wins=` pick a start)
 - greatest-teams.html (Greatest Teams; `?by=strength`, `?team=`, `?era=old|new`, `?a=OLY-2011&b=PAN-2023` for "Who wins?")
 - local-players.html (Local Players; `?season=` = starting year, `&team=`, `#club` lands on the One club card)

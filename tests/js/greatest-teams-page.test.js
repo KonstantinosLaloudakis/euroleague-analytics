@@ -31,7 +31,7 @@ test('the sections, in the order of the design', async () => {
   assert.match(textOf(p.body), /4 for the title, 2 for a lost final, 1 for a Final Four/);
   assert.match(p.body, /about\.html#greatest-teams/);
   assert.match(textOf(p.body), /Every finished team-season since 2001-02\./);
-  assert.match(textOf(p.body), /2000-01 is left out: .* SuproLeague, so its teams did not face Europe’s full field\./);
+  assert.match(textOf(p.body), /2000-01 is left out: .* SuproLeague ?, so its teams did not face Europe’s full field\./);
   assert.doesNotMatch(textOf(p.body), /every team of/i);
   assert.doesNotMatch(p.body + list(p) + p.el('gt-top').innerHTML + surprises(p), /undefined|NaN|>null/);
   assert.deepEqual(p.errors, []);

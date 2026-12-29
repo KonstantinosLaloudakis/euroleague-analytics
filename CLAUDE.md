@@ -36,6 +36,7 @@ node --test tests/js/*.test.js
 
 - Root: live scripts and the inputs the pipeline reads there. No chart, one-off script or result belongs in it (`tests/test_repo_layout.py`).
 - `data/`: shots (`shot_data_{S}_{S}.csv`), one copy. `data_cache/`: play-by-play, box scores and the other fetched sources.
+- `data_cache/suproleague/`: FIBA's SuproLeague of 2000-01, a second competition of that season (game codes above 1000, `comp: 'S'` in JSON), fetched once by hand and read only through `suproleague.py`.
 - `outputs/rounds/`: every output of a round, through `round_files.py` (`round_path` to read, `round_out` to write). The refresh workflow commits it.
 - `docs/`: the published site. Notes go to `superpowers/` (`specs/`, `plans/`, `reports/`, `reference/`), never to `docs/`.
 - `archive/{year}/`: past seasons' round outputs. `legacy/`: old experiments with their data and charts, used by nothing; never import or read from it.
