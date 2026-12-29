@@ -1,6 +1,6 @@
 # EuroLeague Analytics
 
-[![EuroLeague Analytics: every season since 2007-08](docs/og-image.png)](https://konstantinoslaloudakis.github.io/euroleague-analytics/)
+[![EuroLeague Analytics: every season since 2000-01](docs/og-image.png)](https://konstantinoslaloudakis.github.io/euroleague-analytics/)
 
 **[Open the website](https://konstantinoslaloudakis.github.io/euroleague-analytics/)** · [How the numbers are made](https://konstantinoslaloudakis.github.io/euroleague-analytics/about.html)
 

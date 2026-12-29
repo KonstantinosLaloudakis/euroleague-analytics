@@ -15,16 +15,13 @@ SWITCHED = [
 ]
 OLD = re.compile(r'2007(?:-|–|&ndash;)08|since 2007\b|from 2007\b|\b20 seasons')
 PERCENTILES = 'percentiles come from seasons with play-by-play'
-FOOTER = 'the footer of the analytics pages'
 # (file, part of the line): why it stays
 KEPT = {
     ('player.js', "'All seasons since 2007-08'"): PERCENTILES,
     ('compare.js', "'All seasons since 2007-08'"): PERCENTILES,
     ('player.js', 'Points per 40 minutes on court'): 'the scoring clock needs play-by-play',
-    ('index.html', 'Independent analytics for 20 seasons'): 'the analytics need play-by-play',
     ('nav.js', 'Drama and comebacks since 2007-08'): 'Game Control needs play-by-play',
     ('records.html', 'game-winners since 2007-08'): 'those tabs need play-by-play',
-    ('playoffs.html', '20 seasons · 5,000+ games'): FOOTER,
 }
 
 
