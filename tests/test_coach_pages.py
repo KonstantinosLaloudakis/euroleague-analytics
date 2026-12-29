@@ -471,3 +471,14 @@ def test_the_second_competition_takes_overtime_from_its_column_and_keeps_missing
     assert list(tg['ot']) == [1, 1] and set(tg['stage']) == {cp.STAGES.index('ts')}
     assert tg.loc['AAA', 'efg'] == 1.25 and pd.isna(tg.loc['SIE', 'efg'])
     assert tg[['pace', 'ortg', 'oreb_rate', 'pf_rate', 'rotation', 'bench']].isna().all().all()
+
+
+def test_overtime_comes_from_the_column_only_with_comp():
+    rows = [{'season': 2000, 'gamecode': 1001, 'date': '2000-10-01', 'phase': 'RS', 'round': 1, 'team': t, 'opp': o,
+             'home': t == 'AAA', 'won': t == 'AAA', 'team_pts': p, 'opp_pts': 150 - p, 'starter': True, 'minutes': 200.0,
+             **{c: 10 for c in cp.BOX}} for t, o, p in (('AAA', 'BBB', 80), ('BBB', 'AAA', 70))]
+    pg = pd.DataFrame(rows)
+    with pytest.raises(ValueError, match=r'\bot\b'):
+        cp.team_games(pg, comp='S')
+    assert list(cp.team_games(pg.assign(ot=1))['ot']) == [0, 0]       # a merged table without comp: from the minutes
+    assert list(cp.team_games(pg.assign(ot=float('nan')))['ot']) == [0, 0]

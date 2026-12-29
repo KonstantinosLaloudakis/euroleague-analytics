@@ -59,6 +59,10 @@ def _stage(finish, *rows):
     return 'the last 16' if finish == 'ts' else STAGE.get(finish)    # a round of 16 in one season, a Top 16 in another
 
 
+def _the_league(r):
+    return 'the SuproLeague' if r.get('comp') else 'the league'
+
+
 def _name_of(r):
     """The row's season after "the": '{s:2000} SuproLeague', else the season alone."""
     return _s(r['season']) + (' SuproLeague' if r.get('comp') else '')
@@ -105,11 +109,12 @@ def _got_to(club, *stages):
 def _swing(club):
     """(before, after): of two seasons in a row, the biggest rise in rating that came with a better record and a better
     finish, or the biggest fall that did the opposite and cost the playoffs. None without one. Seasons without a rating or
-    an end of their own (stopped, expelled, in progress) are not compared."""
+    an end of their own (stopped, expelled, in progress) are not compared, nor seasons of two competitions: a rating is
+    against its own competition's average."""
     pairs = []
     done = _done(club)
     for a, b in zip(done, done[1:]):
-        if b['season'] != a['season'] + 1 or None in (a['rating'], b['rating']) or 'stopped' in (a['finish'], b['finish']):
+        if b['season'] != a['season'] + 1 or a.get('comp') != b.get('comp') or None in (a['rating'], b['rating']) or 'stopped' in (a['finish'], b['finish']):
             continue
         change = b['rating'] - a['rating']
         record = b['w'] / b['gp'] - a['w'] / a['gp']
@@ -167,7 +172,7 @@ def _one_title(club, r, before):
     won = ['won the title', 'was champion again'][len(before)] if len(before) < 2 else 'won another title'
     text = f"@ {won} in {_in(r)}"
     if r['rank'] and r['rank'] >= SHOWN_RANK:
-        text += f" with only the {_nth(r['rank'])}-best rating in the league"
+        text += f" with only the {_nth(r['rank'])}-best rating in {_the_league(r)}"
     after, beat, coach = _after(club, r), _beat(club, r), _coach(club, r)
     text += after + (f', {beat[0]} {beat[1]} in the {beat[2]}' if beat else '')
     if coach and coach in [_coach(club, b) for b in before]:
@@ -190,7 +195,10 @@ def _titles_in_a_row(club, run):
         parts.append((f"{verb}{beat[1]} in the {_name_of(r)} {beat[2]}" if beat else f"in {_in(r)}") + ('' if same else c))
     text += ', ' + _and(parts)
     low = [(i, r['rank']) for i, r in enumerate(run, 1) if r['rank'] and r['rank'] >= SHOWN_RANK]
-    if len(low) == n:
+    if any(run[i - 1].get('comp') for i, _ in low):      # each rank in its own competition
+        text += ', ' + _and([f'the {ORDINALS[i]} with only the {_nth(k)}-best rating in {_the_league(run[i - 1])}'
+                             for i, k in low])
+    elif len(low) == n:
         text += f", with only the {_and([_nth(k) + '-' for _, k in low[:-1]] + [_nth(low[-1][1]) + '-best'])} ratings in the league"
     elif low:
         text += ', ' + _and([f'the {ORDINALS[i]} with only the {_nth(k)}-best rating' for i, k in low]) + ' in the league'
@@ -389,10 +397,10 @@ def _playoff_run(club):
 def _return(club):
     rows = club['rows'][::-1]
     gaps = [(b['season'] - a['season'] - 1, b['season'], b) for a, b in zip(rows, rows[1:])]
+    # "returned to the EuroLeague" needs a season in it before the absence
+    gaps = [g for g in gaps if not all(x.get('comp') for x in rows if x['season'] < g[1])]
     away, season, r = max(gaps, key=lambda g: g[:2], default=(0, None, None))
     if away < MIN_AWAY or (len(rows) == 2 and season != club['current']):     # those two are already listed
-        return
-    if all(x.get('comp') for x in rows if x['season'] < season):     # it had not been in the EuroLeague before
         return
     text = f'@ returned to the EuroLeague in {_s(season)} after {_n(away)} seasons away'
     if r['reached'] and ORDER[r['reached']] >= ORDER['po']:

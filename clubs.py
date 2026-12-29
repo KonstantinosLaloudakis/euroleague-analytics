@@ -276,7 +276,8 @@ def _pct(made, attempts):
 
 def rosters(pg):
     """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2, fg3
-    and ft are percentages, None without an attempt. min and pir are None when no game of the player has the figure. pg also
+    and ft are percentages, None without an attempt. min and pir are None when no game of the player has the figure; a row whose minutes miss a game has
+    `min_gp` = the games they are summed over. pg also
     needs `stl` and `blk`. shared = the player also played for another team that season. gs = None when it is not known for one of the player's games whether they started it
     (`player_games.unknown_starters`)."""
     sums = ['minutes', 'pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
@@ -292,6 +293,7 @@ def rosters(pg):
         out.setdefault((r['season'], r['team']), []).append({
             'code': code, 'name': names[code], 'gp': r['gp'], 'gs': None if r['unknown'] else int(r['gs']),
             'min': round(r['minutes'], 1) if r['with_min'] else None,
+            **({'min_gp': int(r['with_min'])} if r['with_min'] < r['gp'] else {}),
             **{k: int(r[k]) for k in ('pts', 'reb', 'ast', 'stl', 'tov', 'blk')},
             'pir': int(r['pir']) if r['with_pir'] else None,
             'fg2': _pct(r['fg2m'], r['fg2a']), 'fg3': _pct(r['fg3m'], r['fg3a']), 'ft': _pct(r['ftm'], r['fta']),

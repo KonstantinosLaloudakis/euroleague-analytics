@@ -721,3 +721,29 @@ def test_regular_seasons_in_both_competitions():
 def test_no_return_to_the_euroleague_after_the_supro_league_alone():
     c = club(supro(2000), row(2005), row(2006))
     assert texts(c, 'return') == []
+
+
+def test_a_low_rank_of_a_supro_champion_is_in_the_supro_league():
+    c = club(supro(2000, 'title', rank=5), row(2009), finals={2000: final('AAA', 'BBB')})
+    assert 'with only the 5th-best rating in the SuproLeague,' in one(c, 'title')
+    c = club(supro(2000, 'title', rank=5), row(2001, 'title', rank=7))
+    assert ('the first with only the 5th-best rating in the SuproLeague and the second with only the 7th-best rating '
+            'in the league.') in one(c, 'title')
+    c = club(supro(2000, 'title', rank=1), row(2001, 'title', rank=7))
+    assert 'the second with only the 7th-best rating in the league.' in one(c, 'title')
+
+
+@pytest.mark.parametrize('first, second', [
+    ({'finish': 'rs', 'w': 3, 'l': 15, 'rating': -8.0}, {'finish': 'po', 'w': 15, 'l': 8, 'rating': 4.0}),
+    ({'finish': 'po', 'w': 15, 'l': 8, 'rating': 6.0}, {'finish': 'rs', 'w': 3, 'l': 15, 'rating': -8.0})])
+def test_no_swing_between_the_ratings_of_two_competitions(first, second):
+    after = row(2001, **second)
+    other = row(2008, 'ff')       # keeps the sentence about the furthest stage, which names the season, away
+    assert texts(club(row(2000, **first), after, other), 'swing')      # one competition: told
+    c = club(supro(2000, **first), after, other)
+    assert texts(c, 'swing') == [] and 'a year after' not in ' '.join(texts(c))
+
+
+def test_the_next_longest_absence_when_the_longest_follows_the_supro_league_alone():
+    c = club(supro(2000), row(2010), row(2015))
+    assert one(c, 'return') == '@ returned to the EuroLeague in {s:2015} after four seasons away.'

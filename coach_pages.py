@@ -100,7 +100,9 @@ def team_games(pg, totals=None, comp=None):
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     if 'round' in pg:
         first['round'] = ('round', 'first')
-    if 'ot' in pg:
+    if comp:
+        if 'ot' not in pg:
+            raise ValueError("comp: the table needs the column 'ot' (suproleague.load with it in usecols)")
         first['ot'] = ('ot', 'first')
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
@@ -116,7 +118,7 @@ def team_games(pg, totals=None, comp=None):
         tg[c] = tg[c].astype(float)
     tg['home'], tg['won'] = tg['home'].astype(bool), tg['won'].astype(bool)
     tg['margin'] = tg['team_pts'] - tg['opp_pts']
-    tg['ot'] = tg['ot'].astype(int) if 'ot' in tg else overtimes(tg['minutes'], tg['o_minutes'])
+    tg['ot'] = tg['ot'].astype(int) if comp else overtimes(tg['minutes'], tg['o_minutes'])
 
     def poss(p):
         return tg[p + 'fg2a'] + tg[p + 'fg3a'] + 0.44 * tg[p + 'fta'] - tg[p + 'oreb'] + tg[p + 'tov']

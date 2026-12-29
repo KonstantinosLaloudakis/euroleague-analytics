@@ -416,3 +416,12 @@ def test_a_row_of_a_game_that_is_not_in_the_list_names_the_file(tmp_path):
     path.write_text(json.dumps(json.loads(path.read_text(encoding='utf-8'))[:-1]), encoding='utf-8')
     with pytest.raises(ValueError, match=r'player_games\.csv.*1213'):
         suproleague.load(str(tmp_path))
+
+
+def test_roster_minutes_say_how_many_games_have_them(supro, euro):
+    rosters = clubs.rosters(supro[0])
+    plotski, = [p for p in rosters[SEASON, 'RAA'] if 'PLOTSKI' in p['name']]
+    assert round(plotski['min'] / plotski['min_gp'], 1) == 11.0 and round(plotski['min'] / plotski['gp'], 1) == 5.5
+    everyone = [p for players in rosters.values() for p in players]
+    assert all(p['min_gp'] < p['gp'] for p in everyone if 'min_gp' in p) and any('min_gp' in p for p in everyone)
+    assert all('min_gp' not in p for players in clubs.rosters(euro[0]).values() for p in players)
