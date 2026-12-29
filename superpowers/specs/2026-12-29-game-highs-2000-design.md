@@ -1,6 +1,6 @@
 # Game Highs back to 2000-01: design
 
-**Status:** waiting for the owner's approval (2026-12-29). A small change.
+**Status:** approved by the owner on 2026-12-29. A small change.
 
 ## Why
 The Game Highs tab of All-Time Records starts in 2007-08, but the site now covers 2000-01 on. Its lists therefore miss the real records: 24 rebounds (Fotsis, 2006-07) against 21 on the list, a PIR of 63 (Beard, 2003-04) against 53. The Game Finder already shows those games, so two pages disagree.
@@ -35,11 +35,11 @@ Checked for 1: all 125 rows of today's five lists have the same value in the box
 
 ## How it works
 - `game_highs.py` ranks rows of the player-games tables (`data_cache/player_games_{S}.csv`, `BOX_SEASONS`) instead of play-by-play lines. Overtime comes from `coach_pages.overtimes`, the rule of the Finder.
-- A new step `build_game_highs.py` in `refresh_all.py`, after Build Player Pages, writes `docs/data/current/game_highs.json`: the same shape plus `steals` and `blocks`, in the lists and in each row's `line`.
+- A new step `build_game_highs.py` in `refresh_all.py`, right after Game Records, writes `docs/data/current/game_highs.json`: the same shape plus `steals` and `blocks`, in the lists and in each row's `line`.
 - `calculate_game_records.py` stops writing that file. It also runs in the daily replay job, which has no box scores of the season being played and would otherwise overwrite the lists.
 - Replay links: `page_data.replay_check`, as on the season and club pages. A game of this season links at once; until its replay exists, the Replay page says so.
 - The play-by-play stat lines in `game_highs.py` (`stat_line` and its code sets) have no other user and go, with their tests and the by-hand comparison in `check_player_games.py`. The guard on new foul codes in `tests/test_play_codes.py` stays.
-- **Missing data:** a completed season without its table stops the step (exit 1, the old file stays). The season being played may be missing or empty: a warning, and the lists are built without it.
+- **Missing data:** a completed season without its table stops the step (exit 1, the old file stays). Before the first game of a season the lists are built from the finished ones. When this season's box scores are far behind its schedule, the old lists stay (a warning, exit 0), so that a record of this season does not drop off for a night.
 
 ## Effect on updates
 The lists are written by the main refresh (Wednesday to Saturday nights, after each game night), no longer by the daily replay job as well. There are no EuroLeague games on the other nights of a normal week, so nothing arrives later.
