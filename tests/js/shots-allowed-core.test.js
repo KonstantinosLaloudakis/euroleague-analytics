@@ -20,7 +20,7 @@ const OUTSIDE = 'A difference outside its luck range is not always marked "Beyon
 test('Tavares: three lines in words, three ranges, three chips, no excuse', () => {
   const m = model({});
   assert.equal(m.listed, true);
-  assert.equal(m.sub, 'Career, all seasons since 2007-08. Garbage time is always left out.');
+  assert.equal(m.sub, 'With him on court against without him. Career, all seasons since 2007-08. Garbage time is always left out.');
   assert.deepEqual(words(m), [
     'Opponents score 3.9 points fewer per 50 shots',
     'Their shots are worth 0.8 expected points less per 50 shots, from where they are taken',
@@ -42,19 +42,30 @@ test('more instead of fewer for a positive difference', () => {
     '1.0 more of every 100 shots are at the rim']);
 });
 
-test('0.0 has words of its own and never a sign', () => {
+test('0.0 has words of its own that name the other side, never a sign and no sentence of its own', () => {
   for (const zero of [0, -0, 0.04]) {
     const m = model({ pts: [zero, 1.9], q: [zero, 0.4], rim: [zero, 0] });
     assert.deepEqual(words(m), [
-      'Opponents score as many points per 50 shots',
-      'Their shots are worth the same, from where they are taken',
-      'As many of every 100 shots are at the rim']);
-    assert.deepEqual(m.lines.map(l => l.say), Array(3).fill('This could be luck.'));
+      'Opponents score as many points per 50 shots as without him',
+      'Their shots are worth the same as without him, from where they are taken',
+      'As many of every 100 shots are at the rim as without him']);
+    assert.deepEqual(m.lines.map(l => l.strong), ['as many points', 'the same', 'As many']);
+    assert.deepEqual(m.lines.map(l => l.luck), ['1.9', '0.4', '0.0'].map(x => `luck alone: about \u00B1${x}`));
+    assert.deepEqual(m.lines.map(l => [l.beyond, l.say]), Array(3).fill([false, null]));
     assert.equal(m.outside, null);
   }
-  // a mark is never put on a difference that prints as nothing
-  assert.deepEqual(model({ rim: [0, 0, 1] }).lines[2], Object.assign({}, model({ rim: [0, 0] }).lines[2]));
   for (const text of words(model({ pts: [-2, 1], q: [1, 1], rim: [0, 1] }))) assert.doesNotMatch(text, /[+\u2212]|-\d/);
+});
+
+test('a 0.0 line never calls for the sentence outside the range, whatever its range and mark', () => {
+  const chips = { pts: [-3.9, 1.9, 1], q: [-0.8, 0.4, 1] };
+  for (const rim of [[0, 1.1], [0, 0], [0, 0, 1], [0.04, 0, 1]]) {
+    const m = model(Object.assign({ rim }, chips));
+    assert.deepEqual([m.lines[2].beyond, m.lines[2].say], [false, null]);
+    assert.equal(m.outside, null);
+  }
+  // another line outside its range without a mark still calls for it
+  assert.equal(model({ pts: [-3.9, 1.9], rim: [0, 0] }).outside, OUTSIDE);
 });
 
 test('inside the range as printed: this could be luck; outside without a mark: the sentence once', () => {

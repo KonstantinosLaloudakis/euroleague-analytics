@@ -100,7 +100,7 @@ def test_no_effect_is_marked_rarely(monkeypatch):
     out = sa.payload(season_totals(2012, players))
     assert out['listed'] == 200
     outside = sum(abs(p['pts'][0]) > p['pts'][1] for p in out['players'].values())
-    assert outside <= 0.05 * 200
+    assert outside <= 0.08 * 200     # about 5% is expected: a bound right there would fail for most seeds
     assert len(out['marked']['pts']) <= 1
 
 

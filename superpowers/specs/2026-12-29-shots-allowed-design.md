@@ -38,11 +38,12 @@ this one. The goal is an honest number for one player's career. It is **not** a 
 
 ## Card
 Below the teammates' part, in the same box, with its own title. It follows the player only, like the part above.
-- **Title:** "Opponents' shots with him on court". Sub-line: "Career, all seasons since 2007-08. Garbage time is always left out."
+- **Title:** "Opponents' shots with him on court". Sub-line: "With him on court against without him. Career, all seasons since 2007-08. Garbage time is always left out." (the first sentence added after the final review: "fewer" alone can read as fewer than average).
 - **Three lines in words, not signs,** because fewer is better here:
   - "Opponents score **3.9 points fewer** per 50 shots" · luck alone: about ±1.9 · `Beyond chance`
   - "Their shots are worth **0.8 expected points less** per 50 shots, from where they are taken" · ±0.4 · `Beyond chance`
   - "**3.3 fewer** of every 100 shots are at the rim" · ±1.1 · `Beyond chance`
+- **A difference that prints as 0.0** names the other side (changed after the final review): "Opponents score **as many points** per 50 shots as without him", "Their shots are worth **the same** as without him, from where they are taken", "**As many** of every 100 shots are at the rim as without him". Only its luck range stands under it: no mark, no sentence of its own, and it never calls for the sentence about differences outside their range.
 - **A line that is not marked** says "This could be luck." inside its range; outside it without a mark, one sentence below the three lines: "A difference outside its luck range is not always marked 'Beyond chance': among N players about 1 in 20 land outside by luck alone, so only the clearest cases are." (changed after review, so that it does not read as part of the third line).
 - "Based on 11,557 opponent shots with him on court and 8,360 without."
 - **Fold-out** "Players marked Beyond chance": three short lists by name, one per measure, split into fewer and more. No numbers and no order by size.

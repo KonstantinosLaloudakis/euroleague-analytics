@@ -344,7 +344,8 @@ def test_the_committed_allowed_file_is_what_its_totals_give():
 
 def test_the_workflow_commits_the_new_totals():
     with open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8') as f:
-        assert 'data_cache/shots_allowed_*.json' in f.read()
+        adds = [line for line in f if line.lstrip().startswith('git add docs/data/')]
+    assert len(adds) == 1 and 'data_cache/shots_allowed_*.json' in adds[0]
     with open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8') as f:
         src = f.read()
     assert 'docs/data/shots_allowed.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]

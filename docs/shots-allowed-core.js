@@ -9,17 +9,18 @@
     + 'Free throws, turnovers and rebounds are not counted. A player cannot be fully told apart from the teammates he defends with. '
     + 'This is what happened, not a forecast.';
   /* One line per measure. size = the difference as printed, without a sign: fewer and more are said in words. `level` is
-     the line of a difference that prints as 0.0, `heads` the two lists of marked players (fewer, more). */
+     the line of a difference that prints as 0.0 (it names the other side, and no sentence or mark
+     goes with it), `heads` the two lists of marked players (fewer, more). */
   const MEASURES = [
     { key: 'pts', heads: ['Opponents scored less', 'Opponents scored more'],
-      level: ['Opponents score ', 'as many points', ' per 50 shots'],
+      level: ['Opponents score ', 'as many points', ' per 50 shots as without him'],
       line: (size, fewer) => ['Opponents score ', `${size} points ${fewer ? 'fewer' : 'more'}`, ' per 50 shots'] },
     { key: 'q', heads: ['Shots worth less', 'Shots worth more'],
-      level: ['Their shots are worth ', 'the same', ', from where they are taken'],
+      level: ['Their shots are worth ', 'the same', ' as without him, from where they are taken'],
       line: (size, fewer) => ['Their shots are worth ', `${size} expected points ${fewer ? 'less' : 'more'}`,
         ' per 50 shots, from where they are taken'] },
     { key: 'rim', heads: ['Fewer shots at the rim', 'More shots at the rim'],
-      level: ['', 'As many', ' of every 100 shots are at the rim'],
+      level: ['', 'As many', ' of every 100 shots are at the rim as without him'],
       line: (size, fewer) => ['', `${size} ${fewer ? 'fewer' : 'more'}`, ' of every 100 shots are at the rim'] },
   ];
 
@@ -37,7 +38,8 @@
     const beyond = !level && !!mark;
     const inside = Math.round(10 * Math.abs(d)) <= Math.round(10 * r);
     return { before, strong, after, luck: `luck alone: about \u00B1${r.toFixed(1)}`, beyond,
-      say: !beyond && inside ? 'This could be luck.' : null };
+      say: !level && !beyond && inside ? 'This could be luck.' : null,
+      unmarked: !level && !beyond && !inside };   // outside its range without a mark: the sentence below the lines
   }
 
   /* null for a file that is missing or of another shape; {listed: false, line} for a player the file does not list. */
@@ -53,9 +55,9 @@
     const lines = MEASURES.map(m => line(m, e[m.key]));
     return {
       listed: true,
-      sub: 'Career, all seasons since 2007-08. Garbage time is always left out.',
+      sub: 'With him on court against without him. Career, all seasons since 2007-08. Garbage time is always left out.',
       lines,
-      outside: lines.some(l => !l.beyond && !l.say) ? 'A difference outside its luck range is not always marked "Beyond chance": '
+      outside: lines.some(l => l.unmarked) ? 'A difference outside its luck range is not always marked "Beyond chance": '
         + `among ${file.listed} players about 1 in 20 land outside by luck alone, so only the clearest cases are.` : null,
       based: `Based on ${thousands(e.on)} opponent shots with him on court and ${thousands(e.off)} without.`,
       note: NOTE,
