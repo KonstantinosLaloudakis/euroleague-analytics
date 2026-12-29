@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **Game Highs back to 2000-01** (2026-12-29, branch `feat/game-highs-2000`, merge to come): the Game Highs tab of
+- **Game Highs back to 2000-01** (2026-12-29, published): the Game Highs tab of
   All-Time Records ranks the official box scores of every season since 2000-01, with new Steals and Blocks cards.
   `game_highs.py` / `build_game_highs.py` write `docs/data/current/game_highs.json`.
   Spec: `superpowers/specs/2026-12-29-game-highs-2000-design.md`.
