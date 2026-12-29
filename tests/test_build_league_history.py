@@ -149,6 +149,12 @@ def test_broken_totals_of_a_completed_season_stop_the_build(root, capsys):
     stops(root, capsys, 'team_totals_2016.json')
 
 
+@pytest.mark.parametrize('text', ['{"cols": [], "games": []}', '{"cols": [], "games": {"1": []}}'])
+def test_totals_of_the_wrong_shape_are_not_readable(root, capsys, text):
+    (root / 'data_cache' / 'team_totals_2016.json').write_text(text, encoding='utf-8')
+    stops(root, capsys, 'team_totals_2016.json is not readable')
+
+
 @pytest.mark.parametrize('name', ['player_games_2018.csv', 'team_totals_2018.json'])
 def test_a_broken_current_season_keeps_the_old_file(root, capsys, name):
     out(root).write_text('old', encoding='utf-8')

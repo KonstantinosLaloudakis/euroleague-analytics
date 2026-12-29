@@ -92,6 +92,15 @@ def test_a_team_game_without_totals_stops_a_completed_season():
         rows(pg, without(totals, 2, 'BBB'))
 
 
+@pytest.mark.parametrize('n, tail', [(5, '2000 game 5'), (7, '2000 game 5 and 2 more')])
+def test_the_error_names_only_the_first_five_games(n, tail):
+    values = [80, 20, 40, 8, 20, 16, 20, 10, 20, 30, 15, 5, 16, 2, 20]
+    pg, _ = season(games=[(gc, 'RS', team, [40] * 5, values) for gc in range(1, n + 1) for team in ('AAA', 'BBB')], extra=())
+    with pytest.raises(ValueError) as e:
+        rows(pg, team_totals.frame([]))
+    assert str(e.value).startswith('no team totals for 2000 game 1, ') and str(e.value).endswith(tail)
+
+
 def test_a_team_game_without_totals_drops_the_game_in_the_season_being_played():
     pg, totals = season()
     [r] = rows(pg, without(totals, 2, 'BBB'), current=2000)
@@ -175,7 +184,7 @@ def test_the_note_on_the_line():
 def test_scoring():
     p = part('scoring')
     assert p['title'] == 'Scoring: down, then up'
-    assert p['text'] == ('Teams scored 81.3 points a game in 2000-01, 74.3 in 2010-11, the fewest of any season, '
+    assert p['text'] == ('Teams scored 81.3 points a game in 2000-01, 74.3 in 2010-11, the fewest of any completed season, '
                          'and 86.2 in 2025-26.')
     assert p['note'] == 'About 70% of the rise since 2010-11 is better scoring per possession; the rest is more possessions.'
     p = part('scoring', [FIRST, {**LOW, 'pts': 90.0}, LAST])            # the first season is the lowest
@@ -193,7 +202,7 @@ def test_no_split_note_when_one_side_did_nearly_all(values):
 def test_pace():
     assert part('pace') == {
         'title': 'Slower, then faster again', 'note': None,
-        'text': 'Teams had 75.2 possessions per 40 minutes in 2000-01, 70.5 in 2010-11, the fewest of any season, '
+        'text': 'Teams had 75.2 possessions per 40 minutes in 2000-01, 70.5 in 2010-11, the fewest of any completed season, '
                 'and 73.8 in 2025-26.'}
     p = part('pace', changed(pace=70.0))
     assert (p['title'], p['text']) == ('Pace', 'Possessions per 40 minutes: 75.2 in 2000-01, 70.0 in 2025-26.')

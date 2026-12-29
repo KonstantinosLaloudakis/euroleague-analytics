@@ -38,7 +38,7 @@ def load_totals(cache_dir):
     for s in BOX_SEASONS:
         try:
             frames.append(team_totals.frame([s], cache_dir))
-        except (ValueError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
             error = ValueError(f'{team_totals.path(s, cache_dir)} is not readable ({e})')
             error.seasons = [s]
             raise error from e

@@ -14,6 +14,7 @@ ON_COURT = 5
 SPLIT_RANGE = (0.05, 0.95)  # outside it one side did nearly all of the rise, and "the rest" would say nothing
 DECIMALS = 5                # of the rows; with 3, rounding again for the page turns 75.2496 into 75.3
 GAME = ['season', 'gamecode']
+NAMED_GAPS = 5              # games an error about missing totals names
 
 
 # ── Season rows ──────────────────────────────────────────────────────────────
@@ -33,7 +34,9 @@ def season_rows(pg, totals, pace_league, current):
     stopping = gaps[gaps['season'] != current]
     if not stopping.empty:
         found = sorted(set(zip(stopping['season'], stopping['gamecode'])))
-        raise ValueError('no team totals for ' + ', '.join(f'{s} game {gc}' for s, gc in found))
+        named = ', '.join(f'{s} game {gc}' for s, gc in found[:NAMED_GAPS])
+        more = f' and {len(found) - NAMED_GAPS} more' if len(found) > NAMED_GAPS else ''
+        raise ValueError(f'no team totals for {named}{more}')
     box = box[~box.set_index(GAME).index.isin(gaps.set_index(GAME).index)]
 
     pace = {r['season']: r for r in pace_league}
@@ -119,14 +122,14 @@ def findings(rows):
     parts['scoring'] = part(
         holds, 'Scoring: down, then up',
         f"Teams scored {a} points a game in {then}, {shown(low['pts'])} in {season_label(low['s'])}, the fewest of any "
-        f'season, and {b} in {now}.',
+        f'completed season, and {b} in {now}.',
         'Scoring', plain('Points a team a game', 'pts'), note)
 
     (a, b), (low, holds) = ends('pace'), lowest('pace')
     parts['pace'] = part(
         holds, 'Slower, then faster again',
         f"Teams had {a} possessions per 40 minutes in {then}, {shown(low['pace'])} in {season_label(low['s'])}, the "
-        f'fewest of any season, and {b} in {now}.',
+        f'fewest of any completed season, and {b} in {now}.',
         'Pace', plain('Possessions per 40 minutes', 'pace'))
 
     (two_a, two_b), (ft_a, ft_b), (tov_a, tov_b) = ends('fg2'), ends('ft'), ends('tovp')
