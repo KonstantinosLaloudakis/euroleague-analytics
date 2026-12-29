@@ -145,6 +145,8 @@ test('Careers: percentiles list the seasons from 2007-08', async () => {
   assert.doesNotMatch(inner(p, 'pct-card'), /E2004/);
   const old = await careers([season(2004)], {});
   assert.deepEqual(old.asked.filter(f => f.startsWith('percentiles/')), []);
+  assert.deepEqual(old.asked.filter(f => f.startsWith('twins/')), []);      // no file for such a player: a 404
+  assert.equal(p.asked.filter(f => f.startsWith('twins/')).length, 1);
 });
 
 test('Careers: the player count line takes its seasons from the index', async () => {

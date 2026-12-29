@@ -43,7 +43,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadScoutingLink(code);   // not awaited
     const projection = loadProjectionCard(code);   // not awaited
     const impact = loadImpactCard(code);   // not awaited
-    const twins = loadTwinsCard(code);   // not awaited
+    // not awaited; without a season since play-by-play there is no file to ask for
+    const twins = player.seasons.some(s => Number(String(s.season_code).slice(1)) >= FIRST_PBP_SEASON) ? loadTwinsCard(code) : Promise.resolve();
     const gameCards = loadGameCards(code, el);   // not awaited: hero, chart and season table never wait for it
     const clock = loadClockCard(code, el, gameCards);   // not awaited
     CareerJumps.start(document, window, [[percentiles, ['pct-card']], [projection, ['projection-card']], [impact, ['impact-card']], [twins, ['twins-card']],
