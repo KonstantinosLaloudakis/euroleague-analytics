@@ -62,6 +62,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **How the Game Changed** (2026-12-29, branch `feat/how-the-game-changed`, merge to come): `how-the-game-changed.html`, last in the
+  Season menu: seven findings with charts on how the league's averages moved since 2000-01, then a table of every season's
+  averages. `league_history.py` / `build_league_history.py` write `docs/data/league_history.json`.
+  Spec: `superpowers/specs/2026-12-29-how-the-game-changed-design.md`.
 - **The seasons 2000-01 to 2006-07** (2026-12-29, branch `feat/early-seasons`, merge to come): box scores, standings and coaches of the league's first seven seasons on Careers, Compare, Records, Game Finder, Clubs, Coaches, Seasons, Series, Greatest Teams (from 2001-02), Awards, rivalry notes and the hub's milestones. No play-by-play. Spec: `superpowers/specs/2026-12-28-early-seasons-design.md`.
 - **Next Round** (2026-12-26, branch `feat/next-round`): `next-round.html`, a preview of every game of the next round: the
   forecast, what a win or a loss does to each club's chances, threes and pace for the clear cases, regulars who missed the

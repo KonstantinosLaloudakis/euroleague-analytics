@@ -423,13 +423,14 @@
                     </ul>
                 </details>
                 <details class="toc-group" open>
-                    <summary>Teams <span class="toc-count">10</span></summary>
+                    <summary>Teams <span class="toc-count">11</span></summary>
                     <ul>
                         <li><a href="#clubs">Clubs</a></li>
                         <li><a href="#coaches">Coaches</a></li>
                         <li><a href="#coaching-decisions">Coaching Decisions</a></li>
                         <li><a href="#transfers">Transfers</a></li>
                         <li><a href="#pace-and-possessions">Pace &amp; Possessions</a></li>
+                        <li><a href="#how-the-game-changed">How the Game Changed</a></li>
                         <li><a href="#possession-starts">How Possessions Start</a></li>
                         <li><a href="#game-control-metrics">Game Control Metrics</a></li>
                         <li><a href="#timeouts">Timeouts</a></li>
@@ -478,6 +479,7 @@
                 <li><details><summary><span class="metric-name">Season Hub</span></summary>Opens with the latest round: every result (each score links to its recap) and the game of the round, with a one-line story of how it was decided (a last-second winner, a comeback or the margin), a win-probability sparkline and a replay link. Below that: league standings, power ratings scatter plot (Adj Off vs Adj Def), MVP race top 10, remaining schedule difficulty, and standings race timeline. Standings positions (the table order and the standings race after every round) are the official EuroLeague standings, taken from the EuroLeague API. Three cards follow the results: <strong>Milestones</strong> (career totals reached last round and coming up, counted since 2000-01), <strong>Hot streaks</strong> (this season; a missed game does not end a streak) and <strong>On this day</strong> (the best performances on today's date in past seasons, plus birthdays). Includes the Oracle Forecast tab with game predictions, player forecasts, and accuracy tracking.</details></li>
                 <li><details><summary><span class="metric-name">Next Round</span></summary><a href="next-round.html">What each game of the next round is worth</a>: the forecast, what a win or a loss does to each club&rsquo;s chances, what to expect and who missed the last game. The forecast cards of the Season Hub and Head-to-Head link to it. <a href="#next-round">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Is It Real Yet?</span></summary><a href="starts.html">What teams with a similar start did next</a>: this season&rsquo;s teams beside past teams that started like them, any start you pick, and how much of a start lasts. <a href="#starts">Method</a>.</details></li>
+                <li><details><summary><span class="metric-name">How the Game Changed</span></summary><a href="how-the-game-changed.html">How EuroLeague basketball changed since 2000-01</a>: threes, scoring, pace, shooting, trips to the line, assisted baskets and long minutes, each with a chart, then the league averages of every season in one table. <a href="#how-the-game-changed">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Team Deep-Dive</span></summary>Select any team to see adjusted ratings, four factors breakdown, Elo history, home/away splits, round-by-round results, roster stats, and Monte Carlo playoff probability distributions. The header links to the page of the team's coach and to the club's history.</details></li>
                 <li><details><summary><span class="metric-name">Clubs</span></summary><a href="clubs.html">Every club</a> that has played in the EuroLeague since 2000-01. A club page opens with the club's story and its best seasons, then every season with its rating, the greatest players, the club records and the coaches. Each season has its own page with the roster, team stats, rotation, most used lineups and all games. Team names in the season tables of Careers and Coaches and on each playoff series open that season. A club&rsquo;s season page also says what share of the minutes its local players had, with a link to <a href="local-players.html">Local Players</a>. <a href="#clubs">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Seasons</span></summary><a href="seasons.html">Every season</a> since 2000-01 on a page of its own: the champion and the final, the season in a few sentences, the playoffs, the final standings, team ratings, stat leaders, best games and how pace and scoring changed. The Season Hub, the Series page, All-Time Records and each club's season pages link to it. <a href="#seasons">Method</a>.</details></li>
@@ -562,7 +564,7 @@
         <div class="about-section" id="early-seasons">
             <h3>The Seasons Before 2007-08</h3>
             <p>
-                Careers, Compare Players, All-Time Records, the Game Finder, Clubs, Coaches, Seasons, Playoff Series, Greatest Teams, Awards, the rivalry notes and the Season Hub&rsquo;s milestones and On this day also cover 2000-01 to 2006-07, the first seasons the league itself ran. Everything that needs play-by-play or shot locations still starts in 2007-08 or later: Game Replay and win probability, the forecasts and Elo, impact ratings, On/Off, lineups, playmaking, shot quality, pace, game highs, comebacks and game-winners, among others. So do percentile cards, historical twins, projections, transfers and Local Players.
+                Careers, Compare Players, All-Time Records, the Game Finder, Clubs, Coaches, Seasons, Playoff Series, Greatest Teams, Awards, How the Game Changed, the rivalry notes and the Season Hub&rsquo;s milestones and On this day also cover 2000-01 to 2006-07, the first seasons the league itself ran. Everything that needs play-by-play or shot locations still starts in 2007-08 or later: Game Replay and win probability, the forecasts and Elo, impact ratings, On/Off, lineups, playmaking, shot quality, the Pace page, game highs, comebacks and game-winners, among others. So do percentile cards, historical twins, projections, transfers and Local Players.
             </p>
             <ul>
                 <li><span class="metric-name">What there is</span> &mdash; Box scores of 1,561 of the 1,563 games, the league&rsquo;s official team totals, its standings, coaches and birth dates. 1,266 players played in these seasons, 899 of them in none since.</li>
@@ -1005,6 +1007,26 @@
             <p>
                 Each completed team-season is plotted as its pace relative to that season's league pace against its net rating (points scored minus points allowed per 100 possessions). The champion is the winner of the season's Final Four final.
             </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="how-the-game-changed">
+            <h3>How the Game Changed</h3>
+            <p>
+                <a href="how-the-game-changed.html">How the Game Changed</a> shows the league&rsquo;s averages in every season since 2000-01. Over the completed seasons from 2000-01 to 2025-26, points a team a game went from 81.3 to 86.2, threes from 30.1% to 41.3% of all shots, baskets with an assist from 38.3% to 61.9%, and players with 30 or more minutes from 2.2 to 0.7 a team a game.
+            </p>
+            <ul>
+                <li><span class="metric-name">Which games</span> &mdash; The regular season and the Top 16. Playoffs and Final Four are left out: they are slower, and only a few teams play them. The two forfeited games have no box score. The 2021-22 games that were later annulled count, as on the <a href="pace.html">Pace page</a>. 2019-20 was stopped, so its numbers cover the games played.</li>
+                <li><span class="metric-name">Where the numbers come from</span> &mdash; The league&rsquo;s official team totals, which also count the rebounds and turnovers credited to no player. Playing time comes from the box scores. Shares and percentages are worked out from the season&rsquo;s sums (all makes over all tries), not as averages of games. The share of threes and the free throws per 100 shots are both counted against all shots from the field.</li>
+                <li><span class="metric-name">Pace and possessions</span> &mdash; A team&rsquo;s possessions = field-goal attempts + 0.44 &times; free-throw attempts &minus; offensive rebounds + turnovers. Pace is the two teams&rsquo; average per 40 minutes, so overtime is scaled to the minutes played. From 2007-08 on, points a game, pace and points per 100 possessions are those of the <a href="#pace-and-possessions">Pace page</a>; before that the same formula runs on the official team totals.</li>
+                <li><span class="metric-name">Why scoring rose</span> &mdash; About 70% of the rise since 2010-11, the lowest-scoring completed season, is better scoring per possession; the rest is more possessions. The split is rounded to the nearest ten, because it depends a little on how possessions are estimated.</li>
+                <li><span class="metric-name">The three-point line</span> &mdash; It moved from 6.25 m to 6.75 m for 2010-11. Threes fell from 36.6% to 32.6% of shots in 2010-11 and were back above the old level in 2015-16.</li>
+                <li><span class="metric-name">The season being played</span> &mdash; An open dot on the charts, marked &ldquo;so far&rdquo;. The sentences compare completed seasons only.</li>
+                <li><span class="metric-name">Causes</span> &mdash; The page says what changed and when, not why. A rule change is given as a date. A higher share of assisted baskets may partly come from scorers giving assists more freely.</li>
+                <li><span class="metric-name">2000-01</span> &mdash; Many of Europe&rsquo;s top clubs played in another competition that season (see <a href="#early-seasons">The Seasons Before 2007-08</a>), so part of the change to 2001-02 is a change of teams.</li>
+                <li><span class="metric-name">Where shots come from</span> &mdash; Left out. The share of shots recorded at the rim drops sharply from 2007-08 to 2008-09, which points to a change in how the spot of a shot was recorded, not in how teams played.</li>
+                <li><span class="metric-name">Player numbers adjusted to their era</span> &mdash; Left out. We tried scaling every season to today&rsquo;s scoring: the players at the top of career points and the seasons at the top of points a game stayed the same, with only small changes of order.</li>
+            </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 

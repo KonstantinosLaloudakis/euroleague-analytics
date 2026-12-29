@@ -190,6 +190,23 @@ def shown(v):
     return Decimal(v).quantize(Decimal('0.1'), ROUND_HALF_UP)
 
 
+def _shots(games, totals):
+    """(a row per team-game of `games` with the two- and three-pointers tried of its official total, whether the game
+    has the totals of both teams)."""
+    team_games = games.drop_duplicates(['season', 'gamecode', 'team'])
+    tried = totals.set_index(['season', 'gamecode', 'team'])[['fg2a', 'fg3a']].reindex(
+        pd.MultiIndex.from_frame(team_games[['season', 'gamecode', 'team']]))
+    return tried, tried.notna().all(axis=1).groupby(level=['season', 'gamecode']).transform('all').astype(bool)
+
+
+def left_out(pg, totals):
+    """{season: the regular-season and Top 16 games `trend` leaves out of fg3_rate}, for seasons with some totals."""
+    games = pg[pg['season'].isin(totals['season'].unique()) & pg['phase'].isin(series_history.EARLIER)]
+    _, whole = _shots(games, totals)
+    gone = whole[~whole].index.droplevel('team').unique()
+    return {int(s): int(n) for s, n in gone.get_level_values('season').value_counts().items()}
+
+
 def trend(season, pace_league, pg, totals):
     """{pace, pts, fg3_rate}, each {v, prev, diff}: the season, the one before (None without it) and the difference between
     the two as shown with one decimal. pace_league = `league` of pace.json; totals = `team_totals.frame`.
@@ -205,9 +222,7 @@ def trend(season, pace_league, pg, totals):
     def points(s):
         v = pace.get(s, {}).get('pts_per_game')
         return round(float(scored[s]), 2) if v is None and s in scored else v
-    tried = totals.set_index(['season', 'gamecode', 'team'])[['fg2a', 'fg3a']].reindex(
-        pd.MultiIndex.from_frame(team_games[['season', 'gamecode', 'team']]))
-    whole = tried.notna().all(axis=1).groupby(level=['season', 'gamecode']).transform('all').astype(bool)
+    tried, whole = _shots(games, totals)
     # 5 decimals, as in the league history: rounding to 1 here and again on the page could differ from it
     share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), 5)
              for s, r in tried[whole].groupby(level='season').sum().iterrows() if r['fg2a'] + r['fg3a'] > 0}

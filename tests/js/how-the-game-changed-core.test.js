@@ -48,6 +48,12 @@ test('the hover shows the season and one decimal', () => {
   assert.match(now.hovertemplate, /%\{x\} so far.*%\{customdata\}/);
 });
 
+/* The geometry below measures with the core's own estimate, so a too narrow one would pass it. */
+test('the width estimate is not below the glyphs in Inter 12px', () => {
+  assert.ok(G.textWidth('78.5%') >= 35, String(G.textWidth('78.5%')));
+  assert.ok(G.textWidth('86.2') >= 24.5, String(G.textWidth('86.2')));
+});
+
 /* The pixel geometry of a chart drawn at the size asked for: the season points, the lines between them and the labels. */
 function geometry(d, c, size) {
   const spec = G.chartSpec(d, c, size), L = spec.layout, m = L.margin;

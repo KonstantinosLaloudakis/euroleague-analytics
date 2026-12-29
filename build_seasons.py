@@ -62,7 +62,7 @@ def load_totals(played, cache_dir):
     for s in played:
         try:
             found = team_totals.read(s, cache_dir)
-            problem = f'{team_totals.path(s, cache_dir)} has no games'
+            problem = f'{team_totals.path(s, cache_dir)} is missing or has no games'
         except ValueError as e:
             found, problem = team_totals.frame([]), str(e)
         if found.empty:
@@ -93,6 +93,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     pace = read_json(os.path.join(data_dir, 'current', 'pace.json'), _league, [])
     replay = replay_check(data_dir, CURRENT_SEASON)
     totals = load_totals(played, cache_dir)
+    for s, n in sorted(seasons.left_out(pg, totals).items()):
+        print(f'WARNING {s}: the three-point share leaves out {n} game(s) without team totals')
 
     files, index = {}, []
     for i, s in enumerate(played):

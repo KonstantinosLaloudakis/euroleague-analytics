@@ -39,7 +39,7 @@
         .pace-toggle button { background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-muted);padding:0.35rem 0.85rem;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;font-family:inherit;transition:all 0.2s ease; }
         .pace-toggle button.active { background:#9333ea;border-color:#9333ea;color:#fff; }
         .pace-toggle button:hover:not(.active) { border-color:var(--text-muted);color:var(--text-primary); }
-        @media (max-width: 640px) { .pace-toggle button { min-height:44px; } #pace-sub a { display:inline-block; padding:14px 0; margin:-14px 0; } }
+        @media (max-width: 640px) { .pace-toggle button { min-height:44px; } #pace-sub a { display:flex; align-items:center; min-height:44px; } #pace-sub span { display:none; } }
 
         .chart-box { width:100%; }
         #trend-chart { height:340px; }
@@ -78,7 +78,7 @@
             <p id="last-updated" class="last-updated" hidden></p>
         </div>
         <p class="subtitle"><strong id="pace-title">EuroLeague pace, season by season</strong></p>
-        <p class="subtitle" id="pace-sub">Possessions per 40 minutes, every team, every season since 2007. <a href="possession-starts.html">How Possessions Start</a></p>
+        <p class="subtitle" id="pace-sub">Possessions per 40 minutes, every team, every season since 2007. <a href="possession-starts.html">How Possessions Start</a> <span>&middot;</span> <a href="how-the-game-changed.html">How the Game Changed</a></p>
         </header>
 
 

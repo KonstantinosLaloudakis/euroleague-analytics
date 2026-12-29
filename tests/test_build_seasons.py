@@ -327,15 +327,30 @@ def test_current_season_without_coach_codes_still_builds(root):
     assert bs.main([]) == 0 and read(root, 2020)['ratings']
 
 
-@pytest.mark.parametrize('text', [None, '{', '{"cols": [], "games": []}'])
+@pytest.mark.parametrize('text', [None, '{', '{"cols": [], "games": []}', '{"cols": [], "games": {}}'])
 def test_a_season_without_readable_totals_has_no_three_point_share(root, capsys, text):
     path = root / 'data_cache' / 'team_totals_2017.json'
     path.unlink() if text is None else path.write_text(text, encoding='utf-8')
     assert bs.main([]) == 0
     out_text = capsys.readouterr().out
     assert 'WARNING 2017: no three-point share' in out_text and 'team_totals_2017.json' in out_text
+    assert ('team_totals_2017.json is missing or has no games' if text is None or text.endswith('{}}') else 'is not readable') in out_text
+    assert 'leaves out' not in out_text
     assert read(root, 2017)['trend']['fg3_rate'] == {'v': None, 'prev': 33.33333, 'diff': None}
     assert read(root, 2018)['trend']['fg3_rate'] == {'v': 33.33333, 'prev': None, 'diff': None}
+
+
+def test_games_left_out_of_the_three_point_share_are_counted_in_a_warning(root, capsys):
+    totals(root, 2017, regular(2017) + after(2017, SEMIS + LAST), leave_out=(1, 2, 13))   # 13 is a Final Four game
+    path = root / 'data_cache' / 'team_totals_2017.json'
+    data = json.loads(path.read_text(encoding='utf-8'))
+    del data['games']['3']['AAA']       # one team of a game is enough to leave it out
+    path.write_text(json.dumps(data), encoding='utf-8')
+    assert bs.main([]) == 0
+    out_text = capsys.readouterr().out
+    assert 'WARNING 2017: the three-point share leaves out 3 game(s) without team totals' in out_text
+    assert out_text.count('leaves out') == 1
+    assert read(root, 2017)['trend']['fg3_rate']['v'] == 33.33333
 
 
 @pytest.mark.parametrize('content', [None, '', '[]', '{"rounds": {"1": [{"team": 1}]}}'])

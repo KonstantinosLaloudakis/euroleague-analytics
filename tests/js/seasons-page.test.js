@@ -324,6 +324,25 @@ test('the league card says which games each number counts, the Top 16 only where
   }
 });
 
+test('the league card names the three-point share only when its tile is shown', async () => {
+  const gone = change => unfinished(2012, d => { d.trend.fg3_rate = { v: null, prev: null, diff: null }; if (change) change(d); });
+  const note = async (q, files) => textOf(cardOf((await open(q, files)).body, 'sn-league-h'));
+  const t = await note('?season=2012', gone());
+  assert.match(t, /Pace and points a game: regular season and Top 16 only\./);
+  assert.doesNotMatch(t, /three-point/);
+  assert.match(await note('?season=2012', gone(d => { d.format.top16 = false; })), /Pace and points a game: regular season only\./);
+  const early = season(2000);
+  early.trend.fg3_rate = { v: null, prev: null, diff: null };
+  assert.match(await note('?season=2000', { 'season_pages/2000.json': early }), /Points a game: regular season only\./);
+  assert.match(await note('?season=2000'), /Points a game and the three-point share: regular season only\./);
+});
+
+test('under the trend tiles, a link to How the Game Changed', async () => {
+  const card = cardOf((await open('?season=2012')).body, 'sn-league-h');
+  assert.match(card, /Every season side by side: <a href="how-the-game-changed\.html">How the Game Changed<\/a>/);
+  assert.ok(card.indexOf('cl-tile') < card.indexOf('how-the-game-changed.html'));
+});
+
 const PACE = 'current/pace.json';
 const newer = () => ({ league: [{ season: 2012, pace: 99.94, pts_per_game: 111.1 }, { season: 2011, pace: 90, pts_per_game: 100 }] });
 const leagueOf = async (q, files) => { const p = await open(q, files); return { p, t: textOf(cardOf(p.body, 'sn-league-h')) }; };
