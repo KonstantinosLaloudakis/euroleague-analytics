@@ -1,56 +1,84 @@
-"""Tests for game_highs.py (single-game player lines from play-by-play)."""
+"""Tests for game_highs.py (single-game records from the box scores)."""
+import json
 import os
 import sys
 
+import pandas as pd
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-import game_highs as gh
-import pbp_games as pg
-from tests.pbp_fixtures import build, ev, filler
+import game_highs
+from player_games import DTYPES
 
-P1, P2 = 'P000001', 'P000002'
-
-
-def _player_game():
-    """HOM beats AWY 55-48. P1 (HOM) has a full line built from every play type."""
-    def p1(pt, n=1):
-        return ev('A', pt, 4, player=P1, name='ONE, A', n=n)
-    events = (filler(20, 20, period=2)                       # 40-40, anonymous
-              + p1('3FGM', 3) + p1('DUNK') + p1('LAYUPMD') + p1('FTM', 2)   # +15 -> 55
-              + p1('FTA') + p1('2FGAB') + p1('LAYUPATT') + p1('3FGA')       # 4 misses
-              + p1('D', 2) + p1('O')
-              + p1('AS ', 4)                                 # trailing space, as in the feed
-              + p1('ST') + p1('FV') + p1('RV', 2)
-              + p1('TO', 2) + p1('AG') + p1('CM') + p1('OF')
-              + ev('B', '2FGM', 4, player=P2, name='TWO, B', n=4)          # AWY -> 48
-              + ev('B', 'D', 4))                             # team rebound: no player
-    return pg.clean_game(build(events))
+ZERO = dict.fromkeys(['starter', 'pts', 'reb', 'ast', 'fg3m', 'stl', 'blk', 'pir', 'fg2m', 'fg2a', 'fg3a', 'ftm',
+                      'fta', 'oreb', 'dreb', 'tov', 'pf', 'minutes'], 0)
 
 
-def _lines():
-    return {l['player']: l for l in gh.analyze_clean(_player_game())}
+def box(season=2003, gamecode=1, home=('HOM', 80), away=('AWY', 70), minutes=200, players=()):
+    """The player rows of both teams of one game; a filler per team plays the rest of its `minutes`."""
+    rows = []
+    for (team, pts), (opp, opp_pts), at_home in ((home, away, True), (away, home, False)):
+        mine = [(pid, name, stats) for pid, name, t, stats in players if t == team]
+        rest = minutes - sum(s.get('minutes', 0) for _, _, s in mine)
+        for pid, name, stats in mine + [('X' + team, 'FILLER, ' + team, {'minutes': rest})]:
+            rows.append({**ZERO, 'season': season, 'gamecode': gamecode, 'date': f'{season}-11-01', 'phase': 'RS',
+                         'round': 4, 'team': team, 'opp': opp, 'home': at_home, 'won': pts > opp_pts,
+                         'team_pts': pts, 'opp_pts': opp_pts, 'player_id': pid, 'player_name': name, **stats})
+    pg = pd.DataFrame(rows)
+    return pg.astype({k: v for k, v in DTYPES.items() if k in pg})
 
 
-def test_counting_rules_including_old_play_types():
-    # PIR = 15 pts + 11 (D2 O1 AS4 ST1 FV1 RV2) - 4 misses - 3 (TO2 AG1) - 2 fouls = 17
-    assert _lines()['000001']['line'] == \
-        {'points': 15, 'rebounds': 3, 'assists': 4, 'threes': 3, 'pir': 17}
+def of(pg, player):
+    return next(l for l in game_highs.lines(pg) if l['player'] == player)
 
 
-def test_team_opponent_home_won_and_final():
-    lines = _lines()
-    p1, p2 = lines['000001'], lines['000002']
-    assert (p1['team'], p1['opp'], p1['home'], p1['won'], p1['final']) == \
-        ('HOM', 'AWY', True, True, '55-48')
-    assert (p2['team'], p2['opp'], p2['home'], p2['won'], p2['final']) == \
-        ('AWY', 'HOM', False, False, '48-55')
-    assert p2['line'] == {'points': 8, 'rebounds': 0, 'assists': 0, 'threes': 0, 'pir': 8}
-    assert (p1['player_name'], p1['season'], p1['gamecode'], p1['phase'], p1['ot']) == \
-        ('ONE, A', 2015, 7, 'RS', False)
+def build(pg, **kw):
+    return game_highs.build_output(game_highs.lines(pg), 2003, lambda season, gamecode: False, **kw)
 
 
-def test_events_without_a_player_are_not_lines():
-    assert set(_lines()) == {'000001', '000002'}
+def test_a_line_per_player_game():
+    pg = box(season=2003, gamecode=113, home=('ZAL', 107), away=('FOR', 117), minutes=200,
+             players=[('AAB', 'BEARD, TANOKA', 'ZAL', dict(pts=35, reb=19, ast=0, fg3m=0, stl=2, blk=2, pir=63))])
+    line = of(pg, 'AAB')
+    assert line['line'] == {'points': 35, 'rebounds': 19, 'assists': 0, 'threes': 0, 'steals': 2, 'blocks': 2,
+                            'pir': 63}
+    assert (line['team'], line['opp'], line['home'], line['won'], line['final'], line['ot']) == \
+        ('ZAL', 'FOR', True, False, '107-117', False)
+    assert (line['season'], line['gamecode'], line['phase'], line['round'], line['player_name']) == \
+        (2003, 113, 'RS', 4, 'BEARD, TANOKA')
+    other = of(pg, 'XFOR')
+    assert (other['home'], other['won'], other['final']) == (False, True, '117-107')
+
+
+def test_overtime_comes_from_the_minutes():
+    assert of(box(minutes=225), 'XHOM')['ot'] is True and of(box(minutes=225), 'XAWY')['ot'] is True
+    assert of(box(minutes=200), 'XHOM')['ot'] is False
+
+
+def test_numbers_are_plain_json_numbers():
+    out = build(box(players=[('a', 'A', 'HOM', dict(pts=20, pir=22))]))
+    row = out['points'][0]
+    json.dumps(out, allow_nan=False)        # raises on a numpy type or a NaN
+    assert all(type(row[k]) is int for k in ('season', 'gamecode', 'round', 'value', 'rank'))
+    assert all(type(row[k]) is bool for k in ('home', 'won', 'ot', 'tied', 'has_replay'))
+    assert all(type(v) is int for v in row['line'].values())
+
+
+def test_steals_and_blocks_are_ranked():
+    pg = pd.concat([box(season=2001, gamecode=1, players=[('a', 'A', 'HOM', dict(stl=9, blk=5))]),
+                    box(season=2002, gamecode=2, players=[('b', 'B', 'HOM', dict(stl=9))]),
+                    box(season=2003, gamecode=3, players=[('c', 'C', 'HOM', dict(stl=4))])], ignore_index=True)
+    out = build(pg)
+    assert [(r['player'], r['rank'], r['tied']) for r in out['steals']] == \
+        [('b', 1, True), ('a', 1, True), ('c', 3, False)]
+    assert [r['player'] for r in out['blocks']] == ['a']      # the fillers' 0 is on no list
+
+
+def test_games_scanned_counts_games_not_players():
+    pg = pd.concat([box(season=2001, gamecode=1), box(season=2002, gamecode=1), box(season=2002, gamecode=2)],
+                   ignore_index=True)
+    out = build(pg)
+    assert (out['games_scanned'], out['seasons']) == (3, [2001, 2002])
 
 
 def _line(player, season, gamecode, points, rebounds=0, assists=0, threes=0, pir=0):
@@ -58,15 +86,15 @@ def _line(player, season, gamecode, points, rebounds=0, assists=0, threes=0, pir
             'player': player, 'player_name': player, 'team': 'HOM', 'opp': 'AWY',
             'home': True, 'won': True, 'final': '80-70', 'ot': False,
             'line': {'points': points, 'rebounds': rebounds, 'assists': assists,
-                     'threes': threes, 'pir': pir}}
+                     'threes': threes, 'steals': 0, 'blocks': 0, 'pir': pir}}
 
 
-def test_build_output_ranks_each_stat(tmp_path):
+def test_build_output_ranks_each_stat():
     lines = [_line('a', 2015, 1, 40, rebounds=5, pir=30),
              _line('b', 2016, 2, 40, rebounds=12, threes=8, pir=41),
              _line('c', 2017, 3, 20, assists=15, pir=25)]
-    out = gh.build_output(lines, current_season=2017, games_scanned=3,
-                          replay_dir=str(tmp_path), generated='2000-01-01')
+    out = game_highs.build_output(lines, current_season=2017, replay=lambda season, gamecode: season == 2016,
+                                  generated='2000-01-01')
     assert (out['generated'], out['seasons'], out['current_season'], out['games_scanned']) == \
         ('2000-01-01', [2015, 2017], 2017, 3)
     assert [(r['player'], r['value'], r['rank'], r['tied']) for r in out['points']] == \
@@ -75,5 +103,9 @@ def test_build_output_ranks_each_stat(tmp_path):
     assert [r['player'] for r in out['assists']] == ['c']
     assert [r['player'] for r in out['threes']] == ['b']
     assert [r['player'] for r in out['pir']] == ['b', 'a', 'c']
+    assert out['steals'] == out['blocks'] == []
     top = out['points'][0]
-    assert (top['season_label'], top['has_replay'], top['line']['rebounds']) == ('2016-17', False, 12)
+    assert (top['season_label'], top['has_replay'], top['line']['rebounds']) == ('2016-17', True, 12)
+    assert out['points'][1]['has_replay'] is False
+    assert list(top) == ['rank', 'tied', 'season', 'phase', 'round', 'gamecode', 'player', 'player_name', 'team',
+                         'opp', 'home', 'won', 'final', 'ot', 'line', 'value', 'season_label', 'has_replay']

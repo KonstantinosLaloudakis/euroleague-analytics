@@ -5,7 +5,6 @@ import os
 import pandas as pd
 import pytest
 
-import game_highs
 import play_codes
 import possessions as P
 import timeouts as T
@@ -29,20 +28,9 @@ def test_a_foul_after_a_rebounded_free_throw_starts_a_new_trip(code):
     assert ps[0]['second'] == 2
 
 
-@pytest.mark.parametrize('code', RENAMED)
-def test_a_foul_costs_a_point_of_pir(code):
-    assert game_highs.stat_line(['2FGM', code])['pir'] == 1
-
-
-def test_a_row_that_repeats_a_foul_costs_no_pir():
-    # Real Madrid against Partizan, 2022-23 playoffs: every ejection is a CMD row and an F row, the box score counts one
-    assert game_highs.stat_line(['2FGM', 'CMD', 'F'])['pir'] == 1
-
-
 def test_one_list_of_foul_codes():
     assert play_codes.FOULS >= {'CM', 'CMU', 'CMT', 'CMTI', 'CMD', 'C', 'B', 'BF', 'F', *RENAMED}
     assert play_codes.FOULS <= P.FOULS and play_codes.FOULS <= T.TRIP_GAP
-    assert game_highs.FOULS == play_codes.FOULS - {'F', 'BF'} | {'OF'}
     assert 'OF' not in play_codes.FOULS       # an offensive foul ends a possession: it is no dead-ball row of a trip
 
 

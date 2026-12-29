@@ -1,7 +1,6 @@
 """Validate data_cache/player_games_{season}.csv against other sources (report only, exit 0).
 
-Compares with mvp_all_game_stats_{S}.json (box score) and docs/data/current/game_highs.json
-(play-by-play based, so approximate), and reports per-season coverage.
+Compares with mvp_all_game_stats_{S}.json (box score) and reports per-season coverage.
 """
 import json
 import os
@@ -15,12 +14,8 @@ from player_pages import season_mismatches
 from season_config import ALL_SEASONS
 
 CAREER_PATH = os.path.join('docs', 'data', 'current', 'player_career_stats.json')
-
-HIGHS_PATH = os.path.join('docs', 'data', 'current', 'game_highs.json')
 # table column -> mvp_all_game_stats stat key
 MVP_STATS = {'pts': 'points', 'reb': 'totalRebounds', 'ast': 'assistances', 'pir': 'valuation'}
-# game_highs key -> table column
-HIGHS_COLUMNS = {'points': 'pts', 'rebounds': 'reb', 'assists': 'ast', 'threes': 'fg3m', 'pir': 'pir'}
 
 
 def compare_with_mvp_stats(table, mvp_games):
@@ -54,26 +49,6 @@ def compare_with_mvp_stats(table, mvp_games):
                 a, b = mine[key][col], theirs[key].get(MVP_STATS[col]) or 0
                 if int(a) != int(b):
                     messages.append(f"game {gc} player {pid}: {col} table={int(a)} mvp={int(b)}")
-    return messages
-
-
-def compare_with_game_highs(tables, highs):
-    """Messages for game-high lines whose stat differs from the table (play-by-play highs are approximate)."""
-    messages = []
-    for stat, col in HIGHS_COLUMNS.items():
-        for row in highs.get(stat, []):
-            table = tables.get(row['season'])
-            if table is None:
-                continue
-            match = table[(table['gamecode'] == row['gamecode']) & (table['player_id'].astype(str) == str(row['player']))]
-            expected = row['line'].get(stat)
-            if match.empty and not (table['gamecode'] == row['gamecode']).any():
-                continue  # game not fetched: reported by coverage()
-            if match.empty:
-                messages.append(f"{row['season']} game {row['gamecode']} player {row['player']}: not in table ({stat})")
-            elif int(match.iloc[0][col]) != int(expected):
-                messages.append(f"{row['season']} game {row['gamecode']} player {row['player']}: "
-                                f"{col} table={int(match.iloc[0][col])} highs={expected}")
     return messages
 
 
@@ -163,9 +138,6 @@ def main():
         print(f"\nbox vs API season rows: {count} mismatches (10 largest)")
         for m in top:
             print(f"  {m['code']} {m['season_code']} {m['field']}: box={m['box']} api={m['api']} diff={m['diff']}")
-    if os.path.exists(HIGHS_PATH):
-        with open(HIGHS_PATH, encoding='utf-8') as f:
-            _print_messages('game_highs comparison', compare_with_game_highs(tables, json.load(f)))
 
 
 if __name__ == '__main__':

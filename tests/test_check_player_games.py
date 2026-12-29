@@ -1,7 +1,6 @@
 import pandas as pd
 
-from check_player_games import (compare_with_game_highs, compare_with_mvp_stats, coverage, played_or_none,
-                                points_mismatches)
+from check_player_games import compare_with_mvp_stats, coverage, played_or_none, points_mismatches
 
 
 def _mvp(players_local, players_road=()):
@@ -35,21 +34,6 @@ def test_compare_with_mvp_stats_reports_extra_table_player():
     table = _table([[5, '014163', 11, 0, 0, 0], [5, 'ZZZ', 2, 0, 0, 0]])
     mvp = _mvp([('014163', 11.0, 1000.0)])
     assert any('ZZZ' in m for m in compare_with_mvp_stats(table, mvp))
-
-
-def _highs(points):
-    return {'points': [{'season': 2023, 'gamecode': 286, 'player': '008962', 'line': {'points': points}}],
-            'rebounds': [], 'assists': [], 'threes': [], 'pir': []}
-
-
-def _season_table(pts):
-    return {2023: pd.DataFrame([{'gamecode': 286, 'player_id': '008962', 'pts': pts, 'reb': 2, 'ast': 0,
-                                 'fg3m': 9, 'pir': 46}])}
-
-
-def test_compare_with_game_highs():
-    assert compare_with_game_highs(_season_table(50), _highs(50)) == []
-    assert len(compare_with_game_highs(_season_table(48), _highs(50))) == 1
 
 
 def test_coverage_lists_games_without_dates():

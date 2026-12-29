@@ -5,8 +5,6 @@ foul is CMU_FL (flagrant) or CMU_DI (disruptive) (before: CMU). tests/test_play_
 has a code nobody knows yet.
 """
 
-# Fighting and bench fighting (16 rows in all seasons): in 2022-23 each stands beside the ejection it repeats.
-FIGHTING = frozenset({'F', 'BF'})
 # Fouls committed. Not here: 'OF' (an offensive foul, which ends a possession) and 'RV' (a foul drawn).
 FOULS = frozenset({
     'CM',                                   # personal
@@ -14,4 +12,5 @@ FOULS = frozenset({
     'CMU', 'CMU_FL', 'CMU_DI',              # unsportsmanlike: flagrant, disruptive
     'CMD', 'CMTI',                          # disqualifying, throw-in
     'C', 'B',                               # coach, bench
-}) | FIGHTING
+    'F', 'BF',                              # fighting, bench fighting
+})

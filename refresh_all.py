@@ -266,8 +266,13 @@ def main():
             'calculate_gci.py'
         )))
         results.append(('Game Records', run_step(
-            'Computing all-time game records (comebacks, game highs, game-winners, pace)',
+            'Computing all-time game records (comebacks, game-winners, pace)',
             'calculate_game_records.py'
+        )))
+        # From the box scores, not the play-by-play: the daily replay workflow lacks those of the season being played.
+        results.append(('Game Highs', run_step(
+            'Ranking the best single games since 2000-01',
+            'build_game_highs.py'
         )))
         # After the club pages and the game records, which write pace.json. The daily replay workflow rewrites pace.json later,
         # so the season files can be behind it for the season being played; the Seasons page reads pace.json for that season.

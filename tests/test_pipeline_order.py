@@ -192,3 +192,11 @@ def test_the_league_history_is_built_after_pace_and_the_box_scores_and_committed
         assert order.index(step) < order.index('build_league_history.py')
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     assert "'docs/data/league_history.json'" in src[src.index('PHASE 5: GIT AUTOMATION'):]
+
+
+def test_game_highs_are_built_right_after_the_game_records():
+    # the box scores come first; in the compute phase, so that --no-fetch builds the lists too
+    order = _step_order()
+    assert order.index('fetch_player_games.py') < order.index('build_game_highs.py')
+    assert order.index('build_game_highs.py') == order.index('calculate_game_records.py') + 1
+
