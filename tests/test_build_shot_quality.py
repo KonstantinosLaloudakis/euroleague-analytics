@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 import build_shot_quality as bsq
+import shot_zones
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 SEASONS = ALL_SEASONS[-3:]
@@ -347,3 +348,54 @@ def test_a_season_file_without_var_does_not_break_the_build(tmp_path, monkeypatc
         if c['code'] in codes:
             assert 'var' not in c and 'beyond' not in c
     assert index['chance']['fade']['n'] == 0 and index['chance']['again']['n'] == 0
+
+
+def test_all_writes_the_zone_files(tmp_path):
+    d = _run_all(tmp_path)
+    for s in SEASONS:
+        z, main = _load(d, f'zones/{s}.json'), _load(d, f'{s}.json')
+        assert sum(n for n, _ in z['league'].values()) + z['left_out'][0] == main['league']['fga']
+    assert set(_load(d, 'zones/career.json')['lists']) == set(shot_zones.ZONES)
+
+
+def test_zones_flag_writes_only_the_zone_files(tmp_path):
+    d = _run_all(tmp_path)
+    new = _snapshot(d)
+    shutil.rmtree(os.path.join(d['out_dir'], 'zones'))
+    os.remove(os.path.join(d['out_dir'], 'index.json'))     # the zone files need no stored rates
+    before = _snapshot(d)
+    assert bsq.main(['--zones'], **d) == 0
+    after = _snapshot(d)
+    assert {name: raw for name, raw in after.items() if not name.startswith('zones')} == before
+    assert after == {**before, **{name: raw for name, raw in new.items() if name.startswith('zones')}}
+
+
+def test_default_run_writes_this_season_and_the_careers(tmp_path):
+    d = _run_all(tmp_path)
+    new = _snapshot(d)
+    for name in (f'{CURRENT_SEASON}.json', 'career.json'):
+        os.remove(os.path.join(d['out_dir'], 'zones', name))
+    assert bsq.main([], **d) == 0
+    assert _snapshot(d) == new
+
+
+def test_careers_stay_when_a_season_file_is_missing(tmp_path, capsys):
+    d = _run_all(tmp_path)
+    os.remove(os.path.join(d['out_dir'], 'zones', f'{SEASONS[0]}.json'))
+    career = os.path.join(d['out_dir'], 'zones', 'career.json')
+    with open(career, 'w', encoding='utf-8') as f:
+        f.write('yesterday')
+    capsys.readouterr()
+    assert bsq.main([], **d) == 0
+    assert str(SEASONS[0]) in capsys.readouterr().out
+    with open(career, encoding='utf-8') as f:
+        assert f.read() == 'yesterday'
+
+
+def test_the_season_being_played_has_a_scaled_minimum(tmp_path):
+    d = _run_all(tmp_path)
+    gp_max = bsq.load_season(CURRENT_SEASON, d['root'], d['cache_dir']).attrs['gp_max']
+    floor = bsq.min_fga_current(gp_max)
+    assert floor < bsq.MIN_FGA_SEASON
+    assert _load(d, f'zones/{CURRENT_SEASON}.json')['min'] == shot_zones.season_min(floor)
+    assert _load(d, f'zones/{SEASONS[0]}.json')['min'] == shot_zones.MIN_SEASON

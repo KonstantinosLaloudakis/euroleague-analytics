@@ -6,15 +6,17 @@ Writes: docs/data/shots/{S}.json (players, teams offence and defence, league, pe
         docs/data/shots/games/{S}.json (per-game shot battle, expected standings, steals, three-point luck; needs constants.win_a and win_b),
         docs/data/shots/index.json (constants, league trend, all-time lists),
         docs/data/shots/players.json (per career code, for the Careers line),
-        docs/data/shots/clock.json (make rate against expected by situation: fast break, late clock, buzzer...; shot_timing.py)
+        docs/data/shots/clock.json (make rate against expected by situation: fast break, late clock, buzzer...; shot_timing.py),
+        docs/data/shots/zones/{S}.json and zones/career.json (leaders by shot zone; shot_zones.py)
 
   python build_shot_quality.py          # rebuild the current season, then the index from the season files
   python build_shot_quality.py --all    # every season, recomputing the pooled rates and stability (local, slow)
   python build_shot_quality.py --seasons  # only every season's file and the index, with the stored rates (local)
   python build_shot_quality.py --games  # only every season's games file, with the stored rates and win model (local)
   python build_shot_quality.py --clock  # only clock.json, every season, with the stored rates (local)
+  python build_shot_quality.py --zones  # only the zone files of every season and the careers; needs no rates (local)
 
-Method lives in shot_quality.py (pure). This script only reads, pools and writes.
+Method lives in shot_quality.py and shot_zones.py (pure). This script only reads, pools and writes.
 """
 import argparse
 import json
@@ -30,6 +32,7 @@ import pandas as pd
 import shot_games as sg
 import shot_quality as sq
 import shot_timing as st
+import shot_zones as sz
 from build_impact import _gp_max
 from build_onoff import write_if_changed
 from player_games import DTYPES
@@ -314,6 +317,49 @@ def _write_season(out_dir, season, df, min_fga):
     return payload
 
 
+def _write_zones(out_dir, season, df, floor):
+    zdir = os.path.join(out_dir, 'zones')
+    os.makedirs(zdir, exist_ok=True)
+    write_if_changed(os.path.join(zdir, f'{season}.json'), sz.season_zones(season, df, floor))
+
+
+def _season_files(folder):
+    """{season: path} of the {S}.json files in a folder."""
+    matches = (re.fullmatch(r'(\d{4})\.json', name) for name in os.listdir(folder))
+    return {int(m.group(1)): os.path.join(folder, m.group(0)) for m in matches if m}
+
+
+def _write_zone_careers(out_dir):
+    """zones/career.json from the zone files, unless a season has no zone file: then the old careers stay."""
+    zdir = os.path.join(out_dir, 'zones')
+    os.makedirs(zdir, exist_ok=True)
+    zones = _season_files(zdir)
+    missing = sorted(set(_season_files(out_dir)) - set(zones))
+    if missing:
+        print(f"no zone file for {', '.join(map(str, missing))} (run build_shot_quality.py --zones), "
+              'zones/career.json not rebuilt')
+        return
+    files = {}
+    for s, path in zones.items():
+        with open(path, encoding='utf-8') as f:
+            files[s] = json.load(f)
+    write_if_changed(os.path.join(zdir, 'career.json'), sz.career_zones(files, COMPLETED_SEASONS))
+
+
+def build_zones(root, cache_dir, out_dir):
+    """Every season's zone file and the careers; nothing else is touched."""
+    for s in ALL_SEASONS:
+        df = load_season(s, root, cache_dir)
+        if df is None:
+            print(f'{s}: shot or player_games file missing, skipped')
+            continue
+        floor = min_fga_current(df.attrs['gp_max']) if s == CURRENT_SEASON else MIN_FGA_SEASON
+        _write_zones(out_dir, s, df, floor)
+        print(f'{s}: zones written')
+    _write_zone_careers(out_dir)
+    return 0
+
+
 def _carry_constants(making):
     done = [making[s] for s in sorted(making) if s in COMPLETED_SEASONS]
     return {'three_keep': sg.THREE_KEEP, 'making_carry': sg.making_carry(done)}
@@ -369,9 +415,11 @@ def build_seasons(root, cache_dir, out_dir, constants):
             floor = min_fga_current(df.attrs['gp_max'])
             constants = {**constants, 'current_season': s, 'min_fga_current': floor}
         payload = _write_season(out_dir, s, season_xpts(df, pooled, constants['k']), floor)
+        _write_zones(out_dir, s, df, floor)
         print(f"{s}: {len(payload['players'])} players, "
               f"{sum('beyond' in p for p in payload['players'])} beyond chance")
     _write_index(out_dir, constants)
+    _write_zone_careers(out_dir)
     return 0
 
 
@@ -422,6 +470,7 @@ def build_all(root, cache_dir, out_dir):
         making[s] = sg.making_games(df, game_frames[s][0])
         floor = min_fga_current(loaded[s].attrs['gp_max']) if s == CURRENT_SEASON else MIN_FGA_SEASON
         payload = _write_season(out_dir, s, df, floor)
+        _write_zones(out_dir, s, df, floor)
         tables[s] = sq.summarize(df, ['code'])
         clock[s] = clock_table(s, df, root, cache_dir)
         print(f"{s}: {len(df)} shots, {len(payload['players'])} players [{time.time() - t:.0f}s]")
@@ -444,6 +493,7 @@ def build_all(root, cache_dir, out_dir):
         print('no games with shot data for both teams, no games files written')
     write_clock(out_dir, clock, keep=False)
     _write_index(out_dir, constants)
+    _write_zone_careers(out_dir)
     return 0
 
 
@@ -465,6 +515,7 @@ def build_current(root, cache_dir, out_dir, constants):
     os.makedirs(out_dir, exist_ok=True)
     df = season_xpts(cur, pooled, constants['k'])
     payload = _write_season(out_dir, s, df, floor)
+    _write_zones(out_dir, s, df, floor)
     print(f"{s}: {len(cur)} shots, {len(payload['players'])} players")
     params = win_params(constants)
     if params is not None:
@@ -475,6 +526,7 @@ def build_current(root, cache_dir, out_dir, constants):
         print('no win_b / win_a in index.json (run build_shot_quality.py --all), games file not written')
     write_clock(out_dir, {s: clock_table(s, df, root, cache_dir)})
     _write_index(out_dir, {**constants, 'current_season': s, 'min_fga_current': floor})
+    _write_zone_careers(out_dir)
     return 0
 
 
@@ -486,10 +538,14 @@ def main(argv=None, root='.', cache_dir=CACHE_DIR, out_dir=OUT_DIR):
     parser.add_argument('--games', action='store_true',
                         help="rebuild only every season's games file, with the stored rates and win model")
     parser.add_argument('--clock', action='store_true', help='rebuild only clock.json, every season, with the stored rates')
+    parser.add_argument('--zones', action='store_true',
+                        help="rebuild only every season's zone file and the zone careers")
     args = parser.parse_args(argv)
     started = time.time()
     if args.all:
         code = build_all(root, cache_dir, out_dir)
+    elif args.zones:
+        code = build_zones(root, cache_dir, out_dir)
     elif args.seasons or args.games or args.clock:
         constants = stored_constants(out_dir)
         if constants is None:
