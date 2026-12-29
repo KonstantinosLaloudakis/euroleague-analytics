@@ -40,7 +40,7 @@ def test_pace_links_to_the_page_once_beside_how_possessions_start():
 
 def test_the_claims_are_no_firmer_than_the_evidence():
     text = section()
-    assert 'The play-in, playoffs and Final Four are left out: they are usually slower' in text      # not in 2017-18
+    assert 'The play-in, playoffs and Final Four are left out: they are usually slower, and not every team plays them.' in text      # not slower in 2017-18
     assert 'not in how teams played' not in text
     # under All-Time Records' minimum of games some names do change, so only "most" holds
     assert 'most names at the top of career points and of points a game in a season stayed the same' in text

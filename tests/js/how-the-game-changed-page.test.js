@@ -31,7 +31,7 @@ test('the real file: the texts, the table and nine charts', async () => {
   assert.ok(p.body.includes('<a class="season-link" href="seasons.html?season=2000">2000-01</a>'));
   assert.ok(p.body.includes('Teams and playoffs: <a href="pace.html">Pace</a>'));
   assert.ok(p.body.includes('about.html#how-the-game-changed'));
-  for (const note of ['2000-01: many of Europe&#39;s top clubs', '2019-20 was stopped in March 2020', 'The play-in, playoffs and Final Four are left out: they are usually slower']) {
+  for (const note of ['2000-01: many of Europe&#39;s top clubs', '2019-20 was stopped in March 2020', 'The play-in, playoffs and Final Four are left out: they are usually slower, and not every team plays them.']) {
     assert.ok(p.body.includes(note) || p.body.includes(note.replace('&#39;', '&rsquo;')), note);
   }
 });
