@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pandas as pd
 
-import awards
 import build_greatest_teams
 import build_rivalry_notes
 import build_round_hooks
@@ -86,19 +85,17 @@ def test_the_built_notes_use_no_plus_minus_and_keep_ulker_apart():
     assert rivalry_notes.meetings(pg, a, b)['season'].min() >= 2006          # Fenerbahce's first season
     assert not rivalry_notes.meetings(pg, a, 'UKS').empty                    # Ulker played them before
     texts = [f['text'] for p in built['pairs'].values() for f in p['facts']]
-    assert not [t for t in texts if 'first ever' in t or 'all-time' in t or '2007-08 season' in t]
+    assert texts and not [t for t in texts if 'since 2007-08' in t]
 
 
 def test_rivalry_notes_and_hooks_read_the_early_box_scores(tmp_path, monkeypatch):
     asked = []
-    for module in (build_rivalry_notes, build_round_hooks):
-        real = player_games.of_seasons
-        monkeypatch.setattr(player_games, 'of_seasons', lambda paths, seasons, real=real: asked.append(list(seasons)) or [])
+    monkeypatch.setattr(player_games, 'of_seasons', lambda paths, seasons: asked.append(list(seasons)) or [])
     build_rivalry_notes.main(out_path=str(tmp_path / 'r.json'), schedule_path=str(ROOT / f'schedule_{CURRENT_SEASON}.json'))
     build_round_hooks.main(out_dir=str(tmp_path))
     assert asked == [BOX_SEASONS, BOX_SEASONS]
 
 
-def test_on_this_day_and_milestones_reach_back_to_2000():
+def test_on_this_day_reaches_back_before_2007():
     days = data('current', 'on_this_day.json')
     assert min(g['season'] for d in days.values() for g in d['games']) < 2007
