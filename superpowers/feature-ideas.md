@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **Leaders by shot zone** (2026-12-29, branch `feat/zone-leaders`, merge to come): "Shots from" on the Players tab of
+- **Leaders by shot zone** (2026-12-30; published): "Shots from" on the Players tab of
   Shot Quality lists close twos, long twos, corner threes or other threes, a season or careers: who made the most and who
   is most accurate against the league, with the luck range. `shot_zones.py` / `build_shot_quality.py` write
   `docs/data/shots/zones/`. Design: `superpowers/specs/2026-12-29-zone-leaders-design.md`.
