@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { json, open } = require('./page-harness.js');
+const { seasonLabel } = require('../../docs/constants.js');
 
 const SPEC = { page: 'how-the-game-changed.html', body: 'gc-body' };
 const data = () => json('league_history.json');
@@ -26,7 +27,7 @@ test('the real file: the texts, the table and nine charts', async () => {
   assert.equal((p.body.match(/role="img" aria-label="[^"]+"/g) || []).length, 9);
   assert.ok(p.body.includes('League averages by season'));
   assert.ok(p.body.includes('Regular season and Top 16. Per team a game unless the column says otherwise.'));
-  assert.ok(p.body.includes('2026-27</a> <span class="gc-sofar">so far</span>') || p.body.includes('2026-27 <span class="gc-sofar">so far</span>'));
+  if (d.current) assert.match(p.body, new RegExp(seasonLabel(d.current) + '(</a>)? <span class="gc-sofar">so far</span>'));   // none in summer
   assert.ok(p.body.includes('<a class="season-link" href="seasons.html?season=2000">2000-01</a>'));
   assert.ok(p.body.includes('Teams and playoffs: <a href="pace.html">Pace</a>'));
   assert.ok(p.body.includes('about.html#how-the-game-changed'));

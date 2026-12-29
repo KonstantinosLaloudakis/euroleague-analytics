@@ -73,7 +73,6 @@ function crosses(box, a, b) {
 const sizes = c => (['fg2', 'ft', 'tovp'].includes(c.field)
   ? [{ small: true, width: 362, height: 220 }, { small: true, width: 292, height: 240 }]
   : [{ small: false, width: 1119, height: 280 }, { small: true, width: 292, height: 240 }]);
-const texts = (c, size) => geometry(real, c, size).labels.map(l => real.rows[l.a.x].s + ' ' + l.a.text).sort();
 
 test('every label of the real file belongs to its own point, clear of the line', () => {
   for (const c of G.PARTS.flatMap(p => p.charts)) {
@@ -93,18 +92,57 @@ test('every label of the real file belongs to its own point, clear of the line',
   }
 });
 
-/* The one end with no place of its own on a phone: the seasons beside it are as near. The sentence above gives it. */
-const NO_PLACE = { 'astp 292': ['2025 61.9%'] };
-test('single charts label both ends and the low or marked season, on the phone too', () => {
-  for (const c of G.PARTS.filter(p => p.charts.length === 1).flatMap(p => p.charts)) {
-    const done = real.rows.filter(r => r.s !== real.current), values = done.map(r => r[c.field]);
-    const mid = c.field === 'sh3' ? done.findIndex(r => r.s === real.line_moved) : values.indexOf(Math.min(...values));
-    const wanted = [...new Set([0, mid, done.length - 1])].map(i => done[i].s + ' ' + values[i].toFixed(1) + c.unit).sort();
+/* The first, the low or marked and the last completed season, as "season value". */
+function wantedOf(d, c) {
+  const done = d.rows.filter(r => r.s !== d.current), values = done.map(r => r[c.field]);
+  const mid = c.field === 'sh3' ? done.findIndex(r => r.s === d.line_moved) : values.indexOf(Math.min(...values));
+  return [...new Set([0, mid, done.length - 1])].map(i => done[i].s + ' ' + values[i].toFixed(1) + c.unit).sort();
+}
+const shown = (d, c, size) => geometry(d, c, size).labels.map(l => d.rows[l.a.x].s + ' ' + l.a.text).sort();
+
+/* Which of them find a place moves with the season being played (it is in the y range), so the real file only says this. */
+test('the labels of the real file are wanted ones, each with its own value', () => {
+  for (const c of G.PARTS.flatMap(p => p.charts)) {
     for (const size of sizes(c)) {
-      const where = c.field + ' ' + size.width;
-      assert.deepEqual(texts(c, size), wanted.filter(t => !(NO_PLACE[where] || []).includes(t)), where);
+      const wanted = wantedOf(real, c), got = shown(real, c, size);
+      assert.ok(got.every(t => wanted.includes(t)) && new Set(got).size === got.length, c.field + ' ' + size.width + ': ' + got);
     }
   }
+});
+
+/* The seasons from 2000-01 as they stood in December 2026: the completed ones, then the one being played. */
+const FIXED = {
+  sh3: [[30.05616, 31.04876, 31.5775, 32.81602, 34.28752, 35.01179, 34.32436, 35.32765, 35.38226, 36.64226, 32.64987, 32.67055, 34.25634, 34.84437, 35.76187, 36.84154, 36.65711, 37.06137, 37.32621, 40.10865, 39.60643, 39.65405, 41.21069, 40.36834, 41.26074, 41.29251], 41.932],
+  pts: [[81.325, 80.73801, 78.64815, 78.57442, 77.5463, 74.92824, 76.4213, 77.11, 76.37, 75.51, 74.34, 75.01, 75.23, 75.65, 78.05, 77.14, 79.16, 80.67, 80.67, 80.55, 79.41, 77.36, 80.83, 81.57, 84.06, 86.16], 87.12],
+  pace: [[75.24963, 74.67954, 71.73622, 70.63432, 71.55452, 71.0288, 71.26119, 71.46, 70.65, 70.34, 70.71, 71.06, 70.2, 70.07, 71.73, 71.36, 71.66, 70.59, 71.15, 71.48, 70.6, 69.64, 70.69, 71.44, 72.43, 73.78], 75.36],
+  fg2: [[53.16217, 52.08361, 51.76064, 53.02813, 51.75149, 50.46735, 51.59325, 52.41916, 51.81417, 52.8562, 50.89386, 50.5292, 51.08738, 51.55582, 51.15576, 51.391, 51.84258, 52.81993, 53.81875, 52.92792, 53.69597, 53.44066, 54.72206, 54.63052, 55.65963, 55.55284], 55.11469],
+  ft: [[72.4495, 72.20998, 72.25067, 73.0828, 72.95167, 70.94008, 72.67368, 73.21201, 74.47527, 73.95309, 74.20821, 75.13093, 73.74776, 73.55941, 73.90494, 74.43529, 75.68429, 76.42633, 76.60934, 77.33438, 79.45084, 77.42229, 78.36508, 77.81664, 77.94182, 78.49455], 77.30298],
+  tovp: [[19.45068, 18.89893, 17.87144, 18.12395, 18.54849, 19.42375, 19.80905, 19.04769, 19.62495, 20.15063, 19.6462, 18.451, 18.74985, 17.99084, 17.28139, 18.43824, 17.80966, 16.54852, 17.04603, 17.9601, 18.7069, 17.65694, 17.41771, 17.17877, 16.912, 16.75202], 17.01018],
+  ftr: [[40.84448, 40.36492, 38.44731, 39.47813, 38.07004, 36.81413, 38.01368, 33.9125, 34.72477, 36.34414, 33.24433, 31.39981, 30.27835, 27.99829, 29.78074, 30.1718, 28.59167, 30.15852, 29.11268, 28.67751, 27.54181, 26.01445, 29.97507, 27.71738, 29.88348, 30.8026], 30.048],
+  astp: [[38.32048, 42.76204, 44.11961, 47.07375, 47.29325, 47.86287, 48.31685, 47.04097, 46.67477, 52.63811, 51.08356, 52.10056, 54.02226, 57.78174, 60.33549, 62.1756, 61.08771, 61.25368, 59.95725, 60.32785, 62.24496, 58.54545, 59.56514, 59.77273, 61.64742, 61.91708], 62.35234],
+  n30: [[2.225, 2.18266, 2.08102, 2.31395, 2.08565, 1.94213, 1.90741, 1.68981, 1.38095, 1.6369, 1.4256, 1.25893, 1.24569, 1.32543, 1.13362, 0.99138, 1.175, 0.86667, 0.85208, 0.91071, 0.97222, 1.01619, 0.88562, 0.95752, 0.85294, 0.71447], 0.36316],
+};
+const fixed = field => {
+  const [done, now] = FIXED[field];
+  return { current: 2000 + done.length, line_moved: 2010, rows: done.concat(now).map((v, i) => ({ s: 2000 + i, [field]: v })) };
+};
+
+/* On a phone two ends have no place of their own (the seasons beside them are as near); the sentence above gives them. */
+const NO_PLACE = { 'ft 292': '2000 72.4%', 'astp 292': '2025 61.9%' };
+test('which seasons are labelled, wide and on a phone', () => {
+  for (const c of G.PARTS.flatMap(p => p.charts)) {
+    for (const size of sizes(c)) {
+      const where = c.field + ' ' + size.width;
+      assert.deepEqual(shown(fixed(c.field), c, size), wantedOf(fixed(c.field), c).filter(t => t !== NO_PLACE[where]), where);
+    }
+  }
+});
+
+test('room left of the first season is kept only where it places one more label', () => {
+  const start = field => G.chartSpec(fixed(field), chart(field), { small: true, width: 292, height: 240 }).layout.xaxis.range[0];
+  assert.equal(start('n30'), -4);    // 2.2 needs it
+  assert.equal(start('ft'), -0.7);   // 72.4% has no place either way
+  assert.equal(start('astp'), -0.7);
 });
 
 test('the labelled points have a larger dot', () => {
@@ -126,7 +164,7 @@ test('the line move is marked on the share of threes only', () => {
 });
 
 test('axes: every few seasons, a fixed y range around the data, counts from zero', () => {
-  const small = G.chartSpec(real, chart('n30'), { small: true }).layout, wide = G.chartSpec(real, chart('pts')).layout;
+  const small = G.chartSpec(fixed('n30'), chart('n30'), { small: true }).layout, wide = G.chartSpec(real, chart('pts')).layout;
   assert.ok(small.xaxis.tickvals.length <= 4);
   assert.ok(wide.xaxis.tickvals.length <= 7 && wide.xaxis.tickvals[0] === '2000-01');
   assert.equal(small.yaxis.range[0], 0);

@@ -175,11 +175,13 @@
     const values = rows.map(r => r[c.field]);
     const moved = c.field === 'sh3' ? rows.findIndex(r => r.s === data.line_moved) : -1;
 
-    /* A narrow chart with no place for a label gets more room left of its first season, and is arranged again. */
-    let drawn;
-    for (const room of [0.7, 4]) {
-      drawn = arrange(c, { values, now: now && now[c.field], all, moved, width, height, small, room });
-      if (drawn.labelled.size === wanted(values, moved).length) break;
+    /* A narrow chart with no place for a label tries more room left of its first season, and keeps it only if that
+       places one more: the room is blank otherwise. */
+    const arranged = room => arrange(c, { values, now: now && now[c.field], all, moved, width, height, small, room });
+    let drawn = arranged(0.7);
+    if (drawn.labelled.size < wanted(values, moved).length) {
+      const wider = arranged(4);
+      if (wider.labelled.size > drawn.labelled.size) drawn = wider;
     }
 
     const size = small ? 4 : 6;
