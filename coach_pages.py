@@ -199,19 +199,20 @@ def _gw(rows):
 
 def _season_rows(g, ends):
     """The coach's season table, newest first. ends = {(season, team): (first game's coach, last game's coach, row
-    labels of the team's games)}; `before` = the team's games before his first."""
+    labels of the team's games, games without a known coach)}; `before` = the team's games before his first,
+    `no_coach` (only when there are any) = the last of `ends`."""
     out = []
     code = g['coach'].iloc[0]
     for (season, team), s in g.groupby(['season', 'team'], sort=False):
         po = s[s['phase'].isin(PLAYOFFS)]
-        first, last, rows = ends[(season, team)]
+        first, last, rows, unknown = ends[(season, team)]
         w = int(s['won'].sum())
         out.append((s.index[-1], {
             'season': int(season), 'team': team, 'gp': len(s), 'w': w, 'l': len(s) - w,
             'margin': _r(s['margin'].mean(), 2), 'po_w': int(po['won'].sum()), 'po_l': int((~po['won']).sum()),
             'finish': STAGES[s['stage'].max()],
             'took_over': first is not None and first != code, 'left': last is not None and last != code,
-            'before': int((rows < s.index[0]).sum())}))
+            'before': int((rows < s.index[0]).sum()), **({'no_coach': unknown} if unknown else {})}))
     return [r for _, r in sorted(out, key=lambda x: -x[0])]
 
 
@@ -240,7 +241,8 @@ def _rank(values):
 
 def records(tg, names, people, season):
     """code -> the page payload without `style` and `changes`; `active` = coached in `season`."""
-    ends = {k: (s['coach'].iloc[0], s['coach'].iloc[-1], s.index) for k, s in tg.groupby(['season', 'team'])}
+    ends = {k: (s['coach'].iloc[0], s['coach'].iloc[-1], s.index, int(s['coach'].isna().sum()))
+            for k, s in tg.groupby(['season', 'team'])}
     out = {}
     for code, g in tg.dropna(subset=['coach']).groupby('coach'):
         seasons = _season_rows(g, ends)

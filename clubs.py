@@ -281,7 +281,7 @@ def rosters(pg):
     teams = pg.groupby(['season', 'player_id'])['team'].nunique()
     t = pg.assign(_unknown=unknown_starters(pg)).groupby(['season', 'team', 'player_id']).agg(
         gp=('gamecode', 'size'), gs=('starter', 'sum'), unknown=('_unknown', 'any'),
-                                                        **{k: (k, 'sum') for k in sums}).reset_index()
+        **{k: (k, 'sum') for k in sums}).reset_index()
     out = {}
     for r in t.sort_values(['minutes', 'player_id'], ascending=[False, True]).to_dict('records'):
         code = r['player_id']

@@ -1,6 +1,7 @@
 """Seasons with box scores only (before 2007-08) stay out of whatever did not ask for them."""
 import glob
 import os
+import re
 import subprocess
 
 import build_percentiles
@@ -11,6 +12,12 @@ from tests.test_build_percentiles import _write_csv
 from tests.test_build_twins import PLAYERS, _season_csv
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
+# every root script that globs the box-score files, and the seasons it may read
+SEASON_LIST = {
+    **dict.fromkeys(['build_percentiles.py', 'build_twins.py', 'check_birth_countries.py', 'fetch_transfers.py'],
+                    'ALL_SEASONS'),
+    **dict.fromkeys(['build_player_pages.py', 'build_rivalry_notes.py', 'build_round_hooks.py'], 'BOX_SEASONS'),
+}
 
 
 def test_of_seasons_picks_by_the_year_in_the_name():
@@ -30,8 +37,9 @@ def test_nobody_reads_every_box_score_file_unasked():
             source = fh.read()
         if 'player_games_*.csv' in source or 'CSV_GLOB' in source:
             readers.append(name)
-            assert 'of_seasons(' in source, f'{name} reads every box-score file in the folder'
-    assert {'build_twins.py', 'build_round_hooks.py'} <= set(readers), 'the scan found no readers'
+            listed = re.findall(r'of_seasons\([^\n]*, (\w+_SEASONS)\)', source)
+            assert listed == [SEASON_LIST.get(name)], f'{name}: which seasons does it read?'
+    assert set(readers) == set(SEASON_LIST)
 
 
 def _outputs(folder):

@@ -182,3 +182,9 @@ def test_an_early_run_waits_out_a_rate_limit(caches, monkeypatch):
     monkeypatch.setattr(ffs.requests, 'get', session.get)
     assert ffs.main(['--early'], path=str(caches / 'final.json'), cache_dir=str(caches)) == 0
     assert slept[0] == 98 and len(session.calls) == 2
+
+
+def test_missing_box_scores_are_a_message_not_a_traceback(tmp_path, capsys):
+    assert ffs.main([], path=str(tmp_path / 'final.json'), cache_dir=str(tmp_path), seasons=[2012]) == 1
+    assert 'Final standings not written' in capsys.readouterr().out
+    assert not (tmp_path / 'final.json').exists()

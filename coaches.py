@@ -36,7 +36,7 @@ CORRECTIONS = {
     # a player's code listed as the coach, and not among the league's coaches
     **{(2004, gc): {'ka': '', 'ca': ''} for gc in (23, 46)},                    # Baskonia: Alfonso Reyes
     **{(2004, gc): {'ka': '', 'ca': ''} for gc in (29, 53)},                    # Pesaro: Arturas Karnisovas
-    **{(2004, gc): {'kb': '', 'cb': ''} for gc in (17, 41)},
+    **{(2004, gc): {'kb': '', 'cb': ''} for gc in (17, 41)},                    # Pesaro: Karnisovas, away
     # Real Madrid: Michael Polite, 18 games
     **{(2004, gc): {'ka': '', 'ca': ''} for gc in (40, 63, 100, 109, 134, 159, 172, 187, 212)},
     **{(2004, gc): {'kb': '', 'cb': ''} for gc in (25, 50, 75, 86, 124, 147, 180, 196, 203)},

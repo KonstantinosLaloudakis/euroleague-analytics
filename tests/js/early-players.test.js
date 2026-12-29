@@ -178,6 +178,15 @@ test('Compare: two players from before 2007-08 get the sentence and no card', as
   assert.doesNotMatch(html, /pct-rows|data-pct-slot|data-pct-mode/);
 });
 
+test('Compare: beside a player without percentile seasons, the card speaks of one player', async () => {
+  const none = { players: {}, groups: {} };
+  const seasons = Array.from({ length: 27 }, (_, i) => ['percentiles/' + (2000 + i) + '.json', none]);
+  const html = (await open({ page: 'compare.html', body: 'compare-heroes', busy: false }, '?a=ADI&b=APN', Object.fromEntries(seasons))).el('compare-pct').innerHTML;
+  assert.match(html, NONE);
+  assert.match(html, /not available for this player in the selected season/);
+  assert.doesNotMatch(html, /these players/);
+});
+
 /* ---------- Records ---------- */
 
 test('Records: EuroLeague only, and the career tabs name their first season', async () => {

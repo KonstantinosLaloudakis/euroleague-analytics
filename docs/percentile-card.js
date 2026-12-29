@@ -142,12 +142,15 @@
       '<span class="pct-pair-bars">' + one(ra, colors[0]) + one(rb, colors[1]) + '</span></div>';
   }
 
+  /* The card without percentiles, for one player or for both. */
+  function unavailableHtml(both) {
+    return '<div class="pct-card"><div class="pct-note">Percentiles are not available for ' +
+      (both ? 'these players' : 'this player') + ' in the selected season.</div></div>';
+  }
+
   function compareHtml(a, b, colors, deps) {
     const d = resolve(deps);
-    if (!a || !b) {
-      return '<div class="pct-card"><div class="pct-note">Percentiles are not available for ' +
-        (!a && !b ? 'these players' : 'this player') + ' in the selected season.</div></div>';
-    }
+    if (!a || !b) return unavailableHtml(!a && !b);
     const head = (m, c) => '<div class="pct-head">' + d.logo(m.team, 32) + '<div><div class="pct-name" style="color:' +
       esc(c) + '">' + esc(d.names.full(m.name)) + '</div><div class="pct-sub">' + esc(m.label) +
       '</div><div class="pct-peers">' + esc(m.peerText) + '</div></div></div>';
@@ -315,7 +318,7 @@
     }, 'image/png');
   }
 
-  const api = { model, formatValue, pairColors, fileName, cardHtml, compareHtml, drawImage, download, loadLogo };
+  const api = { model, formatValue, pairColors, fileName, cardHtml, compareHtml, unavailableHtml, drawImage, download, loadLogo };
   if (typeof window !== 'undefined') window.PercentileCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

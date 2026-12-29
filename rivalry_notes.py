@@ -12,6 +12,7 @@ from itertools import combinations
 import pandas as pd
 
 import round_hooks
+import season_formats
 from player_games import normalize_player_id
 from season_config import FIRST_BOX_SEASON, season_label
 
@@ -305,6 +306,9 @@ def _big_game_facts(m, games, a, b, current_season=None):
             else:
                 lead = a if wa > wb else b
                 result = f"{_t(lead)} won the series {max(wa, wb)}-{min(wa, wb)}"
+                if season_formats.playoff_round(season, 'PO', grp['round'].iloc[0]) == 'final' \
+                        and season == season_formats.SERIES_FINAL:
+                    result = f"final: {result}"
             parts.append(f"{season_label(season)} ({result})")
         n = len(parts)
         text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the EuroLeague playoffs since {SINCE}: "

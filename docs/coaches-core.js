@@ -105,6 +105,12 @@
   /* took_over / left are literal: another coach had the team's first / last game (so far). `before` = the team's games
      before this coach's first: with only one, the coach may just have missed the opening game. */
   function seasonNote(row, currentSeason) {
+    const n = row.no_coach;
+    const unknown = n ? games(n) + ' of the team ' + (n === 1 ? 'has' : 'have') + ' no known coach' : '';
+    return [flagNote(row, currentSeason), unknown].filter(Boolean).join('; ');
+  }
+
+  function flagNote(row, currentSeason) {
     const now = row.season === currentSeason;
     const came = row.before === 1 ? 'In charge from the second game' : 'Took over during the season';
     if (row.took_over && row.left) {

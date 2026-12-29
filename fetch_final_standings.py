@@ -88,8 +88,8 @@ def main(argv=None, path=OUT_PATH, cache_dir=CACHE_DIR, get=None, seasons=COMPLE
         with open(path, encoding='utf-8') as f:
             tables = json.load(f)
     wanted = [args.season] if args.season is not None else [s for s in seasons if str(s) not in tables]
-    jobs = [(s, phase, rnd) for s in wanted for phase, rnd in last_rounds(s, cache_dir).items()]
     try:
+        jobs = [(s, phase, rnd) for s in wanted for phase, rnd in last_rounds(s, cache_dir).items()]
         with ThreadPoolExecutor(max_workers=1 if args.early else WORKERS) as pool:
             fetched = list(pool.map(fetch_one, jobs))
     except Exception as e:  # noqa: BLE001 - any failed or unreadable answer

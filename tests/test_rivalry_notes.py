@@ -279,6 +279,19 @@ def test_big_games_playoff_series_result():
                          '2011-12 ({t:AAA} won the series 3-2).')
 
 
+def test_big_games_the_final_series_of_2000_01_is_called_the_final():
+    po = [game(i, f'2001-05-0{i}', 'AAA', 'BBB', 80, 70, season=2000, phase='PO') for i in (1, 2, 3)]
+    for rows, rnd in zip(po, (22, 23, 24)):
+        for r in rows:
+            r['round'] = rnd
+    f = by_type(facts_for(frame(*po)), 'big_games')
+    assert f['text'].endswith('playoffs since 2000-01: 2000-01 (final: {t:AAA} won the series 3-0).')
+    for rows in po:
+        for r in rows:
+            r['round'] = 17      # a semifinal
+    assert by_type(facts_for(frame(*po)), 'big_games')['text'].endswith(': 2000-01 ({t:AAA} won the series 3-0).')
+
+
 def test_play_in_is_not_a_big_game():
     games = frame(game(1, '2024-04-10', 'AAA', 'BBB', 80, 70, season=2023, phase='PI'),
                   game(2, '2024-12-01', 'AAA', 'BBB', 80, 70, season=2024))

@@ -642,7 +642,7 @@ def test_every_real_story_is_clean(real, stories):  # noqa: F811
             assert not re.search(r'\b(he|she|his|her)\b', text), (t, text)
             assert not re.sub(r'\{t:[A-Z]{3}\}|\{[pc]:\w+\}|\{s:\d{4}\}', '', text).count('{'), (t, text)
             said += set(re.findall(r'\{s:(\d+)\}', text))
-            if re.search(r'\b(only Final Four|anyone else|furthest|Final Fours|gone past)\b', text):
+            if re.search(r'\b(only Final Four|anyone else|furthest|Final Fours|gone past|among the last four \w+ times)\b', text):
                 assert 'since 2000-01' in text.lower(), (t, text)
         played = {str(r['season']) for r in real[2][t]}
         assert set(said) <= played and all(said.count(s) <= 2 for s in said), t

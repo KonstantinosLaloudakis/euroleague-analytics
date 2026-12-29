@@ -405,7 +405,7 @@ async function renderPercentiles() {
       <div class="card-title">Percentiles</div>
       ${have.map(i => picker(slots[i], 'ab'[i], colors[i])).join('')}<div class="pct-seg">${seg}</div></div>
     ${note}${alone ? PercentileCard.cardHtml(alone) : have.length === 2 ? PercentileCard.compareHtml(models[0], models[1], colors)
-      : PercentileCard.compareHtml(null, models[0], colors)}</div>`;
+      : PercentileCard.unavailableHtml(false)}</div>`;
   el.querySelectorAll('[data-pct-slot]').forEach(s => s.addEventListener('change', e => {
     (s.dataset.pctSlot === 'a' ? _slotA : _slotB)._pctSeason = e.target.value;
     _pctFocus = `[data-pct-slot="${s.dataset.pctSlot}"]`;

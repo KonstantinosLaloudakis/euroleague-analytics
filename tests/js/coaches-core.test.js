@@ -83,6 +83,11 @@ test('in progress only while the team still has games to play', () => {
   assert.equal(C.finishTxt(S({ season: 2026, finish: 'title' }), { season: 2026, playing: [] }), 'Champion');
 });
 
+test('season note says how many games of the team have no known coach', () => {
+  assert.equal(C.seasonNote(S({ no_coach: 19 }), 2026), '19 games of the team have no known coach');
+  assert.equal(C.seasonNote(S({ no_coach: 1, took_over: true }), 2026), 'Took over during the season; 1 game of the team has no known coach');
+});
+
 test('season note reads the two flags with the games coached', () => {
   const note = o => C.seasonNote(S(o), 2026);
   assert.equal(note({}), '');

@@ -145,3 +145,10 @@ def test_confirmed_means_a_source_other_than_wikipedia():
         url = urlparse(source)
         assert url.scheme in ('http', 'https') and url.netloc, (season, award, name, source)
         assert confirmed is not url.netloc.endswith('wikipedia.org'), (season, award, name, source)
+
+
+def test_every_winners_code_has_a_page():
+    """Careers for a player, the coach page for a coach."""
+    missing = [(s, a, code) for s, a, _, code, *_ in rows()
+               if not (ROOT / 'docs' / 'data' / ('coaches' if a == 'coach' else 'careers') / f'{code}.json').exists()]
+    assert missing == []

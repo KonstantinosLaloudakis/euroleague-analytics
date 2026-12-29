@@ -147,6 +147,11 @@ def test_finish_counts_only_his_own_games():
 
 # ── records ──
 
+def test_a_season_says_how_many_games_of_the_team_have_no_known_coach():
+    out = rec(games([('AAA', 'BBB', 1, 'AA', 'BB'), ('AAA', 'BBB', 1, None, 'BB'), ('AAA', 'BBB', 1, None, 'BB')]))
+    assert out['AA']['seasons'][0]['no_coach'] == 2
+    assert 'no_coach' not in out['BB']['seasons'][0]
+
 def test_career_and_season_rows():
     s1 = games([('AAA', 'BBB', 10, 'AA', 'BB'), ('BBB', 'AAA', 4, 'BB', 'AA'), ('AAA', 'BBB', 1, 'AA', 'BB', 'PO'),
                 ('AAA', 'BBB', -2, 'AA', 'BB', 'PI')], 2019)

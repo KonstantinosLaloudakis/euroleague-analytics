@@ -450,3 +450,19 @@ def test_entrants_and_games(real, tables):  # noqa: F811
         assert r['games'] * 2 == len(raw) and r['top']['code'] == max(
             (t for t in clubs.ratings(raw).items()), key=lambda t: t[1]['rating'])[0][1]
     assert cp.STAGES[-1] == 'title'
+
+
+def test_forfeits_without_a_schedule_are_left_out_with_a_warning(tmp_path, capsys):
+    import build_seasons
+    assert build_seasons.forfeits(2001, str(tmp_path)) == []
+    assert 'forfeited games missing in schedule_2001.json' in capsys.readouterr().out
+
+
+def test_forfeits_take_the_clubs_from_the_schedule(tmp_path):
+    import build_seasons
+    (tmp_path / 'schedule_2001.json').write_text(json.dumps([
+        {'gamecode': 'E2001_263', 'homecode': 'PAN', 'awaycode': 'OLY'},
+        {'gamecode': 'E2001_264', 'homecode': 'TEL', 'awaycode': 'UKS'}]), encoding='utf-8')
+    assert build_seasons.forfeits(2001, str(tmp_path)) == [{'gamecode': 264, 'home': 'TEL', 'away': 'UKS',
+                                                            'score': [2, 0]}]
+    assert build_seasons.forfeits(2002, str(tmp_path)) == []

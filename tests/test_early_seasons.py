@@ -110,3 +110,12 @@ def test_a_new_player_with_a_known_name_is_another_person():
         assert born.get(code) and born.get(other), (code, other)
         assert born[code] != born[other], (code, other)
         assert code in NAMESAKES, (code, other)
+
+
+def test_an_early_name_under_two_codes_is_two_people():
+    """Two codes of one name among the seasons before 2007-08 need birth dates that tell them apart."""
+    old = _names(EARLY_SEASONS)
+    born = fetch_birth_dates.load(os.path.join(CACHE, 'birth_dates.json'))
+    pairs = [(a, b) for a in old for b in old if a < b and old[a] & old[b]]
+    for a, b in pairs:       # none today
+        assert born.get(a) and born.get(b) and born[a] != born[b], (a, b, old[a] & old[b])

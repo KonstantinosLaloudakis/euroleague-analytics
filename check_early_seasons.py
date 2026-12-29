@@ -47,8 +47,10 @@ def scores(payload):
 
 def score_differences(season, final, pg):
     """Lines for games whose team points are not the final score, or that only one side has."""
-    ours = {int(gc): [int(g.loc[g['home'], 'team_pts'].iloc[0]), int(g.loc[~g['home'], 'team_pts'].iloc[0])]
-            for gc, g in pg.groupby('gamecode')}
+    def points(rows):
+        return int(rows['team_pts'].iloc[0]) if len(rows) else None      # None: we have no rows of that side
+
+    ours = {int(gc): [points(g[g['home']]), points(g[~g['home']])] for gc, g in pg.groupby('gamecode')}
     forfeits = {gc for s, gc in FORFEITS if s == season}
     return [f'{season} game {gc}: final score {final.get(gc)}, ours {ours.get(gc)}'
             for gc in sorted(set(final) | set(ours)) if gc not in forfeits and final.get(gc) != ours.get(gc)]
@@ -58,8 +60,12 @@ def player_differences(season, payload, pg):
     """Lines for players whose season totals are not the league's."""
     ours = pg.groupby('player_id').agg(games=('gamecode', 'nunique'), pts=('pts', 'sum'), reb=('reb', 'sum'),
                                        ast=('ast', 'sum'), name=('player_name', 'last'))
-    theirs = {fix_code(season, normalize_player_id(p['player']['code']), prefix=''): p for p in payload['players']}
-    lines = []
+    theirs, lines = {}, []
+    for p in payload['players']:
+        code = fix_code(season, normalize_player_id(p['player']['code']), prefix='')
+        if code in theirs:
+            lines.append(f'{season} {code}: the league lists it more than once')
+        theirs[code] = p
     for code in sorted(set(ours.index) | set(theirs)):
         league = theirs.get(code)
         if league is None:
