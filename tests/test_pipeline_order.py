@@ -184,3 +184,11 @@ def test_next_round_is_built_right_after_the_dashboard_export():
     order = _step_order()
     assert order.index('build_next_round.py') == order.index('export_dashboard_data.py') + 1
     assert order.index('simulate_monte_carlo.py') < order.index('export_dashboard_data.py')
+
+
+def test_the_league_history_is_built_after_pace_and_the_box_scores_and_committed():
+    order = _step_order()
+    for step in ('fetch_player_games.py', 'calculate_game_records.py'):
+        assert order.index(step) < order.index('build_league_history.py')
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert "'docs/data/league_history.json'" in src[src.index('PHASE 5: GIT AUTOMATION'):]

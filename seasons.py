@@ -183,7 +183,7 @@ def best_games(pg, season, n=5):
 
 # ── The league ───────────────────────────────────────────────────────────────
 
-def _shown(v):
+def shown(v):
     """The number as a page shows it with one decimal (toFixed)."""
     return Decimal(v).quantize(Decimal('0.1'), ROUND_HALF_UP)
 
@@ -206,7 +206,7 @@ def trend(season, pace_league, pg):
 
     def change(value):
         v, prev = value(season), value(season - 1)
-        return {'v': v, 'prev': prev, 'diff': None if None in (v, prev) else float(_shown(v) - _shown(prev)) + 0.0}
+        return {'v': v, 'prev': prev, 'diff': None if None in (v, prev) else float(shown(v) - shown(prev)) + 0.0}
     return {'pace': change(lambda s: pace.get(s, {}).get('pace')), 'pts': change(points),
             'fg3_rate': change(share.get)}
 
