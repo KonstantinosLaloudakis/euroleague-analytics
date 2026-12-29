@@ -240,7 +240,7 @@ def coaches_at(tg, team, current=None, playing=()):
     """The club's head coaches, most games first: [{code, seasons, gp, w, l, finish, reached}].
 
     `seasons` = how many; `finish` = the best finish with the club, from the coach's own games; `reached` = the furthest
-    stage of those games, also in a season in progress. `finish_season` = SERIES_FINAL where a Top 16 or Final Four finish
+    stage of those games, also in a season in progress. `finish_season` = SERIES_FINAL where a Top 16, playoffs or Final Four finish
     was reached only in that season, which had its own words for them. Annulled games are left out, except that a season in which the
     club itself was expelled counts as a season. current, playing: as in `season_rows`; only the coach of the club's
     latest game (with a known coach) is still playing."""
@@ -257,7 +257,7 @@ def coaches_at(tg, team, current=None, playing=()):
         best = max((f for _, f in finishes), key=lambda f: (ORDER[f], f != 'stopped'))
         out.append({'code': code, 'seasons': g['season'].nunique(), 'gp': len(valid), 'w': w, 'l': l, 'finish': best,
                     'reached': None if valid.empty else STAGES[valid['stage'].max()]})
-        if best in ('ts', 'ff') and {s for s, f in finishes if f == best} == {SERIES_FINAL}:
+        if best in ('ts', 'po', 'ff') and {s for s, f in finishes if f == best} == {SERIES_FINAL}:
             out[-1]['finish_season'] = SERIES_FINAL
     return sorted(out, key=lambda c: (-c['gp'], -c['w'], c['code']))
 

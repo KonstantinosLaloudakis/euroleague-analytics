@@ -337,6 +337,13 @@ def test_a_finish_reached_only_in_the_season_with_a_final_series_says_so():
     assert x['finish_season'] == 2000 and 'finish_season' not in y
 
 
+def test_a_playoff_finish_reached_only_in_the_season_with_a_final_series_says_so():
+    early = games([('AAA', 'BBB', 1, 'RS', 'X'), ('AAA', 'BBB', 1, 'RS', 'Y')], 2000).assign(stage=cp.STAGES.index('po'))
+    later = games([('AAA', 'BBB', 1, 'RS', 'Y')], 2003).assign(stage=cp.STAGES.index('po'))
+    x, y = sorted(clubs.coaches_at(join(early, later), 'AAA'), key=lambda c: c['code'])
+    assert x['finish_season'] == 2000 and 'finish_season' not in y
+
+
 # ── before 2007-08 ──
 
 def test_earlier_titles():
@@ -353,15 +360,27 @@ def test_one_earlier_champion_a_year():
     assert max(years) == 2000 and club_history.NOTES == {('TEL', 2000): 'SuproLeague'}       # only the other competition's
 
 
-# titles of each club before the early seasons were counted: `ti` + `et` of clubs/index.json then
+# titles of each club before the early seasons were counted: `ti` + `et` of clubs/index.json then, the last from 2025-26
 TITLES_EVER = {'MAD': 11, 'OLY': 4, 'CSK': 8, 'PAN': 7, 'ULK': 2, 'IST': 2, 'TEL': 6, 'BAR': 2, 'ZAL': 1, 'MIL': 3, 'PAR': 1,
                'VIR': 2, 'ROM': 1, 'CIB': 2, 'CTU': 2, 'LMG': 1, 'JOV': 1}
 
 
+TITLES_EVER_UNTIL = 2025
+
+
+def titles_until_then(clubs_index, series_index):
+    """`ti` + `et` of each club without the titles won after TITLES_EVER was written down."""
+    later = Counter(r['champion'] for r in series_index['seasons']
+                    if r.get('champion') and r['season'] > TITLES_EVER_UNTIL)
+    return {r['c']: n for r in clubs_index['clubs'] if (n := r['ti'] + r['et'] - later[r['c']])}
+
+
 def test_counted_and_earlier_titles_add_up_to_the_same_as_before():
-    with open(os.path.join(ROOT, 'docs', 'data', 'clubs', 'index.json'), encoding='utf-8') as f:
-        found = {r['c']: r['ti'] + r['et'] for r in json.load(f)['clubs'] if r['ti'] + r['et']}
-    assert found == TITLES_EVER
+    read = []
+    for name in ('clubs', 'series'):
+        with open(os.path.join(ROOT, 'docs', 'data', name, 'index.json'), encoding='utf-8') as f:
+            read.append(json.load(f))
+    assert titles_until_then(*read) == TITLES_EVER
 
 
 def test_the_clubs_of_the_champions_agree_on_every_page():
@@ -399,7 +418,8 @@ def test_starts_nobody_knows_are_no_number(real):
     pg = real[0]
     unknown = player_games.unknown_starters(pg)
     teams = pg[unknown][['season', 'team', 'player_id']].drop_duplicates()
-    assert len(teams) and set(teams['season']) <= {2000, 2001, 2002, 2010}       # 2010: one team-game with four starters
+    finished = set(teams['season']) & set(COMPLETED_BOX_SEASONS)      # a running season's box score may still be fixed
+    assert len(teams) and finished <= {2000, 2001, 2002, 2010}       # 2010: one team-game with four starters
     s, t, code = teams.iloc[0]
     assert next(p for p in clubs.rosters(pg[(pg['season'] == s) & (pg['team'] == t)])[s, t] if p['code'] == code)['gs'] is None
 

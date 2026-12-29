@@ -70,11 +70,11 @@ test('club and era filter the list, keep the all-time place and go into the addr
   const p = await open('');
   choose(p, 'gt-team', 'OLY');
   const want = built.teams.filter(r => r.t === 'OLY');
-  assert.deepEqual(teamLinks(list(p)), keys(want));
-  assert.deepEqual([...list(p).matchAll(/<td class="rk">(\d+)</g)].map(m => +m[1]), want.map(r => r.a));
+  assert.deepEqual(teamLinks(list(p)), keys(want.slice(0, 25)));
+  assert.deepEqual([...list(p).matchAll(/<td class="rk">(\d+)</g)].map(m => +m[1]), want.slice(0, 25).map(r => r.a));
   assert.match(textOf(p.el('gt-top').innerHTML), /Number one in this list .*No Olympiacos team since 2001-02 ranks higher\./);
   choose(p, 'gt-era', 'new');
-  assert.deepEqual(teamLinks(list(p)), keys(want.filter(r => r.s >= 2016)));
+  assert.deepEqual(teamLinks(list(p)), keys(want.filter(r => r.s >= 2016).slice(0, 25)));
   assert.deepEqual(p.replaced, ['?team=OLY', '?team=OLY&era=new']);
 });
 

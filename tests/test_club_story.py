@@ -617,6 +617,15 @@ def test_the_second_stage_of_2000_was_the_round_of_16():
     assert one(c, 'furthest').endswith('going 5-5 and reaching the round of 16.')
 
 
+def test_the_playoffs_of_2000_alone_were_the_quarterfinals():
+    c = club(row(2000, 'po'), row(2012), active=False)
+    assert one(c, 'furthest') == 'The furthest @ went since 2000-01 was the quarterfinals, in {s:2000}.'
+    c = club(row(2000, 'po'), active=False)
+    assert one(c, 'furthest').endswith('going 5-5 and reaching the quarterfinals.')
+    c = club(row(2000, 'po'), row(2004, 'po'), row(2012))       # several seasons keep the later name
+    assert one(c, 'furthest') == 'The furthest @ went since 2000-01 was the playoffs, in {s:2000} and {s:2004}.'
+
+
 # ── the real clubs ──
 
 @pytest.fixture(scope='module')

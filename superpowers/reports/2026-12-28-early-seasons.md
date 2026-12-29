@@ -1,6 +1,6 @@
 # Seasons 2000-01 to 2006-07: what the download gave
 
-2026-12-29. Data only: no page shows these seasons yet.
+2026-12-29, written before the pages were built: data only, at that time no page showed these seasons.
 
 ## Result
 

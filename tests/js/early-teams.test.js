@@ -70,6 +70,8 @@ test('series page: an unknown series of an old season is a plain not found', asy
 test('clubs: finish words of 2000-01', () => {
   assert.equal(C.finishText('ff', 'ff', 2000), 'Semifinals');
   assert.equal(C.finishText('ts', 'ts', 2000), 'Round of 16');
+  assert.equal(C.finishText('po', 'po', 2000), 'Quarterfinals');
+  assert.equal(C.finishText('po', 'po', 2001), 'Playoffs');
   assert.equal(C.finishText('ff', 'ff', 2001), 'Final Four');
   assert.equal(C.finishText('ff'), 'Final Four');
 });
@@ -88,6 +90,7 @@ test('clubs: a best finish reached only in 2000-01 has its words', () => {
   const tiles = seasons => C.tiles({ totals: { w: 1, l: 1, po: [0, 0], ff: 0, finals: 0, titles: 0 }, seasons });
   const best = s => tiles(s).find(t => t.label === 'Best finish').value;
   assert.equal(best([{ season: 2000, finish: 'ts', reached: 'ts' }]), 'Round of 16');
+  assert.equal(best([{ season: 2000, finish: 'po', reached: 'po' }]), 'Quarterfinals');
   assert.equal(best([{ season: 2000, finish: 'ts', reached: 'ts' }, { season: 2002, finish: 'ts', reached: 'ts' }]), 'Top 16');
 });
 
@@ -161,6 +164,7 @@ test('clubs: a coach whose best finish was reached only in 2000-01 has its words
   assert.equal(bestOf('PER', 'Argyris Pedoulakis'), 'Round of 16');
   assert.equal(bestOf('ZAL', 'Algirdas Brazys'), 'Round of 16');      // coached there again, without reaching it
   assert.equal(bestOf('BAR', 'Aito Garcia Reneses'), 'Top 16');       // reached again in 2001-02
+  assert.equal(bestOf('LJU', 'Zmagoslav Sagadin'), 'Quarterfinals');
 });
 
 test('clubs page: the Coaches table and an old roster', async () => {
@@ -179,6 +183,7 @@ test('coaches: finish words of 2000-01', () => {
   const index = { season: 2026, playing: [] };
   assert.equal(Co.finishTxt({ season: 2000, finish: 'ff' }, index), 'Semifinals');
   assert.equal(Co.finishTxt({ season: 2000, finish: 'ts' }, index), 'Round of 16');
+  assert.equal(Co.finishTxt({ season: 2000, finish: 'po' }, index), 'Quarterfinals');
   assert.equal(Co.finishTxt({ season: 2001, finish: 'ff' }, index), 'Final Four');
 });
 

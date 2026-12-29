@@ -216,7 +216,7 @@ const SERIES_FINAL = 2000;      // a final series instead of a Final Four
 function hasReplay(season) { return season >= FIRST_PBP_SEASON; }
 function hasFinalFour(season) { return season !== SERIES_FINAL; }
 // Where a team of the season with a final series finished, in the words of the table columns' other seasons.
-const SERIES_FINAL_FINISH = { ts: 'Round of 16', ff: 'Semifinals' };
+const SERIES_FINAL_FINISH = { ts: 'Round of 16', po: 'Quarterfinals', ff: 'Semifinals' };
 const NO_FINAL_FOUR_NOTE = seasonLabel(SERIES_FINAL) + ' had no Final Four: its two losing semifinalists are counted in that column.';
 // In a table of games, where the box score does not say who started.
 const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';

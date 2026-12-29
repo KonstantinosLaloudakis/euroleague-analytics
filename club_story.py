@@ -39,7 +39,7 @@ FIRST = ('return', 'swing')     # told before the season's other sentences
 STAGE = {'title': 'the title', 'final': 'the final', 'ff': 'the Final Four', 'po': 'the playoffs', 'pi': 'the play-in',
          'ts': 'the Top 16'}
 ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth']
-SERIES_STAGE = {'ts': 'the round of 16', 'ff': 'the semifinals'}        # the season without Top 16 and Final Four
+SERIES_STAGE = {'ts': 'the round of 16', 'po': 'the quarterfinals', 'ff': 'the semifinals'}     # as that season had them
 
 
 def _stage(finish, *seasons):
@@ -47,7 +47,8 @@ def _stage(finish, *seasons):
     if finish in SERIES_STAGE and SERIES_FINAL in seasons:
         if set(seasons) == {SERIES_FINAL}:
             return SERIES_STAGE[finish]
-        return 'the last 16'        # a round of 16 in one season, a Top 16 in another
+        if finish == 'ts':
+            return 'the last 16'    # a round of 16 in one season, a Top 16 in another
     return STAGE.get(finish)
 
 
