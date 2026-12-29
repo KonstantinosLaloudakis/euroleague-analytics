@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 import season_formats
+import suproleague
 from player_games import unknown_starters
 
 MIN_RANK = 100          # games for the win-percentage rank
@@ -76,20 +77,38 @@ def official(tg, totals):
     return tg.assign(**{c: tg[c].astype(float).where(~use, t[c]) for c in BOX})
 
 
-def team_games(pg, totals=None):
+def _with_gaps(tg, pg):
+    """The sums of `team_games` with NaN for what is missing: a sum of no figures at all, and every box figure of
+    `suproleague.NO_TEAM_FIGURES`, whose players' lines are incomplete."""
+    sums = BOX + ['minutes']
+    found = pg.groupby(['season', 'gamecode', 'team'])[sums].count()      # in the row order of `tg`
+    tg = tg.assign(**{c: tg[c].astype(float).where(found[c].to_numpy() > 0) for c in sums})
+    tg['rotation'] = tg['rotation'].where(tg['minutes'].notna())
+    tg.loc[tg['team'].isin(suproleague.NO_TEAM_FIGURES), BOX + ['rotation']] = np.nan
+    return tg
+
+
+def team_games(pg, totals=None, comp=None):
     """One row per team per game in playing order: result, stage, overtime flag, effective shooting (`efg`) and the
     style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without.
-    `pg` needs `round` only for `season_formats.SERIES_FINAL`."""
-    pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES, _bench=pg['minutes'].where(~pg['starter'].astype(bool), 0.0),
-                   _unknown=unknown_starters(pg))
+    `pg` needs `round` only for `season_formats.SERIES_FINAL` and with `comp`.
+
+    comp = 'S': `pg` is the SuproLeague's table alone. Its overtimes are the column `ot` (some minutes are wrong), a
+    figure none of a team's players has stays empty, and `suproleague.NO_TEAM_FIGURES` have no box figures."""
+    pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES,
+                   _bench=pg['minutes'].where(~pg['starter'].fillna(False).astype(bool), 0.0), _unknown=unknown_starters(pg))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     if 'round' in pg:
         first['round'] = ('round', 'first')
+    if 'ot' in pg:
+        first['ot'] = ('ot', 'first')
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
         **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'), unknown=('_unknown', 'any'))
     if totals is not None:
         tg = official(tg, totals)
+    if comp:
+        tg = _with_gaps(tg, pg)
     other = tg[['season', 'gamecode', 'team', 'minutes'] + BOX].rename(
         columns={'team': 'opp', **{c: 'o_' + c for c in BOX + ['minutes']}})
     tg = tg.merge(other, on=['season', 'gamecode', 'opp'], how='left')
@@ -97,7 +116,7 @@ def team_games(pg, totals=None):
         tg[c] = tg[c].astype(float)
     tg['home'], tg['won'] = tg['home'].astype(bool), tg['won'].astype(bool)
     tg['margin'] = tg['team_pts'] - tg['opp_pts']
-    tg['ot'] = overtimes(tg['minutes'], tg['o_minutes'])
+    tg['ot'] = tg['ot'].astype(int) if 'ot' in tg else overtimes(tg['minutes'], tg['o_minutes'])
 
     def poss(p):
         return tg[p + 'fg2a'] + tg[p + 'fg3a'] + 0.44 * tg[p + 'fta'] - tg[p + 'oreb'] + tg[p + 'tov']
@@ -118,7 +137,7 @@ def team_games(pg, totals=None):
     tg['bench'] = (tg['bench_min'] / tg['minutes'].where(tg['minutes'] > 0)).mask(tg['unknown'])
     tg = tg.sort_values(['season', 'date', 'gamecode', 'home'], ascending=[True, True, True, False], kind='stable')
     tg = tg.reset_index(drop=True)
-    tg['stage'] = _stages(tg)
+    tg['stage'] = _stages(tg, comp)
     return tg[['season', 'gamecode', 'date', 'phase', 'stage', 'team', 'opp', 'home', 'won', 'margin', 'ot', 'efg']
               + list(METRICS)]
 
@@ -155,7 +174,18 @@ def _series_stages(tg, stage):
         stage[final.index] = np.where(final['team'] == wins.idxmax(), STAGES.index('title'), STAGES.index('final'))
 
 
-def _stages(tg):
+def _supro_stages(tg, stage):
+    """Sets the playoff stages of the SuproLeague's series: the round of 16 ranks as a Top 16, a quarterfinal as
+    playoffs."""
+    mine = tg[tg['phase'] == 'PO']
+    rounds = pd.Series([season_formats.playoff_round(season, 'PO', r, suproleague.COMP)
+                        for season, r in zip(mine['season'], mine['round'])], index=mine.index, dtype=object)
+    if rounds.isna().any():
+        raise UnknownRound(sorted({int(r) for r in mine.loc[rounds.isna(), 'round']}))
+    stage[mine.index] = rounds.map({'r16': STAGES.index('ts'), 'qf': STAGES.index('po')})
+
+
+def _stages(tg, comp=None):
     """Index into STAGES per row; the final is `title` for its winner."""
     stage = tg['phase'].str.lower().map({s: i for i, s in enumerate(STAGES)})
     if stage.isna().any():
@@ -166,7 +196,10 @@ def _stages(tg):
         if gc is not None:
             m = (tg['season'] == season) & (tg['gamecode'] == gc)
             stage[m] = np.where(tg.loc[m, 'won'], STAGES.index('title'), STAGES.index('final'))
-    _series_stages(tg, stage)
+    if comp:
+        _supro_stages(tg, stage)
+    else:
+        _series_stages(tg, stage)
     return stage.astype(int)
 
 

@@ -217,3 +217,15 @@ def test_the_round_of_16_comes_first():
     lines = seasons.playoffs(list(sh.season_series(box(2000), True).values()), [])
     assert [r['round'] for r in lines] == ['r16'] * 8 + ['qf'] * 4 + ['sf'] * 2 + ['final']
     assert lines[0]['label'] == 'Round of 16' and lines[-1]['score'] == [3, 2] and lines[-1]['best_of'] == 5
+
+
+# ── the second competition of 2000-01 ──
+
+def test_the_table_of_the_second_competition():
+    assert [sf.playoff_round(2000, 'PO', r, comp='S') for r in (19, 21, 22, 24)] == ['r16', 'r16', 'qf', 'qf']
+    assert sf.playoff_round(2000, 'PO', 18, comp='S') is None and sf.playoff_round(2000, 'PO', 25, comp='S') is None
+    assert sf.playoff_round(2000, 'FF', 25, comp='S') is None
+    assert [sf.wins_needed(2000, r, comp='S') for r in ('r16', 'qf', 'sf', 'final')] == [2, 2, None, None]
+    for has in (sf.has_final_four, sf.has_third_place, sf.third_place_required, sf.has_quarterfinals):
+        assert has(2000, comp='S') is True, has.__name__
+    assert not sf.has_final_four(2000) and not sf.has_third_place(2000) and not sf.third_place_required(2000)

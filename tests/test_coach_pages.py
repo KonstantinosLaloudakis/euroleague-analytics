@@ -458,3 +458,16 @@ def test_bench_share_leaves_out_a_game_without_five_starters(marked):
     tg['coach'] = 'AA'
     tg = pd.concat([tg] * cp.MIN_STYLE, ignore_index=True)
     assert cp.styles(tg)['AA']['metrics']['bench']['v'] == 0.25
+
+
+def test_the_second_competition_takes_overtime_from_its_column_and_keeps_missing_figures_empty():
+    rows = []
+    for team, opp, home, pts in (('AAA', 'SIE', True, 80), ('SIE', 'AAA', False, 70)):
+        rows.append({'season': 2000, 'gamecode': 1001, 'date': '2000-10-01', 'phase': 'PO', 'round': 19, 'team': team,
+                     'opp': opp, 'home': home, 'won': team == 'AAA', 'team_pts': pts, 'opp_pts': 150 - pts, 'ot': 1,
+                     'starter': pd.NA, 'minutes': float('nan'), **{c: 10 for c in cp.BOX}, 'pf': pd.NA})
+    pg = pd.DataFrame(rows).astype({'starter': 'boolean', 'pf': 'Int64'})
+    tg = cp.team_games(pg, comp='S').set_index('team')
+    assert list(tg['ot']) == [1, 1] and set(tg['stage']) == {cp.STAGES.index('ts')}
+    assert tg.loc['AAA', 'efg'] == 1.25 and pd.isna(tg.loc['SIE', 'efg'])
+    assert tg[['pace', 'ortg', 'oreb_rate', 'pf_rate', 'rotation', 'bench']].isna().all().all()

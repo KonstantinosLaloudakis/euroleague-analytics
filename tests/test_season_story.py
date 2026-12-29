@@ -401,3 +401,22 @@ def test_known_summaries(summaries):
         '{t:IST} was top of the table at 24-4 and also had the best rating.']
     expelled = next(f['text'] for f in summaries[2021] if f['kind'] == 'expelled')
     assert expelled == 'The league expelled {t:CSK}, {t:DYR} and {t:UNK} during the season and annulled their results.'
+
+
+# ── The SuproLeague ──
+
+def test_the_supro_season_is_named_and_has_a_final_four():
+    data = season(1, 2, (3, 9), year=2000, out='ts')
+    data['comp'] = 'S'
+    out = told(data)
+    assert out['title'] == '{t:AAA} won the 2000-01 SuproLeague, beating {t:BBB} 80-70 in the final.'
+    assert 'final' not in out       # the superlatives compare the finals of the EuroLeague
+    assert out['surprise'] == 'The biggest surprise of the Final Four was {t:DDD}, rated only 9th in the SuproLeague.'
+    assert 'led the SuproLeague in scoring' in out['scorer']
+
+
+def test_a_low_rated_supro_champion():
+    data = season(7, year=2000)
+    data['comp'] = 'S'
+    assert told(data)['title'] == ('{t:AAA} won the 2000-01 SuproLeague with only the 7th-best rating in the '
+                                   'SuproLeague, beating {t:BBB} 80-70 in the final.')

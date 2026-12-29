@@ -13,6 +13,7 @@ import pandas as pd
 import clubs
 import season_formats
 import series_history
+import suproleague
 from coach_pages import STAGES
 
 LEADERS = ['pts', 'reb', 'ast', 'stl', 'blk', 'pir']        # per game; `impact` comes with them
@@ -59,7 +60,7 @@ def standings(season, tables, rows):
     return {**out, 'expelled': [{k: r[k] for k in ('code', 'w', 'l')} for r in gone]}
 
 
-def format_facts(season, tables, series, playin=()):
+def format_facts(season, tables, series, playin=(), comp=None):
     """{teams, groups, top16, playin, qf, final_four}, and `r16` where there was a round of 16 series. teams = all that started the
     season, expelled clubs too; None without a table. groups = regular-season tables, 1 = everybody in one. The playoffs are described once `series` (the season's
     entries of docs/data/series) has any; played play-in games (`playin`) show there is a play-in before that."""
@@ -73,7 +74,7 @@ def format_facts(season, tables, series, playin=()):
             'groups': len({r['group'] for r in regular}), 'top16': bool(table.get('TS')),
             'playin': bool(playin) or bool(series) and season >= clubs.FIRST_PLAYIN,
             'qf': formats.get('qf'),
-            'final_four': season_formats.has_final_four(season) and bool({'sf', 'final'} & set(formats))}
+            'final_four': season_formats.has_final_four(season, comp) and bool({'sf', 'final'} & set(formats))}
 
 
 # ── Playoffs ─────────────────────────────────────────────────────────────────
@@ -106,10 +107,16 @@ def playoffs(series, playin):
     return sorted(out, key=lambda r: (ROUNDS.index(r['round']), r['id'] or ''))
 
 
-def notes(season, rows, forfeits=()):
+def notes(season, rows, forfeits=(), comp=None):
     """What the page has to explain: {'key': 'stopped'}, {'key': 'annulled', 'teams'} (expelled clubs),
     {'key': 'penalty', 'team', 'wins'} (wins the league took off), {'key': 'forfeit', 'games'} (games not played,
-    [{gamecode, home, away, score}]; they are in the standings only) and {'key': 'split_europe'}."""
+    [{gamecode, home, away, score}]; they are in the standings only) and {'key': 'split_europe'}.
+
+    comp = 'S': the SuproLeague's page has {'key': 'supro_missing'} (no PIR, starters or coaches in its data) and
+    {'key': 'no_team_figures', 'teams'} (`suproleague.NO_TEAM_FIGURES`) instead."""
+    if comp:
+        gaps = sorted(r['code'] for r in teams(season, rows) if r['code'] in suproleague.NO_TEAM_FIGURES)
+        return [{'key': 'supro_missing'}] + ([{'key': 'no_team_figures', 'teams': gaps}] if gaps else [])
     mine = sorted(teams(season, rows), key=lambda r: r['code'])
     gone = [r['code'] for r in mine if r['finish'] == EXPELLED]
     return ([{'key': 'stopped'}] if season == clubs.STOPPED else []) + ([{'key': 'annulled', 'teams': gone}] if gone else []) \
@@ -172,15 +179,18 @@ def scorers(pg, tg, season):
     return leaders(pg, tg, [], season, int((average == average.max()).sum()))['pts']
 
 
-def best_games(pg, season, n=5):
+def best_games(pg, season, n=5, comp=None):
     """{stat: the `n` highest single games, [{code, name, team, opp, home, v, gamecode, date, score: [own, opponent's]}]}, the
-    earlier one first on a tie."""
-    g = pg[(pg['season'] == season) & (pg['minutes'] > 0)]
+    earlier one first on a tie. comp = 'S': the SuproLeague has no PIR, so that list is empty and every row has
+    `pir`: None."""
+    played = (pg['minutes'] > 0) | pg['minutes'].isna()      # empty = the minutes of the game are unknown
+    g = pg[(pg['season'] == season) & played]
     top = {k: g[g[k] > 0].sort_values([k, 'date', 'gamecode', 'player_id'], ascending=[False, True, True, True])[:n]
            for k in clubs.BESTS}
     names = clubs.player_names(pg, {c for d in top.values() for c in d['player_id']})
     return {k: [{'code': r['player_id'], 'name': names[r['player_id']], 'team': r['team'], 'opp': r['opp'], 'home': bool(r['home']),
-                 'v': int(r[k]), 'gamecode': int(r['gamecode']), 'date': r['date'], 'score': [int(r['team_pts']), int(r['opp_pts'])]}
+                 'v': int(r[k]), 'gamecode': int(r['gamecode']), 'date': r['date'], 'score': [int(r['team_pts']), int(r['opp_pts'])],
+                 **({'pir': None} if comp else {})}
                 for r in d.to_dict('records')] for k, d in top.items()}
 
 
@@ -242,14 +252,14 @@ def status(season, tg, current):
     return 'playing' if season == current and not over else 'done'
 
 
-def final(season, pg, tg):
+def final(season, pg, tg, comp=None):
     """{winner, loser, score: [winner's, loser's], date, gamecode, ot (overtimes)}; None while there was no final. For a
     final series the score is its wins, `best_of` is added and the rest is of the deciding game."""
     won = tg[(tg['season'] == season) & (tg['stage'] == STAGES.index('title'))]
     if won.empty:
         return None
     r = won.iloc[-1]        # a final series has a row per game, in playing order
-    need = season_formats.wins_needed(season, 'final')
+    need = season_formats.wins_needed(season, 'final', comp)
     if need:
         w = int(won['won'].sum())
         return {'winner': r['team'], 'loser': r['opp'], 'score': [w, len(won) - w], 'date': r['date'],
@@ -259,13 +269,13 @@ def final(season, pg, tg):
             'gamecode': int(r['gamecode']), 'ot': int(r['ot'])}
 
 
-def index_row(season, tg, rows, final, leaders, current):
+def index_row(season, tg, rows, final, leaders, current, comp=None):
     """The season's line in the list of seasons. final, leaders: from the functions above. teams = all that started the
     season; games = those that count."""
     mine = teams(season, rows)
     scorer = next(iter(leaders['pts']), None)
-    return {'season': season, 'status': status(season, tg, current), 'champion': final and final['winner'],
-            'runner_up': final and final['loser'], 'score': final and final['score'], 'teams': len(mine),
+    return {'season': season, **({'comp': comp} if comp else {}), 'status': status(season, tg, current),
+            'champion': final and final['winner'], 'runner_up': final and final['loser'], 'score': final and final['score'], 'teams': len(mine),
             'games': int(clubs.counted(tg[tg['season'] == season])['gamecode'].nunique()),
             'scorer': scorer and {k: scorer[k] for k in ('code', 'name', 'team', 'v')},
             'top': next(({'code': r['code'], 'rating': _rating(r)} for r in mine if r['rating'] is not None), None)}

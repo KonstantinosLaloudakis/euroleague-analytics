@@ -104,14 +104,15 @@ def _finish(season, team, stage, current, playing):
     return STAGES[stage]
 
 
-def season_rows(tg, standings, current, playing):
+def season_rows(tg, standings, current, playing, comp=None):
     """{team: [season row]}, newest first.
 
     standings = {'2011': {'RS': [{group, pos, code, ...}]}} as in final_standings.json; a team without an entry gets
     no place. playing = teams still in the `current` season. An expelled club's row has its results before they were
     annulled, without `reached`, rating, rank and place. `reached` is the furthest stage so far, also while `finish` is
     "playing". `coaches` are in order of their first game; unknown ones are left out.
-    `rating` is not rounded, so that `best` can order near-ties: round it when writing."""
+    `rating` is not rounded, so that `best` can order near-ties: round it when writing.
+    comp = 'S': `tg` and `standings` are the SuproLeague's alone, and every row says so."""
     rated = ratings(tg)
     place = {(int(s), r['code']): r for s, phases in standings.items() for r in phases.get('RS', [])}
     out = {}
@@ -123,7 +124,8 @@ def season_rows(tg, standings, current, playing):
         table = place.get((season, team), {}) if finish != 'expelled' else {}
         w, l = _wl(g)
         out.setdefault(team, []).append({
-            'season': season, 'gp': len(g), 'w': w, 'l': l, 'margin': round(float(g['margin'].mean()), 2) + 0.0,
+            'season': season, **({'comp': comp} if comp else {}), 'gp': len(g), 'w': w, 'l': l,
+            'margin': round(float(g['margin'].mean()), 2) + 0.0,
             'home': _wl(venue[venue['home']]), 'away': _wl(venue[~venue['home']]),
             'po': _wl(g[g['phase'].isin(PLAYOFFS)]), 'finish': finish,
             'reached': None if finish == 'expelled' else STAGES[g['stage'].max()], 'rating': rating.get('rating'),
@@ -225,7 +227,8 @@ def records(pg, tg, team):
     def game(*args):
         r = first(*args)
         return None if r is None else _game(r)
-    top = {k: first(mine[(mine['minutes'] > 0) & (mine[k] > 0)], k) for k in BESTS}
+    played = (mine['minutes'] > 0) | mine['minutes'].isna()      # empty = the minutes of the game are unknown
+    top = {k: first(mine[played & (mine[k] > 0)], k) for k in BESTS}
     names = player_names(pg, {r['player_id'] for r in top.values() if r is not None})
     return {'biggest_win': game(wins, 'margin'), 'biggest_loss': game(losses, 'margin', False),
             'most_points': game(g, 'team_pts'), 'fewest_allowed': game(g, 'opp_pts', False),
@@ -273,30 +276,36 @@ def _pct(made, attempts):
 
 def rosters(pg):
     """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2, fg3
-    and ft are percentages, None without an attempt. pg also needs `stl` and `blk`. shared = the player also played for
-    another team that season. gs = None when it is not known for one of the player's games whether they started it
+    and ft are percentages, None without an attempt. min and pir are None when no game of the player has the figure. pg also
+    needs `stl` and `blk`. shared = the player also played for another team that season. gs = None when it is not known for one of the player's games whether they started it
     (`player_games.unknown_starters`)."""
     sums = ['minutes', 'pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
     names = player_names(pg, set(pg['player_id']))
     teams = pg.groupby(['season', 'player_id'])['team'].nunique()
     t = pg.assign(_unknown=unknown_starters(pg)).groupby(['season', 'team', 'player_id']).agg(
         gp=('gamecode', 'size'), gs=('starter', 'sum'), unknown=('_unknown', 'any'),
+        with_min=('minutes', 'count'), with_pir=('pir', 'count'),
         **{k: (k, 'sum') for k in sums}).reset_index()
     out = {}
     for r in t.sort_values(['minutes', 'player_id'], ascending=[False, True]).to_dict('records'):
         code = r['player_id']
         out.setdefault((r['season'], r['team']), []).append({
-            'code': code, 'name': names[code], 'gp': r['gp'], 'gs': None if r['unknown'] else int(r['gs']), 'min': round(r['minutes'], 1),
-            **{k: int(r[k]) for k in ('pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir')},
+            'code': code, 'name': names[code], 'gp': r['gp'], 'gs': None if r['unknown'] else int(r['gs']),
+            'min': round(r['minutes'], 1) if r['with_min'] else None,
+            **{k: int(r[k]) for k in ('pts', 'reb', 'ast', 'stl', 'tov', 'blk')},
+            'pir': int(r['pir']) if r['with_pir'] else None,
             'fg2': _pct(r['fg2m'], r['fg2a']), 'fg3': _pct(r['fg3m'], r['fg3a']), 'ft': _pct(r['ftm'], r['fta']),
             'shared': bool(teams[r['season'], code] > 1)})
     return out
 
 
 def top_player(roster):
-    """The player with the highest total PIR, fewer games first on a tie: {code, name, pts, pir}, both per game."""
-    p = min(roster, key=lambda p: (-p['pir'], p['gp'], p['code']))
-    return {'code': p['code'], 'name': p['name'], **{k: round(p[k] / p['gp'], 1) for k in ('pts', 'pir')}}
+    """The player with the highest total PIR, of points where nobody has a PIR, fewer games first on a tie:
+    {code, name, pts, pir}, both per game."""
+    by = 'pts' if all(p['pir'] is None for p in roster) else 'pir'
+    p = min(roster, key=lambda p: (-(p[by] or 0), p['gp'], p['code']))
+    return {'code': p['code'], 'name': p['name'],
+            **{k: None if p[k] is None else round(p[k] / p['gp'], 1) for k in ('pts', 'pir')}}
 
 
 def team_stats(tg):
@@ -304,12 +313,14 @@ def team_stats(tg):
     differ a little from a season's totals. Ratings and pace as in `coach_pages.team_games`, all others in percent (eFG;
     turnovers per possession; rebounds taken at that basket; free throws and three-pointers tried per shot tried).
 
-    Counted games only; an expelled club has the values of the games it played and no ranks. Equal values share a rank."""
+    Counted games only; an expelled club has the values of the games it played and no ranks. Equal values share a rank.
+    A team without shooting figures in any game (`coach_pages.team_games` with `comp`) has no values at all."""
     other = tg[GAME + ['efg', 'tov_rate', 'oreb_rate', 'fta_rate']].rename(columns=lambda c: c if c in GAME else f'opp_{c}')
     t = tg.merge(other.rename(columns={'team': 'opp'}), on=['season', 'gamecode', 'opp'], how='left')
     t['dreb_rate'] = 1 - t['opp_oreb_rate']
     v = t[~_void(t) | _expelled(t)].groupby(['season', 'team'])[list(STATS)].mean()
     v[[k for k in STATS if k not in NOT_SHARES]] *= 100
+    v.loc[t.groupby(['season', 'team'])['efg'].count().reindex(v.index) == 0] = np.nan
     valid = v[~_expelled(v.reset_index()).to_numpy()].round(9)      # equal but for floating-point noise = the same rank
     by = valid.groupby('season')
     ranks = pd.DataFrame({k: by[k].rank(method='min', ascending=not high) for k, high in STATS.items()}).reindex(v.index)

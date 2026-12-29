@@ -2,7 +2,7 @@
 
 The files are FIBA's (`fetch_suproleague.py`) and are kept apart from the league's. A game is the SuproLeague's when it
 is of season `SEASON` and its code is above `AFTER`. Without the folder every function gives nothing; a folder with a
-file missing or unreadable raises ValueError, so that half a season is never published.
+file missing, unreadable or of another shape raises ValueError, so that half a season is never published.
 """
 import json
 import os
@@ -21,10 +21,16 @@ FOLDER = 'suproleague'
 _SIENA = "Siena: the players' points miss the final score, the log of one player (Ron Rowan) is empty"
 # Reviewed: game code -> why the players' points miss the final score. The game is kept and the official score counts.
 INCOMPLETE = {code: _SIENA for code in (1026, 1034, 1042, 1053, 1066, 1074, 1085, 1091, 1101, 1117, 1126, 1136, 1143)}
+# Siena lacks a player's line in all but one of its games (points or minutes), so no team figure of its box scores counts.
+NO_TEAM_FIGURES = {'SIE'}
 
 _WHOLE = ['season', 'gamecode', 'round', 'team_pts', 'opp_pts', 'pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta',
           'oreb', 'dreb', 'reb', 'ast', 'stl', 'tov', 'blk', 'blk_against', 'pf', 'fd', 'pir', 'plus_minus']
 _DTYPES = {**player_games.DTYPES, **dict.fromkeys(_WHOLE, 'Int64'), 'starter': 'boolean'}
+
+
+_GAME_KEYS = {'gamecode', 'fiba', 'date', 'phase', 'round', 'home', 'away', 'score', 'ot', 'group'}
+_PERSON_KEYS = {'fiba', 'name', 'born', 'known'}
 
 
 def is_supro(season, gamecode):
@@ -34,6 +40,27 @@ def is_supro(season, gamecode):
 def _json(path):
     with open(path, encoding='utf-8') as f:
         return json.load(f)
+
+
+def _with_keys(found, keys):
+    if not all(isinstance(x, dict) and keys <= x.keys() for x in found):
+        raise ValueError(f"an entry without {', '.join(sorted(keys))}")
+
+
+def _games(path):
+    found = _json(path)
+    if not isinstance(found, list):
+        raise ValueError('not a list of games')
+    _with_keys(found, _GAME_KEYS)
+    return found
+
+
+def _people(path):
+    found = _json(path)
+    if not isinstance(found, dict):
+        raise ValueError('not an object of people')
+    _with_keys(found.values(), _PERSON_KEYS)
+    return found
 
 
 def _table(path):
@@ -49,12 +76,16 @@ def _read(cache_dir):
     if not os.path.isdir(folder):
         return None
     out = {}
-    for name, read in (('games.json', _json), ('player_games.csv', _table), ('people.json', _json)):
+    for name, read in (('games.json', _games), ('player_games.csv', _table), ('people.json', _people)):
         path = os.path.join(folder, name)
         try:
             out[name] = read(path)
-        except (OSError, ValueError) as e:
+        except (OSError, ValueError, TypeError) as e:
             raise ValueError(f'{path}: {e}') from e
+    unknown = set(out['player_games.csv']['gamecode']) - {g['gamecode'] for g in out['games.json']}
+    if unknown:
+        path = os.path.join(folder, 'player_games.csv')
+        raise ValueError(f"{path}: rows of game(s) not in games.json: {', '.join(sorted(map(str, unknown)))}")
     return out
 
 

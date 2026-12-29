@@ -101,7 +101,7 @@ CLUB_NAMES = {
 def unknown_starters(games):
     """Rows of a player-games frame for which whether the player started is not known (old box scores): in a team-game
     with fewer than five marked starters the unmarked rows, with more than five all of its rows, marked or not."""
-    starter = games['starter'].astype(bool)
+    starter = games['starter'].fillna(False).astype(bool)      # not known at all in the SuproLeague
     starters = starter.groupby([games['season'], games['gamecode'], games['team']]).transform('sum')
     return (~starter & (starters < 5)) | (starters > 5)
 

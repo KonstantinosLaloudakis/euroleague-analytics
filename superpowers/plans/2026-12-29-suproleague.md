@@ -92,7 +92,7 @@ def test_the_final():                       # TEL 81-67 PAN, 2001-05-13; Bodirog
 def test_overtime_games():                  # exactly FIBA's 3217 3219 3319 3233 3320 3329 3243 3364 3298 3299
 def test_people():                          # 261 people (Rowan is left out until his games turn up), each with a row; no code twice; no FIBA number twice; every F code is new to the league's files; every known code exists there
 def test_nobody_played_in_both_competitions():
-def test_known_players_agree_on_the_birth_date():   # except the 8 listed, each with a `why`
+def test_known_players_agree_on_the_birth_date():   # except the 10 listed, each with a `why`
 def test_missing_is_empty():                # pir, plus_minus, fd, blk_against, starter all NA; no team-game whose pf are all 0; minutes NA in the three broken games
 def test_shooting_adds_up():                # pts == 2*fg2m + 3*fg3m + ftm in every row; reb == oreb + dreb
 def test_load_without_the_folder_is_none(tmp_path):

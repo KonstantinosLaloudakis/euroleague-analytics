@@ -9,10 +9,16 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+import club_story
+import clubs
+import coach_pages
 import player_games
 import season_formats
+import season_story
+import seasons
+import series_history
 import suproleague
-from season_config import BOX_SEASONS
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = str(ROOT / 'data_cache')
@@ -222,3 +228,191 @@ def test_is_supro():
     assert suproleague.is_supro(SEASON, 1001)
     assert not suproleague.is_supro(SEASON, 169)
     assert not suproleague.is_supro(SEASON + 1, 1001)
+
+
+# ── Two competitions in one season ───────────────────────────────────────────
+
+S = suproleague.COMP
+
+
+def _stats_table():
+    return suproleague.load(CACHE, usecols=clubs.USECOLS + ['stl', 'blk', 'ot'])
+
+
+@pytest.fixture(scope='module')
+def supro():
+    """(player-games, team-games, club rows, series) of the SuproLeague."""
+    pg = _stats_table()
+    tg = coach_pages.add_coaches(coach_pages.team_games(pg, comp=S), {})
+    tables = {str(SEASON): suproleague.tables(CACHE)}
+    rows = clubs.season_rows(tg, tables, CURRENT_SEASON, [], comp=S)
+    return pg, tg, rows, series_history.season_series(pg, True, comp=S)
+
+
+@pytest.fixture(scope='module')
+def euro():
+    """The same for the league's table of that season, without `comp`."""
+    pg = pd.read_csv(os.path.join(CACHE, f'player_games_{SEASON}.csv'), dtype=player_games.DTYPES,
+                     usecols=clubs.USECOLS + ['stl', 'blk'])
+    tg = coach_pages.add_coaches(coach_pages.team_games(pg), {})
+    rows = clubs.season_rows(tg, {}, CURRENT_SEASON, [])
+    return pg, tg, rows, series_history.season_series(pg, True)
+
+
+def test_supro_stages(supro):
+    reached = {}
+    for code, (r,) in supro[2].items():
+        assert r['comp'] == S and r['season'] == SEASON and r['finish'] == r['reached']
+        reached.setdefault(r['reached'], set()).add(code)
+    assert reached['title'] == {'TEL'} and reached['final'] == {'PAN'} and reached['ff'] == {'IST', 'CSK'}
+    assert [len(reached[k]) for k in ('po', 'ts', 'rs')] == [4, 8, 4]
+    tel, = supro[2]['TEL']
+    assert (tel['place'], tel['group']) == (1, 'B')
+
+
+def test_supro_series(supro):
+    series = supro[3]
+    r16, qf = [f'r{i}' for i in range(1, 9)], [f'qf{i}' for i in range(1, 5)]
+    assert list(series) == r16 + qf + ['sf1', 'sf2', 'final', 'third']
+    for slot in r16 + qf:
+        e = series[slot]
+        assert (e['format'], max(e['wins'].values()), e['status']) == ('best_of_3', 2, 'completed'), slot
+    teams = {slot: {e['high_seed']['team'], e['low_seed']['team']} for slot, e in series.items()}
+    for i, slot in enumerate(qf):
+        assert teams[slot] == {series[f'r{2 * i + 1}']['winner'], series[f'r{2 * i + 2}']['winner']}
+    assert teams['sf1'] == {series['qf1']['winner'], series['qf4']['winner']}
+
+    def score(e):
+        g, = e['games']
+        loser = g['away'] if e['winner'] == g['home'] else g['home']
+        return (e['winner'], max(g['home_score'], g['away_score']), min(g['home_score'], g['away_score']), loser)
+    assert {score(series['sf1']), score(series['sf2'])} == {('TEL', 86, 80, 'CSK'), ('PAN', 74, 66, 'IST')}
+    assert score(series['third']) == ('IST', 91, 85, 'CSK')
+    assert score(series['final']) == ('TEL', 81, 67, 'PAN')
+    row = series_history.index_row(SEASON, series, False, comp=S)
+    assert (row['comp'], row['champion'], row['runner_up'], row['score']) == (S, 'TEL', 'PAN', [81, 67])
+
+
+def test_supro_series_players_have_points_and_no_pir(supro):
+    best = supro[3]['final']['players']['PAN'][0]
+    assert 'BODIROGA' in best['name'] and best['pts'] == 27.0 and best['pir'] is None
+    for e in supro[3].values():
+        for players in e['players'].values():
+            assert players and all(p['pir'] is None for p in players)
+            assert [p['pts'] for p in players] == sorted((p['pts'] for p in players), reverse=True)
+
+
+def test_overtime_of_the_game_with_wrong_minutes(supro, games):
+    by_fiba = _by_fiba(games)
+    tg = supro[1]
+    assert list(tg[tg['gamecode'] == by_fiba[3243]['gamecode']]['ot']) == [1, 1]
+    assert list(tg[tg['gamecode'] == by_fiba[3252]['gamecode']]['ot']) == [0, 0]
+    assert tg[tg['gamecode'] == by_fiba[3243]['gamecode']]['rotation'].isna().all()
+
+
+def test_siena_has_results_but_no_team_averages(supro):
+    tg = supro[1]
+    siena = tg[tg['team'] == 'SIE']
+    assert len(siena) == 18 and siena['margin'].notna().all()
+    for stat in ('pace', 'ortg', 'drtg', 'efg', 'fg3_rate', 'ast_rate', 'tov_rate', 'oreb_rate', 'fta_rate', 'pf_rate',
+                 'rotation'):
+        assert siena[stat].isna().all(), stat
+    against = tg[tg['opp'] == 'SIE']
+    assert against['efg'].notna().all() and against['fg3_rate'].notna().all()
+    assert against[['pace', 'ortg', 'oreb_rate', 'tov_rate']].isna().all().all()
+    stats = clubs.team_stats(tg)
+    assert all(s == {'v': None, 'rank': None, 'teams': None} for s in stats[SEASON, 'SIE'].values())
+    assert stats[SEASON, 'TEL']['efg']['teams'] == 19
+    row, = supro[2]['SIE']
+    assert row['gp'] == 18 and row['w'] == 6 and row['rating'] is not None
+    top = clubs.top_player(clubs.rosters(supro[0])[SEASON, 'SIE'])
+    assert top['pir'] is None and top['pts'] > 0
+
+
+def test_supro_missing_is_not_zero(supro):
+    pg, tg = supro[0], supro[1]
+    for players in clubs.rosters(pg).values():
+        assert all(p['pir'] is None and p['gs'] is None for p in players)
+        assert all(p['min'] is None or p['min'] > 0 for p in players)
+    fouls = pg.groupby(['gamecode', 'team'])['pf'].count()
+    none = tg.set_index(['gamecode', 'team']).loc[fouls[fouls == 0].index]
+    assert none['pf_rate'].isna().all()
+
+
+def test_supro_season(supro):
+    pg, tg, rows, series = supro
+    tables = {str(SEASON): suproleague.tables(CACHE)}
+    assert seasons.format_facts(SEASON, tables, series, comp=S) == {
+        'r16': 'best_of_3', 'teams': 20, 'groups': 2, 'top16': False, 'playin': False, 'qf': 'best_of_3',
+        'final_four': True}
+    final = seasons.final(SEASON, pg, tg, comp=S)
+    assert (final['winner'], final['loser'], final['score'], final['ot']) == ('TEL', 'PAN', [81, 67], 0)
+    assert 'best_of' not in final
+    leaders = seasons.leaders(pg, tg, [], SEASON)
+    assert leaders['pir'] == [] and leaders['pts']
+    best = seasons.best_games(pg, SEASON, comp=S)
+    assert best['pir'] == [] and len(best['pts']) == 5 and all(g['pir'] is None for g in best['pts'])
+    row = seasons.index_row(SEASON, tg, rows, final, leaders, CURRENT_SEASON, comp=S)
+    assert (row['comp'], row['status'], row['champion'], row['teams'], row['games']) == (S, 'done', 'TEL', 20, 213)
+    assert seasons.notes(SEASON, rows, comp=S) == [{'key': 'supro_missing'}, {'key': 'no_team_figures', 'teams': ['SIE']}]
+
+
+def test_euroleague_2000_is_as_before(euro):
+    pg, tg, rows, series = euro
+    assert rows['VIR'][0]['finish'] == 'title' and all('comp' not in r for rs in rows.values() for r in rs)
+    final = series['final']
+    assert (final['winner'], final['format']) == ('VIR', 'best_of_5')
+    assert 'comp' not in series_history.index_row(SEASON, series, False)
+    done = seasons.final(SEASON, pg, tg)
+    assert done['best_of'] == 5
+    assert 'comp' not in seasons.index_row(SEASON, tg, rows, done, seasons.leaders(pg, tg, [], SEASON), CURRENT_SEASON)
+    assert {'key': 'split_europe'} in seasons.notes(SEASON, rows)
+    assert all('pir' not in g for g in seasons.best_games(pg, SEASON)['pts'])
+    told = {f['kind']: f['text'] for f in season_story.summary(_story_data(SEASON, rows, done, pg, tg))}
+    assert told['title'].endswith('3-2 in the final series.')
+
+
+def _story_data(season, rows, final, pg, tg, comp=None):
+    data = {'season': season, 'status': 'done', 'teams': seasons.teams(season, rows), 'finals': {season: final},
+            'scorers': seasons.scorers(pg, tg, season), 'regular': {}}
+    return {**data, 'comp': comp} if comp else data
+
+
+def _club(code, supro):
+    pg, tg, rows, series = supro
+    f = series_history.index_row(SEASON, series, False, comp=S)
+    finals = {SEASON: {'winner': f['champion'], 'loser': f['runner_up'], 'score': f['score']}}
+    club = {'code': code, 'rows': rows[code], 'leaders': clubs.leaders(pg, code), 'finals': finals,
+            'current': CURRENT_SEASON, 'active': False, 'names': {}}
+    return {x['kind']: x['text'] for x in club_story.story(club)}
+
+
+def test_story_words_by_competition(supro):
+    out = next(c for c, (r,) in sorted(supro[2].items()) if r['reached'] == 'ts')
+    told = _club(out, supro)['furthest']
+    assert 'in the {s:%d} SuproLeague' % SEASON in told and 'the round of 16' in told and 'EuroLeague' not in told
+    assert _club('PAN', supro)['final'].endswith(
+        'the final in the {s:%d} SuproLeague, losing 81-67 to {t:TEL}.' % SEASON)
+    assert _club('CSK', supro)['ff'].endswith('Final Four since 2000-01 in the {s:%d} SuproLeague.' % SEASON)
+    summary = season_story.summary(_story_data(SEASON, supro[2], seasons.final(SEASON, supro[0], supro[1], comp=S),
+                                               supro[0], supro[1], comp=S))
+    told = {f['kind']: f['text'] for f in summary}
+    assert told['title'] == '{t:TEL} won the 2000-01 SuproLeague, beating {t:PAN} 81-67 in the final.'
+    assert 'final' not in told and 'led the SuproLeague in scoring' in told['scorer']
+
+
+@pytest.mark.parametrize('name, text', [
+    ('games.json', '{}'), ('games.json', '[1]'), ('games.json', '[{"gamecode": 1001}]'),
+    ('people.json', '[]'), ('people.json', '{"AAA": 1}'), ('people.json', '{"AAA": {"name": "X"}}')])
+def test_load_with_a_file_of_the_wrong_shape_names_it(tmp_path, name, text):
+    (_copy(tmp_path) / name).write_text(text, encoding='utf-8')
+    for read in (suproleague.load, suproleague.games, suproleague.people, suproleague.tables):
+        with pytest.raises(ValueError, match=name):
+            read(str(tmp_path))
+
+
+def test_a_row_of_a_game_that_is_not_in_the_list_names_the_file(tmp_path):
+    path = _copy(tmp_path) / 'games.json'
+    path.write_text(json.dumps(json.loads(path.read_text(encoding='utf-8'))[:-1]), encoding='utf-8')
+    with pytest.raises(ValueError, match=r'player_games\.csv.*1213'):
+        suproleague.load(str(tmp_path))

@@ -4,6 +4,8 @@ Input: the rows of data_cache/player_games_{S}.csv. A series has the same shape 
 `series`, so the Series page draws both with the same code. Old seasons have no seeds, so `high_seed` is simply the
 team that hosted game 1 (for one game: the home team on paper).
 """
+import pandas as pd
+
 import coach_pages
 import season_formats
 
@@ -35,16 +37,19 @@ def _wins(games):
 
 
 def top_players(pg, team, gamecodes):
-    """The team's best by average PIR among those who played at least half of these games."""
-    rows = pg[(pg['team'] == team) & pg['gamecode'].isin(gamecodes) & (pg['minutes'] > 0)]
+    """The team's best by average PIR, by points where PIR is missing (`pir` is None then), among those who played at
+    least half of these games."""
+    played = (pg['minutes'] > 0) | pg['minutes'].isna()      # empty = the minutes of the game are unknown
+    rows = pg[(pg['team'] == team) & pg['gamecode'].isin(gamecodes) & played]
     out = []
     for code, g in rows.groupby('player_id'):
         if 2 * len(g) < len(gamecodes):
             continue
         avg = g[['minutes', 'pts', 'reb', 'ast', 'pir']].astype(float).mean()
-        out.append(((-avg['pir'], -avg['pts'], code), {
-            'code': code, 'name': g['player_name'].iloc[-1], 'gp': len(g), 'min': round(avg['minutes'], 1),
-            **{k: round(avg[k], 1) + 0.0 for k in ('pts', 'reb', 'ast', 'pir')}}))
+        shown = {k: None if pd.isna(avg[k]) else round(avg[k], 1) + 0.0 for k in avg.index}
+        out.append(((0 if pd.isna(avg['pir']) else -avg['pir'], -avg['pts'], code), {
+            'code': code, 'name': g['player_name'].iloc[-1], 'gp': len(g), 'min': shown['minutes'],
+            **{k: shown[k] for k in ('pts', 'reb', 'ast', 'pir')}}))
     return [p for _, p in sorted(out, key=lambda x: x[0])][:TOP_PLAYERS]
 
 
@@ -111,17 +116,23 @@ def _quarterfinals(semifinals, series, need):
     return _feeders('qf', order, series, need)
 
 
+def _by_round(games, season, comp):
+    """{kind: series in game-code order} of the games with phase PO."""
+    found = {}
+    for g in games:
+        if g['phase'] == 'PO':
+            kind = season_formats.playoff_round(season, 'PO', g['round'], comp)
+            if kind is None:
+                raise coach_pages.UnknownRound([g['round']])
+            found.setdefault(kind, {}).setdefault(_pair(g), []).append(g)
+    return {k: _by_code(v.values()) for k, v in found.items()}
+
+
 def _final_series(pg, games, complete):
     """`season_series` of `season_formats.SERIES_FINAL`: four rounds of series, told apart by the round number."""
     season = season_formats.SERIES_FINAL
-    found = {k: {} for k in season_formats.FINAL_SERIES_ROUNDS}
-    for g in games:
-        if g['phase'] == 'PO':
-            kind = season_formats.playoff_round(season, 'PO', g['round'])
-            if kind is None:
-                raise coach_pages.UnknownRound([g['round']])
-            found[kind].setdefault(_pair(g), []).append(g)
-    found = {k: _by_code(v.values()) for k, v in found.items()}
+    by_round = _by_round(games, season, None)
+    found = {k: by_round.get(k, []) for k in season_formats.FINAL_SERIES_ROUNDS}
     if not any(found.values()):
         return {}
     need = {k: season_formats.wins_needed(season, k) for k in found}
@@ -146,48 +157,58 @@ def _final_series(pg, games, complete):
     return out
 
 
-def season_series(pg, complete):
+def season_series(pg, complete, comp=None):
     """{slot: series} of one season, {} without playoff games.
 
     `season_formats.SERIES_FINAL` also has r1-r8, the round of 16 (r1 and r2 lead to qf1 and so on), and series in every
     round. qf1 and qf4 lead to sf1, qf2 and qf3 to sf2 (home team's side first), as on the bracket page; until both semifinals
     are played the quarterfinals are numbered in game-code order. A quarterfinal is decided by the most wins any team
     has once the Final Four has begun (2 in 2007-08, 3 since), by 3 before that.
-    complete: the season is over, so a missing or odd game raises ValueError."""
+    complete: the season is over, so a missing or odd game raises ValueError.
+
+    comp = 'S': `pg` is the SuproLeague's table alone. It also has r1-r8, best of 3 like its quarterfinals."""
     games = game_rows(pg)
     season = int(pg['season'].iloc[0]) if games else None
-    if season == season_formats.SERIES_FINAL:
+    if season == season_formats.SERIES_FINAL and not comp:
         return _final_series(pg, games, complete)
     ff = _final_four(pg, games)
-    pairs = {}
-    for g in games:
-        if g['phase'] == 'PO':
-            pairs.setdefault(_pair(g), []).append(g)
-    if not pairs and not ff:
+    by_round = _by_round(games, season, comp)
+    pairs, sixteen = by_round.get('qf', []), by_round.get('r16', [])
+    if not by_round and not ff:
         return {}
-    quarterfinals = 4 if season_formats.has_quarterfinals(season) else 0
+    quarterfinals = 4 if season_formats.has_quarterfinals(season, comp) else 0
     required = {'sf1', 'sf2', 'final'}
-    if season_formats.third_place_required(season):
+    if season_formats.third_place_required(season, comp):
         required.add('third')
     if len(pairs) > quarterfinals or (complete and (len(pairs) < quarterfinals or not required <= set(ff))):
         raise ValueError(f"{len(pairs)} quarterfinals and {', '.join(sorted(ff)) or 'no Final Four games'}")
+    r16_need = season_formats.wins_needed(season, 'r16', comp)
+    if len(sixteen) > ROUND_OF_16 or (comp and complete and (
+            len(sixteen) < ROUND_OF_16 or not all(_winner(p, r16_need) for p in sixteen))):
+        raise ValueError(f'{len(sixteen)} round of 16 series')
 
-    need = max((max(_wins(p)) for p in pairs.values()), default=BEST_OF_5_WINS) if ff else BEST_OF_5_WINS
+    need = season_formats.wins_needed(season, 'qf', comp) or (
+        max((max(_wins(p)) for p in pairs), default=BEST_OF_5_WINS) if ff else BEST_OF_5_WINS)
     semifinals = [(ff[s]['home'], ff[s]['away']) for s in ('sf1', 'sf2') if s in ff and quarterfinals]
-    slots = _quarterfinals(semifinals, list(pairs.values()), need)
+    slots = _quarterfinals(semifinals, pairs, need)
+    order = [t for i in range(1, 5) for t in (slots[f'qf{i}'][0]['home'], slots[f'qf{i}'][0]['away'])] \
+        if sixteen and len(slots) == 4 else None
 
-    out = {s: _entry(s, 'qf', f'Quarterfinal {s[2:]}', p, need, games, pg) for s, p in slots.items()}
+    out = {s: _entry(s, 'r16', 'Round of 16', p, r16_need, games, pg)
+           for s, p in _feeders('r', order, sixteen, r16_need).items()}
+    out.update({s: _entry(s, 'qf', f'Quarterfinal {s[2:]}', p, need, games, pg) for s, p in slots.items()})
     for s in ('sf1', 'sf2', 'final', 'third'):
         if s in ff:
             out[s] = _entry(s, s.rstrip('12'), LABELS[s], [ff[s]], 1, games, pg)
     return out
 
 
-def index_row(season, series, dash):
+def index_row(season, series, dash, comp=None):
     """The season's line in index.json. dash: its final dashboard is archived. {} = no playoffs that season."""
+    mark = {'comp': comp} if comp else {}
     if not series:
-        return {'season': season, 'played': False}
-    row = {'season': season, 'champion': None, 'runner_up': None, 'score': None, 'dash': dash}
+        return {'season': season, **mark, 'played': False}
+    row = {'season': season, **mark, 'champion': None, 'runner_up': None, 'score': None, 'dash': dash}
     final = series.get('final')
     if final and final['winner']:
         g = final['games'][0]

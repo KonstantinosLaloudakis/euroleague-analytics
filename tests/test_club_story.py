@@ -674,3 +674,50 @@ def test_a_known_story(stories):
     title = next(f for f in stories['OLY'] if f['season'] == 2012 and f['kind'] == 'title')
     assert '62-61 in the {s:2011} final' in title['text'] and '100-88 in the {s:2012} final' in title['text']
     assert '6th- and 5th-best ratings' in title['text'] and COMPLETED_SEASONS[0] == 2007
+
+
+# ── A season in the SuproLeague ──
+
+def supro(season, finish='rs', **more):
+    return {**row(season, finish, **more), 'comp': 'S'}
+
+
+def test_a_supro_title_is_named():
+    c = club(supro(2000, 'title', rank=1), finals={2000: final('AAA', 'BBB')})
+    assert 'title in the {s:2000} SuproLeague, beating {t:BBB} 80-70 in the final' in club_story.story(
+        {**c, 'leaders': {'pts': [{'code': 'P1', 'v': 10, 'gp': 2, 'l': 2000}]}})[0]['text']
+
+
+def test_titles_in_a_row_name_the_supro_one():
+    c = club(supro(2000, 'title'), row(2001, 'title'), finals={2000: final('AAA', 'BBB'), 2001: final('AAA', 'CCC')})
+    text = one(c, 'title')
+    assert 'in the {s:2000} SuproLeague final' in text and 'in the {s:2001} final' in text
+
+
+def test_a_supro_round_of_16_is_not_a_top_16():
+    c = club(supro(2000, 'ts'), row(2008))
+    assert one(c, 'furthest') == 'The furthest @ went since 2000-01 was the round of 16, in the {s:2000} SuproLeague.'
+    c = club(supro(2000, 'ts'), row(2008, 'ts'))
+    assert 'was the last 16, in the {s:2000} SuproLeague and {s:2008}.' in one(c, 'furthest')
+
+
+def test_a_supro_final_four_is_a_final_four():
+    c = club(supro(2000, 'ff'), row(2008, 'ff'), row(2009))
+    assert one(c, 'ff') == '@ reached the Final Four in the {s:2000} SuproLeague and {s:2008}.'
+
+
+def test_a_club_that_only_played_the_supro_league_was_not_in_the_euroleague():
+    c = club(supro(2000, w=3, l=15))
+    text = one(c, 'furthest')
+    assert text == '@ played in the {s:2000} SuproLeague, going 3-15 and out in the regular season.'
+
+
+def test_regular_seasons_in_both_competitions():
+    c = club(supro(2000, w=3, l=15), row(2001))
+    assert one(c, 'furthest') == ('@ played in the {s:2000} SuproLeague and the {s:2001} EuroLeague without getting '
+                                  'past the regular season, winning 8 of 28 games.')
+
+
+def test_no_return_to_the_euroleague_after_the_supro_league_alone():
+    c = club(supro(2000), row(2005), row(2006))
+    assert texts(c, 'return') == []

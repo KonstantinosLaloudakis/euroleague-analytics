@@ -3,11 +3,13 @@
 Each rule turns the season's data into facts {kind, season, weight, text}. `summary` keeps the strongest and leaves them in the
 order of RULES, which is the reading order.
 
-data = {season, status (seasons.status), teams (seasons.teams), finals ({season: seasons.final} of every season with one),
+data = {season, comp ('S' for the SuproLeague, else absent), status (seasons.status), teams (seasons.teams),
+finals ({season: seasons.final} of every season with one),
 scorers (seasons.scorers), regular (clubs.regular_records; only needed while the season is in progress)}
 """
 from club_story import CLOSE_FINAL, MAX_LISTED, MIN_RATED, SHOWN_RANK
 from clubs import LAST_TOP16
+from season_config import season_label
 from season_formats import SERIES_FINAL
 from story_text import SINCE, _and, _count, _n, _nth, _t, _wl
 
@@ -20,6 +22,10 @@ WEIGHTS = {'title': 100, 'stopped': 100, 'record': 100, 'expelled': 95, 'table':
 
 def _fact(data, kind, text):
     return {'kind': kind, 'season': data['season'], 'weight': WEIGHTS[kind], 'text': text}
+
+
+def _league(data):
+    return 'the SuproLeague' if data.get('comp') else 'the league'
 
 
 def _margin(final):
@@ -47,19 +53,20 @@ def _title(data):
     if not f:
         return
     rank = next(t['rank'] for t in data['teams'] if t['code'] == f['winner'])
-    low = f' with only the {_nth(rank)}-best rating in the league' if rank >= SHOWN_RANK else ''
+    low = f' with only the {_nth(rank)}-best rating in {_league(data)}' if rank >= SHOWN_RANK else ''
     series = f.get('best_of')        # the score of a final series is its wins, not points
     verb = 'edging' if not series and _margin(f) <= CLOSE_FINAL else 'beating'
     where = 'final series' if series else 'final'
-    yield _fact(data, 'title', f"{_t(f['winner'])} won the title{low}, {verb} {_t(f['loser'])} {f['score'][0]}-{f['score'][1]} "
+    won = f"won the {season_label(data['season'])} SuproLeague" if data.get('comp') else 'won the title'
+    yield _fact(data, 'title', f"{_t(f['winner'])} {won}{low}, {verb} {_t(f['loser'])} {f['score'][0]}-{f['score'][1]} "
                                f'in the {where}.')
 
 
 def _the_final(data):
     """What was special about the final, next to those of the other seasons that were one game. It follows the sentence
-    about the title."""
+    about the title. These finals are the EuroLeague's, so the SuproLeague's is not compared with them."""
     f, finals = _final(data), [x for x in data['finals'].values() if not x.get('best_of')]
-    if not f or f.get('best_of'):
+    if not f or f.get('best_of') or data.get('comp'):
         return
     margin, margins = _margin(f), [_margin(x) for x in finals]
     if f['ot']:
@@ -98,7 +105,7 @@ def _best(data):
         if best is not _leader(data):
             yield _fact(data, 'best', f'The best rating belonged to {code}.')
     elif f and best['code'] == f['loser']:
-        yield _fact(data, 'best', 'The losing finalist had the best rating in the league.')
+        yield _fact(data, 'best', f'The losing finalist had the best rating in {_league(data)}.')
     elif f and best['code'] != f['winner']:
         second = 'lost in the round of 16' if data['season'] == SERIES_FINAL else 'went out in the Top 16'
         how = {'ff': 'lost in the semifinals', 'po': 'lost in the quarterfinals', 'pi': 'lost in the play-in',
@@ -115,10 +122,11 @@ def _surprise(data):
     low = [t for t in _ranked(data) if t['reached'] in ('ff', 'final', 'title')][-1]
     if low['rank'] < SURPRISE_RANK or low['code'] == f['winner']:
         return
-    of = 'among the last four' if data['season'] == SERIES_FINAL else 'of the Final Four'
+    series_year = data['season'] == SERIES_FINAL and not data.get('comp')
+    of = 'among the last four' if series_year else 'of the Final Four'
     who = (f'The losing finalist was the surprise {of}' if low['code'] == f['loser'] else
            f"The biggest surprise {of} was {_t(low['code'])}")
-    yield _fact(data, 'surprise', f"{who}, rated only {_nth(low['rank'])} in the league.")
+    yield _fact(data, 'surprise', f"{who}, rated only {_nth(low['rank'])} in {_league(data)}.")
 
 
 def _expelled(data):
@@ -138,7 +146,7 @@ def _scorer(data):
     verb = 'led' if not playing else 'leads' if len(top) == 1 else 'lead'
     each = {1: ' ', 2: ', both ', 3: ', all '}[len(top)]
     games = f" over {_count(top[0]['gp'], 'game')}" if len(top) == 1 else ''
-    yield _fact(data, 'scorer', f"{who} {verb} the league in scoring{' so far' if playing else ''}{each}with "
+    yield _fact(data, 'scorer', f"{who} {verb} {_league(data)} in scoring{' so far' if playing else ''}{each}with "
                                 f"{top[0]['v']:.1f} points per game{games}.")
 
 
