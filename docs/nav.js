@@ -34,6 +34,9 @@
       { href: 'starts.html', text: 'Is It Real Yet?',
         desc: 'What teams with a similar start did next',
         words: 'starts records' },
+      { href: 'how-the-game-changed.html', text: 'How the Game Changed',
+        desc: 'League trends and averages since 2000-01',
+        words: 'averages eras history threes scoring trends evolution' },
     ] },
     { label: 'Teams', links: [
       { href: 'team.html', text: 'Team Deep-Dive',

@@ -38,6 +38,7 @@ The site in `docs/`: shared code, conventions and every page.
 - playoffs.html
 - mvp.html
 - pace.html (Pace)
+- how-the-game-changed.html (How the Game Changed, last in the Season menu; no parameters; `how-the-game-changed.js`/`-core.js` over `data/league_history.json`, see `teams.md`. Text and table draw first; Plotly loads `async` and the charts, hidden until then, follow. Each chart's y range comes from `yRange` in the core)
 - possession-starts.html (How Possessions Start, Teams menu; `?season=` = starting year or `all`, `?team=`)
 - finder.html (Game Finder; player or team games and streaks: `?who=team`, `?mode=streaks`, `one=1` = within one season, `active=1`)
 - onoff.html (On/Off; the Better shots for teammates career card under the results, `#teammates`)

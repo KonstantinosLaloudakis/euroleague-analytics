@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>How the Game Changed — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="How EuroLeague basketball has changed since 2000-01: threes, scoring, pace, shooting, assists and minutes, with the league averages of every season.">
+  <meta property="og:title" content="How the Game Changed — EuroLeague Analytics">
+  <meta property="og:description" content="Threes, scoring, pace and more since 2000-01, and the league averages of every EuroLeague season.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <script async src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gc-lede { font-size: 1.05rem; line-height: 1.55; color: var(--text-primary); max-width: 70ch; margin: 0 0 1rem; }
+    .gc-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .gc-tile { background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary)); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 0.6rem; text-align: center; }
+    .gc-tile-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); line-height: 1.35; min-height: 2.7em; }
+    .gc-tile-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.75rem; line-height: 1.2; color: var(--text-primary); white-space: nowrap; }
+    .gc-tile-value span { font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+    .gc-tile-seasons { font-size: 12px; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .gc-card { margin-bottom: 1rem; }
+    .gc-title { font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+    .gc-text { font-size: 0.95rem; line-height: 1.55; color: var(--text-primary); max-width: 75ch; margin: 0 0 0.75rem; }
+    .gc-note { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); max-width: 90ch; margin: 0.6rem 0 0; }
+    .gc-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .gc-figure { margin: 0; min-width: 0; }
+    .gc-figure[hidden] { display: none; }
+    .gc-figure figcaption { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .gc-chart { height: 280px; }
+    .gc-trio .gc-chart { height: 220px; }
+
+    .gc-table { font-variant-numeric: tabular-nums; }
+    .standings-tbl.gc-table th { font-size: 12px; text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: bottom; text-align: right; padding: 0.5rem 0.4rem; }
+    .standings-tbl.gc-table td { text-align: right; padding: 0.45rem 0.4rem; }
+    .standings-tbl.gc-table th:first-child, .standings-tbl.gc-table td:first-child { text-align: left; padding-left: 0.6rem; }
+    .gc-table th.sticky-col { background: var(--bg-secondary); }
+    .gc-sofar { font-size: 12px; color: var(--text-muted); }
+    .gc-notes p { font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); max-width: 90ch; margin: 0.6rem 0 0; }
+
+    @media (max-width: 860px) {
+      .gc-trio { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .gc-tiles { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+      .gc-tile { padding: 0.8rem 0.3rem; }
+      .gc-tile-value { font-size: 1.4rem; }
+      .gc-tile-value span { font-size: 0.85rem; }
+      .gc-chart { height: 240px; }
+      .gc-note a, .gc-notes a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+      .standings-tbl.gc-table td { height: 44px; }
+      .gc-table .season-link { display: inline-block; padding: 13px 0; margin: -13px 0; }
+      .gc-sofar { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main>
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>How the Game Changed</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">EuroLeague basketball since 2000-01, in league averages.</p>
+    </header>
+
+    <div id="gc-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="season-links.js"></script>
+  <script src="error-state.js"></script>
+  <script src="how-the-game-changed-core.js"></script>
+  <script src="how-the-game-changed.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

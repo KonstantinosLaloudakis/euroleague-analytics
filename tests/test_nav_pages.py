@@ -37,7 +37,7 @@ def _links():
 
 def test_every_page_is_in_the_menu_with_a_description():
     links = _links()
-    assert len(links) == len({h for h, *_ in links}) == 37
+    assert len(links) == len({h for h, *_ in links}) == 38
     assert {h for h, *_ in links} | {"about.html"} == {p.name for p in PAGES}
     assert all(len(desc) <= 50 for _, _, desc, _ in links)
 

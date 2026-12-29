@@ -1,0 +1,69 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { json, open } = require('./page-harness.js');
+
+const SPEC = { page: 'how-the-game-changed.html', body: 'gc-body' };
+const data = () => json('league_history.json');
+const FILE = 'league_history.json';
+
+const plotly = () => {
+  const drawn = [];
+  return { drawn, extra: { Plotly: { newPlot: (el, traces, layout) => drawn.push({ el, traces, layout }), react() {} } } };
+};
+const load = async (files, extra) => {
+  const p = await open(SPEC, '', files, extra);
+  await new Promise(r => setImmediate(r));   // charts wait for Plotly
+  return p;
+};
+
+test('the real file: the texts, the table and nine charts', async () => {
+  const stub = plotly(), d = data(), p = await load({}, stub.extra);
+  assert.deepEqual(p.errors, []);
+  assert.equal(stub.drawn.length, 9);
+  for (const chart of stub.drawn) assert.equal(chart.el.hidden, false);
+  assert.ok(p.body.includes(d.lede));
+  for (const part of Object.values(d.parts)) assert.ok(p.body.includes(part.title) && p.body.includes(part.text), part.title);
+  assert.equal((p.body.match(/role="img" aria-label="[^"]+"/g) || []).length, 9);
+  assert.ok(p.body.includes('League averages by season'));
+  assert.ok(p.body.includes('Regular season and Top 16. Per team a game unless the column says otherwise.'));
+  assert.ok(p.body.includes('2026-27</a> <span class="gc-sofar">so far</span>') || p.body.includes('2026-27 <span class="gc-sofar">so far</span>'));
+  assert.ok(p.body.includes('<a class="season-link" href="seasons.html?season=2000">2000-01</a>'));
+  assert.ok(p.body.includes('Teams and playoffs: <a href="pace.html">Pace</a>'));
+  assert.ok(p.body.includes('about.html#how-the-game-changed'));
+  for (const note of ['2000-01: many of Europe&#39;s top clubs', '2019-20 was stopped in March 2020', 'Playoffs and Final Four are left out']) {
+    assert.ok(p.body.includes(note) || p.body.includes(note.replace('&#39;', '&rsquo;')), note);
+  }
+});
+
+test('without Plotly the texts and the table are there and nothing is thrown', async () => {
+  const p = await load();
+  assert.deepEqual(p.errors, []);
+  assert.ok(p.body.includes(data().parts.stars.text));
+  assert.ok(p.body.includes('<table'));
+  assert.equal((p.body.match(/<figure class="gc-figure" id="gc-fig-\w+" hidden>/g) || []).length, 9);
+});
+
+test('a file that does not load', async () => {
+  const p = await load({ [FILE]: null });
+  assert.ok(p.body.includes('Couldn&#39;t load the data'), p.body);
+});
+
+test('texts from the file are escaped', async () => {
+  const d = data();
+  d.parts.threes.title = '<b>bold</b>';
+  d.lede = '<i>x</i>';
+  d.parts.assists.note = '<img src=x>';
+  const p = await load({ [FILE]: d });
+  assert.ok(p.body.includes('&lt;b&gt;bold&lt;/b&gt;') && p.body.includes('&lt;i&gt;x&lt;/i&gt;') && p.body.includes('&lt;img'));
+  assert.ok(!p.body.includes('<b>bold') && !p.body.includes('<img src=x'));
+});
+
+test('no season being played: no "so far" anywhere', async () => {
+  const d = data(), stub = plotly();
+  d.rows = d.rows.filter(r => r.s !== d.current);
+  d.current = null;
+  const p = await load({ [FILE]: d }, stub.extra);
+  assert.deepEqual(p.errors, []);
+  assert.ok(!p.body.includes('so far'));
+  assert.ok(!JSON.stringify(stub.drawn.map(c => [c.traces, c.layout])).includes('so far'));
+});
