@@ -8,7 +8,8 @@ import build_game_highs as bgh
 import game_highs
 from build_coaches import load
 from pbp_games import rank_by
-from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON
+from season_config import (BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON, FIRST_SEASON,
+                           season_label)
 from tests.test_build_clubs import coach_file, put
 from tests.test_game_highs import box
 
@@ -129,9 +130,12 @@ def test_the_lists_are_the_top_of_the_box_scores(real, finished):
     for stat in game_highs.STATS:
         rows = [r for r in real[stat] if r['season'] in COMPLETED_BOX_SEASONS]
         top = rank_by([{**l, 'value': l['line'][stat]} for l in finished], 'value', limit=len(rows))
-        keys = ('season', 'gamecode', 'player', 'team', 'opp', 'won', 'final', 'ot', 'line', 'value')
+        keys = ('season', 'phase', 'round', 'gamecode', 'player', 'player_name', 'team', 'opp', 'home', 'won', 'final',
+                'ot', 'line', 'value')
         assert rows and [[r[k] for k in keys] for r in rows] == [[r[k] for k in keys] for r in top], stat
+        assert [r['season_label'] for r in rows] == [season_label(r['season']) for r in rows], stat
         assert len(real[stat]) == 25
+        assert not any(r['has_replay'] for r in real[stat] if r['season'] < FIRST_SEASON), stat
 
 
 def test_the_records_of_the_early_seasons(real):

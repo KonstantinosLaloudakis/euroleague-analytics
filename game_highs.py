@@ -31,7 +31,8 @@ def lines(pg):
          *values) in zip(*columns):
         out.append({
             'season': season, 'phase': phase, 'round': None if pd.isna(rnd) else int(rnd), 'gamecode': gamecode,
-            'player': player, 'player_name': name, 'team': team, 'opp': opp, 'home': bool(home), 'won': bool(won),
+            'player': player, 'player_name': None if pd.isna(name) else name, 'team': team, 'opp': opp,
+            'home': bool(home), 'won': bool(won),
             'final': f'{int(team_pts)}-{int(opp_pts)}', 'ot': (season, gamecode) in overtime,
             'line': {stat: int(v) for stat, v in zip(STATS, values)},
         })

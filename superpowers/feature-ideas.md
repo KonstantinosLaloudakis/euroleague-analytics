@@ -14,9 +14,9 @@ Shipped items move to "Done" with their merge commit, like `ui-ux-backlog.md`.
 | Full box scores (`mvp_all_game_stats_{S}.json`: minutes, FG%) | 2024–2026 only |
 | 5-man lineups (`data_cache/pbp_lineups_{S}.csv`) | 2024–2026 only |
 
-`game_highs.py` already turns play-by-play into a points/rebounds/assists/threes/PIR line for every player in every
-game since 2007, but exports only the top lines. A full player-game table is the shared foundation for ideas 1, 2,
-5, 6 and 8.
+At that date `game_highs.py` already turned play-by-play into a points/rebounds/assists/threes/PIR line for every
+player in every game since 2007 (it ranks the box scores now, see Done), but exported only the top lines.
+A full player-game table is the shared foundation for ideas 1, 2, 5, 6 and 8.
 
 ## Build order
 
@@ -62,6 +62,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **Game Highs back to 2000-01** (2026-12-29, branch `feat/game-highs-2000`, merge to come): the Game Highs tab of
+  All-Time Records ranks the official box scores of every season since 2000-01, with new Steals and Blocks cards.
+  `game_highs.py` / `build_game_highs.py` write `docs/data/current/game_highs.json`.
+  Spec: `superpowers/specs/2026-12-29-game-highs-2000-design.md`.
 - **How the Game Changed** (2026-12-29, branch `feat/how-the-game-changed`, published 2026-12-29): `how-the-game-changed.html`, last in the
   Season menu: seven findings with charts on how the league's averages moved since 2000-01, then a table of every season's
   averages. `league_history.py` / `build_league_history.py` write `docs/data/league_history.json`.

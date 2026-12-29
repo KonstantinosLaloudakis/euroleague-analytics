@@ -257,23 +257,27 @@ function renderComebackCard(rows, title, sub, titleCls, current) {
 }
 
 // ── Game Highs tab ─────────────────────────────────────────────────────────────
+// own: the card's stat is added to the small line under the value
 const HIGH_CARDS = [
     { key: 'points',   title: 'Points',   unit: 'PTS', cls: 'career' },
     { key: 'rebounds', title: 'Rebounds', unit: 'REB', cls: 'avg' },
     { key: 'assists',  title: 'Assists',  unit: 'AST', cls: 'season' },
-    { key: 'threes',   title: 'Threes',   unit: '3PM', cls: 'q4' },
+    { key: 'threes',   title: 'Threes',   unit: '3PM', cls: 'q4', own: true },
+    { key: 'steals',   title: 'Steals',   unit: 'STL', cls: 'career', own: true },
+    { key: 'blocks',   title: 'Blocks',   unit: 'BLK', cls: 'avg', own: true },
     { key: 'pir',      title: 'PIR',      unit: 'PIR', cls: 'post' },
 ];
 
 function renderHighs(d) {
     if (d.error) return errorMsg('game-high');
-    return legend(`Single-game bests rebuilt from play-by-play &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay`) +
-        `<div class="records-grid game-grid">${HIGH_CARDS.map(c => renderHighCard(d[c.key] || [], c, d.current_season)).join('')}</div>`;
+    const cards = HIGH_CARDS.filter(c => d[c.key]);   // a cached file may lack the newer lists
+    return legend(`Single-game bests from the official box scores &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay (from ${seasonLabel(FIRST_PBP_SEASON)})`) +
+        `<div class="records-grid game-grid">${cards.map(c => renderHighCard(d[c.key], c, d.current_season)).join('')}</div>`;
 }
 
-function lineSummary(line, key) {
+function lineSummary(line, c) {
     const parts = [`${line.points} PTS`, `${line.rebounds} REB`, `${line.assists} AST`];
-    if (key === 'threes') parts.push(`${line.threes} 3PM`);
+    if (c.own) parts.push(`${line[c.key]} ${c.unit}`);
     parts.push(`${line.pir} PIR`);
     return parts.join(' · ');
 }
@@ -294,7 +298,7 @@ function renderHighCard(rows, c, current) {
             <span class="p-meta">${r.won ? 'W' : 'L'} ${r.final}${r.ot ? ' OT' : ''}</span>
           </td>
           <td class="val-deficit">${r.value}
-            <span class="p-meta">${lineSummary(r.line, c.key)}</span>
+            <span class="p-meta">${lineSummary(r.line, c)}</span>
           </td>
         </tr>`;
     }).join('') : emptyRow(4);

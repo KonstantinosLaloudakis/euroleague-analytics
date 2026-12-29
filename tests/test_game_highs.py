@@ -50,6 +50,13 @@ def test_a_line_per_player_game():
     assert (other['home'], other['won'], other['final']) == (False, True, '117-107')
 
 
+def test_a_blank_name_is_none_not_nan():
+    """A NaN would make the file unreadable for the browser; the page shows the code instead."""
+    out = build(box(players=[('a', float('nan'), 'HOM', dict(pts=20, pir=22))]))
+    assert out['points'][0]['player_name'] is None
+    json.dumps(out, allow_nan=False)
+
+
 def test_overtime_comes_from_the_minutes():
     assert of(box(minutes=225), 'XHOM')['ot'] is True and of(box(minutes=225), 'XAWY')['ot'] is True
     assert of(box(minutes=200), 'XHOM')['ot'] is False

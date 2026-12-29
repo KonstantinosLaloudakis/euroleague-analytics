@@ -64,7 +64,7 @@ test('Records: best seasons link to their season', async () => {
 
 test('Records: each single-game list links the season of each row, never inside the game link', async () => {
   const p = await records(), w = p.global;
-  const games = { comebacks: ['renderComebacks', ['overall', 'fourth_quarter', 'postseason']], game_highs: ['renderHighs', ['points', 'rebounds', 'assists', 'threes', 'pir']],
+  const games = { comebacks: ['renderComebacks', ['overall', 'fourth_quarter', 'postseason']], game_highs: ['renderHighs', ['points', 'rebounds', 'assists', 'threes', 'steals', 'blocks', 'pir']],
     game_winners: ['renderWinners', ['all', 'buzzer_beaters']] };
   for (const [file, [render, lists]] of Object.entries(games)) {
     const d = json('current/' + file + '.json'), html = w[render](d);

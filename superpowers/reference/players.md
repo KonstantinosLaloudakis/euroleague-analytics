@@ -10,7 +10,7 @@ Careers, game logs, Records, the Game Finder and the name search cover 2000-01 o
 - An unknown starter is null (`UNKNOWN_STARTER` in `constants.js`): blank in game logs, neither starter nor bench.
 - Sponsor names of one year are replaced by `player_games.CLUB_NAMES` (`constants.js` has the same names).
 - `player_index.json` (name → code): a name the box scores carry since 2007-08 never leads to a career that ended before (`player_pages.protect_later_names`); a career no name leads to has a `#CODE` key, so its links still work (`add_codes`). No player name starts with `#`, so matching by name never hits them.
-- `records.json` has `first_season`, which the Records page quotes; the tabs from play-by-play still start in 2007-08.
+- `records.json` has `first_season`, which the Records page quotes; the Game Highs tab starts in 2000-01 too. Only Comebacks and Game-Winners (play-by-play) start in 2007-08.
 - `fetch_player_career_stats.since_first_season(players)` = the careers with a season since 2007-08, for whatever matches by name against play-by-play seasons.
 
 ## Game logs
@@ -25,7 +25,7 @@ Careers, game logs, Records, the Game Finder and the name search cover 2000-01 o
 
 `docs/data/current/records.json` — All-Time Records top-25 lists (career totals and averages for each career minimum 0/50/100/200 GP, best seasons with 15+ GP), precomputed from the career data by `build_player_pages.py` (`player_pages.records_rankings`); no page loads `player_career_stats.json` whole any more
 
-`docs/data/current/game_highs.json` — Game Highs tab of All-Time Records (spec: `superpowers/specs/2026-12-29-game-highs-2000-design.md`): the 25 best single games of every season since 2000-01 for `points`, `rebounds`, `assists`, `threes`, `steals`, `blocks` and `pir` (`game_highs.STATS`), from the box scores, overtime as in the Finder (`coach_pages.team_games`). Written by `build_game_highs.py` (compute phase, right after `calculate_game_records.py`). That script must not write the file: it also runs in the daily replay job, which lacks the box scores of the season being played. A completed season with missing data exits 1; trouble with the current season alone, or box scores far behind its schedule, keeps the old file (exit 0). `has_replay` is always true for the current season. Tests on the real file compare finished seasons only.
+`docs/data/current/game_highs.json` — Game Highs tab of All-Time Records (spec: `superpowers/specs/2026-12-29-game-highs-2000-design.md`): the 25 best single games of every season since 2000-01 for `points`, `rebounds`, `assists`, `threes`, `steals`, `blocks` and `pir` (`game_highs.STATS`), from the box scores, overtime as in the Finder (`coach_pages.team_games`). Written by `build_game_highs.py` (compute phase, right after `calculate_game_records.py`). That script must not write the file: it also runs in the daily replay job, which lacks the box scores of the season being played. A completed season with missing data exits 1; trouble with the current season alone, or box scores far behind its schedule, keeps the old file (exit 0). `has_replay` is always true for the current season. Tests on the real file compare finished seasons only. Shape: `generated`, `seasons` (first and last), `current_season`, `games_scanned`, then one list per stat; each row's `line` has the same seven stats, and `player_name` is null when the box score has none (the page shows the code). The page (`records.js`) leaves out the card of a list the file does not have (an old file in a browser cache).
 
 ## Game Finder
 

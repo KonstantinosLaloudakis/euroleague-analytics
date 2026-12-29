@@ -564,7 +564,7 @@
         <div class="about-section" id="early-seasons">
             <h3>The Seasons Before 2007-08</h3>
             <p>
-                Careers, Compare Players, All-Time Records, the Game Finder, Clubs, Coaches, Seasons, Playoff Series, Greatest Teams, Awards, How the Game Changed, the rivalry notes and the Season Hub&rsquo;s milestones and On this day also cover 2000-01 to 2006-07, the first seasons the league itself ran. Everything that needs play-by-play or shot locations still starts in 2007-08 or later: Game Replay and win probability, the forecasts and Elo, impact ratings, On/Off, lineups, playmaking, shot quality, the Pace page, game highs, comebacks and game-winners, among others. So do percentile cards, historical twins, projections, transfers and Local Players.
+                Careers, Compare Players, All-Time Records (career, season and single-game bests), the Game Finder, Clubs, Coaches, Seasons, Playoff Series, Greatest Teams, Awards, How the Game Changed, the rivalry notes and the Season Hub&rsquo;s milestones and On this day also cover 2000-01 to 2006-07, the first seasons the league itself ran. Everything that needs play-by-play or shot locations still starts in 2007-08 or later: Game Replay and win probability, the forecasts and Elo, impact ratings, On/Off, lineups, playmaking, shot quality, the Pace page, comebacks and game-winners, among others. So do percentile cards, historical twins, projections, transfers and Local Players.
             </p>
             <ul>
                 <li><span class="metric-name">What there is</span> &mdash; Box scores of 1,561 of the 1,563 games, the league&rsquo;s official team totals, its standings, coaches and birth dates. 1,266 players played in these seasons, 899 of them in none since.</li>
@@ -989,7 +989,7 @@
         <div class="about-section" id="pace-and-possessions">
             <h3>Pace &amp; Possessions</h3>
             <p>
-                Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--text-blue)">pace.json</code>, written by <code style="color:var(--text-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the All-Time Records boards (updated with each data refresh). Its possessions are an estimate from box scores; <a href="#possession-starts">How Possessions Start</a> counts them one by one from the play-by-play, and the two differ a little.
+                Commentators often call a team slow at "70&ndash;71 possessions". From 2007&ndash;08 to 2021&ndash;22 league pace stayed in a narrow band of roughly 70 possessions per 40 minutes, so a team at 70&ndash;71 was about average; the Pace page tracks how it has risen since. Data comes from <code style="color:var(--text-blue)">pace.json</code>, written by <code style="color:var(--text-blue)">calculate_game_records.py</code> in the same pass over every play-by-play log as the Comebacks and Game-Winners boards (updated with each data refresh). Its possessions are an estimate from box scores; <a href="#possession-starts">How Possessions Start</a> counts them one by one from the play-by-play, and the two differ a little.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Possessions and Pace</h4>
             <p>
@@ -1537,7 +1537,7 @@
         <div class="about-section" id="all-time-records">
             <h3>All-Time Records</h3>
             <p>
-                The All-Time Records page ranks every player across every EuroLeague season since 2000–01 for career leaders and single-season bests; the other boards start in 2007–08, with the play-by-play. Data comes from <code style="color:var(--text-blue)">player_career_stats.json</code>, which is refreshed weekly; the top-25 lists are worked out once per refresh, so the page loads only the lists it shows.
+                The All-Time Records page ranks every player across every EuroLeague season since 2000–01 for career leaders, single-season bests and game highs; Comebacks and Game-Winners start in 2007–08, with the play-by-play. Careers and seasons come from <code style="color:var(--text-blue)">player_career_stats.json</code>, which is refreshed weekly; the top-25 lists are worked out once per refresh, so the page loads only the lists it shows.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Career Leaders</h4>
             <p>
@@ -1556,14 +1556,14 @@
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Game Highs</h4>
             <p>
-                The Game Highs tab ranks the best single-game lines for points, rebounds, assists, threes and PIR. Box scores are rebuilt per player from the play-by-play log of every game since 2007–08 (<code style="color:var(--text-blue)">calculate_game_records.py</code> → <code style="color:var(--text-blue)">game_highs.json</code>, refreshed daily), including older logs that record made dunks and layups and blocked or missed layup attempts as separate play types. PIR = points + rebounds + assists + steals + blocks + fouls drawn − missed shots − turnovers − shots blocked − fouls committed. For 2024–25 and 2025–26 the rebuilt lines match the official box scores for more than 99.9% of player-games. Equal values share a rank (T-1) and are listed newest first.
+                The Game Highs tab ranks the best single games for points, rebounds, assists, threes, steals, blocks and PIR, from the official box scores of every season since 2000&ndash;01 (<code style="color:var(--text-blue)">game_highs.json</code>, updated with each data refresh). PIR = points + rebounds + assists + steals + blocks + fouls drawn − missed shots − turnovers − shots blocked − fouls committed. Equal values share a rank (T-1) and are listed newest first. Games before 2007&ndash;08 have no replay.
             </p>
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Game-Winners</h4>
             <p>
                 A game-winner is a made field goal in the last 10 seconds of the 4th quarter or overtime that gave the eventual winner the lead for good (<code style="color:var(--text-blue)">game_winners.json</code>). Free throws are not counted. Shots with 0:01 or less on the clock are marked as buzzer-beaters; game-winners are tracked from 2011–12 on, because earlier play-by-play logs only record the minute of each play. The career leaderboard counts each player's game-winners and buzzer-beaters.
             </p>
             <p>
-                Coverage: the Comebacks, Game Highs and Game-Winners boards only include games with a play-by-play log. A few 2012–13 and 2018–19 games are missing from the source, and a game whose log ends before the 4th quarter is skipped.
+                Coverage: the Comebacks and Game-Winners boards only include games with a play-by-play log. A few 2012–13 and 2018–19 games are missing from the source, and a game whose log ends before the 4th quarter is skipped.
             </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
