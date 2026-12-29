@@ -89,6 +89,13 @@ def test_the_odds_check(box):
     assert f"({', '.join(counts[:-1])} and {counts[-1]} games)" in text
 
 
+def test_game_highs_says_that_early_steals_can_be_short():
+    """The seasons are those of the Finder's note on steals credited to the team alone."""
+    assert ('Up to 2008-09 the league credited some steals to the team and to no player, so a few steals games of those '
+            'years may be too low.') in section('all-time-records')
+    assert 'in the seasons up to 2008-09 about' in section('game-finder')
+
+
 def test_the_two_forfeits_are_the_ones_named():
     assert FORFEITS == {(2001, 264), (2003, 200)}
     text = section('early-seasons')

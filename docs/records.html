@@ -105,6 +105,17 @@
     .gr-table thead th:nth-child(1) { width: 36px; }
     .gr-table td:nth-child(1) { white-space: nowrap; }
     .gr-table .val-deficit .p-meta { white-space: normal; }
+    /* The stat line wraps only between its pairs; a phone has one pair a line and no dots. */
+    .stat-line > span { white-space: nowrap; }
+    .stat-line > span:not(:last-child)::after { content: '\00a0·'; }
+    @media (max-width: 640px) {
+      .stat-line > span { display: block; }
+      .stat-line > span:not(:last-child)::after { content: none; }
+    }
+    /* two cards of ~330px: the unbroken pairs need the room */
+    @media (max-width: 900px) {
+      .hi-table td, .hi-table thead th { padding-left: 8px; padding-right: 8px; }
+    }
     .gw-table thead th:nth-child(1), .gw-table td:nth-child(1) { text-align: left; width: auto; font-weight: 400; font-size: 12px; }
     .gw-table thead th:nth-child(2), .gw-table td:nth-child(2) { text-align: right; }
     .gw-buzzer {

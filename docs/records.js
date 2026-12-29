@@ -279,7 +279,7 @@ function lineSummary(line, c) {
     const parts = [`${line.points} PTS`, `${line.rebounds} REB`, `${line.assists} AST`];
     if (c.own) parts.push(`${line[c.key]} ${c.unit}`);
     parts.push(`${line.pir} PIR`);
-    return parts.join(' · ');
+    return parts.map(p => `<span>${p}</span>`).join(' ');   // the dots come from records.html
 }
 
 function renderHighCard(rows, c, current) {
@@ -298,11 +298,11 @@ function renderHighCard(rows, c, current) {
             <span class="p-meta">${r.won ? 'W' : 'L'} ${r.final}${r.ot ? ' OT' : ''}</span>
           </td>
           <td class="val-deficit">${r.value}
-            <span class="p-meta">${lineSummary(r.line, c)}</span>
+            <span class="p-meta stat-line">${lineSummary(r.line, c)}</span>
           </td>
         </tr>`;
     }).join('') : emptyRow(4);
-    return cardShell(c.title, 'Single game', c.cls, 'gr-table',
+    return cardShell(c.title, 'Single game', c.cls, 'gr-table hi-table',
         `<tr><th>#</th><th>Player</th><th>Game</th><th>${c.unit}</th></tr>`, trows, showMoreBtn(rows.length, false));
 }
 

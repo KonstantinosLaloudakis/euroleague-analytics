@@ -23,9 +23,24 @@ test('seven cards in order, from the made-up rows and from the real file', async
 
 test('steals and blocks add their number to the small line', async () => {
   const w = (await records()).global;
-  const small = cards(w.renderHighs(file(KEYS))).map(c => /<span class="p-meta">(10 PTS[^<]*)<\/span>/.exec(c)[1]);
-  const plain = '10 PTS · 5 REB · 3 AST · 28 PIR', extra = s => `10 PTS · 5 REB · 3 AST · ${s} · 28 PIR`;
-  assert.deepEqual(small, [plain, plain, plain, extra('2 3PM'), extra('9 STL'), extra('7 BLK'), plain]);
+  const small = cards(w.renderHighs(file(KEYS))).map(c => /<span class="p-meta stat-line">(.*)<\/span>\s*<\/td>/.exec(c)[1]);
+  const spans = (...own) => ['10 PTS', '5 REB', '3 AST', ...own, '28 PIR'].map(p => `<span>${p}</span>`).join(' ');
+  assert.deepEqual(small, [spans(), spans(), spans(), spans('2 3PM'), spans('9 STL'), spans('7 BLK'), spans()]);
+  assert.equal(small[4].replace(/<[^>]*>/g, ''), '10 PTS 5 REB 3 AST 9 STL 28 PIR');   // as read aloud or copied
+});
+
+test('the small line wraps only between its pairs: the dots are CSS, and a phone has one pair a line', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
+  assert.match(html, /\.stat-line > span \{ white-space: nowrap; \}/);
+  assert.match(html, /\.stat-line > span:not\(:last-child\)::after \{ content: '\\00a0·'; \}/);   // no line starts with a dot
+  assert.match(html, /@media \(max-width: 640px\) \{\s*\.stat-line > span \{ display: block; \}\s*\.stat-line > span:not\(:last-child\)::after \{ content: none; \}\s*\}/);
+});
+
+test('the Game Highs tables give up cell padding up to 900px, so that the unbroken pairs fit their card', async () => {
+  const w = (await records()).global;
+  assert.equal((w.renderHighs(file(KEYS)).match(/<table class="lb-table gr-table hi-table">/g) || []).length, 7);
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
+  assert.match(html, /@media \(max-width: 900px\) \{\s*\.hi-table td, \.hi-table thead th \{ padding-left: 8px; padding-right: 8px; \}\s*\}/);
 });
 
 test('the text above the cards', async () => {
