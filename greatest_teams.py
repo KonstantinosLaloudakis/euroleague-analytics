@@ -3,6 +3,8 @@
 `rows` = {team: [season row]} from `clubs.season_rows`, ratings not rounded; `tg` as in clubs.py. A row without a rating
 (an expelled club) is left out everywhere. Values are compared unrounded and rounded only in the rows returned.
 """
+from math import erf
+
 import numpy as np
 
 import clubs
@@ -50,22 +52,20 @@ def strengths(rows):
     return out
 
 
-def gap_sd(tg, seasons):
-    """The `sd` of the odds: Phi(strength gap / sd) is the chance on a neutral court.
-
-    Over the games of `seasons`, one row each: x = the strength gap from ratings that did not see the game, y = the margin
-    without the home edge. Real margins are smaller than such gaps, y = k x + error with s the root mean square of the
-    error, so the sd in strength points is s / k.
+def _unseen(tg, seasons):
+    """(x, y, edge) over the games of `seasons`, one row each: x = the strength gap from ratings that did not see the game,
+    y = the margin without the home edge, edge = that home edge.
 
     The ridge is that of clubs.ratings with one row per game (so half of RIDGE). The ratings without game i are then
     r - A x_i e_i / (1 - h_i): A the inverse, e_i the residual, h_i the leverage. The home edge stays that of all the
     season's games."""
-    gaps, margins = [], []
+    gaps, margins, homes = [], [], []
     for _, g in clubs.counted(tg[tg['season'].isin(seasons)]).groupby('season'):
         venue = g['phase'] != 'FF'
         edge = g.loc[venue & g['home'], 'margin'].mean() if venue.any() else 0.0
         games = g.drop_duplicates('gamecode')
-        y = (games['margin'] - np.where(games['phase'] != 'FF', np.where(games['home'], edge, -edge), 0.0)).to_numpy()
+        home_edge = np.where(games['phase'] != 'FF', np.where(games['home'], edge, -edge), 0.0)
+        y = (games['margin'] - home_edge).to_numpy()
         at = {t: i for i, t in enumerate(sorted(set(games['team']) | set(games['opp'])))}
         home, away = games['team'].map(at).to_numpy(), games['opp'].map(at).to_numpy()
         x = np.zeros((len(games), len(at)))
@@ -77,9 +77,35 @@ def gap_sd(tg, seasons):
         without = r - xa * ((y - x @ r) / (1 - (xa * x).sum(axis=1)))[:, None]
         gaps.append(_above_the_best(without, home) - _above_the_best(without, away))
         margins.append(y)
-    x, y = np.concatenate(gaps), np.concatenate(margins)
+        homes.append(home_edge)
+    return np.concatenate(gaps), np.concatenate(margins), np.concatenate(homes)
+
+
+def _fit(x, y):
+    """(k, s): real margins are smaller than strength gaps, y = k x + error, s the root mean square of the error."""
     k = (x @ y) / (x @ x)
-    return float(np.sqrt(np.mean((y - k * x) ** 2)) / k)
+    return k, np.sqrt(np.mean((y - k * x) ** 2))
+
+
+def gap_sd(tg, seasons):
+    """The `sd` of the odds: Phi(strength gap / sd) is the chance on a neutral court, s / k of `_fit`."""
+    k, s = _fit(*_unseen(tg, seasons)[:2])
+    return float(s / k)
+
+
+def odds_check(tg, seasons, bands=(50, 60, 70, 80, 90)):
+    """About's check of the odds: (games, [(percent won, games)] of the teams given at least each of `bands` percent and
+    under the next one), each game judged by strengths worked out without it and with home advantage added."""
+    x, y, edge = _unseen(tg, seasons)
+    k, s = _fit(x, y)
+    home = np.array([50 * (1 + erf(v / np.sqrt(2))) for v in (k * x + edge) / s])
+    given = np.maximum(home, 100 - home)
+    won = np.where(home >= 50, y + edge > 0, y + edge < 0)
+    out = []
+    for low, high in zip(bands, (*bands[1:], np.inf)):
+        band = (given >= low) & (given < high)
+        out.append((round(float(100 * won[band].mean())), int(band.sum())))
+    return len(x), out
 
 
 def ranked(rows, strength, without):

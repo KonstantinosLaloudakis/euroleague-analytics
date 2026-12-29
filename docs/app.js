@@ -52,6 +52,13 @@ function showNotInReplay() {
     }));
 }
 
+function showBeforeReplay() {
+    showMessage(ErrorState.html({
+        title: `Game Replay starts in ${seasonLabel(FIRST_PBP_SEASON)}`,
+        text: 'The league has no play-by-play for earlier seasons, so their games cannot be replayed.',
+    }));
+}
+
 // ── Topical default ──────────────────────────────────────
 // With no ?season/?game, preselect the round's most dramatic game from highlights.json.
 // Quiet: no polling, no URL write, no scroll; never overrides a pick the visitor made first.
@@ -125,7 +132,9 @@ async function init() {
         const params = new URLSearchParams(window.location.search);
         const urlSeason = params.get('season');
         const urlGame = params.get('game') || params.get('gamecode');
-        if (urlSeason && seasonSelect.querySelector(`option[value="${CSS.escape(urlSeason)}"]`)) {
+        if (/^\d{4}$/.test(urlSeason) && !hasReplay(Number(urlSeason))) {
+            showBeforeReplay();
+        } else if (urlSeason && seasonSelect.querySelector(`option[value="${CSS.escape(urlSeason)}"]`)) {
             seasonSelect.value = urlSeason;
             const ok = await loadSeason();
             // Season-only link, a failed games load (already explained), or the visitor

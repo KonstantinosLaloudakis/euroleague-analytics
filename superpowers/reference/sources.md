@@ -8,7 +8,7 @@ How the data is fetched and stored. {S} = a season's starting year.
 
 ## Box scores: player_games
 
-`data_cache/player_games_{season}.csv` — Official per-player per-game box scores, all seasons since 2007-08 (written by fetch_player_games.py)
+`data_cache/player_games_{season}.csv` — Official per-player per-game box scores, all seasons since 2000-01 (written by fetch_player_games.py; before 2007-08 see below)
 
 ## Seasons before 2007-08
 

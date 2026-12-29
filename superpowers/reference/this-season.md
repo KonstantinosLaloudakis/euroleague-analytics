@@ -32,7 +32,7 @@ Files in `docs/data/current/`, and what becomes of them after the season.
 
 ## Search index
 
-`docs/data/current/search_index.json` — Nav search index (players since 2007-08 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
+`docs/data/current/search_index.json` — Nav search index (players since 2000-01 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
 
 ## Archive
 

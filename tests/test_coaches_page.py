@@ -61,7 +61,7 @@ def test_about_has_coaches_section():
     assert 'href="#coaches"' in html and 'href="coaches.html"' in html
     sec = html[html.index('id="coaches"'):]
     sec = sec[:sec.index("about-back")]
-    for text in ("since 2007-08", "Style of play", "Does changing coach help", "8 games", "30 or more games"):
+    for text in ("since 2000-01", "Style of play", "Does changing coach help", "8 games", "30 or more games"):
         assert text in sec, text
     timeouts = html[html.index('id="timeouts"'):]
     assert "2015-16" not in timeouts[:timeouts.index("about-back")]

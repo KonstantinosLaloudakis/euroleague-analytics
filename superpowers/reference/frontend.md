@@ -4,6 +4,7 @@ The site in `docs/`: shared code, conventions and every page.
 
 ## Conventions and shared code
 
+- Seasons before 2007-08: `constants.js` has `FIRST_BOX_SEASON`, `FIRST_PBP_SEASON`, `hasReplay(season)` (no Replay link or game before 2007-08; `replay.html` says so), `hasFinalFour(season)`, `SERIES_FINAL` and its finish words. Core files take them from `require('./constants.js')` under Node. `TeamLogos.has(code)` tells whether there is a logo (Ulker has none). `tests/test_since_texts.py` keeps "2007-08" off the pages that reach back, but for the lines it lists
 - Python scripts export to `docs/data/current/dashboard.json` (main data source for all pages)
 - Per-game WP replay data lives in `docs/data/{season}/{gamecode}.json`
 - Nav and search live only in `docs/nav.js`; each page has just `<nav class="site-nav" id="site-nav" aria-label="Main"></nav>` + `<script src="nav.js"></script>`. Add new pages to `NAV_GROUPS` there, each with `text` (also the page's `<h1>` and tab title), `desc` (at most 50 characters; shown in the menu and in "All pages" on the Season Hub, drawn by `docs/hub-pages.js`) and `words` (what else people type to find it); club nicknames for the search are in `CLUB_WORDS` (`tests/test_nav_pages.py` enforces the placeholder and that targets exist)
@@ -45,7 +46,7 @@ The site in `docs/`: shared code, conventions and every page.
 - timeouts.html (Timeouts)
 - coaches.html (Coaches; `?code=` for one coach; `#co-decisions` = the Coaching decisions card)
 - clubs.html (Clubs; `?team=` for one club, `&season=` = starting year for one team-season)
-- series.html (Playoff Series; `?season=` = starting year, `?id=` = qf1..qf4/sf1/sf2/final/third for one series)
+- series.html (Playoff Series; `?season=` = starting year, `?id=` = r1..r8 (2000-01)/qf1..qf4/sf1/sf2/final/third for one series)
 - seasons.html (Seasons; `?season=` = starting year for one season)
 - starts.html (Is It Real Yet?, Season menu; `?games=`&`wins=` pick a start)
 - greatest-teams.html (Greatest Teams; `?by=strength`, `?team=`, `?era=old|new`, `?a=OLY-2011&b=PAN-2023` for "Who wins?")

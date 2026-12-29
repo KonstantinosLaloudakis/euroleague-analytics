@@ -184,7 +184,7 @@ def test_about_has_the_clubs_entry_and_section():
     entry = next(line for line in html.splitlines() if ">Clubs</span>" in line)
     assert 'href="clubs.html"' in entry and 'href="#clubs"' in entry
     assert "former clubs" in next(line for line in html.splitlines() if "Menus &amp; Search" in line)
-    for text in ("Rating", "home court", "Best seasons", "2019-20", "2021-22", "Coaches", "Careers", "Player totals", "since 2007-08", "Wikipedia"):
+    for text in ("Rating", "home court", "Best seasons", "2019-20", "2021-22", "Coaches", "Careers", "Player totals", "since 2000-01", "Wikipedia"):
         assert text in sec, text
     assert not re.search(rf"\b{season_config.CURRENT_SEASON}\b|{season_config.season_label(season_config.CURRENT_SEASON)}", sec)
 

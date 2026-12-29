@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-EuroLeague basketball statistics, every season since 2007-08. Python scripts download data, compute metrics and write JSON; a vanilla JS site in `docs/` (GitHub Pages, no build step) reads it.
+EuroLeague basketball statistics, every season since 2000-01 (play-by-play since 2007-08). Python scripts download data, compute metrics and write JSON; a vanilla JS site in `docs/` (GitHub Pages, no build step) reads it.
 
 ## Reference
 
@@ -30,7 +30,7 @@ A new feature gets its section there; this file takes only what every task needs
 node --test tests/js/*.test.js
 ```
 
-`refresh_all.py` is the list of pipeline steps, in the order they depend on each other. By hand only: `check_birth_countries.py`, `check_player_games.py`, `backtest_monte_carlo.py`, the `fit_*.py` scripts and most builders' `--all`. No linter.
+`refresh_all.py` is the list of pipeline steps, in the order they depend on each other. By hand only: `check_birth_countries.py`, `check_player_games.py`, `check_early_seasons.py`, `backtest_monte_carlo.py`, the `fit_*.py` scripts and most builders' `--all`. No linter.
 
 ## Where files go
 
@@ -42,7 +42,7 @@ node --test tests/js/*.test.js
 
 ## Rules for the pipeline
 
-- **Season:** a season is its starting year (2026 = 2026-27). Take it from `season_config.py` (`CURRENT_SEASON`, `ALL_SEASONS`, `COMPLETED_SEASONS`, `season_label()`, `season_code()`); a year written in a script fails `tests/test_no_hardcoded_season.py`. `EUROLEAGUE_SEASON` overrides it for one run.
+- **Season:** a season is its starting year (2026 = 2026-27). Take it from `season_config.py` (`CURRENT_SEASON`, `season_label()`, `season_code()`, and two lists: `ALL_SEASONS`/`COMPLETED_SEASONS` = with play-by-play, from 2007-08; `BOX_SEASONS`/`COMPLETED_BOX_SEASONS` = with box scores, from 2000-01, only for the history pages that say so); a year written in a script fails `tests/test_no_hardcoded_season.py`. `EUROLEAGUE_SEASON` overrides it for one run.
 - **Round:** outputs carry the round (`adjusted_ratings_R34.json`), taken from `max(GP)` in `mvp_standings_derived.json` and passed as `EUROLEAGUE_ROUND_SUFFIX`.
 - **Export:** `export_dashboard_data.py` writes `docs/data/current/dashboard.json`, which most pages read; a new current-season metric goes in there. Chart helpers are in `chart_utils.py`.
 - **CI caches:** the path list of a cache step is part of the cache's identity. Changing it mid-season makes a run fetch the whole season again.

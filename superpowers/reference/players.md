@@ -2,6 +2,17 @@
 
 Data behind the pages about players.
 
+## Seasons before 2007-08
+
+Careers, game logs, Records, the Game Finder and the name search cover 2000-01 on (`BOX_SEASONS`); lineups, On/Off, percentiles, twins, projections, scouting and impact do not.
+
+- Their season rows are built from box scores (`source: "box"`) and carry no dagger. `plus_minus` is empty, shown as a dash, and no Finder condition matches it.
+- An unknown starter is null (`UNKNOWN_STARTER` in `constants.js`): blank in game logs, neither starter nor bench.
+- Sponsor names of one year are replaced by `player_games.CLUB_NAMES` (`constants.js` has the same names).
+- `player_index.json` (name → code): a name the box scores carry since 2007-08 never leads to a career that ended before (`player_pages.protect_later_names`); a career no name leads to has a `#CODE` key, so its links still work (`add_codes`). No player name starts with `#`, so matching by name never hits them.
+- `records.json` has `first_season`, which the Records page quotes; the tabs from play-by-play still start in 2007-08.
+- `fetch_player_career_stats.since_first_season(players)` = the careers with a season since 2007-08, for whatever matches by name against play-by-play seasons.
+
 ## Game logs
 
 `docs/data/players/{code}.json` — Per-player game log (all seasons), written by `build_player_pages.py`, which also fills career-data gaps with `source: "box"` season rows
