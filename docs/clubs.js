@@ -64,7 +64,7 @@ function showList() {
   $('cl-body').innerHTML = '<section class="cl-card" aria-labelledby="cl-list-h"><div class="cl-head"><h2 id="cl-list-h">All ' + cl.rows.length + ' clubs</h2>'
     + '<button type="button" class="cl-btn" id="cl-active" aria-pressed="false">This season&rsquo;s teams</button></div>'
     + '<div id="cl-list"></div><p class="cl-note">Numbers count from ' + C.season(FIRST_BOX_SEASON) + ', ' + counted + ' Playoff and Final Four games are part of W–L. '
-    + (cl.index.suproleague == null ? NO_FINAL_FOUR_NOTE : 'The ' + NO_FINAL_FOUR_NOTE.replace(' had ', ' EuroLeague had ')) + '</p></section>';
+    + noFinalFourNote(cl.index.suproleague != null) + '</p></section>';
   renderTable();
   $('cl-active').addEventListener('click', e => {
     cl.activeOnly = !cl.activeOnly;
@@ -266,7 +266,7 @@ function recordsCard(club) {
     : games.some(g => hasReplay(g.season)) ? ' Games from ' + seasonLabel(FIRST_PBP_SEASON) + ' on open in Replay.' : '';
   const li = (label, value, detail) => '<li><span class="what">' + label + '</span><span class="val">' + value + '</span>' + detail + '</li>';
   const team = r.team.map(x => li(x.label, x.value, '<div>' + game(x.game, x.showScore) + '</div>')).join('')
-    + r.runs.map(x => li(x.label, x.value, '<div><span class="game">' + x.detail + (x.from ? mark(x.from) : '') + '</span></div>')).join('');
+    + r.runs.map(x => li(x.label, x.value, '<div><span class="game">' + x.detail + (x.from ? mark(x.from) : '') + (x.note ? ', ' + x.note : '') + '</span></div>')).join('');
   const players = r.players.map(x => li(x.label, x.value, '<div class="who">' + playerLink(x) + '</div><div>' + game(x.game, false) + '</div>')).join('');
   return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.SINCE + '.' + opens
     + (hasSuproSeason(club.seasons) ? ' ' + SUPRO_TOTALS_NOTE : '') + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team

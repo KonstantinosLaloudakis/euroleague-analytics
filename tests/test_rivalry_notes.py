@@ -804,3 +804,45 @@ def test_winless_perfect_fact_key():
     gs2 = [pgame(i, f'2020-0{i}-01', 'AAA', 'BBB', 70, 80, [('BBB', '008811', 'FALL, MOUSTAPHA', 5)])
            for i in range(1, 6)]
     assert by_type(pfacts(frame(*gs2), active={'008811'}), 'player_perfect')['key'] == 'player_perfect'
+
+
+# ── the SuproLeague of 2000-01 (game codes above 1000) ───────────────────────
+
+def supro_game(gc, date, home, away, hpts, apts, phase='RS'):
+    return game(1000 + gc, date, home, away, hpts, apts, season=2000, phase=phase)
+
+
+def test_first_win_since_a_supro_win_is_not_called_a_euroleague_one():
+    games = frame(supro_game(1, '2000-11-01', 'AAA', 'BBB', 80, 70),
+                  *[game(i, f'2002-02-0{i}', 'AAA', 'BBB', 70, 80, season=2001) for i in (1, 2, 3, 4)],
+                  game(5, '2002-03-01', 'AAA', 'BBB', 83, 76, season=2001))
+    facts = facts_for(games)
+    text = by_type(facts, 'streak_snapped')['text']
+    assert 'their first win over {t:BBB} since a SuproLeague win on Nov 1, 2000' in text
+    assert 'EuroLeague win' not in text
+
+
+def test_first_home_win_since_a_supro_win_is_not_called_a_euroleague_one():
+    games = frame(supro_game(1, '2000-11-01', 'AAA', 'BBB', 80, 70),
+                  *[game(i, f'2002-02-0{i}', 'AAA', 'BBB', 70, 80, season=2001) for i in (1, 2, 3, 4)],
+                  game(5, '2002-02-10', 'BBB', 'AAA', 70, 80, season=2001),
+                  game(6, '2002-03-01', 'AAA', 'BBB', 83, 76, season=2001))
+    text = by_type(facts_for(games), 'home_streak')['text']
+    assert 'their first home win over {t:BBB} since a SuproLeague win on Nov 1, 2000, after 4' in text
+
+
+def test_final_four_meetings_of_both_competitions_do_not_read_as_one_event():
+    games = frame(supro_game(1, '2001-05-13', 'AAA', 'BBB', 80, 70, phase='FF'),
+                  game(9, '2006-04-30', 'AAA', 'BBB', 70, 80, season=2005, phase='FF'))
+    text = by_type(facts_for(games), 'big_games')['text']
+    assert 'have met twice at the Final Four (EuroLeague and SuproLeague) since 2000-01: ' in text
+
+
+def test_supro_only_big_games_name_the_competition_once():
+    po = [supro_game(i, f'2001-04-0{i}', 'AAA', 'BBB', 80, 70, phase='PO') for i in (1, 2)]
+    text = by_type(facts_for(frame(*po)), 'big_games')['text']
+    assert text.count('SuproLeague') == 1, text
+    assert "have met once in the playoffs since 2000-01, in that season's SuproLeague ({t:AAA} " in text
+    ff = supro_game(1, '2001-05-13', 'AAA', 'BBB', 80, 70, phase='FF')
+    text = by_type(facts_for(frame(ff)), 'big_games')['text']
+    assert text.count('SuproLeague') == 1, text

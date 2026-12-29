@@ -232,3 +232,21 @@ def test_a_half_present_folder_stops_the_build(root, run, capsys):
     else:
         assert result == 1 and 'player_games.csv' in capsys.readouterr().err
     assert not (root / 'out').exists()
+
+
+def test_a_club_gets_only_its_own_competitions_final():
+    league = {S: {'winner': 'AAA'}, S + 1: {'winner': 'CCC'}}
+    supro = {'winner': 'DDD'}
+    assert bc._own_finals([{'season': S + 1}, {'season': S}], (league, supro)) == league
+    assert bc._own_finals([{'season': S, 'comp': 'S'}], (league, supro)) == {S: supro, S + 1: {'winner': 'CCC'}}
+    assert S not in bc._own_finals([{'season': S, 'comp': 'S'}], (league, None))
+
+
+@pytest.mark.parametrize('code, kind, rival, other', [('PAN', 'final', 'TEL', 'VIR'), ('VIR', 'title', 'BAS', 'TEL')])
+def test_the_2000_01_story_names_the_right_opponent(code, kind, rival, other):
+    told = [f for f in _data('clubs', f'{code}.json')['story'] if f['season'] == S]
+    # a story may drop a sentence as history grows; what it says of 2000-01 must be of the club's own competition
+    assert all('{t:%s}' % other not in f['text'] for f in told)
+    assert all('{t:%s}' % rival in f['text'] for f in told if f['kind'] == kind)
+    if code == 'VIR':                                     # a title is always told
+        assert [f['kind'] for f in told] == ['title']

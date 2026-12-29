@@ -274,10 +274,15 @@
 
   /* score = [club, opponent]. Final Four games have only a listed home side, so nothing here says home or away. */
   function recordRows(rec) {
+    // A run wholly in the SuproLeague keeps its first game in `from`, so that the page can mark it; a run that only
+    // begins or ends there says so.
+    const part = r => {
+      const [begins, ends] = [r.from, r.to].map(g => K.isSupro(g.season, g.gamecode));
+      return begins && ends ? { from: r.from } : begins ? { note: 'begins in the ' + K.SUPRO.name }
+        : ends ? { note: 'ends in the ' + K.SUPRO.name } : {};
+    };
     const run = (r, label) => (r && r.n >= MIN_RUN
-      // `from`: the run's first game, kept when it is one of the SuproLeague, so that the page can mark the run
-      ? [{ label, value: r.n + ' games', detail: date(r.from.date) + ' to ' + date(r.to.date),
-        ...(K.isSupro(r.from.season, r.from.gamecode) ? { from: r.from } : {}) }] : []);
+      ? [{ label, value: r.n + ' games', detail: date(r.from.date) + ' to ' + date(r.to.date), ...part(r) }] : []);
     return {
       team: TEAM_RECORDS.filter(([k]) => rec[k]).map(([k, label, value, showScore]) => ({ label, value: value(rec[k]), showScore, game: rec[k] })),
       runs: run(rec.win_run, 'Longest winning run').concat(run(rec.loss_run, 'Longest losing run')),

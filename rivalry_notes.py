@@ -140,6 +140,15 @@ def _series_fact(m, a, b):
     return _fact('series', text, value=len(m))
 
 
+def _win_since(won, after, home, loser):
+    """'EuroLeague win over {t:…} since Jan 1, 2019': `won` = the earlier win, `after` = the games since it. A
+    SuproLeague win is never cited as the last one of another competition."""
+    scope, since = _scope(after), fmt_date(won['date'])
+    if _is_supro(won) and scope != 'SuproLeague':
+        return f"{home}win over {_t(loser)} since a SuproLeague win on {since}"
+    return f"{scope} {home}win over {_t(loser)} since {since}"
+
+
 def _streak_facts(m, a, b):
     winners = list(m['winner'])
     last = m.iloc[-1]
@@ -162,8 +171,7 @@ def _streak_facts(m, a, b):
                     f"ending {_a(prior)} {prior}-game losing streak.")
         else:
             # the game before the run was the winner's previous win in the matchup (no draws)
-            since = fmt_date(m.iloc[len(m) - 2 - prior]['date'])
-            text = (f"{head} was their first {_scope(m.iloc[len(m) - 1 - prior:])} win over {_t(loser)} since {since}, "
+            text = (f"{head} was their first {_win_since(m.iloc[len(m) - 2 - prior], m.iloc[len(m) - 1 - prior:], '', loser)}, "
                     f"snapping {_a(prior)} {prior}-game losing streak.")
         out.append(_fact('streak_snapped', text, date=last['date'], cites_last=True, value=prior))
     return out
@@ -208,8 +216,8 @@ def _home_streak_facts(m, a, b):
                     text = (f"{head} was their first in {len(hg)} {_scope(hg)} home games against {_t(other)} "
                             f"since {SINCE}.")
                 else:
-                    text = (f"{head} was their first {_scope(hg.iloc[len(hg) - 1 - prior:])} home win over {_t(other)} since "
-                            f"{fmt_date(since_date)}, after {prior} straight home losses.")
+                    since = _win_since(wins_before.iloc[-1], hg.iloc[len(hg) - 1 - prior:], 'home ', other)
+                    text = f"{head} was their first {since}, after {prior} straight home losses."
                 out.append(_fact('home_streak', text, date=last['date'], cites_last=True, value=prior))
     return out
 
@@ -311,18 +319,20 @@ def _big_game_facts(m, games, a, b, current_season=None):
     ff = m[m['phase'] == 'FF']
     if len(ff):
         names = _ff_round_names(m, games)
-        parts = [f"{r.season + 1} {'SuproLeague ' if s else ''}{names[(r.season, r.gamecode)]} "
+        league = _scope(ff)
+        # where every game is the SuproLeague's, the head of the sentence says so already
+        parts = [f"{r.season + 1} {'SuproLeague ' if s and league != 'SuproLeague' else ''}{names[(r.season, r.gamecode)]} "
                  f"({_t(r.winner)} {r.win_pts}-{r.lose_pts})" for r, s in zip(ff.itertuples(index=False), _supro(ff))]
         n = len(ff)
-        league = _scope(ff)
-        where = 'a EuroLeague and SuproLeague' if ' and ' in league else f'the {league}'
-        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} at {where} Final Four since {SINCE}: "
+        where = 'the Final Four (EuroLeague and SuproLeague)' if ' and ' in league else f'the {league} Final Four'
+        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} at {where} since {SINCE}: "
                 f"{'; '.join(parts)}.")
         out.append(_fact('big_games', text, date=ff.iloc[-1]['date'],
                          cites_last=ff.iloc[-1]['date'] == m.iloc[-1]['date'], value=n))
     po = m[m['phase'] == 'PO']
     if len(po):
         parts = []
+        results = []
         for (season, supro), grp in po.groupby(['season', _supro(po)], sort=True):
             comp = suproleague.COMP if supro else None
             wa, wb = int((grp['winner'] == a).sum()), int((grp['winner'] == b).sum())
@@ -339,10 +349,15 @@ def _big_game_facts(m, games, a, b, current_season=None):
                 result = f"{_t(lead)} won the series {max(wa, wb)}-{min(wa, wb)}"
                 if season_formats.playoff_round(season, 'PO', grp['round'].iloc[0], comp) == 'final':
                     result = f"final: {result}"
+            results.append(result)
             parts.append(f"{season_label(season)}{' SuproLeague' if supro else ''} ({result})")
         n = len(parts)
-        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the {_scope(po)} playoffs since {SINCE}: "
-                f"{'; '.join(parts)}.")
+        if _scope(po) == 'SuproLeague':           # one season: naming it and the competition twice reads as a stutter
+            text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the playoffs since {SINCE}, "
+                    f"in that season's SuproLeague ({results[0]}).")
+        else:
+            text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the {_scope(po)} playoffs since {SINCE}: "
+                    f"{'; '.join(parts)}.")
         out.append(_fact('big_games', text, date=po.iloc[-1]['date'],
                          cites_last=po.iloc[-1]['date'] == m.iloc[-1]['date'], value=n))
     return out

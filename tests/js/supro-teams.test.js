@@ -124,3 +124,18 @@ test('the SuproLeague had a Final Four: no page of it says that 2000-01 had none
   assert.match((await clubs('?team=VIR')).body, /2000-01 had no Final Four: a semifinal of that season counts as one\./);
   assert.match((await clubs('')).body, /The 2000-01 EuroLeague had no Final Four: its two losing semifinalists/);
 });
+
+test('a club\'s run says what part of it was played in the SuproLeague', () => {
+  const g = (season, gamecode, date) => ({ season, gamecode, date });
+  const supro = g(2000, 1140, '2001-02-15'), late = g(2000, 1178, '2001-03-15'), league = g(2001, 3, '2001-10-11');
+  const run = (from, to) => C.recordRows({ players: {}, win_run: { n: 5, from, to } }).runs[0];
+  assert.deepEqual([run(supro, late).from, run(supro, late).note], [supro, undefined]);      // the mark
+  assert.deepEqual([run(supro, league).from, run(supro, league).note], [undefined, 'begins in the SuproLeague']);
+  assert.deepEqual([run(league, supro).from, run(league, supro).note], [undefined, 'ends in the SuproLeague']);
+  assert.deepEqual([run(league, league).from, run(league, league).note], [undefined, undefined]);
+});
+
+test('the list of clubs says which competition had no Final Four', () => {
+  assert.equal(K.noFinalFourNote(false), '2000-01 had no Final Four: its two losing semifinalists are counted in that column.');
+  assert.equal(K.noFinalFourNote(true), 'The 2000-01 EuroLeague had no Final Four: its two losing semifinalists are counted in that column.');
+});
