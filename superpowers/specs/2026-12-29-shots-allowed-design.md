@@ -1,6 +1,6 @@
 # Opponents' shots with him on court (On/Off page)
 
-Status: written 2026-12-29, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-29, including the three calls at the end. Nothing is built.
 The owner asked for it after two tests on 2026-12-29: a second part on the "Better shots for teammates" card, careers only, with the luck range shown.
 
 ## Why
