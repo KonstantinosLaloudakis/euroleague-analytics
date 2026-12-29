@@ -140,3 +140,63 @@ def test_about_beyond_chance_figures():
     assert (f"below expected but inside their range were above expected the next season "
             f"{round(100 * sum(low) / len(low))}% of the time ({len(low)} pairs)") in text
     assert not re.search(r"proven|lucky player|could be chance|\bskill\b|\breal\b", text, re.I)
+
+
+def _zone_about():
+    """The "Leaders by shot zone" part of About, from its heading to the end of its list, as plain text."""
+    html = _read("about.html")
+    part = html[html.index('id="zone-leaders"'):]
+    part = part[part.index(">") + 1:part.index("</ul>")]
+    for entity, char in (("&mdash;", "—"), ("&ndash;", "–"), ("&rsquo;", "’"), ("&plusmn;", "±")):
+        part = part.replace(entity, char)
+    return " ".join(re.sub(r"<[^>]+>", "", part).split())
+
+
+# About states its period. Once a later season is finished it still reads true, and the figures are not checked until
+# they are updated.
+def test_about_zone_leaders_quotes_the_built_figures():
+    import json
+
+    import pytest
+    text = _zone_about()
+    last = int(re.search(r"finished seasons up to (\d{4})-\d\d", text).group(1))
+    check = json.loads((DOCS / "data/shots/zones/career.json").read_text(encoding="utf-8"))["check"]
+    if check["to"] != last:
+        assert check["to"] > last
+        pytest.skip(f"a later season than {last} is finished; About still names its period")
+    season = f"{last}-{(last + 1) % 100:02d}"
+    close, long_, corner, other = (check["zones"][z] for z in ("close", "long", "corner", "other"))
+
+    assert (f"In the finished seasons up to {season} a list had on average {close['marked_per_season']:.1f} marked players "
+            f"for close twos, {long_['marked_per_season']:.1f} for long twos, {corner['marked_per_season']:.1f} for corner "
+            f"threes and {other['marked_per_season']:.1f} for other threes.") in text
+    then = [(f"{100 * z['top5']['now']:.1f}", f"{100 * z['top5']['next']:.1f}") for z in (close, long_, corner, other)]
+    assert (f"those listed again went from {then[0][0]} points above the league to {then[0][1]} the next season for close "
+            f"twos, from {then[1][0]} to {then[1][1]} for long twos, from {then[2][0]} to {then[2][1]} for corner threes "
+            f"and from {then[3][0]} to {then[3][1]} for other threes.") in text
+    careers = [f"{z['careers']['marked']} of {z['careers']['listed']}" for z in (close, long_, corner, other)]
+    assert (f"Up to {season}, {careers[0]} careers are marked for close twos, {careers[1]} for long twos, "
+            f"{careers[2]} for corner threes and {careers[3]} for other threes. The page also counts the season being "
+            f"played, so its figures differ.") in text
+
+
+def test_about_zone_leaders_minimums_links_and_words():
+    import shot_zones
+    text, about = _zone_about(), _read("about.html")
+    season, career = shot_zones.MIN_SEASON, shot_zones.MIN_CAREER
+    assert (f"In a season {season['close']} close twos, {season['long']} long twos, {season['corner']} corner threes or "
+            f"{season['other']} other threes, scaled to games played in the current one; over a career {career['close']}, "
+            f"{career['long']}, {career['corner']} or {career['other']}.") in text
+    assert f"within {shot_zones.CLOSE_CM // 100} metres of the basket" in text
+    assert about.index('id="beyond-chance"') < about.index('id="zone-leaders"') < about.index("Shot battle, expected standings")
+
+    # the page's new texts: the zones and the zone rows in the core, the zone view in the page script
+    core, js = _read("shotquality-core.js"), _read("shotquality.js")
+    page = core[core.index("const ZONES ="):core.index("const ZONE_SORTS")] + core[core.index("function zoneFade("):core.index("// Points a shot that luck")] \
+        + js[js.index("function zonesView("):js.index("function teamsView(")]
+    assert 'href="about.html#zone-leaders"' in page
+    words = r"\bskill|\bproven\b|\blucky\b|\breal\b|difficulty|contested|\brim\b|mid-range"
+    # "rim" is no name for a zone; About says it once for the 1.5 m line the rest of the page calls so
+    assert text.count("the page's rim") == 1
+    for name, part in (("about", text.replace("the page's rim", "")), ("page", page)):
+        assert not re.search(words, part, re.I), name

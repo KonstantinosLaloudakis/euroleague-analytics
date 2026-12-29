@@ -4,6 +4,14 @@
 
   const TABS = ['players', 'teams', 'games', 'luck', 'league'];
   const SORTS = ['making', 'pae', 'quality', 'fga', 'three_share', 'rim_share', 'mid_share'];
+  // "Shots from": the parts of the court a list can be about, and what each is (shot_zones.py).
+  const ZONES = [
+    { key: 'close', label: 'Close twos', where: 'Twos from within 3 metres of the basket.' },
+    { key: 'long', label: 'Long twos', where: 'Twos from more than 3 metres.' },
+    { key: 'corner', label: 'Corner threes', where: 'Threes from the corners: at least 6 metres to the side of the basket and at most 3 metres up the court from it.' },
+    { key: 'other', label: 'Other threes', where: 'Threes from everywhere but the corners.' },
+  ];
+  const ZONE_SORTS = ['made', 'fg', 'diff'];
 
   const isNull = v => v === null || v === undefined || Number.isNaN(v);
 
@@ -36,10 +44,12 @@
   function parseParams(search) {
     const p = new URLSearchParams(String(search || '').replace(/^\?/, ''));
     const tab = p.get('tab'), sort = p.get('sort'), s = p.get('season');
+    const from = ZONES.some(z => z.key === p.get('from')) ? p.get('from') : null;
     return {
       tab: TABS.includes(tab) ? tab : 'players',
       season: s === 'career' || s === 'all' ? s : /^\d{4}$/.test(s || '') ? parseInt(s, 10) : null,
-      sort: SORTS.includes(sort) ? sort : null,
+      sort: (from ? ZONE_SORTS : SORTS).includes(sort) ? sort : null,
+      from,
     };
   }
 
@@ -151,6 +161,43 @@
     return sortRows(rows.filter(r => r.key !== 'other'), 'diff', 'desc').concat(rows.filter(r => r.key === 'other'));
   }
 
+  // A zone list opens on who made the most in a season, on who was most accurate against the league over careers.
+  function zoneSort(sort, career) { return ZONE_SORTS.includes(sort) ? sort : career ? 'diff' : 'made'; }
+
+  // A row of a zone list, with what luckRange and chanceSentence read: pts = makes, xpts = expected makes,
+  // var = the variance of the makes. fg and diff (FG% against the league) are in percentage points.
+  function zoneRow(who, fga, made, exp, variance, beyond) {
+    return Object.assign(who, { fga, made, pts: made, xpts: exp, var: variance, beyond,
+      fg: 100 * made / fga, diff: 100 * (made - exp) / fga });
+  }
+
+  // The listed players of a season's zone file.
+  function zoneRows(file, zone, sort) {
+    const league = file && file.league && file.league[zone];
+    if (!league) return [];
+    const p = league[1] / league[0];
+    const marked = new Set(file.beyond[zone]);
+    const rows = file.players.filter(r => r[zone] && r[zone][0] >= file.min[zone]).map(r => {
+      const [fga, made] = r[zone];
+      return zoneRow({ code: r.code, name: r.name, teams: r.teams }, fga, made, fga * p, fga * p * (1 - p), marked.has(r.code));
+    });
+    return sortRows(rows, zoneSort(sort, false), 'desc');
+  }
+
+  // The careers of career.json, listed already.
+  function zoneCareerRows(career, zone, sort) {
+    const rows = ((career && career.lists && career.lists[zone]) || []).map(r =>
+      zoneRow({ code: r.code, name: r.name, first: r.first, last: r.last }, r.fga, r.made, r.exp, r.var, !!r.beyond));
+    return sortRows(rows, zoneSort(sort, true), 'desc');
+  }
+
+  // What the five most accurate of a season did the season after, from career.json's check.zones[zone].top5.
+  function zoneFade(top5) {
+    if (!top5 || !top5.n) return '';
+    return 'Of a season\'s five most accurate, those listed again the next season went from ' + (100 * top5.now).toFixed(1)
+      + ' points above the league to ' + (100 * top5.next).toFixed(1) + ' on average.';
+  }
+
   // Points a shot that luck moves a player either way, 95 times in 100; null for a row without var (an older file).
   function luckRange(r, z) {
     return isNull(z) || isNull(r.var) || !r.fga ? null : z * Math.sqrt(r.var) / r.fga;
@@ -194,7 +241,7 @@
       + (s.beyond ? ' · beyond chance' : '') + ' · shot quality ' + s.quality.toFixed(2) + ' xPTS/shot';
   }
 
-  const api = { luckRange, chanceSentence, fadeSentence, careerShotLine, clockRows, luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
+  const api = { ZONES, ZONE_SORTS, zoneSort, zoneRows, zoneCareerRows, zoneFade, luckRange, chanceSentence, fadeSentence, careerShotLine, clockRows, luckRows, luckReason, standingsRows, stealRows, phaseLabel, defaultSort, tickSeasons, TABS, SORTS, fmtSigned, fmtFixed, sortRows, parseParams, playerRows, careerFile, teamRows, trendSeries };
   if (typeof window !== 'undefined') window.ShotQualityCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

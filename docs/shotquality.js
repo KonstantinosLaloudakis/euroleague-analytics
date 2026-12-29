@@ -8,11 +8,12 @@ const SQ_CLOCK_URL = 'data/shots/clock.json';
 const sq = {
   index: null,
   seasons: [],           // newest first
-  state: null,           // {tab, season, sort}
+  state: null,           // {tab, season, sort, from}: from = a zone of the Players tab, null = anywhere
   side: 'off',
   phase: 'all',          // steals filter on the Games tab
   more: false,
   cache: {},             // season -> Promise of the file
+  zoneCache: {},         // season or 'career' -> Promise of the zone file
   clock: null,           // Promise of clock.json (League tab), null inside when it cannot be loaded
   clockZone: 'all',
   clockSeason: 'all',
@@ -30,13 +31,21 @@ function loadSeason(s) {
   return sq.cache[s];
 }
 
+// zones/{season}.json or zones/career.json; a failed load is asked for again.
+function loadZones(name) {
+  if (!sq.zoneCache[name]) {
+    sq.zoneCache[name] = fetchJSON('data/shots/zones/' + name + '.json').catch(e => { delete sq.zoneCache[name]; throw e; });
+  }
+  return sq.zoneCache[name];
+}
+
 function pct(v) { return v === null || v === undefined ? '—' : (v * 100).toFixed(0) + '%'; }
 // Old clubs missing from TEAM_NAMES get their names from the Game Finder index (loaded in init, optional).
 let oldTeamNames = {};
 function teamName(code) { return (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[code]) || oldTeamNames[code] || code; }
 
 // cols: {key, label, left, extra, rk, cell(row, i) -> html}. The sorted column is highlighted.
-function table(cols, rows, sort) {
+function table(cols, rows, sort, cls) {
   const head = cols.map(c => {
     const on = sort && c.key === sort.key;
     return '<th' + (c.aria ? ' aria-label="' + c.aria + '"' : '') + ' class="' + (c.left ? 'l' : '') + (c.extra ? ' sq-extra' : '') + '"'
@@ -48,7 +57,7 @@ function table(cols, rows, sort) {
   const body = rows.map((r, i) => '<tr>' + cols.map(c =>
     '<td class="' + [c.left ? 'l' : '', c.extra ? 'sq-extra' : '', c.rk ? 'rk' : '', on(c, sort) ? 'sorted' : ''].join(' ').trim() + '">'
     + c.cell(r, i) + '</td>').join('') + '</tr>').join('');
-  return '<div class="scroll-x"><table' + (sort && sort.free ? '' : ' data-sticky-cols="2"') + ' class="sq-table' + (sq.more ? ' show-more' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  return '<div class="scroll-x"><table' + (sort && sort.free ? '' : ' data-sticky-cols="2"') + ' class="sq-table' + (cls ? ' ' + cls : '') + (sq.more ? ' show-more' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 function on(c, sort) { return !!(sort && c.key && c.key === sort.key); }
 
@@ -59,6 +68,13 @@ const QUALITY = { key: 'quality', label: 'Shot quality', cell: r => Q.fmtFixed(r
 const FGA = { key: 'fga', label: 'FGA', cell: r => Number(r.fga).toLocaleString('en-US') };
 
 function playerLink(code, name) { return PlayerLinks.link(name, null, { code }); }
+
+// The player cell: up to two club logos, the name, a line under it (HTML) and the Beyond chance chip.
+function playerCell(r, teams, under) {
+  const logos = teams.filter(Boolean).slice(0, 2).map(t => TeamLogos.html(t, { size: 18 })).join('');
+  const chip = r.beyond ? '<span class="sq-chip">Beyond chance</span>' : '';
+  return '<span class="sq-who">' + logos + '<span>' + playerLink(r.code, r.name) + under + chip + '</span></span>';
+}
 
 // The note under the players table about the luck range, and what the mark does not say.
 function luckNote(career) {
@@ -79,12 +95,9 @@ function playersView(file, requestedSort) {
   const c = sq.index.constants;
   const z = (sq.index.chance || {}).z;
   const lead = Q.chanceSentence(rows, z, career);
-  const who = { key: null, label: 'Player', left: true, cell: r => {
-    const logos = career ? '' : (r.teams && r.teams.length ? r.teams : [r.team]).filter(Boolean).slice(0, 2).map(t => TeamLogos.html(t, { size: 18 })).join('');
-    const span = career ? '<small>' + esc(seasonLabel(r.first)) + ' – ' + esc(seasonLabel(r.last)) + ' · ' + r.seasons + ' seasons</small>' : '';
-    const chip = r.beyond ? '<span class="sq-chip">Beyond chance</span>' : '';
-    return '<span class="sq-who">' + logos + '<span>' + playerLink(r.code, r.name) + span + chip + '</span></span>';
-  } };
+  const who = { key: null, label: 'Player', left: true, cell: r => (career
+    ? playerCell(r, [], '<small>' + esc(seasonLabel(r.first)) + ' – ' + esc(seasonLabel(r.last)) + ' · ' + r.seasons + ' seasons</small>')
+    : playerCell(r, r.teams && r.teams.length ? r.teams : [r.team], '')) };
   const making = { key: MAKING.key, label: MAKING.label, cell: r => {
     const range = Q.luckRange(r, z);
     return MAKING.cell(r) + (range === null ? '' : '<small class="sq-range">luck ±' + range.toFixed(2) + '</small>');
@@ -101,6 +114,44 @@ function playersView(file, requestedSort) {
   return (lead ? '<p class="sq-lead">' + esc(lead) + '</p>' : '') + table(cols, rows, { key: sortKey })
     + '<p class="sq-note">Shot-making is points per shot above expected. Points above expected is the season total. ' + thr + '</p>'
     + (lead ? luckNote(career) : '');
+}
+
+// The Players tab for one part of the court. file: the season's zone file, or career.json over careers; careers:
+// career.json, for the sentence about the next season. Either is null when its request failed.
+function zonesView(file, careers) {
+  if (!file) return '<div class="sq-empty sq-zone-fail">The list for this part of the court could not be loaded. Choose Anywhere to see all shots.</div>';
+  const st = sq.state, career = st.season === 'career';
+  const zone = Q.ZONES.find(o => o.key === st.from);
+  const sortKey = Q.zoneSort(st.sort, career);
+  const rows = (career ? Q.zoneCareerRows : Q.zoneRows)(file, zone.key, sortKey);
+  if (!rows.length) return '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>';
+  const z = (sq.index.chance || {}).z;
+  const top5 = !career && careers && careers.check && careers.check.zones[zone.key].top5;
+  const lead = [Q.chanceSentence(rows, z, career), Q.zoneFade(top5)].filter(Boolean).join(' ');
+  const count = v => v.toLocaleString('en-US');
+  const who = { key: null, label: 'Player', left: true, cell: r => playerCell(r, r.teams || [],
+    career ? '<small><span class="sq-nw">' + esc(seasonLabel(r.first)) + ' –</span> <span class="sq-nw">' + esc(seasonLabel(r.last)) + '</span></small>' : '') };
+  const cols = [RANK, who,
+    { key: 'made', label: 'Made', cell: r => count(r.made) + ' of ' + count(r.fga) },
+    { key: 'fg', label: 'FG%', cell: r => r.fg.toFixed(1) + '%' },
+    { key: 'diff', label: 'Against league', cell: r => {
+      const range = Q.luckRange(r, z);
+      return Q.fmtSigned(r.diff, 1) + (range === null ? '' : '<small class="sq-range">luck ±' + (100 * range).toFixed(1) + '</small>');
+    } },
+  ];
+  const min = count(file.min[zone.key]);
+  const scaled = st.season === sq.index.constants.current_season ? ' (scaled to games played this season)' : '';
+  const listed = career ? 'Careers with at least ' + min + ' attempts from there.'
+    : 'The league made ' + (100 * file.league[zone.key][1] / file.league[zone.key][0]).toFixed(1) + '% of them. '
+      + 'Players with at least ' + min + ' attempts from there' + scaled + '.';
+  const read = 'Against league: his FG% minus the league\'s from the same zone in the same season'
+    + (career ? ', weighted by his attempts in each season' : '') + '. '
+    + (z ? 'Luck ±: an average shooter with as many attempts lands within this of the league 95 times in 100. ' : '')
+    + 'This says how often he scores from there, not how hard his shots were.'
+    + (zone.key === 'close' ? ' Dunks and layups count as close twos, so big men lead that list.' : '');
+  return (lead ? '<p class="sq-lead">' + esc(lead) + '</p>' : '') + table(cols, rows, { key: sortKey }, 'sq-zones')
+    + '<p class="sq-note">' + esc(zone.where + ' ' + listed) + '</p>'
+    + '<p class="sq-note">' + esc(read) + ' <a href="about.html#zone-leaders">How it works</a>.</p>';
 }
 
 function teamsView(file) {
@@ -352,12 +403,15 @@ function syncControls() {
   $('sq-phase').value = sq.phase;
   $('sq-season').value = String(st.season);
   $('sq-side-field').hidden = st.tab !== 'teams';
-  $('sq-more-field').hidden = !(st.tab === 'players' && st.season !== 'career') && !(st.tab === 'games' && st.season !== 'all') && st.tab !== 'luck';
+  $('sq-from-field').hidden = st.tab !== 'players';
+  $('sq-from').value = st.from || '';
+  $('sq-more-field').hidden = !(st.tab === 'players' && st.season !== 'career' && !st.from) && !(st.tab === 'games' && st.season !== 'all') && st.tab !== 'luck';
   $('sq-more').setAttribute('aria-pressed', String(sq.more));
   document.querySelectorAll('#sq-side-field button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === sq.side)));
   const q = new URLSearchParams({ tab: st.tab });
   if (st.tab !== 'league') q.set('season', st.season);
   if (st.tab === 'players' && st.sort) q.set('sort', st.sort);
+  if (st.tab === 'players' && st.from) q.set('from', st.from);
   history.replaceState(null, '', location.pathname + '?' + q.toString());
 }
 
@@ -382,6 +436,13 @@ async function render() {
     if (st.tab === 'luck') {
       const file = await gameFile(st.season);
       if (my === sq.token) box.innerHTML = luckView(file);
+      return;
+    }
+    if (st.tab === 'players' && st.from) {
+      const orNull = name => loadZones(name).catch(() => null);
+      const careers = orNull('career');
+      const [file, check] = await Promise.all([st.season === 'career' ? careers : orNull(st.season), careers]);
+      if (my === sq.token) box.innerHTML = zonesView(file, check);
       return;
     }
     if (st.tab === 'players' && st.season === 'career') {
@@ -423,6 +484,11 @@ function bind() {
   $('sq-season').addEventListener('change', e => {
     const v = e.target.value;
     update({ season: v === 'career' || v === 'all' ? v : parseInt(v, 10) });
+  });
+  $('sq-from').addEventListener('change', e => {
+    const from = e.target.value || null;
+    // The sort keys of a zone list are not those of the Anywhere list.
+    update({ from, sort: !!from === !!sq.state.from ? sq.state.sort : null });
   });
   document.querySelectorAll('#sq-side-field button').forEach(b => b.addEventListener('click', () => { sq.side = b.dataset.side; render(); }));
   $('sq-phase').addEventListener('change', e => { sq.phase = e.target.value; render(); });
@@ -466,7 +532,7 @@ async function init() {
   let season = p.season === 'career' || p.season === 'all' || sq.seasons.includes(p.season) ? p.season : (sq.seasons.includes(cur) ? cur : sq.seasons[0]);
   if (p.season === null) season = await newestWithQualifiers(season);
   try { oldTeamNames = (await fetchJSON('data/finder/index.json')).names || {}; } catch (e) { /* codes stay as is */ }
-  sq.state = { tab: p.tab, season, sort: p.sort };
+  sq.state = { tab: p.tab, season, sort: p.sort, from: p.from };
   bind();
   await PlayerLinks.ready;
   render();

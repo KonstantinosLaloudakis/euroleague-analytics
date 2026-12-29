@@ -44,7 +44,7 @@ The site in `docs/`: shared code, conventions and every page.
 - finder.html (Game Finder; player or team games and streaks: `?who=team`, `?mode=streaks`, `one=1` = within one season, `active=1`, `comp=E`/`S` = EuroLeague or SuproLeague only)
 - onoff.html (On/Off; the Better shots for teammates career card under the results, `#teammates`, and its second part, Opponents' shots with him on court, `#shots-allowed`; a link with either anchor scrolls there once. Cores: `teammate-shots-core.js`, `shots-allowed-core.js`)
 - moments.html (Big Moments)
-- shotquality.html (Shot Quality, with a Games tab: expected standings and steals, and a 3PT luck tab: `?tab=luck`)
+- shotquality.html (Shot Quality, with a Games tab: expected standings and steals, and a 3PT luck tab: `?tab=luck`; `?from=close|long|corner|other` = the Players tab for one zone, then `?sort=made|fg|diff`)
 - greatest.html (Greatest Players)
 - timeouts.html (Timeouts)
 - coaches.html (Coaches; `?code=` for one coach; `#co-decisions` = the Coaching decisions card)

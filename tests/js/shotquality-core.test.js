@@ -22,10 +22,10 @@ test('sortRows is stable, nulls last in both directions', () => {
 });
 
 test('parseParams defaults and validation', () => {
-  assert.deepEqual(C.parseParams(''), { tab: 'players', season: null, sort: null });
-  assert.deepEqual(C.parseParams('?tab=league&season=2012&sort=quality'), { tab: 'league', season: 2012, sort: 'quality' });
-  assert.deepEqual(C.parseParams('tab=teams&season=career'), { tab: 'teams', season: 'career', sort: null });
-  assert.deepEqual(C.parseParams('?tab=x&season=20x&sort=nope'), { tab: 'players', season: null, sort: null });
+  assert.deepEqual(C.parseParams(''), { tab: 'players', season: null, sort: null, from: null });
+  assert.deepEqual(C.parseParams('?tab=league&season=2012&sort=quality'), { tab: 'league', season: 2012, sort: 'quality', from: null });
+  assert.deepEqual(C.parseParams('tab=teams&season=career'), { tab: 'teams', season: 'career', sort: null, from: null });
+  assert.deepEqual(C.parseParams('?tab=x&season=20x&sort=nope'), { tab: 'players', season: null, sort: null, from: null });
 });
 
 test('playerRows keeps qualifiers only and sorts', () => {
@@ -188,4 +188,69 @@ test('careerShotLine says beyond chance only for players marked', () => {
   assert.equal(C.careerShotLine(s), 'Shot-making −0.06 pts/shot · −204 points above expected (#160 since 2007-08) · shot quality 1.05 xPTS/shot');
   assert.equal(C.careerShotLine(Object.assign({ beyond: true }, s)), 'Shot-making −0.06 pts/shot · −204 points above expected (#160 since 2007-08) · beyond chance · shot quality 1.05 xPTS/shot');
   assert.equal(C.careerShotLine({ making: 0.01, pae: 2, rank: null, quality: 1 }), 'Shot-making +0.01 pts/shot · +2 points above expected · shot quality 1.00 xPTS/shot');
+});
+
+// ── Leaders by shot zone ────────────────────────────────────────────────────
+// The league made 400 of 1,000 from the corner: A 30 of 50, B 10 of 30, C 9 of 10 (under the minimum of 25), D none.
+const ZONE_FILE = { season: 2025, min: { close: 60, long: 30, corner: 25, other: 60 },
+  league: { close: [100, 60], long: [100, 40], corner: [1000, 400], other: [1000, 350] },
+  players: [{ code: 'A', name: 'ONE, AL', teams: ['OLY'], corner: [50, 30] }, { code: 'B', name: 'TWO, BO', teams: ['PAN'], corner: [30, 10] },
+    { code: 'C', name: 'SIX, CY', teams: ['BAR'], corner: [10, 9] }, { code: 'D', name: 'TEN, DI', teams: ['BAR'], close: [80, 40] }],
+  beyond: { close: [], long: [], corner: ['A'], other: [] } };
+
+test('zoneRows: the listed only, against the league, with what chance needs', () => {
+  const rows = C.zoneRows(ZONE_FILE, 'corner', 'made');
+  assert.deepEqual(rows.map(r => r.code), ['A', 'B']);
+  assert.deepEqual([rows[0].name, rows[0].teams, rows[0].fga, rows[0].made, rows[0].pts], ['ONE, AL', ['OLY'], 50, 30, 30]);
+  assert.equal(rows[0].fg, 60);
+  assert.equal(rows[0].diff.toFixed(6), '20.000000');
+  assert.equal(rows[0].xpts, 20);
+  assert.equal(rows[0].var, 12);
+  assert.equal(rows[0].beyond, true);
+  assert.equal(rows[1].beyond, false);
+  assert.equal((100 * C.luckRange(rows[0], 1.96)).toFixed(1), '13.6');
+});
+
+test('zoneRows sorts by the chosen column, ties in the file\'s order', () => {
+  const file = Object.assign({}, ZONE_FILE, { players: [{ code: 'x', corner: [100, 30] }, { code: 'y', corner: [50, 30] }, { code: 'z', corner: [200, 40] }] });
+  assert.deepEqual(C.zoneRows(file, 'corner', 'made').map(r => r.code), ['z', 'x', 'y']);
+  assert.deepEqual(C.zoneRows(file, 'corner', 'fg').map(r => r.code), ['y', 'x', 'z']);
+  assert.deepEqual(C.zoneRows(file, 'corner', 'diff').map(r => r.code), ['y', 'x', 'z']);
+});
+
+test('zoneRows of a file without the zone, or no file, is empty', () => {
+  assert.deepEqual(C.zoneRows({ min: { corner: 25 }, league: {}, players: ZONE_FILE.players, beyond: {} }, 'corner', 'made'), []);
+  assert.deepEqual(C.zoneRows(null, 'corner', 'made'), []);
+  assert.deepEqual(C.zoneCareerRows(null, 'corner', 'diff'), []);
+  assert.deepEqual(C.zoneCareerRows({ lists: {} }, 'corner', 'diff'), []);
+});
+
+test('zoneCareerRows uses the stored expected makes', () => {
+  const rows = C.zoneCareerRows({ lists: { other: [{ code: 'A', name: 'ONE, AL', first: 2012, last: 2025, fga: 300, made: 100, exp: 130, var: 73 }] } }, 'other', 'diff');
+  assert.deepEqual([rows[0].first, rows[0].last, rows[0].pts, rows[0].xpts, rows[0].var, rows[0].beyond], [2012, 2025, 100, 130, 73, false]);
+  assert.equal(rows[0].fg.toFixed(1), '33.3');
+  assert.equal(rows[0].diff.toFixed(1), '-10.0');
+});
+
+test('zoneSort: made in a season, diff in careers, a valid choice wins', () => {
+  assert.equal(C.zoneSort(null, false), 'made');
+  assert.equal(C.zoneSort(null, true), 'diff');
+  assert.equal(C.zoneSort('making', true), 'diff');
+  assert.equal(C.zoneSort('fg', false), 'fg');
+  assert.equal(C.zoneSort('made', true), 'made');
+});
+
+test('parseParams from', () => {
+  assert.equal(C.parseParams('?from=corner').from, 'corner');
+  assert.equal(C.parseParams('?from=xyz').from, null);
+  assert.equal(C.parseParams('?from=corner&sort=making').sort, null);
+  assert.equal(C.parseParams('?from=corner&sort=fg').sort, 'fg');
+  assert.equal(C.parseParams('?sort=fg').sort, null);
+});
+
+test('zoneFade', () => {
+  assert.equal(C.zoneFade({ now: 0.112, next: 0.04, n: 49 }),
+    'Of a season\'s five most accurate, those listed again the next season went from 11.2 points above the league to 4.0 on average.');
+  assert.equal(C.zoneFade({ now: null, next: null, n: 0 }), '');
+  assert.equal(C.zoneFade(undefined), '');
 });

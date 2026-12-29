@@ -69,6 +69,9 @@
     .sq-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
     .sq-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
 
+    .sq-zones th, .sq-zones small { font-size: 12px; }
+    .sq-nw { white-space: nowrap; }   /* a season label never breaks at its own hyphen */
+
     .sq-luck { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     .sq-luck > span:last-child { min-width: 36px; color: var(--text-primary); }
     .sq-luck-bar { position: relative; flex: none; width: 190px; height: 12px; }
@@ -120,6 +123,13 @@
       .sq-table .sq-extra { display: none; }
       .sq-table.show-more .sq-extra { display: table-cell; }
       .sq-table th button, .sq-table td { padding-left: 5px; padding-right: 5px; }
+      .sq-table.sq-zones td.l, .sq-table.sq-zones th:last-child { white-space: normal; }
+      /* a phone fits all five columns: long names go under the club logos, and the columns sit closer */
+      .sq-table.sq-zones { font-size: 13px; }
+      .sq-zones .sq-who { flex-wrap: wrap; row-gap: 2px; }
+      .sq-table.sq-zones th button, .sq-table.sq-zones td { padding-left: 3px; padding-right: 3px; }
+      .sq-table.sq-zones td.rk { width: 20px; padding-right: 0; }
+      .sq-zones .sq-chip { padding: 0 5px; border-radius: 8px; }
     }
   </style>
 </head>
@@ -156,6 +166,15 @@
 
     <div class="sq-controls">
       <label class="sq-field" id="sq-season-field"><span>Season</span><select id="sq-season"></select></label>
+      <label class="sq-field" id="sq-from-field"><span>Shots from</span>
+        <select id="sq-from">
+          <option value="">Anywhere</option>
+          <option value="close">Close twos</option>
+          <option value="long">Long twos</option>
+          <option value="corner">Corner threes</option>
+          <option value="other">Other threes</option>
+        </select>
+      </label>
       <div class="sq-field" id="sq-side-field" hidden>
         <span>Side</span>
         <div class="sq-toggle" role="group" aria-label="Side">
