@@ -25,6 +25,7 @@ const TEAM_COLORS = {
     LON:'#5B2A86', LUG:'#8C8C8C', MES:'#00965E', NAP:'#12A0D7', OOS:'#FFD200', OVA:'#00A19A', PAO:'#4D4D4D',
     PAU:'#00954C', PEM:'#7A1FA2', PER:'#0A67B1', PES:'#C8102E', PET:'#B08D57', TRE:'#00A651', UKS:'#6A1B9A',
     VER:'#FFCD00', WRO:'#00843D', ZAD:'#0072CE',
+    IRA:'#1565C0', LEV:'#E32219', LUL:'#F28C00', RAA:'#00838F', SPL:'#F2C500',
 };
 
 const TEAM_NAMES = {
@@ -54,6 +55,7 @@ const TEAM_NAMES = {
     NAP:'Napoli', OOS:'Oostende', OVA:'Ovarense', PAO:'PAOK', PAU:'Pau-Orthez', PEM:'Ural Great Perm',
     PER:'Peristeri', PES:'Pesaro', PET:'St. Petersburg Lions', TRE:'Treviso', UKS:'Ulker', VER:'Verona',
     WRO:'Slask Wroclaw', ZAD:'Zadar',
+    IRA:'Iraklis', LEV:'Bayer Leverkusen', LUL:'Plannja Lulea', RAA:'Maccabi Raanana', SPL:'Split',
 };
 
 // ── Team home-arena timezones (IANA) ────────────────────────────────────

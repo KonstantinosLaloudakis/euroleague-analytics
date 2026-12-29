@@ -26,7 +26,7 @@ def test_every_team_has_a_thumbnail():
     codes = re.findall(r"([A-Z]{3})\s*:", block)
     assert codes
     for code in codes:
-        if code == "UKS":   # Ulker has no logo: team-logos.js shows its code
+        if code in ("UKS", "IRA", "LEV", "LUL", "RAA"):   # no logo: team-logos.js shows the code
             continue
         p = ROOT / "docs" / "logos" / "64" / f"{code}.png"
         assert p.exists(), code

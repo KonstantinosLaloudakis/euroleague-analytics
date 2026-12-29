@@ -42,6 +42,14 @@ Box scores, official standings, coaches and birth data only (no play-by-play), f
 
 `data_cache/roster_{S}.json` — Roster birth-date cache for On this day birthdays (from the people endpoint; gitignored, lives in the CI cache)
 
+## SuproLeague 2000-01
+
+- `fetch_suproleague.py [--pages DIR]` (by hand, once; never in `refresh_all.py` or CI) reads FIBA's history pages (the game list, the player list, one page per player with his game log; one request every 1.5 seconds) and writes `data_cache/suproleague/`: `games.json`, `player_games.csv` (`player_games.COLUMNS`) and `people.json` (our code -> FIBA number, name, birth date, `known`, `why`). `suproleague.py` is the only reader. Nothing of it goes into the league's files.
+- Game codes are 1001 to 1213 in season 2000, by date and then FIBA's game id: season 2000 and code above 1000 is the SuproLeague.
+- It writes nothing when a check fails: each log against FIBA's season line, points against the final score (`suproleague.INCOMPLETE`: Siena's 13 games, the log of Ron Rowan is empty), minutes against the length of the game, an unreviewed pair. Without the folder `suproleague` gives nothing; with a file of the three missing or unreadable it raises ValueError.
+- Reviewed by hand, in the script: `KNOWN` (players already on the site), `OTHER_BIRTH_DATE` (ours stays), `APART`, `NEW_NAMES`, the clubs (`CLUBS`), `BROKEN_MINUTES`. A new player's code is `F` + FIBA's number. Haris Brkic (`AEV`) is the one player with games in both competitions.
+- Empty in the data: PIR, plus-minus, starters, fouls drawn, blocks against, a whole team's 0 fouls, the minutes of three games. After a change run the script again and commit the three files.
+
 ## Transfer sources
 
 `data_cache/transfers/` — What the sources say about players changing clubs, written by `fetch_transfers.py` (Phase 1, after `fetch_birth_dates.py`): `rosters_{S}.json` (EuroLeague and EuroCup registrations with the previous club the league names), `bios.json` (dated clubs from each player's league bio) and `wiki_{S}.json` (Wikipedia's transaction list, since 2016-17, CC BY-SA). Facts only, never a bio's or article's text. The default run reads the current season and at most 60 bios (new players first, then those seen this season or the last, then the rest, oldest first) and loses at most 90 s to rate limits; a failed request keeps the old file and exits 0 (an EuroCup list that answers empty keeps the stored EuroCup part and stores the EuroLeague rosters); `--all` (every season, every bio not yet stored) for first fills and the rollover; committed by the refresh workflow

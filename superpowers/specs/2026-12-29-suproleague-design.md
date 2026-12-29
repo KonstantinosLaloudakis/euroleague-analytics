@@ -31,10 +31,10 @@ All 213 games and the logs of all 262 players were read on 2026-12-29.
 - **Format:** 20 clubs in two groups of 10, 18 rounds each; best of 3 (round of 16, quarterfinals); Final Four in Paris with a third-place game. Maccabi beat Panathinaikos 81-67 in the final. No forfeits.
 - **Source:** the players' game logs. Only about one game page in nine has a box score.
 - **Points equal the final score in 413 of 426 team-games.** The other 13 are all Siena's: the log of Ron Rowan (16 games) is empty.
-- **Minutes** are whole minutes, and wrong in two games (3243 ALBA–Wroclaw, 3252 Split–Ulker). Points are right there.
+- **Minutes** are whole minutes, and wrong in three games (3243 ALBA–Wroclaw, 3252 Split–Ulker, 3392 Panathinaikos–Krka). Points are right there.
 - **Not there:** PIR (no fouls drawn or blocks against), plus-minus, starters, coaches, and rebounds and turnovers credited to a team only.
 - **Personal fouls are 0 for a whole team in 16 team-games:** missing, not zero.
-- **Players:** about 145 are on the site already, 8 of them with another birth date there (Fotsis, Besok, Pachulia and others). About 117 are new. Nobody played in both competitions.
+- **Players:** 151 are on the site already, 10 of them with another birth date there (Fotsis, Besok, Pachulia and others). 110 are new. One played in both competitions: Haris Brkic, 4 games for Buducnost in the EuroLeague, then 1 for Partizan.
 - **Clubs:** 15 are on the site. New: Split, Iraklis, Bayer Leverkusen, Maccabi Raanana and Plannja Lulea.
 
 **Effect on the records is small.** The top 25 of career points does not change; Turkcan and Gonlum move up two places in rebounds. Single games: Papadopoulos and Besok with 21 rebounds, Miglinieks with 15 assists and a few others join the Game Highs lists; no record falls. The gain is in careers, clubs and the season itself.
@@ -43,7 +43,7 @@ All 213 games and the logs of all 262 players were read on 2026-12-29.
 
 | Page | Change |
 |---|---|
-| Careers, Compare, search | About 117 new players; a marked 2000-01 row for the others, with game log and splits |
+| Careers, Compare, search | 110 new players; a marked 2000-01 row for the others, with game log and splits |
 | All-Time Records, Game Highs | SuproLeague games and seasons count |
 | Game Finder | Its games and streaks are found; a choice "EuroLeague / SuproLeague / both", both by default |
 | Clubs | Five new clubs; a marked 2000-01 row for 15 others. Maccabi's 2001 title moves from "earlier titles" into the count |
@@ -64,9 +64,9 @@ All 213 games and the logs of all 262 players were read on 2026-12-29.
 - **Files of its own** in `data_cache/suproleague/`: games, box-score rows, and people (FIBA number, name, birth date, our code). Nothing from FIBA is written into the league's files.
 - **Without those files the site builds as today.** A test builds with and without them; without them every page must be byte for byte what it is now.
 - **Game numbers** are 1001 to 1213 in season 2000, so they never meet the league's (up to 169).
-- **Players:** the same birth date and a common name word give a suggestion; every pair is reviewed by hand and stored. The 8 with different dates are listed with the reason, and our date stays. A new player gets the code `F` + FIBA number.
+- **Players:** the same birth date and a common name word give a suggestion; every pair is reviewed by hand and stored. The 10 with different dates are listed with the reason, and our date stays. A new player gets the code `F` + FIBA number.
 - **Clubs:** FIBA's clubs map to our codes in one reviewed table. Ulker is `UKS`, not Fenerbahce.
-- **Missing is not zero:** PIR, plus-minus, starters, a whole team's 0 fouls and the minutes of the two broken games are stored empty.
+- **Missing is not zero:** PIR, plus-minus, starters, a whole team's 0 fouls and the minutes of the three broken games are stored empty.
 - **Siena:** the official score counts. The 13 games stay, without team shooting figures; Rowan gets a player entry only if his games turn up. The season page says it in a note.
 
 ## Rules for the pages

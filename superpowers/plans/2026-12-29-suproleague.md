@@ -4,7 +4,7 @@
 
 **Goal:** The site shows the SuproLeague of 2000-01 (213 games, 20 clubs, 262 players, from FIBA's site) as a second competition of that season: counted in careers, records and titles, and always marked.
 
-**Architecture:** FIBA's data lives in files of its own (`data_cache/suproleague/`), read only through a new module `suproleague.py`. A builder that wants the season asks that module for it; `page_data.load_games` and all other builders stay as they are. Team rules run on the SuproLeague's games as a separate table, with the same functions, and the results are merged: no club and no player was in both competitions. Player pages, Game Highs, Head-to-Head and hooks simply get the rows added.
+**Architecture:** FIBA's data lives in files of its own (`data_cache/suproleague/`), read only through a new module `suproleague.py`. A builder that wants the season asks that module for it; `page_data.load_games` and all other builders stay as they are. Team rules run on the SuproLeague's games as a separate table, with the same functions, and the results are merged: no club was in both competitions, and only one player was (Haris Brkic, `AEV`: 4 games for Buducnost, then 1 for Partizan), whose rows of both count for him. Player pages, Game Highs, Head-to-Head and hooks simply get the rows added.
 
 **Tech Stack:** Python (pandas), vanilla JS, pytest, `node --test`. Nothing new.
 
@@ -16,7 +16,7 @@
 - **`comp: 'S'`** marks a row or file of the SuproLeague in JSON. EuroLeague rows get no such key.
 - **Page id** `2000s`: `seasons.html?season=2000s`, `series.html?season=2000s`, files `season_pages/2000s.json` and `series/2000s.json`. `?season=2000` stays the EuroLeague.
 - **Without `data_cache/suproleague/` every builder writes byte for byte what it writes today.** With it, files the season does not touch stay byte for byte the same (no `12` becoming `12.0`).
-- **Missing is not zero:** PIR, plus-minus, starters, fouls drawn, blocks against, a whole team's 0 fouls and the minutes of games 3243 and 3252 are empty in the data, `null` in JSON and a dash on the page.
+- **Missing is not zero:** PIR, plus-minus, starters, fouls drawn, blocks against, a whole team's 0 fouls and the minutes of FIBA's games 3243, 3252 and 3392 (our 1075, 1095, 1181) are empty in the data, `null` in JSON and a dash on the page.
 - **Unchanged:** Coaches, Greatest Teams, How the Game Changed, league averages, forecasts, ratings, projections, percentiles, twins and everything that needs play-by-play.
 - No year written in Python (`tests/test_no_hardcoded_season.py`): use `season_formats.SPLIT_EUROPE`.
 - Text: plain, short English; "SuproLeague", and "EuroLeague" everywhere else; new text at least 12px; everything put into HTML escaped; never colour alone; no sideways page scroll at 360px.
@@ -27,7 +27,7 @@
 ## Review Focus
 
 1. **A name shared by two people.** A new SuproLeague player who has the same name as somebody on the site must get his own page, and links by name must keep going where they go today. (Tasks 1 and 3)
-2. **An average with missing games.** A player of game 3243 or 3252, or with no PIR at all: his averages use the games that have the figure, and he is not dropped from a list because his minutes are empty. (Task 3)
+2. **An average with missing games.** A player of FIBA's game 3243, 3252 or 3392, or with no PIR at all: his averages use the games that have the figure, and he is not dropped from a list because his minutes are empty. (Task 3)
 3. **One champion too many or too few.** Any code that keeps one champion or one final per season would lose Virtus Bologna or Maccabi. (Tasks 2 and 4)
 4. **An old link or an old copy in a visitor's browser.** `seasons.html?season=2000`, `series.html?season=2000&id=final` and index files read by yesterday's JavaScript must still show the EuroLeague. (Task 4)
 5. **A half-present data folder.** One of the three files missing or unreadable: the build stops with a message naming the file and writes nothing. It must not publish half a season. (Task 1)
@@ -78,8 +78,8 @@ def tables(cache_dir) -> dict           # {'RS': [{'group': 'A'|'B', 'pos', 'cod
 
   Each group is listed in its final order. Bold = new; check that no code is taken by a different club anywhere in the data. Names on the site: Split, Iraklis, Bayer Leverkusen, Maccabi Raanana, Plannja Lulea. `docs/logos/SPL.png` exists and is KK Split's. No logo file is added for the others; the pages already cope (see `UKS`).
 - **Order in a group:** wins, then wins and point difference in the games among the tied clubs, then overall difference.
-- **Players.** Suggest a pair when the birth date is the same and a word of the name is shared; then read every pair and every unpaired player whose surname is on the site. About 145 known, 117 new. Eight known players have another birth date at FIBA: Alanovic AXU, Besok APD, Predrag Drobnjak KNI, Erdenay AWK, Fotsis BEZ, Frigout AQM, Pachulia AWO, Brkic AEV; `why` says so and our date stays. Van De Keere is new. A new player's code is `F` + FIBA's number. A known player keeps the name we have; a new one is written as the league writes names (`HENEFELD, NADAV`).
-- **Empty values** as in Global Constraints. A row without minutes and with every figure 0 is left out (2 of the 4 rows without minutes); the other two stay, minutes empty.
+- **Players.** Suggest a pair when the birth date is the same and a word of the name is shared; then read every pair and every unpaired player whose surname is on the site. 151 known, 110 new. Ten known players have another birth date at FIBA: Alanovic AXU, Besok APD, Predrag Drobnjak KNI, Erdenay AWK, Fotsis BEZ, Frigout AQM, Pachulia AWO, Brkic AEV, Miglinieks AYW, Bigus AXT; `why` says so and our date stays. Van De Keere is new. A new player's code is `F` + FIBA's number. A known player keeps the name we have; a new one is written as the league writes names (`HENEFELD, NADAV`).
+- **Empty values** as in Global Constraints. The 4 rows without minutes stay, minutes empty: each has a figure.
 - `load` returns integer columns as nullable `Int64`, `starter` as nullable `boolean`.
 
 - [ ] **Step 1: Failing tests** in `tests/test_suproleague.py`. Data checks read the committed files; rule tests use small made-up frames.
@@ -93,7 +93,7 @@ def test_overtime_games():                  # exactly FIBA's 3217 3219 3319 3233
 def test_people():                          # 261 people (Rowan is left out until his games turn up), each with a row; no code twice; no FIBA number twice; every F code is new to the league's files; every known code exists there
 def test_nobody_played_in_both_competitions():
 def test_known_players_agree_on_the_birth_date():   # except the 8 listed, each with a `why`
-def test_missing_is_empty():                # pir, plus_minus, fd, blk_against, starter all NA; no team-game whose pf are all 0; minutes NA in both broken games
+def test_missing_is_empty():                # pir, plus_minus, fd, blk_against, starter all NA; no team-game whose pf are all 0; minutes NA in the three broken games
 def test_shooting_adds_up():                # pts == 2*fg2m + 3*fg3m + ftm in every row; reb == oreb + dreb
 def test_load_without_the_folder_is_none(tmp_path):
 def test_load_with_one_file_missing_names_it(tmp_path):     # ValueError, the file's name in the message; the same for unreadable JSON

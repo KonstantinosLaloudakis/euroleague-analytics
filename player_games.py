@@ -86,13 +86,15 @@ def fix_team(season, code):
     return fix[1] if fix and season <= fix[0] else code
 
 
-# clubs of the early seasons that no official season row names, without the sponsor of one year (as in docs/constants.js)
+# clubs of the early seasons (and of the SuproLeague) that no official season row names, without the sponsor of one year (as in docs/constants.js)
 CLUB_NAMES = {
     'AEK': 'AEK Athens', 'COL': 'Cologne', 'DYN': 'Dynamo Moscow', 'EST': 'Estudiantes', 'FOR': 'Fortitudo Bologna',
     'FRA': 'Skyliners Frankfurt', 'JER': 'Hapoel Jerusalem', 'LON': 'London Towers', 'LUG': 'Lugano',
     'MES': 'Krka Novo Mesto', 'NAP': 'Napoli', 'OOS': 'Oostende', 'OVA': 'Ovarense', 'PAO': 'PAOK', 'PAU': 'Pau-Orthez',
     'PEM': 'Ural Great Perm', 'PER': 'Peristeri', 'PES': 'Pesaro', 'PET': 'St. Petersburg Lions', 'TRE': 'Treviso',
     'UKS': 'Ulker', 'VER': 'Verona', 'WRO': 'Slask Wroclaw', 'ZAD': 'Zadar',
+    # in the SuproLeague only
+    'IRA': 'Iraklis', 'LEV': 'Bayer Leverkusen', 'LUL': 'Plannja Lulea', 'RAA': 'Maccabi Raanana', 'SPL': 'Split',
 }
 
 
