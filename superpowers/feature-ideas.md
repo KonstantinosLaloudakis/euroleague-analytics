@@ -282,6 +282,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   better shots with a player on court, each teammate against himself. Careers and shot quality only: one season is mostly noise.
   `teammate_shots.py` / `build_teammate_shots.py` write `docs/data/teammate_shots.json`.
   Design: `superpowers/specs/2026-12-25-teammate-shots-design.md`.
+- **Opponents' shots with him on court** (2026-12-29; merge to come): the second part of that card, how opponents' points,
+  shot quality and shots at the rim change with a player on court, over his career, with the luck range and no ranking.
+  `shots_allowed.py` / `build_teammate_shots.py` write `docs/data/shots_allowed.json`.
+  Design: `superpowers/specs/2026-12-29-shots-allowed-design.md`.
 - **Coaching decisions** (2026-12-26): a card on the Coaches page: how quickly each coach takes a starter off after an early
   second foul, and for the league whether two-for-one and fouling when up three pay. `coach_decisions.py` /
   `build_coach_decisions.py` write `docs/data/coach_decisions.json`.

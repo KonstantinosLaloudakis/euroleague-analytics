@@ -6,6 +6,7 @@ const OO_INDEX_URL = 'data/onoff/index.json';
 const OO_SEARCH_URL = 'data/current/search_index.json';
 const OO_HIGHLIGHTS_URL = 'data/current/highlights.json';
 const OO_TEAMMATES_URL = 'data/teammate_shots.json';
+const OO_ALLOWED_URL = 'data/shots_allowed.json';
 
 const oo = {
   index: null,        // data/onoff/index.json
@@ -19,9 +20,10 @@ const oo = {
   garbage: false,     // include garbage-time stints
   gameLog: undefined, // player's game log (undefined = not tried, null = failed)
   token: 0,           // drops results of superseded loads
-  teammates: null,    // Promise of data/teammate_shots.json (null without it)
+  cardFiles: null,    // Promise of the card's two files (null for one that is missing)
   cardCode: null,     // player whose teammates card is drawn
-  toCard: location.hash === '#teammates',   // a link to the card: scroll to it once drawn
+  // a link to the card or to its second part: scroll there once drawn
+  toCard: ['#teammates', '#shots-allowed'].includes(location.hash) ? location.hash.slice(1) : null,
 };
 
 const $ = id => document.getElementById(id);
@@ -153,7 +155,9 @@ async function openPlayer(parsed) {
   showTeammates(parsed.code, token);   // not awaited: the page is drawn without it
 }
 
-// ── Better shots for teammates: a career card that follows the player only ────
+// ── Better shots for teammates ────────────────────────────────────────────
+// One box, a career card that follows the player only, in two parts with a file each: his teammates' shots, and the
+// opponents' shots with him on court. A part without its file is left out.
 function hideTeammates() {
   const box = $('teammates');
   box.hidden = true;
@@ -163,29 +167,48 @@ function hideTeammates() {
 
 async function showTeammates(code, token) {
   if (oo.cardCode === code) return;
-  if (!oo.teammates) oo.teammates = fetchJSON(OO_TEAMMATES_URL).catch(() => null);
+  if (!oo.cardFiles) oo.cardFiles = Promise.all([OO_TEAMMATES_URL, OO_ALLOWED_URL].map(url => fetchJSON(url).catch(() => null)));
   try {
-    const file = await oo.teammates;
-    const model = TeammateShotsCore.model(file, code);
-    if (token !== oo.token || !model) return;
+    const [mates, allowed] = await oo.cardFiles;
+    if (token !== oo.token) return;
+    const html = cardPart(() => teammatesHtml(TeammateShotsCore.model(mates, code), TeammateShotsCore.markedLists(mates)))
+      + cardPart(() => allowedHtml(ShotsAllowedCore.model(allowed, code), ShotsAllowedCore.markedLists(allowed)));
+    if (!html) return;
     const box = $('teammates');
-    box.innerHTML = teammatesHtml(model, TeammateShotsCore.markedLists(file));
+    box.innerHTML = html;
     box.hidden = false;
     oo.cardCode = code;
-    if (oo.toCard) box.scrollIntoView();
-    oo.toCard = false;
+    if (oo.toCard) ($(oo.toCard) || box).scrollIntoView();   // without the part the link names: to the box
+    oo.toCard = null;
   } catch (e) {
     console.warn('teammate shots card failed', e);
   }
 }
 
+// A part that cannot be drawn does not take the other one with it.
+function cardPart(draw) {
+  try {
+    return draw();
+  } catch (e) {
+    console.warn('teammate shots card failed', e);
+    return '';
+  }
+}
+
+// A list of marked players: names only, linking to the same part of their own page. Nothing for an empty list.
+function markedList(head, players, anchor) {
+  return players.length ? '<div><h3>' + head + '</h3><ul>' + players.map(p =>
+    '<li><a href="onoff.html?code=' + encodeURIComponent(p.code) + '#' + anchor + '">' + esc(PlayerNames.full(p.name)) + '</a></li>').join('')
+    + '</ul></div>' : '';
+}
+
+const foldOut = (summary, lists) => '<details class="tm-fold"><summary>' + summary + '</summary><div class="tm-lists">' + lists + '</div></details>';
+
 function teammatesHtml(m, lists) {
+  if (!m) return '';
   const title = '<h2>Better shots for teammates</h2>';
-  const list = (head, players) => (players.length ? '<div><h3>' + head + '</h3><ul>' + players.map(p =>
-    '<li><a href="onoff.html?code=' + encodeURIComponent(p.code) + '#teammates">' + esc(PlayerNames.full(p.name)) + '</a></li>').join('')
-    + '</ul></div>' : '');
-  const fold = lists ? '<details class="tm-fold"><summary>' + lists.summary + '</summary><div class="tm-lists">'
-    + list('Teammates got better shots', lists.better) + list('Teammates got worse shots', lists.worse) + '</div></details>' : '';
+  const fold = lists ? foldOut(lists.summary, markedList('Teammates got better shots', lists.better, 'teammates')
+    + markedList('Teammates got worse shots', lists.worse, 'teammates')) : '';
   const how = ' <a href="about.html#teammate-shots">How it works</a>';
   if (!m.listed) return title + '<p class="tm-say">' + m.line + '</p>' + fold + '<p class="tm-note">' + how + '</p>';
   return title + '<p class="tm-sub">' + m.sub + '</p>'
@@ -198,6 +221,22 @@ function teammatesHtml(m, lists) {
     + m.zones.map(z => '<div class="tm-zone"><span>' + z.label + '</span><b>' + z.value + '</b></div>').join('') + '</div>'
     + '<p class="tm-note">' + m.based + '</p>' + fold
     + '<p class="tm-note">' + m.note + how + '</p>';
+}
+
+function allowedHtml(m, lists) {
+  if (!m) return '';
+  const part = body => '<div id="shots-allowed"><h2>Opponents\' shots with him on court</h2>' + body + '</div>';
+  const fold = lists ? foldOut('Players marked Beyond chance', lists.map(l => markedList(l.head, l.players, 'shots-allowed')).join('')) : '';
+  const how = ' <a href="about.html#shots-allowed">How it works</a>';
+  if (!m.listed) return part('<p class="tm-say">' + m.line + '</p>' + fold + '<p class="tm-note">' + how + '</p>');
+  return part('<p class="tm-sub">' + m.sub + '</p>'
+    + m.lines.map(l => '<p class="tm-line">' + l.before + '<b>' + l.strong + '</b>' + l.after + '</p>'
+      + '<p class="tm-luck">' + l.luck
+      + (l.beyond ? ' <a class="tm-chip" href="about.html#shots-allowed">Beyond chance</a>' : '') + '</p>'
+      + (l.say ? '<p class="tm-say">' + l.say + '</p>' : '')).join('')
+    + (m.outside ? '<p class="tm-say tm-outside">' + m.outside + '</p>' : '')
+    + '<p class="tm-note">' + m.based + '</p>' + fold
+    + '<p class="tm-note">' + m.note + how + '</p>');
 }
 
 async function loadGameLog(code) {
@@ -265,7 +304,7 @@ function bindControls() {
   const items = () => results.querySelectorAll('.oo-result');
   const choose = code => {
     close();
-    oo.toCard = false;   // a link to the card is for the player it opened
+    oo.toCard = null;   // a link to the card is for the player it opened
     input.value = '';
     const has = oo.index.players[code] || [];
     const season = has.indexOf(oo.state.season) !== -1 ? oo.state.season : null;

@@ -439,12 +439,13 @@
                     </ul>
                 </details>
                 <details class="toc-group" open>
-                    <summary>Players <span class="toc-count">7</span></summary>
+                    <summary>Players <span class="toc-count">8</span></summary>
                     <ul>
                         <li><a href="#player-career-pages">Player Career Pages</a></li>
                         <li><a href="#scoring-clock">When He Scores</a></li>
                         <li><a href="#on-off">On/Off</a></li>
                         <li><a href="#teammate-shots">Better Shots for Teammates</a></li>
+                        <li><a href="#shots-allowed">Opponents&rsquo; Shots With Him On Court</a></li>
                         <li><a href="#scouting">Scouting Report</a></li>
                         <li><a href="#projections">Projections</a></li>
                         <li><a href="#shot-quality">Shot Quality</a></li>
@@ -1341,6 +1342,7 @@
                 <li><span class="metric-name">Small sample</span> — A split under 100 team possessions is marked "small sample"; read it as a hint, not a verdict. A split with no possessions shows a dash.</li>
                 <li><span class="metric-name">Coverage</span> — The rebuilt lineups account for about 93% to over 99% of a player's minutes, depending on the season; the rest sit in stretches where the substitutions could not be resolved. Coverage is lowest from 2008-09 to 2010-11. From 2011-12 on it is above 99%. Each player's page shows his share.</li>
                 <li><span class="metric-name">Teammates&rsquo; shots</span> &mdash; Below the results, a career card asks whether his teammates get better shots with him on court. It does not follow the season, team, filters or garbage-time switch. See <a href="#teammate-shots">Better Shots for Teammates</a>.</li>
+                <li><span class="metric-name">Opponents&rsquo; shots</span> &mdash; The second part of that card asks what is different about the other team&rsquo;s shots with him on court. It follows the player only too. See <a href="#shots-allowed">Opponents&rsquo; Shots With Him On Court</a>.</li>
                 <li>Like lineup ratings, these numbers are <em>raw</em>: they do not adjust for teammates or opponents (see RAPM for that), and a player who always shares the court with the same teammates is hard to separate from them.</li>
             </ul>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
@@ -1365,10 +1367,39 @@
                 <strong style="color:var(--text-primary)">Why there are no single seasons.</strong> One season is mostly noise: the correlation of the difference from one season to the next is 0.19 (1,438 pairs of seasons at a club; 1 = the same order again, 0 = none), and 0.17 after a change of club (423 pairs). A career says more, but not everything lasts. We took players whose career up to then was long enough to be listed and was above its luck range: 102 seasons of 37 players (a season at two clubs counts twice). Their difference had been +1.1 and was +0.6 in that next season, both per 50 shots; it stayed above zero in 68% of them, against 58% for all players with a career that long.
             </p>
             <p>
-                <strong style="color:var(--text-primary)">Why it is about the shot, not whether it went in.</strong> Whether teammates then score more than expected from those spots does not repeat at all: from one season to the next it is 0.00 (1,438 pairs). So the card stops at the quality of the shot.
+                <strong style="color:var(--text-primary)">Why it is about the shot, not whether it went in.</strong> Whether teammates then score more than expected from those spots does not repeat at all: from one season to the next it is 0.00 (1,438 pairs). So this part of the card stops at the quality of the shot. The part below it on the card looks at the other team: see <a href="#shots-allowed">Opponents&rsquo; Shots With Him On Court</a>.
             </p>
             <p>
                 These figures are what happened, not a forecast.
+            </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="shots-allowed">
+            <h3>Opponents&rsquo; Shots With Him On Court</h3>
+            <p>
+                The second part of the career card under the results on the <a href="onoff.html">On/Off</a> page turns <a href="#teammate-shots">Better Shots for Teammates</a> round: what is different about the other team&rsquo;s shots with a player on court? It gives three numbers, each in words: the points opponents score, how much their shots are worth from where they are taken (expected points, see <a href="#shot-quality">Shot Quality</a>), and how many of their shots are at the rim. The first two are per 50 shots, the last per 100.
+            </p>
+            <ul>
+                <li><span class="metric-name">Method</span> &mdash; Each opposing shooter is compared with himself, in the same season: his shots with the player on court against his shots without him, in the games in which the player was on court. The differences are added up over the career. The luck range (&plusmn;) comes from how much the difference moves from game to game.</li>
+                <li><span class="metric-name">Who is listed</span> &mdash; Players with 2,000 opponent shots with him on court and 2,000 without, since 2007-08. A season at a club counts only with 150 of each. The card includes the season being played. This part and the teammates&rsquo; part each have their own minimum, so a player can have numbers in one of them only.</li>
+                <li><span class="metric-name">Beyond chance</span> &mdash; Each of the three numbers is tested on its own, after allowing for how many players are tested (see <a href="#beyond-chance">Beyond chance</a>). The card lists the marked players by name, not in order of size.</li>
+                <li><span class="metric-name">Which shots</span> &mdash; All games count, playoffs and annulled games too; <a href="#garbage-time">garbage time</a> never does. A shot is left out when it cannot be matched to all ten players on court.</li>
+                <li><span class="metric-name">What is not seen</span> &mdash; Free throws, turnovers and rebounds are not counted, and how open a shot was is not known. A player cannot be fully told apart from the teammates he defends with. It is what happened, not a forecast.</li>
+            </ul>
+            <p>
+                In finished seasons, 2007-08 to 2025-26, 357 players were listed. For each number: how many are marked; how large the real differences between listed players are (one standard deviation); and whether a player&rsquo;s difference comes back (correlation: 1 = the same order again, 0 = none), from one season to the next and between the seasons that start in an odd year and those that start in an even one.
+            </p>
+            <ul>
+                <li><span class="metric-name">Points scored</span> — 2 marked, 0 for more and 2 for fewer. The real differences between listed players are about 0.9 points per 50 shots. From one season to the next the correlation is 0.04 (1,600 pairs); odd against even seasons it is 0.28 (108 players).</li>
+                <li><span class="metric-name">Shot quality</span> — 8 marked, 4 for more and 4 for fewer. The real differences between listed players are about 0.3 expected points per 50 shots. From one season to the next the correlation is 0.18 (1,600 pairs); odd against even seasons it is 0.27 (108 players).</li>
+                <li><span class="metric-name">Shots at the rim</span> — 19 marked, 6 for more and 13 for fewer. The real differences between listed players are about 1.2 shots of every 100. From one season to the next the correlation is 0.17 (1,600 pairs); odd against even seasons it is 0.39 (108 players).</li>
+            </ul>
+            <p>
+                <strong style="color:var(--text-primary)">Why there are no single seasons.</strong> One season is mostly noise: none of the three numbers says much about the next season. A career says more, but not everything lasts.
+            </p>
+            <p>
+                <strong style="color:var(--text-primary)">Why points are shown although they are mostly luck.</strong> Whether opponents score less is the question most people ask, so the card answers it, with the luck range beside the number. For nearly every player the difference in points cannot be told apart from luck. That does not show that a player makes no difference: it says that these shots cannot settle it.
             </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

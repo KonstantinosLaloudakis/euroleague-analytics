@@ -101,7 +101,12 @@
     .oo-check a { color: var(--text-blue); font-size: 13px; padding: 8px 4px; }
 
     /* Better shots for teammates */
-    #teammates { scroll-margin-top: 5rem; }
+    #teammates, #shots-allowed { scroll-margin-top: 5rem; }
+    #shots-allowed:not(:first-child) { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; }
+    .tm-line { font-size: 14px; line-height: 1.5; margin-top: 12px; }
+    .tm-line b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .tm-line + .tm-luck { margin-bottom: 0; }
+    .tm-outside { margin-top: 12px; }
     #teammates h2 { font-size: 16px; margin: 0; }
     #teammates h3 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 14px 0 6px; }
     .tm-sub, .tm-note { font-size: 12px; line-height: 1.5; color: var(--text-secondary); margin-top: 4px; }
@@ -185,6 +190,7 @@
   <script src="error-state.js"></script>
   <script src="onoff-core.js"></script>
   <script src="teammate-shots-core.js"></script>
+  <script src="shots-allowed-core.js"></script>
   <script src="onoff.js"></script>
   <script src="updated-stamp.js"></script>
 <!-- Cloudflare Web Analytics -->
