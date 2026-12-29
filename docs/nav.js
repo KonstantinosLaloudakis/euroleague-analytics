@@ -559,6 +559,15 @@
     });
   }
 
+  /* The league's terms ask for a visible credit wherever its statistics are shown: one line at the foot of every page. */
+  function addCredit() {
+    const credit = h('div', { class: 'league-credit' }, 'Statistics: ',
+      h('a', { href: 'https://www.euroleague.net', target: '_blank', rel: 'noopener' }, 'euroleague.net'));
+    const footer = document.querySelector('.site-footer');
+    if (footer) footer.append(credit);
+    else document.body.append(h('footer', { class: 'site-footer' }, credit));
+  }
+
   function initNav() {
     const nav = document.getElementById('site-nav');
     if (!nav) return;
@@ -575,7 +584,11 @@
     };
   }
 
-  if (typeof document !== 'undefined') initNav();
+  if (typeof document !== 'undefined') {
+    initNav();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCredit);
+    else addCredit();
+  }
 
   if (typeof module === 'object' && module.exports) {
     module.exports = {
