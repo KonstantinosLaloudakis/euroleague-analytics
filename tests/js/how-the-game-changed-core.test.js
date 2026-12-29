@@ -48,18 +48,69 @@ test('the hover shows the season and one decimal', () => {
   assert.match(now.hovertemplate, /%\{x\} so far.*%\{customdata\}/);
 });
 
-test('the first, last and lowest season are labelled, others not', () => {
-  const rows = Array.from({ length: 27 }, (_, i) => row(2000 + i, i === 12 ? 1 : 10 + i));
-  const notes = G.chartSpec({ current: 2026, line_moved: 2010, rows }, chart('pts')).layout.annotations;
-  assert.deepEqual(notes.map(a => [a.x, a.text]).sort((a, b) => a[0] - b[0]), [[0, '10.0'], [12, '1.0'], [25, '35.0']]);
+/* The pixel geometry of a chart drawn at the size asked for: the season points, the lines between them and the labels. */
+function geometry(d, c, size) {
+  const spec = G.chartSpec(d, c, size), L = spec.layout, m = L.margin;
+  const w = size.width - m.l - m.r, h = size.height - m.t - m.b, [x0, x1] = L.xaxis.range, [y0, y1] = L.yaxis.range;
+  const px = i => (i - x0) / (x1 - x0) * w, py = v => (y1 - v) / (y1 - y0) * h;
+  const points = d.rows.map((r, i) => ({ x: px(i), y: py(r[c.field]) }));
+  const labels = L.annotations.filter(a => !a.text.startsWith('Line')).map(a => {
+    const cx = px(a.x) + (a.showarrow ? a.ax : a.xshift || 0), cy = py(a.y) + (a.showarrow ? a.ay : -(a.yshift || 0));
+    const half = 3.2 * a.text.length;   // a little narrower than the glyphs: the check must not rest on the core's own estimate
+    return { a, box: { l: cx - half, r: cx + half, t: cy - 7, b: cy + 7 } };
+  });
+  return { spec, points, labels, w, h, right: m.r };
+}
+const away = (box, p) => Math.hypot(Math.max(box.l - p.x, 0, p.x - box.r), Math.max(box.t - p.y, 0, p.y - box.b));
+function crosses(box, a, b) {
+  for (let k = 0; k <= 200; k++) {
+    const x = a.x + (b.x - a.x) * k / 200, y = a.y + (b.y - a.y) * k / 200;
+    if (x > box.l && x < box.r && y > box.t && y < box.b) return true;
+  }
+  return false;
+}
+/* As the page draws them: a single chart wide and on a phone, one of three side by side on a wide screen and on a phone. */
+const sizes = c => (['fg2', 'ft', 'tovp'].includes(c.field)
+  ? [{ small: true, width: 362, height: 220 }, { small: true, width: 292, height: 240 }]
+  : [{ small: false, width: 1119, height: 280 }, { small: true, width: 292, height: 240 }]);
+const texts = (c, size) => geometry(real, c, size).labels.map(l => real.rows[l.a.x].s + ' ' + l.a.text).sort();
+
+test('every label of the real file belongs to its own point, clear of the line', () => {
+  for (const c of G.PARTS.flatMap(p => p.charts)) {
+    for (const size of sizes(c)) {
+      const { points, labels, w, h, right } = geometry(real, c, size), where = c.field + ' ' + size.width;
+      for (const { a, box } of labels) {
+        const at = where + ' ' + a.text;
+        assert.equal(a.y, real.rows[a.x][c.field], at);
+        const own = away(box, points[a.x]);
+        points.forEach((p, i) => { if (i !== a.x) assert.ok(away(box, p) > own + 1, at + ': ' + real.rows[i].s + ' is as near'); });
+        points.slice(1).forEach((p, i) => assert.ok(!crosses(box, points[i], p), at + ': the line runs through it'));
+        assert.ok(box.l >= -12 && box.r <= w + right && box.b <= h && box.t >= -24, at + ': outside');
+        if (own > 12) assert.ok(a.showarrow && own <= 48, at + ': ' + own + ' px away needs a short leader');
+      }
+      labels.forEach((l, i) => labels.slice(i + 1).forEach(o => assert.ok(l.box.r <= o.box.l || o.box.r <= l.box.l || l.box.b <= o.box.t || o.box.b <= l.box.t, where + ': two labels overlap')));
+    }
+  }
 });
 
-test('a label stands past the points it spans, so the line does not cross it', () => {
-  const rows = [70, 69, 68, 80, 79, 90, 78, 85].map((v, i) => row(2000 + i, v));
-  const notes = G.chartSpec({ current: null, line_moved: 2010, rows }, chart('pts')).layout.annotations;
-  const first = notes.find(a => a.x === 0), last = notes.find(a => a.x === 7);
-  assert.deepEqual([first.yanchor, first.y], ['top', 68]);    // below the dip that follows
-  assert.deepEqual([last.yanchor, last.y], ['bottom', 90]);   // above the peak before it
+/* The one end with no place of its own on a phone: the seasons beside it are as near. The sentence above gives it. */
+const NO_PLACE = { 'astp 292': ['2025 61.9%'] };
+test('single charts label both ends and the low or marked season, on the phone too', () => {
+  for (const c of G.PARTS.filter(p => p.charts.length === 1).flatMap(p => p.charts)) {
+    const done = real.rows.filter(r => r.s !== real.current), values = done.map(r => r[c.field]);
+    const mid = c.field === 'sh3' ? done.findIndex(r => r.s === real.line_moved) : values.indexOf(Math.min(...values));
+    const wanted = [...new Set([0, mid, done.length - 1])].map(i => done[i].s + ' ' + values[i].toFixed(1) + c.unit).sort();
+    for (const size of sizes(c)) {
+      const where = c.field + ' ' + size.width;
+      assert.deepEqual(texts(c, size), wanted.filter(t => !(NO_PLACE[where] || []).includes(t)), where);
+    }
+  }
+});
+
+test('the labelled points have a larger dot', () => {
+  const { spec, labels } = geometry(real, chart('pts'), { width: 1119, height: 280 });
+  const sizesOf = named(spec, 'completed').marker.size, marked = labels.map(l => l.a.x);
+  sizesOf.forEach((s, i) => assert.equal(s > Math.min(...sizesOf), marked.includes(i), String(i)));
 });
 
 test('the line move is marked on the share of threes only', () => {

@@ -67,3 +67,11 @@ test('no season being played: no "so far" anywhere', async () => {
   assert.ok(!p.body.includes('so far'));
   assert.ok(!JSON.stringify(stub.drawn.map(c => [c.traces, c.layout])).includes('so far'));
 });
+
+test('table cells are escaped and the season heads its row', async () => {
+  const d = data();
+  d.rows[0].gp = '<img src=y>';
+  const p = await load({ [FILE]: d });
+  assert.ok(p.body.includes('&lt;img src=y&gt;') && !p.body.includes('<img src=y'));
+  assert.equal((p.body.match(/<th scope="row" class="sticky-col">/g) || []).length, d.rows.length);
+});

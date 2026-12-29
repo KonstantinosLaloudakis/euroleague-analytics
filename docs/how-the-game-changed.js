@@ -29,8 +29,8 @@ function partHtml({ key, charts }, part) {
 
 function tableHtml(data) {
   const head = '<th scope="col" class="sticky-col">Season</th>' + G.COLUMNS.map(c => '<th scope="col">' + esc(c.head) + '</th>').join('');
-  const body = G.tableRows(data).map(r => '<tr><td class="sticky-col">' + SeasonLinks.link(r.season, esc(seasonLabel(r.season)))
-    + (r.soFar ? ' <span class="gc-sofar">so far</span>' : '') + '</td>' + r.cells.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
+  const body = G.tableRows(data).map(r => '<tr><th scope="row" class="sticky-col">' + SeasonLinks.link(r.season, esc(seasonLabel(r.season)))
+    + (r.soFar ? ' <span class="gc-sofar">so far</span>' : '') + '</th>' + r.cells.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
   return '<section class="stat-card gc-card" aria-labelledby="gc-h-table"><h2 class="gc-title" id="gc-h-table">League averages by season</h2>'
     + '<p class="gc-note">Regular season and Top 16. Per team a game unless the column says otherwise.</p>'
     + '<div class="scroll-x"><table class="standings-tbl gc-table" data-sticky-cols="1"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
@@ -41,16 +41,23 @@ function tableHtml(data) {
     + '<p><a href="about.html#how-the-game-changed">How it works</a></p></div></section>';
 }
 
-let drawnNarrow = null;
+let drawnAt = '';
+
+/* What a redraw depends on: the screen class and the boxes the labels were placed in. */
+const boxes = () => String(narrow()) + G.PARTS.flatMap(p => p.charts).map(c => byId('gc-chart-' + c.field).clientWidth).join();
 
 /* One of three charts side by side is as narrow as a phone's. */
 function drawCharts(data, plot) {
-  drawnNarrow = narrow();
+  for (const part of G.PARTS) {
+    for (const c of part.charts) byId('gc-fig-' + c.field).hidden = false;   // shown first: a hidden box has no size
+  }
+  drawnAt = boxes();
   for (const part of G.PARTS) {
     for (const c of part.charts) {
-      const spec = G.chartSpec(data, c, { small: drawnNarrow || part.charts.length > 1 });
-      byId('gc-fig-' + c.field).hidden = false;   // Plotly measures the box, so it shows first
-      plot(byId('gc-chart-' + c.field), spec.data, spec.layout, PLOTLY_CONFIG);
+      const el = byId('gc-chart-' + c.field);
+      const spec = G.chartSpec(data, c, { small: narrow() || part.charts.length > 1,
+        width: el.clientWidth || undefined, height: el.clientHeight || undefined });
+      plot(el, spec.data, spec.layout, PLOTLY_CONFIG);
     }
   }
 }
@@ -72,8 +79,12 @@ async function init() {
   plotlyReady().then(Plotly => {
     if (!Plotly) return;
     drawCharts(data, Plotly.newPlot);
+    let wait;
     window.addEventListener('resize', () => {
-      if (narrow() !== drawnNarrow) drawCharts(data, Plotly.react);
+      clearTimeout(wait);
+      wait = setTimeout(() => {
+        if (boxes() !== drawnAt) drawCharts(data, Plotly.react);
+      }, 150);
     });
   });
 }
