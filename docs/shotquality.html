@@ -129,7 +129,14 @@
       .sq-zones .sq-who { flex-wrap: wrap; row-gap: 2px; }
       .sq-table.sq-zones th button, .sq-table.sq-zones td { padding-left: 3px; padding-right: 3px; }
       .sq-table.sq-zones td.rk { width: 20px; padding-right: 0; }
-      .sq-zones .sq-chip { padding: 0 5px; border-radius: 8px; }
+      /* the player's column takes what the numbers leave, so the chip and a career's seasons stay on one line each */
+      .sq-table.sq-zones th.l, .sq-table.sq-zones td.l { width: 100%; }
+      .sq-zones .sq-chip { padding: 0 5px; white-space: nowrap; }
+      /* heads: "Against league ▼" in two lines, not three, and a sorted "FG% ▼" may break so its column stays narrow */
+      .sq-table.sq-zones th { letter-spacing: 0; }
+      .sq-table.sq-zones th[aria-sort] { white-space: normal; }
+      .sq-table.sq-zones th:last-child { width: 69px; min-width: 69px; }
+      .sq-table.sq-zones th:last-child button { padding-left: 0; }
     }
   </style>
 </head>

@@ -168,6 +168,14 @@ test('chanceSentence: small lists', () => {
   assert.equal(say(30, 3, 3), '3 of 33 players are outside their luck range. About 2 would be by luck alone. All 3 are clear enough to be marked Beyond chance.');
 });
 
+test('chanceSentence: luck alone would put more outside than there are, as many, or fewer', () => {
+  // 100 players: about 5 would be outside by luck alone
+  assert.equal(say(96, 4, 0), '4 of 100 players are outside their luck range. Luck alone would put about 5 there, so no one is marked Beyond chance.');
+  assert.equal(say(95, 5, 0), '5 of 100 players are outside their luck range. About 5 would be by luck alone, so no one is marked Beyond chance.');
+  assert.equal(say(94, 6, 0), '6 of 100 players are outside their luck range. About 5 would be by luck alone, so no one is marked Beyond chance.');
+  assert.equal(say(96, 4, 1, true), 'Over whole careers, 4 of 100 players are outside their luck range. Luck alone would put about 5 there, so only the clearest case, 1 player, is marked Beyond chance.');
+});
+
 test('chanceSentence is empty for no players or a file without var', () => {
   assert.equal(C.chanceSentence([], 1.96), '');
   assert.equal(C.chanceSentence([{ fga: 100, pts: 120, xpts: 100 }], 1.96), '');

@@ -129,6 +129,11 @@ test('a zone over careers: best against the league first, "Over whole careers", 
   assert.match(body, /in the same season, weighted by his attempts in each season\. Luck ±/);
 });
 
+test('Anywhere keeps its own empty sentence, in a finished season too', async () => {
+  const body = await show('?season=2025', { 'shots/2025.json': season([]) });
+  assert.equal(body, '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>');
+});
+
 test('Anywhere is as before', async () => {
   const asked = await openZones('?season=2025');
   assert.equal(asked.body, await zones('?season=2025', { 'shots/zones/2025.json': null, 'shots/zones/career.json': null }));
@@ -190,9 +195,30 @@ test('without career.json a season list stays, without the sentence about the ne
   assert.doesNotMatch(body, /five most accurate/);
 });
 
-test('nobody listed yet', async () => {
+const NOBODY = 'No players meet the minimum attempts for this season';
+const CORNER_NOTE = 'Threes from the corners: at least 6 metres to the side of the basket and at most 3 metres up the court from it.';
+
+test('nobody listed yet, in the season being played: the zone and its minimum stay', async () => {
   const body = await zones('?season=2026&from=corner', { 'shots/zones/2026.json': zoneSeason({ corner: 200 }) });
-  assert.equal(body, '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>');
+  assert.equal(body, '<div class="sq-empty">' + NOBODY + ' yet.</div><p class="sq-note">' + CORNER_NOTE
+    + ' The league made 40.0% of them. Players with at least 200 attempts from there (scaled to games played this season).</p>');
+});
+
+test('nobody listed in a finished season: no "yet"', async () => {
+  const body = await zones('?season=2025&from=corner', { 'shots/zones/2025.json': zoneSeason({ corner: 200 }) });
+  assert.equal(body, '<div class="sq-empty">' + NOBODY + '.</div><p class="sq-note">' + CORNER_NOTE
+    + ' The league made 40.0% of them. Players with at least 200 attempts from there.</p>');
+});
+
+test('no attempts from a zone in the league: no percentage, nothing broken', async () => {
+  const none = (players) => Object.assign(zoneSeason(), { league: { corner: [0, 0] }, players, beyond: { corner: [] } });
+  const empty = await zones('?season=2026&from=corner', { 'shots/zones/2026.json': none([]) });
+  assert.equal(empty, '<div class="sq-empty">' + NOBODY + ' yet.</div><p class="sq-note">' + CORNER_NOTE
+    + ' Players with at least 25 attempts from there (scaled to games played this season).</p>');
+  // a file that lists players all the same
+  const listed = await zones('?season=2026&from=corner', { 'shots/zones/2026.json': none([shooterOf('A', 'HOT, ALAN', [50, 30], [100, 50])]) });
+  assert.ok(row(listed, 'Alan Hot'));
+  assert.doesNotMatch(listed, /NaN|The league made/);
 });
 
 test('the last choice is shown', async () => {

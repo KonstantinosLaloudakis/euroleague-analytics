@@ -124,11 +124,18 @@ function zonesView(file, careers) {
   const zone = Q.ZONES.find(o => o.key === st.from);
   const sortKey = Q.zoneSort(st.sort, career);
   const rows = (career ? Q.zoneCareerRows : Q.zoneRows)(file, zone.key, sortKey);
-  if (!rows.length) return '<div class="sq-empty">No players meet the minimum attempts for this season yet.</div>';
+  const count = v => v.toLocaleString('en-US');
+  const min = count(file.min[zone.key]);
+  const current = st.season === sq.index.constants.current_season;
+  const [att, made] = (!career && file.league[zone.key]) || [0, 0];
+  // The zone and who is listed from it, under the list and under an empty one.
+  const about = '<p class="sq-note">' + esc(zone.where + (career ? ' Careers with at least ' + min + ' attempts from there.'
+    : (att ? ' The league made ' + (100 * made / att).toFixed(1) + '% of them.' : '')
+      + ' Players with at least ' + min + ' attempts from there' + (current ? ' (scaled to games played this season)' : '') + '.')) + '</p>';
+  if (!rows.length) return '<div class="sq-empty">No players meet the minimum attempts for this season' + (current ? ' yet' : '') + '.</div>' + about;
   const z = (sq.index.chance || {}).z;
   const top5 = !career && careers && careers.check && careers.check.zones[zone.key].top5;
   const lead = [Q.chanceSentence(rows, z, career), Q.zoneFade(top5)].filter(Boolean).join(' ');
-  const count = v => v.toLocaleString('en-US');
   const who = { key: null, label: 'Player', left: true, cell: r => playerCell(r, r.teams || [],
     career ? '<small><span class="sq-nw">' + esc(seasonLabel(r.first)) + ' –</span> <span class="sq-nw">' + esc(seasonLabel(r.last)) + '</span></small>' : '') };
   const cols = [RANK, who,
@@ -139,18 +146,13 @@ function zonesView(file, careers) {
       return Q.fmtSigned(r.diff, 1) + (range === null ? '' : '<small class="sq-range">luck ±' + (100 * range).toFixed(1) + '</small>');
     } },
   ];
-  const min = count(file.min[zone.key]);
-  const scaled = st.season === sq.index.constants.current_season ? ' (scaled to games played this season)' : '';
-  const listed = career ? 'Careers with at least ' + min + ' attempts from there.'
-    : 'The league made ' + (100 * file.league[zone.key][1] / file.league[zone.key][0]).toFixed(1) + '% of them. '
-      + 'Players with at least ' + min + ' attempts from there' + scaled + '.';
   const read = 'Against league: his FG% minus the league\'s from the same zone in the same season'
     + (career ? ', weighted by his attempts in each season' : '') + '. '
     + (z ? 'Luck ±: an average shooter with as many attempts lands within this of the league 95 times in 100. ' : '')
     + 'This says how often he scores from there, not how hard his shots were.'
     + (zone.key === 'close' ? ' Dunks and layups count as close twos, so big men lead that list.' : '');
   return (lead ? '<p class="sq-lead">' + esc(lead) + '</p>' : '') + table(cols, rows, { key: sortKey }, 'sq-zones')
-    + '<p class="sq-note">' + esc(zone.where + ' ' + listed) + '</p>'
+    + about
     + '<p class="sq-note">' + esc(read) + ' <a href="about.html#zone-leaders">How it works</a>.</p>';
 }
 

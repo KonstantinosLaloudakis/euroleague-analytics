@@ -218,7 +218,9 @@
     text = text.charAt(0).toUpperCase() + text.slice(1);
     if (!out) return text + noOne;
     const byLuck = Math.round(all / 20);
-    text += '. ' + (byLuck ? 'About ' + byLuck + ' would be by luck alone' : 'Luck alone would put about 1 player in 20 there');
+    // "about 6 would be by luck alone" cannot be said of 4 players
+    text += '. ' + (!byLuck ? 'Luck alone would put about 1 player in 20 there'
+      : byLuck > out ? 'Luck alone would put about ' + byLuck + ' there' : 'About ' + byLuck + ' would be by luck alone');
     if (!marked) return text + noOne;
     if (marked === out) return text + '. ' + (out === 1 ? 'This one is' : 'All ' + out + ' are') + ' clear enough to be marked Beyond chance.';
     return text + ', so only the ' + (marked === 1 ? 'clearest case, 1 player, is' : marked + ' clearest cases are') + ' marked Beyond chance.';
