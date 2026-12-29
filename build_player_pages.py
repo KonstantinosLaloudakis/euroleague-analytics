@@ -255,7 +255,7 @@ def _write_finder(finder_dir, games, new_players, report, names_by_season, total
         sg = games[games['season'] == season]
         put(f'{season}.json', finder_season(season, sg))
         totals = totals_loader(season)
-        ours = sg[~((season == suproleague.SEASON) & (sg['gamecode'] > suproleague.AFTER))]   # have official totals
+        ours = sg[~suproleague.supro_rows(sg)]          # only the league's have official totals
         without = sorted(gc for gc, score in team_totals.scores(counted(ours)).items()
                          if not team_totals.matches(totals.get(gc), score))
         if without:

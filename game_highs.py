@@ -20,8 +20,8 @@ CONTENT_KEYS = tuple(STATS) + ('games_scanned', 'current_season')
 
 
 def lines(pg, comp=None):
-    """Player-game tables -> one line per player and game, in plain Python types; a missing stat is None.
-    comp: `pg` is the second competition's table with its column `ot`, and each line carries `comp`."""
+    """Player-game tables -> one line per player and game, in plain Python types.
+    comp: `pg` is the second competition's table with its column `ot`; each line carries `comp`, a missing stat is None."""
     tg = coach_pages.team_games(pg, comp=comp)
     overtime = set(tg[tg['ot'] > 0][['season', 'gamecode']].itertuples(index=False, name=None))
     keys = ['season', 'phase', 'round', 'gamecode', 'player_id', 'player_name', 'team', 'opp', 'home', 'won',
@@ -35,7 +35,8 @@ def lines(pg, comp=None):
             'player': player, 'player_name': None if pd.isna(name) else name, 'team': team, 'opp': opp,
             'home': bool(home), 'won': bool(won),
             'final': f'{int(team_pts)}-{int(opp_pts)}', 'ot': (season, gamecode) in overtime,
-            'line': {stat: None if pd.isna(v) else int(v) for stat, v in zip(STATS, values)},
+            # only the second competition may lack a stat; a gap in the league's data raises
+            'line': {stat: None if comp and pd.isna(v) else int(v) for stat, v in zip(STATS, values)},
             **({'comp': comp} if comp else {}),
         })
     return out

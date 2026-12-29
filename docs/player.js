@@ -234,10 +234,7 @@ function setupSort(player) {
             const col = th.dataset.col;
             _sortAsc = _sortCol === col ? !_sortAsc : false;
             _sortCol = col;
-            const sorted = [...player.seasons].sort((a, b) => {
-                const va = a[col] ?? -Infinity, vb = b[col] ?? -Infinity;
-                return _sortAsc ? va - vb : vb - va;
-            });
+            const sorted = [...player.seasons].sort((a, b) => CareerGames.compareValues(a[col], b[col], _sortAsc));
             const activeTab = document.querySelector('#season-tabs .tab-btn.active')?.dataset.tab || 'scoring';
             document.getElementById('table-wrap').innerHTML =
                 '<div style="padding:0">' + buildTable({...player, seasons: sorted}, activeTab) + '</div>';
@@ -693,9 +690,10 @@ function renderHighsCard(games) {
     const highs = CareerGames.careerHighs(games);
     const cnt = CareerGames.counters(games);
     const defs = [['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['fg3m','3PM'],['pir','PIR'],['min','MIN']];
-    const tiles = defs.filter(([k]) => highs[k]).map(([k, lbl]) => {
-        const h = highs[k], g = h.game;
-        if (!h.value) {
+    // PIR keeps its tile: a player of the SuproLeague alone has a dash there
+    const tiles = defs.filter(([k]) => highs[k] || k === 'pir').map(([k, lbl]) => {
+        const h = highs[k], g = h && h.game;
+        if (!h || !h.value) {
             return `<div class="gc-high"><div class="lbl">${lbl}</div><div class="val">\u2014</div></div>`;
         }
         const v = k === 'min' ? gcMinutes(h.value) : (Number.isInteger(h.value) ? h.value : h.value.toFixed(1));
@@ -725,12 +723,7 @@ function setupLogCard(file, seasons) {
         if (state.phase !== 'all' && !present.some(([k]) => k === state.phase)) state.phase = 'all';
         const rows = all.filter(g => state.phase === 'all' || CareerGames.phaseBucket(g.ph) === state.phase);
         const sv = GC_COLS[state.col][2];
-        rows.sort((a, b) => {
-            const va = sv(a), vb = sv(b);
-            if ((va == null) !== (vb == null)) return va == null ? 1 : -1;   // a game without the value comes last
-            const c = va < vb ? -1 : va > vb ? 1 : 0;
-            return (state.asc ? c : -c) || (a.date < b.date ? -1 : 1);
-        });
+        rows.sort((a, b) => CareerGames.compareValues(sv(a), sv(b), state.asc) || (a.date < b.date ? -1 : 1));
         const opts = seasons.map(k =>
             `<option value="${k}"${k === state.season ? ' selected' : ''}>${gcSeasonLabel(file, k)}</option>`).join('');
         const btns = [...present, ['all', 'All']].map(([k, lbl]) =>
@@ -771,12 +764,8 @@ function setupSplitsCard(file, seasons, allGames) {
             if (!rows.length) return '';
             const sortable = grp.group === 'Opponent';
             if (sortable && oppSort.key) {
-                const k = oppSort.key, dir = oppSort.asc ? 1 : -1;
-                rows.sort((a, b) => {
-                    const va = k === 'label' ? a.key : (a[k] ?? -Infinity);
-                    const vb = k === 'label' ? b.key : (b[k] ?? -Infinity);
-                    return (va < vb ? -1 : va > vb ? 1 : 0) * dir || (a.key < b.key ? -1 : 1);
-                });
+                const k = oppSort.key === 'label' ? 'key' : oppSort.key;
+                rows.sort((a, b) => CareerGames.compareValues(a[k], b[k], oppSort.asc) || (a.key < b.key ? -1 : 1));
             }
             const head = SPLIT_COLS.map(([lbl, k]) => sortable
                 ? `<th data-split-sort="${k}" style="cursor:pointer">${lbl}${oppSort.key === k ? (oppSort.asc ? ' \u25b2' : ' \u25bc') : ''}</th>`

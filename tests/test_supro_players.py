@@ -251,3 +251,41 @@ def test_build_game_highs_reads_the_folder(tmp_path, monkeypatch):
     _write_supro(cache, SUPRO_ROWS, PEOPLE)
     assert build_game_highs.main(args) == 0
     assert _read(tmp_path, 'highs.json')['points'][0]['player'] == 'F7'
+
+
+def test_one_rule_tells_a_supro_game_for_one_row_and_for_a_table():
+    table = pd.DataFrame({'season': [S, S, S + 1], 'gamecode': [suproleague.AFTER, suproleague.AFTER + 1,
+                                                              suproleague.AFTER + 1]})
+    assert suproleague.supro_rows(table).tolist() == [False, True, False]
+    assert [bool(suproleague.is_supro(s, gc)) for s, gc in zip(table['season'], table['gamecode'])] == [False, True, False]
+
+
+def test_only_a_supro_row_may_lack_a_stat():
+    league = pd.DataFrame([_row(pir=None)], columns=player_games.COLUMNS).astype(player_games.DTYPES)
+    with pytest.raises((ValueError, TypeError)):
+        game_highs.lines(league)
+
+
+def test_the_games_beside_a_career_pir_are_those_that_have_it():
+    def season(code, gp, pir, **kw):
+        return dict(season=f'{code[1:]}-0', season_code=code, team_code='PAN', team_name='P', gp=gp, ppg=1.0, rpg=1.0,
+                    apg=1.0, spg=1.0, pir=pir, fg2_pct=50.0, **kw)
+
+    def player(*seasons, pir):
+        return {'name': 'X', 'seasons': list(seasons),
+                'career': {'gp': sum(s['gp'] for s in seasons), 'pir': pir, 'fg2_pct': 50.0}}
+    players = {'A': player(season('E2000', 30, None, comp='S'), season('E2001', 80, 10.0), pir=10.0),
+               'B': player(season('E2001', 110, 9.0), pir=9.0)}
+    lists = records_rankings(players)['career']
+    assert lists['0']['efficiency']['career'] == [['A', 10.0, 80], ['B', 9.0]]
+    assert lists['100']['efficiency']['career'] == [['B', 9.0]]          # 100 games with a PIR
+    assert lists['100']['efficiency']['avg'] == [['A', 50.0], ['B', 50.0]]   # 2P%: every game counts
+
+
+def test_the_committed_career_pir_list_counts_games_with_pir():
+    records = _data('current', 'records.json')
+    for minimum, lists in records['career'].items():
+        for code, _, *gp in lists['efficiency']['career']:
+            seasons = _data('careers', f'{code}.json')['seasons']
+            have = sum(s['gp'] for s in seasons if s['pir'] is not None)
+            assert (gp[0] if gp else records['players'][code][2]) == have >= int(minimum), code

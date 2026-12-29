@@ -247,7 +247,7 @@ def finder_team_season(season, sg, totals=None):
     other = tg[['gamecode', 'team', 'minutes']].rename(columns={'team': 'opp', 'minutes': 'o_minutes'})
     tg = tg.merge(other, on=['gamecode', 'opp'], how='left').rename(columns={'gamecode': 'gc'})
     tg['ot'] = coach_pages.overtimes(tg['minutes'], tg['o_minutes'])
-    supro = g[(g['season'] == suproleague.SEASON) & (g['gamecode'] > suproleague.AFTER)]
+    supro = g[suproleague.supro_rows(g)]
     if len(supro):
         by = supro.groupby(['gamecode', 'team'])
         sums = by[[_SRC[c] for c in _TEAM_SUMS]].sum(min_count=1).astype(object)
@@ -291,7 +291,10 @@ def records_rankings(players):
     """Top-25 lists for the Records page, precomputed for each career-minimum option so the page
     needs no per-player data. Same rules and tie order as the browser code it replaces:
     career lists for players with career GP >= the minimum, season lists for seasons with GP >= 15,
-    each sorted by value (descending, stable)."""
+    each sorted by value (descending, stable).
+
+    The career list of average PIR counts only the games that have one, for the minimum too; where that is fewer than
+    the career's games (the SuproLeague has no PIR), its row holds them as a third value."""
     order = _js_key_order(players)
     top = lambda rows, value=1: sorted(rows, key=lambda r: -r[value])[:RECORDS_TOP]
 
@@ -302,11 +305,14 @@ def records_rankings(players):
             tot, avg = [], []
             for code in order:
                 c = players[code].get('career') or {}
-                if (c.get('gp') or 0) < min_gp:
-                    continue
-                if c.get(total_key) is not None:
+                gp = c.get('gp') or 0
+                have = gp - sum(s['gp'] for s in players[code].get('seasons') or []
+                                if s.get('comp') and s.get('pir') is None) if total_key == 'pir' else gp
+                if c.get(total_key) is not None and have >= min_gp:
                     v = c[total_key]
-                    tot.append([code, v if total_key == 'pir' else _js_round(v)])
+                    tot.append([code, v if total_key == 'pir' else _js_round(v), *([have] if have != gp else [])])
+                if gp < min_gp:
+                    continue
                 if c.get(avg_key) is not None:
                     avg.append([code, c[avg_key]])
             lists[cat] = {'career': top(tot), 'avg': top(avg)}

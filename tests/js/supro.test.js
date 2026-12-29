@@ -179,3 +179,68 @@ test('the Finder scripts work as browser scripts: a marked row and the line unde
   assert.equal(page.FinderStreaks.findStreaks([row(), row({ gc: 1002, date: '2000-11-08', sec: null })],
     search({ mode: 'streaks', res: 'W' }), 2001).length, 1);
 });
+
+test('a missing value sorts last in both directions', () => {
+  const rows = [{ v: null }, { v: 2 }, {}, { v: 5 }];
+  const sorted = asc => rows.slice().sort((a, b) => CG.compareValues(a.v, b.v, asc)).map(r => r.v ?? null);
+  assert.deepEqual(sorted(true), [2, 5, null, null]);
+  assert.deepEqual(sorted(false), [5, 2, null, null]);
+});
+
+test('the season table keeps a missing PIR last when sorted up', async () => {
+  const p = await playerPage('APN'), w = p.global;
+  const th = { dataset: { col: 'pir' }, addEventListener(t, fn) { th.click = fn; } };
+  w.document.querySelectorAll = () => [th];
+  const player = await w.CareerData.player('APN');
+  w.setupSort(player);
+  const seasons = () => [...p.el('table-wrap').innerHTML.matchAll(/class="szn-link">(\d{4})/g)].map(m => m[1]);
+  th.click();
+  assert.equal(seasons().at(-1), '2000', 'down');
+  th.click();
+  assert.equal(seasons().at(-1), '2000', 'up');
+});
+
+const SUPRO_ONLY = 'F125890', SUPRO_ONLY_2 = 'F133866';
+
+test('a player of the SuproLeague alone has a PIR tile with a dash', async () => {
+  const p = await playerPage(SUPRO_ONLY);
+  const stack = p.el('player-content').appended.find(e => e.className === 'gc-stack').innerHTML;
+  assert.match(stack, /<div class="lbl">PIR<\/div><div class="val">\u2014<\/div>/);
+});
+
+test('compare keeps the PIR row with two dashes when neither player has PIR', async () => {
+  const p = await open({ page: 'compare.html', body: 'compare-tot', busy: false }, `?a=${SUPRO_ONLY}&b=${SUPRO_ONLY_2}`);
+  const pir = p.body.split('tot-row-block').find(b => b.includes('>PIR<'));
+  assert.equal(text(pir).split('\u2014').length - 1, 2);
+  assert.ok(!pir.includes('tot-bar-half') && !pir.includes('dim'));
+});
+
+test('Records: the PIR lists carry no SuproLeague mark and no note, and show the games that have PIR', async () => {
+  const w = (await open({ page: 'records.html', body: 'records-content', busy: false }, '')).global;
+  const row = (value, extra = []) => ['A', value, ...extra];
+  const lists = career => ({ 100: { efficiency: { career, avg: [row(55)] } } });
+  const data = { suproleague: ['A'], first_season: 2000, players: { A: ['ONE, A', 3, 130] },
+    career: lists([row(12, [106])]), season: { efficiency: [] } };
+  assert.equal(w.computeRankings(data, 100).efficiency.career[0].gp, 106);
+  assert.equal(w.computeRankings(data, 100).efficiency.avg[0].gp, 130);
+  const html = w.tabHtml(data, 'efficiency', 100);
+  const [pir, twos] = html.split('<div class="record-card">').slice(1);
+  assert.ok(pir.includes('Career Avg PIR') && !pir.includes('SuproLeague'));
+  assert.ok(twos.includes('Career Avg 2P%') && twos.includes('Includes the SuproLeague, 2000-01.'));
+  assert.ok(!html.split('<div class="records-grid">')[0].includes('SuproLeague'));
+});
+
+const GAP = "SuproLeague team rebounds and turnovers add up the players' figures, so they are slightly low.";
+
+test('a team search on rebounds or turnovers says the SuproLeague figures are slightly low', () => {
+  const team = o => search({ who: 'team', ...o });
+  const reb = stat => ({ conds: [{ stat, op: 'le', val: 25 }] });
+  for (const o of [reb('reb'), reb('oreb'), reb('dreb'), reb('tov'), { sort: { key: 'tov', dir: 'asc' } }]) {
+    assert.ok(FT.teamGapNote(team(o), H).includes(GAP), JSON.stringify(o));
+  }
+  for (const s of [search(reb('reb')), team({ ...reb('reb'), comp: 'E' }), team({ ...reb('reb'), from: 2001 }),
+    team(reb('ast')), team({ conds: [...reb('reb').conds, { stat: 'pir', op: 'ge', val: 1 }] }),
+    team({ ...reb('reb'), phases: ['TS'] })]) {
+    assert.equal(FT.teamGapNote(s, H), '', JSON.stringify(s));
+  }
+});

@@ -55,6 +55,12 @@
     };
   }
 
+  // Sort order of two values of a column; a missing one comes last in both directions.
+  function compareValues(a, b, asc) {
+    if (a == null || b == null) return (a == null) - (b == null);
+    return (a < b ? -1 : a > b ? 1 : 0) * (asc ? 1 : -1);
+  }
+
   function careerHighs(games) {
     const fields = { pts: 'pts', reb: 'reb', ast: 'ast', stl: 'stl', blk: 'blk', fg3m: 'fg3m', pir: 'pir', min: 'min' };
     const out = {};
@@ -113,7 +119,7 @@
     return out;
   }
 
-  const api = { decode, phaseBucket, averages, careerHighs, counters, splits };
+  const api = { decode, phaseBucket, averages, compareValues, careerHighs, counters, splits };
   if (typeof window !== 'undefined') window.CareerGames = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

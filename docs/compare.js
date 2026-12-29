@@ -245,7 +245,7 @@ function renderToT() {
   const rowsHtml = TOT_STATS.map(({ key, label, pct }) => {
     const vA = careerA[key];
     const vB = careerB[key];
-    if (vA == null && vB == null) return '';
+    if (vA == null && vB == null && key !== 'pir') return '';   // PIR keeps its row: two dashes
     // A player without the figure (PIR: the SuproLeague alone) gets a dash, and neither side wins or has a bar.
     const both = vA != null && vB != null;
 

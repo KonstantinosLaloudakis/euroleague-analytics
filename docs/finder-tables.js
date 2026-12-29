@@ -225,6 +225,20 @@
       ? resultNote(h.esc('SuproLeague games have no PIR, plus-minus or starters, so this search leaves them out.')) : '';
   }
 
+  // Under a team search on rebounds or turnovers that can hold SuproLeague games: those team lines add up the players,
+  // without what the box score credits to the team.
+  const GAP_STATS = ['reb', 'oreb', 'dreb', 'tov'];
+  const SUPRO_PHASES = ['RS', 'PO', 'FF'];
+  function teamGapNote(s, h) {
+    const year = K.SUPRO.season;
+    const asked = s.conds.some(c => GAP_STATS.indexOf(c.stat) >= 0) || !!(s.sort && GAP_STATS.indexOf(s.sort.key) >= 0);
+    const can = s.comp !== 'E' && s.from <= year && s.to >= year && !FC.asksWhatSuproLacks(s) &&
+      (!s.phases.length || s.phases.some(p => SUPRO_PHASES.indexOf(p) >= 0));
+    return s.who === 'team' && asked && can
+      ? resultNote(h.esc("SuproLeague team rebounds and turnovers add up the players' figures, so they are slightly low."))
+      : '';
+  }
+
   // Under "SuproLeague only" for seasons that have none.
   function noSuproNote(s, h) {
     const year = K.SUPRO.season;
@@ -262,7 +276,7 @@
   }
 
   const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, pmNote, streakRules, streakNote,
-    noStreaksText, count, leftOutNote, noSuproNote, suproNote };
+    noStreaksText, count, leftOutNote, noSuproNote, suproNote, teamGapNote };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

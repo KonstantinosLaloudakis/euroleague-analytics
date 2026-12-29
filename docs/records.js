@@ -12,7 +12,6 @@ const LAZY_URLS     = {
 const PHASE_LABEL   = { RS: 'RS', TS: 'Top 16', PO: 'Playoffs', PI: 'Play-In', FF: 'Final Four' };
 
 let _data        = null; // records.json — reused on filter changes, no re-fetch
-let _rankings    = null; // cached computed rankings
 let _activeTab   = 'scoring';
 let _minGpCareer = 100;
 let _lazy        = {};   // tab key -> JSON (or {error:true}), loaded on first tab click
@@ -38,7 +37,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
     document.title = 'All-Time Records — EuroLeague Analytics';
-    _rankings = computeRankings(_data, _minGpCareer);
     renderPage();
 });
 
@@ -46,7 +44,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 function computeRankings(data, minGpCareer) {
     const career = data.career[String(minGpCareer)];
     const player = code => { const [name, seasons, gp] = data.players[code]; return { code, name, seasons, gp }; };
-    const careerRows = rows => rows.map(([code, value]) => ({ ...player(code), value }));
+    // a third value: the games that count, where the list counts fewer than the career has
+    const careerRows = rows => rows.map(([code, value, gp]) => ({ ...player(code), value, ...(gp != null && { gp }) }));
     const seasonRows = rows => rows.map(([code, season, team_code, team_name, gp, value, comp]) =>
         ({ code, name: data.players[code][0], season, team_code, team_name, gp, value, comp }));
     const out = {};
@@ -67,33 +66,10 @@ function renderPage() {
     if (lazyRender) {
         content.innerHTML = `<div class="cat-tabs">${tabButtons}</div>${lazyRender(_lazy[_activeTab])}`;
     } else {
-        const filterHtml = `
-    <div class="filter-row">
-      <span>Career minimum:</span>
-      <select id="min-gp-select" aria-label="Career minimum">
-        <option value="50"${_minGpCareer ===  50 ? ' selected' : ''}>50 GP</option>
-        <option value="100"${_minGpCareer === 100 ? ' selected' : ''}>100 GP</option>
-        <option value="200"${_minGpCareer === 200 ? ' selected' : ''}>200 GP</option>
-        <option value="0"${_minGpCareer ===   0 ? ' selected' : ''}>No minimum</option>
-      </select>
-      <span class="filter-legend">· Seasons since ${seasonLbl(_data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP${_data.suproleague ? ` &nbsp;·&nbsp; ${SUPRO_TOTALS_NOTE}` : ''}</span>
-    </div>`;
-
-        const tab  = TABS.find(t => t.key === _activeTab);
-        const data = _rankings[_activeTab];
-
-        content.innerHTML = `
-    <div class="cat-tabs">${tabButtons}</div>
-    ${filterHtml}
-    <div class="records-grid">
-      ${renderCard(data.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, _data.suproleague)}
-      ${renderCard(data.avg,    tab.avgLabel,    tab.avgSub,    'avg',    tab.avgFmt, _data.suproleague)}
-      ${renderCard(data.season, tab.seasonLabel, tab.seasonSub, 'season', tab.fmtS)}
-    </div>`;
+        content.innerHTML = `<div class="cat-tabs">${tabButtons}</div>${tabHtml(_data, _activeTab, _minGpCareer)}`;
 
         document.getElementById('min-gp-select').addEventListener('change', e => {
             _minGpCareer = Number(e.target.value);
-            _rankings = computeRankings(_data, _minGpCareer); // reuse cached _data, no re-fetch
             renderPage();
         });
     }
@@ -116,9 +92,35 @@ function renderPage() {
     });
 }
 
+// ── One category tab: the filter line and its three cards ─────────────────────
+function tabHtml(data, tabKey, minGp) {
+    const tab   = TABS.find(t => t.key === tabKey);
+    const lists = computeRankings(data, minGp)[tabKey];
+    const supro = data.suproleague || [];
+    // The SuproLeague has no PIR: the PIR lists carry neither the mark nor the note, the 2P% card beside them has both.
+    const pir   = tabKey === 'efficiency';
+    const option = (value, text) => `<option value="${value}"${minGp === value ? ' selected' : ''}>${text}</option>`;
+    return `
+    <div class="filter-row">
+      <span>Career minimum:</span>
+      <select id="min-gp-select" aria-label="Career minimum">
+        ${option(50, '50 GP')}
+        ${option(100, '100 GP')}
+        ${option(200, '200 GP')}
+        ${option(0, 'No minimum')}
+      </select>
+      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP${supro.length && !pir ? ` &nbsp;·&nbsp; ${SUPRO_TOTALS_NOTE}` : ''}</span>
+    </div>
+    <div class="records-grid">
+      ${renderCard(lists.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, pir ? [] : supro)}
+      ${renderCard(lists.avg,    tab.avgLabel,    tab.avgSub,    'avg',    tab.avgFmt, supro, pir && supro.length ? SUPRO_TOTALS_NOTE : '')}
+      ${renderCard(lists.season, tab.seasonLabel, tab.seasonSub, 'season', tab.fmtS)}
+    </div>`;
+}
+
 // ── Render one record card ─────────────────────────────────────────────────────
 // supro: the codes of the players whose career includes the SuproLeague
-function renderCard(rows, title, sub, type, fmt, supro = []) {
+function renderCard(rows, title, sub, type, fmt, supro = [], note = '') {
     const rankCls  = i => i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
     const valCls   = type === 'season' ? 'val-season' : type === 'avg' ? 'val-avg' : 'val-career';
     const titleCls = type; // 'career' | 'avg' | 'season'
@@ -156,7 +158,8 @@ function renderCard(rows, title, sub, type, fmt, supro = []) {
       <div class="record-card-header">
         <span class="rch-title ${titleCls}">${title}</span>
         <span class="rch-sub">${sub}</span>
-      </div>
+      </div>${note ? `
+      <p class="supro-note supro-inset">${note}</p>` : ''}
       <table class="lb-table pl-table">
         <thead>${thead}</thead>
         <tbody>${trows}</tbody>

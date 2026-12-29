@@ -39,7 +39,7 @@ def test_opponent_code_next_to_logo_and_blank_split_header():
     assert "gc-opp-code" in JS
     assert "TeamLogos.html(g.opp" not in JS and "TeamLogos.html(r.key" not in JS
     assert "['', 'label'], ['GP', 'gp']" in JS  # first split header stays blank
-    assert "if (!h.value)" in JS
+    assert "if (!h || !h.value)" in JS  # a high of 0, or none (PIR in the SuproLeague), is a dash
 
 
 def test_projection_card_loads_its_core_first_and_sits_before_impact():

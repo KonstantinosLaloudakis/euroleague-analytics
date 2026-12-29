@@ -34,7 +34,13 @@ _PERSON_KEYS = {'fiba', 'name', 'born', 'known'}
 
 
 def is_supro(season, gamecode):
-    return season == SEASON and gamecode > AFTER
+    """For one game, or for two columns at once."""
+    return (season == SEASON) & (gamecode > AFTER)
+
+
+def supro_rows(pg):
+    """Which rows of a table with `season` and `gamecode` are the SuproLeague's."""
+    return is_supro(pg['season'], pg['gamecode'])
 
 
 def _json(path):
