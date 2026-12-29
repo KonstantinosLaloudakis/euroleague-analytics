@@ -6,8 +6,8 @@ Writes: docs/data/greatest_teams.json
 
   python build_greatest_teams.py [--cache-dir D] [--data-dir D] [--out F]
 
-Every season is read on each run; the file is rewritten only when its bytes change. The rules are those of build_clubs.py,
-so ratings, records and finishes equal the club pages: a completed season without box scores or coach codes is an error
+Every season but those of greatest_teams.LEFT_OUT is read on each run; the file is rewritten only when its bytes change.
+The rules are those of build_clubs.py, so ratings, records and finishes equal the club pages: a completed season without box scores or coach codes is an error
 (exit 1, nothing written). Trouble with the current season keeps the old file (a message, exit 0). Missing standings only
 give a warning.
 
@@ -25,7 +25,7 @@ import coach_pages
 import greatest_teams
 from build_onoff import write_if_changed
 from page_data import DATA_DIR, load_games, load_standings
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 
 def build(pg, codes, schedule, cache_dir):
@@ -50,7 +50,8 @@ def main(argv=None):
     ap.add_argument('--out', help='default: greatest_teams.json in the data folder')
     args = ap.parse_args(argv)
     try:
-        loaded = load_games(args.cache_dir, ALL_SEASONS, CURRENT_SEASON, clubs.USECOLS)
+        seasons = [s for s in BOX_SEASONS if s not in greatest_teams.LEFT_OUT]
+        loaded = load_games(args.cache_dir, seasons, CURRENT_SEASON, clubs.USECOLS)
         if not loaded:
             return 0
         payload = build(*loaded, args.cache_dir)

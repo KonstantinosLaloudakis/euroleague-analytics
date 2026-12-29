@@ -1,7 +1,7 @@
 """Rules for Rivalry Notes: shareable all-time facts about a pair of EuroLeague clubs.
 
 All functions take a DataFrame with the ``player_games`` columns (one row per player per game).
-Team facts cover every season in the frame ("since 2007-08"); text uses ``{t:CODE}`` tokens for clubs
+Team facts cover every season in the frame ("since 2000-01"); text uses ``{t:CODE}`` tokens for clubs
 (the page fills in names) and writes dates, scores and numbers out in full.
 """
 import json
@@ -13,9 +13,9 @@ import pandas as pd
 
 import round_hooks
 from player_games import normalize_player_id
-from season_config import FIRST_SEASON, season_label
+from season_config import FIRST_BOX_SEASON, season_label
 
-SINCE = season_label(FIRST_SEASON)
+SINCE = season_label(FIRST_BOX_SEASON)
 
 _MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 _COLUMNS = ['season', 'gamecode', 'date', 'phase', 'round', 'home', 'away', 'home_pts', 'away_pts',
@@ -134,7 +134,7 @@ def _streak_facts(m, a, b):
     if prior >= MIN_SNAPPED_RUN:
         head = f"{_t(w)}'s {_score(last)} win on {fmt_date(last['date'])}"
         if prior == len(m) - 1:
-            # "first win since 2007-08" would read as "since a win in 2007-08"
+            # "first win since 2000-01" would read as "since a win in 2000-01"
             text = (f"{head} was their first in {len(m)} EuroLeague meetings with {_t(loser)} since {SINCE}, "
                     f"ending {_a(prior)} {prior}-game losing streak.")
         else:
@@ -399,7 +399,7 @@ def _last_rows(rows, last):
 
 def _may_predate_data(prev):
     """True when the player's earlier rows reach the first season, so he may have older games we can't see."""
-    return bool(len(prev)) and int(prev['season'].min()) <= FIRST_SEASON
+    return bool(len(prev)) and int(prev['season'].min()) <= FIRST_BOX_SEASON
 
 
 def _first_win_facts(rows, last, a, b, active_ids):

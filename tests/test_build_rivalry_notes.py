@@ -37,7 +37,7 @@ def test_main_writes_every_pair(tmp_path):
     assert _run(tmp_path, glob_) == 0
     data = json.loads((tmp_path / 'out' / 'rivalry_notes.json').read_text(encoding='utf-8'))
     assert data['season'] == CURRENT_SEASON
-    assert data['since'] == '2007-08'
+    assert data['since'] == '2000-01'
     assert sorted(data['pairs']) == ['AAA-BBB', 'AAA-CCC', 'BBB-CCC']
 
 

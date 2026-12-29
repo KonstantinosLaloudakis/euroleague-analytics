@@ -92,7 +92,7 @@ test('renderHubHooks full render', () => {
   assert.ok(html.includes('<span class="hub-hook-year">2009</span>') && html.includes('34 pts 16 reb 1 ast</strong> · '));
   assert.ok(html.includes('>Partizan vs Anadolu Efes</a>'));
   assert.ok(html.includes('replay.html?season=2009&amp;game=7'));
-  assert.ok(html.includes('EuroLeague Analytics · since 2007-08'));
+  assert.ok(html.includes('EuroLeague Analytics · since 2000-01'));
 });
 
 test('phase headings', () => {
@@ -208,4 +208,13 @@ test('the Hot streaks card links to all active 10+ point streaks', () => {
   assert.ok(html.includes('href="' + link + '">All active 10+ point streaks</a>'));
   assert.strictEqual(html.split(link).length, 2);
   assert.ok(!renderHubHooks(Object.assign({}, hooks, { streaks: [] }), day, deps).includes(link));
+});
+
+test('On this day: no Replay link before there is play-by-play, the score stays', () => {
+  const card = season => renderHubHooks({ milestones: [], streaks: [] },
+    { month: 1, day: 5, games: [game(season + 1, 40, { season, team_pts: 90, opp_pts: 80 })], birthdays: [] }, deps);
+  const old = card(2006);
+  assert.ok(!old.includes('replay.html'), old);
+  assert.ok(old.includes('Partizan <span class="hub-hook-score">90\u201380</span> Anadolu Efes'), old);
+  assert.ok(card(2007).includes('replay.html?season=2007&amp;game=7'));
 });

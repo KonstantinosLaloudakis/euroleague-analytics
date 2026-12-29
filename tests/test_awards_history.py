@@ -13,9 +13,8 @@ import awards_history as ah
 import season_config
 
 ROOT = Path(__file__).resolve().parents[1]
-NUMBERS_FROM = 2007
 TEAMS = ('first', 'second')
-SEASONS = [s for s in range(ah.FIRST, max(season_config.COMPLETED_SEASONS) + 1) if s not in ah.NOT_AWARDED]     # over, also before our data
+SEASONS = [s for s in range(ah.FIRST, max(season_config.COMPLETED_SEASONS) + 1) if s not in ah.NOT_AWARDED]     # over
 
 
 def rows():
@@ -109,7 +108,7 @@ def test_a_season_that_is_not_over_may_have_only_some_awards():
 
 def test_players_have_a_game_for_the_club_and_the_surname_of_their_code():
     for season, award, name, code, club, _, _ in rows():
-        if award == 'coach' or season < NUMBERS_FROM:
+        if award == 'coach':
             continue
         df = box(season)
         games = df[(df.player_id == code) & (df.team == club) & (df.minutes > 0)]
@@ -120,23 +119,11 @@ def test_players_have_a_game_for_the_club_and_the_surname_of_their_code():
 
 def test_coaches_have_a_game_for_the_club_and_the_surname_of_their_code():
     for season, award, name, code, club, _, _ in rows():
-        if award != 'coach' or season < NUMBERS_FROM:
+        if award != 'coach':
             continue
         stored = coached(season).get((code, club))
         assert stored, (season, name, code, club)
         assert fold(name).endswith(stored_surname(stored)), (season, name, code)
-
-
-def test_codes_before_our_numbers_have_a_page():
-    for season, award, name, code, *_ in rows():
-        if season >= NUMBERS_FROM or code is None:
-            continue
-        page = ROOT / 'docs/data' / ('coaches' if award == 'coach' else 'careers') / f'{code}.json'
-        data = json.loads(page.read_text(encoding='utf-8'))
-        stored = data['name']
-        # coach pages hold "First Last", career pages "SURNAME, FIRST"
-        surname = fold(stored.split()[-1]) if award == 'coach' else stored_surname(stored)
-        assert fold(name).endswith(surname), (season, award, name, code, stored)
 
 
 def test_the_lavrinovic_brothers_keep_their_own_codes():
@@ -144,8 +131,8 @@ def test_the_lavrinovic_brothers_keep_their_own_codes():
     assert codes == {('Darjus Lavrinovic', 'BWK'), ('Ksystof Lavrinovic', 'BLH')}
 
 
-def test_only_anthony_parker_has_no_page():
-    assert {name for _, _, name, code, *_ in rows() if code is None} == {'Anthony Parker'}
+def test_every_winner_has_a_code():
+    assert not [(season, award, name) for season, award, name, code, *_ in rows() if code is None]
 
 
 def test_names_are_plain_first_last():

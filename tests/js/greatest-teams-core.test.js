@@ -182,3 +182,9 @@ test('placeLine: for the team-season page', () => {
   assert.equal(G.placeLine(null, 'BAR', 2009), null);
   assert.equal(G.placeLine({}, 'BAR', 2009), null);
 });
+
+test('the list from 2001-02 says why 2000-01 is missing', () => {
+  assert.equal(G.leftOutNote({ seasons: [2001, 2025] }),
+    '2000-01 is left out: Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the SuproLeague, so its teams did not face Europe’s full field.');
+  assert.equal(G.leftOutNote({ seasons: [2007, 2025] }), '');
+});

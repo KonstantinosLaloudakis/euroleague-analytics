@@ -1,7 +1,7 @@
 """Rules for the Season Hub round hooks: career milestones and hot streaks.
 
 All functions take a DataFrame with the ``player_games`` columns. Career totals
-cover every season in the frame ("since 2007-08"); streaks and "upcoming"
+cover every season in the frame ("since 2000-01"); streaks and "upcoming"
 only look at the current season.
 """
 import calendar

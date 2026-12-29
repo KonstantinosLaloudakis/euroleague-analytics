@@ -45,7 +45,7 @@ def winners(monkeypatch):
 @pytest.fixture
 def root(tmp_path, monkeypatch, winners):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(ba, 'ALL_SEASONS', [2016, 2018, 2020])
+    monkeypatch.setattr(ba, 'BOX_SEASONS', [2016, 2018, 2020])
     monkeypatch.setattr(ba, 'CURRENT_SEASON', 2020)
     (tmp_path / 'data_cache').mkdir()
     (tmp_path / 'docs' / 'data').mkdir(parents=True)

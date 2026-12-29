@@ -296,5 +296,5 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel };
+    module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay };
 }

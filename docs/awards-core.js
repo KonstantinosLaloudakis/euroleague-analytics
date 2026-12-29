@@ -79,24 +79,24 @@
   const LIST = { mvp: 'pir', first: 'pir', second: 'pir', impact: 'impact', defender: 'def', rising: 'young', scorer: 'pts' };
 
   /* [record and finish, rating] of a winning coach's club. */
-  function coachParts(x) {
+  function coachParts(x, season) {
     if (!x || x.w === undefined) return ['', ''];
     const rating = x.rating === null ? '' : 'rating ' + C.signed(x.rating) + (x.place === null ? '' : ', ' + C.ordinal(x.place) + ' of ' + x.of);
-    return [[C.wl(x.w, x.l), x.finish ? C.finishText(x.finish) : ''].filter(Boolean).join(' \u00b7 '), rating];
+    return [[C.wl(x.w, x.l), x.finish ? C.finishText(x.finish, null, season) : ''].filter(Boolean).join(' \u00b7 '), rating];
   }
 
-  /* The numbers beside a winner as one line; '' when we have none. */
-  function numbers(key, x) {
+  /* The numbers beside a winner as one line; '' when we have none. A coach's finish has the words of his `season`. */
+  function numbers(key, x, season) {
     if (!x) return '';
-    if (key === 'coach') return coachParts(x).filter(Boolean).join(' \u00b7 ');
+    if (key === 'coach') return coachParts(x, season).filter(Boolean).join(' \u00b7 ');
     if (key === 'f4mvp') return x.f4 ? x.pts.toFixed(1) + ' points, ' + x.f4[0].toFixed(1) + ' PIR' + placed(x.f4[1]) : '';
     const list = LIST[key], v = x[list];
     return v ? VALUE[list](v[0]) + placed(v[1]) : '';
   }
 
   /* The same as [first line, second line]; the second is a coach's rating, or the impact of an MVP or All-EuroLeague winner. */
-  function lines(key, x) {
-    if (key === 'coach') return coachParts(x);
+  function lines(key, x, season) {
+    if (key === 'coach') return coachParts(x, season);
     return [numbers(key, x), key === 'mvp' || TEAMS.includes(key) ? numbers('impact', x) : ''];
   }
 

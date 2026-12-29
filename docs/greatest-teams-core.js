@@ -5,6 +5,8 @@
 
   const C = typeof window !== 'undefined' ? window.ClubsCore : require('./clubs-core.js');
 
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SERIES_FINAL };
+
   const PAGE = 'greatest-teams.html';
   const DEFAULTS = { by: 'score', team: null, era: null, a: 'OLY-2011', b: 'PAN-2023', match: false };
   const LAST_OLD = 2015;   // the last season with a Top 16 (clubs.LAST_TOP16)
@@ -128,6 +130,12 @@
   /* This list's first season is its own: build_greatest_teams.py. */
   const sinceOf = data => 'since ' + C.season(data.seasons[0]);
 
+  /* Why the list starts a season after the others: build_greatest_teams.py leaves the season of the split out. */
+  const leftOutNote = data => (data.seasons[0] === K.SERIES_FINAL + 1
+    ? C.season(K.SERIES_FINAL) + ' is left out: Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the SuproLeague, '
+      + 'so its teams did not face Europe\u2019s full field.'
+    : '');
+
   /* What a filtered list's first team is the best of; '' without a filter. */
   function scopeSentence(state, data) {
     if (!state.team && !state.era) return '';
@@ -146,7 +154,7 @@
     return r ? { text: C.ordinal(r.a) + ' of ' + teams.length + ' in Greatest Teams', href: PAGE + '?team=' + encodeURIComponent(team) } : null;
   }
 
-  const api = { LAST_OLD, find, clubs, seasonsOf, switchClub, parseQuery, query, list, surprises, odds, label, matchText, sentence, placeLine };
+  const api = { LAST_OLD, find, clubs, seasonsOf, switchClub, parseQuery, query, list, surprises, odds, label, matchText, sentence, leftOutNote, placeLine };
   if (typeof window !== 'undefined') window.GreatestTeamsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -30,7 +30,8 @@ test('the sections, in the order of the design', async () => {
   assert.deepEqual(at, at.slice().sort((a, b) => a - b));
   assert.match(textOf(p.body), /4 for the title, 2 for a lost final, 1 for a Final Four/);
   assert.match(p.body, /about\.html#greatest-teams/);
-  assert.match(textOf(p.body), /Every finished team-season since 2007-08\./);
+  assert.match(textOf(p.body), /Every finished team-season since 2001-02\./);
+  assert.match(textOf(p.body), /2000-01 is left out: .* SuproLeague, so its teams did not face Europe’s full field\./);
   assert.doesNotMatch(textOf(p.body), /every team of/i);
   assert.doesNotMatch(p.body + list(p) + p.el('gt-top').innerHTML + surprises(p), /undefined|NaN|>null/);
   assert.deepEqual(p.errors, []);
@@ -71,7 +72,7 @@ test('club and era filter the list, keep the all-time place and go into the addr
   const want = built.teams.filter(r => r.t === 'OLY');
   assert.deepEqual(teamLinks(list(p)), keys(want));
   assert.deepEqual([...list(p).matchAll(/<td class="rk">(\d+)</g)].map(m => +m[1]), want.map(r => r.a));
-  assert.match(textOf(p.el('gt-top').innerHTML), /Number one in this list .*No Olympiacos team since 2007-08 ranks higher\./);
+  assert.match(textOf(p.el('gt-top').innerHTML), /Number one in this list .*No Olympiacos team since 2001-02 ranks higher\./);
   choose(p, 'gt-era', 'new');
   assert.deepEqual(teamLinks(list(p)), keys(want.filter(r => r.s >= 2016)));
   assert.deepEqual(p.replaced, ['?team=OLY', '?team=OLY&era=new']);

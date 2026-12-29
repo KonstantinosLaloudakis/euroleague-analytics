@@ -125,7 +125,7 @@ test('Careers, real files: the line for players from before our data, none for a
     const p = await open(PLAYER, '?code=' + code, noExtras(code));
     assert.equal(p.el('hero-honours').hidden, false, code);
     assert.equal(p.el('hero-since').hidden, code === '005929', code);
-    assert.equal(p.el('hero-since').textContent, code === '005929' ? '' : 'Awards since 2004-05, titles since 2007-08', code);
+    assert.equal(p.el('hero-since').textContent, code === '005929' ? '' : 'Awards since 2004-05, titles since 2000-01', code);
     assert.deepEqual(p.errors, [], code);
   }
 });

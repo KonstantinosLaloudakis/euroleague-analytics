@@ -5,6 +5,9 @@
 (function () {
   'use strict';
 
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
+    : { FIRST_BOX_SEASON, seasonLabel, hasReplay };
+
   function escapeHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -89,7 +92,7 @@
     let body = '';
     if (reached.length) body += '<div class="hub-hook-sub">Reached</div>' + lines(reached.map(line));
     if (upcoming.length) body += '<div class="hub-hook-sub">Coming up</div>' + lines(upcoming.map(line));
-    return card('Milestones', body, SITE + ' · since 2007-08');
+    return card('Milestones', body, SITE + ' · since ' + K.seasonLabel(K.FIRST_BOX_SEASON));
   }
 
   function streaksCard(ss, deps) {
@@ -105,15 +108,20 @@
     const names = deps.names || {};
     const nameOf = c => (Object.prototype.hasOwnProperty.call(names, c) && names[c]) || c;
     const hasScore = g => g.team_pts != null && g.opp_pts != null;
+    // the match, linked to its Replay where there is one
+    const match = g => {
+      const text = escapeHtml(nameOf(g.team)) + ' ' +
+        (hasScore(g) ? '<span class="hub-hook-score">' + escapeHtml(g.team_pts) + '\u2013' + escapeHtml(g.opp_pts) + '</span>' : 'vs') + ' ' +
+        escapeHtml(nameOf(g.opp));
+      return K.hasReplay(g.season) ? '<a class="hub-hook-replay" href="replay.html?season=' + encodeURIComponent(g.season) +
+        '&amp;game=' + encodeURIComponent(g.gamecode) + '">' + text + '</a>' : text;
+    };
     const items = (day.games || []).slice(0, MAX_GAMES).map(g =>
       '<span class="hub-hook-year">' + escapeHtml(g.year) + '</span> ' +
       deps.playerLink(g.name, deps.short(g.name), { code: g.player_id }) + ' ' +
       '<strong class="hub-hook-stat">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb) + ' reb ' +
       escapeHtml(g.ast) + ' ast</strong> · ' +
-      '<a class="hub-hook-replay" href="replay.html?season=' + encodeURIComponent(g.season) + '&amp;game=' +
-      encodeURIComponent(g.gamecode) + '">' + escapeHtml(nameOf(g.team)) + ' ' +
-      (hasScore(g) ? '<span class="hub-hook-score">' + escapeHtml(g.team_pts) + '\u2013' + escapeHtml(g.opp_pts) + '</span>' : 'vs') + ' ' +
-      escapeHtml(nameOf(g.opp)) + '</a>');
+      match(g));
     const bds = day.birthdays || [];
     if (bds.length) {
       const shown = bds.slice(0, MAX_BIRTHDAYS).map(b =>

@@ -123,10 +123,11 @@ function controls() {
 }
 
 function intro() {
-  const { bonus } = gt.data;
+  const { bonus } = gt.data, note = G.leftOutNote(gt.data);
   return '<p class="gt-intro">Every finished team-season since ' + C.season(gt.data.seasons[0]) + '. <b>Strength</b> is how many points a game a team was better than the average of the '
     + 'seven best other teams of its season. A bonus for how far it got is added to make the score: ' + bonus.title + ' for the title, ' + bonus.final
     + ' for a lost final, ' + bonus.ff + ' for a Final Four. Gaps under about 2 points mean little. <a href="about.html#greatest-teams">How it works</a></p>'
+    + (note ? '<p class="cl-note gt-left-out">' + esc(note) + '</p>' : '')
     + '<p class="gt-jump"><a class="cl-btn" id="gt-jump" href="#gt-match-h">Who wins? Match any two teams <span aria-hidden="true">&darr;</span></a></p>';
 }
 

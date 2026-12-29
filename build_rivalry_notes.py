@@ -9,7 +9,7 @@ import pandas as pd
 import player_games
 from build_player_pages import CSV_GLOB, _write_if_changed
 from rivalry_notes import build_rivalry_notes, current_teams
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 OUT_PATH = os.path.join('docs', 'data', 'current', 'rivalry_notes.json')
 SCHEDULE_PATH = f'schedule_{CURRENT_SEASON}.json'
@@ -20,7 +20,7 @@ def _dump(obj):
 
 
 def main(csv_glob=CSV_GLOB, out_path=OUT_PATH, schedule_path=SCHEDULE_PATH):
-    paths = player_games.of_seasons(sorted(glob.glob(csv_glob)), ALL_SEASONS)
+    paths = player_games.of_seasons(sorted(glob.glob(csv_glob)), BOX_SEASONS)
     frames = [pd.read_csv(p, dtype=player_games.DTYPES) for p in paths]
     games = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=player_games.COLUMNS)
     teams = current_teams(games, CURRENT_SEASON, schedule_path)

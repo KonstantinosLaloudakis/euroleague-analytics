@@ -17,8 +17,9 @@ the first season whose Top Scorer counts the regular season only, `titles` =
 {player: [[season, club]]} from `numbers_from` on, `names` = theirs, `early` = the players with awards or titles who were
 old enough to have played before `numbers_from` (or have no birth date): their lists here may not be their whole career.
 details.json: per season with numbers, `lists` (the best five of each) and `win` = {award: [numbers]} in the order of the
-rows of `index.json`; a value is [number, place or null] and is left out when we have none. Without a birth date a winner has no `young` number; without any birth dates there is
-no `young` list.
+rows of `index.json`; a value is [number, place or null] and is left out when we have none. Seasons before play-by-play
+have no impact numbers or lists. Without a birth date a winner has no `young` number; without any birth dates there is no
+`young` list.
 """
 import argparse
 import os
@@ -32,7 +33,7 @@ import coaches
 import fetch_birth_dates
 import seasons
 from page_data import DATA_DIR, load_games, load_impact, write_files
-from season_config import ALL_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON
 
 
 def _numbers(award, code, club, lists, played, club_rows, born):
@@ -93,10 +94,10 @@ def build(pg, codes, schedule, cache_dir, data_dir):
             impact = load_impact(s, data_dir, ('code', 'rapm', 'drapm', 'q', 'gp'), ('rapm', 'drapm')) or None
             details[str(s)] = season_details(s, pg[pg['season'] == s], [w for w in winners if w[0] == s], born, impact, names,
                                              {t: r for t, rs in team_rows.items() for r in rs if r['season'] == s})
-    index = {'first': awards_history.FIRST, 'numbers_from': ALL_SEASONS[0],
+    index = {'first': awards_history.FIRST, 'numbers_from': BOX_SEASONS[0],
              'not_awarded': sorted(awards_history.NOT_AWARDED), 'rs_trophy': awards.RS_TROPHY, 'rows': rows, 'titles': titles,
              'names': {c: names[c] for c in titles},
-             'early': awards.early({r['c'] for r in rows if r['c'] and r['a'] != 'coach'} | set(titles), born, ALL_SEASONS[0])}
+             'early': awards.early({r['c'] for r in rows if r['c'] and r['a'] != 'coach'} | set(titles), born, BOX_SEASONS[0])}
     return {'index.json': index, 'details.json': details}
 
 
@@ -107,7 +108,7 @@ def main(argv=None):
     ap.add_argument('--out', help='default: awards/ in the data folder')
     args = ap.parse_args(argv)
     try:
-        loaded = load_games(args.cache_dir, ALL_SEASONS, CURRENT_SEASON, clubs.USECOLS)
+        loaded = load_games(args.cache_dir, BOX_SEASONS, CURRENT_SEASON, clubs.USECOLS)
         if not loaded:
             return 0
         files = build(*loaded, args.cache_dir, args.data_dir)

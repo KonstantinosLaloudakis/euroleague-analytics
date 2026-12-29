@@ -6,7 +6,9 @@
 import numpy as np
 
 import clubs
+import season_formats
 
+LEFT_OUT = {season_formats.SPLIT_EUROPE}    # not Europe's full field: in no row and not in `gap_sd`
 BONUS = {'title': 4, 'final': 2, 'ff': 1}      # by `finish`; judgement, not measured
 OTHERS = 7              # a team is compared with this many of the best other teams of its season
 MIN_GAMES = 5           # games a team of the open season needs to be placed

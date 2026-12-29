@@ -43,7 +43,7 @@ function who(row) {
 /* The numbers beside a winner. Under the first line: impact for MVP and All-EuroLeague winners, a coach's rating. */
 function numbersHtml(row, x) {
   if (row.s < aw.index.numbers_from) return '<div class="aw-nums"><span class="aw-none">before our data</span></div>';
-  const [main, second] = A.lines(row.a, x);
+  const [main, second] = A.lines(row.a, x, row.s);
   return '<div class="aw-nums">' + (main ? '<span>' + esc(main) + '</span>' : '<span class="aw-none">&ndash;</span>')
     + (second ? '<span class="aw-second">' + esc(second) + '</span>' : '') + '</div>';
 }
@@ -128,11 +128,14 @@ const NOTES = {
   coach: 'Record and finish are the club&rsquo;s whole season. ' + RATING_NOTE,
 };
 
+const WITH_IMPACT = ['mvp', 'all', 'defender'];   // the tabs that show impact, which starts with play-by-play
+
 function awardTab(key) {
   const headline = key === 'mvp' ? A.headline(aw.rows.mvp) : '';
+  const impactFrom = WITH_IMPACT.includes(key) && aw.index.numbers_from < FIRST_PBP_SEASON ? ' Impact starts in ' + C.season(FIRST_PBP_SEASON) + '.' : '';
   return (headline ? '<p class="aw-headline">' + esc(headline) + '</p>' : '')
     + (key === 'mvp' || key === 'all' ? '<p class="cl-lead aw-voters">' + VOTERS + '</p>' : '')
-    + '<p class="cl-lead">' + (typeof NOTES[key] === 'function' ? NOTES[key]() : NOTES[key]) + '</p>' + seasonList(key);
+    + '<p class="cl-lead">' + (typeof NOTES[key] === 'function' ? NOTES[key]() : NOTES[key]) + impactFrom + '</p>' + seasonList(key);
 }
 
 /* ── Most honours ─────────────────────────────────────────────── */

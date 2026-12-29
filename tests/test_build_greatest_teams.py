@@ -27,7 +27,7 @@ def final_four(season, first):
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(bg, 'ALL_SEASONS', [2016, 2017, 2018, 2020])
+    monkeypatch.setattr(bg, 'BOX_SEASONS', [2016, 2017, 2018, 2020])
     monkeypatch.setattr(bg, 'CURRENT_SEASON', 2020)
     (tmp_path / 'data_cache').mkdir()
     (tmp_path / 'docs' / 'data').mkdir(parents=True)
@@ -188,10 +188,10 @@ def test_the_list_the_design_was_approved_with(built):
     teams = [r for r in built['teams'] if r['s'] <= 2025]
     place = {(r['t'], r['s']): i for i, r in enumerate(teams, 1)}
     top = [('BAR', 2009, 8.8, 12.8), ('MAD', 2013, 8.7, 10.7), ('MAD', 2014, 6.4, 10.4), ('CSK', 2007, 6.2, 10.2),
-           ('OLY', 2025, 4.7, 8.7), ('CSK', 2015, 4.1, 8.1), ('IST', 2020, 3.8, 7.8), ('BAR', 2008, 6.7, 7.7),
-           ('CSK', 2011, 5.6, 7.6), ('PAN', 2010, 3.2, 7.2)]
+           ('TEL', 2004, 5.8, 9.8), ('CSK', 2006, 7.7, 9.7), ('OLY', 2025, 4.7, 8.7), ('CSK', 2015, 4.1, 8.1),
+           ('PAN', 2006, 4.0, 8.0), ('CSK', 2005, 4.0, 8.0)]
     assert [(r['t'], r['s']) for r in teams[:10]] == [(t, s) for t, s, _, _ in top]
     for r, (_, _, st, sc) in zip(teams, top):
         assert (r['st'], r['sc']) == (pytest.approx(st, abs=0.06), pytest.approx(sc, abs=0.06)), r
     assert (teams[0]['w'], teams[0]['l'], teams[0]['f']) == (20, 2, 'title')
-    assert [place[k] for k in (('PAN', 2008), ('OLY', 2012), ('OLY', 2011), ('IST', 2019))] == [24, 39, 56, 23]
+    assert [place[k] for k in (('PAN', 2008), ('OLY', 2012), ('OLY', 2011), ('IST', 2019))] == [30, 52, 72, 29]

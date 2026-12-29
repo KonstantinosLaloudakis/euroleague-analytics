@@ -115,3 +115,10 @@ test('most honours: on an equal total the MVPs decide first', () => {
   const index = { rows: [row(2020, 'first', 'A', 'AAA, A'), row(2019, 'mvp', 'Z', 'ZZZ, Z')], titles: {}, names: {} };
   assert.deepEqual(A.mostHonours(index).map(p => p.code), ['Z', 'A']);
 });
+
+test('a finish of the season without a Final Four has that season’s words', () => {
+  const x = finish => ({ w: 3, l: 2, finish, rating: null, place: null, of: 24 });
+  assert.equal(A.numbers('coach', x('ff'), 2000), '3–2 · Semifinals');
+  assert.deepEqual(A.lines('coach', x('ts'), 2000), ['3–2 · Round of 16', '']);
+  assert.deepEqual(A.lines('coach', x('ff'), 2004), ['3–2 · Final Four', '']);
+});
