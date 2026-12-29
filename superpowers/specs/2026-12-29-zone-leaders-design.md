@@ -15,7 +15,7 @@ part of the court, in one season or over a career, with the luck range beside it
 | **Seasons:** listed in 2025-26 | 159 | 89 | 47 | 116 |
 | "Beyond chance" per finished season, average | 5.1 | 0.3 | 0.0 | 0.3 |
 | From one season to the next (correlation) | 0.51 | 0.21 | 0.14 | 0.24 |
-| Five most accurate of a season: points of FG% above the league, then the season after | 14.6, then 8.8 | 15.7, then 6.3 | 13.5, then 4.1 | 11.2, then 4.0 |
+| Five most accurate of a season: points of FG% above the league, then the season after (those listed again) | 14.6, then 8.8 | 15.7, then 6.3 | 13.5, then 4.1 | 11.2, then 4.0 |
 | **Careers:** listed | 299 | 199 | 109 | 188 |
 | Careers marked "Beyond chance" (above the league) | 104 (63) | 23 (19) | 1 (1) | 17 (12) |
 | Odd against even seasons (correlation) | 0.75 | 0.38 | 0.28 | 0.45 |
@@ -23,7 +23,8 @@ part of the court, in one season or over a career, with the luck range beside it
 - **Careers show real skill in three of the four zones.** In the corner nearly everything can be luck: the shots are too few.
 - **One season separates players only near the basket.** For the other zones a season's accuracy list is mostly luck. How many a player makes repeats a little better there (0.36 to 0.46, corner 0.16).
 - **Arenas record twos differently.** At the 1.5 m line used on the page today, even visiting teams' accuracy depends on the arena (about 5 points of FG%, and it comes back the next season). With close shots up to 3 m,
-  compared with the league's plain accuracy in that zone, it falls to about 2.4, and a player's home and away figures agree far better (correlation 0.65 instead of 0.15).
+  compared with the league's plain accuracy in that zone, it falls to about 2.4. A player's home and away figures then agree far better (correlation 0.65 instead of 0.15), partly for that reason and partly because plain
+  accuracy also shows who gets the easiest shots.
 
 Examples, careers: Donta Hall 77.0% close (league 60.1), Walter Tavares 72.4%; Trajan Langdon 51.2% on long twos (37.8), Jaycee Carroll 48.6%; Jon Diebler 58.3% from the corner (41.4); Alec Peters 44.6% on other
 threes (35.5), while Sergio Llull has made the most of them, 641, at 32.1%.
@@ -45,7 +46,7 @@ threes (35.5), while Sergio Llull has made the most of them, 641, at 32.1%.
   "More columns".
 - **A season opens sorted by most made; careers open sorted by accuracy against the league.**
 - **Line above the list,** as today: how many are outside their luck range, how many luck alone would put there, how many are marked. In a season also: "The five most accurate of a season were 11.2 points above the league on
-  average, and 4.0 the season after."
+  average, and those listed again 4.0 the season after."
 - **Note below:** what the zone is, in metres; the minimum; "This says how often he scores from there, not how hard his shots were. Dunks and layups count as close twos, so big men lead that list."
 - The names are "Close twos" and "Long twos", not "rim" and "mid-range": those words mean another distance on this page (1.5 m) and stay as they are.
 - Season without shots or without qualifiers: today's sentences. Zone file missing: one line, and "Anywhere" still works.
