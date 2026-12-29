@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **How the Game Changed** (2026-12-29, branch `feat/how-the-game-changed`, merge to come): `how-the-game-changed.html`, last in the
+- **How the Game Changed** (2026-12-29, branch `feat/how-the-game-changed`, published 2026-12-29): `how-the-game-changed.html`, last in the
   Season menu: seven findings with charts on how the league's averages moved since 2000-01, then a table of every season's
   averages. `league_history.py` / `build_league_history.py` write `docs/data/league_history.json`.
   Spec: `superpowers/specs/2026-12-29-how-the-game-changed-design.md`.
