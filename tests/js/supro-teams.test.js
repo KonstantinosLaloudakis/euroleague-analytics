@@ -181,3 +181,21 @@ test('the old notes on the split link to the SuproLeague\'s season, and are plai
     assert.deepEqual([with2.errors, plain.errors], [[], []]);
   }
 });
+
+test('the records card of a club page says that a run begins in the SuproLeague, and marks one wholly in it', async () => {
+  // the two runs are set here: a longer run of this season could take the place of the real one
+  const g = (season, gamecode, date) => ({ season, gamecode, date });
+  const club = data('clubs/TEL.json');
+  const records = Object.assign({}, club.records, {
+    win_run: { n: 12, from: g(2000, 1140, '2001-02-15'), to: g(2001, 3, '2001-10-11') },
+    loss_run: { n: 4, from: g(2000, 1018, '2000-10-26'), to: g(2000, 1050, '2000-11-16') },
+  });
+  const p = await clubs('?team=TEL', { 'clubs/TEL.json': Object.assign({}, club, { records }) });
+  const run = label => p.body.split('<span class="what">' + label + '</span>')[1].split('</li>')[0];
+  assert.match(run('Longest winning run'), /15 Feb 2001 to 11 Oct 2001, begins in the SuproLeague<\/span>/);
+  assert.doesNotMatch(run('Longest winning run'), /supro-mark/);
+  assert.match(run('Longest losing run'), /26 Oct 2000 to 16 Nov 2000 <abbr class="supro-mark" title="SuproLeague">S<\/abbr><\/span>/);
+  assert.doesNotMatch(run('Longest losing run'), /begins in/);
+  assert.match(p.body, /S = SuproLeague\./);
+  assert.deepEqual(p.errors, []);
+});
