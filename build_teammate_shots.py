@@ -1,19 +1,21 @@
-"""Build the data of "Better shots for teammates" (the career card on the On/Off page).
+"""Build the data of the career card on the On/Off page: "Better shots for teammates" and "Opponents' shots with him on
+court", from one reading of a season.
 
 Reads:  data_cache/pbp_lineups_{S}.csv, data/shot_data_{S}_{S}.csv, data_cache/player_games_{S}.csv,
         docs/data/shots/index.json (constants), docs/data/current/player_index.json
-Writes: data_cache/teammate_shots_{S}.json (a season's totals, committed) and docs/data/teammate_shots.json
+Writes: data_cache/teammate_shots_{S}.json and data_cache/shots_allowed_{S}.json (a season's totals, committed),
+        docs/data/teammate_shots.json, and shots_allowed.json beside it
 
   python build_teammate_shots.py                        # the current season's totals; the others are read
   python build_teammate_shots.py --all --lineups DIR    # every season (local; DIR = where pbp_lineups_{S}.csv are)
 
 --all is needed after build_lineups.py --all, build_shot_quality.py --all, a change of the garbage-time rule or of the
-method. Numbers in teammate_shots.py. Files are rewritten only when their bytes change. A completed season without
-totals (--all: without its lineups, shots or box scores) stops the run (exit 1, nothing written). Trouble with the
-current season, also shots of under 80% of its box-score games or under 80% of its shots matched to ten players, keeps
-the old files (a message, exit 0). Before its first game it is left out.
+method. Numbers in teammate_shots.py and shots_allowed.py. Files are rewritten only when their bytes change. A
+completed season without either of its totals (--all: without its lineups, shots or box scores) stops the run (exit 1,
+nothing written). Trouble with the current season, also shots of under 80% of its box-score games or under 80% of its
+shots matched to ten players, keeps the old files of both (a message, exit 0). Before its first game it is left out.
 
-A season's totals
+A season's totals (teammate_shots_{S}.json)
   season   starting year
   players  {code: name, clubs {CODE: on and off = teammates' shots with him on court and without, g = games, w, and
            per measure [a, v]: q expected points, rim, three, k = points above expected}}; only club-seasons with 150+
@@ -33,6 +35,19 @@ teammate_shots.json
            season_r {quality, new_club, making} [r, pairs] between a player's consecutive seasons (club-seasons of
            300+ and 300+); fade {n, players, then, now, again, all_above}: the seasons of players whose career before
            was listed and above its luck range (and, all_above, the share above 0 for every listed career)
+
+shots_allowed_{S}.json
+  season, players as above, with on and off = opponents' shots with him on court and without, and the measures p =
+  points, q, rim
+
+shots_allowed.json
+  season, listed, min as above, for the opponents' shots
+  players  {code: on, off, pts, q, rim}: each [with him less without, luck alone (+-)], pts and q per 50 opponents'
+           shots, rim per 100 of them; a third element 1 where the measure is beyond chance
+  marked   {pts, q, rim: [[code, "SURNAME, FIRST", 1 more or -1 fewer]] by name}
+  check    completed seasons only: from, to, listed, and pts, q, rim, each {marked, up, spread = real spread between
+           listed players, season_r [r, pairs] between consecutive club-seasons of 300+ and 300+, halves [r, players]:
+           careers of odd against even seasons, for players listed in both}
 """
 import argparse
 import json
@@ -47,6 +62,7 @@ import build_shot_quality
 import clubs
 import coach_pages
 import garbage_time
+import shots_allowed
 import teammate_shots
 from build_onoff import load_name_fallback, write_if_changed
 from player_games import DTYPES
@@ -65,12 +81,16 @@ def totals_path(season, cache_dir):
     return os.path.join(cache_dir, f'teammate_shots_{season}.json')
 
 
-def load_totals(seasons, cache_dir):
+def allowed_path(season, cache_dir):
+    return os.path.join(cache_dir, f'shots_allowed_{season}.json')
+
+
+def load_totals(seasons, cache_dir, path=totals_path):
     """{season: players} of the stored totals that can be read."""
     out = {}
     for season in seasons:
         try:
-            with open(totals_path(season, cache_dir), encoding='utf-8') as f:
+            with open(path(season, cache_dir), encoding='utf-8') as f:
                 out[season] = json.load(f)['players']
         except (OSError, ValueError, KeyError, TypeError):
             pass
@@ -91,7 +111,8 @@ def lineups_path(season, lineups_dir):
 
 
 def build_season(season, cache_dir, lineups_dir, root, constants):
-    """(players of the season's totals, match counts); a string that says why when a source is missing."""
+    """(players of the teammates' totals, players of the opponents' totals, match counts); a string that says why when a
+    source is missing."""
     path = lineups_path(season, lineups_dir)
     if not os.path.exists(path):
         return f'no lineup file ({path})'
@@ -110,7 +131,7 @@ def build_season(season, cache_dir, lineups_dir, root, constants):
         return f'lineup file lacks {", ".join(lacking)} ({path})'
     lineups.attrs['season'] = season
     matched, count = teammate_shots.match(shots, lineups, box, load_name_fallback(PLAYER_INDEX),
-                                          garbage_time.model_wp())
+                                          garbage_time.model_wp(), sides=True)
     if season == CURRENT_SEASON and count['matched'] < NEEDED * max(count['shots'], 1):
         return f"only {count['matched']} of {count['shots']} shots matched to ten players"
     if season == CURRENT_SEASON:
@@ -120,8 +141,9 @@ def build_season(season, cache_dir, lineups_dir, root, constants):
             return f'shots of only {len(shot)} of {len(games)} games'
     ordered = box.sort_values(['date', 'gamecode'], kind='stable')
     names = dict(zip(ordered['player_id'].astype(str).str.strip(), ordered['player_name']))
-    totals = teammate_shots.club_seasons(matched)
-    return {code: {'name': names.get(code, code), 'clubs': totals[code]} for code in sorted(totals)}, count
+    mine, theirs = ({code: {'name': names.get(code, code), 'clubs': totals[code]} for code in sorted(totals)}
+                    for totals in (teammate_shots.club_seasons(matched), shots_allowed.club_seasons(matched)))
+    return mine, theirs, count
 
 
 def try_season(*args):
@@ -140,7 +162,7 @@ def not_started(cache_dir, lineups_dir):
     except Exception:
         return False
     return (box is None and not os.path.exists(lineups_path(CURRENT_SEASON, lineups_dir))
-            and not os.path.exists(totals_path(CURRENT_SEASON, cache_dir)))
+            and not any(os.path.exists(p(CURRENT_SEASON, cache_dir)) for p in (totals_path, allowed_path)))
 
 
 def open_season(cache_dir):
@@ -173,11 +195,15 @@ def main(argv=None):
     else:
         results = dict(zip(build, map(try_season, build, *rest)))
 
-    built = {s: r[0] for s, r in results.items() if not isinstance(r, str)}
+    paths = (totals_path, allowed_path)
+    built = [{s: r[i] for s, r in results.items() if not isinstance(r, str)} for i in range(len(paths))]
     failed = {s: r for s, r in results.items() if isinstance(r, str)}
-    stored = load_totals([s for s in seasons if s not in results], args.cache_dir)
-    failed.update({s: f'no totals ({totals_path(s, args.cache_dir)})'
-                   for s in seasons if s not in results and s not in stored})
+    read = [s for s in seasons if s not in results]
+    stored = [load_totals(read, args.cache_dir, path) for path in paths]
+    for path, have in zip(paths, stored):
+        for s in read:
+            if s not in have:
+                failed.setdefault(s, f'no totals ({path(s, args.cache_dir)})')
     broken = sorted(s for s in failed if s != CURRENT_SEASON)
     if broken:
         for s in broken:
@@ -187,9 +213,10 @@ def main(argv=None):
         print(f'{CURRENT_SEASON}: {failed[CURRENT_SEASON]}; old files kept')
         return 0
     try:
-        totals = {**stored, **built}
-        opened = open_season(args.cache_dir) if CURRENT_SEASON in totals else None
-        payload = teammate_shots.payload(totals, open_season=opened)
+        totals = [{**old, **new} for old, new in zip(stored, built)]
+        opened = open_season(args.cache_dir) if CURRENT_SEASON in totals[0] else None
+        payload, allowed = (module.payload(t, open_season=opened)
+                            for module, t in zip((teammate_shots, shots_allowed), totals))
     except Exception as e:
         if CURRENT_SEASON not in seasons:
             raise
@@ -197,16 +224,22 @@ def main(argv=None):
         print(f'{CURRENT_SEASON}: {type(e).__name__}: {e}; old files kept')
         return 0
     written = 0
-    for season, players in sorted(built.items()):
-        written += write_if_changed(totals_path(season, args.cache_dir), {'season': season, 'players': players})
+    for path, new in zip(paths, built):
+        for season, players in sorted(new.items()):
+            written += write_if_changed(path(season, args.cache_dir), {'season': season, 'players': players})
     os.makedirs(os.path.dirname(args.out) or '.', exist_ok=True)
+    allowed_out = os.path.join(os.path.dirname(args.out), 'shots_allowed.json')
     written += write_if_changed(args.out, payload)
+    written += write_if_changed(allowed_out, allowed)
     for season, r in sorted(results.items()):
-        c = r[1]
+        c = r[2]
         print(f"{season}: {c['matched']} of {c['shots']} shots matched ({c['matched'] / max(c['shots'], 1):.1%}); "
               f"no lineup row {c['no_row']}, no two fives {c['no_lineup']}, a name without a code "
               f"{c['no_code']}; garbage time {c['garbage']}")
-    print(f"{payload['listed']} players, {len(payload['marked'])} marked; {written} file(s) changed")
+    by_measure = ', '.join(f'{m} {len(found)}' for m, found in allowed['marked'].items())
+    print(f"{os.path.basename(args.out)}: {payload['listed']} players, {len(payload['marked'])} marked; "
+          f"{os.path.basename(allowed_out)}: {allowed['listed']} players, marked {by_measure}; "
+          f"{written} file(s) changed")
     return 0
 
 

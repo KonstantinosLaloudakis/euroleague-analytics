@@ -7,21 +7,24 @@ import pytest
 
 import build_shot_quality
 import build_teammate_shots as bt
+import shots_allowed
 import teammate_shots
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 DATA = os.path.join(ROOT, 'docs', 'data', 'teammate_shots.json')
+ALLOWED = os.path.join(ROOT, 'docs', 'data', 'shots_allowed.json')
 
 HOME = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
 AWAY = ['V1', 'V2', 'V3', 'V4', 'V5']
 
 
 def _write(tmp_path, season, gcs=(1, 2), lineups=True, box=True, shots=True, unmatched=(), lost=0, shotless=(),
-           decided=False):
+           decided=False, away=False):
     """Each game: H2 takes four twos, with H1 on court for two of them (a rim shot each) and H6 for the other two.
     Games of `unmatched` have no lineup rows, nor have the first `lost` shots; games of `shotless` are not in the shot
-    file. `decided`: every game gets a fifth shot, 80 points ahead in the last quarter."""
+    file. `decided`: every game gets a fifth shot, 80 points ahead in the last quarter. `away`: V2 takes four twos too, H1
+    on court for two of them."""
     plays, shot_rows, box_rows = [], [], []
     for gc in gcs:
         for n, on in enumerate((True, False, True, False) + ((False,) if decided else ())):
@@ -35,6 +38,16 @@ def _write(tmp_path, season, gcs=(1, 2), lineups=True, box=True, shots=True, unm
                     plays[-1]['POINTS_A'] = 80
             shot_rows.append({'Gamecode': gc, 'NUM_ANOT': n, 'ID_ACTION': '2FGM', 'ID_PLAYER': 'PH2', 'TEAM': 'HOM',
                               'PLAYER': 'H2, A', 'COORD_X': 0 if on else 300, 'COORD_Y': 50 if on else 300})
+        for n, on in enumerate((True, False, True, False) if away else ()):
+            five = ['H1' if on else 'H6', 'H2', 'H3', 'H4', 'H5']
+            if gc not in unmatched:
+                plays.append({'Gamecode': gc, 'NUMBEROFPLAY': 10 + n, 'PLAYTYPE': '2FGM', 'PLAYER_ID': 'PV2',
+                              'PLAYER': 'V2, A', 'CODETEAM': 'AWY', 'Lineup_HOM': str([f'{c}, A' for c in five]),
+                              'Lineup_AWY': str([f'{c}, A' for c in AWAY]), 'POINTS_A': 8, 'POINTS_B': 2 * (n + 1),
+                              'PERIOD': 2, 'MARKERTIME': f'0{9 - n}:00'})
+            shot_rows.append({'Gamecode': gc, 'NUM_ANOT': 10 + n, 'ID_ACTION': '2FGM', 'ID_PLAYER': 'PV2',
+                              'TEAM': 'AWY', 'PLAYER': 'V2, A', 'COORD_X': 0 if on else 300,
+                              'COORD_Y': 50 if on else 300})
         for team, opp, home, players, pts in (('HOM', 'AWY', True, HOME, 8), ('AWY', 'HOM', False, AWAY, 0)):
             for c in players:
                 row = {k: 0 for k in bt.BOX_COLUMNS}
@@ -78,8 +91,13 @@ def total(world, s):
     return world / f'teammate_shots_{s}.json'
 
 
+def allowed(world, s):
+    return world / f'shots_allowed_{s}.json'
+
+
 def snapshot(world):
-    files = [world / 'out.json'] + [total(world, s) for s in (2013, 2014, 2015)]
+    files = [world / 'out.json', world / 'shots_allowed.json']
+    files += [f(world, s) for f in (total, allowed) for s in (2013, 2014, 2015)]
     return {f.name: (f.read_bytes(), os.stat(f).st_mtime_ns) for f in files if f.exists()}
 
 
@@ -190,10 +208,10 @@ def test_a_completed_season_without_its_sources_writes_nothing(world, capsys, mo
     else:
         real = teammate_shots.match
 
-        def boom(shots, lineups, *a):
+        def boom(shots, lineups, *a, **k):
             if str(lineups.attrs.get('season')) == '2013':
                 raise RuntimeError('boom')
-            return real(shots, lineups, *a)
+            return real(shots, lineups, *a, **k)
         monkeypatch.setattr(bt.teammate_shots, 'match', boom)
     before = snapshot(world)
     _write(world, 2015, gcs=(1, 2, 3))
@@ -232,6 +250,61 @@ def test_box_scores_without_lineups_or_totals_are_trouble_not_a_season_to_come(w
     assert 'no lineup file' in capsys.readouterr().out and snapshot(world) == before
 
 
+# ── Opponents' shots ──
+
+@pytest.fixture
+def both(world):
+    for s in (2013, 2014, 2015):
+        _write(world, s, away=True)
+    return world
+
+
+def test_all_writes_both_totals_and_both_files(both, capsys):
+    assert run(both, '--all') == 0
+    season = read(allowed(both, 2013))
+    assert season['season'] == 2013
+    h1 = season['players']['H1']
+    assert h1['name'] == 'H1, A' and list(h1['clubs']['HOM']) == ['on', 'off', 'g', 'w', 'p', 'q', 'rim']
+    assert (h1['clubs']['HOM']['on'], h1['clubs']['HOM']['off']) == (4, 4)
+    out = read(both / 'shots_allowed.json')
+    p = out['players']['H1']
+    assert out['season'] == 2015 and (p['on'], p['off']) == (12, 12) and p['rim'][0] == 100.0 and p['q'][0] > 0
+    assert out['check']['to'] == 2014
+    mine = read(both / 'out.json')['players']['H1']
+    assert (mine['on'], mine['off']) == (12, 12)                # the opponents' shots are not his teammates'
+    said = capsys.readouterr().out
+    assert 'out.json' in said and 'shots_allowed.json' in said and '8 file(s) changed' in said
+
+
+@pytest.mark.parametrize('break_it', ['no lineups', 'few matched', 'unforeseen later'])
+def test_current_season_trouble_keeps_all_four_files(both, capsys, monkeypatch, break_it):
+    run(both, '--all')
+    before = snapshot(both)
+    assert {'out.json', 'shots_allowed.json', 'teammate_shots_2015.json', 'shots_allowed_2015.json'} <= set(before)
+    _write(both, 2015, gcs=(1, 2, 3, 4), away=True, unmatched=(3, 4) if break_it == 'few matched' else ())
+    if break_it == 'no lineups':
+        os.remove(both / 'pbp_lineups_2015.csv')
+    elif break_it == 'unforeseen later':
+        def boom(*a, **k):
+            raise RuntimeError('boom')
+        monkeypatch.setattr(bt.shots_allowed, 'payload', boom)
+    assert run(both) == 0
+    assert 'old files kept' in capsys.readouterr().out
+    assert snapshot(both) == before
+
+
+@pytest.mark.parametrize('lose', [total, allowed])
+def test_a_completed_season_without_allowed_totals_stops_the_run(both, capsys, lose):
+    run(both, '--all')
+    os.remove(lose(both, 2013))
+    before = snapshot(both)
+    _write(both, 2015, gcs=(1, 2, 3), away=True)
+    assert run(both) == 1
+    err = capsys.readouterr().err
+    assert '2013' in err and lose(both, 2013).name in err
+    assert snapshot(both) == before
+
+
 # ── The committed data ──
 
 def test_the_committed_files_hang_together():
@@ -257,3 +330,21 @@ def test_the_committed_file_is_what_the_committed_totals_give():
     totals = {s: t for s, t in totals.items() if s <= out['season']}
     open_season = None if out['check']['to'] == out['season'] else out['season']
     assert teammate_shots.payload(totals, open_season) == out
+
+
+def test_the_committed_allowed_file_is_what_its_totals_give():
+    with open(ALLOWED, encoding='utf-8') as f:
+        out = json.load(f)
+    totals = bt.load_totals(ALL_SEASONS, os.path.join(ROOT, 'data_cache'), bt.allowed_path)
+    assert all(s in totals for s in ALL_SEASONS if s < CURRENT_SEASON)
+    totals = {s: t for s, t in totals.items() if s <= out['season']}
+    open_season = None if out['check']['to'] == out['season'] else out['season']
+    assert shots_allowed.payload(totals, open_season) == out
+
+
+def test_the_workflow_commits_the_new_totals():
+    with open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8') as f:
+        assert 'data_cache/shots_allowed_*.json' in f.read()
+    with open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8') as f:
+        src = f.read()
+    assert 'docs/data/shots_allowed.json' in src[src.index('PHASE 5: GIT AUTOMATION'):]

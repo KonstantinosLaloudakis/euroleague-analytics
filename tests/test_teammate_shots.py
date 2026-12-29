@@ -112,6 +112,13 @@ def test_the_order_of_the_rows_does_not_matter(small):
     assert ts.club_seasons(frame.sample(frac=1, random_state=1)) == ts.club_seasons(frame)
 
 
+def test_points_are_a_measure_that_can_be_asked_for(small):
+    frame = shots([(1, 'X', True, 1.0, 'rim', 3), (1, 'X', False, 1.0, 'mid', 1)])
+    t = of(ts.club_seasons(frame, measures=('p', 'rim')))
+    assert list(t) == ['on', 'off', 'g', 'w', 'p', 'rim'] and t['p'][0] == pytest.approx(1.0)
+    assert list(of(ts.club_seasons(frame))) == ['on', 'off', 'g', 'w', 'q', 'rim', 'three', 'k']
+
+
 # ── Careers ──
 
 def line(on=2000, off=2000, w=800.0, q=16.0, v=4.0, rim=8.0, three=-2.4, k=0.0, g=30):
