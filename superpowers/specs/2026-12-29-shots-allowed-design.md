@@ -43,7 +43,7 @@ Below the teammates' part, in the same box, with its own title. It follows the p
   - "Opponents score **3.9 points fewer** per 50 shots" · luck alone: about ±1.9 · `Beyond chance`
   - "Their shots are worth **0.8 expected points less** per 50 shots, from where they are taken" · ±0.4 · `Beyond chance`
   - "**3.3 fewer** of every 100 shots are at the rim" · ±1.1 · `Beyond chance`
-- **A line that is not marked** says "This could be luck." inside its range; outside it, the sentence the teammates' part uses for that case.
+- **A line that is not marked** says "This could be luck." inside its range; outside it without a mark, one sentence below the three lines: "A difference outside its luck range is not always marked 'Beyond chance': among N players about 1 in 20 land outside by luck alone, so only the clearest cases are." (changed after review, so that it does not read as part of the third line).
 - "Based on 11,557 opponent shots with him on court and 8,360 without."
 - **Fold-out** "Players marked Beyond chance": three short lists by name, one per measure, split into fewer and more. No numbers and no order by size.
 - **Note:** "Each opposing shooter is compared with himself, in the same season, with this player on court and without him. Free throws, turnovers and rebounds are not counted. A player cannot be fully told

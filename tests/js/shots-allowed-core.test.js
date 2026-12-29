@@ -14,7 +14,8 @@ const file = (players, over) => Object.assign({
 }, over);
 const model = over => Core.model(file({ T: player(over) }), 'T');
 const words = m => m.lines.map(l => l.before + l.strong + l.after);
-const OUTSIDE = 'That is outside the luck range, but among 376 players about 1 in 20 land outside by luck alone, so only the clearest cases are marked.';
+const OUTSIDE = 'A difference outside its luck range is not always marked "Beyond chance": among 376 players about 1 in 20 land outside by luck '
+  + 'alone, so only the clearest cases are.';
 
 test('Tavares: three lines in words, three ranges, three chips, no excuse', () => {
   const m = model({});

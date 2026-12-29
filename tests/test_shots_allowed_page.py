@@ -23,7 +23,7 @@ def _raw():
 
 
 def about_section():
-    text = re.sub(r"<[^>]+>", " ", _raw()).replace("&rsquo;", "’").replace("&ndash;", "–").replace("&plusmn;", "±")
+    text = re.sub(r"<[^>]+>", " ", _raw()).replace("&rsquo;", "’").replace("&ndash;", "–").replace("&plusmn;", "±").replace("&mdash;", "—")
     return " ".join(text.split())
 
 
@@ -32,6 +32,15 @@ def test_the_core_loads_before_the_page_script():
     assert html.index('src="shots-allowed-core.js"') < html.index('src="onoff.js"')
     assert "data/shots_allowed.json" in _read("onoff.js")
     assert f"const SEASON_MIN = {teammate_shots.MIN_SHOTS};" in _read("shots-allowed-core.js")
+
+
+def test_the_outside_sentence_stands_apart_from_the_third_line():
+    # .tm-say comes later in the file with its own top margin: one class would lose to it
+    assert re.search(r"\.tm-say\.tm-outside \{ margin-top: \d+px; \}", _read("onoff.html"))
+
+
+def test_about_lists_use_the_dash_entity():
+    assert "—" not in _raw()
 
 
 def test_neither_card_nor_about_uses_the_forbidden_words():

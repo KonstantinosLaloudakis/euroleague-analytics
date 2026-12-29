@@ -55,8 +55,8 @@
       listed: true,
       sub: 'Career, all seasons since 2007-08. Garbage time is always left out.',
       lines,
-      outside: lines.some(l => !l.beyond && !l.say) ? `That is outside the luck range, but among ${file.listed} players about 1 in 20 `
-        + 'land outside by luck alone, so only the clearest cases are marked.' : null,
+      outside: lines.some(l => !l.beyond && !l.say) ? 'A difference outside its luck range is not always marked "Beyond chance": '
+        + `among ${file.listed} players about 1 in 20 land outside by luck alone, so only the clearest cases are.` : null,
       based: `Based on ${thousands(e.on)} opponent shots with him on court and ${thousands(e.off)} without.`,
       note: NOTE,
     };
