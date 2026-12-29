@@ -73,10 +73,7 @@ function priorBand() {
 
 /* ── 1. Header and cards ───────────────────────────────────────────────── */
 function setTitle() {
-    const lg = _pace.league;
-    const cur = leagueRow(_latest);
-    const faster = cur && lg.every(r => r.pace <= cur.pace);
-    setHTML('pace-title', faster ? 'EuroLeague is playing faster than ever' : 'EuroLeague pace, season by season');
+    setHTML('pace-title', esc(PaceCore.headline(_pace.league, _latest)));
 }
 
 function renderCards() {

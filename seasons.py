@@ -17,6 +17,7 @@ from coach_pages import STAGES
 
 LEADERS = ['pts', 'reb', 'ast', 'stl', 'blk', 'pir']        # per game; `impact` comes with them
 EXPELLED = 'expelled'
+DECIMALS = 5        # of the trend numbers, as in the league history: rounded here and again on the page they could differ
 
 
 def _rating(r):
@@ -221,10 +222,9 @@ def trend(season, pace_league, pg, totals):
 
     def points(s):
         v = pace.get(s, {}).get('pts_per_game')
-        return round(float(scored[s]), 2) if v is None and s in scored else v
+        return round(float(scored[s]), DECIMALS) if v is None and s in scored else v
     tried, whole = _shots(games, totals)
-    # 5 decimals, as in the league history: rounding to 1 here and again on the page could differ from it
-    share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), 5)
+    share = {int(s): round(float(100 * r['fg3a'] / (r['fg2a'] + r['fg3a'])), DECIMALS)
              for s, r in tried[whole].groupby(level='season').sum().iterrows() if r['fg2a'] + r['fg3a'] > 0}
 
     def change(value):

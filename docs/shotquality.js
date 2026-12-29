@@ -311,7 +311,7 @@ function leagueView(clock) {
   const rimPct = v => (v * 100).toFixed(0) + '%';
   const rimNote = rim.length > 1
     ? ' The rim share runs from ' + rimPct(rim[0].v) + ' in ' + seasonLabel(rim[0].s) + ', with a low of ' + rimPct(Math.min(...rim.map(p => p.v)))
-      + ', to ' + rimPct(rim[rim.length - 1].v) + ' in ' + seasonLabel(rim[rim.length - 1].s) + ', and much of that is how the data was recorded, not how teams played.'
+      + ', to ' + rimPct(rim[rim.length - 1].v) + ' in ' + seasonLabel(rim[rim.length - 1].s) + ', and much of that points to a change in how the data was recorded.'
     : '';
   const w = Math.max(240, ($('sq-content').clientWidth || 340) - 26);
   const cp = 'var(--accent-blue)', cx = 'var(--accent-gold)', cg = 'var(--accent-green)', co = 'var(--accent-orange)', cpu = 'var(--accent-purple)';

@@ -68,6 +68,24 @@ def test_pace_json_replaces_points_pace_and_rating():
     assert (r['pts'], r['pace'], r['ortg'], r['fg2']) == (81.25, 70.5, 110.0, 51.78571)
 
 
+@pytest.mark.parametrize('games', [1, 3])
+def test_pace_json_of_other_games_does_not_replace_those_of_the_season_being_played(games):
+    pace = [{'season': 2000, 'pace': 70.5, 'pts_per_game': 81.25, 'ortg': 110.0, 'games': games}]
+    [r] = rows(*season(), pace=pace, current=2000)
+    assert (r['gp'], r['pts'], r['pace'], r['ortg']) == (2, 82.0, 73.22, 105.33076)
+
+
+def test_pace_json_of_the_same_games_replaces_them_in_the_season_being_played_too():
+    pace = [{'season': 2000, 'pace': 70.5, 'pts_per_game': 81.25, 'ortg': 110.0, 'games': 2}]
+    [r] = rows(*season(), pace=pace, current=2000)
+    assert (r['pts'], r['pace'], r['ortg']) == (81.25, 70.5, 110.0)
+
+
+def test_a_completed_season_takes_pace_json_although_it_lacks_a_game():
+    pace = [{'season': 2000, 'pace': 70.5, 'pts_per_game': 81.25, 'ortg': 110.0, 'games': 1}]
+    assert rows(*season(), pace=pace)[0]['pace'] == 70.5
+
+
 def test_a_completed_season_that_pace_json_should_have_is_a_gap():
     with pytest.raises(ValueError, match='2007'):
         rows(*season(2007))

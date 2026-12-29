@@ -143,4 +143,4 @@ The Seasons page counts all games, the new page regular season and Top 16. Seaso
 - Titles are conditional too, not only the sentences: "Stars play less" would otherwise stay when it is no longer true.
 - Shot Quality's share of threes keeps counting every game, so it can differ from Seasons by up to 0.4 points; both pages say what they count.
 - "About 70%" is rounded to the nearest ten, because the split depends a little on how possessions are estimated.
-- If the replay job rewrites `pace.json` first, the current season's pace here can be one night behind the Pace page. Its row says "so far", and no sentence uses it.
+- If the replay job rewrites `pace.json` first, the current season's pace here can be one night behind the Pace page. Its row says "so far", and no sentence uses it. (2026-12-29, correction from the final review: it is the other way round. The nightly refresh builds this file before the replay job updates the play-by-play, so `pace.json` is then a night short of the box scores; the row takes its points, pace and rating only when `pace.json` has as many games, else the formula's own.)

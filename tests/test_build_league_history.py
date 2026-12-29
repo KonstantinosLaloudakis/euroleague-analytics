@@ -81,6 +81,14 @@ def test_a_second_run_writes_nothing(root, capsys):
     assert os.stat(out(root)).st_mtime_ns == before and 'unchanged' in capsys.readouterr().out
 
 
+def test_the_season_being_played_keeps_its_own_numbers_while_pace_json_is_behind(root):
+    pace_file(root, SEASONS, games=1)
+    assert blh.main([]) == 0
+    rows = read(root)['rows']
+    assert rows[-1]['pts'] == 85.0 and rows[-1]['pace'] != 70.0      # (90 + 80) / 2 from the totals
+    assert [r['pace'] for r in rows[:-1]] == [70.0, 70.0]            # completed seasons take pace.json as it is
+
+
 def test_the_season_being_played_changes_no_sentence(root):
     blh.main([])
     before = read(root)
@@ -97,7 +105,8 @@ def test_after_the_final_the_current_season_is_a_completed_one(root):
     before = read(root)
     season_files(root, CURRENT, games(CURRENT, final=True))
     put(root / 'docs' / 'data' / 'current' / 'pace.json', {'league': [
-        {'season': s, 'pace': 70.0, 'pts_per_game': 85.0 if s < CURRENT else 99.0, 'ortg': 110.0} for s in SEASONS]})
+        {'season': s, 'pace': 70.0, 'pts_per_game': 85.0 if s < CURRENT else 99.0, 'ortg': 110.0, 'games': 2}
+        for s in SEASONS]})
     assert blh.main([]) == 0
     after = read(root)
     assert after['current'] is None
@@ -163,6 +172,40 @@ def test_a_broken_current_season_keeps_the_old_file(root, capsys, name):
     assert out(root).read_text(encoding='utf-8') == 'old' and name in capsys.readouterr().err
 
 
+def champion(root):
+    """The current season after its final."""
+    season_files(root, CURRENT, games(CURRENT, final=True))
+
+
+def keeps(root, capsys, message):
+    out(root).write_text('old', encoding='utf-8')
+    assert blh.main([]) == 0
+    assert out(root).read_text(encoding='utf-8') == 'old' and message in capsys.readouterr().err
+
+
+def test_after_the_final_a_game_without_totals_keeps_the_old_file(root, capsys):
+    champion(root)
+    totals(root, CURRENT, games(CURRENT, final=True), leave_out=(2,))
+    keeps(root, capsys, f'{CURRENT} game 2')
+
+
+def test_after_the_final_a_season_pace_json_lacks_keeps_the_old_file(root, capsys):
+    champion(root)
+    pace_file(root, SEASONS[:2])
+    keeps(root, capsys, f'pace.json lacks {CURRENT}')
+
+
+@pytest.mark.parametrize('older, newer', [('totals', 'totals'), ('totals', 'pace'), ('pace', 'totals'), ('pace', 'pace')])
+def test_an_older_gap_beside_one_of_the_current_season_stops_the_build(root, capsys, older, newer):
+    champion(root)
+    gaps = {2017: older, CURRENT: newer}
+    for s, kind in gaps.items():
+        if kind == 'totals':
+            totals(root, s, games(s, final=True), leave_out=(2,))
+    pace_file(root, [s for s in SEASONS if gaps.get(s) != 'pace'])
+    stops(root, capsys, '2017 game 2' if older == 'totals' else 'pace.json lacks 2017')
+
+
 # ── the real files ──
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -201,18 +244,25 @@ def test_one_full_row_for_every_completed_season(real):
     assert all(v is not None and math.isfinite(v) for r in d['rows'] for v in r.values())
 
 
+def over(d):
+    """The rows of the seasons before the current one. Its own stay out also after its final: the daily job can rewrite
+    pace.json after the file was built."""
+    return [r for r in d['rows'] if r['s'] in COMPLETED_BOX_SEASONS]
+
+
 def test_points_pace_and_rating_are_those_of_pace_json(real):
     d, pace = real[0], real[3]
-    for r in d['rows']:
+    for r in over(d):
         p = pace.get(r['s'])
-        if p and (r['s'] != d['current'] or p['games'] == r['gp']):
+        if p:
             assert (r['pts'], r['pace'], r['ortg']) == (p['pts_per_game'], p['pace'], p['ortg']), r['s']
 
 
 def test_the_committed_file_is_that_of_a_fresh_build(real):
     d, fresh = real[0], real[1]
-    assert completed(d) == completed(fresh)
-    assert (d['line_moved'], d['lede'], d['parts']) == (fresh['line_moved'], fresh['lede'], fresh['parts'])
+    assert over(d) == over(fresh)
+    found = json.loads(json.dumps(league_history.findings(completed(d))))
+    assert (d['line_moved'], d['lede'], d['parts']) == (fresh['line_moved'], found['lede'], found['parts'])
 
 
 def test_the_formula_leaves_no_step_where_pace_json_takes_over(real):

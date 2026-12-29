@@ -279,6 +279,12 @@ def test_points_a_game_come_from_the_box_scores_where_pace_has_no_season():
     assert seasons.trend(2007, pace, pg, NO_TOTALS)['pace'] == {'v': 70.0, 'prev': None, 'diff': None}
 
 
+def test_points_a_game_are_not_rounded_twice():
+    points = [79] * 81 + [78] * 44      # 78.648 a team a game: 78.65 and then 78.7 if rounded to 2 first
+    pg = pd.DataFrame({'season': 2002, 'phase': 'RS', 'gamecode': range(125), 'team': 'AAA', 'team_pts': points})
+    assert seasons.trend(2002, [], pg, NO_TOTALS)['pts']['v'] == 78.648
+
+
 def test_the_difference_is_that_of_the_shown_numbers():
     pace = [{'season': 2007, 'pace': 70.04, 'pts_per_game': 71.25}, {'season': 2008, 'pace': 70.06, 'pts_per_game': 71.5}]
     pg = pd.DataFrame(columns=['season', 'phase', 'gamecode', 'team', 'team_pts'])
@@ -478,6 +484,13 @@ def test_the_three_point_share_is_that_of_the_league_history():
     history = {r['s']: r['sh3'] for r in read('league_history.json')['rows']}
     for s in COMPLETED_BOX_SEASONS:
         v = read('season_pages', f'{s}.json')['trend']['fg3_rate']['v']
+        assert seasons.shown(v) == seasons.shown(history[s]), s
+
+
+def test_points_a_game_are_those_of_the_league_history():
+    history = {r['s']: r['pts'] for r in read('league_history.json')['rows']}
+    for s in COMPLETED_BOX_SEASONS:
+        v = read('season_pages', f'{s}.json')['trend']['pts']['v']
         assert seasons.shown(v) == seasons.shown(history[s]), s
 
 

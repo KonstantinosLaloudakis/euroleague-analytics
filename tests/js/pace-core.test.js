@@ -32,3 +32,21 @@ test('teamHistory pairs team pace with league pace', () => {
   assert.deepStrictEqual(PC.teamHistory(TEAMS, LEAGUE, 'AAA'),
     [{ season: 2014, pace: 72, league: 72 }, { season: 2015, pace: 74, league: 73 }]);
 });
+
+const LABELLED = paces => paces.map((pace, i) => ({ season: 2007 + i, season_label: `200${7 + i}-${String(8 + i).padStart(2, '0')}`, pace }));
+
+test('headline: the claim goes back no further than the first season of the file', () => {
+  const league = LABELLED([71, 70, 72]);
+  assert.equal(PC.headline([...league].reverse(), 2009), 'EuroLeague is playing faster than in any season since 2007-08');
+  assert.equal(PC.headline(league, 2008), 'EuroLeague pace, season by season');
+  assert.equal(PC.headline(league.slice(0, 1), 2007), 'EuroLeague pace, season by season');
+  assert.equal(PC.headline(league, 2012), 'EuroLeague pace, season by season');
+});
+
+test('the shared text of the page claims no more than its headline', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../../docs/pace.html'), 'utf8');
+  assert.doesNotMatch(html, /than ever/);
+  assert.match(html, /og:description"\s+content="EuroLeague is playing faster than in any season since 2007-08\./);
+});
+

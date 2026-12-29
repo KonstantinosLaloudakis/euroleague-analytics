@@ -8,7 +8,8 @@ Writes: docs/data/league_history.json
 
 The season being played is the current one while it has no champion: it is in `rows` but in no sentence, and `current`
 names it. A completed season with missing data is an error (exit 1, nothing written). Trouble with the current season
-keeps the old file (a message, exit 0); its games without team totals are only left out (a warning).
+alone keeps the old file (a message, exit 0), after its final too; while it is played its games without team totals are
+only left out (a warning).
 """
 import argparse
 import os
@@ -27,7 +28,7 @@ USECOLS = coach_pages.USECOLS + ['player_id']
 
 
 def _league(d):
-    return [{k: r[k] for k in ('season', 'pace', 'pts_per_game', 'ortg')} for r in d['league']]
+    return [{k: r[k] for k in ('season', 'pace', 'pts_per_game', 'ortg', 'games')} for r in d['league']]
 
 
 def load_totals(cache_dir):

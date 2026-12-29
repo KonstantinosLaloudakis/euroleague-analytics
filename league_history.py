@@ -23,33 +23,45 @@ def season_rows(pg, totals, pace_league, current):
     """One row per season with games, oldest first. pg = player-games of all seasons, totals = `team_totals.frame`,
     pace_league = `league` of pace.json, whose points, pace and rating replace those worked out here.
 
-    current = the season being played, or None: it leaves out games without team totals. In every other season such a
-    game is a ValueError, and so is one pace.json lacks although it has play-by-play."""
+    current = the season being played, or None: it leaves out games without team totals, and takes pace.json's numbers
+    only when they are of as many games as its row (the play-by-play behind them can be a night late). In every other
+    season a game without totals is a ValueError, and so is one pace.json lacks although it has play-by-play;
+    `seasons` of the error = all seasons with either."""
     games = pg[pg['phase'].isin(REGULAR_PHASES)]
     box = games.assign(n30=games['minutes'] >= LONG_MINUTES).groupby(GAME + ['team'], as_index=False)[['minutes', 'n30']].sum()
     if totals.empty:        # its columns have no type to merge on
         totals = totals.astype({'season': 'int64', 'gamecode': 'int64'})
     box = box.merge(totals, on=GAME + ['team'], how='left')
     gaps = box[box['pts'].isna()]
-    stopping = gaps[gaps['season'] != current]
-    if not stopping.empty:
-        found = sorted(set(zip(stopping['season'], stopping['gamecode'])))
-        named = ', '.join(f'{s} game {gc}' for s, gc in found[:NAMED_GAPS])
-        more = f' and {len(found) - NAMED_GAPS} more' if len(found) > NAMED_GAPS else ''
-        raise ValueError(f'no team totals for {named}{more}')
+    pace = {r['season']: r for r in pace_league}
+    _check_complete(gaps[gaps['season'] != current],
+                    [int(s) for s in sorted(box['season'].unique()) if s >= FIRST_SEASON and s != current and s not in pace])
     box = box[~box.set_index(GAME).index.isin(gaps.set_index(GAME).index)]
 
-    pace = {r['season']: r for r in pace_league}
     rows = []
     for s, season in box.groupby('season'):
         s = int(s)
         row = {k: v if k in ('s', 'gp') else round(float(v), DECIMALS) for k, v in _season_row(s, season).items()}
-        if s in pace:
+        if s in pace and (s != current or pace[s]['games'] == row['gp']):
             row.update(pts=pace[s]['pts_per_game'], pace=pace[s]['pace'], ortg=pace[s]['ortg'])
-        elif s != current and s >= FIRST_SEASON:
-            raise ValueError(f'pace.json lacks {s}')
         rows.append(row)
     return rows
+
+
+def _check_complete(gaps, lacking):
+    """ValueError for team-games without totals (`gaps`) or seasons pace.json lacks (`lacking`)."""
+    found = sorted(set(zip(gaps['season'], gaps['gamecode'])))
+    problems = []
+    if found:
+        named = ', '.join(f'{s} game {gc}' for s, gc in found[:NAMED_GAPS])
+        more = f' and {len(found) - NAMED_GAPS} more' if len(found) > NAMED_GAPS else ''
+        problems.append(f'no team totals for {named}{more}')
+    if lacking:
+        problems.append(f"pace.json lacks {', '.join(map(str, lacking))}")
+    if problems:
+        e = ValueError('; '.join(problems))
+        e.seasons = sorted({int(s) for s, _ in found} | set(lacking))
+        raise e
 
 
 def _season_row(s, box):

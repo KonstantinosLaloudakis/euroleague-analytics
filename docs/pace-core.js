@@ -20,6 +20,15 @@
     return { streak, base: rows[rows.length - 1 - streak], latest: rows[rows.length - 1] };
   }
 
+  /* The page's headline. `latest` is called faster only than the seasons of the file, and says since when. */
+  function headline(league, latest) {
+    const rows = [...(league || [])].sort((a, b) => a.season - b.season);
+    const cur = rows.find(r => r.season === latest);
+    return cur && rows.length > 1 && rows.every(r => r.pace <= cur.pace)
+      ? 'EuroLeague is playing faster than in any season since ' + rows[0].season_label
+      : 'EuroLeague pace, season by season';
+  }
+
   function seasonTeams(teams, season, metric) {
     const prevByTeam = new Map();
     for (const r of teams || []) if (r.season === season - 1) prevByTeam.set(r.team, r[metric]);
@@ -37,7 +46,7 @@
       .map(r => ({ season: r.season, pace: r.pace, league: leagueBySeason.has(r.season) ? leagueBySeason.get(r.season) : null }));
   }
 
-  const api = { latestSeason, paceStreak, seasonTeams, teamHistory };
+  const api = { latestSeason, paceStreak, headline, seasonTeams, teamHistory };
   if (typeof window !== 'undefined') window.PaceCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

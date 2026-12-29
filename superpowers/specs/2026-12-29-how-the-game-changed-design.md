@@ -73,6 +73,8 @@ Regular season and Top 16, official team totals. The build works everything out 
 ## Parts
 - `league_history.py`: pure functions, season totals to one row per season, the split of a scoring change, the findings.
 - `build_league_history.py`: writes `docs/data/league_history.json`; runs in `refresh_all.py` after pace. A completed season with missing data stops the build; the season being played may be thin or empty.
+
+  (2026-12-29, after the final review: when all the missing data is in the current season, also once it has a champion, the old file is kept and the build exits 0, because exit 1 stops the nightly commit of the whole site. Older seasons still stop it. And the season being played takes pace.json's numbers only when they are of as many games as its row.)
 - Page, page script and a core script without DOM, like the other pages. Charts use the site's Plotly theme and look like the trend chart on Pace. On a phone they stack and the page does not scroll sideways.
 - Links to the page from Seasons (the trend tiles) and Pace. About gets a section, `superpowers/reference/` too.
 
