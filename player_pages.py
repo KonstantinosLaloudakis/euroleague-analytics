@@ -8,8 +8,9 @@ import pandas as pd
 
 import clubs
 import coach_pages
+import suproleague
 from fetch_player_career_stats import (
-    build_name_index, career_summary, normalize_name, season_label, since_first_season,
+    build_name_index, career_summary, normalize_name, season_count, season_label, since_first_season,
 )
 from player_games import NAMESAKES
 from season_config import FIRST_SEASON
@@ -42,15 +43,17 @@ def _pct(made, att):
     return round(made / att * 100, 1) if att > 0 else None
 
 
-def box_season_row(games, season, team_names):
-    """One player's games in one season -> season row shaped like an API row, with source 'box'."""
+def box_season_row(games, season, team_names, comp=None):
+    """One player's games in one season and competition -> season row shaped like an API row, with source 'box' and
+    `comp` when given. An average uses the games that have the figure; with none it is None."""
     g = games.sort_values(['date', 'gamecode'], kind='stable')
     gp = len(g)
     codes = list(dict.fromkeys(g['team']))
     code = f'E{season}'
 
     def avg(col, nd=1):
-        return round(float(g[col].sum()) / gp, nd)
+        have = int(g[col].count())
+        return round(float(g[col].sum()) / have, nd) if have else None
 
     sums = {c: float(g[c].sum()) for c in ('fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta')}
     return {
@@ -69,6 +72,7 @@ def box_season_row(games, season, team_names):
         'fg3_made': avg('fg3m', 2), 'fg3_att': avg('fg3a', 2),
         'ft_made': avg('ftm', 2), 'ft_att': avg('fta', 2),
         'source': 'box',
+        **({'comp': comp} if comp else {}),
     }
 
 
@@ -115,15 +119,19 @@ def add_codes(name_to_code, players):
     return {**name_to_code, **{f'#{code}': code for code in players if code not in named}}
 
 
-def fill_gaps(career_players, games, team_names_by_season):
+def fill_gaps(career_players, games, team_names_by_season, comp=None):
     """Add (player, season) pairs present in the box scores but absent from career data.
+
+    comp: `games` are the second competition's; its rows carry `comp`, stand beside the league's row of the same season
+    and come first of the two.
 
     Returns (new players dict, report list of {'code', 'season'}). The input is not mutated;
     career is recomputed only for touched players."""
     players = copy.deepcopy(career_players)
     report = []
     for code, pg in games.groupby('player_id', sort=True):
-        existing = {s['season_code'] for s in players[code]['seasons']} if code in players else set()
+        existing = {s['season_code'] for s in players[code]['seasons'] if s.get('comp') == comp} \
+            if code in players else set()
         touched = False
         for season, sg in pg.groupby('season', sort=True):
             season_code = f'E{int(season)}'
@@ -133,8 +141,8 @@ def fill_gaps(career_players, games, team_names_by_season):
                 last = pg.sort_values(['date', 'gamecode'], kind='stable').iloc[-1]
                 players[code] = {'name': str(last['player_name']), 'image': None, 'position': '',
                                  'nationality': '', 'seasons': [], 'career': {}}
-            row = box_season_row(sg, int(season), team_names_by_season.get(int(season), {}))
-            players[code]['seasons'].append(row)
+            row = box_season_row(sg, int(season), team_names_by_season.get(int(season), {}), comp)
+            players[code]['seasons'].insert(0 if comp else len(players[code]['seasons']), row)
             report.append({'code': code, 'season': season_code})
             touched = True
         if touched:
@@ -223,7 +231,10 @@ def finder_season(season, sg):
 def finder_team_season(season, sg, totals=None):
     """Column-major team file for one season's player rows, without annulled games: {'season', 'cols', 'data'},
     rows ordered by date, gamecode, home team first. The box score is the official team total in `totals`
-    (`team_totals.load`); a team game it lacks, or has with another score, adds up the players."""
+    (`team_totals.load`); a team game it lacks, or has with another score, adds up the players.
+
+    The SuproLeague's rows (with its column `ot`) have no official totals: a figure none of the players has is empty,
+    so is every figure of a club in `suproleague.NO_TEAM_FIGURES`, and overtime is `ot` (some minutes are wrong)."""
     g = clubs.counted(sg)
     tg = g.groupby(['gamecode', 'team'], as_index=False).agg(
         **{c: (_SRC[c], 'first') for c in _TEAM_FIRST},
@@ -236,6 +247,16 @@ def finder_team_season(season, sg, totals=None):
     other = tg[['gamecode', 'team', 'minutes']].rename(columns={'team': 'opp', 'minutes': 'o_minutes'})
     tg = tg.merge(other, on=['gamecode', 'opp'], how='left').rename(columns={'gamecode': 'gc'})
     tg['ot'] = coach_pages.overtimes(tg['minutes'], tg['o_minutes'])
+    supro = g[(g['season'] == suproleague.SEASON) & (g['gamecode'] > suproleague.AFTER)]
+    if len(supro):
+        by = supro.groupby(['gamecode', 'team'])
+        sums = by[[_SRC[c] for c in _TEAM_SUMS]].sum(min_count=1).astype(object)
+        sums.loc[sums.index.get_level_values('team').isin(suproleague.NO_TEAM_FIGURES)] = None
+        at = tg['gc'] > suproleague.AFTER
+        keys = pd.MultiIndex.from_frame(tg.loc[at, ['gc', 'team']])
+        tg[_TEAM_SUMS] = tg[_TEAM_SUMS].astype(object)
+        tg.loc[at, _TEAM_SUMS] = sums.loc[keys].to_numpy()
+        tg.loc[at, 'ot'] = by['ot'].first().loc[keys].to_numpy()
     tg = tg.sort_values(['date', 'gc', 'home'], ascending=[True, True, False], kind='stable')
     return {'season': int(season), 'cols': list(FINDER_TEAM_COLS),
             'data': [[_cell(c, v) for v in tg[c]] for c in FINDER_TEAM_COLS]}
@@ -272,7 +293,7 @@ def records_rankings(players):
     career lists for players with career GP >= the minimum, season lists for seasons with GP >= 15,
     each sorted by value (descending, stable)."""
     order = _js_key_order(players)
-    top = lambda rows: sorted(rows, key=lambda r: -r[-1])[:RECORDS_TOP]
+    top = lambda rows, value=1: sorted(rows, key=lambda r: -r[value])[:RECORDS_TOP]
 
     career, used = {}, set()
     for min_gp in RECORDS_MIN_GP_OPTIONS:
@@ -299,17 +320,22 @@ def records_rankings(players):
             for s in players[code].get('seasons') or []:
                 if not s.get('gp') or s['gp'] < RECORDS_MIN_SEASON_GP or s.get(key) is None:
                     continue
-                rows.append([code, s['season'], s.get('team_code'), s.get('team_name'), s['gp'], s[key]])
-        season[cat] = top(rows)
+                rows.append([code, s['season'], s.get('team_code'), s.get('team_name'), s['gp'], s[key],
+                             *([s['comp']] if s.get('comp') else [])])
+        season[cat] = top(rows, 5)
         used.update(r[0] for r in season[cat])
 
     first = min((s['season'] for p in players.values() for s in p.get('seasons') or []), default=None)
 
+    supro = [code for code in order if code in used
+             and any(s.get('comp') == suproleague.COMP for s in players[code].get('seasons') or [])]
+
     return {
+        **({'suproleague': supro} if supro else {}),
         'first_season': None if first is None else int(first[:4]),
         'top': RECORDS_TOP, 'min_season_gp': RECORDS_MIN_SEASON_GP,
         'min_gp_options': list(RECORDS_MIN_GP_OPTIONS),
-        'players': {code: [players[code]['name'], len(players[code].get('seasons') or []),
+        'players': {code: [players[code]['name'], season_count(players[code].get('seasons') or []),
                            (players[code].get('career') or {}).get('gp') or 0]
                     for code in order if code in used},
         'career': career, 'season': season,

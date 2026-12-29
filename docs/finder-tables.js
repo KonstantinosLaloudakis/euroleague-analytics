@@ -8,6 +8,9 @@
   'use strict';
 
   const FC = typeof module !== 'undefined' && module.exports ? require('./finder-core.js') : window.FinderCore;
+  // In the browser the constants are no properties of `window`: they are named here, constants.js having run.
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
+    : { SUPRO, SUPRO_MARK, SUPRO_KEY, SUPRO_TOTALS_NOTE, isSupro };
 
   const PLAYER_STATS = ['pts', 'reb', 'ast', 'stl', 'blk', 'fg3m', 'pir', 'pm'];
   const TEAM_STATS = ['mar', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fg3m', 'pir'];
@@ -30,11 +33,15 @@
   const teamCell = (code, h) =>
     '<span class="team-cell">' + h.teamLogo(code) + '<span>' + h.esc(code) + '</span></span>';
 
+  // A SuproLeague game is marked (`K.SUPRO_MARK`, explained under the table).
+  const fromSupro = r => K.isSupro(r.season, r.gc);
+
   // Replay needs play-by-play, which the early seasons lack.
   function dateLink(r, h) {
     const date = h.esc(FC.formatDate(r.date));
-    return h.hasReplay(r.season) ? '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' +
+    const out = h.hasReplay(r.season) ? '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' +
       date + '</a>' : date;
+    return fromSupro(r) ? out + ' ' + K.SUPRO_MARK : out;
   }
 
   // The opponent with "@" for an away game; nobody is away at a Final Four.
@@ -176,6 +183,7 @@
         : h.playerLink(run.p) + '<span class="st-clubs">' + clubs(run, h) + '</span>';
       const isOpen = open.has(i);
       return '<tr><td class="key st-len">' + run.len + '</td><td class="l st-who">' + who +
+        (run.games.some(fromSupro) ? ' ' + K.SUPRO_MARK : '') +
         '<span class="st-narrow st-dates"><span>' + from + ' \u2013</span> <span>' + to + '</span>' + (run.active ? ' ' + badge : '') + '</span></td>' +
         '<td class="l st-wide">' + from + '</td><td class="l st-wide">' + to + '</td>' +
         '<td class="l st-wide">' + (run.active ? badge : '') + '</td>' +
@@ -210,6 +218,26 @@
       ? resultNote(h.esc('Plus-minus covers games since ' + h.seasonLabel(h.firstPbp) + '.')) : '';
   }
 
+  // Under a search for something no SuproLeague game has, while it could hold such games.
+  function leftOutNote(s, h) {
+    const year = K.SUPRO.season;
+    return FC.asksWhatSuproLacks(s) && s.comp !== 'E' && s.from <= year && s.to >= year
+      ? resultNote(h.esc('SuproLeague games have no PIR, plus-minus or starters, so this search leaves them out.')) : '';
+  }
+
+  // Under "SuproLeague only" for seasons that have none.
+  function noSuproNote(s, h) {
+    const year = K.SUPRO.season;
+    return s.comp === 'S' && (s.from > year || s.to < year)
+      ? resultNote(h.esc('SuproLeague games are from ' + h.seasonLabel(year) + ' only.')) : '';
+  }
+
+  // Under a result with SuproLeague games among `rows`. totals: its figures add games up; marked: it shows the mark.
+  function suproNote(rows, totals, marked = true) {
+    if (!rows.some(fromSupro)) return '';
+    return resultNote([totals ? K.SUPRO_TOTALS_NOTE : '', marked ? K.SUPRO_KEY : ''].filter(Boolean).join(' '));
+  }
+
   // Beside the number of streaks, above the table: what does not end one (plain text).
   function streakRules(s) {
     const rules = [];
@@ -234,7 +262,7 @@
   }
 
   const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, pmNote, streakRules, streakNote,
-    noStreaksText, count };
+    noStreaksText, count, leftOutNote, noSuproNote, suproNote };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

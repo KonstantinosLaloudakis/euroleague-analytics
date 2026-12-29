@@ -5,6 +5,9 @@
 (function () {
   'use strict';
 
+  // In the browser a `const` of constants.js is no property of `window`: named here, constants.js having run.
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SUPRO, isSupro };
+
   const STAT_DEFS = [
     ['pts', 'PTS'], ['reb', 'REB'], ['oreb', 'OREB'], ['dreb', 'DREB'], ['ast', 'AST'],
     ['stl', 'STL'], ['blk', 'BLK'], ['tov', 'TOV'], ['pf', 'PF'], ['pir', 'PIR'],
@@ -97,8 +100,14 @@
     return row.ph === 'FF';
   }
 
+  // Does the search ask for something no SuproLeague game has (PIR, plus-minus, who started)?
+  function asksWhatSuproLacks(s) {
+    return !!s.role || s.conds.some(c => c.stat === 'pir' || c.stat === 'pm');
+  }
+
   function matchRow(row, s) {
     if (row.season != null && (row.season < s.from || row.season > s.to)) return false;
+    if (s.comp && K.isSupro(row.season, row.gc) !== (s.comp === K.SUPRO.comp)) return false;
     if (s.phases.length && s.phases.indexOf(row.ph) < 0) return false;
     if (s.team && row.team !== s.team) return false;
     if (s.opp && row.opp !== s.opp) return false;
@@ -179,7 +188,7 @@
 
   function baseSearch(from, to) {
     return {
-      from, to, phases: [], team: '', opp: '', ha: '', res: '', role: '', dd: false, td: false,
+      from, to, comp: '', phases: [], team: '', opp: '', ha: '', res: '', role: '', dd: false, td: false,
       player: '', conds: [], view: 'games', sort: null, who: 'player', mode: 'games', one: false, active: false,
     };
   }
@@ -232,6 +241,7 @@
     if (s.mode === 'streaks') q.set('mode', 'streaks');
     q.set('from', String(s.from));
     if (!(s.active && s.to === latest)) q.set('to', String(s.to));
+    if (s.comp) q.set('comp', s.comp);
     if (s.phases.length) q.set('ph', s.phases.join(','));
     if (s.team) q.set('team', s.team);
     if (s.opp) q.set('opp', s.opp);
@@ -290,6 +300,7 @@
     const s = baseSearch(from, to);
     s.who = whoOf(q);
     s.mode = q.get('mode') === 'streaks' ? 'streaks' : 'games';
+    s.comp = COMP_LABELS[q.get('comp')] ? q.get('comp') : '';
 
     const ph = (q.get('ph') || '').split(',');
     s.phases = PHASES.filter(p => ph.indexOf(p) >= 0);
@@ -325,7 +336,7 @@
     return who === 'team' || q.get('mode') === 'streaks'
       || num(q.get('from')) || num(q.get('to'))
       || (q.get('ph') || '').split(',').some(p => PHASES.indexOf(p) >= 0)
-      || !!q.get('team') || !!q.get('opp') || !!q.get('p')
+      || !!q.get('team') || !!q.get('opp') || !!q.get('p') || !!COMP_LABELS[q.get('comp')]
       || ['home', 'away'].indexOf(q.get('ha')) >= 0
       || ['W', 'L'].indexOf(q.get('res')) >= 0
       || ['starter', 'bench'].indexOf(q.get('role')) >= 0
@@ -335,6 +346,8 @@
       || !!parseSort(q.get('sort'), who);
   }
 
+  // The competition choice; no key in the address means both.
+  const COMP_LABELS = { E: 'EuroLeague only', S: 'SuproLeague only' };
   const HA_LABELS = { home: 'Home', away: 'Away' };
   const RES_LABELS = { W: 'Wins', L: 'Losses' };
   const ROLE_LABELS = { starter: 'Starters', bench: 'Bench' };
@@ -365,6 +378,7 @@
     if (ROLE_LABELS[s.role]) parts.push(ROLE_LABELS[s.role]);
     if (s.phases.length) parts.push(s.phases.map(p => PHASE_LABELS[p] || p).join(', '));
     parts.push(s.from === s.to ? season(s.from) : season(s.from) + ' to ' + season(s.to));
+    if (s.comp) parts.push(COMP_LABELS[s.comp]);
     if (s.one) parts.push('Within one season');
     if (s.active) parts.push('Active only');
     return parts.join(' \u00B7 ');
@@ -374,7 +388,7 @@
     STATS, TEAM_STATS, statsFor, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, decodeTeamSeason, tens,
     isNeutral, matchRow, filterRows, defaultSort, sortRows, groupBySubject, groupByPlayer: groupBySubject,
     encodeSearch, decodeSearch, defaultSearch, isDefault, switchSearch, fallbackSearch, seasonsInRange,
-    hasSearchParams, formatDate, condText, summarizeSearch,
+    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, COMP_LABELS,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

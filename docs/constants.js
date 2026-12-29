@@ -222,6 +222,21 @@ const SERIES_FINAL_FINISH = { ts: 'Round of 16', po: 'Quarterfinals', ff: 'Semif
 const NO_FINAL_FOUR_NOTE = seasonLabel(SERIES_FINAL) + ' had no Final Four: its two losing semifinalists are counted in that column.';
 // In a table of games, where the box score does not say who started.
 const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
+// 2000-01 had two top competitions. The second one's games have codes above `after`; its rows and files carry `comp`.
+const SUPRO = { season: 2000, id: '2000s', comp: 'S', name: 'SuproLeague', after: 1000 };
+function isSupro(season, gamecode) { return Number(season) === SUPRO.season && Number(gamecode) > SUPRO.after; }
+function seasonId(season, comp) { return comp === SUPRO.comp ? SUPRO.id : season; }
+function seasonName(season, comp) { return seasonLabel(season) + (comp === SUPRO.comp ? ' ' + SUPRO.name : ''); }
+const SUPRO_TOTALS_NOTE = 'Includes the SuproLeague, ' + seasonLabel(SUPRO.season) + '.';
+// The mark beside a game where the word has no room; the page explains it in a line (SUPRO_KEY).
+const SUPRO_MARK = '<abbr class="supro-mark" title="SuproLeague">S</abbr>';
+const SUPRO_KEY = 'S = SuproLeague.';
+function hasSuproSeason(seasons) { return (seasons || []).some(s => s.comp === SUPRO.comp); }
+// A season played in both competitions has two rows and is one season (as fetch_player_career_stats.season_count).
+function seasonCount(seasons) {
+    const plain = new Set(seasons.filter(s => !s.comp).map(s => s.season_code));
+    return seasons.filter(s => !s.comp || !plain.has(s.season_code)).length;
+}
 function isEmptyData(v) {
     if (v == null) return true;
     if (Array.isArray(v)) return v.length === 0;
@@ -298,5 +313,6 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME };
+    module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
+        SUPRO, isSupro, seasonId, seasonName, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount };
 }

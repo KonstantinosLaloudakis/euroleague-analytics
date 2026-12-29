@@ -133,6 +133,7 @@
     document.querySelectorAll('#f-phases input').forEach(i => { i.checked = s.phases.indexOf(i.value) >= 0; });
     setSelect($('f-team'), s.team);
     setSelect($('f-opp'), s.opp);
+    $('f-comp').value = s.comp;
     $('f-ha').value = s.ha;
     $('f-res').value = s.res;
     $('f-role').value = s.role;
@@ -159,7 +160,7 @@
     const player = who === 'player';
     const streaks = mode === 'streaks';
     return {
-      who, mode, from, to,
+      who, mode, from, to, comp: $('f-comp').value,
       phases: Array.from(document.querySelectorAll('#f-phases input:checked')).map(i => i.value),
       team: $('f-team').value, opp: $('f-opp').value,
       ha: $('f-ha').value, res: $('f-res').value,
@@ -370,7 +371,8 @@
         button('games', 'Games') + button(grouped, team ? 'Teams' : 'Players') + '</div></div>';
     }
     st.failed.forEach(y => { html += '<div class="result-fails">' + esc(seasonLabel(y)) + ' could not be loaded</div>'; });
-    const annulledNote = FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
+    const annulledNote = FT.suproNote(st.rows, s.view === grouped, s.view !== grouped) + FT.leftOutNote(s, helpers) + FT.noSuproNote(s, helpers) +
+      FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
     if (!games) return html + annulledNote;
     if (s.view === grouped) {
       if (!st.groups) st.groups = FC.groupBySubject(st.rows, s);
@@ -397,7 +399,8 @@
       season: seasonLabel, team: teamText, player: playerText,
       first: Math.min(...seasons), last: Math.max(...seasons),
     });
-    const annulledNote = FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
+    const annulledNote = FT.suproNote([].concat(...st.runs.map(r => r.games)), true) + FT.leftOutNote(s, helpers) +
+      FT.noSuproNote(s, helpers) + FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
     let html = '<div class="result-bar"><div><h2 class="streak-title">' + esc(title) + '</h2>';
     if (!st.runs.length) {
       return html + '</div></div>' + message(FT.noStreaksText(s, latestSeason(), helpers)) + annulledNote;

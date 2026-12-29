@@ -205,7 +205,7 @@ function renderHeroCard(player) {
         <div class="compare-hero-meta">${[player.position, player.nationality].filter(Boolean).join(' · ')}</div>
         <div class="compare-hero-tags">
           ${current ? `<span class="tag tag-team">${current.team_name || current.team_code}</span>` : ''}
-          <span class="tag tag-span">${player.seasons.length} season${player.seasons.length !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
+          <span class="tag tag-span">${seasonCount(player.seasons)} season${seasonCount(player.seasons) !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
         </div>
         ${careerUrl ? `<div class="compare-hero-meta compare-hero-cta">${PlayerLinks.link(player.name, 'View career', { code: player._code }, 'player-link--cta')}</div>` : ''}
       </div>
@@ -246,10 +246,13 @@ function renderToT() {
     const vA = careerA[key];
     const vB = careerB[key];
     if (vA == null && vB == null) return '';
+    // A player without the figure (PIR: the SuproLeague alone) gets a dash, and neither side wins or has a bar.
+    const both = vA != null && vB != null;
 
     const numA   = Number(vA) || 0;
     const numB   = Number(vB) || 0;
-    const aWins  = numA >= numB;
+    const aWins  = !both || numA >= numB;
+    const aDim   = both && !aWins, bDim = both && aWins;
     let pctA, pctB;
     if (pct) {
       // percentage stats: scale bars relative to 100% max so 52% vs 48% shows nearly equal bars
@@ -269,14 +272,14 @@ function renderToT() {
       <div class="tot-row-block">
         <div class="tot-row-label">${label}</div>
         <div class="tot-row">
-          <div class="tot-value high ${!aWins ? 'dim' : ''}">${fmt(vA)}${suffix}</div>
-          <div class="tot-bar-wrap">
-            <div class="tot-bar-half high ${!aWins ? 'dim' : ''}"
+          <div class="tot-value high ${aDim ? 'dim' : ''}">${fmt(vA)}${vA == null ? '' : suffix}</div>
+          <div class="tot-bar-wrap">${both ? `
+            <div class="tot-bar-half high ${aDim ? 'dim' : ''}"
                  style="width:${pctA}%;background:${colorA}"></div>
-            <div class="tot-bar-half low ${aWins ? 'dim' : ''}"
-                 style="width:${pctB}%;background:${colorB}"></div>
+            <div class="tot-bar-half low ${bDim ? 'dim' : ''}"
+                 style="width:${pctB}%;background:${colorB}"></div>` : ''}
           </div>
-          <div class="tot-value low ${aWins ? 'dim' : ''}">${fmt(vB)}${suffix}</div>
+          <div class="tot-value low ${bDim ? 'dim' : ''}">${fmt(vB)}${vB == null ? '' : suffix}</div>
         </div>
       </div>`;
   }).join('');
@@ -288,7 +291,8 @@ function renderToT() {
         <span style="color:${colorA};font-weight:700">${PlayerNames.responsiveHtml(_slotA.name)}</span>
         <span style="color:${colorB};font-weight:700">${PlayerNames.responsiveHtml(_slotB.name)}</span>
       </div>
-      <div class="tot-rows">${rowsHtml}</div>
+      <div class="tot-rows">${rowsHtml}</div>${
+        hasSuproSeason(_slotA.seasons) || hasSuproSeason(_slotB.seasons) ? `<p class="supro-note">${SUPRO_TOTALS_NOTE}</p>` : ''}
     </div>`;
 }
 
@@ -302,7 +306,7 @@ function buildSeasonTable(player) {
   const seasonRows = (player.seasons || []).map(s => {
     const cols = TABLE_COLS.map(c => `<td>${fmt(s[c.key], c.dec)}</td>`).join('');
     return `<tr>
-      <td>${s.season}</td>
+      <td>${s.comp ? `${s.season} <span class="supro-word">${SUPRO.name}</span>` : s.season}</td>
       <td>${s.team_name || s.team_code}</td>
       <td>${s.gp != null ? Math.round(s.gp) : '—'}</td>
       ${cols}
@@ -330,7 +334,7 @@ function buildSeasonTable(player) {
           </tr>
           ${seasonRows}
         </tbody>
-      </table>
+      </table>${hasSuproSeason(player.seasons) ? `<p class="supro-note supro-inset">${SUPRO_TOTALS_NOTE}</p>` : ''}
     </div>`;
 }
 

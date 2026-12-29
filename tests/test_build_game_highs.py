@@ -6,6 +6,7 @@ import pytest
 
 import build_game_highs as bgh
 import game_highs
+import suproleague
 from build_coaches import load
 from pbp_games import rank_by
 from season_config import (BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON,
@@ -122,17 +123,19 @@ def real():
 def finished():
     """The lines of every finished season's box scores."""
     pg = load(os.path.join(ROOT, 'data_cache'), COMPLETED_BOX_SEASONS, CURRENT_SEASON, bgh.USECOLS)[0]
-    return game_highs.lines(pg)
+    supro = suproleague.load(os.path.join(ROOT, 'data_cache'), usecols=bgh.USECOLS + ['ot'])
+    return game_highs.lines(pg) + (game_highs.lines(supro, comp=suproleague.COMP) if supro is not None else [])
 
 
 def test_the_lists_are_the_top_of_the_box_scores(real, finished):
     """Without the season being played, whose box scores can be newer than the committed file."""
     for stat in game_highs.STATS:
         rows = [r for r in real[stat] if r['season'] in COMPLETED_BOX_SEASONS]
-        top = rank_by([{**l, 'value': l['line'][stat]} for l in finished], 'value', limit=len(rows))
+        top = rank_by([{**l, 'value': l['line'][stat]} for l in finished if l['line'][stat] is not None], 'value',
+                      limit=len(rows))
         keys = ('season', 'phase', 'round', 'gamecode', 'player', 'player_name', 'team', 'opp', 'home', 'won', 'final',
-                'ot', 'line', 'value')
-        assert rows and [[r[k] for k in keys] for r in rows] == [[r[k] for k in keys] for r in top], stat
+                'ot', 'line', 'value', 'comp')
+        assert rows and [[r.get(k) for k in keys] for r in rows] == [[r.get(k) for k in keys] for r in top], stat
         assert [r['season_label'] for r in rows] == [season_label(r['season']) for r in rows], stat
         assert len(real[stat]) == 25
         for r in rows:

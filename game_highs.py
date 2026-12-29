@@ -19,9 +19,10 @@ STATS = {'points': 'pts', 'rebounds': 'reb', 'assists': 'ast', 'threes': 'fg3m',
 CONTENT_KEYS = tuple(STATS) + ('games_scanned', 'current_season')
 
 
-def lines(pg):
-    """Player-game tables -> one line per player and game, in plain Python types."""
-    tg = coach_pages.team_games(pg)
+def lines(pg, comp=None):
+    """Player-game tables -> one line per player and game, in plain Python types; a missing stat is None.
+    comp: `pg` is the second competition's table with its column `ot`, and each line carries `comp`."""
+    tg = coach_pages.team_games(pg, comp=comp)
     overtime = set(tg[tg['ot'] > 0][['season', 'gamecode']].itertuples(index=False, name=None))
     keys = ['season', 'phase', 'round', 'gamecode', 'player_id', 'player_name', 'team', 'opp', 'home', 'won',
             'team_pts', 'opp_pts']
@@ -34,7 +35,8 @@ def lines(pg):
             'player': player, 'player_name': None if pd.isna(name) else name, 'team': team, 'opp': opp,
             'home': bool(home), 'won': bool(won),
             'final': f'{int(team_pts)}-{int(opp_pts)}', 'ot': (season, gamecode) in overtime,
-            'line': {stat: int(v) for stat, v in zip(STATS, values)},
+            'line': {stat: None if pd.isna(v) else int(v) for stat, v in zip(STATS, values)},
+            **({'comp': comp} if comp else {}),
         })
     return out
 
@@ -48,7 +50,7 @@ def build_output(lines, current_season, replay, generated=None):
         'games_scanned': len({(l['season'], l['gamecode']) for l in lines}),
     }
     for stat in STATS:
-        rows = rank_by([{**l, 'value': l['line'][stat]} for l in lines], 'value')
+        rows = rank_by([{**l, 'value': l['line'][stat]} for l in lines if l['line'][stat] is not None], 'value')
         for r in rows:
             r['season_label'] = season_label(r['season'])
             r['has_replay'] = replay(r['season'], r['gamecode'])

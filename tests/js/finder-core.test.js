@@ -15,7 +15,7 @@ function row(o) {
 }
 function search(o) {
   return Object.assign({
-    from: 2020, to: 2020, phases: [], team: '', opp: '', ha: '', res: '', role: '', dd: false,
+    from: 2020, to: 2020, comp: '', phases: [], team: '', opp: '', ha: '', res: '', role: '', dd: false,
     td: false, player: '', conds: [], view: 'games', sort: null, who: 'player', mode: 'games', one: false,
     active: false,
   }, o);
@@ -161,7 +161,7 @@ const FULL = {
   from: 2012, to: 2018, phases: ['PO', 'FF'], team: 'OLY', opp: 'PAN', ha: 'away', res: 'W',
   role: 'starter', dd: true, td: true, player: 'P123',
   conds: [cond('pts', 'ge', 30), cond('tov', 'le', 2), cond('pm', 'le', -10.5)],
-  view: 'players', sort: { key: 'pts', dir: 'asc' }, who: 'player', mode: 'games', one: false, active: false,
+  view: 'players', sort: { key: 'pts', dir: 'asc' }, who: 'player', mode: 'games', one: false, active: false, comp: '',
 };
 
 test('URL round trip', () => {

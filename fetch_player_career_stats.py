@@ -110,6 +110,12 @@ def build_name_index(players):
     return name_to_code, collisions
 
 
+def season_count(seasons):
+    """Seasons of a career: a season played in both of its competitions (rows without and with `comp`) is one."""
+    plain = {s.get('season_code') for s in seasons if not s.get('comp')}
+    return len(seasons) - sum(1 for s in seasons if s.get('comp') and s.get('season_code') in plain)
+
+
 def build_search_index(players, schedule_rows, season):
     """Compact player/team list for the nav search box (docs/data/current/search_index.json)."""
     entries = []
@@ -124,7 +130,7 @@ def build_search_index(players, schedule_rows, season):
             't': seasons[0]['team_code'].replace(';', '/'),
             'f': min(years),
             'l': max(years),
-            's': len(seasons),
+            's': season_count(seasons),
         })
     teams = {r['homecode']: r['hometeam'] for r in schedule_rows}
     return {

@@ -56,7 +56,8 @@ test('the Series page is the same without the list of seasons', async () => {
 
 test('Records: best seasons link to their season', async () => {
   const p = await records();
-  const want = json('current/records.json').season.scoring.map(r => parseInt(r[1], 10)).filter(s => known.has(s));
+  // a SuproLeague row (its seventh value) leads to its own page, not to the EuroLeague's
+  const want = json('current/records.json').season.scoring.filter(r => !r[6]).map(r => parseInt(r[1], 10)).filter(s => known.has(s));
   assert.ok(want.length > 0);
   assert.deepEqual(linked(p.body), want);
   assert.doesNotMatch(p.body, nested);
@@ -68,7 +69,7 @@ test('Records: each single-game list links the season of each row, never inside 
     game_winners: ['renderWinners', ['all', 'buzzer_beaters']] };
   for (const [file, [render, lists]] of Object.entries(games)) {
     const d = json('current/' + file + '.json'), html = w[render](d);
-    const want = lists.flatMap(k => d[k]).map(r => r.season).filter(s => known.has(s));
+    const want = lists.flatMap(k => d[k]).filter(r => !r.comp).map(r => r.season).filter(s => known.has(s));
     assert.ok(want.length > 0, file);
     assert.deepEqual(linked(html), want, file);
     assert.doesNotMatch(html, nested, file);

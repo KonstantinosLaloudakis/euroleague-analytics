@@ -59,7 +59,8 @@ function renderHero(player) {
     const span     = (first && current && first !== current)
         ? `${first.season.slice(0, 4)}–${current.season.slice(5)}`
         : (current ? current.season : '');
-    const seasonLbl = current ? current.season : '—';
+    const seasonLbl = !current ? '—' : current.comp ? seasonName(Number(current.season_code.slice(1)), current.comp) : current.season;
+    const count = seasonCount(player.seasons);
     const fmt = (v) => (v != null ? v.toFixed(1) : '—');
 
     const avatarHtml = player.image
@@ -75,7 +76,7 @@ function renderHero(player) {
         <div class="hero-meta">${[player.position, player.nationality].filter(Boolean).join(' · ')}</div>
         <div class="hero-tags">
           ${current ? `<span class="tag tag-team">${current.team_name || current.team_code}</span>` : ''}
-          <span class="tag tag-span">${player.seasons.length} season${player.seasons.length !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
+          <span class="tag tag-span">${count} season${count !== 1 ? 's' : ''}${span ? ' · ' + span : ''}</span>
         </div>
         </div>
         <ul class="hon-chips hero-honours" id="hero-honours" aria-label="Honours" hidden></ul>
@@ -98,7 +99,8 @@ function renderHero(player) {
 }
 
 // ── PIR trend chart ────────────────────────────────────────────────────────────
-function renderChart(seasons) {
+function renderChart(all) {
+    const seasons = all.filter(s => s.pir != null);   // the SuproLeague has no PIR
     if (!seasons.length) return '';
     const pirs   = seasons.map(s => s.pir || 0);
     const maxPIR = Math.max(...pirs, 1);
@@ -124,7 +126,7 @@ function renderChart(seasons) {
       <div class="chart-header">
         <div>
           <div class="card-title">Career PIR Trend</div>
-          <div class="card-sub">Performance Index Rating per game · all EuroLeague seasons</div>
+          <div class="card-sub">Performance Index Rating per game · all EuroLeague seasons${hasSuproSeason(all) ? ' · the SuproLeague has no PIR' : ''}</div>
         </div>
         ${peakSzn ? `<div class="chart-peak">Peak: ${peak.toFixed(1)} (${peakSzn.season})</div>` : ''}
       </div>
@@ -167,6 +169,7 @@ function renderTableSection(player) {
       <div style="padding:12px 0 0"><div id="table-wrap" class="scroll-x">${buildTable(player, 'scoring')}</div></div>
       ${player.seasons.some(hasDagger)
         ? '<div class="dagger-note">\u2020 From box scores; not in the official season stats</div>' : ''}
+      ${hasSuproSeason(player.seasons) ? `<p class="supro-note supro-inset">${SUPRO_TOTALS_NOTE}</p>` : ''}
     </div>`;
 }
 
@@ -194,7 +197,7 @@ function buildTable(player, tabKey) {
         const isCur = s.season_code === CURRENT_SEASON_CODE;
         const cells = cols.map(c => `<td class="${hl(c)}">${fmt(s[c])}</td>`).join('');
         return `<tr class="${isCur ? 'current-szn' : ''}">
-          <td><span class="szn-link">${s.season}${hasDagger(s) ? '\u2020' : ''}</span></td>
+          <td><span class="szn-link">${s.season}${hasDagger(s) ? '\u2020' : ''}${s.comp ? ` <span class="supro-word">${SUPRO.name}</span>` : ''}</span></td>
           <td>${clubCell(s)}</td>
           <td style="text-align:right">${s.gp ?? '—'}</td>${cells}</tr>`;
     }).join('');
@@ -360,7 +363,16 @@ function gcDate(iso) {
 }
 function gcReplayUrl(g) { return `replay.html?season=${g.season}&game=${g.gc}`; }
 // Replay needs play-by-play, which the early seasons lack.
-function gcDateLink(g) { return hasReplay(g.season) ? `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>` : gcDate(g.date); }
+function gcDateLink(g) {
+    const date = hasReplay(g.season) ? `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>` : gcDate(g.date);
+    return isSupro(g.season, g.gc) ? `${date} ${SUPRO_MARK}` : date;
+}
+const gcSupro = games => games.some(g => isSupro(g.season, g.gc));
+// A season of the SuproLeague alone is named for it in the season menus.
+function gcSeasonLabel(file, k) {
+    const games = CareerGames.decode(file, k);
+    return seasonName(Number(k), games.every(g => isSupro(g.season, g.gc)) ? SUPRO.comp : undefined);
+}
 function gcOppCode(code, size) {
     return TeamLogos.html(code, { size }) + `<span class="gc-opp-code">${gcEsc(code)}</span>`;
 }
@@ -691,7 +703,7 @@ function renderHighsCard(games) {
         return `<${tag} class="gc-high"${tag === 'a' ? ` href="${gcReplayUrl(g)}"` : ''}>
           <div class="lbl">${lbl}</div><div class="val">${v}</div>
           <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
-          <div class="ctx">${gcDate(g.date)}</div></${tag}>`;
+          <div class="ctx">${gcDate(g.date)}</div>${isSupro(g.season, g.gc) ? `<div class="ctx">${SUPRO.name}</div>` : ''}</${tag}>`;
     }).join('');
     return `<div class="card" id="highs-card">
       <div class="card-title">Career Highs</div>
@@ -700,7 +712,7 @@ function renderHighsCard(games) {
       <div class="gc-counters">
         <span><b>${cnt.pts20}</b>20+ point games</span>
         <span><b>${cnt.doubleDoubles}</b>Double-doubles</span>
-      </div></div>`;
+      </div>${gcSupro(games) ? `<p class="supro-note">${SUPRO_TOTALS_NOTE}</p>` : ''}</div>`;
 }
 
 function setupLogCard(file, seasons) {
@@ -715,22 +727,23 @@ function setupLogCard(file, seasons) {
         const sv = GC_COLS[state.col][2];
         rows.sort((a, b) => {
             const va = sv(a), vb = sv(b);
+            if ((va == null) !== (vb == null)) return va == null ? 1 : -1;   // a game without the value comes last
             const c = va < vb ? -1 : va > vb ? 1 : 0;
             return (state.asc ? c : -c) || (a.date < b.date ? -1 : 1);
         });
         const opts = seasons.map(k =>
-            `<option value="${k}"${k === state.season ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
+            `<option value="${k}"${k === state.season ? ' selected' : ''}>${gcSeasonLabel(file, k)}</option>`).join('');
         const btns = [...present, ['all', 'All']].map(([k, lbl]) =>
             `<button class="tab-btn${state.phase === k ? ' active' : ''}" data-phase="${k}">${lbl}</button>`).join('');
         const head = GC_COLS.map((c, i) => `<th data-gc="${i}">${c[0]}${i === state.col ? (state.asc ? ' \u25b2' : ' \u25bc') : ''}</th>`).join('');
-        const body = rows.map(g => `<tr>${GC_COLS.map(c => `<td>${c[1](g)}</td>`).join('')}</tr>`).join('');
+        const body = rows.map(g => `<tr>${GC_COLS.map(c => `<td>${c[1](g) ?? gcDash}</td>`).join('')}</tr>`).join('');
         host.innerHTML = `<div class="card gc-log">
           <div class="gc-head"><div class="card-title">Game Log</div>
             <div class="gc-controls"><select class="gc-select" aria-label="Season">${opts}</select>
               <div class="tab-bar">${btns}</div></div></div>
           <div class="gc-scroll scroll-x">${rows.length
             ? `<table class="stat-table" data-sticky-cols="1"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
-            : '<div class="gc-empty">No games.</div>'}</div>${CareerJumps.BACK}</div>`;
+            : '<div class="gc-empty">No games.</div>'}</div>${gcSupro(rows) ? `<p class="supro-note">${SUPRO_KEY}</p>` : ''}${CareerJumps.BACK}</div>`;
         host.querySelector('select').addEventListener('change', e => { state.season = e.target.value; draw(); });
         host.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { state.phase = b.dataset.phase; draw(); }));
         host.querySelectorAll('th[data-gc]').forEach(th => th.addEventListener('click', () => {
@@ -781,11 +794,13 @@ function setupSplitsCard(file, seasons, allGames) {
               + (fold ? `<button type="button" class="gc-all">${allOpps ? `Show ${OPP_SHOWN}` : `Show all ${rows.length}`}</button>` : '');
         }).join('');
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>
-            `<option value="${k}"${k === scope ? ' selected' : ''}>${seasonLabel(Number(k))}</option>`).join('');
+            `<option value="${k}"${k === scope ? ' selected' : ''}>${gcSeasonLabel(file, k)}</option>`).join('');
+        // not under a season that its name already gives to the SuproLeague
+        const note = gcSupro(games) && (scope === 'career' || !games.every(g => isSupro(g.season, g.gc)));
         host.innerHTML = `<div class="card">
           <div class="gc-head"><div class="card-title">Splits</div>
             <div class="gc-controls"><select class="gc-select" aria-label="Splits scope">${opts}</select></div></div>
-          ${tables}${CareerJumps.BACK}</div>`;
+          ${tables}${note ? `<p class="supro-note">${SUPRO_TOTALS_NOTE}</p>` : ''}${CareerJumps.BACK}</div>`;
         host.querySelector('select').addEventListener('change', e => draw(e.target.value));
         host.querySelectorAll('th[data-split-sort]').forEach(th => th.addEventListener('click', () => {
             const k = th.dataset.splitSort;

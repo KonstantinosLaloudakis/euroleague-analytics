@@ -2356,3 +2356,10 @@ select.rh-season { width:auto; background:var(--bg-card, transparent); color:inh
 .hon-chip small { font-size: 12px; color: var(--text-secondary); }
 .hon-chip small span { white-space: nowrap; }
 @media (max-width: 640px) { .hon-chip { min-height: 44px; } }
+
+/* The SuproLeague of 2000-01: the mark beside a game, the word beside a season and the line under totals. */
+.supro-mark { font-size: 12px; font-weight: 700; text-decoration: none; color: var(--text-secondary);
+    border: 1px solid var(--border-hover); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+.supro-word { white-space: nowrap; }
+.supro-note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
+.supro-inset { padding: 0 12px 10px; }

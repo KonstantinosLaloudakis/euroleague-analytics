@@ -38,9 +38,13 @@
     return att > 0 ? Math.round(sum(games, m) / att * 1000) / 10 : null;
   }
 
+  // An average uses the games that have the figure (no SuproLeague game has PIR, a few lack minutes); null with none.
   function averages(games) {
     const n = games.length;
-    const mean = k => (n ? sum(games, k) / n : null);
+    const mean = k => {
+      const have = games.filter(g => g[k] !== null);
+      return have.length ? sum(have, k) / have.length : null;
+    };
     return {
       gp: n,
       min: mean('min'), pts: mean('pts'), reb: mean('reb'), ast: mean('ast'),

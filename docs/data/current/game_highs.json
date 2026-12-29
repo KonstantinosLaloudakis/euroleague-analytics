@@ -5,7 +5,7 @@
   2026
  ],
  "current_season": 2026,
- "games_scanned": 6791,
+ "games_scanned": 7004,
  "points": [
   {
    "rank": 1,
@@ -680,32 +680,33 @@
    "has_replay": false
   },
   {
-   "rank": 25,
+   "rank": 22,
    "tied": true,
-   "season": 2026,
+   "season": 2000,
    "phase": "RS",
-   "round": 12,
-   "gamecode": 113,
-   "player": "003469",
-   "player_name": "VEZENKOV, SASHA",
-   "team": "OLY",
-   "opp": "TEL",
-   "home": false,
+   "round": 6,
+   "gamecode": 1059,
+   "player": "AVC",
+   "player_name": "BERIC, MIROSLAV",
+   "team": "PAR",
+   "opp": "OOS",
+   "home": true,
    "won": true,
-   "final": "97-95",
-   "ot": true,
+   "final": "89-80",
+   "ot": false,
    "line": {
-    "points": 37,
-    "rebounds": 9,
-    "assists": 1,
-    "threes": 6,
-    "steals": 1,
+    "points": 38,
+    "rebounds": 4,
+    "assists": 4,
+    "threes": 4,
+    "steals": 0,
     "blocks": 0,
-    "pir": 41
+    "pir": null
    },
-   "value": 37,
-   "season_label": "2026-27",
-   "has_replay": true
+   "comp": "S",
+   "value": 38,
+   "season_label": "2000-01",
+   "has_replay": false
   }
  ],
  "rebounds": [
@@ -878,7 +879,65 @@
    "has_replay": false
   },
   {
-   "rank": 7,
+   "rank": 3,
+   "tied": true,
+   "season": 2000,
+   "phase": "PO",
+   "round": 21,
+   "gamecode": 1198,
+   "player": "APP",
+   "player_name": "PAPADOPOULOS, LAZAROS",
+   "team": "IRA",
+   "opp": "BER",
+   "home": true,
+   "won": false,
+   "final": "75-86",
+   "ot": false,
+   "line": {
+    "points": 28,
+    "rebounds": 21,
+    "assists": 2,
+    "threes": 0,
+    "steals": 1,
+    "blocks": 0,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 21,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 3,
+   "tied": true,
+   "season": 2000,
+   "phase": "RS",
+   "round": 9,
+   "gamecode": 1088,
+   "player": "APD",
+   "player_name": "BESOK, HUSEYIN",
+   "team": "IST",
+   "opp": "LUL",
+   "home": true,
+   "won": true,
+   "final": "104-75",
+   "ot": false,
+   "line": {
+    "points": 19,
+    "rebounds": 21,
+    "assists": 0,
+    "threes": 0,
+    "steals": 0,
+    "blocks": 7,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 21,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 9,
    "tied": true,
    "season": 2026,
    "phase": "RS",
@@ -906,7 +965,7 @@
    "has_replay": true
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2023,
    "phase": "RS",
@@ -934,7 +993,7 @@
    "has_replay": true
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2008,
    "phase": "RS",
@@ -962,7 +1021,7 @@
    "has_replay": true
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2007,
    "phase": "RS",
@@ -990,7 +1049,7 @@
    "has_replay": true
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2005,
    "phase": "RS",
@@ -1018,7 +1077,7 @@
    "has_replay": false
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2004,
    "phase": "RS",
@@ -1046,7 +1105,7 @@
    "has_replay": false
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2004,
    "phase": "RS",
@@ -1074,7 +1133,7 @@
    "has_replay": false
   },
   {
-   "rank": 7,
+   "rank": 9,
    "tied": true,
    "season": 2001,
    "phase": "RS",
@@ -1102,7 +1161,36 @@
    "has_replay": false
   },
   {
-   "rank": 15,
+   "rank": 9,
+   "tied": true,
+   "season": 2000,
+   "phase": "RS",
+   "round": 10,
+   "gamecode": 1092,
+   "player": "APP",
+   "player_name": "PAPADOPOULOS, LAZAROS",
+   "team": "IRA",
+   "opp": "MES",
+   "home": false,
+   "won": true,
+   "final": "85-65",
+   "ot": false,
+   "line": {
+    "points": 31,
+    "rebounds": 20,
+    "assists": 1,
+    "threes": 0,
+    "steals": 0,
+    "blocks": 1,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 20,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 18,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -1130,7 +1218,7 @@
    "has_replay": true
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2023,
    "phase": "RS",
@@ -1158,7 +1246,7 @@
    "has_replay": true
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2020,
    "phase": "RS",
@@ -1186,7 +1274,7 @@
    "has_replay": true
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2019,
    "phase": "RS",
@@ -1214,7 +1302,7 @@
    "has_replay": true
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2015,
    "phase": "RS",
@@ -1242,7 +1330,7 @@
    "has_replay": true
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2007,
    "phase": "RS",
@@ -1270,7 +1358,7 @@
    "has_replay": true
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2006,
    "phase": "RS",
@@ -1298,7 +1386,7 @@
    "has_replay": false
   },
   {
-   "rank": 15,
+   "rank": 18,
    "tied": true,
    "season": 2006,
    "phase": "RS",
@@ -1323,90 +1411,6 @@
    },
    "value": 19,
    "season_label": "2006-07",
-   "has_replay": false
-  },
-  {
-   "rank": 15,
-   "tied": true,
-   "season": 2005,
-   "phase": "RS",
-   "round": 3,
-   "gamecode": 34,
-   "player": "AYR",
-   "player_name": "TURKCAN, MIRSAD",
-   "team": "UKS",
-   "opp": "PAU",
-   "home": true,
-   "won": true,
-   "final": "87-55",
-   "ot": false,
-   "line": {
-    "points": 14,
-    "rebounds": 19,
-    "assists": 3,
-    "threes": 0,
-    "steals": 0,
-    "blocks": 1,
-    "pir": 25
-   },
-   "value": 19,
-   "season_label": "2005-06",
-   "has_replay": false
-  },
-  {
-   "rank": 15,
-   "tied": true,
-   "season": 2003,
-   "phase": "RS",
-   "round": 10,
-   "gamecode": 113,
-   "player": "BTR",
-   "player_name": "BEARD, TANOKA",
-   "team": "ZAL",
-   "opp": "FOR",
-   "home": false,
-   "won": false,
-   "final": "107-117",
-   "ot": false,
-   "line": {
-    "points": 35,
-    "rebounds": 19,
-    "assists": 0,
-    "threes": 0,
-    "steals": 2,
-    "blocks": 2,
-    "pir": 63
-   },
-   "value": 19,
-   "season_label": "2003-04",
-   "has_replay": false
-  },
-  {
-   "rank": 15,
-   "tied": true,
-   "season": 2001,
-   "phase": "RS",
-   "round": 7,
-   "gamecode": 112,
-   "player": "AID",
-   "player_name": "BLAIR, JOSEPH",
-   "team": "PES",
-   "opp": "OOS",
-   "home": true,
-   "won": true,
-   "final": "86-75",
-   "ot": false,
-   "line": {
-    "points": 15,
-    "rebounds": 19,
-    "assists": 1,
-    "threes": 0,
-    "steals": 5,
-    "blocks": 1,
-    "pir": 35
-   },
-   "value": 19,
-   "season_label": "2001-02",
    "has_replay": false
   }
  ],
@@ -2028,7 +2032,36 @@
    "has_replay": true
   },
   {
-   "rank": 23,
+   "rank": 11,
+   "tied": true,
+   "season": 2000,
+   "phase": "RS",
+   "round": 5,
+   "gamecode": 1042,
+   "player": "AYW",
+   "player_name": "MIGLIENIKS, RAIMONDS",
+   "team": "WRO",
+   "opp": "SIE",
+   "home": false,
+   "won": true,
+   "final": "83-74",
+   "ot": false,
+   "line": {
+    "points": 6,
+    "rebounds": 4,
+    "assists": 15,
+    "threes": 2,
+    "steals": 1,
+    "blocks": 0,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 15,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 24,
    "tied": true,
    "season": 2025,
    "phase": "RS",
@@ -2056,7 +2089,7 @@
    "has_replay": true
   },
   {
-   "rank": 23,
+   "rank": 24,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -2078,34 +2111,6 @@
     "steals": 2,
     "blocks": 0,
     "pir": 36
-   },
-   "value": 14,
-   "season_label": "2024-25",
-   "has_replay": true
-  },
-  {
-   "rank": 23,
-   "tied": true,
-   "season": 2024,
-   "phase": "RS",
-   "round": 22,
-   "gamecode": 192,
-   "player": "012608",
-   "player_name": "SHORTS, TJ",
-   "team": "PRS",
-   "opp": "TEL",
-   "home": true,
-   "won": true,
-   "final": "96-83",
-   "ot": false,
-   "line": {
-    "points": 11,
-    "rebounds": 5,
-    "assists": 14,
-    "threes": 0,
-    "steals": 1,
-    "blocks": 0,
-    "pir": 27
    },
    "value": 14,
    "season_label": "2024-25",
@@ -2453,6 +2458,35 @@
    "rank": 6,
    "tied": true,
    "season": 2000,
+   "phase": "RS",
+   "round": 13,
+   "gamecode": 1126,
+   "player": "F133866",
+   "player_name": "EVANS, BRIAN",
+   "team": "SIE",
+   "opp": "PAN",
+   "home": false,
+   "won": false,
+   "final": "95-99",
+   "ot": false,
+   "line": {
+    "points": 36,
+    "rebounds": 2,
+    "assists": 2,
+    "threes": 9,
+    "steals": 0,
+    "blocks": 1,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 9,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 6,
+   "tied": true,
+   "season": 2000,
    "phase": "PO",
    "round": 17,
    "gamecode": 162,
@@ -2478,7 +2512,7 @@
    "has_replay": false
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2026,
    "phase": "RS",
@@ -2506,7 +2540,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2026,
    "phase": "RS",
@@ -2534,7 +2568,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2026,
    "phase": "RS",
@@ -2562,7 +2596,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2025,
    "phase": "RS",
@@ -2590,7 +2624,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2025,
    "phase": "RS",
@@ -2618,7 +2652,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2025,
    "phase": "RS",
@@ -2646,7 +2680,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -2674,7 +2708,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -2702,7 +2736,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -2730,7 +2764,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -2758,7 +2792,7 @@
    "has_replay": true
   },
   {
-   "rank": 14,
+   "rank": 15,
    "tied": true,
    "season": 2023,
    "phase": "PI",
@@ -2780,34 +2814,6 @@
     "steals": 2,
     "blocks": 0,
     "pir": 11
-   },
-   "value": 8,
-   "season_label": "2023-24",
-   "has_replay": true
-  },
-  {
-   "rank": 14,
-   "tied": true,
-   "season": 2023,
-   "phase": "RS",
-   "round": 29,
-   "gamecode": 258,
-   "player": "009849",
-   "player_name": "DORSEY, TYLER",
-   "team": "ULK",
-   "opp": "PAM",
-   "home": true,
-   "won": true,
-   "final": "118-88",
-   "ot": false,
-   "line": {
-    "points": 28,
-    "rebounds": 3,
-    "assists": 1,
-    "threes": 8,
-    "steals": 1,
-    "blocks": 0,
-    "pir": 23
    },
    "value": 8,
    "season_label": "2023-24",
@@ -2956,7 +2962,36 @@
    "has_replay": false
   },
   {
-   "rank": 6,
+   "rank": 3,
+   "tied": true,
+   "season": 2000,
+   "phase": "RS",
+   "round": 14,
+   "gamecode": 1138,
+   "player": "AUH",
+   "player_name": "PETROVIC, VESELIN",
+   "team": "PAR",
+   "opp": "LUL",
+   "home": true,
+   "won": true,
+   "final": "99-88",
+   "ot": false,
+   "line": {
+    "points": 8,
+    "rebounds": 8,
+    "assists": 1,
+    "threes": 0,
+    "steals": 9,
+    "blocks": 1,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 9,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 7,
    "tied": true,
    "season": 2014,
    "phase": "RS",
@@ -2984,7 +3019,7 @@
    "has_replay": true
   },
   {
-   "rank": 6,
+   "rank": 7,
    "tied": true,
    "season": 2007,
    "phase": "PO",
@@ -3012,7 +3047,7 @@
    "has_replay": true
   },
   {
-   "rank": 6,
+   "rank": 7,
    "tied": true,
    "season": 2007,
    "phase": "TS",
@@ -3040,7 +3075,7 @@
    "has_replay": true
   },
   {
-   "rank": 6,
+   "rank": 7,
    "tied": true,
    "season": 2007,
    "phase": "TS",
@@ -3068,7 +3103,7 @@
    "has_replay": true
   },
   {
-   "rank": 6,
+   "rank": 7,
    "tied": true,
    "season": 2003,
    "phase": "TS",
@@ -3096,7 +3131,7 @@
    "has_replay": false
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2021,
    "phase": "RS",
@@ -3124,7 +3159,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2020,
    "phase": "RS",
@@ -3152,7 +3187,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2020,
    "phase": "RS",
@@ -3180,7 +3215,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2019,
    "phase": "RS",
@@ -3208,7 +3243,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2016,
    "phase": "RS",
@@ -3236,7 +3271,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2014,
    "phase": "FF",
@@ -3264,7 +3299,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2014,
    "phase": "RS",
@@ -3292,7 +3327,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2010,
    "phase": "TS",
@@ -3320,7 +3355,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2010,
    "phase": "RS",
@@ -3348,7 +3383,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2009,
    "phase": "RS",
@@ -3376,7 +3411,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2007,
    "phase": "RS",
@@ -3404,7 +3439,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2007,
    "phase": "RS",
@@ -3432,7 +3467,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2007,
    "phase": "RS",
@@ -3460,7 +3495,7 @@
    "has_replay": true
   },
   {
-   "rank": 11,
+   "rank": 12,
    "tied": true,
    "season": 2006,
    "phase": "TS",
@@ -3482,34 +3517,6 @@
     "steals": 7,
     "blocks": 0,
     "pir": 15
-   },
-   "value": 7,
-   "season_label": "2006-07",
-   "has_replay": false
-  },
-  {
-   "rank": 11,
-   "tied": true,
-   "season": 2006,
-   "phase": "RS",
-   "round": 13,
-   "gamecode": 152,
-   "player": "BMT",
-   "player_name": "FERNANDEZ, RUDY",
-   "team": "JOV",
-   "opp": "CIB",
-   "home": false,
-   "won": false,
-   "final": "74-77",
-   "ot": false,
-   "line": {
-    "points": 16,
-    "rebounds": 3,
-    "assists": 1,
-    "threes": 3,
-    "steals": 7,
-    "blocks": 0,
-    "pir": 18
    },
    "value": 7,
    "season_label": "2006-07",
@@ -3742,7 +3749,36 @@
    "has_replay": false
   },
   {
-   "rank": 9,
+   "rank": 4,
+   "tied": true,
+   "season": 2000,
+   "phase": "RS",
+   "round": 9,
+   "gamecode": 1088,
+   "player": "APD",
+   "player_name": "BESOK, HUSEYIN",
+   "team": "IST",
+   "opp": "LUL",
+   "home": true,
+   "won": true,
+   "final": "104-75",
+   "ot": false,
+   "line": {
+    "points": 19,
+    "rebounds": 21,
+    "assists": 0,
+    "threes": 0,
+    "steals": 0,
+    "blocks": 7,
+    "pir": null
+   },
+   "comp": "S",
+   "value": 7,
+   "season_label": "2000-01",
+   "has_replay": false
+  },
+  {
+   "rank": 10,
    "tied": true,
    "season": 2024,
    "phase": "RS",
@@ -3770,7 +3806,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2022,
    "phase": "RS",
@@ -3798,7 +3834,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2022,
    "phase": "RS",
@@ -3826,7 +3862,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2020,
    "phase": "RS",
@@ -3854,7 +3890,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2014,
    "phase": "TS",
@@ -3882,7 +3918,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2014,
    "phase": "RS",
@@ -3910,7 +3946,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2013,
    "phase": "TS",
@@ -3938,7 +3974,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2013,
    "phase": "RS",
@@ -3966,7 +4002,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2013,
    "phase": "RS",
@@ -3994,7 +4030,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2010,
    "phase": "RS",
@@ -4022,7 +4058,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2008,
    "phase": "TS",
@@ -4050,7 +4086,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2007,
    "phase": "TS",
@@ -4078,7 +4114,7 @@
    "has_replay": true
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2006,
    "phase": "RS",
@@ -4106,7 +4142,7 @@
    "has_replay": false
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2005,
    "phase": "FF",
@@ -4134,7 +4170,7 @@
    "has_replay": false
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2004,
    "phase": "RS",
@@ -4162,7 +4198,7 @@
    "has_replay": false
   },
   {
-   "rank": 9,
+   "rank": 10,
    "tied": true,
    "season": 2002,
    "phase": "TS",
@@ -4187,34 +4223,6 @@
    },
    "value": 6,
    "season_label": "2002-03",
-   "has_replay": false
-  },
-  {
-   "rank": 9,
-   "tied": true,
-   "season": 2000,
-   "phase": "RS",
-   "round": 6,
-   "gamecode": 61,
-   "player": "AFZ",
-   "player_name": "PEJCINOVIC, DAVOR",
-   "team": "ZAD",
-   "opp": "LUG",
-   "home": true,
-   "won": true,
-   "final": "118-79",
-   "ot": false,
-   "line": {
-    "points": 18,
-    "rebounds": 11,
-    "assists": 3,
-    "threes": 0,
-    "steals": 2,
-    "blocks": 6,
-    "pir": 38
-   },
-   "value": 6,
-   "season_label": "2000-01",
    "has_replay": false
   }
  ],

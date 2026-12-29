@@ -12,11 +12,20 @@
     const rows = (index && index.seasons) || [];
     const seasons = new Map(rows.map(r => [r.season, r]));
 
-    const url = season => (seasons.has(Number(season)) ? 'seasons.html?season=' + Number(season) : null);
+    /* The second competition of a season has its own row in the index (`suproleague`) and its own page. */
+    const supro = (index && index.suproleague) || null;
+
+    function url(season, comp) {
+      if (comp) {
+        return supro && supro.comp === comp && supro.season === Number(season)
+          ? 'seasons.html?season=' + Number(season) + comp.toLowerCase() : null;
+      }
+      return seasons.has(Number(season)) ? 'seasons.html?season=' + Number(season) : null;
+    }
 
     /* html = the content, already escaped. */
-    function link(season, html, cls) {
-      const href = url(season);
+    function link(season, html, cls, comp) {
+      const href = url(season, comp);
       return href ? '<a class="' + (cls || 'season-link') + '" href="' + href + '">' + html + '</a>' : html;
     }
 
@@ -47,8 +56,8 @@
           .catch(() => {}),
         new Promise(resolve => setTimeout(resolve, 3000)),
       ]),
-      url: season => current.url(season),
-      link: (season, html, cls) => current.link(season, html, cls),
+      url: (season, comp) => current.url(season, comp),
+      link: (season, html, cls, comp) => current.link(season, html, cls, comp),
     };
   }
 

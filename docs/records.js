@@ -47,8 +47,8 @@ function computeRankings(data, minGpCareer) {
     const career = data.career[String(minGpCareer)];
     const player = code => { const [name, seasons, gp] = data.players[code]; return { code, name, seasons, gp }; };
     const careerRows = rows => rows.map(([code, value]) => ({ ...player(code), value }));
-    const seasonRows = rows => rows.map(([code, season, team_code, team_name, gp, value]) =>
-        ({ code, name: data.players[code][0], season, team_code, team_name, gp, value }));
+    const seasonRows = rows => rows.map(([code, season, team_code, team_name, gp, value, comp]) =>
+        ({ code, name: data.players[code][0], season, team_code, team_name, gp, value, comp }));
     const out = {};
     for (const cat of Object.keys(career)) {
         out[cat] = { career: careerRows(career[cat].career), avg: careerRows(career[cat].avg), season: seasonRows(data.season[cat]) };
@@ -76,7 +76,7 @@ function renderPage() {
         <option value="200"${_minGpCareer === 200 ? ' selected' : ''}>200 GP</option>
         <option value="0"${_minGpCareer ===   0 ? ' selected' : ''}>No minimum</option>
       </select>
-      <span class="filter-legend">· Seasons since ${seasonLbl(_data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
+      <span class="filter-legend">· Seasons since ${seasonLbl(_data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP${_data.suproleague ? ` &nbsp;·&nbsp; ${SUPRO_TOTALS_NOTE}` : ''}</span>
     </div>`;
 
         const tab  = TABS.find(t => t.key === _activeTab);
@@ -86,8 +86,8 @@ function renderPage() {
     <div class="cat-tabs">${tabButtons}</div>
     ${filterHtml}
     <div class="records-grid">
-      ${renderCard(data.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC)}
-      ${renderCard(data.avg,    tab.avgLabel,    tab.avgSub,    'avg',    tab.avgFmt)}
+      ${renderCard(data.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, _data.suproleague)}
+      ${renderCard(data.avg,    tab.avgLabel,    tab.avgSub,    'avg',    tab.avgFmt, _data.suproleague)}
       ${renderCard(data.season, tab.seasonLabel, tab.seasonSub, 'season', tab.fmtS)}
     </div>`;
 
@@ -117,7 +117,8 @@ function renderPage() {
 }
 
 // ── Render one record card ─────────────────────────────────────────────────────
-function renderCard(rows, title, sub, type, fmt) {
+// supro: the codes of the players whose career includes the SuproLeague
+function renderCard(rows, title, sub, type, fmt, supro = []) {
     const rankCls  = i => i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
     const valCls   = type === 'season' ? 'val-season' : type === 'avg' ? 'val-avg' : 'val-career';
     const titleCls = type; // 'career' | 'avg' | 'season'
@@ -130,13 +131,15 @@ function renderCard(rows, title, sub, type, fmt) {
 
     const trows = rows.map((r, i) => {
         const cls = [rankCls(i), i >= TOP_INITIAL ? 'hidden' : ''].filter(Boolean).join(' ');
-        const meta   = isCareer ? `${r.seasons} season${r.seasons !== 1 ? 's' : ''}` : seasonLink(parseInt(r.season, 10), r.season);
+        const year   = parseInt(r.season, 10);
+        const meta   = !isCareer ? seasonLink(year, r.comp ? seasonName(year, r.comp) : r.season, r.comp)
+            : metaParts([`${r.seasons} season${r.seasons !== 1 ? 's' : ''}`, supro.includes(r.code) ? SUPRO.name : '']);
         const col3   = isCareer ? r.seasons : (r.team_name || r.team_code || '—');
         return `<tr class="${cls}">
           <td class="${rankCls(i)}">${i + 1}</td>
           <td>
             <span class="p-name"><a class="player-link" href="player.html?code=${r.code}">${PlayerNames.responsiveHtml(r.name)}</a></span>
-            <span class="p-meta">${meta}</span>
+            <span class="p-meta${isCareer ? ' meta-line' : ''}">${meta}</span>
           </td>
           <td>${col3}</td>
           <td>${r.gp}</td>
@@ -195,8 +198,8 @@ function playerLink(r) {
 }
 
 /* The season's label, linked to its page where it has one. */
-function seasonLink(season, label) {
-    return label ? SeasonLinks.link(season, esc(label)) : '';
+function seasonLink(season, label, comp) {
+    return label ? SeasonLinks.link(season, esc(label), undefined, comp) : '';
 }
 
 /* The line under a name, one span for each part: the separators come from records.html, and a phone has none. */
@@ -278,7 +281,7 @@ function renderHighs(d) {
 function lineSummary(line, c) {
     const parts = [`${line.points} PTS`, `${line.rebounds} REB`, `${line.assists} AST`];
     if (c.own) parts.push(`${line[c.key]} ${c.unit}`);
-    parts.push(`${line.pir} PIR`);
+    parts.push(`${line.pir ?? '–'} PIR`);
     return parts.map(p => `<span>${p}</span>`).join(' ');   // the dots come from records.html
 }
 
@@ -286,7 +289,8 @@ function renderHighCard(rows, c, current) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${sep} ${esc(teamName(r.opp))}`, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
-        const meta = metaParts([esc(teamName(r.team)), seasonLink(r.season, r.season_label), stageLabel(r)]);
+        const season = r.comp ? seasonName(r.season, r.comp) : r.season_label;
+        const meta = metaParts([esc(teamName(r.team)), seasonLink(r.season, season, r.comp), stageLabel(r)]);
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
