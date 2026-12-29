@@ -306,8 +306,7 @@ def _big_game_facts(m, games, a, b, current_season=None):
             else:
                 lead = a if wa > wb else b
                 result = f"{_t(lead)} won the series {max(wa, wb)}-{min(wa, wb)}"
-                if season_formats.playoff_round(season, 'PO', grp['round'].iloc[0]) == 'final' \
-                        and season == season_formats.SERIES_FINAL:
+                if season_formats.playoff_round(season, 'PO', grp['round'].iloc[0]) == 'final':
                     result = f"final: {result}"
             parts.append(f"{season_label(season)} ({result})")
         n = len(parts)

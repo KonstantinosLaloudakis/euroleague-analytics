@@ -18,6 +18,14 @@ SEASON_LIST = {
                     'ALL_SEASONS'),
     **dict.fromkeys(['build_player_pages.py', 'build_rivalry_notes.py', 'build_round_hooks.py'], 'BOX_SEASONS'),
 }
+# a call that globs the box-score files to read them, by the pattern or a variable that holds it
+# (`not glob.glob(...)` only asks whether a file is there)
+BOX_GLOB = re.compile(r'(?<!not glob\.)\bi?glob\([^\n]*(?:player_games_\*\.csv|CSV_GLOB|csv_glob)')
+
+
+def _fences(source):
+    """(box-score globs, the seasons each of_seasons call names)."""
+    return len(BOX_GLOB.findall(source)), re.findall(r'of_seasons\([^\n]*, (\w+_SEASONS)\)', source)
 
 
 def test_of_seasons_picks_by_the_year_in_the_name():
@@ -37,9 +45,17 @@ def test_nobody_reads_every_box_score_file_unasked():
             source = fh.read()
         if 'player_games_*.csv' in source or 'CSV_GLOB' in source:
             readers.append(name)
-            listed = re.findall(r'of_seasons\([^\n]*, (\w+_SEASONS)\)', source)
+            globs, listed = _fences(source)
             assert listed == [SEASON_LIST.get(name)], f'{name}: which seasons does it read?'
+            assert globs == len(listed), f'{name}: {globs} box-score globs, {len(listed)} of them fenced'
     assert set(readers) == set(SEASON_LIST)
+
+
+def test_a_second_glob_without_a_fence_is_counted():
+    source = ("a = player_games.of_seasons(sorted(glob.glob(csv_glob)), BOX_SEASONS)\n"
+              "b = sorted(glob.glob('data_cache/player_games_*.csv'))\n"
+              "if not glob.glob(csv_glob): pass\n")
+    assert _fences(source) == (2, ['BOX_SEASONS'])
 
 
 def _outputs(folder):
