@@ -1,6 +1,6 @@
 # The SuproLeague season, 2000-01
 
-Status: written 2026-12-29, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-29, including the calls marked "my calls". Nothing is built.
 
 ## Why
 
