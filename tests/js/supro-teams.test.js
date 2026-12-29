@@ -60,6 +60,12 @@ test('a SuproLeague round of 16 is not called a Top 16', () => {
   assert.equal(C.finishText('title', 'title', 2000, 'S'), 'Champions');
 });
 
+test('a SuproLeague club that reached the last four reached the Final Four', () => {
+  assert.equal(C.finishText('ff', 'ff', 2000, 'S'), 'Final Four');
+  assert.equal(C.finishText('po', 'po', 2000, 'S'), 'Quarterfinals');
+  assert.equal(C.finishText('ff', 'ff', 2000), 'Semifinals');
+});
+
 test('a roster figure nobody has is a dash, and minutes are divided by the games that have them', () => {
   const [p] = C.rosterRows([{ code: 'X', name: 'X', gp: 4, min_gp: 2, min: 22, pts: 8, reb: 4, ast: 0, stl: 0, tov: 0, blk: 0,
     pir: null, gs: null, fg2: null, fg3: null, ft: null, shared: true }]);
@@ -198,4 +204,31 @@ test('the records card of a club page says that a run begins in the SuproLeague,
   assert.doesNotMatch(run('Longest losing run'), /begins in/);
   assert.match(p.body, /S = SuproLeague\./);
   assert.deepEqual(p.errors, []);
+});
+
+/* ── Final review ─────────────────────────────────────────────── */
+
+test('without the series index the series page still draws', async () => {
+  const none = { 'series/index.json': null };
+  for (const q of ['', '?season=2011', '?season=2000&id=final', '?season=2000s', '?season=2000s&id=final']) {
+    const p = await series(q, none);
+    assert.deepEqual(p.errors, [], q);
+    if (q.includes('id=')) assert.match(p.el('series-hero').innerHTML, /class="series-title"/, q);
+    else assert.match(p.body + p.el('series-root').innerHTML, /class="sr-card"/, q);
+    assert.equal(p.el('sr-sub').textContent, 'Every EuroLeague playoff series since 2000-01', q);
+  }
+});
+
+test('the standings of the SuproLeague are not called official', async () => {
+  const supro = (await seasons('?season=2000s')).body;
+  assert.match(supro, /Places and records worked out from the games, regular season\./);
+  assert.doesNotMatch(supro, /Official places/);
+  assert.match((await seasons('?season=2000')).body, /Official places and records, /);
+});
+
+test('the stats of a SuproLeague club season say that Siena is left out of the ranks', async () => {
+  const note = /Siena is left out of these ranks, as its team figures are unknown\./;
+  assert.match((await clubs('?team=TEL&season=2000')).body, note);
+  assert.doesNotMatch((await clubs('?team=SIE&season=2000')).body, note);
+  assert.doesNotMatch((await clubs('?team=VIR&season=2000')).body, note);
 });

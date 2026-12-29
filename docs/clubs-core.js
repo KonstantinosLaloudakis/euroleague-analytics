@@ -6,7 +6,7 @@
   const DASH = '\u2013';
   const MINUS = '\u2212';
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, SUPRO, seasonId, isSupro };
+    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, SUPRO, seasonId, isSupro, SIENA_NOTE };
 
   /* ── Address ────────────────────────────────────────────────── */
 
@@ -91,7 +91,8 @@
   function finishText(finish, reached, year, comp) {
     if (comp && finish === 'ts') return 'Round of 16';
     if (finish === 'playing' && reached && reached !== 'rs' && FINISH[reached]) return FINISH[reached] + ', in progress';
-    return (year === K.SERIES_FINAL && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
+    // the SuproLeague of that year did have a Final Four
+    return (year === K.SERIES_FINAL && !(comp && finish === 'ff') && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
   }
 
   /* The season a coach of a club file reached the best finish in, when its words are that season's (clubs.coaches_at). */
@@ -312,7 +313,6 @@
     return out;
   }
 
-  const SIENA_NOTE = 'The game logs of Ron Rowan of Siena are missing, so Siena\u2019s team figures are left out.';
 
   /* What a visitor must know to read the season's record; plain text. */
   function seasonNotes(row, name) {
@@ -423,7 +423,7 @@
   }
 
   const api = {
-    SINCE, DEFAULT_SORT, LEADERS, SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
+    SINCE, DEFAULT_SORT, LEADERS, SIENA_NOTE: K.SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     FOUR, finishText, coachFinishSeason, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };

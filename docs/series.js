@@ -164,7 +164,7 @@ async function route() {
   root.removeAttribute('aria-busy');
   const sub = document.getElementById('sr-sub');
   if (sub) sub.textContent = 'Every EuroLeague playoff series since ' + seasonLabel(FIRST_BOX_SEASON)
-    + (rows.some(r => r.comp) ? ', and those of the ' + seasonName(SUPRO.season, SUPRO.comp) : '');
+    + (rows && rows.some(r => r.comp) ? ', and those of the ' + seasonName(SUPRO.season, SUPRO.comp) : '');
   setBack('playoffs.html', 'Playoff bracket');
   if (view.unknown) {
     renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since ' + seasonLabel(FIRST_BOX_SEASON) + '.',

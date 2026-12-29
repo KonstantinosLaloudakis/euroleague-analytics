@@ -57,7 +57,7 @@ def people():
 @pytest.fixture(scope='module')
 def league():
     paths = player_games.of_seasons(sorted(glob.glob(os.path.join(CACHE, 'player_games_*.csv'))), BOX_SEASONS)
-    return pd.concat([pd.read_csv(p, dtype=player_games.DTYPES, usecols=['season', 'player_id']) for p in paths])
+    return pd.concat([pd.read_csv(p, dtype=player_games.DTYPES, usecols=['season', 'team', 'player_id']) for p in paths])
 
 
 def _by_fiba(games):
@@ -140,13 +140,21 @@ def test_people(rows, people, league):
     assert set(people) == set(rows['player_id'])
     assert len({p['fiba'] for p in people.values()}) == 261
     known = {c for c, p in people.items() if p['known']}
-    assert len(known) == 151
+    assert len(known) == 152
     codes = set(league['player_id'])
     assert known <= codes
     for code in set(people) - known:
         assert code == f"F{people[code]['fiba']}" and code not in codes
     names = rows.drop_duplicates(['player_id', 'player_name'])
     assert dict(zip(names['player_id'], names['player_name'])) == {c: p['name'] for c, p in people.items()}
+
+
+def test_arthur_long_is_the_baskonia_player(rows, people, league):
+    assert people['BTZ']['fiba'] == 125890 and people['BTZ']['known']
+    assert 'F125890' not in people
+    assert set(rows[rows['player_id'] == 'BTZ']['team']) == {'ASV'}
+    ours = league[league['player_id'] == 'BTZ']
+    assert set(ours[ours['season'] == SEASON + 2]['team']) == {'BAS'}
 
 
 def test_nobody_else_played_in_both_competitions(people, league):
@@ -157,8 +165,11 @@ def test_nobody_else_played_in_both_competitions(people, league):
 def test_known_players_agree_on_the_birth_date(people):
     with open(os.path.join(CACHE, 'birth_dates.json'), encoding='utf-8') as f:
         ours = json.load(f)
+    # we have no birth date for Arthur Long: FIBA's stands in the SuproLeague's file
+    assert {c for c, p in people.items() if p['known'] and c not in ours} == {'BTZ'}
+    assert people['BTZ']['born'] == '1972-10-01'
     for code, p in people.items():
-        if p['known']:
+        if p['known'] and code in ours:
             assert p['born'] == ours[code]['birthDate'][:10], code
     other = {c for c, p in people.items() if p.get('why', '').startswith('FIBA has him born ')}
     assert other == OTHER_BIRTH_DATE

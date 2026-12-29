@@ -34,7 +34,7 @@ All 213 games and the logs of all 262 players were read on 2026-12-29.
 - **Minutes** are whole minutes, and wrong in three games (3243 ALBA–Wroclaw, 3252 Split–Ulker, 3392 Panathinaikos–Krka). Points are right there.
 - **Not there:** PIR (no fouls drawn or blocks against), plus-minus, starters, coaches, and rebounds and turnovers credited to a team only.
 - **Personal fouls are 0 for a whole team in 16 team-games:** missing, not zero.
-- **Players:** 151 are on the site already, 10 of them with another birth date there (Fotsis, Besok, Pachulia and others). 110 are new. One played in both competitions: Haris Brkic, 4 games for Buducnost in the EuroLeague, then 1 for Partizan.
+- **Players:** 152 are on the site already, 10 of them with another birth date there (Fotsis, Besok, Pachulia and others). 109 are new. (Corrected after the final review: FIBA 125890, Arthur Long, is our `BTZ`, not a new player.) One played in both competitions: Haris Brkic, 4 games for Buducnost in the EuroLeague, then 1 for Partizan.
 - **Clubs:** 15 are on the site. New: Split, Iraklis, Bayer Leverkusen, Maccabi Raanana and Plannja Lulea.
 
 **Effect on the records is small.** The top 25 of career points does not change; Turkcan and Gonlum move up two places in rebounds. Single games: Papadopoulos and Besok with 21 rebounds, Miglinieks with 15 assists and a few others join the Game Highs lists; no record falls. The gain is in careers, clubs and the season itself.
@@ -43,7 +43,7 @@ All 213 games and the logs of all 262 players were read on 2026-12-29.
 
 | Page | Change |
 |---|---|
-| Careers, Compare, search | 110 new players; a marked 2000-01 row for the others, with game log and splits |
+| Careers, Compare, search | 109 new players; a marked 2000-01 row for the others, with game log and splits |
 | All-Time Records, Game Highs | SuproLeague games and seasons count |
 | Game Finder | Its games and streaks are found; a choice "EuroLeague / SuproLeague / both", both by default |
 | Clubs | Five new clubs; a marked 2000-01 row for 15 others. Maccabi's 2001 title moves from "earlier titles" into the count |

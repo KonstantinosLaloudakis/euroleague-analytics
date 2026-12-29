@@ -100,6 +100,9 @@ test('season links: 2000 leads to the EuroLeague, 2000 with S to 2000s, null whe
   assert.match(both.link(2000, 'x', 'c', 'S'), /^<a class="c" href="seasons.html\?season=2000s">x<\/a>$/);
 });
 
+// two players of the SuproLeague alone
+const SUPRO_ONLY = 'F125738', SUPRO_ONLY_2 = 'F133866';
+
 // ── pages, on the committed data ─────────────────────────────────────────────
 const playerPage = code => open({ page: 'player.html', body: 'player-content', busy: false }, '?code=' + code);
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -125,7 +128,7 @@ test('the game cards of a SuproLeague player mark his games and print no null', 
 });
 
 test('a player of the SuproLeague alone has no PIR chart and a dash for his PIR', async () => {
-  const code = 'F125890';
+  const code = SUPRO_ONLY;
   const p = await playerPage(code);
   assert.deepEqual(p.errors, []);
   assert.ok(!p.body.includes('id="trend-card"'));
@@ -133,7 +136,7 @@ test('a player of the SuproLeague alone has no PIR chart and a dash for his PIR'
 });
 
 test('compare names the competition, notes the total and draws no bar for a missing PIR', async () => {
-  const p = await open({ page: 'compare.html', body: 'compare-tot', busy: false }, '?a=APN&b=F125890');
+  const p = await open({ page: 'compare.html', body: 'compare-tot', busy: false }, `?a=APN&b=${SUPRO_ONLY}`);
   const tables = p.el('compare-tables').innerHTML;
   assert.ok(text(tables).includes('2000-01 SuproLeague'));
   assert.ok(tables.includes('Includes the SuproLeague, 2000-01.'));
@@ -200,7 +203,6 @@ test('the season table keeps a missing PIR last when sorted up', async () => {
   assert.equal(seasons().at(-1), '2000', 'up');
 });
 
-const SUPRO_ONLY = 'F125890', SUPRO_ONLY_2 = 'F133866';
 
 test('a player of the SuproLeague alone has a PIR tile with a dash', async () => {
   const p = await playerPage(SUPRO_ONLY);
@@ -242,5 +244,16 @@ test('a team search on rebounds or turnovers says the SuproLeague figures are sl
     team(reb('ast')), team({ conds: [...reb('reb').conds, { stat: 'pir', op: 'ge', val: 1 }] }),
     team({ ...reb('reb'), phases: ['TS'] })]) {
     assert.equal(FT.teamGapNote(s, H), '', JSON.stringify(s));
+  }
+});
+
+test('Arthur Long has one career: ASVEL in the SuproLeague and Baskonia', async () => {
+  const p = await playerPage('BTZ');
+  assert.deepEqual(p.errors, []);
+  const rows = /<table class="stat-table">.*?<\/table>/s.exec(p.body)[0].split('<tr').map(text);
+  assert.ok(rows.some(r => r.includes('2000-01 SuproLeague')) && rows.some(r => r.includes('2002')));
+  assert.ok(!fs.existsSync(path.join(DOCS, 'data/players/F125890.json')));
+  for (const f of ['current/search_index.json', 'current/player_index.json', 'current/player_career_stats.json', 'finder/players.json', 'clubs/ASV/2000.json']) {
+    assert.ok(!fs.readFileSync(path.join(DOCS, 'data', f), 'utf8').includes('F125890'), f);
   }
 });

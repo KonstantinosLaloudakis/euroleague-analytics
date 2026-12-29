@@ -64,6 +64,9 @@ KNOWN = {
     131810: 'AVY', 132068: '000592', 132428: 'AVU', 133270: 'AZM', 133277: 'AZF', 133377: 'AWA', 133685: 'AWN',
     133690: 'AQF', 133766: 'JKO', 133783: 'AVI', 133870: 'DHI', 134359: 'ARD', 135880: 'ATH', 136315: 'LCB',
     136517: 'AOW', 136624: 'BZP', 136778: 'JHU', 242094: 'AVL',
+    # Arthur Long, one game for Baskonia on 2003-02-06: we have no birth date for ours. BeBasket's profile of Art Long
+    # lists that game with the same line (10 points, 5 of 6, away to Zalgiris); RealGM and Italian Wikipedia list both clubs.
+    125890: 'BTZ',
 }
 # of those, the ones FIBA has born on another day than we do (our date stays)
 OTHER_BIRTH_DATE = {109061, 118342, 110261, 107750, 124763, 118396, 129927, 110239, 104677, 116140}
@@ -72,7 +75,6 @@ OTHER_NAME = {108310, 119853, 130727, 121740, 128977}
 # Reviewed: the same birth date and a common name word, or the same full name, and still two people (or not sure enough)
 APART = {
     136601: 'BDI',      # Joseph Allen Stephens is not Jerome Allen
-    125890: 'BTZ',      # Arthur Long: we have no birth date for ours and nothing else joins them
 }
 # new players whose name does not come out right from surname and first given name
 NEW_NAMES = {125738: 'WALDMAN, ALAN'}       # 'H Alan'
@@ -188,7 +190,9 @@ def build_people(players, logs, ours):
             people[code] = {'fiba': number, 'name': new, 'born': born, 'known': False}
         else:
             people[code] = {'fiba': number, 'name': ours[code][0], 'born': ours[code][1], 'known': True}
-            if number in OTHER_BIRTH_DATE:
+            if not ours[code][1]:       # we have none: FIBA's
+                people[code].update(born=born, why='We have no birth date for him: this is FIBA\'s')
+            elif number in OTHER_BIRTH_DATE:
                 people[code]['why'] = f'FIBA has him born {born}'
             elif born != ours[code][1]:
                 unreviewed.append(f'{number} {p["lastName"]}: born {born}, {code} {ours[code][1]}')

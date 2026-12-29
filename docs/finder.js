@@ -372,7 +372,7 @@
     }
     st.failed.forEach(y => { html += '<div class="result-fails">' + esc(seasonLabel(y)) + ' could not be loaded</div>'; });
     const annulledNote = FT.suproNote(st.rows, s.view === grouped, s.view !== grouped) + FT.leftOutNote(s, helpers) + FT.teamGapNote(s, helpers) +
-      FT.noSuproNote(s, helpers) + FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
+      FT.sienaNote(st.rows, s, helpers) + FT.noSuproNote(s, helpers) + FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
     if (!games) return html + annulledNote;
     if (s.view === grouped) {
       if (!st.groups) st.groups = FC.groupBySubject(st.rows, s);
@@ -400,7 +400,7 @@
       first: Math.min(...seasons), last: Math.max(...seasons),
     });
     const annulledNote = FT.suproNote([].concat(...st.runs.map(r => r.games)), true) + FT.leftOutNote(s, helpers) +
-      FT.teamGapNote(s, helpers) + FT.noSuproNote(s, helpers) + FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
+      FT.teamGapNote(s, helpers) + FT.sienaNote([].concat(...st.runs.map(r => r.games)), s, helpers) + FT.noSuproNote(s, helpers) + FT.pmNote(s, helpers) + FT.annulledNote(s, helpers.annulled, helpers);
     let html = '<div class="result-bar"><div><h2 class="streak-title">' + esc(title) + '</h2>';
     if (!st.runs.length) {
       return html + '</div></div>' + message(FT.noStreaksText(s, latestSeason(), helpers)) + annulledNote;

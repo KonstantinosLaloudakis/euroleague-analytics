@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 import awards_history
+import club_story
 import build_awards as ba
 import build_clubs as bc
 import build_rivalry_notes
@@ -68,6 +69,15 @@ def test_five_new_clubs():
         club = _data('clubs', f'{code}.json')
         assert [(r['season'], r['comp']) for r in club['seasons']] == [(S, 'S')], code
         assert (index[code]['f'], index[code]['n']) == (S, 1)
+
+
+def test_a_supro_club_that_reached_the_quarterfinals_is_told_so():
+    """It had a Final Four: its stage before that is no "playoffs"."""
+    supro, league = {'season': S, 'comp': 'S'}, {'season': S + 1}
+    assert club_story._stage('po', supro) == 'the quarterfinals'
+    assert club_story._stage('po', supro, supro) == 'the quarterfinals'
+    assert club_story._stage('po', league) == 'the playoffs'
+    assert club_story._stage('po', supro, league) == 'the playoffs'
 
 
 def test_fenerbahce_has_no_supro_season():

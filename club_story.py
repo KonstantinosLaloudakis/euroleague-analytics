@@ -42,7 +42,7 @@ STAGE = {'title': 'the title', 'final': 'the final', 'ff': 'the Final Four', 'po
          'ts': 'the Top 16'}
 ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth']
 SERIES_STAGE = {'ts': 'the round of 16', 'po': 'the quarterfinals', 'ff': 'the semifinals'}     # as that season had them
-SUPRO_STAGE = {'ts': 'the round of 16'}     # it had a Final Four
+SUPRO_STAGE = {'ts': 'the round of 16', 'po': 'the quarterfinals'}     # it had a Final Four
 
 
 def _series_year(r):

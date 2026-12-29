@@ -193,3 +193,12 @@ test('counts have a thousands separator', () => {
   const rows = Array.from({ length: 1300 }, () => row());
   assert.ok(games(rows, search()).includes('Show more (100 of 1,300)'));
 });
+
+test('a team result with a SuproLeague game of Siena says once why its figures are missing', () => {
+  const siena = teamRow({ season: 2000, gc: 1002, p: 'SIE', team: 'SIE', reb: null });
+  const note = /Ron Rowan/g;
+  assert.equal(FT.sienaNote([siena, siena, teamRow()], team(), h).match(note).length, 1);
+  assert.equal(FT.sienaNote([teamRow({ season: 2000, gc: 1002 })], team(), h), '');          // not Siena
+  assert.equal(FT.sienaNote([teamRow({ season: 2010, gc: 7, p: 'SIE', team: 'SIE' })], team(), h), '');   // Siena, another season
+  assert.equal(FT.sienaNote([row({ season: 2000, gc: 1002, team: 'SIE' })], search(), h), '');  // a player search has his figures
+});

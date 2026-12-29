@@ -233,6 +233,8 @@ const SUPRO_CREDIT = '<p class="supro-note">SuproLeague statistics: <a href="' +
 function isSupro(season, gamecode) { return Number(season) === SUPRO.season && Number(gamecode) > SUPRO.after; }
 function seasonId(season, comp) { return comp === SUPRO.comp ? SUPRO.id : season; }
 function seasonName(season, comp) { return seasonLabel(season) + (comp === SUPRO.comp ? ' ' + SUPRO.name : ''); }
+// The SuproLeague's club without team figures (clubs, seasons and the Game Finder say why).
+const SIENA_NOTE = 'The game logs of Ron Rowan of Siena are missing, so Siena\u2019s team figures are left out.';
 const SUPRO_TOTALS_NOTE = 'Includes the SuproLeague, ' + seasonLabel(SUPRO.season) + '.';
 // The mark beside a game where the word has no room; the page explains it in a line (SUPRO_KEY).
 const SUPRO_MARK = '<abbr class="supro-mark" title="SuproLeague">S</abbr>';
@@ -331,6 +333,6 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
-        SUPRO, isSupro, seasonId, seasonName, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
+        SUPRO, isSupro, seasonId, seasonName, SIENA_NOTE, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
         withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT };
 }

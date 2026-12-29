@@ -177,7 +177,9 @@ function standingsCard(d) {
     + (b.title ? '<h3>' + esc(b.title) + '</h3>' : '') + table(head, b.rows.map(row).join(''), 'sn-stand' + (finish ? ' has-finish' : ''), 2)
     + '</div>').join('') + '</div>' : '');
   const title = d.status === 'playing' ? 'Standings so far' : d.status === 'stopped' ? 'Standings when it stopped' : 'Final standings';
-  return card('sn-standings-h', title, '<p class="cl-lead">Official places and records, ' + (d.standings.TS.length ? 'group by group' : 'regular season')
+  // the SuproLeague's places come from our own tie rule (suproleague.standings)
+  const whose = d.comp ? 'Places and records worked out from the games, ' : 'Official places and records, ';
+  return card('sn-standings-h', title, '<p class="cl-lead">' + whose + (d.standings.TS.length ? 'group by group' : 'regular season')
     + (d.series.length ? '. Playoff games are not in them.' : '.') + '</p>'
     + part(blocks.slice(0, d.standings.RS.length)) + part(blocks.slice(d.standings.RS.length))
     + penalties + expelled);

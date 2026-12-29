@@ -10,7 +10,7 @@
   const FC = typeof module !== 'undefined' && module.exports ? require('./finder-core.js') : window.FinderCore;
   // In the browser the constants are no properties of `window`: they are named here, constants.js having run.
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { SUPRO, SUPRO_MARK, SUPRO_KEY, SUPRO_TOTALS_NOTE, isSupro };
+    : { SUPRO, SUPRO_MARK, SUPRO_KEY, SUPRO_TOTALS_NOTE, SIENA_NOTE, isSupro };
 
   const PLAYER_STATS = ['pts', 'reb', 'ast', 'stl', 'blk', 'fg3m', 'pir', 'pm'];
   const TEAM_STATS = ['mar', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fg3m', 'pir'];
@@ -252,6 +252,12 @@
     return resultNote([totals ? K.SUPRO_TOTALS_NOTE : '', marked ? K.SUPRO_KEY : ''].filter(Boolean).join(' '));
   }
 
+  // Under a team result with a SuproLeague game of Siena: why its box figures are dashes.
+  function sienaNote(rows, s, h) {
+    return s.who === 'team' && rows.some(r => r.team === 'SIE' && fromSupro(r))
+      ? resultNote(h.esc(K.SIENA_NOTE)) : '';
+  }
+
   // Beside the number of streaks, above the table: what does not end one (plain text).
   function streakRules(s) {
     const rules = [];
@@ -276,7 +282,7 @@
   }
 
   const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, pmNote, streakRules, streakNote,
-    noStreaksText, count, leftOutNote, noSuproNote, suproNote, teamGapNote };
+    noStreaksText, count, leftOutNote, noSuproNote, suproNote, teamGapNote, sienaNote };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

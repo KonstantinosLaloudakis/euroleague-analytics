@@ -343,6 +343,8 @@ function statsCard(d) {
   return card('cl-stats-h', 'Team stats', '<div class="cl-two">' + side('Offence', s.offence) + side('Defence and pace', s.defence) + '</div>'
     + '<p class="cl-note">Averages of the single games. Effective shooting counts a three as one and a half baskets; turnovers are per possession; rebounds are the share taken at that basket; '
     + 'free throws and three-pointers are attempts per shot attempted; pace is possessions per game.'
+    // Siena has no team figures, so a SuproLeague rank counts one club fewer than the rating's
+    + (d.row.comp && Object.values(d.stats).some(v => v.rank != null && v.teams < d.row.teams) ? ' Siena is left out of these ranks, as its team figures are unknown.' : '')
     + (d.row.comp ? ' SuproLeague team rebounds and turnovers add up the players, so those credited to a team alone are missing.' : '')
     + (d.row.rank == null ? '' : ' Best = the better end for the club: fewest points allowed, for example. Pace and three-point share have no better end, so they are ranked from fastest and from most.') + '</p>');
 }
