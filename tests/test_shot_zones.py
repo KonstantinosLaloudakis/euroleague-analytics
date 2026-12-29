@@ -2,7 +2,6 @@
 import json
 
 import pandas as pd
-import pytest
 
 import shot_quality as sq
 import shot_zones as sz

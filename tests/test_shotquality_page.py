@@ -176,7 +176,8 @@ def test_about_zone_leaders_quotes_the_built_figures():
             f"and from {then[3][0]} to {then[3][1]} for other threes.") in text
     careers = [f"{z['careers']['marked']} of {z['careers']['listed']}" for z in (close, long_, corner, other)]
     assert (f"Up to {season}, {careers[0]} careers are marked for close twos, {careers[1]} for long twos, "
-            f"{careers[2]} for corner threes and {careers[3]} for other threes. The page also counts the season being "
+            f"{careers[2]} for corner threes and {careers[3]} for other threes. Corner threes are few, so even a career "
+            f"there is rarely enough to tell a good shooter from chance. The page also counts the season being "
             f"played, so its figures differ.") in text
 
 
@@ -188,6 +189,8 @@ def test_about_zone_leaders_minimums_links_and_words():
             f"{season['other']} other threes, scaled to games played in the current one; over a career {career['close']}, "
             f"{career['long']}, {career['corner']} or {career['other']}.") in text
     assert f"within {shot_zones.CLOSE_CM // 100} metres of the basket" in text
+    assert ("The luck range and the mark work as above, for each list on its own, with the league's accuracy in the zone "
+            "as the average shooter's.") in text
     assert about.index('id="beyond-chance"') < about.index('id="zone-leaders"') < about.index("Shot battle, expected standings")
 
     # the page's new texts: the zones and the zone rows in the core, the zone view in the page script

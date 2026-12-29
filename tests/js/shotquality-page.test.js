@@ -106,8 +106,23 @@ test('a zone in a season: most made first, chip, luck in points, the two sentenc
   assert.equal(lead(body), '1 of 2 players is outside their luck range. Luck alone would put about 1 player in 20 there. This one is clear enough to be marked Beyond chance. '
     .replace(/'/g, '&#39;') + FADE.replace(/'/g, '&#39;'));
   assert.match(body, /Threes from everywhere but the corners\. The league made 35\.0% of them\. Players with at least 60 attempts from there\./);
-  assert.match(body, /Against league: his FG% minus the league&#39;s from the same zone in the same season\. Luck ±: an average shooter with as many attempts lands within this of the league 95 times in 100\. This says how often he scores from there, not how hard his shots were\. <a href="about\.html#zone-leaders">How it works<\/a>\./);
+  assert.match(body, /Against league: his FG% minus the league&#39;s from the same zone in the same season\. Luck ±: an average shooter with as many attempts lands within this of the league 95 times in 100\. The mark can be for shooting above or below the league\. No mark does not mean it was all luck\. This says how often he scores from there, not how hard his shots were\. <a href="about\.html#zone-leaders">How it works<\/a>\./);
   assert.doesNotMatch(body, /Dunks and layups/);
+});
+
+test('the mark below the league: the note says so; without z and on an empty list it says nothing of the mark', async () => {
+  const BOTH_WAYS = /The mark can be for shooting above or below the league\. No mark does not mean it was all luck\./;
+  const cold = Object.assign(zoneSeason(), { players: [shooterOf('A', 'HOT, ALAN', [50, 30], [200, 40])], beyond: { corner: [], other: ['A'] } });
+  const body = await zones('?season=2025&from=other', { 'shots/zones/2025.json': cold });
+  assert.match(row(body, 'Alan Hot'), /<span class="sq-chip">Beyond chance<\/span>.*−15\.0/s);
+  assert.match(body, BOTH_WAYS);
+  const noZ = await zones('?season=2025&from=other', { 'shots/index.json': Object.assign({}, INDEX, { chance: undefined }), 'shots/zones/2025.json': cold });
+  assert.ok(row(noZ, 'Alan Hot'));
+  assert.doesNotMatch(noZ, BOTH_WAYS);
+  assert.doesNotMatch(noZ, /Luck ±/);
+  const empty = await zones('?season=2025&from=corner', { 'shots/zones/2025.json': zoneSeason({ corner: 200 }) });
+  assert.match(empty, /No players meet/);
+  assert.doesNotMatch(empty, BOTH_WAYS);
 });
 
 test('the season being played scales its minimum; close twos warn of the big men', async () => {

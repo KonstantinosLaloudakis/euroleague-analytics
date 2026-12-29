@@ -148,7 +148,8 @@ function zonesView(file, careers) {
   ];
   const read = 'Against league: his FG% minus the league\'s from the same zone in the same season'
     + (career ? ', weighted by his attempts in each season' : '') + '. '
-    + (z ? 'Luck ±: an average shooter with as many attempts lands within this of the league 95 times in 100. ' : '')
+    + (z ? 'Luck ±: an average shooter with as many attempts lands within this of the league 95 times in 100. '
+      + 'The mark can be for shooting above or below the league. No mark does not mean it was all luck. ' : '')
     + 'This says how often he scores from there, not how hard his shots were.'
     + (zone.key === 'close' ? ' Dunks and layups count as close twos, so big men lead that list.' : '');
   return (lead ? '<p class="sq-lead">' + esc(lead) + '</p>' : '') + table(cols, rows, { key: sortKey }, 'sq-zones')
