@@ -1,0 +1,532 @@
+"""What playing at home is worth since 1991-92, the crowds, and what the page Home Court says about them (pure
+functions).
+
+`games` = one row a game of all seasons and competitions: season, comp (None, or the SuproLeague's), gamecode, date
+('YYYY-MM-DD'), phase, home, away, hs, as, crowd (NaN = not known), arena, arena_code and abroad (the home club played in
+another country, see `abroad`). The Final Four and the forfeited games count nowhere.
+"""
+from datetime import date
+
+import numpy as np
+import pandas as pd
+
+from player_games import FORFEITS
+from season_config import FIRST_BOX_SEASON, season_label
+from seasons import shown
+from transfer_clubs import team_name
+
+NO_CROWDS = 2020                # played mostly without spectators
+ABROAD_SINCE = 2023             # from this season on the entries of ABROAD without seasons hold
+GROUP_STAGES = ('RS', 'TS')     # everybody at home and away; in the playoffs the better club has more home games
+MIN_CLUB_GAMES = 80             # home games of a club in the list of clubs
+MIN_HOME_CROWDS = 5             # known crowds of a club in a season before its own average means something
+MIN_SEASON_CROWDS = 3           # of every club before the season being played is in the list of crowds
+MIN_KNOWN = 80                  # % of a season's crowds, for the comparison with the club's usual crowd
+GROUPS = [(0, 70), (70, 90), (90, 110), (110, 130), (130, None)]        # % of the club's average that season
+USUAL = (90, 110)               # the group the others are compared with
+AROUND = 4                      # seasons before NO_CROWDS, and as many after the season that follows it
+LARGEST = 10
+
+# The home games in another country: (club, seasons (None = from ABROAD_SINCE on), arena name or code, city, country).
+# FIBA names no arena for most of its games; there the city it gives stands in for the arena.
+# The league's and FIBA's own data say where these games were. Second sources:
+#   the clubs in Spain in 1991-92: https://en.wikipedia.org/wiki/Polideportivo_Fernando_Mart%C3%ADn (and others)
+#   Maccabi in Thessaloniki in 2003: https://maccabi.co.il/a-home-blowout-in-thessalonkii/
+#   Vienna in 1999, for one of Red Star's games: https://cskabasket.com/en/game/2828/ (CSKA's page of the game of
+#       11 November 1999 says Vienna)
+# No second source found (searched 2026-12-31) for Budapest and Sarajevo in 1999, Thessaloniki and Pesaro in 1996 or
+# Maccabi's game in Treviso in 2003.
+ABROAD = [
+    ('PAR', (1991,), 'Fuen la Brada', 'Fuenlabrada', 'Spain'),
+    ('PAR', (1991,), 'Fuen la Brada ESP', 'Fuenlabrada', 'Spain'),
+    ('CIB', (1991,), 'Puerto Real', 'Puerto Real', 'Spain'),
+    ('CIB', (1991,), 'Puerto Real ESP', 'Puerto Real', 'Spain'),
+    ('SPL', (1991,), 'La Coruña', 'A Coruña', 'Spain'),
+    ('SPL', (1991,), 'La Coruña ESP', 'A Coruña', 'Spain'),
+    ('SPL', (1996,), 'Pesaro', 'Pesaro', 'Italy'),
+    ('PAR', (1996,), 'Thessaloniki', 'Thessaloniki', 'Greece'),
+    ('RED', (1999,), 'Vienna', 'Vienna', 'Austria'),
+    ('BUD', (1999,), 'Budapest', 'Budapest', 'Hungary'),
+    ('BUD', (1999,), 'Sarajevo', 'Sarajevo', 'Bosnia and Herzegovina'),
+    ('TEL', (2002,), 'PAOK SPORTS ARENA', 'Thessaloniki', 'Greece'),
+    ('TEL', (2002,), 'PALAVERDE', 'Treviso', 'Italy'),
+    ('TEL', None, 'ALEKSANDAR NIKOLIC HALL', 'Belgrade', 'Serbia'),
+    ('TEL', None, 'BELGRADE ARENA', 'Belgrade', 'Serbia'),
+    ('TEL', None, 'SPYROS KYPRIANOU ATHLETIC CENTER', 'Limassol', 'Cyprus'),
+    ('HTA', None, 'ARENA 8888 SOFIA', 'Sofia', 'Bulgaria'),
+    ('HTA', None, 'ARENA BOTEVGRAD', 'Botevgrad', 'Bulgaria'),
+    ('DUB', None, 'ZETRA ARENA', 'Sarajevo', 'Bosnia and Herzegovina'),
+    ('DUB', None, 'ARENA HUSEJIN SMAJLOVIC ZENICA', 'Zenica', 'Bosnia and Herzegovina'),
+    ('IST', None, 'ARENA RIGA', 'Riga', 'Latvia'),
+    ('IST', None, 'XIAOMI ARENA', 'Riga', 'Latvia'),
+    ('IST', None, 'MORACA', 'Podgorica', 'Montenegro'),
+    ('ULK', None, 'KALNAPILIO ARENA', 'Panevezys', 'Lithuania'),
+    ('ULK', None, 'ZALGIRIO ARENA', 'Kaunas', 'Lithuania'),
+    ('ULK', None, 'SAP GARDEN', 'Munich', 'Germany'),
+    ('ULK', None, 'BMW PARK', 'Munich', 'Germany'),
+    ('PAR', None, 'BMW PARK', 'Munich', 'Germany'),
+]
+
+# Slips in the league's arena data, by game: not abroad, and no proof that a club has played in that arena.
+SLIPS = {
+    (2003, 8): 'CSKA at home, listed in Istanbul',
+    (2003, 31): 'CSKA at home, listed in Istanbul',
+    (2003, 49): 'Roma at home, listed in Ljubljana',
+    (2005, 60): 'Malaga at home, listed in the arena of Panathinaikos',
+    (2005, 144): 'Panathinaikos at home, listed in the arena of Malaga',
+    (2008, 37): 'Avellino at home, listed in Le Mans',
+}
+
+
+def _keys(games):
+    return pd.Series(list(zip(games['season'], games['gamecode'])), index=games.index, dtype=object)
+
+
+def _played(games):
+    """Without the Final Four and the forfeits."""
+    return games[(games['phase'] != 'FF') & ~_keys(games).isin(FORFEITS)]
+
+
+def _edge_games(games):
+    """The games of the home edge: group stages, without the games abroad."""
+    games = _played(games)
+    return games[games['phase'].isin(GROUP_STAGES) & ~games['abroad'].astype(bool)]
+
+
+def _league(games):
+    return games[games['comp'].isna()]
+
+
+def _margin(games):
+    return (games['hs'] - games['as']).to_numpy(dtype=float)
+
+
+def _r(x, nd=2):
+    """Rounded float, None for a missing value, never -0.0."""
+    return None if x is None or not np.isfinite(x) else round(float(x), nd) + 0.0
+
+
+def _mean_range(x, nd=2):
+    """(mean, 1.96 standard errors)."""
+    x = np.asarray(x, dtype=float)
+    mean = x.mean() if len(x) else None
+    width = 1.96 * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else None
+    return _r(mean, nd), _r(width, nd)
+
+
+def _estimate(x):
+    v, e = _mean_range(x)
+    return {'v': v, 'e': e}
+
+
+# ── Games abroad ─────────────────────────────────────────────────────────────
+
+def _abroad_places(games):
+    """(city, country) of each game in ABROAD, else None."""
+    found = []
+    for r in games[['season', 'gamecode', 'home', 'arena', 'arena_code']].itertuples(index=False):
+        place = None
+        if (r.season, r.gamecode) not in SLIPS:
+            for club, years, arena, city, country in ABROAD:
+                if (r.home == club and (r.season in years if years else r.season >= ABROAD_SINCE)
+                        and arena in (r.arena, r.arena_code)):
+                    place = city, country
+                    break
+        found.append(place)
+    return found
+
+
+def abroad(games):
+    """Which games the home club played in another country."""
+    return pd.Series([p is not None for p in _abroad_places(games)], index=games.index, dtype=bool)
+
+
+def unlisted(games):
+    """[(club, arena)] of the latest season in `games`: home games in an arena where the club had never played before and
+    another club has, and which is in neither ABROAD nor SLIPS: somebody may have moved abroad. An arena is the same by
+    its name or by its code, as both change over the years."""
+    games = games[games['comp'].isna() & games['arena'].notna() & ~_keys(games).isin(SLIPS)]
+    season = games['season'].max()
+
+    def arenas(rows):
+        return set(rows['arena']) | set(rows['arena_code'].dropna())
+
+    before, others, found = {}, {}, set()
+    new = games[(games['season'] == season) & ~abroad(games)]
+    for r in new.itertuples(index=False):
+        if r.home not in before:
+            before[r.home] = arenas(games[(games['home'] == r.home) & (games['season'] < season)])
+            others[r.home] = arenas(games[games['home'] != r.home])
+        mine = {r.arena, r.arena_code}
+        if not mine & before[r.home] and mine & others[r.home]:
+            found.add((r.home, r.arena))
+    return sorted(found)
+
+
+# ── The home edge ────────────────────────────────────────────────────────────
+
+def _home_edge(games):
+    """{n, win, win_e, v, e}: home wins in %, and the average margin of the home club."""
+    margin = _margin(games)
+    win, win_e = _mean_range(100 * (margin > 0), 1)
+    v, e = _mean_range(margin)
+    return {'n': len(games), 'win': win, 'win_e': win_e, 'v': v, 'e': e}
+
+
+def season_rows(games):
+    """One row per season and competition, oldest first: {s, comp?, n, win, v, e, crowd, known}. crowd = the average of
+    the known crowds (games abroad and playoffs included), None when fewer than half are known, except without
+    spectators; known = % of the games with a crowd."""
+    out = []
+    for (season, comp), g in _played(games).groupby(['season', games['comp'].fillna('')]):
+        edge = _home_edge(_edge_games(g))
+        del edge['win_e']
+        known = g['crowd'].notna().mean()
+        enough = g['crowd'].notna().any() and (known >= 0.5 or season == NO_CROWDS)
+        out.append({'s': int(season), **({'comp': comp} if comp else {}), **edge,
+                    'crowd': int(round(g['crowd'].mean())) if enough else None, 'known': _r(100 * known, 1)})
+    return out
+
+
+def new_games(games, current):
+    """The league's finished seasons with box scores, without the one without spectators: the games of the home edge."""
+    games = _edge_games(_league(games))
+    season = games['season']
+    return games[(season >= FIRST_BOX_SEASON) & (season != current) & (season != NO_CROWDS)]
+
+
+def spans(games, current):
+    """{old, new, closed, around}: {from, to, n, win, win_e, v, e} of the league's finished seasons; a span without games
+    is left out."""
+    done = _edge_games(_league(games))
+    done = done[done['season'] != current]
+    around = [*range(NO_CROWDS - AROUND, NO_CROWDS), *range(NO_CROWDS + 2, NO_CROWDS + 2 + AROUND)]
+    found = {'old': done[done['season'] < FIRST_BOX_SEASON], 'new': new_games(games, current),
+             'closed': done[done['season'] == NO_CROWDS], 'around': done[done['season'].isin(around)]}
+    return {k: {'from': int(g['season'].min()), 'to': int(g['season'].max()), **_home_edge(g)}
+            for k, g in found.items() if len(g)}
+
+
+# ── The model ────────────────────────────────────────────────────────────────
+
+def fit(games, effects):
+    """{name: (value, range)} of each column of `effects`, fitted together with everything else by least squares:
+    margin = strength of the home club that season - strength of the visitor + the season's home edge + the effects.
+
+    All in one solution: strengths rated first, from the same games, would take over half of the effect of a club whose
+    home games all have it. A season and competition is a season here. Range = 95%, None when no game is left to measure
+    luck with; (None, None) for an effect no game has."""
+    names = list(effects)
+    columns = [np.asarray(effects[k], dtype=float) for k in names]
+    n = len(games)
+    season = list(zip(games['season'], games['comp'].fillna('')))
+    home = [(*s, c) for s, c in zip(season, games['home'])]
+    away = [(*s, c) for s, c in zip(season, games['away'])]
+    strength = {key: i for i, key in enumerate(sorted(set(home) | set(away)))}
+    edge = {key: i for i, key in enumerate(sorted(set(season)))}
+    first = len(strength) + len(edge)
+    x = np.zeros((n, first + len(names)))
+    row = np.arange(n)
+    x[row, [strength[k] for k in home]] += 1
+    x[row, [strength[k] for k in away]] -= 1
+    x[row, [len(strength) + edge[k] for k in season]] = 1
+    for i, column in enumerate(columns):
+        x[:, first + i] = column
+    y = _margin(games)
+    # only differences of strengths count, so the matrix has no inverse: the pseudo-inverse leaves the effects as they are
+    inverse = np.linalg.pinv(x.T @ x, rcond=1e-10, hermitian=True)
+    b = inverse @ (x.T @ y)
+    rest = y - x @ b
+    free = n - len(strength) - len(names)       # a season's home edge costs what its strengths give back
+    variance = rest @ rest / free if free > 0 else np.nan
+    out = {}
+    for i, name in enumerate(names):
+        at = first + i
+        if not columns[i].any():
+            out[name] = None, None
+            continue
+        width = 1.96 * np.sqrt(max(inverse[at, at], 0) * variance)
+        out[name] = float(b[at]), float(width) if np.isfinite(width) else None
+    return out
+
+
+# ── Crowds and clubs ─────────────────────────────────────────────────────────
+
+def crowd_groups(games):
+    """(double, groups) from finished seasons: the same club in front of more or fewer people than it usually has.
+
+    double = {v, e}: the points that twice the usual crowd adds. groups = [{lo, hi, n, win, v, e}], lo and hi in % of the
+    usual crowd (above lo, up to hi): home wins in %, and the edge against the usual group, which is 0 without a range.
+    Left out: seasons before the box scores, with fewer than MIN_KNOWN % of the crowds, without spectators, and the one
+    after that (limits on spectators)."""
+    games = _played(_league(games))
+    games = games[(games['season'] >= FIRST_BOX_SEASON) & ~games['season'].isin([NO_CROWDS, NO_CROWDS + 1])]
+    known = games['crowd'].notna().groupby(games['season']).mean()
+    games = _edge_games(games[games['season'].isin(known[known >= MIN_KNOWN / 100].index)])
+    games = games[games['crowd'].notna()]
+    club = games.groupby(['home', 'season'])['crowd']
+    games = games.assign(usual=club.transform('mean'), times=club.transform('size'))
+    games = games[games['times'] >= MIN_HOME_CROWDS].reset_index(drop=True)
+    ratio = games['crowd'] / games['usual']
+    inside = {(lo, hi): (ratio > lo / 100) & (ratio <= (np.inf if hi is None else hi / 100)) for lo, hi in GROUPS}
+    found = fit(games, {'double': ratio - 1}) if len(games) else {'double': (None, None)}
+    others = fit(games, {g: inside[g] for g in GROUPS if g != USUAL}) if len(games) else {}
+    groups = []
+    for g in GROUPS:
+        v, e = (0.0, None) if g == USUAL else others.get(g, (None, None))
+        win = 100 * (_margin(games[inside[g]]) > 0).mean() if inside[g].any() else None
+        groups.append({'lo': g[0], 'hi': g[1], 'n': int(inside[g].sum()), 'win': _r(win, 1), 'v': _r(v), 'e': _r(e)})
+    double = found['double']
+    return {'v': _r(double[0]), 'e': _r(double[1])}, groups
+
+
+def club_edges(games):
+    """[{c, n, v, e}] of the clubs with MIN_CLUB_GAMES home games in the finished seasons of `games`: the points their
+    home adds to the season's home edge, all clubs in one fit. In alphabetical order, as an order by v would mostly rank
+    luck."""
+    games = _edge_games(_league(games))
+    number = games['home'].value_counts()
+    clubs = sorted(number[number >= MIN_CLUB_GAMES].index, key=lambda c: (team_name(c).casefold(), c))
+    if not clubs:
+        return []
+    found = fit(games, {c: games['home'] == c for c in clubs})
+    return [{'c': c, 'n': int(number[c]), 'v': _r(found[c][0]), 'e': _r(found[c][1])} for c in clubs]
+
+
+def club_crowds(games, current):
+    """{s, rows: [{c, n, avg}]}, the largest average first: of the season being played once every club in it has
+    MIN_SEASON_CROWDS known home crowds, else of the last finished season. None without a season."""
+    games = _played(_league(games))
+    known = games[games['crowd'].notna()]
+    now = games[games['season'] == current]
+    clubs = set(now['home']) | set(now['away'])
+    number = known[known['season'] == current]['home'].value_counts()
+    if clubs and all(number.get(c, 0) >= MIN_SEASON_CROWDS for c in clubs):
+        season = current
+    else:
+        finished = known[known['season'] != current]['season']
+        if finished.empty:
+            return None
+        season = finished.max()
+    found = known[known['season'] == season].groupby('home')['crowd'].agg(['size', 'mean'])
+    rows = [{'c': c, 'n': int(r['size']), 'avg': int(round(r['mean']))} for c, r in found.iterrows()]
+    return {'s': int(season), 'rows': sorted(rows, key=lambda r: (-r['avg'], r['c']))}
+
+
+def largest(games):
+    """The LARGEST clubs by their largest crowd, one game a club: [{c, o, s, g, dt, crowd, hs, as, comp?}]."""
+    games = _played(games)
+    games = games[games['crowd'].notna()].sort_values(['crowd', 'date', 'gamecode'], ascending=[False, True, True])
+    out = []
+    for r in games.drop_duplicates('home').head(LARGEST).to_dict('records'):
+        out.append({'c': r['home'], 'o': r['away'], 's': int(r['season']), 'g': int(r['gamecode']), 'dt': r['date'],
+                    'crowd': int(r['crowd']), 'hs': int(r['hs']), 'as': int(r['as']),
+                    **({'comp': r['comp']} if isinstance(r['comp'], str) else {})})
+    return out
+
+
+# ── Games abroad, points and quarters ────────────────────────────────────────
+
+def abroad_summary(games):
+    """{v, e, n, w, rs, rows}: the games abroad of all seasons. v, e: what they change in the home edge, from the rs of
+    them in group stages. rows: [{c, s, n, w, city, country}] by season, club and first game."""
+    games = _played(games).sort_values(['season', 'date', 'gamecode'], kind='stable')
+    group = games[games['phase'].isin(GROUP_STAGES)]
+    v, e = fit(group, {'abroad': group['abroad']})['abroad']
+    mine = games[games['abroad'].astype(bool)]
+    places = _abroad_places(mine)
+    mine = mine.assign(city=[p[0] for p in places], country=[p[1] for p in places], won=_margin(mine) > 0)
+    found = mine.groupby(['season', 'home', 'city', 'country'], sort=False)['won'].agg(['size', 'sum'])
+    rows = [{'c': club, 's': int(s), 'n': int(r['size']), 'w': int(r['sum']), 'city': city, 'country': country}
+            for (s, club, city, country), r in found.iterrows()]
+    return {'v': _r(v), 'e': _r(e), 'n': len(mine), 'w': int(mine['won'].sum()), 'rs': int(group['abroad'].sum()),
+            'rows': sorted(rows, key=lambda r: (r['s'], team_name(r['c'])))}
+
+
+def sources(box):
+    """{two, three, ft, tov, pf: {v, e}, fg2: [home, road]}: home minus road in points from two-pointers, threes and free
+    throws, in turnovers and in fouls a game, and both sides' two-point percentage. `box` = one row a team and game."""
+    box = box.astype({c: float for c in ('fg2m', 'fg2a', 'fg3m', 'ftm', 'tov', 'pf')})
+    sides = [box[box['home'].astype(bool) == home].set_index(['season', 'gamecode']) for home in (True, False)]
+    both = sides[0].index.intersection(sides[1].index)
+    home, road = (s.loc[both] for s in sides)
+    out = {name: _estimate(points * (home[c] - road[c]))
+           for name, c, points in [('two', 'fg2m', 2), ('three', 'fg3m', 3), ('ft', 'ftm', 1), ('tov', 'tov', 1),
+                                   ('pf', 'pf', 1)]}
+    out['fg2'] = [_r(100 * s['fg2m'].sum() / s['fg2a'].sum(), 1) if len(s) else None for s in (home, road)]
+    return out
+
+
+def quarters(info, games):
+    """[{v, e}] for each of the four quarters: home minus road points in `games`, from the games of `info` (season,
+    gamecode, h1-h4, a1-a4) that have them; [] when none has."""
+    cells = [f'{side}{q}' for side in 'ha' for q in range(1, 5)]
+    rows = games[['season', 'gamecode']].merge(info, on=['season', 'gamecode']).dropna(subset=cells)
+    if rows.empty:
+        return []
+    return [_estimate(rows[f'h{q}'].astype(float) - rows[f'a{q}'].astype(float)) for q in range(1, 5)]
+
+
+# ── Findings ─────────────────────────────────────────────────────────────────
+
+def _part(title, text, note=None):
+    return {'title': title, 'text': text, 'note': note}
+
+
+def _whole(v):
+    return int(abs(v) + 0.5)
+
+
+def _one(v):
+    """The size of a number with one decimal, as the page shows it."""
+    return str(shown(abs(v)))
+
+
+def _signed(v):
+    return f"{'−' if v < 0 and _one(v) != '0.0' else ''}{_one(v)}"
+
+
+def _above(x):
+    return x['v'] is not None and x['e'] is not None and x['v'] - x['e'] > 0
+
+
+def _within(x):
+    return x['v'] is not None and x['e'] is not None and abs(x['v']) <= x['e']
+
+
+def _day(text):
+    d = date.fromisoformat(text)
+    return f'{d.day} {d:%B %Y}'
+
+
+def _worth(payload):
+    new, old = payload['spans'].get('new'), payload['spans'].get('old')
+    if not new:
+        return None
+    since = season_label(new['from'])
+    typical = float(np.median([r['e'] for r in payload['rows']
+                               if 'comp' not in r and r['s'] != payload['current'] and r['e'] is not None]
+                              or [new['e']]))
+    note = ('Counted are group stages and regular seasons, where clubs meet at home and away. Playoffs, the Final Four, '
+            f"forfeited games and games abroad are left out, and so is {season_label(payload['no_crowds'])} from the "
+            f"averages since {since}. Single seasons jump around by luck: a season's figure can be off by about "
+            f'{_one(typical)} points.')
+    if not _above(new):
+        return _part('Home and away', f"Since {since} home teams have won {_whole(new['win'])}% of their games. The "
+                     f"difference in points, {_signed(new['v'])} a game, is within the range of luck.", note)
+    text = (f"Since {since} home teams have won {_whole(new['win'])}% of their games, by {_one(new['v'])} points a game "
+            'on average.')
+    if old:
+        text += f" In the 1990s it was {_one(old['v'])} points."
+        if old['v'] - new['v'] > np.hypot(old['e'], new['e']):
+            text += f' That is a real fall, but nearly all of it came before {since}.'
+    return _part(f"Home is worth about {_whole(new['v'])} points", text, note)
+
+
+def _sources(payload):
+    new, s = payload['spans'].get('new'), payload['sources']
+    three = [s['two'], s['three'], s['ft']]
+    if not new or any(x['v'] is None for x in three):
+        return None
+    two, threes, free = (x['v'] for x in three)
+    note = 'Every quarter adds to it.' if s['quarters'] and all(q['v'] > 0 for q in s['quarters']) else None
+    if not all(_above(x) for x in three):
+        return _part('Where the points come from', 'Points a game more than the visitors: two-pointers '
+                     f'{_signed(two)}, threes {_signed(threes)}, free throws {_signed(free)}.', note)
+    text = (f"Of the {_one(new['v'])} points, {_one(two)} come from two-pointers, {_one(threes)} from threes and "
+            f'{_one(free)} from free throws.')
+    if s['tov']['v'] < 0:
+        text += f" Home teams also lose the ball {_one(s['tov']['v'])} times less a game."
+    return _part('Where the points come from', text, note)
+
+
+def _closed(payload):
+    closed, around = payload['spans'].get('closed'), payload['spans'].get('around')
+    if not closed or not around:
+        return None
+    a, b = _whole(closed['win']), _whole(around['win'])
+    start = f"In {season_label(closed['from'])} most games had no spectators. "
+    if not _above(closed):
+        return _part('A year without crowds', start + f'Home teams won {a}%, against {b}% in the seasons around it. The '
+                     f"difference in points between home and away, {_signed(closed['v'])}, is within the range of luck.")
+    text = start + (f"Home teams won {'only ' if a < b else ''}{a}%, against {b}% in the seasons around it, but they "
+                    f"were still {_one(closed['v'])} points better than away.")
+    fall = around['v'] - closed['v']
+    if 0 < fall <= np.hypot(closed['e'], around['e']):
+        text += f' The fall in points, {_one(fall)}, is within the range of luck.'
+    return _part('A year without crowds: home still counted', text)
+
+
+def _crowds(payload):
+    double, groups = payload['double'], payload['groups']
+    if double['v'] is None or double['e'] is None or any(groups[i]['win'] is None for i in (0, -1)):
+        return None
+    small, big = groups[0]['win'], groups[-1]['win']
+    fills = small > big
+    text = (f"Home teams win {_whole(small)}% in front of their smallest crowds and {'only ' if fills else ''}"
+            f"{_whole(big)}% in front of their largest{', because the best visitors fill the arena' if fills else ''}.")
+    side = 'worse' if double['v'] < 0 else 'better'
+    does = f"with twice its usual crowd a club does {_one(double['v'])} points {side}"
+    if not _within(double):
+        return _part('Crowds and the home edge', f"{text} After allowing for the opponent, {does}, ±{_one(double['e'])}.",
+                     'A head count does not measure noise.')
+    text += f" After allowing for the opponent the difference is gone: {does}, within ±{_one(double['e'])}."
+    points = max(_whole(double['e']), 1)
+    size = 'a point' if points == 1 else f'{points} points'
+    return _part('Bigger crowds, no bigger edge', text, 'This is no proof that crowds change nothing: an effect of about '
+                 f'{size} could hide in the range, and a head count does not measure noise.')
+
+
+def _abroad(payload):
+    a = payload['abroad']
+    if not a['n'] or a['v'] is None or a['e'] is None:
+        return None
+    clubs = len({r['c'] for r in a['rows']})
+    text = (f"{clubs} clubs played {a['n']} home games in another country, because they could not play at home. They won "
+            f"{a['w']}. Their edge was {_one(a['v'])} points {'smaller' if a['v'] < 0 else 'larger'} than at home, with "
+            f"a range of ±{_one(a['e'])}")
+    text += ', so it may well have been the same.' if _within(a) else '.'
+    return _part('Home games far from home', text,
+                 f"The edge comes from the group-stage games ({a['rs']} of the {a['n']}).")
+
+
+def _clubs(payload):
+    rows = payload['clubs']
+    if not rows:
+        return None
+    n = len(rows)
+    beyond = sum(r['e'] is not None and abs(r['v']) > r['e'] for r in rows)
+    text = (f"Of {n} clubs with at least {MIN_CLUB_GAMES} home games, {beyond or 'none'} {'is' if beyond < 2 else 'are'} "
+            f'further from the average than luck explains; luck alone would give about {_whole(0.05 * n)}.')
+    if beyond > 0.05 * n + 1:
+        return _part('Home edge by club', text, 'In alphabetical order.')
+    return _part('No fortress we can prove', text, 'In alphabetical order, because a ranking would mostly rank luck.')
+
+
+def _attendance(payload):
+    rows = [r for r in payload['rows'] if 'comp' not in r and r['s'] != payload['current'] and r['crowd'] is not None]
+    if not rows or not payload['largest']:
+        return None
+    first, last, top = rows[0], rows[-1], payload['largest'][0]
+    text = (f"The average crowd went from {first['crowd']:,} in {season_label(first['s'])} to {last['crowd']:,} in "
+            f"{season_label(last['s'])}. The largest was {top['crowd']:,}: {team_name(top['c'])} against "
+            f"{team_name(top['o'])} on {_day(top['dt'])}.")
+    return _part('Crowds have grown' if last['crowd'] > first['crowd'] else 'Attendance', text,
+                 'Crowds as reported by the clubs and the league; many before 2009 are estimates. Games with an unknown '
+                 'crowd are left out.')
+
+
+def findings(payload):
+    """{'lede', 'parts'}: the sentences of the page from the figures of its file. A part without its figures is None."""
+    parts = {'worth': _worth(payload), 'sources': _sources(payload), 'closed': _closed(payload),
+             'crowds': _crowds(payload), 'abroad': _abroad(payload), 'clubs': _clubs(payload),
+             'attendance': _attendance(payload)}
+    new = payload['spans'].get('new')
+    lede = None
+    if new and _above(new):
+        lede = f"Playing at home is worth about {_whole(new['v'])} points a game in the EuroLeague."
+        if parts['crowds'] and _within(payload['double']):
+            lede += ' We found no sign that a bigger crowd makes it more.'
+    elif new:
+        lede = f"Since {season_label(new['from'])} home teams have won {_whole(new['win'])}% of their games in the EuroLeague."
+    return {'lede': lede, 'parts': parts}

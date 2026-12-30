@@ -1,0 +1,363 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+import home_court as hc
+from player_games import FORFEITS
+
+CLUBS = [f'C{i:02d}' for i in range(12)]
+
+
+def league(seasons=1, clubs=CLUBS, edge=4.0, noise=0.0, seed=1, first=2000):
+    """Games in the shape of `home_court`'s table: a double round robin a season, strengths drawn anew each season."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for season in range(first, first + seasons):
+        strength = dict(zip(clubs, rng.normal(0, 6, len(clubs))))
+        pairs = [(h, a) for h in clubs for a in clubs if h != a]
+        for code, (h, a) in enumerate(pairs, 1):
+            margin = strength[h] - strength[a] + edge + noise * rng.normal()
+            rows.append(game(season=season, gamecode=code, home=h, away=a, hs=80 + margin, **{'as': 80}))
+    return pd.DataFrame(rows)
+
+
+def game(**values):
+    row = {'season': 2000, 'comp': None, 'gamecode': 1, 'date': '2000-10-01', 'phase': 'RS', 'home': 'AAA',
+           'away': 'BBB', 'hs': 80, 'as': 70, 'crowd': np.nan, 'arena': 'Hall', 'arena_code': None, 'abroad': False}
+    return {**row, **values}
+
+
+def table(*rows):
+    return pd.DataFrame([game(**{'gamecode': i, **r}) for i, r in enumerate(rows, 1)])
+
+
+def add_margin(games, extra):
+    return games.assign(hs=games['hs'] + extra)
+
+
+# ── fit ──
+
+def test_no_effect_gives_zero():
+    games = league()
+    mark = (np.arange(len(games)) % 3 == 0).astype(float)
+    assert hc.fit(games, {'mark': mark})['mark'][0] == pytest.approx(0, abs=1e-6)
+
+
+def test_a_club_abroad_all_season_is_not_pulled_to_the_average():
+    games = league()
+    games['abroad'] = games['home'] == CLUBS[0]
+    games = add_margin(games, -4.0 * games['abroad'])       # club 0 has no edge at all
+    effect = hc.fit(games, {'abroad': games['abroad'].astype(float)})['abroad'][0]
+    assert effect == pytest.approx(-4, abs=1e-6)
+
+
+def with_crowds(games, effect, seed=2):
+    ratio = np.random.default_rng(seed).uniform(0.3, 1.7, len(games))
+    usual = games['home'].map({c: 3000 + 500 * i for i, c in enumerate(CLUBS)})
+    games = games.assign(crowd=usual * ratio)
+    # the effect of the crowd as the fit sees it: against the club's average of that season
+    mine = games.groupby(['home', 'season'])['crowd'].transform('mean')
+    return add_margin(games, effect * (games['crowd'] / mine - 1))
+
+
+def test_a_crowd_effect_put_in_is_found():
+    double, _ = hc.crowd_groups(with_crowds(league(20, noise=11), 5))
+    assert abs(double['v'] - 5) <= double['e'] < 2
+
+
+def test_none_is_found_when_there_is_none():
+    double, groups = hc.crowd_groups(with_crowds(league(20, noise=11), 0))
+    assert abs(double['v']) <= double['e']
+    assert all(abs(g['v']) <= g['e'] for g in groups if g['e'] is not None)
+
+
+def test_the_range_covers():
+    inside = 0
+    for seed in range(200):
+        games = league(3, CLUBS[:6], noise=11, seed=seed)
+        mark = (np.random.default_rng(1000 + seed).random(len(games)) < 0.4).astype(float)
+        value, width = hc.fit(add_margin(games, 2 * mark), {'mark': mark})['mark']
+        inside += abs(value - 2) <= width
+    assert 180 <= inside <= 198
+
+
+def test_an_effect_without_a_game_is_unknown():
+    games = league()
+    assert hc.fit(games, {'none': np.zeros(len(games))})['none'] == (None, None)
+
+
+# ── season rows ──
+
+def test_season_rows_leave_out_playoffs_final_four_forfeits_and_games_abroad():
+    season, code = sorted(FORFEITS)[0]
+    games = table({'season': season, 'hs': 90}, {'season': season, 'phase': 'TS', 'hs': 60},
+                  {'season': season, 'phase': 'PO'}, {'season': season, 'phase': 'PI'},
+                  {'season': season, 'phase': 'FF', 'crowd': 9000}, {'season': season, 'gamecode': code, 'crowd': 9000},
+                  {'season': season, 'abroad': True, 'crowd': 1000})
+    row, = hc.season_rows(games)
+    assert (row['s'], row['n'], row['win'], row['v']) == (season, 2, 50.0, 5.0)
+    assert row['known'] == 20.0         # of the five games outside the Final Four that were played
+    assert 'comp' not in row
+
+
+def test_the_supro_league_has_its_own_row_and_is_in_no_span():
+    games = table({'hs': 90}, {'comp': 'S', 'hs': 60})
+    assert [(r.get('comp'), r['v']) for r in hc.season_rows(games)] == [(None, 20.0), ('S', -10.0)]
+    assert hc.spans(games, None)['new']['n'] == 1
+
+
+def test_unknown_crowds_are_not_zero():
+    row, = hc.season_rows(table({'crowd': 4000}, {'crowd': 6000}, {'crowd': np.nan}))
+    assert (row['crowd'], row['known']) == (5000, 66.7)
+
+
+def test_a_season_with_few_known_crowds_has_none():
+    few = table({'crowd': 4000}, {}, {})
+    assert hc.season_rows(few)[0]['crowd'] is None
+    closed = few.assign(season=hc.NO_CROWDS)
+    assert hc.season_rows(closed)[0]['crowd'] == 4000
+
+
+def test_spans_are_cut_around_the_season_without_crowds():
+    closed = hc.NO_CROWDS
+    games = table(*[{'season': s} for s in range(1998, closed + 8)])
+    spans = hc.spans(games, closed + 7)
+    assert {k: (v['from'], v['to'], v['n']) for k, v in spans.items()} == {
+        'old': (1998, 1999, 2), 'new': (2000, closed + 6, closed + 6 - 2000),
+        'closed': (closed, closed, 1), 'around': (closed - 4, closed + 5, 8)}
+    assert set(hc.spans(table({'season': 2001}), None)) == {'new'}
+
+
+# ── crowds ──
+
+def test_crowd_groups_use_the_clubs_own_average():
+    # a small club in front of twice its usual crowd and a big one in front of its usual
+    games = table(*[{'home': 'AAA', 'crowd': c} for c in (100, 100, 100, 100, 600)],
+                  *[{'home': 'BBB', 'away': 'AAA', 'crowd': 10000}] * 5,
+                  *[{'home': 'CCC', 'crowd': 500}] * 4)          # fewer than 5 home games: left out
+    _, groups = hc.crowd_groups(games)
+    assert [(g['lo'], g['hi'], g['n']) for g in groups] == [(0, 70, 4), (70, 90, 0), (90, 110, 5), (110, 130, 0),
+                                                            (130, None, 1)]
+    assert groups[2]['v'] == 0 and groups[2]['e'] is None
+
+
+@pytest.mark.parametrize('season', [1999, hc.NO_CROWDS, hc.NO_CROWDS + 1])
+def test_crowd_groups_leave_seasons_out(season):
+    games = table(*[{'season': season, 'crowd': 1000}] * 5)
+    assert sum(g['n'] for g in hc.crowd_groups(games)[1]) == 0
+
+
+def test_a_club_needs_three_known_home_crowds_before_the_season_is_shown():
+    games = table(*[{'season': 2001, 'crowd': 1000}] * 3, *[{'season': 2001, 'home': 'BBB', 'away': 'AAA',
+                                                            'crowd': 3000, 'abroad': True}] * 3,
+                  *[{'season': 2002, 'crowd': 5000}] * 3)
+    assert hc.club_crowds(games, 2002) == {'s': 2001, 'rows': [{'c': 'BBB', 'n': 3, 'avg': 3000},
+                                                               {'c': 'AAA', 'n': 3, 'avg': 1000}]}
+    assert hc.club_crowds(games[games['season'] == 2002].assign(away='AAA'), 2002)['s'] == 2002
+
+
+def test_largest_once_a_club():
+    games = table({'home': 'AAA', 'crowd': 100, 'date': '2000-01-01'}, {'home': 'AAA', 'crowd': 900},
+                  {'home': 'CCC', 'crowd': 500, 'date': '2001-01-01'},
+                  {'home': 'BBB', 'crowd': 500, 'date': '2000-05-05', 'comp': 'S'},
+                  {'home': 'DDD', 'crowd': 999, 'phase': 'FF'}, {'home': 'EEE'})
+    rows = hc.largest(games)
+    assert [(r['c'], r['crowd']) for r in rows] == [('AAA', 900), ('BBB', 500), ('CCC', 500)]
+    assert rows[1]['comp'] == 'S' and 'comp' not in rows[0]
+    assert (rows[0]['o'], rows[0]['hs'], rows[0]['as'], rows[0]['g']) == ('BBB', 80, 70, 2)
+
+
+# ── clubs ──
+
+def test_clubs_are_alphabetical():
+    games = league(1, ['ZAL', 'BAR', 'ULK', 'UKS'], noise=8)
+    games = pd.concat([games] * 28, ignore_index=True)         # 84 home games each
+    rows = hc.club_edges(games)
+    assert [(r['c'], r['n']) for r in rows] == [('BAR', 84), ('ULK', 84), ('UKS', 84), ('ZAL', 84)]     # by name
+    assert hc.club_edges(league(1, ['ZAL', 'BAR'])) == []       # too few games
+
+
+def test_ulker_and_fenerbahce_are_two_clubs():
+    arena = hc.ABROAD[[a[0] for a in hc.ABROAD].index('ULK')][2]
+    games = table({'home': 'ULK', 'season': hc.ABROAD_SINCE, 'arena': arena},
+                  {'home': 'UKS', 'season': hc.ABROAD_SINCE, 'arena': arena})
+    assert list(hc.abroad(games)) == [True, False]
+
+
+def test_abroad_matches_the_club_the_season_and_the_arena_name_or_code():
+    games = table({'home': 'TEL', 'season': 2002, 'arena': 'PAOK SPORTS ARENA'},
+                  {'home': 'TEL', 'season': 2001, 'arena': 'PAOK SPORTS ARENA'},
+                  {'home': 'PAO', 'season': 2002, 'arena': 'PAOK SPORTS ARENA'},
+                  {'home': 'DUB', 'season': hc.ABROAD_SINCE + 3, 'arena': 'ZETRA ARENA'},
+                  {'home': 'DUB', 'season': hc.ABROAD_SINCE - 1, 'arena': 'ZETRA ARENA'})
+    assert list(hc.abroad(games)) == [True, False, False, True, False]
+
+
+def test_games_abroad_are_counted_by_club_season_and_city():
+    games = league(1, ['TEL', 'BBB', 'CCC', 'DDD']).assign(season=2002, arena='Home')
+    mine = games.index[games['home'] == 'TEL']
+    games.loc[mine[:2], 'arena'] = 'PAOK SPORTS ARENA'
+    games.loc[mine[2], 'arena'] = 'PALAVERDE'
+    games.loc[mine[0], 'phase'] = 'PO'
+    games['abroad'] = hc.abroad(games)
+    found = hc.abroad_summary(games)
+    assert [(r['c'], r['s'], r['n'], r['city'], r['country']) for r in found['rows']] == [
+        ('TEL', 2002, 2, 'Thessaloniki', 'Greece'), ('TEL', 2002, 1, 'Treviso', 'Italy')]
+    assert (found['n'], found['rs']) == (3, 2)
+    assert found['w'] == int((games.loc[mine, 'hs'] > 80).sum())
+
+
+# ── unlisted arenas and slips ──
+
+def moved(season, arena, code=None):
+    return table({'season': season - 1, 'home': 'AAA', 'arena': 'Old', 'arena_code': 'O1'},
+                 {'season': season - 1, 'home': 'BBB', 'arena': 'Other', 'arena_code': 'X1'},
+                 {'season': season, 'home': 'AAA', 'arena': arena, 'arena_code': code},
+                 {'season': season, 'home': 'AAA', 'arena': arena, 'arena_code': code})
+
+
+def test_an_unlisted_arena_is_named():
+    assert hc.unlisted(moved(2003, 'Other')) == [('AAA', 'Other')]
+    assert hc.unlisted(moved(2003, 'Renamed', 'X1')) == [('AAA', 'Renamed')]        # by its code
+    assert hc.unlisted(moved(2003, 'Brand new')) == []          # nobody else plays there
+    assert hc.unlisted(moved(2003, 'Old')) == []
+    assert hc.unlisted(moved(2003, 'Old with a sponsor', 'O1')) == []
+
+
+def test_a_listed_arena_is_not_named():
+    games = moved(2003, 'x').replace({'AAA': 'ULK', 'Other': 'BMW PARK', 'x': 'BMW PARK'}).assign(
+        season=lambda g: g['season'] + hc.ABROAD_SINCE - 2003)
+    assert hc.unlisted(games) == []
+
+
+def test_slips_are_not_abroad():
+    season, code = 2008, 37
+    assert (season, code) in hc.SLIPS and len(hc.SLIPS) == 6
+    games = table({'season': season - 1, 'home': 'LEM', 'arena': 'ANTARES'},
+                  {'season': season, 'gamecode': code, 'home': 'AVE', 'arena': 'ANTARES'})
+    assert hc.unlisted(games) == [] and not hc.abroad(games).any()
+
+
+# ── sources and quarters ──
+
+def test_sources_and_quarters_are_home_minus_road():
+    box = pd.DataFrame([{'season': 2000, 'gamecode': g, 'home': home, 'fg2m': 10 + 2 * home + g, 'fg2a': 30,
+                         'fg3m': 5 + home, 'ftm': 8 + 3 * home, 'tov': 12 - home, 'pf': 20}
+                        for g in (1, 2) for home in (True, False)])
+    s = hc.sources(box)
+    assert (s['two']['v'], s['three']['v'], s['ft']['v'], s['tov']['v'], s['pf']['v']) == (4, 3, 3, -1, 0)
+    assert s['fg2'] == [45.0, 38.3]
+    info = pd.DataFrame([{'season': 2000, 'gamecode': g, **{f'h{i}': 20 + i for i in range(1, 5)},
+                          **{f'a{i}': 20 for i in range(1, 5)}} for g in (1, 2)])
+    info.loc[1, 'h1'] = np.nan                  # a game without quarters is left out
+    games = table({}, {})
+    assert [q['v'] for q in hc.quarters(info, games)] == [1, 2, 3, 4]
+    assert hc.quarters(info.iloc[:0], games) == []
+
+
+# ── findings ──
+
+def est(v, e):
+    return {'v': v, 'e': e}
+
+
+def span(s, v, e, win=60.0):
+    return {'from': s, 'to': s + 3, 'n': 100, 'win': win, 'win_e': 3.0, 'v': v, 'e': e}
+
+
+def payload(**changes):
+    groups = [{'lo': a, 'hi': b, 'n': 100, 'win': w, 'v': 0.1, 'e': 1.0}
+              for a, b, w in [(0, 70, 69.4), (70, 90, 69.5), (90, 110, 64.7), (110, 130, 53.9), (130, None, 47.4)]]
+    base = {
+        'current': None, 'no_crowds': hc.NO_CROWDS,
+        'rows': [{'s': 1991, 'n': 90, 'e': 3.0, 'crowd': 4746}, {'s': 1992, 'n': 90, 'e': 1.8, 'crowd': None},
+                 {'s': 1993, 'n': 90, 'e': 1.6, 'crowd': 9536}],
+        'spans': {'old': span(1991, 5.11, 0.70), 'new': span(2000, 3.92, 0.34, 63.0),
+                  'closed': span(2020, 2.93, 1.50, 55.2), 'around': span(2016, 3.77, 0.52, 63.3)},
+        'sources': {'two': est(1.85, .31), 'three': est(.95, .32), 'ft': est(1.11, .18), 'tov': est(-.87, .12),
+                    'pf': est(-.59, .12), 'fg2': [53.5, 51.8], 'quarters': [est(1.0, .2)] * 4},
+        'double': est(-.55, 1.37), 'groups': groups,
+        'abroad': {**est(-.21, 2.44), 'n': 137, 'w': 82, 'rs': 132, 'rows': [{'c': 'TEL'}, {'c': 'DUB'}]},
+        'clubs': [{'c': 'AAA', 'n': 90, **est(2.4, 2.0)}] + [{'c': 'BBB', 'n': 90, **est(1.0, 2.0)}] * 28,
+        'largest': [{'c': 'PAR', 'o': 'PAN', 'dt': '2009-03-05', 'crowd': 22567}]}
+    return {**base, **changes}
+
+
+def parts(**changes):
+    return hc.findings(payload(**changes))['parts']
+
+
+def test_the_findings_that_hold():
+    found = hc.findings(payload())
+    assert found['lede'] == ('Playing at home is worth about 4 points a game in the EuroLeague. We found no sign that '
+                             'a bigger crowd makes it more.')
+    p = found['parts']
+    assert list(p) == ['worth', 'sources', 'closed', 'crowds', 'abroad', 'clubs', 'attendance']
+    assert p['worth']['title'] == 'Home is worth about 4 points'
+    assert p['worth']['text'] == (
+        'Since 2000-01 home teams have won 63% of their games, by 3.9 points a game on average. In the 1990s it was '
+        '5.1 points. That is a real fall, but nearly all of it came before 2000-01.')
+    assert 'about 1.8 points' in p['worth']['note']
+    assert p['sources']['text'] == ('Of the 3.9 points, 1.9 come from two-pointers, 0.9 from threes and 1.1 from free '
+                                    'throws. Home teams also lose the ball 0.9 times less a game.')
+    assert p['sources']['note'] == 'Every quarter adds to it.'
+    assert p['closed']['title'] == 'A year without crowds: home still counted'
+    assert p['closed']['text'] == (
+        'In 2020-21 most games had no spectators. Home teams won only 55%, against 63% in the seasons around it, but '
+        'they were still 2.9 points better than away. The fall in points, 0.8, is within the range of luck.')
+    assert p['crowds']['title'] == 'Bigger crowds, no bigger edge'
+    assert p['crowds']['text'].startswith('Home teams win 69% in front of their smallest crowds and only 47% in front')
+    assert p['crowds']['text'].endswith('a club does 0.6 points worse, within ±1.4.')
+    assert 'about a point could hide' in p['crowds']['note']
+    assert p['abroad']['text'] == (
+        '2 clubs played 137 home games in another country, because they could not play at home. They won 82. Their '
+        'edge was 0.2 points smaller than at home, with a range of ±2.4, so it may well have been the same.')
+    assert p['abroad']['note'] == 'The edge comes from the group-stage games (132 of the 137).'
+    assert p['clubs']['title'] == 'No fortress we can prove'
+    assert p['clubs']['text'] == ('Of 29 clubs with at least 80 home games, 1 is further from the average than luck '
+                                  'explains; luck alone would give about 1.')
+    assert p['attendance']['title'] == 'Crowds have grown'
+    assert p['attendance']['text'] == (
+        'The average crowd went from 4,746 in 1991-92 to 9,536 in 1993-94. The largest was 22,567: Partizan against '
+        'Panathinaikos on 5 March 2009.')
+
+
+def test_the_neutral_findings():
+    spans = {**payload()['spans'], 'new': span(2000, 0.2, 0.34), 'closed': span(2020, 1.0, 1.5, 55.0)}
+    found = hc.findings(payload(
+        spans=spans, sources={**payload()['sources'], 'three': est(-.1, .32), 'quarters': [est(-.1, .2)] * 4},
+        double=est(2.0, 1.0), abroad={**payload()['abroad'], **est(3.0, 2.4)},
+        clubs=[{'c': 'AAA', 'n': 90, **est(3, 2)}] * 3 + [{'c': 'BBB', 'n': 90, **est(1, 2)}] * 26,
+        rows=[{'s': 1991, 'n': 90, 'e': 3.0, 'crowd': 9536}, {'s': 1992, 'n': 90, 'e': 1.8, 'crowd': 4746}]))
+    p = found['parts']
+    assert found['lede'] == 'Since 2000-01 home teams have won 60% of their games in the EuroLeague.'
+    assert (p['worth']['title'], p['sources']['title'], p['abroad']['title']) == (
+        'Home and away', 'Where the points come from', 'Home games far from home')
+    assert 'within the range of luck' in p['worth']['text']
+    assert p['sources']['text'] == ('Points a game more than the visitors: two-pointers 1.9, threes −0.1, free throws '
+                                    '1.1.')
+    assert p['sources']['note'] is None
+    assert p['closed']['title'] == 'A year without crowds' and 'still' not in p['closed']['text']
+    assert p['crowds']['title'] == 'Crowds and the home edge' and '2.0 points better, ±1.0' in p['crowds']['text']
+    assert p['abroad']['text'].endswith('3.0 points larger than at home, with a range of ±2.4.')
+    assert p['clubs']['title'] == 'Home edge by club' and '3 are further' in p['clubs']['text']
+    assert p['clubs']['note'] == 'In alphabetical order.'
+    assert p['attendance']['title'] == 'Attendance'
+
+
+def test_a_fall_in_points_beyond_luck_is_not_called_luck():
+    spans = {**payload()['spans'], 'around': span(2016, 6.0, 0.5, 63.0)}
+    assert 'within the range' not in parts(spans=spans)['closed']['text']
+
+
+def test_a_sentence_without_its_span_is_left_out():
+    spans = payload()['spans']
+    without = parts(spans={'new': spans['new']})
+    assert '1990s' not in without['worth']['text'] and without['closed'] is None
+
+
+def test_nothing_abroad_and_no_crowds():
+    p = parts(abroad={'v': None, 'e': None, 'n': 0, 'w': 0, 'rs': 0, 'rows': []}, double=est(None, None),
+              clubs=[], largest=[], rows=[])
+    assert [k for k, v in p.items() if v is None] == ['crowds', 'abroad', 'clubs', 'attendance']
+    assert hc.findings(payload(double=est(None, None)))['lede'].endswith('in the EuroLeague.')

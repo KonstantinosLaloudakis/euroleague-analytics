@@ -289,6 +289,10 @@ def main():
             'Working out ages for How Players Age',
             'build_aging.py'
         )))
+        results.append(('Home Court', run_step(
+            'Working out what playing at home is worth, and the crowds',
+            'build_home_court.py'
+        )))
         results.append(('Awards', run_step(
             'Putting our numbers beside every award winner',
             'build_awards.py'
@@ -375,7 +379,7 @@ def main():
         files_to_add += glob.glob('data_cache/game_info_*.csv')
         # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)
         files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/assists', 'docs/data/finder', 'docs/data/onoff', 'docs/data/possession_starts', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/local_players', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/awards', 'docs/data/series', 'docs/data/starts', 'docs/data/timeouts', 'docs/data/transfers', 'docs/data/twins') if os.path.isdir(d)]
-        files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json', 'docs/data/scoring_clock.json', 'docs/data/teammate_shots.json', 'docs/data/shots_allowed.json', 'docs/data/coach_decisions.json', 'docs/data/league_history.json', 'docs/data/aging.json') if os.path.isfile(f)]
+        files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json', 'docs/data/scoring_clock.json', 'docs/data/teammate_shots.json', 'docs/data/shots_allowed.json', 'docs/data/coach_decisions.json', 'docs/data/league_history.json', 'docs/data/aging.json', 'docs/data/home_court.json') if os.path.isfile(f)]
         if files_to_add:
             round_num = round_suffix.replace('_R', '')
             print(f"{CYAN}Staging {len(files_to_add)} files for Round {round_num}...{RESET}")

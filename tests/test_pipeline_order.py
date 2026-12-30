@@ -84,11 +84,19 @@ def test_aging_runs_right_after_league_history_and_after_what_it_reads():
     assert order.index('build_aging.py') == order.index('build_league_history.py') + 1
 
 
+def test_home_court_runs_right_after_aging_and_after_what_it_reads():
+    order = _step_order()
+    for step in ('fetch_game_info.py', 'build_aging.py'):
+        assert order.index(step) < order.index('build_home_court.py')
+    assert order.index('build_home_court.py') == order.index('build_aging.py') + 1
+
+
 def test_commit_flag_stages_the_history_pages():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     staged = re.findall(r"'docs/data/([a-z_]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
     assert {'assists', 'awards', 'clubs', 'coaches', 'local_players', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
     assert "'docs/data/aging.json'" in src[src.index('PHASE 5: GIT AUTOMATION'):]
+    assert "'docs/data/home_court.json'" in src[src.index('PHASE 5: GIT AUTOMATION'):]
 
 
 def test_impact_ratings_run_before_rapm():

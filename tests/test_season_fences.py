@@ -103,7 +103,8 @@ def test_percentiles_leave_out_a_box_only_season(tmp_path):
 
 # the seasons before FIRST_BOX_SEASON (FIBA's): only these builders may ask for them
 FIBA_READERS = {'build_player_pages.py', 'build_game_highs.py', 'build_clubs.py', 'build_seasons.py',
-                'build_series.py', 'build_awards.py', 'build_rivalry_notes.py', 'build_round_hooks.py', 'build_aging.py'}
+                'build_series.py', 'build_awards.py', 'build_rivalry_notes.py', 'build_round_hooks.py', 'build_aging.py',
+                'build_home_court.py'}
 # where `load_fiba` and `fiba_seasons.load` / `with_rows` are written
 FIBA_DEFINED_IN = {'fiba_seasons.py', 'page_data.py'}
 
