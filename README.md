@@ -4,7 +4,7 @@
 
 **[Open the website](https://konstantinoslaloudakis.github.io/euroleague-analytics/)** · [How the numbers are made](https://konstantinoslaloudakis.github.io/euroleague-analytics/about.html)
 
-Statistics, history and forecasts for EuroLeague basketball. The site covers every season since 1991-92 (play-by-play since 2007-08), the SuproLeague of 2000-01 included, with a page for every player, club, coach and season, and updates itself during the season.
+Statistics, history and forecasts for EuroLeague basketball. The site covers every season since 1991-92 (play-by-play since 2007-08), the SuproLeague of 2000-01 included, with a page for every player, club and season, and for every head coach since 2000-01, and updates itself during the season.
 
 ## What you can look up
 

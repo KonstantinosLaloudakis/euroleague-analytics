@@ -48,13 +48,15 @@ def test_every_kept_line_is_still_there():
 
 
 # The data now starts in 1991-92: a page that still says "2000-01" needs a reason below. A name of the SuproLeague's
-# season says which competition is meant, not since when the data goes, and is left out before the search.
-SINCE_BOX = re.compile(r'2000(?:-|–|&ndash;)01|since 2000\b|from 2000\b')
-SUPRO_NAME = re.compile(r'SuproLeague of 2000-01|2000-01 SuproLeague')
+# season says which competition is meant, not since when the data goes, and is left out before the search; after
+# "since", "from" or "to" it does say since when, and stays in.
+SINCE_BOX = re.compile(r'2000(?:-|–|&ndash;|/)(?:20)?01|since 2000\b|from 2000\b', re.I)
+SUPRO_NAME = re.compile(r'(?<!since the )(?<!from the )(?<!to the )(?:SuproLeague of 2000-01|2000-01 SuproLeague)', re.I)
 COACHES = 'FIBA names no coaches'
 AVERAGES = "the league averages stand on the league's team totals, which FIBA's seasons do not have"
 COMMENT = 'a comment about the code, not text of a page'
 KEPT_BOX = {
+    ('README.md', 'head coach since 2000-01'): COACHES,
     ('coaches.html', 'head coach since 2000-01'): COACHES,
     ('how-the-game-changed.html', 'since 2000-01'): AVERAGES,
     ('how-the-game-changed.js', '2000-01: many of Europe'): AVERAGES,
@@ -69,20 +71,70 @@ TEXTS = [p for p in sorted([*DOCS.glob('*.html'), *DOCS.glob('*.js')]) if p.name
     ROOT / 'README.md', ROOT / 'make_og_image.py']
 
 
+def covers(text, part, match):
+    """Whether `match`, found in `text`, lies inside an occurrence of `part`."""
+    return any(at.start() <= match.start() and match.end() <= at.start() + len(part)
+               for at in re.finditer(f'(?={re.escape(part)})', text))
+
+
+def unexcused(text, pattern, parts):
+    """The matches of `pattern` in `text` that none of the kept pieces `parts` covers."""
+    return [m for m in pattern.finditer(text) if not any(covers(text, part, m) for part in parts)]
+
+
+def unneeded(texts, pattern, parts):
+    """The pieces of `parts` without which every match in `texts` is still covered."""
+    return [part for part in parts
+            if not any(covers(text, part, m) for text in texts
+                       for m in unexcused(text, pattern, [p for p in parts if p != part]))]
+
+
 def _since_box(path):
-    return [line.strip() for line in path.read_text(encoding='utf-8').splitlines()
-            if SINCE_BOX.search(SUPRO_NAME.sub('', line))]
+    """[(line, its matches without a reason)], the lines with such a match only."""
+    parts = [part for name, part in KEPT_BOX if name == path.name]
+    found = []
+    for line in path.read_text(encoding='utf-8').splitlines():
+        if unexcused(SUPRO_NAME.sub('', line), SINCE_BOX, parts):
+            found.append(line.strip())
+    return found
 
 
+@pytest.mark.skipif(FIRST_FIBA_SEASON >= FIRST_BOX_SEASON, reason='without FIBA\'s seasons the data starts in 2000-01')
 @pytest.mark.parametrize('path', TEXTS, ids=lambda p: p.name)
 def test_no_later_first_season_is_left(path):
-    assert [line for line in _since_box(path)
-            if not any(f == path.name and part in line for f, part in KEPT_BOX)] == []
+    assert _since_box(path) == []
 
 
-def test_every_kept_box_line_is_still_there():
-    lines = {p.name: _since_box(p) for p in TEXTS}
-    assert [(name, part) for name, part in KEPT_BOX if not any(part in line for line in lines[name])] == []
+def test_every_kept_box_line_is_still_needed():
+    gone = []
+    for path in TEXTS:
+        lines = [SUPRO_NAME.sub('', line) for line in path.read_text(encoding='utf-8').splitlines()]
+        parts = [part for name, part in KEPT_BOX if name == path.name]
+        gone += [(path.name, part) for part in unneeded(lines, SINCE_BOX, parts)]
+    assert gone == []
+    assert {name for name, _ in KEPT_BOX} <= {p.name for p in TEXTS}
+
+
+@pytest.mark.parametrize('line', [
+    'Every season since 2000-01', 'Every season since 2000–01', 'since 2000&ndash;01', 'since 2000/01',
+    'in the seasons 2000-2001 and later', 'Since 2000, every game', 'FROM 2000 on',
+    'every season since the SuproLeague of 2000-01', 'from the 2000-01 SuproLeague on',
+    'back to the SuproLeague of 2000-01'])
+def test_a_later_first_season_is_seen(line):
+    assert unexcused(SUPRO_NAME.sub('', line), SINCE_BOX, [])
+
+
+@pytest.mark.parametrize('line', ['the clubs of the SuproLeague of 2000-01', 'the 2000-01 SuproLeague is not the league',
+                                  'since 2007-08', 'since 1991-92'])
+def test_a_name_of_the_second_competition_is_no_first_season(line):
+    assert not unexcused(SUPRO_NAME.sub('', line), SINCE_BOX, [])
+
+
+def test_a_kept_piece_excuses_only_what_it_holds():
+    lines = ['every head coach since 2000-01, and every player since 2000-01']
+    assert len(unexcused(lines[0], SINCE_BOX, ['head coach since 2000-01'])) == 1
+    assert unneeded(lines, SINCE_BOX, ['head coach since 2000-01', 'before 2000-01']) == ['before 2000-01']
+    assert unneeded(lines, SINCE_BOX, ['coach since 2000-01', 'since 2000-01']) == ['coach since 2000-01']
 
 
 def test_the_first_season_is_the_same_in_the_files_and_both_languages():
@@ -115,6 +167,6 @@ def test_the_footers_and_the_preview_say_the_same_games():
     total = (len(pg[['season', 'gamecode']].drop_duplicates()) + len(suproleague.games(cache))
              + len(fiba_seasons.games(cache)))
     assert since == season_label(FIRST_FIBA_SEASON)
-    assert 8000 <= count <= total and count % 500 == 0
+    assert total - 500 < count <= total and count % 500 == 0
     og = (ROOT / 'make_og_image.py').read_text(encoding='utf-8')
     assert f"Every season since {since}  |  {games}+ games" in og

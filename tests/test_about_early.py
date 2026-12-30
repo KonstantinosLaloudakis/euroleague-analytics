@@ -15,7 +15,8 @@ import suproleague
 from page_data import load_games
 from player_games import FORFEITS
 from season_config import (BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, EARLY_SEASONS, FIBA_SEASONS,
-                           FIRST_BOX_SEASON, season_label)
+                           FIRST_BOX_SEASON, FIRST_FIBA_SEASON, season_label)
+from tests.test_since_texts import unexcused, unneeded
 
 ROOT = Path(__file__).resolve().parents[1]
 ABOUT = (ROOT / 'docs' / 'about.html').read_text(encoding='utf-8')
@@ -194,10 +195,10 @@ def test_the_nineties_missing_figures(nineties):
     lost_shots = int((played['pts'].notna() & played['fg2m'].isna()).sum())
     no_split = int(((team['oreb'].count() == 0) & (team['reb'].sum() > 0)).sum())
     text = section('nineties')
-    assert f'Minutes are missing for a whole team in {no_minutes} games of a team' in text
-    assert f'{lost_shots} players\' lines whose shots do not add up' in text
+    assert f'In {no_minutes} cases, a whole team has no minutes in a game.' in text
+    assert f'In {lost_shots} player box scores the shots do not add up to the points.' in text
     # the games without any offensive rebound, and those whose rebounds were taken out, keep no split
-    assert f'In {no_split} games of a team with no offensive rebound at all' in text
+    assert f'{no_split} times, a team had no offensive rebound at all' in text
 
 
 def test_the_figures_taken_out(nineties):
@@ -210,8 +211,8 @@ def test_the_figures_taken_out(nineties):
     teams = team[['ast', 'stl', 'tov', 'fg2m', 'fg3m', 'reb']].sum(min_count=1)
     empty = teams['reb'].isna().groupby(level=['season', 'gamecode']).sum()
     text = section('nineties')
-    assert f'{int((empty == 2).sum())} games where the two teams have over 5 more rebounds' in text
-    said = {what: int(re.search(rf'(\d+) games of a team with over {limit} more {what}', text)[1])
+    assert f'{int((empty == 2).sum())} games where the two teams together have at least 6 more rebounds' in text
+    said = {what: int(re.search(rf'(\d+) times, a team had over {limit} more {what}', text)[1])
             for what, limit in (('assists', 3), ('steals', 5))}
     assert 0 < said['assists'] <= (team['ast'].count() == 0).sum() and 0 < said['steals'] <= (team['stl'].count() == 0).sum()
     assert not (teams['ast'] - teams['fg2m'] - teams['fg3m'] > 3).any()
@@ -249,17 +250,16 @@ def test_the_nineties_credit_and_name():
 
 
 # Every place where About still counts from 2000-01: a piece of the text around it, and why it stays.
-OLD_ABOUT = re.compile(r'(?:since|from|start in|starts in) (?:the )?2000-01')
+OLD_ABOUT = re.compile(r'(?:since|from|start in|starts in|back to) (?:the )?2000(?:(?:-|/)(?:20)?01)?(?!\d)'
+                       r'|2000(?:-|/)(?:20)?01 on\b', re.I)
 KEPT_ABOUT = {
     'any head coach since 2000-01': 'FIBA names no coaches',
     'every head coach since 2000-01': 'FIBA names no coaches',
     'head coach with a EuroLeague game since 2000-01': 'FIBA names no coaches',
-    'who started before 2000-01': 'FIBA names no coaches',
     'changed since 2000-01': 'the league averages, and the coaching styles beside them',
     "league's averages in every season since 2000-01": 'the league averages',
     'Over the completed seasons from 2000-01': 'the league averages',
-    'EuroLeague game since 2000-01. ': 'the SuproLeague section: its players without a league game',
-    'no EuroLeague game since 2000-01': "the SuproLeague section: its players without a league game",
+    'players, 109 of them with no EuroLeague game since 2000-01': 'the SuproLeague section: its players without a league game',
     'with the seasons since 2000-01': 'one season\'s page from 2001-02 on compares with those',
     'lists start in 2000-01': 'the official all-time lists',
     'blocks count since 2000-01': 'FIBA counted blocks in too few games',
@@ -267,9 +267,15 @@ KEPT_ABOUT = {
 }
 
 
+@pytest.mark.skipif(FIRST_FIBA_SEASON >= FIRST_BOX_SEASON, reason='without FIBA\'s seasons the data starts in 2000-01')
 def test_every_since_2000_in_about_has_a_reason():
     text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', ABOUT).replace('&ndash;', '-').replace('&rsquo;', "'"))
-    bad = [text[m.start() - 60:m.end() + 3] for m in OLD_ABOUT.finditer(text)
-           if not any(part in text[m.start() - 60:m.end() + 3] for part in KEPT_ABOUT)]
-    assert bad == []
-    assert [part for part in KEPT_ABOUT if part not in text] == []
+    assert [text[max(m.start() - 60, 0):m.end() + 3] for m in unexcused(text, OLD_ABOUT, KEPT_ABOUT)] == []
+    assert unneeded([text], OLD_ABOUT, list(KEPT_ABOUT)) == []
+
+
+@pytest.mark.parametrize('sentence', [
+    'Every EuroLeague game since 2000-01. ', 'The records go back to 2000-01.', 'The Finder covers 2000-01 on.',
+    'every player since 2000/01', 'Since 2000, every game counts', 'from the 2000-2001 season'])
+def test_a_later_first_season_in_about_is_seen(sentence):
+    assert unexcused(sentence, OLD_ABOUT, KEPT_ABOUT)

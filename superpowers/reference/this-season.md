@@ -12,7 +12,7 @@ Files in `docs/data/current/`, and what becomes of them after the season.
 
 ## Milestones and On this day
 
-`docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py` from every box score since 1991-92 (career totals too, FIBA's seasons from `fiba_seasons.with_rows`; `round_hooks.json` has `since` with the games, none without); a game before 2007-08 has no Replay link (`hasReplay`). SuproLeague games count; an On this day game of it has `comp` and `pir: null` and is ordered by points, and so is a FIBA game, without `comp`
+`docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py` from every box score since 1991-92 (career totals too, FIBA's seasons from `fiba_seasons.with_rows`; `round_hooks.json` has a `since` (first season) only when FIBA's games are there); a game before 2007-08 has no Replay link (`hasReplay`). SuproLeague games count; an On this day game of it has `comp` and `pir: null` and is ordered by points, and so is a FIBA game, without `comp`
 
 ## Rivalry Notes
 
