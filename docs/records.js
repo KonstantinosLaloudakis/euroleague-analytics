@@ -9,12 +9,19 @@ const LAZY_URLS     = {
     highs:     'data/current/game_highs.json',
     winners:   'data/current/game_winners.json',
 };
+// Game Highs has two files: the players' (LAZY_URLS.highs) and, on the first click on Teams, the teams'.
+const TEAM_HIGHS_URL = 'data/current/team_highs.json';
+const VENUES         = [['all', 'All'], ['home', 'Home'], ['away', 'Away']];
 const PHASE_LABEL   = { RS: 'RS', TS: 'Top 16', PO: 'Playoffs', PI: 'Play-In', FF: 'Final Four' };
 
 let _data        = null; // records.json — reused on filter changes, no re-fetch
 let _activeTab   = 'scoring';
 let _minGpCareer = 100;
 let _lazy        = {};   // tab key -> JSON (or {error:true}), loaded on first tab click
+let _highsWho    = 'players';   // Game Highs: 'players' or 'teams', and the teams' venue
+let _venue       = 'all';
+let _teamHighs   = null;        // team_highs.json (or {error:true})
+let _teamLoad    = null;
 
 const TABS = [
     { key: 'scoring',    label: 'Scoring',    careerLabel: 'Career Points',   careerSub: 'Accumulated total',   avgLabel: 'Career Avg PPG', avgSub: 'GP-weighted average', avgStat: 'ppg',     avgFmt: v => v.toFixed(1), seasonLabel: 'Best Season PPG', seasonSub: 'Per-game average',   fmtC: v => Math.round(v).toLocaleString(), fmtS: v => v.toFixed(1) },
@@ -62,7 +69,7 @@ function renderPage() {
     ).join('');
     const content = document.getElementById('records-content');
 
-    const lazyRender = { comebacks: renderComebacks, highs: renderHighs, winners: renderWinners }[_activeTab];
+    const lazyRender = { comebacks: renderComebacks, highs: highsTab, winners: renderWinners }[_activeTab];
     if (lazyRender) {
         content.innerHTML = `<div class="cat-tabs">${tabButtons}</div>${lazyRender(_lazy[_activeTab])}`;
     } else {
@@ -73,6 +80,8 @@ function renderPage() {
             renderPage();
         });
     }
+
+    if (_activeTab === 'highs') bindHighsSwitches();
 
     document.querySelectorAll('.cat-tab').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -274,23 +283,87 @@ function renderComebackCard(rows, title, sub, titleCls, current) {
 }
 
 // ── Game Highs tab ─────────────────────────────────────────────────────────────
-// own: the card's stat is added to the small line under the value
+// own: the card's stat is added to the small line under the value; finder: the Game Finder's name for the stat
 const HIGH_CARDS = [
-    { key: 'points',   title: 'Points',   unit: 'PTS', cls: 'career' },
-    { key: 'rebounds', title: 'Rebounds', unit: 'REB', cls: 'avg' },
-    { key: 'assists',  title: 'Assists',  unit: 'AST', cls: 'season' },
-    { key: 'threes',   title: 'Threes',   unit: '3PM', cls: 'q4', own: true },
-    { key: 'steals',   title: 'Steals',   unit: 'STL', cls: 'career', own: true },
-    { key: 'blocks',   title: 'Blocks',   unit: 'BLK', cls: 'avg', own: true, since: 'Blocks' },
-    { key: 'pir',      title: 'PIR',      unit: 'PIR', cls: 'post', since: 'PIR' },
+    { key: 'points',   title: 'Points',   unit: 'PTS', finder: 'pts',  cls: 'career' },
+    { key: 'rebounds', title: 'Rebounds', unit: 'REB', finder: 'reb',  cls: 'avg' },
+    { key: 'assists',  title: 'Assists',  unit: 'AST', finder: 'ast',  cls: 'season' },
+    { key: 'threes',   title: 'Threes',   unit: '3PM', finder: 'fg3m', cls: 'q4', own: true },
+    { key: 'steals',   title: 'Steals',   unit: 'STL', finder: 'stl',  cls: 'career', own: true },
+    { key: 'blocks',   title: 'Blocks',   unit: 'BLK', finder: 'blk',  cls: 'avg', own: true, since: 'Blocks' },
+    { key: 'pir',      title: 'PIR',      unit: 'PIR', finder: 'pir',  cls: 'post', since: 'PIR' },
 ];
+
+// The Players / Teams switch above the cards, and All / Home / Away under Teams.
+function highsTab(players) {
+    const group = (label, name, options, chosen) =>
+        `<div class="view-toggle" role="group" aria-label="${label}">${options.map(([key, text]) =>
+            `<button type="button" id="hi-${name}-${key}" aria-pressed="${key === chosen}">${text}</button>`).join('')}</div>`;
+    const teams = _highsWho === 'teams';
+    const switches = group('Whose games', 'who', [['players', 'Players'], ['teams', 'Teams']], _highsWho)
+        + (teams ? group('Venue', 'venue', VENUES, _venue) : '');
+    const body = !teams ? renderHighs(players)
+        : _teamHighs ? renderTeamHighs(_teamHighs, _venue) : '<p class="error-msg">Loading…</p>';
+    return `<div class="hi-switches">${switches}</div>${body}`;
+}
+
+function bindHighsSwitches() {
+    const bind = (id, choose) => document.getElementById(id).addEventListener('click', () => {
+        choose();
+        redraw(id);
+        if (_highsWho === 'teams') return loadTeamHighs();
+    });
+    for (const who of ['players', 'teams']) bind(`hi-who-${who}`, () => { _highsWho = who; });
+    if (_highsWho === 'teams') for (const [venue] of VENUES) bind(`hi-venue-${venue}`, () => { _venue = venue; });
+}
+
+// Draws the page again; the focus goes back to the switch that had it.
+function redraw(focusId) {
+    renderPage();
+    const el = focusId && document.getElementById(focusId);
+    if (el) el.focus();
+}
+
+function loadTeamHighs() {
+    return _teamLoad || (_teamLoad = Promise.all([loadJson(TEAM_HIGHS_URL), ClubLinks.ready]).then(([d]) => {
+        _teamHighs = d;
+        if (_activeTab === 'highs' && _highsWho === 'teams') redraw(document.activeElement && document.activeElement.id);
+    }));
+}
+
+function highsLegend(d, notes = '') {
+    return legend(`Single-game bests from the box scores &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay (from ${seasonLabel(FIRST_PBP_SEASON)})${notes}`);
+}
+
+function cardNote(c, d) { return c.since ? sinceNote(c.since, d.seasons && d.seasons[0]) : ''; }
+function cardSub(note)  { return note ? `Single game · ${note}` : 'Single game'; }
+function highSeason(r)  { return seasonLink(r.season, r.comp ? seasonName(r.season, r.comp) : r.season_label, r.comp) + fibaTag(r.season); }
+function highValue(r, c) {
+    return `<td class="val-deficit">${r.value}
+            <span class="p-meta stat-line">${lineSummary(r.line, c)}</span>
+          </td>`;
+}
 
 function renderHighs(d) {
     if (d.error) return errorMsg('game-high');
     const cards = HIGH_CARDS.filter(c => d[c.key]);   // a cached file may lack the newer lists
-    const note = c => c.since ? sinceNote(c.since, d.seasons && d.seasons[0]) : '';
-    return legend(`Single-game bests from the box scores &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay (from ${seasonLabel(FIRST_PBP_SEASON)})`) +
-        `<div class="records-grid game-grid">${cards.map(c => renderHighCard(d[c.key], c, d.current_season, note(c))).join('')}</div>`;
+    return highsLegend(d) +
+        `<div class="records-grid game-grid">${cards.map(c => renderHighCard(d[c.key], c, d.current_season, cardNote(c, d))).join('')}</div>`;
+}
+
+function renderTeamHighs(d, venue) {
+    if (d.error) return errorMsg('team game-high');
+    const lists = d[venue];
+    const cards = HIGH_CARDS.filter(c => lists[c.key]);
+    const notes = `<br>Team rebounds before ${seasonLabel(FIRST_BOX_SEASON)} and in the ${SUPRO.name} add up the players' figures, so they are slightly low.`
+        + (venue === 'all' ? '' : ` ${NEUTRAL_NOTE}`);
+    return highsLegend(d, notes) +
+        `<div class="records-grid game-grid">${cards.map(c => renderTeamCard(lists[c.key], c, venue, d.current_season, cardNote(c, d))).join('')}</div>`;
+}
+
+// The Game Finder's list of all team games, sorted by the card's stat (the club pages have the same for one club).
+function teamFinderUrl(key, venue) {
+    return `finder.html?who=team${venue === 'all' ? '' : `&ha=${venue}`}&sort=${key}:desc`;
 }
 
 function lineSummary(line, c) {
@@ -304,8 +377,7 @@ function renderHighCard(rows, c, current, note) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${sep} ${esc(teamName(r.opp))}`, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
-        const season = r.comp ? seasonName(r.season, r.comp) : r.season_label;
-        const meta = metaParts([esc(teamName(r.team)), seasonLink(r.season, season, r.comp) + fibaTag(r.season), stageLabel(r)]);
+        const meta = metaParts([esc(teamName(r.team)), highSeason(r), stageLabel(r)]);
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
@@ -316,13 +388,34 @@ function renderHighCard(rows, c, current, note) {
             <span class="p-name">${game}</span>
             <span class="p-meta">${r.won ? 'W' : 'L'} ${r.final}${r.ot ? ' OT' : ''}</span>
           </td>
-          <td class="val-deficit">${r.value}
-            <span class="p-meta stat-line">${lineSummary(r.line, c)}</span>
-          </td>
+          ${highValue(r, c)}
         </tr>`;
     }).join('') : emptyRow(4);
-    return cardShell(c.title, note ? `Single game · ${note}` : 'Single game', c.cls, 'gr-table hi-table',
+    return cardShell(c.title, cardSub(note), c.cls, 'gr-table hi-table',
         `<tr><th>#</th><th>Player</th><th>Game</th><th>${c.unit}</th></tr>`, trows, showMoreBtn(rows.length, false));
+}
+
+function renderTeamCard(rows, c, venue, current, note) {
+    const trows = rows.length ? rows.map((r, i) => {
+        const sep  = r.home || r.phase === 'FF' ? 'vs' : '@';   // the Final Four is on neutral ground
+        const game = replayLink(r, `${sep} ${esc(teamName(r.opp))}`, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
+        const ot   = overtimeText(r.ot).replace(' ', '\u00a0');   // the score may wrap, "3 OT" may not
+        return `<tr class="${rowCls(r, i)}">
+          ${rankCell(r)}
+          <td>
+            <span class="p-name">${ClubLinks.link(r.team, r.season, esc(teamName(r.team)))}${newTag(r.season, current)}</span>
+            <span class="p-meta meta-line">${metaParts([highSeason(r), stageLabel(r)])}</span>
+          </td>
+          <td>
+            <span class="p-name">${game}</span>
+            <span class="p-meta">${r.won ? 'W' : 'L'} ${r.final}${ot ? ` ${ot}` : ''}</span>
+          </td>
+          ${highValue(r, c)}
+        </tr>`;
+    }).join('') : emptyRow(4);
+    const all = `<a class="finder-all" href="${teamFinderUrl(c.finder, venue).replace(/&/g, '&amp;')}" aria-label="All games sorted by ${c.title}">All games</a>`;
+    return cardShell(c.title, cardSub(note), c.cls, 'gr-table hi-table th-table',
+        `<tr><th>#</th><th>Team</th><th>Game</th><th>${c.unit}</th></tr>`, trows, showMoreBtn(rows.length, false) + all);
 }
 
 // ── Game-Winners tab ───────────────────────────────────────────────────────────
