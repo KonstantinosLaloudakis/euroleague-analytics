@@ -63,8 +63,9 @@ NO_ROWS = {15718, 15721}
 
 # (FIBA's number, FIBA's game id) -> why the line's rebounds lose their split into offensive and defensive; the total stays
 NO_SPLIT = {
-    (103906, 16766): 'Orlando Phillips with 21 offensive and 1 defensive rebounds, more offensive than the league has '
-                     'seen in a game (16): the two were not noted right',
+    (103906, 16766): 'Orlando Phillips with 21 offensive and 1 defensive rebounds: at the basket Pau-Orthez attacked '
+                     'the two sides have 51 rebounds (27 offensive, 24 defensive) from 36 missed shots and free throws, '
+                     "while the game's total is within the limit: the split is wrong, not the total",
 }
 # FIBA's number -> (our code, why), decided by hand: the rule (the same birth date and a word of the name) misses them
 BY_HAND = {

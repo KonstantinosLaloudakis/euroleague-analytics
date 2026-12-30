@@ -200,6 +200,16 @@ def test_a_split_that_cannot_be_is_empty(rows, people):
     code, = [c for c, p in people.items() if p['fiba'] == 103906]       # Orlando Phillips
     line = rows[(rows['player_id'] == code) & (rows['season'] == 1992) & (rows['gamecode'] == 71)].iloc[0]
     assert line['reb'] == 22 and pd.isna(line['oreb']) and pd.isna(line['dreb'])
+    # why: with the emptied 21 offensive (and 1 defensive) put back, more rebounds at Pau's basket than shots missed
+    game = rows[(rows['season'] == 1992) & (rows['gamecode'] == 71)]
+    pau, oly = game[game['team'] == 'PAU'], game[game['team'] == 'OLY']
+
+    def missed(team):
+        return sum(team[a].sum() - team[m].sum() for a, m in (('fg2a', 'fg2m'), ('fg3a', 'fg3m'), ('fta', 'ftm')))
+
+    assert (pau['oreb'].sum() + 21, oly['dreb'].sum(), missed(pau)) == (27, 24, 36)
+    # the total of the game is within the limit of 5
+    assert game['reb'].sum() - missed(pau) - missed(oly) <= 5
 
 
 def test_a_first_name_in_two_words_is_not_cut_off(people):
