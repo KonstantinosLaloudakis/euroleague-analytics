@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { json, open } = require('./page-harness.js');
 const { seasonLabel } = require('../../docs/constants.js');
+const A = require('../../docs/how-players-age-core.js');
 
 const SPEC = { page: 'how-players-age.html', body: 'pa-body' };
 const FILE = 'aging.json';
@@ -42,7 +43,7 @@ test('the real file: every title and text, seven charts and the sections', async
   assert.ok(p.body.includes('id="records"'));
   assert.ok(p.body.includes('about.html#how-players-age'));
   assert.ok(p.body.includes('Since 1991-92. Qualifying rounds are not counted. ' + d.unknown.players + ' players without a known birth date are left out.'));
-  assert.equal((p.body.match(/class="pa-change"/g) || []).length, d.skills.length + d.eras.length);
+  assert.equal((p.body.match(/class="pa-change"/g) || []).length, d.skills.length + 2 * d.eras.length);
   const rows = (p.body.split('id="pa-seasons"')[1] || '').match(/<th scope="row"/g);
   assert.equal(rows.length, d.rows.length);
   assert.ok(p.body.indexOf(seasonLabel(d.rows.at(-1).s), p.body.indexOf('id="pa-seasons"')) < p.body.indexOf(seasonLabel(d.rows[0].s), p.body.indexOf('id="pa-seasons"')));
@@ -70,6 +71,34 @@ test('without the finding about the periods their part is left out', async () =>
     assert.equal(stub.drawn.length, 7);
     assert.ok(p.body.includes(esc(d.parts.skills.text)) && p.body.includes('id="records"'));
   }
+});
+
+test('the periods: minutes a game first, then points, each with its caption', async () => {
+  const p = await load();
+  const card = p.body.split('id="pa-eras"')[1].split('</section>')[0];
+  const [, minutes, points] = card.split('<p class="pa-group">');
+  assert.ok(minutes.startsWith('Change in minutes a game</p>'), minutes);
+  assert.ok(points.startsWith('Change in points per minute</p>'), points);
+  const d = data();
+  for (const [group, kind] of [[minutes, 'eraMin'], [points, 'eras']]) {
+    for (const row of A.changeRows(d, kind)) assert.ok(group.includes('>' + row.text + '<'), row.text);
+  }
+});
+
+test('under both sets of bars: the falls are probably too large', async () => {
+  const p = await load();
+  for (const id of ['pa-skills', 'pa-eras']) {
+    const card = p.body.split('id="' + id + '"')[1].split('</section>')[0];
+    assert.ok(/<p class="pa-caption">[^<]*As in the charts above, the falls are probably too large\.[^<]*<\/p>/.test(card), id);
+  }
+});
+
+test('the charts by age say since when', async () => {
+  const d = data();
+  d.first = 2000;
+  const p = await load({ [FILE]: d });
+  assert.ok(p.body.includes('<figcaption>Minutes a game, since 2000-01</figcaption>'));
+  assert.ok(p.body.includes('<figcaption>Points per minute, % of the league’s, since 2000-01</figcaption>'));
 });
 
 test('a file that does not load', async () => {

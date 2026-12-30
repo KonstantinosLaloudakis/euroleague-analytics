@@ -5,7 +5,7 @@ Status: approved by the owner on 2026-12-30, including the three choices. Nothin
 ## Why
 The site has the birth dates of nearly every player since 1991-92, but shows ages only on Projections, Coaches and the hub's birthdays. Two questions every fan asks have no answer on it: when is a player at his best, and who was the youngest or oldest to do something?
 
-**Success:** a visitor learns in two minutes that the league has become much older, when players peak and what goes first; and somebody writing about a young or an old player finds the record.
+**Success:** a visitor learns in two minutes that the league has become much older, when players peak and what fades most; and somebody writing about a young or an old player finds the record.
 
 **Not goals:** predicting one player's decline (Projections does that), ranking players, explaining why clubs prefer older players.
 
@@ -38,9 +38,9 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 | Impact per 100 possessions, since 2007-08 (2,001) | -2.4 ±0.9 | -0.3 ±0.4 | -0.4 ±0.3 | -1.0 ±0.4 | -1.8 ±0.5 | -3.6 ±0.7 | 26-27 |
 
 - So: **the best years are about 24 to 29.** These are the only ages at which a player loses less than a minute a game, 5% of his scoring and half a point of impact against age 27. After that the drop grows every year. The page gives the figures at 31 and 35 instead of naming an age where the drop starts. No single peak age: it depends on the measure.
-- **What goes first and what lasts.** At 33, against 27: blocks -31%, free throws tried -24%, points -19%, steals -16%; rebounds -12%, assists -9 ±7%, threes tried -4 ±6%. Passing and shooting from three last longest.
-- **Older players do not fade more slowly than before.** The fall in points per minute from 27 to 33 is 22 ±11% (1991-92 to 2003-04), 23 ±9% (to 2014-15) and 19 ±6% (since). Clubs use older players more; there is no sign that they age better.
-- **Two biases, both told on the page.** Players who do not come back scored 6% less per minute than those who do, so simple averages by age look too flat. And a player who comes back often had a good year, so the next one looks like a decline. A second method (each player against his own average) gives the same shape with a smaller fall: points -16% instead of -30% at 35, minutes -6.5 instead of -7.8. For the rise of the youngest the two disagree more (minutes at 20: -2.2 against -6.5), so the findings give no figure for it, and About and the page say it is less certain.
+- **What fades most and what lasts.** At 33, against 27: blocks -31%, free throws tried -24%, points -19%, steals -16%; rebounds -12%, assists -9 ±7%, threes tried -4 ±6%. Passing and shooting from three last longest.
+- **Older players keep more of their minutes** (changed after the final review). From 27 to 33 a player lost 7.6 ±2.8 minutes a game in 1991-92 to 2003-04, 3.5 ±2.2 to 2014-15 and 3.4 ±1.4 since (second method 7.8, 3.1, 2.5). Points per minute fell 22 ±11%, 23 ±9% and 19 ±6%: too wide to say whether that changed. Two periods differ clearly when the gap is larger than the square root of the two ranges squared and added.
+- **Two biases, both told on the page.** Players who do not come back scored 6% less per minute than those who do, so simple averages by age look too flat. And a player who comes back often had a good year, so the next one looks like a decline. A second method (each player against his own average) gives the same shape with a smaller fall: points -16% instead of -30% at 35, minutes -6.5 instead of -7.8. At 33 the two give 19% and 11% for points, 31% and 23% for blocks, 24% and 14 or 15% for free throws tried, so the page and About say the falls look steeper than they are, above all in points. The second method sees only players who stayed, so the truth probably lies between the two. For the rise of the youngest the two disagree more (minutes at 20: -2.2 against -6.5), so the findings give no figure for it, and About and the page say it is less certain.
 
 **Records.** Our ten youngest players are in the same order as [Wikipedia's list](https://en.wikipedia.org/wiki/List_of_youngest_EuroLeague_players_since_the_2000%E2%80%9301_season), with the same ages to within a day, except one player whose first game differs. Two gaps came out of the comparison (Zaza Pachulia's day and month are swapped in the league's file, Enes Kanter has no birth date), so every birth date was then compared with Wikidata, through the league's and FIBA's own player numbers:
 - 3,861 of 3,954 agree. All 88 players on the lists below agree, except Slavko Kotnik (8 days).
@@ -63,9 +63,9 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 
 1. **An older league.** Average age by season, and beside it the ten constant clubs from 2007-08.
 2. **Fewer young players, more over 30.** One chart for each share.
-3. **The best years are 24 to 29.** Three small charts from 20 to 36: minutes, points per minute, impact. Each has its luck range as a band and its own scale. The two biases in a short note.
-4. **What goes first.** One row per skill with its change from 27 to 33 and the range, sorted.
-5. **Players do not fade more slowly than before.** The three periods side by side.
+3. **The best years are 24 to 29.** Three small charts from 20 to 36: minutes, points per minute, impact. Each has its luck range as a band and its own scale; the captions of minutes and points say since 1991-92. The two biases in a short note.
+4. **What fades most.** One row per skill with its change from 27 to 33 and the range, sorted.
+5. **Older players keep more of their minutes.** The three periods side by side: minutes a game, then points per minute, each on its own scale.
 6. **Youngest and oldest.** A choice of the six marks above and of young or old; ten players each, once per player, with age, club, game and date; the player and the season link to their pages.
 7. **The best scorer at every age.** One row per age from 16: the season with the most points a game, at least 10 games (Doncic at 18, 16.0; Galis at 34, 33.6; Sabonis at 38, 16.7).
 8. **This season's clubs by age,** youngest first (Virtus 26.9, Olympiacos 31.1).

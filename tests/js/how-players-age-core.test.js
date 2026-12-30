@@ -84,6 +84,17 @@ test('the changes from 27 to 33: text and bar', () => {
   assert.equal(eras[0].label, '1991-92 to 2003-04');
 });
 
+test('the periods in minutes: one decimal, and their own scale', () => {
+  const d = data();
+  d.eras = [[-7.59, 2.75], [1.04, 2.19], [0.02, 1.42]].map(([v, e], i) => (
+    { from: 1991 + 12 * i, to: 2002 + 12 * i, v: -20, e: 5, min: { v, e } }));
+  const rows = A.changeRows(d, 'eraMin');
+  assert.deepEqual(rows.map(r => r.text), ['−7.6 ±2.8', '+1.0 ±2.2', '0.0 ±1.4']);
+  assert.deepEqual(rows.map(r => r.gain), [false, true, true]);
+  assert.equal(rows[0].share, 1);
+  assert.equal(rows[0].label, '1991-92 to 2002-03');
+});
+
 test('list rows', () => {
   const d = data();
   const rows = A.listRows(d, 'pts20', 'young');

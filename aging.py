@@ -211,14 +211,15 @@ def eras(first, last):
 
 
 def era_changes(table, first, last):
-    """[{from, to, n, v, e}]: the change in points per minute from 27 to 33 in each period that has pairs at every age
-    between."""
+    """[{from, to, n, v, e, min: {n, v, e}}]: the change from 27 to 33 in points per minute, and in minutes a game, in
+    each period that has pairs of both at every age between."""
     out = []
     for a, b in eras(first, last):
         try:
-            out.append({'from': a, 'to': b, **_change(table, 'pts', (a, b), range(PEAK, 33))})
+            points, minutes = (_change(table, k, (a, b), range(PEAK, 33)) for k in ('pts', 'min'))
         except NoPairs:
-            pass
+            continue
+        out.append({'from': a, 'to': b, **points, 'min': minutes})
     return out
 
 
@@ -233,6 +234,13 @@ def back(table, last):
 
 
 # ── Youngest and oldest ──────────────────────────────────────────────────────
+
+def one_name(pg, careers):
+    """`pg` with one name per player: the one Careers uses (`careers` = {code: name}); for a code Careers does not have,
+    the one of his last game."""
+    last = pg.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
+    names = {**dict(zip(last['player_id'], last['player_name'])), **careers}
+    return pg.assign(player_name=pg['player_id'].map(names))
 
 def _list_row(r, stat):
     out = {'c': r.player_id, 'n': r.player_name, 't': r.team, 'o': r.opp, 's': int(r.season), 'g': int(r.gamecode),
@@ -327,8 +335,10 @@ def _peak(payload):
     note = f'These changes compare only players with at least {MIN_MINUTES} minutes in two seasons in a row.'
     if payload['back']['gone'] < payload['back']['stay'] and z:
         note += (f' Players who did not reach {MIN_MINUTES} minutes again the next season scored {z}% less per minute '
-                 'than those who did. Many of those who did had just had a good year, which makes the fall look a little '
-                 'steeper than it is.')
+                 'than those who did.')
+    note += (' Players who have just had a good year are more likely to get another season, so the falls on this page '
+             'look steeper than they are, above all in points: another way of counting gives smaller ones (see How it '
+             'works).')
     best = payload['best']
     if best:
         text = ('At these ages a player loses less than a minute a game, 5% of his points per minute and half a point of impact '
@@ -365,7 +375,7 @@ def _skills(skills):
         text += f", but only {_whole(last['v'])}% of his {name(last)}."
     else:
         text += f", but gains {_whole(last['v'])}% in {name(last)}."
-    return _part('What fades first', text)
+    return _part('What fades most', text)
 
 
 def _moved(v):
@@ -376,22 +386,52 @@ def _seasons(period):
     return f"{season_label(period['from'])} to {season_label(period['to'])}"
 
 
-def _eras(periods, older_used_more):
-    """None with fewer than two periods: there is nothing to compare."""
+def _moved_minutes(v):
+    size = shown(abs(v))
+    return f"{'rose' if v > 0 else 'fell'} by {size}" if size else 'did not change'
+
+
+def _both(first, second):
+    """'fell by 22% and by 19%': what two periods did, the verb once when they share it."""
+    if first == second == 'did not change':
+        return 'did not change in either'
+    verb = first.split(' by ')[0]
+    if second.startswith(verb + ' by '):
+        second = second[len(verb) + 1:]
+    return f'{first} and {second}'
+
+
+def _clear_change(a, c):
+    """Whether two periods differ by more than their two ranges together."""
+    return abs(a['v'] - c['v']) > (a['e'] ** 2 + c['e'] ** 2) ** 0.5
+
+
+def _eras(periods):
+    """The first period against the last; None with fewer than two: there is nothing to compare."""
     if len(periods) < 2:
         return None
     a, c = periods[0], periods[-1]
-    holds = (a['v'] < 0 and c['v'] < 0
-             and a['v'] - a['e'] <= c['v'] + c['e'] and c['v'] - c['e'] <= a['v'] + a['e'])
-    if holds:
-        sign = 'Clubs use older players more; there is' if older_used_more else 'There is'
-        text = (f"Points per minute fell by {_whole(a['v'])}% from 27 to 33 in the seasons {_seasons(a)}, and by "
-                f"{_whole(c['v'])}% in {_seasons(c)}. The difference is within the range of luck. {sign} no sign that "
-                'they age better.')
-        return _part('Players do not fade more slowly than before', text)
-    listed = [f"{_moved(periods[0]['v'])} from 27 to 33 in the seasons {_seasons(periods[0])}"]
-    listed += [f"{_moved(p['v'])} in {_seasons(p)}" for p in periods[1:]]
-    text = f'Points per minute {_joined(listed)}.'
+    minutes, points = _clear_change(a['min'], c['min']), _clear_change(a, c)
+    x, y = a['min']['v'], c['min']['v']
+    said = _both(_moved(a['v']), _moved(c['v']))
+    if minutes and not points and x < y < 0 and shown(-y):
+        text = (f'From 27 to 33 a player lost {shown(-x)} minutes a game in the seasons {_seasons(a)}, and {shown(-y)} '
+                f'in {_seasons(c)}. Points per minute {said}: the ranges are too wide to say whether that changed.')
+        return _part('Older players keep more of their minutes', text)
+    first, second = _moved_minutes(x), _moved_minutes(y)
+    if first == second == 'did not change':
+        lost = f'did not change in the seasons {_seasons(a)} or in {_seasons(c)}'
+    else:
+        verb = first.split(' by ')[0]
+        if second.startswith(verb + ' by '):
+            second = second[len(verb) + 1:]
+        lost = f'{first} in the seasons {_seasons(a)}, and {second} in {_seasons(c)}'
+    text = f'From 27 to 33, minutes a game {lost}. In the same two periods points per minute {said}.'
+    if not (minutes or points):
+        text += ' For both, the ranges are too wide to say whether either changed from one period to the other.'
+    elif not (minutes and points):
+        unclear = 'points per minute' if minutes else 'minutes a game'
+        text += f' For {unclear}, the ranges are too wide to say whether it changed from one period to the other.'
     return _part('From 27 to 33, then and now', text)
 
 
@@ -411,4 +451,4 @@ def findings(payload):
                 f"{season_label(payload['first'])}.")
     return {'lede': lede, 'parts': {
         'older': _older(first, last, rows, payload['ten']), 'shares': _shares(first, last), 'peak': _peak(payload),
-        'skills': _skills(payload['skills']), 'eras': _eras(payload['eras'], older_used_more)}}
+        'skills': _skills(payload['skills']), 'eras': _eras(payload['eras'])}}

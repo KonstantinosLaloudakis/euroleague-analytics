@@ -80,6 +80,15 @@ def test_the_file(root):
     assert d['clubs']['s'] == CURRENT and d['unknown'] == {'players': 8, 'games': 24}    # the Final Fours' players
 
 
+def test_a_player_has_the_name_careers_uses(root):
+    put(root / 'docs' / 'data' / 'current' / 'player_career_stats.json', {'players': {'AAA1997': {'name': 'ONE, NAME'}}})
+    assert ba.main([]) == 0
+    d = read(root)
+    found = {r['n'] for r in d['by_age'] + [r for m in d['lists'].values() for l in m.values() for r in l]
+             if r['c'] == 'AAA1997'}
+    assert found == {'ONE, NAME'}
+
+
 def test_a_second_run_writes_nothing(root, capsys):
     ba.main([])
     before = os.stat(out(root)).st_mtime_ns
@@ -201,20 +210,27 @@ def test_the_real_files_are_skipped_while_box_scores_are_behind(monkeypatch):
         rows_to_pinned()
 
 
+# The figures below are not exact: the league adds and corrects birth dates overnight, and a few of them move a figure a
+# little. A changed method (who is compared, how ages or weights are counted) moves it by much more.
+def near(value, abs_):
+    return pytest.approx(value, abs=abs_)
+
+
 def test_the_real_file(payload):
     rows = {r['s']: r for r in payload['rows']}
     assert [r['s'] for r in payload['rows']] == sorted(rows) and payload['first'] == FIRST_FIBA_SEASON
     for s, avg, u24, o30, n35 in [(1991, 26.70, 40.9, 24.1, 5), (2002, 26.53, 34.0, 20.0, 3), (2025, 29.17, 12.3, 43.0, 22)]:
         r = rows[s]
-        assert (r['avg'], r['u24'], r['o30'], r['n35']) == (avg, u24, o30, n35), s
+        assert r['avg'] == near(avg, .03) and r['n35'] == near(n35, 1), s
+        assert (r['u24'], r['o30']) == (near(u24, .3), near(o30, .3)), s
     c = payload['curves']
-    assert (c['min']['n'], c['pts']['n'], c['impact']['n']) == (3241, 3241, 2001)
+    assert (c['min']['n'], c['pts']['n'], c['impact']['n']) == (near(3241, 20), near(3241, 20), near(2001, 15))
 
     def at(k, age):
         return c[k]['v'][age - 20]
 
-    assert at('min', 35) == pytest.approx(-7.79, abs=.01) and at('pts', 33) == pytest.approx(-19.1, abs=.1)
-    assert at('impact', 31) == pytest.approx(-0.98, abs=.01) and payload['best'] == [24, 29]
+    assert at('min', 35) == near(-7.79, .15) and at('pts', 33) == near(-19.1, .5)
+    assert at('impact', 31) == near(-0.98, .05) and payload['best'] == [24, 29]
     assert [k['k'] for k in payload['skills']] == ['blk', 'fta', 'pts', 'stl', 'reb', 'ast', 'fg3a']
     first = {k: (v['young'][0]['c'], v['young'][0]['y'], v['young'][0]['d']) for k, v in payload['lists'].items()}
     assert first == {'play': ('009033', 15, 157), 'pts10': ('BED', 16, 151), 'pts20': ('AWO', 17, 47),
@@ -228,12 +244,13 @@ def test_shares_add_up_to_all_minutes(payload):
 
 def test_the_other_reference_figures(payload):
     assert payload['ten'] == ['BAR', 'BAS', 'IST', 'MAD', 'MIL', 'OLY', 'PAN', 'TEL', 'ULK', 'ZAL']
-    assert [(e['from'], e['to'], e['n']) for e in payload['eras']] == [(1991, 2003, 885), (2004, 2014, 906),
-                                                                      (2015, 2025, 1251)]
+    assert [(e['from'], e['to']) for e in payload['eras']] == [(1991, 2003), (2004, 2014), (2015, 2025)]
+    assert [e['n'] for e in payload['eras']] == [near(885, 10), near(906, 10), near(1251, 10)]
+    assert [e['min']['v'] for e in payload['eras']] == [near(-7.59, .25), near(-3.53, .25), near(-3.43, .25)]
     assert payload['back']['gone'] / payload['back']['stay'] == pytest.approx(0.94, abs=.005)
     by_age = {r['age']: (r['c'], r['s'], r['ppg']) for r in payload['by_age']}
     assert by_age[18][1:] == (2017, 16.0) and by_age[34][1:] == (1991, 33.6) and by_age[38][1:] == (2003, 16.7)
-    assert payload['unknown'] == {'players': 16, 'games': 46}
+    assert payload['unknown']['players'] == near(16, 4) and payload['unknown']['games'] == near(46, 20)
     assert [c.get('comp') for c in next(r for r in payload['rows'] if r['s'] == 2000)['ch']] == [None, 'S']
 
 

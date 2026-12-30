@@ -44,7 +44,8 @@ function chartsOf(data) {
     older: [trend('avg', 'Average age, all clubs'), ten && trend('ten', 'Average age of the ' + data.ten.length
       + ' clubs that played every season since ' + seasonLabel(ten.s))].filter(Boolean),
     shares: [trend('u24', 'Minutes of players up to 24, %', '%'), trend('o30', 'Minutes of players 30 and over, %', '%')].filter(Boolean),
-    peak: [curve('min', 'Minutes a game'), curve('pts', 'Points per minute, % of the league’s'),
+    peak: [curve('min', 'Minutes a game, since ' + seasonLabel(data.first)),
+      curve('pts', 'Points per minute, % of the league’s, since ' + seasonLabel(data.first)),
       curve('impact', 'Impact per 100 possessions, since ' + seasonLabel(FIRST_PBP_SEASON))],
   };
 }
@@ -66,12 +67,18 @@ function chartsHtml(data, key, charts) {
   return '<div class="' + (charts.length === 3 ? 'pa-trio' : 'pa-duo') + '">' + charts.map(figureHtml).join('') + '</div>';
 }
 
-function changesHtml(data, kind, caption) {
-  return '<p class="pa-caption">' + esc(caption) + ' &plusmn; = the range that luck alone gives.</p><ul class="pa-changes">'
-    + A.changeRows(data, kind).map(r => '<li class="pa-change"><span class="pa-change-label">' + esc(r.label) + '</span>'
-      + '<span class="pa-track" aria-hidden="true"><span class="pa-bar' + (r.gain ? ' pa-gain' : '') + '" style="width:'
-      + (100 * r.share).toFixed(1) + '%"></span></span><span class="pa-change-text">' + esc(r.text) + '</span></li>').join('') + '</ul>';
-}
+const bars = (data, kind) => '<ul class="pa-changes">'
+  + A.changeRows(data, kind).map(r => '<li class="pa-change"><span class="pa-change-label">' + esc(r.label) + '</span>'
+    + '<span class="pa-track" aria-hidden="true"><span class="pa-bar' + (r.gain ? ' pa-gain' : '') + '" style="width:'
+    + (100 * r.share).toFixed(1) + '%"></span></span><span class="pa-change-text">' + esc(r.text) + '</span></li>').join('') + '</ul>';
+
+const changesCaption = caption => '<p class="pa-caption">' + esc(caption) + ' &plusmn; = the range that luck alone gives.'
+  + ' As in the charts above, the falls are probably too large.</p>';
+
+/* The periods: two groups of bars, each with its own scale. */
+const erasHtml = data => changesCaption('From 27 to 33, in three periods.')
+  + [['eraMin', 'Change in minutes a game'], ['eras', 'Change in points per minute']]
+    .map(([kind, label]) => '<p class="pa-group">' + label + '</p>' + bars(data, kind)).join('');
 
 /* ── Youngest and oldest ── */
 
@@ -145,8 +152,8 @@ function pageHtml(data, charts) {
     + partHtml(data, 'shares', chartsHtml(data, 'shares', charts.shares))
     + partHtml(data, 'peak', chartsHtml(data, 'peak', charts.peak)
       + '<p class="pa-note" id="pa-curve-note" hidden>Each line is the difference from age 27. The band is the range that luck alone gives. How big the rise at the youngest ages is depends on the method.</p>')
-    + partHtml(data, 'skills', changesHtml(data, 'skills', 'Change per minute from 27 to 33, against the league of each season.'))
-    + (data.parts.eras ? partHtml(data, 'eras', changesHtml(data, 'eras', 'Change in points per minute from 27 to 33.')) : '')
+    + partHtml(data, 'skills', changesCaption('Change per minute from 27 to 33, against the league of each season.') + bars(data, 'skills'))
+    + (data.parts.eras ? partHtml(data, 'eras', erasHtml(data)) : '')
     + recordsHtml(data) + scorersHtml(data) + clubsHtml(data) + seasonsHtml(data)
     + '<p class="pa-more"><a href="about.html#how-players-age">How it works</a></p>' + creditHtml(data);
 }

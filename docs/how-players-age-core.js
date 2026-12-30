@@ -72,17 +72,20 @@
 
   /* ── The changes from 27 to 33 ── */
 
-  const signed = v => {
-    const size = Math.round(Math.abs(v));
-    return (size ? (v < 0 ? '−' : '+') : '') + size + '%';
+  const signed = (v, digits = 0, suffix = '%') => {
+    const size = Math.abs(v).toFixed(digits);
+    return (Number(size) ? (v < 0 ? '−' : '+') : '') + size + suffix;
   };
 
-  /* kind = 'skills' or 'eras'. share = the bar's length, 1 for the largest change of the group. */
+  /* kind = 'skills', 'eras' (points per minute, %) or 'eraMin' (minutes a game of the same periods). share = the bar's
+     length, 1 for the largest change of the group. */
   function changeRows(data, kind) {
-    const rows = data[kind] || [];
+    const minutes = kind === 'eraMin';
+    const rows = (data[minutes ? 'eras' : kind] || []).map(r => (minutes ? Object.assign({}, r, r.min) : r));
     const most = Math.max(0, ...rows.map(r => Math.abs(r.v))) || 1;
     return rows.map(r => ({ label: kind === 'skills' ? SKILL_LABELS[r.k] || r.k : K.seasonLabel(r.from) + ' to ' + K.seasonLabel(r.to),
-      text: signed(r.v) + ' ±' + Math.round(r.e), share: Math.abs(r.v) / most, gain: r.v > 0 }));
+      text: minutes ? signed(r.v, 1, '') + ' ±' + r.e.toFixed(1) : signed(r.v) + ' ±' + Math.round(r.e),
+      share: Math.abs(r.v) / most, gain: r.v > 0 }));
   }
 
   /* ── Youngest and oldest ── */

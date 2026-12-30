@@ -2,7 +2,7 @@
 
 Reads:  data_cache/player_games_{S}.csv (with coaches_{S}.json, through page_data.load_games, and schedule_{S}.json),
         data_cache/birth_dates.json, data_cache/fiba/ and data_cache/suproleague/ (when the folders are there),
-        docs/data/impact/{S}.json
+        docs/data/impact/{S}.json, docs/data/current/player_career_stats.json (the names Careers uses)
 Writes: docs/data/aging.json
 
   python build_aging.py [--cache-dir D] [--data-dir D] [--out F]
@@ -26,7 +26,7 @@ import fiba_seasons
 import seasons
 import suproleague
 from build_onoff import write_if_changed
-from page_data import DATA_DIR, load_fiba, load_games, load_impact, load_supro
+from page_data import DATA_DIR, load_fiba, load_games, load_impact, load_supro, read_json
 from season_config import BOX_SEASONS, CURRENT_SEASON, FIRST_SEASON
 
 USECOLS = list(dict.fromkeys(clubs.USECOLS + aging.SKILLS))
@@ -67,6 +67,12 @@ def load_rows(cache_dir):
         add(fiba[1], fiba[0])
         tables.append(fiba[0].assign(comp=None))
     return pd.concat(tables, ignore_index=True), champions, clubs.open_season(tg, CURRENT_SEASON)
+
+
+def career_names(data_dir):
+    """{code: name} as Careers has them; {} and a warning without its file."""
+    return read_json(os.path.join(data_dir, 'current', 'player_career_stats.json'),
+                     lambda d: {code: p['name'] for code, p in d['players'].items()}, {})
 
 
 def load_ratings(finished, data_dir):
@@ -124,7 +130,7 @@ def main(argv=None):
         if not loaded:
             return 0
         pg, champions, current = loaded
-        pg = pg.assign(born=pg['player_id'].map(born))
+        pg = aging.one_name(pg.assign(born=pg['player_id'].map(born)), career_names(args.data_dir))
         finished = sorted(int(s) for s in pg['season'].unique() if s != current)
         payload = build(pg, champions, current, load_ratings(finished, args.data_dir))
     except ValueError as e:

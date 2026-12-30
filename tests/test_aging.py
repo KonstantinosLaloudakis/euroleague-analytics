@@ -115,6 +115,20 @@ def without(pg, season, age):
     return pg[~((pg['season'] == season) & (pg['season'] - pg['born'].str[:4].astype(int) == age))]
 
 
+def test_a_period_has_the_change_in_minutes_too():
+    table = seasons_of(three_periods())
+    first = aging.era_changes(table, 2002, 2016)[0]
+    c = aging.curve(table, 'min', (2002, 2003), range(27, 33))
+    assert first['min'] == {'n': c['n'], 'v': c['v'][13], 'e': c['e'][13]} and first['min']['v'] == -1.8
+
+
+def test_one_name_for_one_person():
+    pg = table([row('a', 2010, 20, gc=1, player_name='LARRY'), row('a', 2011, 21, gc=2, player_name='LAWRENCE'),
+                row('b', 2010, 20, gc=1, player_name='OLD'), row('b', 2011, 21, gc=2, player_name='NEW')])
+    named = aging.one_name(pg, {'a': 'LARRY'})
+    assert list(named['player_name']) == ['LARRY', 'LARRY', 'NEW', 'NEW']      # b has no name in Careers: the last
+
+
 def three_periods():
     return league(seasons=(2002, 2003, 2004, 2005, 2015, 2016))
 
@@ -247,6 +261,11 @@ def test_unknown_birth_dates_are_counted():
 
 # ── Findings ─────────────────────────────────────────────────────────────────
 
+STEEPER = ('Players who have just had a good year are more likely to get another season, so the falls on this page '
+           'look steeper than they are, above all in points: another way of counting gives smaller ones (see How it '
+           'works).')
+
+
 def payload():
     first = {'s': 1991, 'avg': 26.70, 'u24': 40.9, 'mid': 35.0, 'o30': 24.1, 'n35': 5, 'ch': []}
     mid = {**first, 's': 2007, 'ten': 27.43}
@@ -256,11 +275,13 @@ def payload():
     v[11], v[15] = -2.48, -7.79
     skills = [('blk', -31.1, 13.0), ('fta', -23.7, 8.0), ('pts', -19.1, 4.4), ('stl', -16.4, 7.5),
               ('reb', -11.9, 4.1), ('ast', -9.3, 7.2), ('fg3a', -4.1, 6.2)]
-    eras = [(1991, 2003, -21.8, 11.1), (2004, 2014, -23.2, 9.0), (2015, 2025, -18.9, 6.2)]
+    eras = [(1991, 2003, -21.8, 11.1, -7.59, 2.75), (2004, 2014, -23.2, 9.0, -3.53, 2.19),
+            (2015, 2025, -18.9, 6.2, -3.43, 1.42)]
     return {'current': 2026, 'first': 1991, 'rows': [first, mid, last, playing], 'ten': ['BAR', 'MAD'],
             'curves': {'min': {'n': 1, 'v': v, 'e': [0] * 17}}, 'best': [24, 29],
             'skills': [{'k': k, 'v': x, 'e': e} for k, x, e in skills],
-            'eras': [{'from': a, 'to': b, 'n': 1, 'v': x, 'e': e} for a, b, x, e in eras],
+            'eras': [{'from': a, 'to': b, 'n': 1, 'v': x, 'e': e, 'min': {'n': 1, 'v': y, 'e': f}}
+                     for a, b, x, e, y, f in eras],
             'back': {'stay': 100.0, 'gone': 94.0}}
 
 
@@ -287,16 +308,13 @@ def test_the_findings():
         'against age 27.')
     assert p['peak']['note'] == (
         'These changes compare only players with at least 200 minutes in two seasons in a row. Players who did not reach '
-        '200 minutes again the next season scored 6% less per minute than those who did. Many of those who did had just '
-        'had a good year, which makes the fall look a little steeper than it is.')
-    assert p['skills'] == {'title': 'What fades first', 'note': None, 'text': (
+        '200 minutes again the next season scored 6% less per minute than those who did. ' + STEEPER)
+    assert p['skills'] == {'title': 'What fades most', 'note': None, 'text': (
         'From 27 to 33 a player loses 31% of his blocks and 24% of his free throws tried per minute, but there is no '
         'clear change in his threes tried.')}
-    assert p['eras']['title'] == 'Players do not fade more slowly than before'
-    assert p['eras']['text'] == (
-        'Points per minute fell by 22% from 27 to 33 in the seasons 1991-92 to 2003-04, and by 19% in 2015-16 to '
-        '2025-26. The difference is within the range of luck. Clubs use older players more; there is no sign that they '
-        'age better.')
+    assert p['eras'] == {'title': 'Older players keep more of their minutes', 'note': None, 'text': (
+        'From 27 to 33 a player lost 7.6 minutes a game in the seasons 1991-92 to 2003-04, and 3.4 in 2015-16 to '
+        '2025-26. Points per minute fell by 22% and by 19%: the ranges are too wide to say whether that changed.')}
 
 
 def test_older_without_a_year_more():
@@ -328,7 +346,6 @@ def test_shares_that_did_not_move_that_way():
     out = aging.findings(d)
     assert out['parts']['shares']['title'] == 'Minutes by age'
     assert out['lede'] == 'How old EuroLeague players are, when they peak, and who was the youngest and the oldest since 1991-92.'
-    assert 'Clubs use older players more' not in out['parts']['eras']['text']
 
 
 def test_peak_without_best_years():
@@ -343,7 +360,8 @@ def test_peak_without_best_years():
 def test_peak_when_those_who_leave_did_not_score_less(stay, gone):
     d = payload()
     d['back'] = {'stay': stay, 'gone': gone}
-    assert parts(d)['peak']['note'] == 'These changes compare only players with at least 200 minutes in two seasons in a row.'
+    assert parts(d)['peak']['note'] == (
+        'These changes compare only players with at least 200 minutes in two seasons in a row. ' + STEEPER)
 
 
 def test_skills_when_the_largest_fall_is_within_its_range():
@@ -373,13 +391,70 @@ def test_skills_whose_range_includes_nought():
     assert parts(d)['skills']['text'].endswith('per minute, but only 4% of his threes tried.')
 
 
-def test_eras_that_are_apart():
+def periods_said(minutes, points):
+    """The part of a first and a last period with these (value, range) each."""
     d = payload()
-    d['eras'][2].update(v=5.0, e=2.0)
-    e = parts(d)['eras']
-    assert e['title'] == 'From 27 to 33, then and now'
-    assert e['text'] == ('Points per minute fell by 22% from 27 to 33 in the seasons 1991-92 to 2003-04, fell by 23% '
-                         'in 2004-05 to 2014-15 and rose by 5% in 2015-16 to 2025-26.')
+    d['eras'] = [d['eras'][0], d['eras'][-1]]
+    for era, (v, e), (x, f) in zip(d['eras'], points, minutes):
+        era.update(v=v, e=e)
+        era['min'].update(v=x, e=f)
+    return parts(d)['eras']
+
+
+THEN_NOW = 'From 27 to 33, then and now'
+POINTS_SAME = [(-21.8, 11.1), (-18.9, 6.2)]
+POINTS_APART = [(-22.0, 2.0), (-10.0, 2.0)]
+MINUTES_SAME = [(-4.0, 2.0), (-3.0, 2.0)]
+
+
+def test_a_difference_is_clear_beyond_both_ranges_together():
+    # 4.16 is more than the root of 2.75² + 1.42², and less than 2.75 + 1.42: the two ranges still overlap
+    assert periods_said([(-7.59, 2.75), (-3.43, 1.42)], POINTS_SAME)['title'] == 'Older players keep more of their minutes'
+    assert periods_said([(-7.59, 2.75), (-4.59, 1.42)], POINTS_SAME)['title'] == THEN_NOW      # 3.00 is less
+
+
+def test_periods_where_the_fall_in_minutes_grew():
+    e = periods_said([(-3.4, 1.0), (-7.6, 1.0)], POINTS_SAME)
+    assert e == {'title': THEN_NOW, 'note': None, 'text': (
+        'From 27 to 33, minutes a game fell by 3.4 in the seasons 1991-92 to 2003-04, and by 7.6 in 2015-16 to '
+        '2025-26. In the same two periods points per minute fell by 22% and by 19%. For points per minute, the ranges '
+        'are too wide to say whether it changed from one period to the other.')}
+
+
+def test_periods_where_only_points_clearly_changed():
+    e = periods_said(MINUTES_SAME, POINTS_APART)
+    assert e['title'] == THEN_NOW and e['text'].endswith(
+        'points per minute fell by 22% and by 10%. For minutes a game, the ranges are too wide to say whether it '
+        'changed from one period to the other.')
+
+
+def test_periods_where_neither_measure_clearly_changed():
+    e = periods_said(MINUTES_SAME, POINTS_SAME)
+    assert e['title'] == THEN_NOW and e['text'].endswith(
+        'fell by 22% and by 19%. For both, the ranges are too wide to say whether either changed from one period to '
+        'the other.')
+
+
+def test_periods_where_both_measures_clearly_changed():
+    e = periods_said([(-7.6, 1.0), (-3.4, 1.0)], POINTS_APART)
+    assert e['title'] == THEN_NOW and e['text'].endswith('points per minute fell by 22% and by 10%.')
+    assert 'too wide' not in e['text']
+
+
+def test_periods_with_a_rise_and_no_change():
+    e = periods_said([(-2.0, 0.5), (1.0, 0.5)], [(0.2, 2.0), (5.0, 2.0)])
+    assert e['title'] == THEN_NOW and e['text'].startswith(
+        'From 27 to 33, minutes a game fell by 2.0 in the seasons 1991-92 to 2003-04, and rose by 1.0 in 2015-16 to '
+        '2025-26. In the same two periods points per minute did not change and rose by 5%.')
+    e = periods_said([(0.01, 0.5), (-0.04, 0.5)], [(0.2, 2.0), (-0.3, 2.0)])
+    assert e['text'].startswith(
+        'From 27 to 33, minutes a game did not change in the seasons 1991-92 to 2003-04 or in 2015-16 to 2025-26. In '
+        'the same two periods points per minute did not change in either.')
+
+
+@pytest.mark.parametrize('last', [(0.0, 0.5), (1.0, 0.5)])
+def test_no_minutes_are_kept_when_nothing_is_lost(last):
+    assert periods_said([(-7.6, 1.0), last], POINTS_SAME)['title'] == THEN_NOW
 
 
 @pytest.mark.parametrize('left', [1, 0])
