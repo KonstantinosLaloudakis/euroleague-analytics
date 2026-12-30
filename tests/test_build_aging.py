@@ -165,7 +165,10 @@ PINNED = 2025       # the reference figures are of the seasons to this one; late
 
 
 def rows_to_pinned():
-    pg, champions, _ = ba.load_rows(CACHE)
+    loaded = ba.load_rows(CACHE)
+    if not loaded:
+        pytest.skip(f'the box scores of {NOW} are behind its schedule, so nothing is loaded')
+    pg, champions, _ = loaded
     pg = pg[pg['season'] <= PINNED]
     return pg.assign(born=pg['player_id'].map(ba.birth_dates(CACHE))), champions
 
@@ -189,6 +192,12 @@ def payload(real):
 def committed():
     with open(os.path.join(DATA, 'aging.json'), encoding='utf-8') as f:
         return json.load(f)
+
+
+def test_the_real_files_are_skipped_while_box_scores_are_behind(monkeypatch):
+    monkeypatch.setattr(ba, 'load_rows', lambda cache_dir: None)
+    with pytest.raises(pytest.skip.Exception, match='behind its schedule'):
+        rows_to_pinned()
 
 
 def test_the_real_file(payload):
@@ -238,7 +247,15 @@ def test_without_fiba_it_starts_with_the_league(monkeypatch):
 def test_the_committed_file_is_that_of_the_data(real, committed):
     """Up to PINNED; the seasons after it are only in the file."""
     fresh = built(*real)
-    assert [r for r in committed['rows'] if r['s'] <= PINNED] == fresh['rows']
+
+    def no_ten(rows):
+        return [{k: v for k, v in r.items() if k != 'ten'} for r in rows]
+
+    # `ten` of every season changes when one of the clubs misses a season, so it is checked against the file's own clubs
+    mine = [r for r in committed['rows'] if r['s'] <= PINNED]
+    assert no_ten(mine) == no_ten(fresh['rows'])
+    averages = aging.club_average(real[0], committed['ten'])
+    assert {r['s']: r['ten'] for r in mine if 'ten' in r} == {s: a for s, a in averages.items() if s >= FIRST_SEASON}
     found = aging.findings(committed)
     assert (committed['lede'], committed['parts']) == (found['lede'], found['parts'])
     assert committed['first'] == fresh['first'] and committed['ages'] == list(range(20, 37))

@@ -72,7 +72,8 @@ def test_a_known_curve_comes_back():
 
 def test_missing_figures_do_not_count_as_zero():
     pg = league()
-    extra = pg.assign(gamecode=pg['gamecode'] + 100, blk=np.nan, pir=np.nan)
+    young = pg[pg['season'] - pg['born'].str[:4].astype(int) <= 24]      # for everybody, 0 would cancel out in the rates
+    extra = young.assign(gamecode=young['gamecode'] + 100, blk=np.nan, pir=np.nan)
     before, after = (aging.curve(seasons_of(t), 'blk') for t in (pg, pd.concat([pg, extra], ignore_index=True)))
     assert after == before
 
@@ -245,14 +246,21 @@ def test_the_findings():
                                    'Players of 30 and over went from 24.1% to 43.0%.')
     assert p['peak']['title'] == 'The best years are about 24 to 29'
     assert p['peak']['text'].endswith('At 31 he plays 2.5 minutes less than at 27; at 35, 7.8 less.')
-    assert p['peak']['note'].startswith('Players who do not come back scored 6% less per minute than those who do')
+    assert p['peak']['text'].startswith(
+        'At these ages a player loses less than a minute a game, 5% of his points per minute and half a point of impact '
+        'against age 27.')
+    assert p['peak']['note'] == (
+        'These changes compare only players with at least 200 minutes in two seasons in a row. Players who did not reach '
+        '200 minutes again the next season scored 6% less per minute than those who did. Many of those who did had just '
+        'had a good year, which makes the fall look a little steeper than it is.')
     assert p['skills'] == {'title': 'What fades first', 'note': None, 'text': (
         'From 27 to 33 a player loses 31% of his blocks and 24% of his free throws tried per minute, but there is no '
         'clear change in his threes tried.')}
     assert p['eras']['title'] == 'Players do not fade more slowly than before'
     assert p['eras']['text'] == (
-        'Points per minute fall by 22% from 27 to 33 in the first period and by 19% in the last, within the range of '
-        'luck. Clubs use older players more; there is no sign that they age better.')
+        'Points per minute fell by 22% from 27 to 33 in the seasons 1991-92 to 2003-04, and by 19% in 2015-16 to '
+        '2025-26. The difference is within the range of luck. Clubs use older players more; there is no sign that they '
+        'age better.')
 
 
 def test_older_without_a_year_more():
@@ -261,6 +269,14 @@ def test_older_without_a_year_more():
     older = parts(d)['older']
     assert older['title'] == 'Average age' and 'from 26.7 in 1991-92 to 27.6' in older['text']
     assert 'It is not a change of clubs' in older['text']
+
+
+def test_older_when_only_the_constant_clubs_rose():
+    d = payload()
+    d['rows'][2]['avg'] = 26.0
+    older = parts(d)['older']
+    assert older['title'] == 'Average age' and older['text'] == (
+        'The average age went from 26.7 in 1991-92 to 26.0 in 2025-26, weighted by minutes.')
 
 
 def test_older_when_the_constant_clubs_did_not():
@@ -287,10 +303,13 @@ def test_peak_without_best_years():
     assert peak['text'] == 'Against age 27, a player plays 2.5 minutes less at 31 and 7.8 minutes less at 35.'
 
 
-def test_peak_when_those_who_leave_scored_more():
+@pytest.mark.parametrize('stay, gone', [(94.0, 100.0), (100.0, 99.8)])
+def test_peak_when_those_who_leave_did_not_score_less(stay, gone):
     d = payload()
-    d['back'] = {'stay': 94.0, 'gone': 100.0}
-    assert 'do not come back' not in parts(d)['peak']['note']
+    d['back'] = {'stay': stay, 'gone': gone}
+    assert parts(d)['peak']['note'] == (
+        'These changes compare only players with at least 200 minutes in two seasons in a row. Many of those who did had '
+        'just had a good year, which makes the fall look a little steeper than it is.')
 
 
 def test_skills_when_the_largest_fall_is_within_its_range():
@@ -299,6 +318,15 @@ def test_skills_when_the_largest_fall_is_within_its_range():
     s = parts(d)['skills']
     assert s['title'] == 'From 27 to 33'
     assert s['text'].startswith('From 27 to 33 the change per minute is: blocks −31%, free throws tried −24%')
+    assert s['text'].endswith('threes tried −4%. The largest of these changes is within the range that luck alone gives.')
+
+
+def test_skills_that_all_rose_clearly_are_not_called_luck():
+    d = payload()
+    for skill in d['skills']:
+        skill.update(v=-skill['v'], e=1.0)
+    d['skills'].sort(key=lambda s: s['v'])
+    assert 'luck' not in parts(d)['skills']['text']
 
 
 def test_skills_whose_range_includes_nought():
@@ -313,11 +341,11 @@ def test_skills_whose_range_includes_nought():
 
 def test_eras_that_are_apart():
     d = payload()
-    d['eras'][2].update(v=-5.0, e=2.0)
+    d['eras'][2].update(v=5.0, e=2.0)
     e = parts(d)['eras']
     assert e['title'] == 'From 27 to 33, then and now'
-    assert e['text'] == ('From 27 to 33, points per minute changed by −22% from 1991-92 to 2003-04, −23% from 2004-05 '
-                         'to 2014-15 and −5% from 2015-16 to 2025-26.')
+    assert e['text'] == ('Points per minute fell by 22% from 27 to 33 in the seasons 1991-92 to 2003-04, fell by 23% '
+                         'in 2004-05 to 2014-15 and rose by 5% in 2015-16 to 2025-26.')
 
 
 def test_the_season_being_played_is_in_no_sentence():

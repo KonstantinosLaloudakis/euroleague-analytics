@@ -291,7 +291,7 @@ def _older(first, last, rows, clubs):
             'weighted by minutes.')
     constant = [r for r in rows if 'ten' in r]
     rose = bool(constant) and shown(constant[-1]['ten']) > shown(constant[0]['ten'])
-    if rose:
+    if rose and b > a:
         text += (f' It is not a change of clubs: the {len(clubs)} clubs that played every season since '
                  f"{season_label(FIRST_SEASON)} went from {shown(constant[0]['ten'])} to {shown(constant[-1]['ten'])}.")
     return _part('An older league' if rose and b - a >= 1 else 'Average age', text)
@@ -312,14 +312,14 @@ def _peak(payload):
         return f"{abs(x)}{unit} {'more' if x > 0 else 'less'}"
 
     z = _whole(100 * (1 - payload['back']['gone'] / payload['back']['stay']))
-    note = 'These changes compare only players with two seasons in a row.'
+    note = f'These changes compare only players with at least {MIN_MINUTES} minutes in two seasons in a row. '
     if payload['back']['gone'] < payload['back']['stay'] and z:
-        note = (f'Players who do not come back scored {z}% less per minute than those who do, so these changes compare '
-                'only players with two seasons in a row. Many of them come back after a good year, which makes the fall '
-                'look a little steeper than it is.')
+        note += (f'Players who did not reach {MIN_MINUTES} minutes again the next season scored {z}% less per minute '
+                 'than those who did. ')
+    note += 'Many of those who did had just had a good year, which makes the fall look a little steeper than it is.'
     best = payload['best']
     if best:
-        text = ('At these ages a player loses less than a minute a game, 5% of his scoring and half a point of impact '
+        text = ('At these ages a player loses less than a minute a game, 5% of his points per minute and half a point of impact '
                 f"against age {PEAK}. At 31 he plays {less(31, ' minutes')} than at {PEAK}; at 35, {less(35, '')}.")
         return _part(f'The best years are about {best[0]} to {best[1]}', text, note)
     text = f"Against age {PEAK}, a player plays {less(31, ' minutes')} at 31 and {less(35, ' minutes')} at 35."
@@ -336,7 +336,10 @@ def _skills(skills):
     first, second, last = skills[0], skills[1], skills[-1]
     if not (first['v'] < 0 and clear(first)):
         listed = ', '.join(f"{name(s)} {_signed(s['v'])}" for s in skills)
-        return _part('From 27 to 33', f'From 27 to 33 the change per minute is: {listed}.')
+        text = f'From 27 to 33 the change per minute is: {listed}.'
+        if not clear(max(skills, key=lambda s: abs(s['v']))):
+            text += ' The largest of these changes is within the range that luck alone gives.'
+        return _part('From 27 to 33', text)
     text = f"From 27 to 33 a player loses {_whole(first['v'])}% of his {name(first)}"
     unclear = [f'his {name(s)}' for s in (second, last) if not clear(s)]
     if clear(second):
@@ -353,17 +356,27 @@ def _skills(skills):
     return _part('What fades first', text)
 
 
+def _moved(v):
+    return f"{'rose' if v > 0 else 'fell'} by {_whole(v)}%" if _whole(v) else 'did not change'
+
+
+def _seasons(period):
+    return f"{season_label(period['from'])} to {season_label(period['to'])}"
+
+
 def _eras(periods, older_used_more):
     a, c = periods[0], periods[-1]
     holds = (len(periods) > 1 and a['v'] < 0 and c['v'] < 0
              and a['v'] - a['e'] <= c['v'] + c['e'] and c['v'] - c['e'] <= a['v'] + a['e'])
     if holds:
         sign = 'Clubs use older players more; there is' if older_used_more else 'There is'
-        text = (f"Points per minute fall by {_whole(a['v'])}% from 27 to 33 in the first period and by "
-                f"{_whole(c['v'])}% in the last, within the range of luck. {sign} no sign that they age better.")
+        text = (f"Points per minute fell by {_whole(a['v'])}% from 27 to 33 in the seasons {_seasons(a)}, and by "
+                f"{_whole(c['v'])}% in {_seasons(c)}. The difference is within the range of luck. {sign} no sign that "
+                'they age better.')
         return _part('Players do not fade more slowly than before', text)
-    listed = [f"{_signed(p['v'])} from {season_label(p['from'])} to {season_label(p['to'])}" for p in periods]
-    text = f'From 27 to 33, points per minute changed by {_joined(listed)}.'
+    listed = [f"{_moved(periods[0]['v'])} from 27 to 33 in the seasons {_seasons(periods[0])}"]
+    listed += [f"{_moved(p['v'])} in {_seasons(p)}" for p in periods[1:]]
+    text = f'Points per minute {_joined(listed)}.'
     return _part('From 27 to 33, then and now', text)
 
 
