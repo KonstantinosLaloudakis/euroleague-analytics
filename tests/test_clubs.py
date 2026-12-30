@@ -243,6 +243,17 @@ def test_leaders():
     json.dumps(out)
 
 
+def test_leaders_span_the_games_that_have_the_figure():
+    # 001 plays from 1997 to 2002; a PIR only from 2000, rebounds not in 2002
+    pg = lines([(season, 1, 'CSK', 'BAR', 80, 70, '001', 'ZAY, A', 10) for season in (1997, 2000, 2001, 2002)])
+    pg['pir'] = pd.array([None, 8, 9, 7], dtype='Int64')
+    pg['reb'] = pd.array([3, 4, 5, None], dtype='Int64')
+    out = clubs.leaders(pg, 'CSK')
+    spans = {k: (rows[0]['f'], rows[0]['l']) for k, rows in out.items() if rows}
+    assert spans == {'gp': (1997, 2002), 'pts': (1997, 2002), 'reb': (1997, 2001), 'pir': (2000, 2002)}
+    assert out['pir'][0]['gp'] == 3
+
+
 def frames(results, team='AAA', opp='BBB'):
     """(pg, tg) of `team`'s games from (season, own points, other points), alternating home and away."""
     out = []

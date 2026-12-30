@@ -13,6 +13,7 @@ import pytest
 import club_story
 import clubs
 import coach_pages
+import fetch_birth_dates
 import fetch_fiba_seasons
 import fetch_suproleague
 import fiba_seasons
@@ -24,7 +25,8 @@ import series_history
 import story_text
 import suproleague
 import team_totals
-from season_config import BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS
+from projections import whole_age
+from season_config import BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS, FIRST_SEASON
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = str(ROOT / 'data_cache')
@@ -45,8 +47,8 @@ REBOUND_GAMES = {15670, 15717, 16747, 21365}        # FIBA's ids
 SHORT_NAMES = {'D.'}        # FIBA has no more than the initial
 # our code -> FIBA has them born on another day (our date stays)
 OTHER_BIRTH_DATE = {
-    'ABC', 'ABE', 'ABZ', 'ACC', 'ADH', 'AEV', 'AEW', 'AGJ', 'AJA', 'AJB', 'AJT', 'APD', 'AQL', 'AWK', 'AXE', 'AXU',
-    'BEZ', 'BFP', 'BSE', 'KNI'}
+    'ABC', 'ABE', 'ABZ', 'ACC', 'ADH', 'ADN', 'AEV', 'AEW', 'AGJ', 'AJA', 'AJB', 'AJT', 'APD', 'AQL', 'AWK', 'AXE',
+    'AXU', 'BEZ', 'BFP', 'BSE', 'KNI', 'TFW'}
 
 
 @pytest.fixture(scope='module')
@@ -220,6 +222,55 @@ def test_a_split_that_cannot_be_is_empty(rows, people):
     assert (pau['oreb'].sum() + 21, oly['dreb'].sum(), missed(pau)) == (27, 24, 36)
     # the total of the game is within the limit of 5
     assert game['reb'].sum() - missed(pau) - missed(oly) <= 5
+
+
+def _surname(name):
+    return re.sub('[^A-Z]', '', name.split(',')[0].upper())
+
+
+def _one_letter_apart(a, b):
+    """The same, or one letter changed, added or left out."""
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) <= 1
+    short, long = sorted((a, b), key=len)
+    return any(long[:i] + long[i + 1:] == short for i in range(len(long)))
+
+
+# Reviewed: (FIBA-only code, the league's code) that look like one person and are two -> why
+LOOK_ALIKES = {}
+
+
+def test_nobody_new_looks_like_somebody_of_the_league(people, register):
+    """One surname (give or take a letter) and two of the three parts of the birth date. Only against players who were
+    there by the first season of play-by-play, so that no new player of a later season can trip it."""
+    paths = player_games.of_seasons(sorted(glob.glob(os.path.join(CACHE, 'player_games_*.csv'))), BOX_SEASONS)
+    first = pd.concat([pd.read_csv(p, usecols=['season', 'player_id']) for p in paths]
+                      ).groupby('player_id')['season'].min()
+    old = set(first[first <= FIRST_SEASON].index) | set(suproleague.people(CACHE))
+    known = fetch_fiba_seasons.league_people(CACHE)
+    pairs = set()
+    for code, p in people.items():
+        if p['known'] or not p['born']:
+            continue
+        for other in old & set(known):
+            name, born = known[other]
+            if (born and sum(a == b for a, b in zip(p['born'].split('-'), born.split('-'))) >= 2
+                    and _one_letter_apart(_surname(p['name']), _surname(name))):
+                pairs.add((code, other))
+    assert pairs == set(LOOK_ALIKES)
+
+
+@pytest.mark.parametrize('born, seasons, kept', [
+    ('1980-05-05', [1996, 1999], True), ('2001-12-17', [1996], False), ('1982-10-01', [1996], True),
+    ('1982-10-02', [1996], False), ('1945-10-02', [1996, 1997], False), (None, [1996], False)])
+def test_a_birth_date_that_cannot_be(born, seasons, kept):
+    assert fetch_fiba_seasons.possible_birth_date(born, seasons) == (born if kept else None)
+
+
+def test_no_birth_date_gives_an_impossible_age(rows, people):
+    for code, season in rows[['player_id', 'season']].drop_duplicates().itertuples(index=False):
+        born = people[code]['born']
+        assert not born or whole_age(born, int(season)) in fetch_birth_dates.AGES, (code, born, season)
 
 
 def test_a_first_name_in_two_words_is_not_cut_off(people):

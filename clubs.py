@@ -193,22 +193,25 @@ def _have(counts, games):
 
 
 def leaders(pg, team, n=10):
-    """{stat: top `n` players by total at the club, [{code, name, gp, v, f, l}]}; f, l = first and last season. Annulled
-    games count. On a tie the player with fewer games comes first. A game without a PIR (the SuproLeague's and FIBA's)
+    """{stat: top `n` players by total at the club, [{code, name, gp, v, f, l}]}; f, l = first and last season of the
+    games that have the figure. Annulled games count. On a tie the player with fewer games comes first. A game without a PIR (the SuproLeague's and FIBA's)
     is not among the games of the PIR list. A row of another total that misses some of the player's games has `have`
     (`_have`)."""
-    by = pg[pg['team'] == team].groupby('player_id')
+    mine = pg[pg['team'] == team]
+    by = mine.groupby('player_id')
     figures = [k for k in LEADERS if k != 'gp']
     t = by[figures].sum()
     found = by[[k for k in figures if k != 'pir']].count()
-    t['gp'], t['f'], t['l'] = by.size(), by['season'].min(), by['season'].max()
+    t['gp'] = by.size()
+    span = {k: (mine if k == 'gp' else mine[mine[k].notna()]).groupby('player_id')['season'].agg(['min', 'max'])
+            for k in LEADERS}
     games = {k: 'gp' for k in LEADERS}
     games['pir'], t['with_pir'] = 'with_pir', by['pir'].count()
     top = {k: t[t[k] > 0].sort_values([k, games[k], 'player_id'], ascending=[False, True, True])[:n] for k in LEADERS}
     names = player_names(pg, {c for d in top.values() for c in d.index})
-    return {k: [{'code': c, 'name': names[c], 'gp': int(gp), 'v': int(v), 'f': int(f), 'l': int(l),
-                 **(_have({k: found.at[c, k]}, gp) if k in found else {})}
-                for c, gp, v, f, l in zip(d.index, d[games[k]], d[k], d['f'], d['l'])] for k, d in top.items()}
+    return {k: [{'code': c, 'name': names[c], 'gp': int(gp), 'v': int(v), 'f': int(span[k].at[c, 'min']),
+                 'l': int(span[k].at[c, 'max']), **(_have({k: found.at[c, k]}, gp) if k in found else {})}
+                for c, gp, v in zip(d.index, d[games[k]], d[k])] for k, d in top.items()}
 
 
 # ── Records ──────────────────────────────────────────────────────────────────

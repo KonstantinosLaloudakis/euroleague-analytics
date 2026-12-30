@@ -71,6 +71,7 @@ All 27 lists and 3,123 player pages were read on 2026-12-30.
 
 - **About 347 players are known:** 338 on the site match by FIBA number or by birth date and name (ten of these after a look by hand). About nine more have the same name and a birth date some days or years off (Bennett, Corchiani, Hammink, Henry Williams, Dunkley, Marcaccini, Michael Andersen, Morales, Kenneth Miller).
 - **About 740 are new.**
+  *Note, 2026-12-30, after the final review:* as built, 359 people have a code of the league and 727 are new. Two of them were matched only then, from published biographies (Dilglay Marcelo Damiao, Jake Tsakalidis); 22 matched players have another birth date at FIBA.
 - **41 clubs are on the site, 17 are new:** Antibes, Antwerp, Avtodor Saratov, Benfica, Caja San Fernando Sevilla, Caserta, Den Helder, Guildford Kings, Kalev Tallinn, Manresa, Paris Basket Racing, Pivovarna Lasko, Porto, Samara, Tofas Bursa, Turk Telekom, Varese.
 
 ### Effect on the records

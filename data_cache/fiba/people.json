@@ -33,6 +33,7 @@
 "ADI": {"fiba": 126391, "name": "NAVARRO, JUAN CARLOS", "born": "1980-06-13", "known": true},
 "ADJ": {"fiba": 110109, "name": "RENTZIAS, EFTHYMIOS", "born": "1976-01-11", "known": true},
 "ADK": {"fiba": 112041, "name": "RODRIGUEZ, NACHO", "born": "1970-09-02", "known": true},
+"ADN": {"fiba": 111374, "name": "DAMIAO, MARCELO", "born": "1975-09-19", "known": true, "why": "FIBA has him born 1975-03-19: Dilglay Marcelo Damiao: published biographies; FIBA has Damio, born the same day of another month, and Fortitudo here and in 2000-01"},
 "ADO": {"fiba": 106655, "name": "DE POL, ALESSANDRO", "born": "1972-07-15", "known": true},
 "ADP": {"fiba": 106627, "name": "FUCKA, GREGOR", "born": "1971-08-07", "known": true},
 "ADR": {"fiba": 110228, "name": "GALANDA, GIACOMO", "born": "1975-01-30", "known": true},
@@ -711,7 +712,6 @@
 "F111232": {"fiba": 111232, "name": "WENNINGTON, WILLIAM", "born": "1963-04-26", "known": false},
 "F111269": {"fiba": 111269, "name": "THOMPSON, MYCHAL", "born": "1955-01-30", "known": false},
 "F111279": {"fiba": 111279, "name": "LOPEZ, DAMON", "born": "1968-08-15", "known": false},
-"F111374": {"fiba": 111374, "name": "DAMIO, DILGLAY", "born": "1975-03-19", "known": false},
 "F111519": {"fiba": 111519, "name": "GODFREAD, DAN", "born": "1967-06-14", "known": false},
 "F111552": {"fiba": 111552, "name": "ANSLEY, MICHAEL", "born": "1967-02-08", "known": false},
 "F111555": {"fiba": 111555, "name": "MASSENBURG, TONY", "born": "1967-07-31", "known": false},
@@ -912,7 +912,7 @@
 "F119990": {"fiba": 119990, "name": "LEWIS, GERALD", "born": "1971-03-25", "known": false},
 "F120089": {"fiba": 120089, "name": "DEMPS, DELANO", "born": "1970-02-12", "known": false},
 "F120113": {"fiba": 120113, "name": "GRANT, JOSH", "born": "1967-08-07", "known": false},
-"F120114": {"fiba": 120114, "name": "KIDD, WARREN", "born": "2001-12-17", "known": false},
+"F120114": {"fiba": 120114, "name": "KIDD, WARREN", "born": null, "known": false},
 "F120120": {"fiba": 120120, "name": "FUNDERBURKE, LAWRENCE", "born": "1970-12-15", "known": false},
 "F120578": {"fiba": 120578, "name": "KISELEV, OLEG", "born": "1978-03-14", "known": false},
 "F120978": {"fiba": 120978, "name": "MAXEY, MARLON", "born": "1969-02-19", "known": false},
@@ -1008,7 +1008,6 @@
 "F126560": {"fiba": 126560, "name": "RUINI, FABIO", "born": "1980-01-10", "known": false},
 "F127984": {"fiba": 127984, "name": "RADMANOVIC, VLADIMIR", "born": "1980-11-19", "known": false},
 "F128029": {"fiba": 128029, "name": "GIADINI, MAURIZIO", "born": "1976-09-12", "known": false},
-"F128224": {"fiba": 128224, "name": "TSAKALIDIS, IAKOVOS", "born": "1979-06-10", "known": false},
 "F128229": {"fiba": 128229, "name": "BORDAS MANJON, RAMON", "born": "1977-12-13", "known": false},
 "F128235": {"fiba": 128235, "name": "ROSENFELD, JESSE", "born": "1974-02-19", "known": false},
 "F128236": {"fiba": 128236, "name": "SHRAMBAN, BARUCH", "born": "1973-04-13", "known": false},
@@ -1084,5 +1083,6 @@
 "LAJ": {"fiba": 115721, "name": "NOVAK, ERNEST", "born": "1977-06-05", "known": true},
 "LGE": {"fiba": 123083, "name": "LAVIÑA, FERRAN", "born": "1977-03-24", "known": true},
 "LGF": {"fiba": 128627, "name": "LARRANAGA, JAY", "born": "1975-01-30", "known": true},
-"LQR": {"fiba": 130997, "name": "ABDUL-RAUF, MAHMOUD", "born": "1969-03-09", "known": true}
+"LQR": {"fiba": 130997, "name": "ABDUL-RAUF, MAHMOUD", "born": "1969-03-09", "known": true},
+"TFW": {"fiba": 128224, "name": "TSAKALIDIS, JAKE", "born": "1979-01-10", "known": true, "why": "FIBA has him born 1979-06-10: Iakovos Tsakalidis is Jake Tsakalidis: published biographies; born the same day of another month"}
 }

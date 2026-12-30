@@ -24,7 +24,9 @@ import fiba_files
 import fiba_seasons
 import player_games
 import suproleague
+from fetch_birth_dates import AGES
 from fetch_suproleague import plain, words
+from projections import whole_age
 from season_config import FIBA_SEASONS
 
 EDITIONS = range(fiba_seasons.FIRST_EDITION, fiba_seasons.FIRST_EDITION + len(FIBA_SEASONS))
@@ -91,6 +93,9 @@ BY_HAND = {
     125124: ('AXE', 'Alexandre Bachminov is Alexandr Bashminov of CSKA, born on the same day a month apart'),
     116353: ('AUT', 'the same birth date; Tsalikis-Vouktsevits is the Greek name of Dusan Vukcevic of Olympiacos'),
     115673: ('BAJ', 'the same birth date; Ntousan Koutsopoulos is the Greek name of Dusan Jelic'),
+    111374: ('ADN', 'Dilglay Marcelo Damiao: published biographies; FIBA has Damio, born the same day of another month, '
+                    'and Fortitudo here and in 2000-01'),
+    128224: ('TFW', 'Iakovos Tsakalidis is Jake Tsakalidis: published biographies; born the same day of another month'),
 }
 # Reviewed: the same name as somebody on the site and still another person
 APART = {
@@ -189,6 +194,12 @@ def build_people(players, logs, ours, supro):
     if len(people) != len(codes):
         raise ValueError('one code for two FIBA numbers')
     return people, codes
+
+
+def possible_birth_date(born, seasons):
+    """`born`, or None when it gives an impossible age in one of the `seasons` the player played: the limits of
+    fetch_birth_dates.py."""
+    return born if born and all(whole_age(born, s) in AGES for s in seasons) else None
 
 
 def build_games(season, games, days):
@@ -313,6 +324,9 @@ def build(pages, cache_dir):
         for number, log in season_logs.items():
             logs.setdefault(number, []).extend(log)
     people, codes = build_people(players, logs, league_people(cache_dir), supro)
+    for number, code in codes.items():
+        played = [season for season, _, season_logs in seasons if season_logs.get(number)]
+        people[code]['born'] = possible_birth_date(people[code]['born'], played)
 
     games, rows = [], []
     for season, fiba_games, season_logs in seasons:
