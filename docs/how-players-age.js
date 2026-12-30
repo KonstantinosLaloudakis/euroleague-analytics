@@ -144,7 +144,7 @@ function pageHtml(data, charts) {
     + partHtml(data, 'older', chartsHtml(data, 'older', charts.older))
     + partHtml(data, 'shares', chartsHtml(data, 'shares', charts.shares))
     + partHtml(data, 'peak', chartsHtml(data, 'peak', charts.peak)
-      + '<p class="pa-note" id="pa-curve-note" hidden>Each line is the difference from age 27. The band is the range that luck alone gives.</p>')
+      + '<p class="pa-note" id="pa-curve-note" hidden>Each line is the difference from age 27. The band is the range that luck alone gives. How big the rise at the youngest ages is depends on the method.</p>')
     + partHtml(data, 'skills', changesHtml(data, 'skills', 'Change per minute from 27 to 33, against the league of each season.'))
     + partHtml(data, 'eras', changesHtml(data, 'eras', 'Change in points per minute from 27 to 33.'))
     + recordsHtml(data) + scorersHtml(data) + clubsHtml(data) + seasonsHtml(data)

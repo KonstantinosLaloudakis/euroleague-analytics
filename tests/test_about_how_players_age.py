@@ -14,9 +14,11 @@ DOCS = Path(__file__).resolve().parent.parent / 'docs'
 ABOUT = (DOCS / 'about.html').read_text(encoding='utf-8')
 DATA = json.loads((DOCS / 'data' / 'aging.json').read_text(encoding='utf-8'))
 NAMED = re.compile(r'completed seasons from (\d{4}-\d\d) to (\d{4}-\d\d)')
-# The second method (each player against his own average) is not built. Its fall in points per minute at 35, against
-# 30% by the page's method, was worked out once by hand (2026-12-30, the spec's "Two biases"); no test can check it.
-SECOND_METHOD = '16%'
+# The second method (each player against his own average) is not built. Its two figures, the fall in points per minute
+# at 35 and the minutes a game at 20, each against 27, were worked out once by hand (2026-12-30, the spec's "Two
+# biases"); no test can check them.
+SECOND_AT_35 = '16%'
+SECOND_AT_20 = '2.2'
 
 
 def section(name='how-players-age'):
@@ -61,9 +63,13 @@ def test_the_figures_of_the_curves_are_those_of_the_data():
         pytest.skip("About's figures are from before the latest finished season")
     less = int(100 * (1 - DATA['back']['gone'] / DATA['back']['stay']) + 0.5)
     at_35 = int(abs(DATA['curves']['pts']['v'][DATA['ages'].index(35)]) + 0.5)
+    at_20 = shown(abs(DATA['curves']['min']['v'][DATA['ages'].index(20)]))
     text = section()
     assert f'scored {less}% fewer points per minute than those who did' in text
-    assert f'at 35, {SECOND_METHOD} fewer points per minute than at {aging.PEAK}, not {at_35}%' in text
+    assert f"at 35, a fall of {SECOND_AT_35} of the league's rate from age {aging.PEAK}, not {at_35}%" in text
+    assert (f'at 20 the charts show {at_20} minutes a game less than at {aging.PEAK}, the second way only '
+            f'{SECOND_AT_20} less') in text
+    assert 'So do not rely on how big the rise at the left of the charts looks.' in text
 
 
 def test_the_rules_are_those_of_the_build():
@@ -75,6 +81,14 @@ def test_the_rules_are_those_of_the_build():
                    f'For {len(FIXED) - none_from_the_league}, FIBA and Wikidata agree'):
         assert quoted in text, quoted
     assert none_from_the_league == 1 and 'Enes Kanter' in text
+
+
+def test_what_the_page_leaves_to_each_part():
+    text = section()
+    assert '&ldquo;What fades first&rdquo; and the three periods are made the same way' in text
+    assert 'The season being played is in the youngest and oldest lists' in text
+    assert 'in the youngest and oldest lists only when a second source has the same day' in text
+    assert 'does not say how big' not in text
 
 
 def test_the_early_seasons_say_that_birth_dates_were_corrected():

@@ -152,6 +152,7 @@ test('players without a birth date: one, several, none', async () => {
 test('the note about lines and bands comes with the charts', async () => {
   const p = await load();
   assert.equal(curveNote(p.body)[1], ' hidden');
+  assert.match(p.body, /id="pa-curve-note" hidden>[^<]* How big the rise at the youngest ages is depends on the method\.<\/p>/);
   const q = await load({}, plotly().extra);
   assert.equal(q.el('pa-curve-note').hidden, false);
 });
