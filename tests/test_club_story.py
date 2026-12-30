@@ -642,7 +642,8 @@ def stories(real):  # noqa: F811
 
 def test_every_real_story_is_clean(real, stories):  # noqa: F811
     for t, facts in stories.items():
-        assert 2 <= len(facts) <= 7, t
+        # titles and this season's sentence alone can go past seven
+        assert len(facts) >= 2 and (len(facts) <= 7 or {f['kind'] for f in facts} <= {'title', 'now'}), t
         said = []
         for f in facts:
             text = f['text']
@@ -657,10 +658,23 @@ def test_every_real_story_is_clean(real, stories):  # noqa: F811
         assert set(said) <= played and all(said.count(s) <= 2 for s in said), t
 
 
-def test_every_real_title_is_told(real, stories):  # noqa: F811
-    for t, rows in real[2].items():
-        told = {int(s) for f in stories[t] if f['kind'] == 'title' for s in re.findall(r'\{s:(\d+)\}', f['text'])}
-        assert told == {r['season'] for r in rows if r['finish'] == 'title'}, t
+def test_every_published_title_is_told():
+    # the published files, not `real`: they also count the titles of FIBA's seasons
+    folder = os.path.join(ROOT, 'docs', 'data', 'clubs')
+    codes = [name[:-5] for name in os.listdir(folder) if name.endswith('.json') and name != 'index.json']
+    assert codes
+    for t in codes:
+        with open(os.path.join(folder, f'{t}.json'), encoding='utf-8') as f:
+            club_file = json.load(f)
+        told = {int(s) for x in club_file['story'] if x['kind'] == 'title' for s in re.findall(r'\{s:(\d+)\}', x['text'])}
+        assert told == {r['season'] for r in club_file['seasons'] if r['finish'] == 'title'}, t
+
+
+def test_titles_are_told_past_the_most_sentences():
+    seasons = [2001, 2003, 2005, 2007, 2009, 2011, 2013]
+    facts = club_story.story(club(*[row(s, 'title') for s in seasons], row(NOW, 'playing'), active=True))
+    assert [f['season'] for f in facts if f['kind'] == 'title'] == seasons
+    assert [f['kind'] for f in facts] == ['title'] * 7 + ['now']
 
 
 def test_real_expulsions_and_this_season(real, stories):  # noqa: F811

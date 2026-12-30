@@ -97,8 +97,12 @@
     return (year === K.SERIES_FINAL && !(comp && finish === 'ff') && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
   }
 
-  /* Is a "ts" finish of all these rows a round of 16 (FIBA's and the SuproLeague's), not a Top 16? */
-  const allRoundOf16 = rows => rows.length > 0 && rows.every(r => r.comp || K.isFiba(r.season));
+  /* The word for the finish `finish` of all these season rows. Their "ts" is a round of 16, not a Top 16, when every one
+     is FIBA's, the SuproLeague's or the 2000-01 EuroLeague's. */
+  function stageWord(finish, rows) {
+    if (finish === 'ts' && rows.every(r => r.comp || K.isFiba(r.season) || r.season === K.SERIES_FINAL)) return 'Round of 16';
+    return finishText(finish, null, onlySeriesFinal(rows) ? K.SERIES_FINAL : null, rows.every(r => r.comp) ? K.SUPRO.comp : undefined);
+  }
 
   /* The season a coach of a club file reached the best finish in, when its words are that season's (clubs.coaches_at). */
   const coachFinishSeason = coach => coach.finish_season || null;
@@ -251,9 +255,7 @@
         { value: t.titles, label: t.titles === 1 ? 'Title' : 'Titles', small: since(first) });
     } else {
       const best = bestFinish(club.seasons);
-      const year = onlySeriesFinal(club.seasons.filter(r => r.reached === best)) ? K.SERIES_FINAL : null;
-      const comp = allRoundOf16(club.seasons.filter(r => r.reached === best)) ? K.SUPRO.comp : undefined;
-      if (best) out.push({ value: finishText(best, null, year, comp), label: 'Best finish', small: '', words: true });
+      if (best) out.push({ value: stageWord(best, club.seasons.filter(r => r.reached === best)), label: 'Best finish', small: '', words: true });
     }
     return out;
   }
@@ -432,7 +434,7 @@
   }
 
   const api = {
-    since, allRoundOf16, DEFAULT_SORT, LEADERS, SIENA_NOTE: K.SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
+    since, stageWord, DEFAULT_SORT, LEADERS, SIENA_NOTE: K.SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     FOUR, finishText, coachFinishSeason, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };

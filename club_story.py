@@ -505,7 +505,8 @@ def _name(facts, code):
 
 def story(club):
     """[{kind, season, text}]: up to MAX_FACTS sentences, the strongest ones in time order, the leading scorer near the end
-    and the current season last. A season is told about in at most MAX_MENTIONS of them. [] under MIN_FACTS."""
+    and the current season last. Every title is told, past MAX_FACTS too. A season is told about in at most MAX_MENTIONS
+    of them. [] under MIN_FACTS."""
     facts = sorted((f for rule in RULES for f in rule(club)), key=lambda f: -f['weight'])
     named = {s for f in facts if f['kind'] in ('title', 'final', 'ff', 'furthest') for s in f['about']}
     facts = [f for f in facts if f['kind'] != 'swing' or f['season'] not in named]      # it would only repeat them
@@ -518,7 +519,7 @@ def story(club):
             return all(told.count(s) < MAX_MENTIONS for s in about)
         if not fits(f['about']) and f['instead']:
             f = {**f, 'text': f['instead'], 'about': _named(f['instead'])}
-        if len(kept) < MAX_FACTS and fits(f['about']):
+        if (len(kept) < MAX_FACTS or f['kind'] == 'title') and fits(f['about']):
             kept.append(f)
     if len(kept) < MIN_FACTS:
         return []

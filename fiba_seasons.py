@@ -23,11 +23,11 @@ def season_of(edition):
 # Reviewed: (season, club) -> why the players' points of some of its games miss the final score. The games are kept and
 # the official score counts.
 INCOMPLETE = {
-    (season, club): f'The log of one player of the club ({who}) is empty'
+    (season, club): f'FIBA has no figures for {who}one of the club’s players'
     for season, club, who in [
-        (1991, 'ARI', 'not listed by FIBA'), (1991, 'DHE', 'Marco de Waard'), (1993, 'PAN', 'not listed by FIBA'),
-        (1994, 'OLY', 'not listed by FIBA'), (1996, 'BAR', 'Ramon Rivas'), (1997, 'PAO', 'Ron Rowan'),
-        (1997, 'AEK', 'Ramon Rivas'), (1997, 'VIR', 'not listed by FIBA')]
+        (1991, 'ARI', ''), (1991, 'DHE', 'Marco de Waard, '), (1993, 'PAN', ''), (1994, 'OLY', ''),      # '' = a player
+        (1996, 'BAR', 'Ramon Rivas, '), (1997, 'PAO', 'Ron Rowan, '), (1997, 'AEK', 'Ramon Rivas, '),     # FIBA does
+        (1997, 'VIR', '')]                                                                               # not list
 }
 
 

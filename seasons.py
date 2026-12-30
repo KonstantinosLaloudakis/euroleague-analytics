@@ -160,11 +160,16 @@ def _qualified(pg, tg, season):
     return t[t['gp'] >= (min_gp(tg, season) or 0)]
 
 
+def _enough(t, stat, season, least):
+    """In FIBA's seasons, where games miss figures, only the players with `least` games that have `stat`."""
+    return t[t[f'with_{stat}'] >= least] if season in FIBA_SEASONS else t
+
+
 def leaders(pg, tg, impact, season, n=10):
     """{stat: top `n`, [{code, name, team, teams, gp, v}]} for LEADERS (per game) and `impact`.
 
-    A player needs `min_gp` games, for whichever club; v is over those of them that have the figure, and a row where
-    that is not all of them has `have`: {stat: games}. On a tie more games come first. `teams` starts
+    A player needs `min_gp` games, for whichever club (in FIBA's seasons `min_gp` games that have the figure); v is over
+    those of them that have the figure, and a row where that is not all of them has `have`: {stat: games}. On a tie more games come first. `teams` starts
     with his main club: the one he played most games for, the later one if level. impact = the rows of the season's impact
     file; they also need its own mark (`q`)."""
     g = pg[pg['season'] == season].sort_values(['date', 'gamecode'], kind='stable', ignore_index=True)
@@ -178,7 +183,7 @@ def leaders(pg, tg, impact, season, n=10):
 
     top = {}
     for k in LEADERS:
-        by = t[t[k] > 0].assign(v=lambda d: d[k] / d[f'with_{k}']).sort_values(['v', 'gp', 'player_id'],
+        by = _enough(t[t[k] > 0], k, season, min_gp(tg, season)).assign(v=lambda d: d[k] / d[f'with_{k}']).sort_values(['v', 'gp', 'player_id'],
                                                                              ascending=[False, False, True])
         top[k] = [(c, gp, _average(total, have), {} if have == gp else {'have': {k: int(have)}})
                   for c, gp, total, have in zip(by.index[:n], by['gp'], by[k], by[f'with_{k}'])]
@@ -191,7 +196,7 @@ def leaders(pg, tg, impact, season, n=10):
 
 def scorers(pg, tg, season):
     """The scoring leader as in `leaders`, or all of them when several have exactly the same average."""
-    t = _qualified(pg, tg, season)
+    t = _enough(_qualified(pg, tg, season), 'pts', season, min_gp(tg, season))
     average = t['pts'] / t['with_pts']
     return leaders(pg, tg, [], season, int((average == average.max()).sum()))['pts']
 

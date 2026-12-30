@@ -26,6 +26,18 @@ test('a round of 16 of 1996-97 is not called a Top 16; 1991-92 has no such colum
   assert.ok(!rounds(1991).includes('Round of 16'));
 });
 
+test('a best finish of rounds of 16 alone is not called a Top 16', async () => {
+  const best = seasons => C.tiles({ totals: { w: 1, l: 1, gp: 2, po: [0, 0], ff: 0 },
+    seasons: seasons.map(season => ({ season, reached: 'ts', finish: 'ts' })) }).pop().value;
+  assert.equal(best([2000, 1999]), 'Round of 16');
+  assert.equal(best([2000]), 'Round of 16');
+  assert.equal(best([2008, 2000, 1999]), 'Top 16');
+  // the same seasons, another stage: 2000-01 had semifinals, the SuproLeague a Final Four
+  assert.equal(C.stageWord('ff', [{ season: 2000 }]), 'Semifinals');
+  assert.equal(C.stageWord('ff', [{ season: 2000 }, { season: 1999 }]), 'Final Four');
+  assert.match((await clubs('?team=BUD')).body, /Round of 16<\/[^]{0,60}Best finish/);
+});
+
 test('the group tables of 1999-00 say that they count 16 games; those of 1995-96 do not', async () => {
   const line = /Two group stages: 10 games, then 6 in new groups\. The tables count all 16\./;
   assert.match((await seasons('?season=1999')).body, line);
@@ -65,7 +77,7 @@ test('a club row has the FIBA mark, its totals the note, and Barcelona 1996-97 s
   assert.match(all.body, /FIBA’s games have no PIR/);
   assert.match(all.el('cl-sub').textContent, /since 1991-92$/);
   const one = await clubs('?team=BAR&season=1996');
-  assert.match(one.body, /The log of one player of the club \(Ramon Rivas\) is empty, so the team figures are left out\./);
+  assert.match(one.body, /FIBA has no figures for Ramon Rivas, one of the club’s players, so the team figures are left out\./);
   assert.match(one.body, /FIBA’s statistics have no PIR, starters or coaches\./);
   assert.doesNotMatch(one.body, /coaches\.html|Unknown|games is not known/);
   assert.deepEqual(one.errors, []);

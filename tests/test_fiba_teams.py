@@ -99,7 +99,9 @@ def test_season_page_1991():
     notes = {n['key']: n for n in page['notes']}
     assert notes['no_box'] == {'key': 'no_box', 'team': 'PAR', 'games': 2}
     assert [n['team'] for n in page['notes'] if n['key'] == 'incomplete'] == ['ARI', 'DHE']
-    assert 'Marco de Waard' in [n for n in page['notes'] if n['key'] == 'incomplete'][1]['why']
+    assert [n['why'] for n in page['notes'] if n['key'] == 'incomplete'] == [
+        'FIBA has no figures for one of the club’s players',
+        'FIBA has no figures for Marco de Waard, one of the club’s players']
     assert 'two_stages' not in notes
 
 
@@ -169,12 +171,23 @@ def test_partizan_counts_the_games_without_a_box_score():
     assert max(p['gp'] for p in par['roster']) <= par['row']['gp'] - 2
 
 
+def test_season_leaders_of_the_nine_have_the_games_in_the_figure():
+    for season in FIBA_SEASONS:
+        page = _data('season_pages', f'{season}.json')
+        for stat, rows in page['leaders'].items():
+            for r in rows:
+                assert r.get('have', {}).get(stat, r['gp']) >= page['min_gp'], (season, stat, r['name'])
+
+
 def test_player_titles_include_the_nine():
     index = _data('awards', 'index.json')
     assert index['numbers_from'] == FIBA_SEASONS[0]
     for s, champion in CHAMPIONS.items():
-        winners = [c for c, won in index['titles'].items() if [s, champion] in won]
-        assert len(winners) >= 8 and all(c in index['names'] for c in winners), s
+        winners = {c for c, won in index['titles'].items() if [s, champion] in won}
+        roster = _team_season(champion, s)['roster']
+        # a player who also played for another club that season counts only if the champion was the last one
+        assert {p['code'] for p in roster if not p['shared']} <= winners <= {p['code'] for p in roster}, s
+        assert winners <= set(index['names']), s
     for won in index['titles'].values():
         assert won == sorted(won, key=lambda t: t[0])
 
@@ -184,7 +197,8 @@ def test_on_this_day_and_hooks_reach_back():
     old = [g for d in days for g in d['games'] if g['season'] in FIBA_SEASONS]
     assert old and all(g['pir'] is None and 'comp' not in g for g in old)
     assert _data('current', 'rivalry_notes.json')['since'] == '1991-92'
-    assert _data('current', 'round_hooks.json')['since'] == FIBA_SEASONS[0]
+    hooks = _data('current', 'round_hooks.json')       # a season without games yet has the empty shape, without `since`
+    assert hooks.get('since') == (FIBA_SEASONS[0] if hooks['phase'] else None)
 
 
 # ── made-up data ─────────────────────────────────────────────────────────────

@@ -622,11 +622,12 @@ def test_a_leader_with_missing_games(made):
     assert (x['gp'], x['v'], x['have']) == (4, 5.0, {'reb': 3})
     assert top['blk'] == [] and top['pir'] == []
     assert all('have' not in r for r in top['pts'])
-    # the minimum is of games played: two games are enough, one of them without the figure
-    two = pd.concat([pg, pd.DataFrame([_line(1, 'ZZZ', reb=None), _line(2, 'ZZZ', reb=8)]).astype({'reb': 'Int64'})],
-                    ignore_index=True)
-    z, = [r for r in seasons.leaders(two, tg, [], 1992)['reb'] if r['code'] == 'ZZZ']
-    assert (z['gp'], z['v'], z['have']) == (2, 8.0, {'reb': 1})
+    # in FIBA's seasons the minimum is of the games that have the figure: two games, one without it, are not enough
+    lines = [_line(1, 'ZZZ', reb=None), _line(2, 'ZZZ', reb=8), _line(3, 'ZZZ', reb=8)]
+    mine = lambda n: pd.concat([pg, pd.DataFrame(lines[:n]).astype({'reb': 'Int64'})], ignore_index=True)
+    assert not [r for r in seasons.leaders(mine(2), tg, [], 1992)['reb'] if r['code'] == 'ZZZ']
+    z, = [r for r in seasons.leaders(mine(3), tg, [], 1992)['reb'] if r['code'] == 'ZZZ']
+    assert (z['gp'], z['v'], z['have']) == (3, 8.0, {'reb': 2})
 
 
 def test_the_top_player_of_a_roster_divides_each_figure(made):

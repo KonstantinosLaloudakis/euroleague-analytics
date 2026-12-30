@@ -170,10 +170,7 @@ const LEGEND = ['title', 'final', 'ff', 'po', 'stopped', 'expelled'];
 function seasonsCard(club) {
   const chart = C.chart(club.seasons);
   const has = f => club.seasons.some(r => r.finish === f);
-  const word = f => {
-    const rows = club.seasons.filter(r => r.finish === f);
-    return C.finishText(f, null, C.onlySeriesFinal(rows) ? SERIES_FINAL : null, C.allRoundOf16(rows) ? SUPRO.comp : undefined);
-  };
+  const word = f => C.stageWord(f, club.seasons.filter(r => r.finish === f));
   const two = hasSuproSeason(club.seasons);
   const fourThen = club.seasons.some(r => r.season === SERIES_FINAL && !r.comp && C.FOUR.includes(r.reached));
   const legend = chart ? LEGEND.filter(has).map(f => '<li>' + markSvg(f) + word(f) + '</li>')
