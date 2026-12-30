@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 import fetch_fiba_seasons
+import fetch_suproleague
 import fiba_seasons
 import player_games
 import suproleague
@@ -31,6 +32,7 @@ NEW_CLUBS = {'ANT', 'BEN', 'CAS', 'KAL', 'LAS', 'MAN', 'SAR', 'SEV', 'TTK', 'VAR
              'ANB', 'DHE', 'GKI', 'PBR', 'FCP', 'SMR'}
 NO_LOGO_CLUBS = {'ANB', 'DHE', 'GKI', 'PBR', 'FCP', 'SMR'}
 REBOUND_GAMES = {15670, 15717, 16747, 21365}        # FIBA's ids
+SHORT_NAMES = {'D.'}        # FIBA has no more than the initial
 # our code -> FIBA has them born on another day (our date stays)
 OTHER_BIRTH_DATE = {
     'ABC', 'ABE', 'ABZ', 'ACC', 'ADH', 'AEV', 'AEW', 'AGJ', 'AJA', 'AJB', 'AJT', 'APD', 'AQL', 'AWK', 'AXE', 'AXU',
@@ -144,7 +146,14 @@ def test_every_club_has_a_name_a_colour_and_one_fiba_number(games, league):
     assert {'ULK', 'UKS'} <= {g['home'] for g in games if g['season'] == 1998}
 
 
-def test_people(rows, people, league):
+@pytest.fixture(scope='module')
+def register():
+    """code -> (name, birth date) of the league's register of birth dates, also of codes without a box score."""
+    with open(os.path.join(CACHE, 'birth_dates.json'), encoding='utf-8') as f:
+        return {c: (p['name'], (p.get('birthDate') or '')[:10]) for c, p in json.load(f).items() if p}
+
+
+def test_people(rows, people, league, register):
     assert len(people) == 1086
     assert set(people) == set(rows['player_id'])
     assert len({p['fiba'] for p in people.values()}) == 1086
@@ -155,7 +164,7 @@ def test_people(rows, people, league):
     for code, p in both.items():
         assert by_fiba[p['fiba']] == code
         assert (people[code]['name'], people[code]['born'], people[code]['known']) == (p['name'], p['born'], True)
-    codes = set(league['player_id'])
+    codes = set(league['player_id']) | set(register)      # the league's codes: of a box score or of the register
     for code, p in people.items():
         if not p['known']:
             assert code == f"F{p['fiba']}" and code not in codes and code not in supro, code
@@ -165,6 +174,46 @@ def test_people(rows, people, league):
     assert dict(zip(names['player_id'], names['player_name'])) == {c: p['name'] for c, p in people.items()}
     assert all(re.fullmatch(r"[A-Z][A-Z '.\-]*, [A-Z][A-Z '.\-]*", p['name']) for p in people.values()
                if not p['known'])
+
+
+def test_nobody_new_has_a_code_of_the_league(people, register):
+    on_record = {}
+    for name, born in register.values():
+        on_record.setdefault(born, []).append(fetch_suproleague.words(name))
+    for code, p in people.items():
+        if not p['known']:
+            words = fetch_suproleague.words(p['name'])
+            assert not any(words & other for other in on_record.get(p['born'], [])), code
+
+
+@pytest.mark.parametrize('number, code', [
+    (102234, 'AYF'), (110119, 'BZY'), (115727, 'BZK'), (125395, 'ANV'), (125396, 'AOR'), (127177, 'BPA'),
+    (133623, 'AGN')])
+def test_a_code_of_the_register_alone_is_taken(people, league, register, number, code):
+    assert code not in set(league['player_id'])
+    p = people[code]
+    assert (p['fiba'], p['known'], p['name'], p['born']) == (number, True, *register[code])
+    assert f'F{number}' not in people
+
+
+def test_a_split_that_cannot_be_is_empty(rows, people):
+    code, = [c for c, p in people.items() if p['fiba'] == 103906]       # Orlando Phillips
+    line = rows[(rows['player_id'] == code) & (rows['season'] == 1992) & (rows['gamecode'] == 71)].iloc[0]
+    assert line['reb'] == 22 and pd.isna(line['oreb']) and pd.isna(line['dreb'])
+
+
+def test_a_first_name_in_two_words_is_not_cut_off(people):
+    assert people['F126206']['name'] == 'BAKER, LAMARK'
+    for code, p in people.items():
+        if not p['known']:
+            assert len(p['name'].split(', ')[1]) > 2 or p['name'].split(', ')[1] in SHORT_NAMES, p['name']
+
+
+def test_a_new_name_that_somebody_on_the_site_has_is_reviewed():
+    player = {'firstName': 'Joseph Edward', 'lastName': 'Doe', 'dateOfBirth': '1960-01-01'}
+    ours = {'AAA': ('DOE, JOSEPH', '1980-01-01')}
+    with pytest.raises(ValueError, match='AAA'):
+        fetch_fiba_seasons.build_people({1: player}, {1: [{}]}, ours, {})
 
 
 def test_a_birth_date_that_differs_has_a_reason(people):

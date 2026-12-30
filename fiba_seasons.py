@@ -20,11 +20,11 @@ def season_of(edition):
 # Reviewed: (season, club) -> why the players' points of some of its games miss the final score. The games are kept and
 # the official score counts.
 INCOMPLETE = {
-    (season_of(edition), club): f'The log of one player of the club ({who}) is empty'
-    for edition, club, who in [
-        (2159, 'ARI', 'not listed by FIBA'), (2159, 'DHE', 'Marco de Waard'), (2161, 'PAN', 'not listed by FIBA'),
-        (2162, 'OLY', 'not listed by FIBA'), (2164, 'BAR', 'Ramon Rivas'), (2165, 'PAO', 'Ron Rowan'),
-        (2165, 'AEK', 'Ramon Rivas'), (2165, 'VIR', 'not listed by FIBA')]
+    (season, club): f'The log of one player of the club ({who}) is empty'
+    for season, club, who in [
+        (1991, 'ARI', 'not listed by FIBA'), (1991, 'DHE', 'Marco de Waard'), (1993, 'PAN', 'not listed by FIBA'),
+        (1994, 'OLY', 'not listed by FIBA'), (1996, 'BAR', 'Ramon Rivas'), (1997, 'PAO', 'Ron Rowan'),
+        (1997, 'AEK', 'Ramon Rivas'), (1997, 'VIR', 'not listed by FIBA')]
 }
 
 _GAME_KEYS = {'season', 'gamecode', 'fiba', 'date', 'phase', 'round', 'home', 'away', 'score', 'ot', 'group'}
@@ -55,7 +55,8 @@ def games(cache_dir):
 
 
 def people(cache_dir):
-    """Our code -> {fiba, name, born, known, why?}; `known`: on the site before these seasons."""
+    """Our code -> {fiba, name, born, known, why?}. `known`: the league has a code for the person (box score or register
+    of birth dates), which does not mean that the site already has a page for them."""
     data = _read(cache_dir)
     return {} if data is None else data['people.json']
 

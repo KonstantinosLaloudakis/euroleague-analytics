@@ -7,8 +7,13 @@ data_cache/fiba/. By hand, once: never part of refresh_all.py or CI.
 Reads each season's game list, player list and every player's page (the game log), with the code of
 `fetch_suproleague.py`. It writes games.json, player_games.csv and people.json only when every check passes. FIBA's data
 goes into these files alone, never into the league's.
+
+`known` in people.json means that the league has a code for the person, from a box score or from its register of birth
+dates (birth_dates.json). It does not mean that the site already has a page for them: a code of the register alone has
+none.
 """
 import argparse
+import json
 import os
 import sys
 
@@ -56,6 +61,11 @@ NO_LOG = {
 # FIBA ids of the games without a single player's line: a row for each team with the score alone
 NO_ROWS = {15718, 15721}
 
+# (FIBA's number, FIBA's game id) -> why the line's rebounds lose their split into offensive and defensive; the total stays
+NO_SPLIT = {
+    (103906, 16766): 'Orlando Phillips with 21 offensive and 1 defensive rebounds, more offensive than the league has '
+                     'seen in a game (16): the two were not noted right',
+}
 # FIBA's number -> (our code, why), decided by hand: the rule (the same birth date and a word of the name) misses them
 BY_HAND = {
     22704: ('AKH', 'the same birth date; Bazarevitch is Bazarevich'),
@@ -91,7 +101,7 @@ NAMES = {
     110271: 'KATTASH, ODED', 105129: 'YOUNG, MICHAEL', 108058: 'JAMCHI, DORON', 102543: 'PRELEVIC, BRANISLAV',
     107324: 'BINELLI, AUGUSTO', 181400: 'CONCEICAO, JEAN-JACQUES', 107630: 'FASSOULAS, PANAGIOTIS',
     108655: 'WELP, CHRISTIAN', 105198: 'FIRINCIOGLU, RESAT', 107637: 'VILLACAMPA, JORDI', 107845: 'GALIS, NIKOS',
-    107848: 'RADULOVIC, ZDRAVKO', 104351: 'VARNER, BILL', 106863: 'BERRY, WALTER', 102234: 'MARTINEZ, FERRAN',
+    107848: 'RADULOVIC, ZDRAVKO', 104351: 'VARNER, BILL', 106863: 'BERRY, WALTER',
     112766: 'FERNANDEZ, XAVI', 102229: 'JOFRESA, RAFAEL', 106642: 'ANDERSON, MICHAEL', 119810: 'HENRIE, DARREN',
     104642: 'MORETTI, PAOLO', 115689: 'RUDD, DELANEY', 118415: 'WILKINS, DOMINIQUE', 107635: 'JIMENEZ, ANDRES',
     102386: 'RUSCONI, STEFANO', 108779: 'LISBOA, CARLOS', 104207: 'THOMPSON, CORNY', 108056: 'DANIEL, MOTTI',
@@ -112,8 +122,9 @@ NAMES = {
     107636: 'MONTERO, JOSE ANTONIO', 107615: 'VESCOVI, FRANCESCO', 105639: 'MITCHELL, MIKE', 104582: 'JOFRESA, TOMAS',
     111076: 'APAYDIN, HALIL', 107641: 'ANDREU, ENRIQUE', 117800: 'WEBB, MARCUS', 106821: 'KORFAS, JOHN',
     107550: 'PERASOVIC, VELIMIR', 102532: 'KUKOC, TONI', 111686: 'NOSOV, VITALY', 107684: 'SOKK, TIIT',
-    105430: 'EVLIYAOGLU, MURAT', 197913: 'SARLIJA, STIPE', 102538: 'NAKIC, IVO', 107350: 'GRACHEV, IGOR',
+    105430: 'EVLIYAOGLU, MURAT', 197913: 'SARLIJA, STIPE', 102538: 'NAKIC, IVO', 107350: 'GRACHEV, IGOR', 109629: 'SHAMSID-DEEN, ABDUL',
     # names the rule gets wrong
+    126206: 'BAKER, LAMARK',
     102541: 'MYLONAS, MIROSLAV', 109059: 'MILICEVIC, MIRKO', 130418: 'DI SPALATRO, JOSEPH',
     15655: 'DE SOUSA MOREIRA, RAUL', 23624: 'SELORES RAMOS, SERGIO',
 }
@@ -128,9 +139,17 @@ def read_season(pages, edition):
     return games, players, logs
 
 
+def league_people(cache_dir):
+    """code -> (name, birth date) of everybody the league has a code for: those of its box scores, and those of its
+    register of birth dates alone."""
+    with open(os.path.join(cache_dir, 'birth_dates.json'), encoding='utf-8') as f:
+        register = {code: (p['name'], (p.get('birthDate') or '')[:10]) for code, p in json.load(f).items() if p}
+    return {**register, **fetch_suproleague.known_people(cache_dir)}
+
+
 def build_people(players, logs, ours, supro):
     """{our code: {fiba, name, born, known, why?}} and {FIBA number: our code}, for everybody with a line. `ours`: code ->
-    (name, birth date) of everybody in the league's files; `supro`: the SuproLeague's people."""
+    (name, birth date) of everybody the league has a code for; `supro`: the SuproLeague's people."""
     everyone = {**ours, **{code: (p['name'], p['born']) for code, p in supro.items()}}
     numbers = {p['fiba']: code for code, p in supro.items()}
     people, codes, unreviewed = {}, {}, []
@@ -139,19 +158,20 @@ def build_people(players, logs, ours, supro):
             continue
         born = p['dateOfBirth']
         name = words(f"{p['firstName']} {p['lastName']}")
+        new = NAMES.get(number) or f"{plain(p['lastName'])}, {plain(p['firstName']).split()[0]}"
         code, why = numbers.get(number), None
         if code is None and number in BY_HAND:
             code, why = BY_HAND[number]
         elif code is None:
             likely = [c for c, (n, b) in everyone.items() if b == born and name & words(n) and c != APART.get(number)]
-            namesakes = [c for c, (n, _) in everyone.items() if name == words(n) and number not in APART]
+            namesakes = [c for c, (n, _) in everyone.items()           # FIBA's full name, or the name we would give
+                         if words(n) in (name, words(new)) and number not in APART]
             if len(likely) == 1:
                 code = likely[0]
             elif likely or namesakes:
                 unreviewed.append(f'{number} {p["firstName"]} {p["lastName"]} {born}: {likely or namesakes}')
         if code is None:
             code = f'F{number}'
-            new = NAMES.get(number) or f"{plain(p['lastName'])}, {plain(p['firstName']).split()[0]}"
             people[code] = {'fiba': number, 'name': new, 'born': born, 'known': False}
         else:
             known_name, known_born = everyone[code]
@@ -212,6 +232,8 @@ def build_rows(logs, games, codes, people):
     for number, log in logs.items():
         for g in log:
             game = games[g['gameId']]
+            if (number, g['gameId']) in NO_SPLIT:
+                g = {**g, 'offensiveRebounds': None, 'defensiveRebounds': None}
             team = CLUBS[g['teamOrganisationId']]
             if team not in (game['home'], game['away']):
                 raise ValueError(f"player {number}: {team} did not play game {g['gameId']}")
@@ -289,7 +311,7 @@ def build(pages, cache_dir):
         players.update(listed)                  # the name of the latest season
         for number, log in season_logs.items():
             logs.setdefault(number, []).extend(log)
-    people, codes = build_people(players, logs, fetch_suproleague.known_people(cache_dir), supro)
+    people, codes = build_people(players, logs, league_people(cache_dir), supro)
 
     games, rows = [], []
     for season, fiba_games, season_logs in seasons:
