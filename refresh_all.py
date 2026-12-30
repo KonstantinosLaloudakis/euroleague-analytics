@@ -274,6 +274,10 @@ def main():
             'Ranking the best single games since 1991-92',
             'build_game_highs.py'
         )))
+        results.append(('Team Highs', run_step(
+            'Ranking the best single games of teams',
+            'build_team_highs.py'
+        )))
         # After the club pages and the game records, which write pace.json. The daily replay workflow rewrites pace.json later,
         # so the season files can be behind it for the season being played; the Seasons page reads pace.json for that season.
         results.append(('Season Pages', run_step(
