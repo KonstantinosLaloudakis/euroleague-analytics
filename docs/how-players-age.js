@@ -87,6 +87,9 @@ function listHtml(data) {
     + '</span><span class="pa-sub">' + seasonCell(r.season, r.comp) + (r.current ? ' &middot; this season' : '') + '</span></td></tr>').join(''));
 }
 
+const leftOut = n => (n ? ' ' + esc(n) + (n === 1 ? ' player without a known birth date is' : ' players without a known birth date are')
+  + ' left out.' : '');
+
 function recordsHtml(data) {
   const options = A.LISTS.map(l => '<option value="' + l.key + '"' + (l.key === state.list ? ' selected' : '') + '>' + esc(l.label) + '</option>').join('');
   const end = (id, label) => '<button type="button" class="pa-btn" id="pa-' + id + '" aria-pressed="'
@@ -94,8 +97,7 @@ function recordsHtml(data) {
   return card('records', 'Youngest and oldest', '<div class="pa-pick"><select id="pa-list" aria-label="List">' + options + '</select>'
     + '<div class="pa-ends" role="group" aria-label="Youngest or oldest">' + end('young', 'Youngest') + end('old', 'Oldest') + '</div></div>'
     + '<div id="pa-rows">' + listHtml(data) + '</div>'
-    + '<p class="pa-note">Since ' + seasonLabel(data.first) + '. Qualifying rounds are not counted. ' + esc(data.unknown.players)
-    + ' players without a known birth date are left out.</p>');
+    + '<p class="pa-note">Since ' + seasonLabel(data.first) + '. Qualifying rounds are not counted.' + leftOut(data.unknown.players) + '</p>');
 }
 
 function scorersHtml(data) {
@@ -103,7 +105,7 @@ function scorersHtml(data) {
     + '</td><td>' + esc(r.ppg.toFixed(1)) + '</td><td>' + esc(r.gp) + '</td><td class="pa-left">' + clubCell(r.t, r.s)
     + '</td><td class="pa-left pa-nowrap">' + seasonCell(r.s, r.comp) + '</td></tr>').join('');
   return card('pa-scorers', 'The best scorer at every age', '<p class="pa-caption">The most points a game in a finished season since '
-    + seasonLabel(data.first) + ', at least 10 games. Age on 1 October.</p>'
+    + seasonLabel(data.first) + ', at least ' + esc(data.min_games) + ' games. Age on 1 October. Qualifying rounds are not counted.</p>'
     + table('pa-scorer-table', ['Age', 'Player', 'Points a game', 'Games', 'Club', 'Season'], rows));
 }
 
@@ -142,7 +144,7 @@ function pageHtml(data, charts) {
     + partHtml(data, 'older', chartsHtml(data, 'older', charts.older))
     + partHtml(data, 'shares', chartsHtml(data, 'shares', charts.shares))
     + partHtml(data, 'peak', chartsHtml(data, 'peak', charts.peak)
-      + '<p class="pa-note">Each line is the difference from age 27. The band is the range that luck alone gives.</p>')
+      + '<p class="pa-note" id="pa-curve-note" hidden>Each line is the difference from age 27. The band is the range that luck alone gives.</p>')
     + partHtml(data, 'skills', changesHtml(data, 'skills', 'Change per minute from 27 to 33, against the league of each season.'))
     + partHtml(data, 'eras', changesHtml(data, 'eras', 'Change in points per minute from 27 to 33.'))
     + recordsHtml(data) + scorersHtml(data) + clubsHtml(data) + seasonsHtml(data)
@@ -180,6 +182,7 @@ const boxes = all => String(narrow()) + all.map(c => byId('pa-chart-' + c.id).cl
 function drawCharts(data, charts, plot) {
   const all = Object.values(charts).flat();
   for (const c of all) byId('pa-fig-' + c.id).hidden = false;   // shown first: a hidden box has no size
+  byId('pa-curve-note').hidden = false;                        // it speaks of the lines just shown
   drawnAt = boxes(all);
   for (const group of Object.values(charts)) {
     for (const c of group) {
@@ -208,6 +211,7 @@ async function init() {
     return;
   }
   body.removeAttribute('aria-busy');
+  byId('pa-since').textContent = ' since ' + seasonLabel(data.first);
   listen(data);
   /* The lists are drawn after the browser looked for the address's #records. */
   const toRecords = location.hash === '#records';

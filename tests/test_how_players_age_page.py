@@ -40,6 +40,10 @@ def test_three_pages_link_to_it():
         assert 'href="how-players-age.html' in _read(name), name
 
 
+def test_the_link_on_records_says_since_when():
+    assert 'since 1991-92: <a href="how-players-age.html#records">' in _read("records.html")
+
+
 def test_the_link_to_the_method_has_a_target():
     assert '<div class="about-section" id="how-players-age">' in _read("about.html")
     assert "about.html#how-players-age" in _read("how-players-age.js")

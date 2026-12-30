@@ -70,10 +70,11 @@ def test_the_file(root):
     assert ba.main([]) == 0
     d = read(root)
     assert list(d) == ['current', 'first', 'rows', 'ten', 'ages', 'curves', 'best', 'skills', 'eras', 'back', 'lists',
-                       'by_age', 'clubs', 'unknown', 'lede', 'parts']
+                       'by_age', 'min_games', 'clubs', 'unknown', 'lede', 'parts']
     assert (d['current'], d['first'], [r['s'] for r in d['rows']]) == (CURRENT, 2016, SEASONS)
     assert [c['c'] for c in d['rows'][0]['ch']] == ['AAA'] and d['rows'][-1]['ch'] == []
     assert d['ten'] == ['AAA', 'BBB', 'CCC', 'DDD'] and d['ages'] == list(range(20, 37))
+    assert d['min_games'] == aging.MIN_GAMES
     assert list(d['curves']) == ['min', 'pts', 'impact'] and d['curves']['min']['v'][7] == 0
     assert list(d['lists']) == ['play', 'pts10', 'pts20', 'pts30', 'reb10', 'ast10']
     assert d['clubs']['s'] == CURRENT and d['unknown'] == {'players': 8, 'games': 24}    # the Final Fours' players

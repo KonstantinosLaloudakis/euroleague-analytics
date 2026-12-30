@@ -16,6 +16,13 @@ const load = async (files, extra, search = '') => {
   await new Promise(r => setImmediate(r));   // charts wait for Plotly
   return p;
 };
+/* The file with a season being played: between a final and the next first game it has none, so the last row is made it. */
+const playing = () => {
+  const d = data();
+  if (!d.current) d.current = d.rows.at(-1).s;
+  return d;
+};
+const curveNote = body => /<p class="pa-note" id="pa-curve-note"( hidden)?>Each line is the difference/.exec(body);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 test('the real file: every title and text, seven charts and the sections', async () => {
@@ -28,7 +35,8 @@ test('the real file: every title and text, seven charts and the sections', async
     for (const text of [part.title, part.text, part.note].filter(Boolean)) assert.ok(p.body.includes(esc(text)), text);
   }
   assert.equal((p.body.match(/role="img" aria-label="[^"]+"/g) || []).length, 7);
-  for (const heading of ['Youngest and oldest', 'The best scorer at every age', 'This season’s clubs by age', 'Every season']) {
+  const clubs = d.clubs.s === d.current ? 'This season’s clubs by age' : 'Clubs by age in ' + seasonLabel(d.clubs.s);
+  for (const heading of ['Youngest and oldest', 'The best scorer at every age', clubs, 'Every season']) {
     assert.ok(p.body.includes('>' + heading + '<'), heading);
   }
   assert.ok(p.body.includes('id="records"'));
@@ -81,9 +89,8 @@ test('no season being played, and parts without a note or a sentence', async () 
 });
 
 test('the season being played: open dots and "so far"', async () => {
-  const d = data(), stub = plotly();
-  assert.ok(d.current, 'the file has a season being played');
-  const p = await load({}, stub.extra);
+  const d = playing(), stub = plotly();
+  const p = await load({ [FILE]: d }, stub.extra);
   assert.ok(p.body.includes('so far'));
   assert.ok(JSON.stringify(stub.drawn.map(c => c.traces)).includes('so far'));
 });
@@ -113,13 +120,45 @@ test('choosing a list or an end changes the rows and the address', async () => {
   assert.equal(p.el('pa-young').attrs['aria-pressed'], 'false');
 });
 
+const listOf = p => p.body.split('id="pa-rows"')[1].split('</table>')[0];
+
 test('a SuproLeague game says so, a game of this season is marked', async () => {
-  const d = data();
-  const p = await load({ [FILE]: d }, {}, '?list=pts20');
-  assert.match(p.body, /2000-01 SuproLeague/);
+  const d = playing();
+  assert.match(listOf(await load({ [FILE]: d }, {}, '?list=pts20')), /2000-01 SuproLeague/);
   d.lists.play.young[0].s = d.current;
-  const q = await load({ [FILE]: d });
-  assert.ok(q.body.split('id="pa-rows"')[1].split('</table>')[0].includes('this season'));
+  d.lists.play.young[1].s = d.current - 1;
+  const rows = listOf(await load({ [FILE]: d })).split('<tr>');
+  assert.ok(rows[2].includes('this season') && !rows[3].includes('this season'));
+});
+
+test('the best scorer\'s line: the least games from the file, and no qualifying rounds', async () => {
+  const d = data();
+  d.min_games = 7;
+  const p = await load({ [FILE]: d });
+  assert.ok(p.body.includes('at least 7 games. Age on 1 October. Qualifying rounds are not counted.'));
+});
+
+test('players without a birth date: one, several, none', async () => {
+  const said = async players => {
+    const d = data();
+    d.unknown.players = players;
+    return /Qualifying rounds are not counted\.( [^<]*left out\.)?<\/p>/.exec((await load({ [FILE]: d })).body.split('id="pa-rows"')[1])[1];
+  };
+  assert.equal(await said(1), ' 1 player without a known birth date is left out.');
+  assert.equal(await said(2), ' 2 players without a known birth date are left out.');
+  assert.equal(await said(0), undefined);
+});
+
+test('the note about lines and bands comes with the charts', async () => {
+  const p = await load();
+  assert.equal(curveNote(p.body)[1], ' hidden');
+  const q = await load({}, plotly().extra);
+  assert.equal(q.el('pa-curve-note').hidden, false);
+});
+
+test('the subtitle says since when, as the data does', async () => {
+  const d = data();
+  assert.equal((await load()).el('pa-since').textContent, ' since ' + seasonLabel(d.first));
 });
 
 test('a link to the lists scrolls to them', async () => {
@@ -128,9 +167,11 @@ test('a link to the lists scrolls to them', async () => {
 });
 
 test('a narrow chart has fewer seasons under it, so that they stay apart', async () => {
-  const stub = plotly();
+  const stub = plotly(), d = data();
   await load({}, stub.extra);   // the stand-in boxes have no width: taken as a phone's
   const avg = stub.drawn[0];
-  assert.deepEqual(avg.layout.xaxis.tickvals, ['1991-92', '2007-08', '2023-24']);
+  const every8 = d.rows.filter(r => r.s !== d.current).filter((_, i) => i % 8 === 0).map(r => seasonLabel(r.s));   // chartSpec's ticks
+  assert.ok(296 / every8.length < 64, 'enough seasons for the ticks to be thinned');
+  assert.deepEqual(avg.layout.xaxis.tickvals, every8.filter((_, i) => i % 2 === 0));
   assert.deepEqual(avg.layout.xaxis.ticktext, avg.layout.xaxis.tickvals);
 });

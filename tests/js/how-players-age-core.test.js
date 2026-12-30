@@ -59,6 +59,7 @@ test('a curve: 17 ages, the band around the line, a line at age 27', () => {
 
 test('a curve in words: the hover and the text of the picture', () => {
   const d = data();
+  d.curves.min.v[0] = -6.54; d.curves.min.v[15] = -7.79;
   d.curves.min.v[11] = -2.48; d.curves.min.e[11] = 0.8;
   d.curves.pts.v[11] = -9.76; d.curves.pts.e[11] = 3.51;
   d.curves.impact.v[11] = 0.02; d.curves.impact.e[11] = 0.41;

@@ -104,6 +104,7 @@ def build(pg, champions, current, ratings):
         'ages': list(aging.AGES), 'curves': curves, 'best': best and list(best),
         'skills': aging.skill_changes(table), 'eras': aging.era_changes(table, first, last),
         'back': aging.back(table, last), 'lists': aging.mark_lists(pg), 'by_age': aging.best_by_age(done),
+        'min_games': aging.MIN_GAMES,
         'clubs': aging.club_ages(pg, rows[-1]['s']), 'unknown': aging.unknown(pg)}
     return {**payload, **aging.findings(payload)}
 
