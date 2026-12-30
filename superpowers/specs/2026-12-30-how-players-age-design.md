@@ -1,6 +1,6 @@
 # How Players Age
 
-Status: written 2026-12-30, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-30, including the three choices. Nothing is built.
 
 ## Why
 The site has the birth dates of nearly every player since 1991-92, but shows ages only on Projections, Coaches and the hub's birthdays. Two questions every fan asks have no answer on it: when is a player at his best, and who was the youngest or oldest to do something?
@@ -33,35 +33,36 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 
 | | 20 | 24 | 29 | 31 | 33 | 35 | Highest at (80% range) |
 |---|---|---|---|---|---|---|---|
-| Minutes a game (3,307 pairs) | -6.5 ±1.7 | -0.9 ±0.8 | -0.9 ±0.6 | -2.5 ±0.7 | -4.0 ±1.0 | -7.8 ±1.5 | 25-27 |
-| Points per minute, % of the league's | -11 ±7 | +4 ±4 | -3 ±3 | -10 ±3 | -19 ±4 | -30 ±5 | 23-25 |
-| Impact per 100 possessions, since 2007-08 (2,032) | -2.4 ±0.8 | -0.3 ±0.4 | -0.4 ±0.3 | -1.0 ±0.4 | -1.8 ±0.5 | -3.6 ±0.7 | 26-27 |
+| Minutes a game (3,241 pairs) | -6.5 ±1.8 | -0.9 ±0.8 | -0.9 ±0.6 | -2.5 ±0.8 | -4.0 ±1.1 | -7.8 ±1.5 | 25-27 |
+| Points per minute, % of the league's | -11 ±7 | +4 ±4 | -3 ±3 | -10 ±4 | -19 ±4 | -30 ±6 | 23-25 |
+| Impact per 100 possessions, since 2007-08 (2,001) | -2.4 ±0.9 | -0.3 ±0.4 | -0.4 ±0.3 | -1.0 ±0.4 | -1.8 ±0.5 | -3.6 ±0.7 | 26-27 |
 
-- So: **the best years are about 24 to 29, and the drop is clear from 31.** No single peak age: it depends on the measure.
-- **What goes first and what lasts.** At 33, against 27: blocks -31%, free throws tried -24%, points -19%, steals -16%; rebounds -12%, assists -9 ±7%, threes tried -4 ±7%. Passing and shooting from three last longest.
-- **Older players do not fade more slowly than before.** The fall in points per minute from 27 to 33 is 22 ±10% (1991-92 to 2003-04), 24 ±9% (to 2014-15) and 19 ±6% (since). Clubs use older players more; there is no sign that they age better.
+- So: **the best years are about 24 to 29.** These are the only ages at which a player loses less than a minute a game, 5% of his scoring and half a point of impact against age 27. After that the drop grows every year. The page gives the figures at 31 and 35 instead of naming an age where the drop starts. No single peak age: it depends on the measure.
+- **What goes first and what lasts.** At 33, against 27: blocks -31%, free throws tried -24%, points -19%, steals -16%; rebounds -12%, assists -9 ±7%, threes tried -4 ±6%. Passing and shooting from three last longest.
+- **Older players do not fade more slowly than before.** The fall in points per minute from 27 to 33 is 22 ±11% (1991-92 to 2003-04), 23 ±9% (to 2014-15) and 19 ±6% (since). Clubs use older players more; there is no sign that they age better.
 - **Two biases, both told on the page.** Players who do not come back scored 6% less per minute than those who do, so simple averages by age look too flat. And a player who comes back often had a good year, so the next one looks like a decline. A second method (each player against his own average) gives the same shape with a smaller fall: points -16% instead of -30% at 35, minutes -6.5 instead of -7.8. For the rise of the youngest the two disagree more (minutes at 20: -2.2 against -6.5), so the page makes no claim about its size.
 
-**Records.** Our ten youngest players are in the same order as [Wikipedia's list](https://en.wikipedia.org/wiki/List_of_youngest_EuroLeague_players_since_the_2000%E2%80%9301_season), with the same ages to within a day, except one player whose first game differs. Two gaps came out of the comparison and are fixed first:
-- **Zaza Pachulia** is in the league's file as born on 2 October 1984; the NBA and FIBA have 10 February. Day and month are swapped, which would have given him a false record for 10 points.
-- **Enes Kanter** has no birth date there (20 May 1992).
+**Records.** Our ten youngest players are in the same order as [Wikipedia's list](https://en.wikipedia.org/wiki/List_of_youngest_EuroLeague_players_since_the_2000%E2%80%9301_season), with the same ages to within a day, except one player whose first game differs. Two gaps came out of the comparison (Zaza Pachulia's day and month are swapped in the league's file, Enes Kanter has no birth date), so every birth date was then compared with Wikidata, through the league's and FIBA's own player numbers:
+- 3,861 of 3,954 agree. All 88 players on the lists below agree, except Slavko Kotnik (8 days).
+- FIBA has another date than the league for 26 players. **Wikidata sides with FIBA all 26 times,** so these 26 are corrected, and Kanter is added (20 May 1992, published biographies). Without this Pachulia would hold a false record for 10 points and Jake Tsakalidis would miss the list for 10 rebounds.
+- For the others that differ it is one source against one, and the league's date stays. One would be on a list with the other date: Mirza Sarajlija, 10 points.
 
 | | Youngest | Oldest |
 |---|---|---|
-| To play | Fedor Zugic, 15 years 157 days | Dan Gay, 45 years 195 days |
-| 10 points | Manuchar Markoishvili, 16y 150d | Joan Creus, 41y 352d |
-| 20 points | Zaza Pachulia, 17y 48d | Micheal Ray Richardson, 40y 309d |
+| To play | Fedor Zugic, 15 years 157 days | Dan Gay, 45 years 196 days |
+| 10 points | Manuchar Markoishvili, 16y 151d | Joan Creus, 41y 353d |
+| 20 points | Zaza Pachulia, 17y 47d | Micheal Ray Richardson, 40y 310d |
 | 30 points | Luka Doncic, 18y 283d | Dominique Wilkins, 37y 269d |
-| 10 rebounds | Peja Stojakovic, 17y 173d | Micheal Ray Richardson, 40y 282d |
-| 10 assists | Luka Doncic, 17y 346d | Marcelinho Huertas, 43y 206d (this season) |
+| 10 rebounds | Peja Stojakovic, 17y 174d | Micheal Ray Richardson, 40y 282d |
+| 10 assists | Luka Doncic, 17y 347d | Marcelinho Huertas, 43y 206d (this season) |
 
 ## The page
 `how-players-age.html`, last in the Players menu (my call). Address: `?list=pts20&end=old` opens a list, for sharing.
 
 **Top:** one sentence with the biggest change, then four numbers, first season against the last finished one: average age, minutes of players up to 24, minutes of players 30 and over, players of 35 or more.
 
-1. **An older league.** Average age by season; the ten constant clubs as a second line from 2007-08.
-2. **Fewer young players, more over 30.** The two shares as two lines.
+1. **An older league.** Average age by season, and beside it the ten constant clubs from 2007-08.
+2. **Fewer young players, more over 30.** One chart for each share.
 3. **The best years are 24 to 29.** Three small charts from 20 to 36: minutes, points per minute, impact. Each has its luck range as a band and its own scale. The two biases in a short note.
 4. **What goes first.** One row per skill with its change from 27 to 33 and the range, sorted.
 5. **Players do not fade more slowly than before.** The three periods side by side.
@@ -76,8 +77,8 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 - **Age** is on 1 October of the season for averages, shares and curves, so it does not creep up during a season. In the lists it is exact, on the day of the game.
 - **Games:** all, playoffs included. 2000-01 is both competitions together. The 1990s are in, unlike on How the Game Changed: birth dates and minutes are enough here. Rows without minutes are left out of averages and curves, but count in the lists.
 - **Curves:** changes weighted by the minutes of both seasons, added up age by age; ranges from drawing the players again at random, with a fixed seed. Finished seasons only. A statistic is compared only with minutes that have it (PIR, blocks and fouls drawn are missing for FIBA's games; mixing them gave a false peak at 19 in my first test).
-- **Corrected birth dates:** a small reviewed table in `fetch_birth_dates.py`, each with its reason, that the nightly fetch cannot undo. The hub's birthdays and Projections use it too.
-- **Everybody on a list of ten (about 90 people) is checked once** against a public biography before publishing. 30 birth dates are 1 January, often a stand-in: such a player enters a list only when confirmed (today that affects Mike Mitchell).
+- **Corrected birth dates:** a reviewed table in `fetch_birth_dates.py` with 27 players, that the nightly fetch cannot undo. Projections, Scouting, Awards and Transfers read the same file; the hub's birthdays come from this season's rosters and do not change.
+- A player born on 1 January, often a stand-in date, enters a list only when a second source has the same date (today Mike Mitchell).
 - Players without a birth date (16, with 46 games) are left out, and the page says so.
 
 ## Parts
@@ -90,7 +91,7 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 - Hand-made players: age on and around a birthday, on 29 February, on 1 October; a list with ties; one player twice.
 - A made-up league with a known curve gives that curve back; missing PIR or minutes change nothing else.
 - Real files: every season since 1991-92 has a row; shares add up to 100; the corrected dates survive a fetch; figures on About equal the data.
-- Each finding: condition true, false, and with an empty current season. No figure on another page changes, except ages and birthdays of the corrected players.
+- Each finding: condition true, false, and with an empty current season. No figure on another page changes, except ages of the corrected players.
 
 ## Left to the builder
 Chart sizes, colours from the site's palette, exact wording within the rules.
