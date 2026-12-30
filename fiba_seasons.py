@@ -71,6 +71,11 @@ def people(cache_dir):
     return {} if data is None else data['people.json']
 
 
+def crowds(cache_dir):
+    """season, gamecode, arena, city and crowd of every game, as FIBA has them; empty without the folder or the file."""
+    return fiba_files.read_crowds(os.path.join(cache_dir, FOLDER))
+
+
 def standings(games):
     """{season: {'RS': [{group, pos, code, w, l}, ...]}}: the groups of each season's last group stage. A club's line
     counts all its group games of the season, so from 1996-97 also those of the first stage."""

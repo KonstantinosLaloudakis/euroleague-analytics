@@ -1,0 +1,214 @@
+season,gamecode,arena,city,crowd
+2000,1001,Atatürk Spor Salonu,Istanbul,2500
+2000,1002,Raanana sport Hall,Ra'anana,1200
+2000,1003,Ivanofio,Thessaloniki,1000
+2000,1004,Max-Schmeling-Halle,Berlin,4502
+2000,1005,Astroballe,Villeurbanne,2616
+2000,1006,CSKA Sport Hall,Moscow,3500
+2000,1007,Aleksandar Nikolic Hall,Belgrade,3000
+2000,1008,Adriatic Arena Pesaro,Pesaro,4602
+2000,1009,Coop Arena,Lulea,3500
+2000,1010,COREtec Dôme,Gent,1800
+2000,1011,Rytas Arena,Vilnius,1500
+2000,1012,Ivanofio,Thessaloniki,
+2000,1013,Atatürk Spor Salonu,Istanbul,3000
+2000,1014,Arena of Split Croatia Insurance,Split,2100
+2000,1015,Hala Stulecia,Wroclaw,5000
+2000,1016,Palaestra,Siena,1800
+2000,1017,SD Leona Štuklja,Novo Mesto,2000
+2000,1018,Wilhelm-Dopatka-Halle,Leverkusen,1500
+2000,1019,Yad Eliyahu Sport Palace,Tel Aviv,9500
+2000,1020,Palais des Sports de Pau,Pau,5400
+2000,1021,Arena of Split Croatia Insurance,Split,2300
+2000,1022,Adriatic Arena Pesaro,Pesaro,4250
+2000,1023,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,650
+2000,1024,Raanana sport Hall,Ra'anana,1500
+2000,1025,Astroballe,Villeurbanne,3900
+2000,1026,CSKA Sport Hall,Moscow,3000
+2000,1027,Telekom Center Athens,Athens,1500
+2000,1028,Aleksandar Nikolic Hall,Belgrade,5617
+2000,1029,Coop Arena,Lulea,3514
+2000,1030,COREtec Dôme,Gent,3800
+2000,1031,Max-Schmeling-Halle,Berlin,4400
+2000,1032,Ivanofio,Thessaloniki,700
+2000,1033,Arena of Split Croatia Insurance,Split,2000
+2000,1034,Palaestra,Siena,
+2000,1035,Rytas Arena,Vilnius,
+2000,1036,Atatürk Spor Salonu,Istanbul,3000
+2000,1037,SD Leona Štuklja,Novo Mesto,
+2000,1038,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1039,Palais des Sports de Pau,Pau,5200
+2000,1040,Aleksandar Nikolic Hall,Belgrade,5000
+2000,1041,Raanana sport Hall,Ra'anana,400
+2000,1042,Palaestra,Siena,2067
+2000,1043,COREtec Dôme,Gent,2050
+2000,1044,Astroballe,Villeurbanne,3726
+2000,1045,CSKA Sport Hall,Moscow,4200
+2000,1046,Telekom Center Athens,Athens,1500
+2000,1047,Adriatic Arena Pesaro,Pesaro,
+2000,1048,Coop Arena,Lulea,3312
+2000,1049,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,800
+2000,1050,Wilhelm-Dopatka-Halle,Leverkusen,1600
+2000,1051,Raanana sport Hall,Ra'anana,1600
+2000,1052,Ivanofio,Thessaloniki,500
+2000,1053,Arena of Split Croatia Insurance,Split,1500
+2000,1054,Rytas Arena,Vilnius,1500
+2000,1055,Atatürk Spor Salonu,Istanbul,3000
+2000,1056,Max-Schmeling-Halle,Berlin,5200
+2000,1057,SD Leona Štuklja,Novo Mesto,3000
+2000,1058,Palais des Sports de Pau,Pau,6500
+2000,1059,Aleksandar Nikolic Hall,Belgrade,5299
+2000,1060,Adriatic Arena Pesaro,Pesaro,4100
+2000,1061,Astroballe,Villeurbanne,5000
+2000,1062,Raanana sport Hall,Ra'anana,1500
+2000,1063,Hala Stulecia,Wroclaw,5000
+2000,1064,Wilhelm-Dopatka-Halle,Leverkusen,1500
+2000,1065,Telekom Center Athens,Athens,1500
+2000,1066,Palaestra,Siena,1757
+2000,1067,Coop Arena,Lulea,3190
+2000,1068,COREtec Dôme,Gent,3000
+2000,1069,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1070,,,10000
+2000,1071,Astroballe,Villeurbanne,5532
+2000,1072,Adriatic Arena Pesaro,Pesaro,4346
+2000,1073,Arena of Split Croatia Insurance,Split,1450
+2000,1074,Atatürk Spor Salonu,Istanbul,2000
+2000,1075,Max-Schmeling-Halle,Berlin,5018
+2000,1076,SD Leona Štuklja,Novo Mesto,
+2000,1077,Ivanofio,Thessaloniki,1000
+2000,1078,Aleksandar Nikolic Hall,Belgrade,4534
+2000,1079,Coop Arena,Lulea,2983
+2000,1080,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2650
+2000,1081,Hala Stulecia,Wroclaw,5000
+2000,1082,Palais des Sports de Pau,Pau,6800
+2000,1083,CSKA Sport Hall,Moscow,3000
+2000,1084,Telekom Center Athens,Athens,2500
+2000,1085,Palaestra,Siena,2285
+2000,1086,Rytas Arena,Vilnius,2500
+2000,1087,COREtec Dôme,Gent,1750
+2000,1088,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,950
+2000,1089,Wilhelm-Dopatka-Halle,Leverkusen,1000
+2000,1090,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1091,Palaestra,Siena,2279
+2000,1092,SD Leona Štuklja,Novo Mesto,3000
+2000,1093,Palais des Sports de Pau,Pau,6900
+2000,1094,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,1915
+2000,1095,Arena of Split Croatia Insurance,Split,2200
+2000,1096,Rytas Arena,Vilnius,2000
+2000,1097,Hala Stulecia,Wroclaw,5900
+2000,1098,Telekom Center Athens,Athens,5000
+2000,1099,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1100,Wilhelm-Dopatka-Halle,Leverkusen,800
+2000,1101,Astroballe,Villeurbanne,3402
+2000,1102,Telekom Center Athens,Athens,2000
+2000,1103,CSKA Sport Hall,Moscow,3000
+2000,1104,Raanana sport Hall,Ra'anana,750
+2000,1105,Max-Schmeling-Halle,Berlin,5854
+2000,1106,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,1050
+2000,1107,COREtec Dôme,Gent,2500
+2000,1108,Coop Arena,Lulea,4264
+2000,1109,Adriatic Arena Pesaro,Pesaro,4250
+2000,1110,Aleksandar Nikolic Hall,Belgrade,5864
+2000,1111,Atatürk Spor Salonu,Istanbul,2000
+2000,1112,Ivanofio,Thessaloniki,500
+2000,1113,Palais des Sports de Pau,Pau,5500
+2000,1114,Wilhelm-Dopatka-Halle,Leverkusen,2500
+2000,1115,Max-Schmeling-Halle,Berlin,5419
+2000,1116,Rytas Arena,Vilnius,2000
+2000,1117,Palaestra,Siena,2358
+2000,1118,Hala Stulecia,Wroclaw,6000
+2000,1119,SD Leona Štuklja,Novo Mesto,2300
+2000,1120,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1121,Astroballe,Villeurbanne,5600
+2000,1122,Raanana sport Hall,Ra'anana,806
+2000,1123,Wilhelm-Dopatka-Halle,Leverkusen,800
+2000,1124,Coop Arena,Lulea,2018
+2000,1125,Hala Stulecia,Wroclaw,3000
+2000,1126,Telekom Center Athens,Athens,2000
+2000,1127,CSKA Sport Hall,Moscow,2500
+2000,1128,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,3225
+2000,1129,COREtec Dôme,Gent,3200
+2000,1130,Adriatic Arena Pesaro,Pesaro,4342
+2000,1131,Arena of Split Croatia Insurance,Split,2000
+2000,1132,Max-Schmeling-Halle,Berlin,6017
+2000,1133,Ivanofio,Thessaloniki,1000
+2000,1134,Atatürk Spor Salonu,Istanbul,3000
+2000,1135,Rytas Arena,Vilnius,2000
+2000,1136,Hala Stulecia,Wroclaw,3100
+2000,1137,SD Leona Štuklja,Novo Mesto,3000
+2000,1138,Aleksandar Nikolic Hall,Belgrade,4468
+2000,1139,Palais des Sports de Pau,Pau,8000
+2000,1140,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1141,Astroballe,Villeurbanne,5149
+2000,1142,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2950
+2000,1143,Palaestra,Siena,2185
+2000,1144,Hala Stulecia,Wroclaw,4700
+2000,1145,Telekom Center Athens,Athens,4000
+2000,1146,CSKA Sport Hall,Moscow,3000
+2000,1147,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1148,Wilhelm-Dopatka-Halle,Leverkusen,2300
+2000,1149,COREtec Dôme,Gent,3300
+2000,1150,Coop Arena,Lulea,2592
+2000,1151,Arena of Split Croatia Insurance,Split,2000
+2000,1152,CSKA Sport Hall,Moscow,2000
+2000,1153,Ivanofio,Thessaloniki,1000
+2000,1154,Max-Schmeling-Halle,Berlin,5367
+2000,1155,Atatürk Spor Salonu,Istanbul,3000
+2000,1156,Rytas Arena,Vilnius,3500
+2000,1157,SD Leona Štuklja,Novo Mesto,2000
+2000,1158,Adriatic Arena Pesaro,Pesaro,4149
+2000,1159,Aleksandar Nikolic Hall,Belgrade,6812
+2000,1160,Palais des Sports de Pau,Pau,7000
+2000,1161,Wilhelm-Dopatka-Halle,Leverkusen,2000
+2000,1162,Rytas Arena,Vilnius,2000
+2000,1163,Palaestra,Siena,2150
+2000,1164,Hala Stulecia,Wroclaw,6000
+2000,1165,Telekom Center Athens,Athens,1500
+2000,1166,CSKA Sport Hall,Moscow,3000
+2000,1167,Palais des Sports de Pau,Pau,5000
+2000,1168,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1169,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2760
+2000,1170,COREtec Dôme,Gent,3820
+2000,1171,Raanana sport Hall,Ra'anana,500
+2000,1172,Ivanofio,Thessaloniki,3000
+2000,1173,Arena of Split Croatia Insurance,Split,3000
+2000,1174,Astroballe,Villeurbanne,4500
+2000,1175,Max-Schmeling-Halle,Berlin,4426
+2000,1176,Atatürk Spor Salonu,Istanbul,3000
+2000,1177,SD Leona Štuklja,Novo Mesto,3000
+2000,1178,Coop Arena,Lulea,2114
+2000,1179,Adriatic Arena Pesaro,Pesaro,4172
+2000,1180,Aleksandar Nikolic Hall,Belgrade,6506
+2000,1181,Telekom Center Athens,Athens,2000
+2000,1182,CSKA Sport Hall,Moscow,3000
+2000,1183,Arena of Split Croatia Insurance,Split,3000
+2000,1184,Atatürk Spor Salonu,Istanbul,3000
+2000,1185,Ivanofio,Thessaloniki,1000
+2000,1186,Aleksandar Nikolic Hall,Belgrade,6823
+2000,1187,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2350
+2000,1188,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1189,SD Leona Štuklja,Novo Mesto,3000
+2000,1190,COREtec Dôme,Gent,1950
+2000,1191,Palais des Sports de Pau,Pau,5500
+2000,1192,Adriatic Arena Pesaro,Pesaro,2390
+2000,1193,Max-Schmeling-Halle,Berlin,5124
+2000,1194,Astroballe,Villeurbanne,3600
+2000,1195,Rytas Arena,Vilnius,2500
+2000,1196,Hala Stulecia,Wroclaw,5300
+2000,1197,Atatürk Spor Salonu,Istanbul,3500
+2000,1198,Ivanofio,Thessaloniki,1500
+2000,1199,Aleksandar Nikolic Hall,Belgrade,6694
+2000,1200,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,3900
+2000,1201,CSKA Sport Hall,Moscow,4500
+2000,1202,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,3500
+2000,1203,Yad Eliyahu Sport Palace,Tel Aviv,10000
+2000,1204,Telekom Center Athens,Athens,6000
+2000,1205,Astroballe,Villeurbanne,5000
+2000,1206,Arena of Split Croatia Insurance,Split,3000
+2000,1207,Adriatic Arena Pesaro,Pesaro,4520
+2000,1208,Max-Schmeling-Halle,Berlin,8500
+2000,1209,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,4250
+2000,1210,,,13200
+2000,1211,,,13200
+2000,1212,,,13200
+2000,1213,,,13200

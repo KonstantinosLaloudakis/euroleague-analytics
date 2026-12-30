@@ -5,8 +5,8 @@ data_cache/fiba/. By hand, once: never part of refresh_all.py or CI.
     python fetch_fiba_seasons.py                  # asks for everything (one request every 1.5 seconds)
 
 Reads each season's game list, player list and every player's page (the game log), with the code of
-`fetch_suproleague.py`. It writes games.json, player_games.csv and people.json only when every check passes. FIBA's data
-goes into these files alone, never into the league's.
+`fetch_suproleague.py`. It writes games.json, player_games.csv, people.json and crowds.csv only when every check
+passes. FIBA's data goes into these files alone, never into the league's.
 
 `known` in people.json means that the league has a code for the person, from a box score or from its register of birth
 dates (birth_dates.json). It does not mean that the site already has a page for them: a code of the register alone has
@@ -315,7 +315,7 @@ def check_rows(rows, games):
 
 
 def build(pages, cache_dir):
-    """(games, rows, people), checked."""
+    """(games, rows, people, crowds), checked."""
     supro = suproleague.people(cache_dir)
     if not supro:
         raise ValueError("the SuproLeague's people are needed to know who is who")
@@ -331,8 +331,9 @@ def build(pages, cache_dir):
         played = [season for season, _, season_logs in seasons if season_logs.get(number)]
         people[code]['born'] = possible_birth_date(people[code]['born'], played)
 
-    games, rows = [], []
+    games, rows, listed_games = [], [], {}
     for season, fiba_games, season_logs in seasons:
+        listed_games.update(fiba_games)
         days = {g['gameId']: g['gameDay'] for log in season_logs.values() for g in log}
         ours = build_games(season, fiba_games, days)
         games += ours.values()
@@ -350,7 +351,8 @@ def build(pages, cache_dir):
                       ignore_index=True)
     table = table.sort_values(['season', 'gamecode', 'home', 'player_id'], ascending=[True, True, False, True],
                               ignore_index=True)
-    return games, table, people
+    crowds = fiba_files.crowd_rows(listed_games, [(g['season'], g['gamecode'], g['fiba']) for g in games])
+    return games, table, people, crowds
 
 
 def main(argv=None):
@@ -359,11 +361,13 @@ def main(argv=None):
     ap.add_argument('--cache-dir', default='data_cache')
     args = ap.parse_args(argv)
     try:
-        games, rows, people = build(args.pages, args.cache_dir)
+        games, rows, people, crowds = build(args.pages, args.cache_dir)
     except ValueError as e:
         print(f'fetch_fiba_seasons: {e}\nnothing written', file=sys.stderr)
         return 1
-    fetch_suproleague.write(os.path.join(args.cache_dir, fiba_seasons.FOLDER), games, rows, people)
+    folder = os.path.join(args.cache_dir, fiba_seasons.FOLDER)
+    fetch_suproleague.write(folder, games, rows, people)
+    fiba_files.write_crowds(folder, crowds)
     new = sum(not p['known'] for p in people.values())
     print(f'{len(games)} games, {len(rows)} rows, {len(people)} players ({new} new)')
     return 0

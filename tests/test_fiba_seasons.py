@@ -16,6 +16,7 @@ import coach_pages
 import fetch_birth_dates
 import fetch_fiba_seasons
 import fetch_suproleague
+import fiba_files
 import fiba_seasons
 import page_data
 import player_games
@@ -804,3 +805,32 @@ def test_the_season_story_of_1999(loaded, club_rows):
     assert fact['text'].endswith('which lost in the round of 16.')
     fact, = season_story._the_final({**data, 'season': 1997, 'finals': {**finals, 1997: {**finals[1997], 'ot': 1}}})
     assert fact['text'] == 'It was the only final since 1991-92 that went to overtime.'
+
+
+def test_the_crowds(games):
+    crowds = fiba_seasons.crowds(CACHE)
+    assert list(crowds.columns) == ['season', 'gamecode', 'arena', 'city', 'crowd']
+    assert list(zip(crowds['season'], crowds['gamecode'])) == sorted((g['season'], g['gamecode']) for g in games)
+    assert (crowds['crowd'].dropna() > 0).all()             # a crowd of 0 is not known
+    final_four = {(g['season'], g['gamecode']) for g in games if g['phase'] == 'FF'}
+    outside = [key not in final_four for key in zip(crowds['season'], crowds['gamecode'])]
+    assert crowds.loc[outside, 'crowd'].notna().sum() == 1476
+
+
+def test_crowd_rows():
+    fiba = {7: {'venueName': "O'Hall", 'hostCity': 'Pau', 'spectators': 800},
+            8: {'venueName': None, 'hostCity': None, 'spectators': 0}}
+    out = fiba_files.crowd_rows(fiba, [(1991, 2, 8), (1991, 1, 7)])
+    assert out['gamecode'].tolist() == [1, 2]
+    assert out.iloc[0].tolist() == [1991, 1, "O'Hall", 'Pau', 800]
+    assert out.iloc[1][['arena', 'city', 'crowd']].isna().all()
+
+
+def test_crowds_without_the_file(tmp_path):
+    for _ in range(2):                                      # without the folder, then without the file
+        out = fiba_seasons.crowds(str(tmp_path))
+        assert out.empty and list(out.columns) == fiba_files.CROWD_COLUMNS
+        os.makedirs(tmp_path / 'fiba', exist_ok=True)
+    (tmp_path / 'fiba' / 'crowds.csv').write_text('season,gamecode\n1991,1\n', encoding='utf-8')
+    with pytest.raises(ValueError):
+        fiba_seasons.crowds(str(tmp_path))

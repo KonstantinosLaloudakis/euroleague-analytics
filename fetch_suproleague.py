@@ -4,8 +4,9 @@ refresh_all.py or CI.
     python fetch_suproleague.py --pages DIR      # reads saved pages, asks only for those not there, saves them
     python fetch_suproleague.py                  # asks for everything (one request every 1.5 seconds)
 
-Reads the game list, the player list and every player's page (his game log). It writes games.json, player_games.csv and
-people.json only when every check passes. FIBA's data goes into these files alone, never into the league's.
+Reads the game list, the player list and every player's page (his game log). It writes games.json, player_games.csv,
+people.json and crowds.csv only when every check passes. FIBA's data goes into these files alone, never into the
+league's.
 """
 import argparse
 import json
@@ -18,6 +19,7 @@ import urllib.request
 
 import pandas as pd
 
+import fiba_files
 import player_games
 import suproleague
 from fetch_birth_dates import FIXED
@@ -275,18 +277,19 @@ def check_rows(rows, games):
 
 
 def build(pages, cache_dir):
-    """(games, rows, people), checked."""
+    """(games, rows, people, crowds), checked."""
     games, players, logs = read_pages(pages)
     check_logs(players, logs)
     people, codes = build_people(players, logs, known_people(cache_dir))
-    games = build_games(games)
+    fiba_games, games = games, build_games(games)
     rows = build_rows(logs, games, codes, people)
     check_rows(rows, games)
-    return sorted(games.values(), key=lambda g: g['gamecode']), rows, people
+    crowds = fiba_files.crowd_rows(fiba_games, [(suproleague.SEASON, g['gamecode'], i) for i, g in games.items()])
+    return sorted(games.values(), key=lambda g: g['gamecode']), rows, people, crowds
 
 
 def write(folder, games, rows, people):
-    """The three files; a game and a person to a line."""
+    """games.json, player_games.csv and people.json; a game and a person to a line."""
     def line(x):
         return json.dumps(x, ensure_ascii=False)
 
@@ -305,11 +308,13 @@ def main(argv=None):
     ap.add_argument('--cache-dir', default='data_cache')
     args = ap.parse_args(argv)
     try:
-        games, rows, people = build(args.pages, args.cache_dir)
+        games, rows, people, crowds = build(args.pages, args.cache_dir)
     except ValueError as e:
         print(f'fetch_suproleague: {e}\nnothing written', file=sys.stderr)
         return 1
-    write(os.path.join(args.cache_dir, suproleague.FOLDER), games, rows, people)
+    folder = os.path.join(args.cache_dir, suproleague.FOLDER)
+    write(folder, games, rows, people)
+    fiba_files.write_crowds(folder, crowds)
     new = sum(not p['known'] for p in people.values())
     print(f'{len(games)} games, {len(rows)} rows, {len(people)} players ({new} new)')
     return 0

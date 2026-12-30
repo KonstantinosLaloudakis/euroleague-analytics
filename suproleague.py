@@ -68,6 +68,11 @@ def with_rows(pg, cache_dir):
     return pg if rows is None else pd.concat([pg, rows.drop(columns='ot')], ignore_index=True)
 
 
+def crowds(cache_dir):
+    """season, gamecode, arena, city and crowd of every game, as FIBA has them; empty without the folder or the file."""
+    return fiba_files.read_crowds(os.path.join(cache_dir, FOLDER))
+
+
 def standings(games):
     """{'RS': [{group, pos, code, w, l}, ...]} from the group games: by wins, then wins and point difference in the
     games among the tied clubs, then the difference in all games."""

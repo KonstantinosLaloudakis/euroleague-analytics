@@ -1,5 +1,6 @@
 """A folder of FIBA's data (games.json, player_games.csv, people.json): reading, shape checks and group tables, for
 `suproleague.py` and `fiba_seasons.py`. No network.
+crowds.csv beside them is read on its own.
 
 Without the folder `read` gives None; a folder with a file missing, unreadable or of another shape raises ValueError, so
 that half a season is never published.
@@ -16,6 +17,10 @@ WHOLE = ['season', 'gamecode', 'round', 'team_pts', 'opp_pts', 'pts', 'fg2m', 'f
 DTYPES = {**player_games.DTYPES, **dict.fromkeys(WHOLE, 'Int64'), 'starter': 'boolean'}
 
 PERSON_KEYS = {'fiba', 'name', 'born', 'known'}
+
+# crowds.csv: a file of its own beside the three, so that they stay as they are
+CROWD_COLUMNS = ['season', 'gamecode', 'arena', 'city', 'crowd']
+_CROWD_DTYPES = {'season': 'Int64', 'gamecode': 'Int64', 'arena': str, 'city': str, 'crowd': 'Int64'}
 
 
 def _json(path):
@@ -71,6 +76,35 @@ def read(folder, game_keys, game_id):
         named = ', '.join(' '.join(map(str, key)) for key in sorted(unknown))
         raise ValueError(f'{path}: rows of game(s) not in games.json: {named}')
     return out
+
+
+def crowd_rows(fiba_games, ours):
+    """The table of crowds.csv. `fiba_games`: FIBA's games by id; `ours`: (season, gamecode, FIBA's id) of the games. A
+    crowd of 0 is not known."""
+    rows = []
+    for season, gamecode, i in sorted(ours):
+        game = fiba_games[i]
+        rows.append([season, gamecode, game['venueName'], game['hostCity'], game['spectators'] or None])
+    table = pd.DataFrame(rows, columns=CROWD_COLUMNS)
+    return table.astype(dict.fromkeys(['season', 'gamecode', 'crowd'], 'Int64'))     # a name that is None stays empty
+
+
+def write_crowds(folder, table):
+    table.to_csv(os.path.join(folder, 'crowds.csv'), index=False, lineterminator='\n')
+
+
+def read_crowds(folder):
+    """The table of crowds.csv; empty without the folder or the file."""
+    path = os.path.join(folder, 'crowds.csv')
+    if not os.path.isfile(path):
+        return pd.DataFrame(columns=CROWD_COLUMNS).astype(_CROWD_DTYPES)
+    try:
+        table = pd.read_csv(path, dtype=_CROWD_DTYPES, keep_default_na=False, na_values=[''])
+    except (OSError, ValueError, TypeError) as e:
+        raise ValueError(f'{path}: {e}') from e
+    if list(table.columns) != CROWD_COLUMNS:
+        raise ValueError(f'{path}: other columns than fiba_files.CROWD_COLUMNS')
+    return table
 
 
 def with_ot(data, game_id):

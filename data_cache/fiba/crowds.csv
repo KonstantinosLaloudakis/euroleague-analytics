@@ -1,0 +1,1524 @@
+season,gamecode,arena,city,crowd
+1991,1,Yad Eliyahu Sport Palace,Tel Aviv,6500
+1991,2,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1991,3,Arena of Olympique d'Antibes,Antibes,2200
+1991,4,,Puerto Real,1500
+1991,5,Pavelo Municipal d'Esporta,Badalona,8200
+1991,6,Sporthal Arena,Deurne,3000
+1991,7,Nick Galis Hall,Thessaloniki,5000
+1991,8,Arena of Hans Verkerk,Den Helder,1500
+1991,9,Arena of SCJ Phonola,Castel Morrone,3500
+1991,10,,La Coruña,5000
+1991,11,Unibet Arena,Tallinn,3000
+1991,12,Arena of F.C. Barcelona,Barcelona,7540
+1991,13,Arena of Adecco,Milano,4158
+1991,14,Madrid Arena,Madrid,6000
+1991,15,,Fuen la Brada,1000
+1991,16,Wilhelm-Dopatka-Halle,Leverkusen,3000
+1991,17,Unibet Arena,Tallinn,2250
+1991,18,,Puerto Real,1300
+1991,19,Arena of F.C. Barcelona,Barcelona,7800
+1991,20,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1991,21,,Fuen la Brada,3000
+1991,22,Arena of Hans Verkerk,Den Helder,1500
+1991,23,Sporthal Arena,Deurne,2200
+1991,24,Pavelo Municipal d'Esporta,Badalona,8000
+1991,25,Yad Eliyahu Sport Palace,Tel Aviv,8500
+1991,26,Arena of Olympique d'Antibes,Antibes,4500
+1991,27,,La Coruña,7500
+1991,28,Arena of SCJ Phonola,Castel Morrone,4500
+1991,29,Pavelo Municipal d'Esporta,Badalona,10000
+1991,30,Nick Galis Hall,Thessaloniki,3000
+1991,31,Arena of Adecco,Milano,3500
+1991,32,Madrid Arena,Madrid,5200
+1991,33,,Puerto Real,1100
+1991,34,Arena of F.C. Barcelona,Barcelona,5240
+1991,35,Unipol Arena - Bologna,Casalecchio di Reno,5500
+1991,36,Arena of SCJ Phonola,Castel Morrone,3734
+1991,37,Arena of Hans Verkerk,Den Helder,1300
+1991,38,Wilhelm-Dopatka-Halle,Leverkusen,3100
+1991,39,Sporthal Arena,Deurne,2000
+1991,40,Madrid Arena,Madrid,7000
+1991,41,Arena of Olympique d'Antibes,Antibes,3000
+1991,42,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1991,43,,Puerto Real ESP,400
+1991,44,Unibet Arena,Tallinn,1900
+1991,45,Pavelo Municipal d'Esporta,Badalona,10000
+1991,46,Arena of Hans Verkerk,Den Helder,1500
+1991,47,,Fuen la Brada ESP,3600
+1991,48,Nick Galis Hall,Thessaloniki,4500
+1991,49,Arena of Olympique d'Antibes,Antibes,3200
+1991,50,Unipol Arena - Bologna,Casalecchio di Reno,7000
+1991,51,Arena of F.C. Barcelona,Barcelona,5650
+1991,52,,La Coruña ESP,4000
+1991,53,Sporthal Arena,Deurne,2000
+1991,54,Wilhelm-Dopatka-Halle,Leverkusen,3500
+1991,55,Arena of Adecco,Milano,2950
+1991,56,Nick Galis Hall,Thessaloniki,3500
+1991,57,Arena of SCJ Phonola,Castel Morrone,4000
+1991,58,,La Coruña ESP,5000
+1991,59,Arena of F.C. Barcelona,Barcelona,6000
+1991,60,Unibet Arena,Tallinn,1900
+1991,61,Madrid Arena,Madrid,11500
+1991,62,Arena of Adecco,Milano,3000
+1991,63,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1991,64,,Fuen la Brada ESP,2000
+1991,65,Yad Eliyahu Sport Palace,Tel Aviv,9000
+1991,66,Arena of Olympique d'Antibes,Antibes,4000
+1991,67,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1991,68,,Puerto Real ESP,3000
+1991,69,Pavelo Municipal d'Esporta,Badalona,10000
+1991,70,Nick Galis Hall,Thessaloniki,2500
+1991,71,Sporthal Arena,Deurne,1500
+1991,72,Arena of Hans Verkerk,Den Helder,1000
+1991,73,Arena of Olympique d'Antibes,Antibes,4600
+1991,74,,La Coruña ESP,4000
+1991,75,Arena of SCJ Phonola,Castel Morrone,3662
+1991,76,Unipol Arena - Bologna,Casalecchio di Reno,7000
+1991,77,Nick Galis Hall,Thessaloniki,3500
+1991,78,Arena of Adecco,Milano,6500
+1991,79,Madrid Arena,Madrid,6000
+1991,80,Wilhelm-Dopatka-Halle,Leverkusen,3200
+1991,81,Unibet Arena,Tallinn,1900
+1991,82,,Puerto Real ESP,560
+1991,83,Arena of F.C. Barcelona,Barcelona,8755
+1991,84,Unipol Arena - Bologna,Casalecchio di Reno,6500
+1991,85,,Fuen la Brada ESP,4000
+1991,86,Arena of Hans Verkerk,Den Helder,1500
+1991,87,Wilhelm-Dopatka-Halle,Leverkusen,5000
+1991,88,Sporthal Arena,Deurne,2000
+1991,89,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1991,90,Unibet Arena,Tallinn,2000
+1991,91,Arena of Olympique d'Antibes,Antibes,2000
+1991,92,,La Coruña ESP,3000
+1991,93,Pavelo Municipal d'Esporta,Badalona,6800
+1991,94,,Fuen la Brada ESP,2800
+1991,95,Nick Galis Hall,Thessaloniki,3000
+1991,96,Arena of Adecco,Milano,5000
+1991,97,,La Coruña,3500
+1991,98,Arena of F.C. Barcelona,Barcelona,8900
+1991,99,Unipol Arena - Bologna,Casalecchio di Reno,7000
+1991,100,Arena of SCJ Phonola,Castel Morrone,3484
+1991,101,Wilhelm-Dopatka-Halle,Leverkusen,5000
+1991,102,Sporthal Arena,Deurne,1800
+1991,103,Madrid Arena,Madrid,10500
+1991,104,Arena of Adecco,Milano,4000
+1991,105,Unibet Arena,Tallinn,1900
+1991,106,Madrid Arena,Madrid,4000
+1991,107,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1991,108,Arena of SCJ Phonola,Castel Morrone,2800
+1991,109,,Puerto Real,1000
+1991,110,Pavelo Municipal d'Esporta,Badalona,7800
+1991,111,Arena of Hans Verkerk,Den Helder,1000
+1991,112,,Fuen la Brada,2500
+1991,113,Aleksandar Nikolic Hall,Belgrade,3500
+1991,114,Arena of Adecco,Milano,5400
+1991,115,Drazen Petrovic Basketball Center,Zagreb,4500
+1991,116,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1991,117,Unipol Arena - Bologna,Casalecchio di Reno,5895
+1991,118,Arena of F.C. Barcelona,Barcelona,13560
+1991,119,Pavelo Municipal d'Esporta,Badalona,11000
+1991,120,Madrid Arena,Madrid,10000
+1991,121,Unipol Arena - Bologna,Casalecchio di Reno,6273
+1991,122,Madrid Arena,Madrid,12500
+1991,123,,,8000
+1991,124,,,8000
+1991,125,,,12000
+1991,126,,,12000
+1992,1,Jazine Arena,Zadar,3000
+1992,2,Palais des Sports de Pau,Pau,7000
+1992,3,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1992,4,Drazen Petrovic Basketball Center,Zagreb,6000
+1992,5,Adriatic Arena Pesaro,Pesaro,4400
+1992,6,Arena of Real Madrid Teka,Madrid,3000
+1992,7,Peace and Friendship Stadium,Piraeus,8000
+1992,8,Pavelo Municipal d'Esporta,Badalona,8400
+1992,9,PAOK Sports Arena,Thessaloniki,3000
+1992,10,Unipol Arena - Bologna,Casalecchio di Reno,6240
+1992,11,AGSM Forum,Treviso,6500
+1992,12,Wilhelm-Dopatka-Halle,Leverkusen,4500
+1992,13,Sporthal Arena,Deurne,2400
+1992,14,Madrid Arena,Madrid,7000
+1992,15,Palais des Sports de Pau,Pau,6000
+1992,16,Arena of Real Madrid Teka,Madrid,4000
+1992,17,Adriatic Arena Pesaro,Pesaro,5000
+1992,18,Palais des Sport de Beaublanc,Limoges,6000
+1992,19,Yad Eliyahu Sport Palace,Tel Aviv,7000
+1992,20,Sporthal Arena,Deurne,3000
+1992,21,Jazine Arena,Zadar,2500
+1992,22,Arena of Real Madrid Teka,Madrid,3000
+1992,23,Yad Eliyahu Sport Palace,Tel Aviv,7000
+1992,24,Drazen Petrovic Basketball Center,Zagreb,5500
+1992,25,Pavelo Municipal d'Esporta,Badalona,3500
+1992,26,Peace and Friendship Stadium,Piraeus,8000
+1992,27,AGSM Forum,Treviso,5000
+1992,28,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1992,29,Madrid Arena,Madrid,4200
+1992,30,Jazine Arena,Zadar,3500
+1992,31,Adriatic Arena Pesaro,Pesaro,4500
+1992,32,Unipol Arena - Bologna,Casalecchio di Reno,6070
+1992,33,Palais des Sport de Beaublanc,Limoges,5000
+1992,34,Arena of Real Madrid Teka,Madrid,2500
+1992,35,Wilhelm-Dopatka-Halle,Leverkusen,4500
+1992,36,Palais des Sports de Pau,Pau,7000
+1992,37,Yad Eliyahu Sport Palace,Tel Aviv,6000
+1992,38,Adriatic Arena Pesaro,Pesaro,4000
+1992,39,PAOK Sports Arena,Thessaloniki,6500
+1992,40,Arena of Real Madrid Teka,Madrid,11000
+1992,41,Sporthal Arena,Deurne,2500
+1992,42,Peace and Friendship Stadium,Piraeus,7000
+1992,43,Drazen Petrovic Basketball Center,Zagreb,4000
+1992,44,Madrid Arena,Madrid,6800
+1992,45,Palais des Sport de Beaublanc,Limoges,6000
+1992,46,Unipol Arena - Bologna,Casalecchio di Reno,5000
+1992,47,AGSM Forum,Treviso,3000
+1992,48,Peace and Friendship Stadium,Piraeus,6500
+1992,49,Madrid Arena,Madrid,4500
+1992,50,Pavelo Municipal d'Esporta,Badalona,6800
+1992,51,Unipol Arena - Bologna,Casalecchio di Reno,6258
+1992,52,PAOK Sports Arena,Thessaloniki,6000
+1992,53,Wilhelm-Dopatka-Halle,Leverkusen,5000
+1992,54,AGSM Forum,Treviso,3000
+1992,55,Sporthal Arena,Deurne,800
+1992,56,Palais des Sport de Beaublanc,Limoges,6500
+1992,57,Palais des Sports de Pau,Pau,7500
+1992,58,Drazen Petrovic Basketball Center,Zagreb,3200
+1992,59,Adriatic Arena Pesaro,Pesaro,4500
+1992,60,Arena of Real Madrid Teka,Madrid,11000
+1992,61,Peace and Friendship Stadium,Piraeus,8000
+1992,62,Jazine Arena,Zadar,1500
+1992,63,Drazen Petrovic Basketball Center,Zagreb,4000
+1992,64,Pavelo Municipal d'Esporta,Badalona,8000
+1992,65,Unipol Arena - Bologna,Casalecchio di Reno,6177
+1992,66,Peace and Friendship Stadium,Piraeus,1100
+1992,67,AGSM Forum,Treviso,4000
+1992,68,Wilhelm-Dopatka-Halle,Leverkusen,4500
+1992,69,Madrid Arena,Madrid,6200
+1992,70,Sporthal Arena,Deurne,2500
+1992,71,Palais des Sports de Pau,Pau,7000
+1992,72,Madrid Arena,Madrid,6200
+1992,73,,Zagreb,2000
+1992,74,PAOK Sports Arena,Thessaloniki,6000
+1992,75,Adriatic Arena Pesaro,Pesaro,4400
+1992,76,Palais des Sport de Beaublanc,Limoges,5500
+1992,77,Drazen Petrovic Basketball Center,Zagreb,5000
+1992,78,Palais des Sports de Pau,Pau,8000
+1992,79,Yad Eliyahu Sport Palace,Tel Aviv,4000
+1992,80,PAOK Sports Arena,Thessaloniki,6000
+1992,81,Sporthal Arena,Deurne,1300
+1992,82,,Patras,7000
+1992,83,AGSM Forum,Treviso,5000
+1992,84,Pavelo Municipal d'Esporta,Badalona,10900
+1992,85,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1992,86,Unipol Arena - Bologna,Casalecchio di Reno,7000
+1992,87,Palais des Sport de Beaublanc,Limoges,7000
+1992,88,Madrid Arena,Madrid,10000
+1992,89,,Zagreb,2000
+1992,90,AGSM Forum,Treviso,3100
+1992,91,,Zagreb,1500
+1992,92,Sporthal Arena,Deurne,2500
+1992,93,Yad Eliyahu Sport Palace,Tel Aviv,5000
+1992,94,Pavelo Municipal d'Esporta,Badalona,12500
+1992,95,PAOK Sports Arena,Thessaloniki,5300
+1992,96,Arena of Real Madrid Teka,Madrid,2500
+1992,97,Wilhelm-Dopatka-Halle,Leverkusen,4400
+1992,98,Palais des Sports de Pau,Pau,8000
+1992,99,Palais des Sports de Pau,Pau,8000
+1992,100,,Patras,4500
+1992,101,Unipol Arena - Bologna,Casalecchio di Reno,7000
+1992,102,Adriatic Arena Pesaro,Pesaro,5000
+1992,103,Palais des Sport de Beaublanc,Limoges,6500
+1992,104,PAOK Sports Arena,Thessaloniki,6000
+1992,105,Arena of Real Madrid Teka,Madrid,11500
+1992,106,AGSM Forum,Treviso,3500
+1992,107,Palais des Sport de Beaublanc,Limoges,6800
+1992,108,AGSM Forum,Treviso,4500
+1992,109,,,12000
+1992,110,,,15000
+1992,111,,,10000
+1992,112,,,7000
+1993,1,Telekom Center Athens,Athens,3000
+1993,2,Arena of F.C. Barcelona,Barcelona,6650
+1993,3,Arena of Real Madrid Teka,Madrid,4000
+1993,4,Wilhelm-Dopatka-Halle,Leverkusen,5000
+1993,5,Surrey Sports Park,Guildford,1800
+1993,6,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1993,7,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,4000
+1993,8,Mapooro Arena,Cucciago,3000
+1993,9,Sporthal Arena,Deurne,1600
+1993,10,Drazen Petrovic Basketball Center,Zagreb,4000
+1993,11,Pavelo Municipal d'Esporta,Badalona,6500
+1993,12,AGSM Forum,Treviso,3500
+1993,13,Palais des Sport de Beaublanc,Limoges,5000
+1993,14,Peace and Friendship Stadium,Piraeus,9000
+1993,15,Pavilhao Fidelidade,Lisbon,3000
+1993,16,Palais des Sports de Pau,Pau,5500
+1993,17,Sporthal Arena,Deurne,1800
+1993,18,Surrey Sports Park,Guildford,1700
+1993,19,Arena of Real Madrid Teka,Madrid,2500
+1993,20,Arena of F.C. Barcelona,Barcelona,4800
+1993,21,Pavelo Municipal d'Esporta,Badalona,6800
+1993,22,Mapooro Arena,Cucciago,1300
+1993,23,Unipol Arena - Bologna,Casalecchio di Reno,5805
+1993,24,Telekom Center Athens,Athens,2200
+1993,25,Arena of F.C. Barcelona,Barcelona,3250
+1993,26,Palais des Sport de Beaublanc,Limoges,6000
+1993,27,Telekom Center Athens,Athens,3000
+1993,28,Pavilhao Fidelidade,Lisbon,2000
+1993,29,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1993,30,AGSM Forum,Treviso,4000
+1993,31,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,10500
+1993,32,Drazen Petrovic Basketball Center,Zagreb,4500
+1993,33,Surrey Sports Park,Guildford,2000
+1993,34,Arena of Real Madrid Teka,Madrid,7000
+1993,35,Mapooro Arena,Cucciago,2500
+1993,36,Pavilhao Fidelidade,Lisbon,2000
+1993,37,Peace and Friendship Stadium,Piraeus,11000
+1993,38,Palais des Sport de Beaublanc,Limoges,5000
+1993,39,Palais des Sports de Pau,Pau,7000
+1993,40,Unipol Arena - Bologna,Casalecchio di Reno,6500
+1993,41,Arena of F.C. Barcelona,Barcelona,7000
+1993,42,Sporthal Arena,Deurne,1800
+1993,43,Surrey Sports Park,Guildford,1200
+1993,44,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1993,45,Telekom Center Athens,Athens,3000
+1993,46,Mapooro Arena,Cucciago,1744
+1993,47,Pavelo Municipal d'Esporta,Badalona,3800
+1993,48,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12500
+1993,49,Arena of Real Madrid Teka,Madrid,7000
+1993,50,Peace and Friendship Stadium,Piraeus,15000
+1993,51,AGSM Forum,Treviso,3500
+1993,52,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1993,53,Unipol Arena - Bologna,Casalecchio di Reno,5900
+1993,54,Palais des Sports de Pau,Pau,6000
+1993,55,Drazen Petrovic Basketball Center,Zagreb,5000
+1993,56,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,9000
+1993,57,Sporthal Arena,Deurne,1500
+1993,58,Pavilhao Fidelidade,Lisbon,3500
+1993,59,Pavelo Municipal d'Esporta,Badalona,4900
+1993,60,Palais des Sport de Beaublanc,Limoges,6300
+1993,61,AGSM Forum,Treviso,5500
+1993,62,Peace and Friendship Stadium,Piraeus,10500
+1993,63,Drazen Petrovic Basketball Center,Zagreb,5200
+1993,64,Palais des Sports de Pau,Pau,3700
+1993,65,Surrey Sports Park,Guildford,3000
+1993,66,Arena of F.C. Barcelona,Barcelona,4850
+1993,67,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1993,68,Arena of Real Madrid Teka,Madrid,5000
+1993,69,Telekom Center Athens,Athens,3000
+1993,70,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,13000
+1993,71,Unipol Arena - Bologna,Casalecchio di Reno,5788
+1993,72,Mapooro Arena,Cucciago,1000
+1993,73,Peace and Friendship Stadium,Piraeus,13500
+1993,74,Drazen Petrovic Basketball Center,Zagreb,5200
+1993,75,Wilhelm-Dopatka-Halle,Leverkusen,4500
+1993,76,AGSM Forum,Treviso,4000
+1993,77,Palais des Sport de Beaublanc,Limoges,4000
+1993,78,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,15000
+1993,79,Pavilhao Fidelidade,Lisbon,2500
+1993,80,Palais des Sports de Pau,Pau,4500
+1993,81,Sporthal Arena,Deurne,2000
+1993,82,Peace and Friendship Stadium,Piraeus,
+1993,83,Arena of Real Madrid Teka,Madrid,8500
+1993,84,Surrey Sports Park,Guildford,850
+1993,85,Pavelo Municipal d'Esporta,Badalona,5500
+1993,86,Mapooro Arena,Cucciago,1249
+1993,87,Palais des Sports de Pau,Pau,4500
+1993,88,Unipol Arena - Bologna,Casalecchio di Reno,5751
+1993,89,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1993,90,Telekom Center Athens,Athens,3000
+1993,91,Arena of F.C. Barcelona,Barcelona,2700
+1993,92,Sporthal Arena,Deurne,2200
+1993,93,AGSM Forum,Treviso,5000
+1993,94,Pavelo Municipal d'Esporta,Badalona,4500
+1993,95,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,13000
+1993,96,Drazen Petrovic Basketball Center,Zagreb,5200
+1993,97,Peace and Friendship Stadium,Piraeus,14500
+1993,98,Palais des Sport de Beaublanc,Limoges,7000
+1993,99,Pavilhao Fidelidade,Lisbon,2000
+1993,100,Arena of Real Madrid Teka,Madrid,4800
+1993,101,AGSM Forum,Treviso,3500
+1993,102,Palais des Sports de Pau,Pau,5500
+1993,103,Unipol Arena - Bologna,Casalecchio di Reno,5757
+1993,104,Drazen Petrovic Basketball Center,Zagreb,5200
+1993,105,Palais des Sport de Beaublanc,Limoges,7500
+1993,106,Sporthal Arena,Deurne,2500
+1993,107,Arena of F.C. Barcelona,Barcelona,13850
+1993,108,Surrey Sports Park,Guildford,1250
+1993,109,Telekom Center Athens,Athens,3000
+1993,110,Pavilhao Fidelidade,Lisbon,1300
+1993,111,Mapooro Arena,Cucciago,894
+1993,112,Pavelo Municipal d'Esporta,Badalona,8800
+1993,113,Pavelo Municipal d'Esporta,Badalona,9500
+1993,114,Unipol Arena - Bologna,Casalecchio di Reno,5000
+1993,115,Arena of F.C. Barcelona,Barcelona,10700
+1993,116,Palais des Sport de Beaublanc,Limoges,7000
+1993,117,Peace and Friendship Stadium,Piraeus,15000
+1993,118,Arena of Real Madrid Teka,Madrid,10200
+1993,119,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,14000
+1993,120,Telekom Center Athens,Athens,3000
+1993,121,Peace and Friendship Stadium,Piraeus,15000
+1993,122,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,14000
+1993,123,Telekom Center Athens,Athens,3000
+1993,124,,,
+1993,125,,,
+1993,126,,,
+1993,127,,,
+1994,1,Tivoli Arena,Ljubljana,4000
+1994,2,Adriatic Arena Pesaro,Pesaro,4400
+1994,3,CSKA Sport Hall,Moscow,3100
+1994,4,Yad Eliyahu Sport Palace,Tel Aviv,7500
+1994,5,Drazen Petrovic Basketball Center,Zagreb,5500
+1994,6,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7500
+1994,7,Unipol Arena - Bologna,Casalecchio di Reno,5785
+1994,8,Arena of F.C. Barcelona,Barcelona,8715
+1994,9,PAOK Sports Arena,Thessaloniki,4000
+1994,10,Peace and Friendship Stadium,Piraeus,11000
+1994,11,Palais des Sport de Beaublanc,Limoges,5500
+1994,12,Pavilhao Fidelidade,Lisbon,2000
+1994,13,Arena of Real Madrid Teka,Madrid,3500
+1994,14,Telekom Center Athens,Athens,1000
+1994,15,Pavelo Municipal d'Esporta,Badalona,5500
+1994,16,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1994,17,Drazen Petrovic Basketball Center,Zagreb,5200
+1994,18,PAOK Sports Arena,Thessaloniki,2500
+1994,19,CSKA Sport Hall,Moscow,4200
+1994,20,Adriatic Arena Pesaro,Pesaro,4400
+1994,21,Yad Eliyahu Sport Palace,Tel Aviv,5500
+1994,22,Pavelo Municipal d'Esporta,Badalona,6000
+1994,23,Arena of F.C. Barcelona,Barcelona,7150
+1994,24,Wilhelm-Dopatka-Halle,Leverkusen,4600
+1994,25,Tivoli Arena,Ljubljana,4000
+1994,26,Drazen Petrovic Basketball Center,Zagreb,5200
+1994,27,Adriatic Arena Pesaro,Pesaro,4400
+1994,28,Pavilhao Fidelidade,Lisbon,800
+1994,29,Arena of Real Madrid Teka,Madrid,4800
+1994,30,Unipol Arena - Bologna,Casalecchio di Reno,5700
+1994,31,Peace and Friendship Stadium,Piraeus,14500
+1994,32,Palais des Sport de Beaublanc,Limoges,4800
+1994,33,Yad Eliyahu Sport Palace,Tel Aviv,4500
+1994,34,Telekom Center Athens,Athens,3000
+1994,35,CSKA Sport Hall,Moscow,3500
+1994,36,Arena of Real Madrid Teka,Madrid,3500
+1994,37,Arena of F.C. Barcelona,Barcelona,7800
+1994,38,Wilhelm-Dopatka-Halle,Leverkusen,2800
+1994,39,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,8000
+1994,40,Palais des Sport de Beaublanc,Limoges,6000
+1994,41,Tivoli Arena,Ljubljana,4000
+1994,42,PAOK Sports Arena,Thessaloniki,5500
+1994,43,Pavelo Municipal d'Esporta,Badalona,4800
+1994,44,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1994,45,Adriatic Arena Pesaro,Pesaro,4400
+1994,46,Drazen Petrovic Basketball Center,Zagreb,6000
+1994,47,Arena of F.C. Barcelona,Barcelona,3200
+1994,48,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1994,49,Adriatic Arena Pesaro,Pesaro,4400
+1994,50,Peace and Friendship Stadium,Piraeus,15000
+1994,51,CSKA Sport Hall,Moscow,4000
+1994,52,Telekom Center Athens,Athens,3000
+1994,53,Pavilhao Fidelidade,Lisbon,2500
+1994,54,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,6500
+1994,55,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1994,56,Unipol Arena - Bologna,Casalecchio di Reno,5600
+1994,57,Arena of Real Madrid Teka,Madrid,1500
+1994,58,Telekom Center Athens,Athens,3500
+1994,59,Pavilhao Fidelidade,Lisbon,1500
+1994,60,PAOK Sports Arena,Thessaloniki,3500
+1994,61,Palais des Sport de Beaublanc,Limoges,5500
+1994,62,Peace and Friendship Stadium,Piraeus,14900
+1994,63,Wilhelm-Dopatka-Halle,Leverkusen,3500
+1994,64,Pavelo Municipal d'Esporta,Badalona,4100
+1994,65,Tivoli Arena,Ljubljana,2500
+1994,66,Adriatic Arena Pesaro,Pesaro,4400
+1994,67,CSKA Sport Hall,Moscow,4000
+1994,68,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1994,69,Drazen Petrovic Basketball Center,Zagreb,5200
+1994,70,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1994,71,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,15500
+1994,72,Arena of F.C. Barcelona,Barcelona,5800
+1994,73,Tivoli Arena,Ljubljana,4000
+1994,74,Telekom Center Athens,Athens,3500
+1994,75,Pavilhao Fidelidade,Lisbon,1500
+1994,76,Arena of Real Madrid Teka,Madrid,4000
+1994,77,Unipol Arena - Bologna,Casalecchio di Reno,5880
+1994,78,Peace and Friendship Stadium,Piraeus,13500
+1994,79,Palais des Sport de Beaublanc,Limoges,7000
+1994,80,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,16000
+1994,81,PAOK Sports Arena,Thessaloniki,2000
+1994,82,Telekom Center Athens,Athens,2500
+1994,83,Yad Eliyahu Sport Palace,Tel Aviv,9500
+1994,84,CSKA Sport Hall,Moscow,5500
+1994,85,Pavelo Municipal d'Esporta,Badalona,3800
+1994,86,Arena of F.C. Barcelona,Barcelona,7800
+1994,87,Wilhelm-Dopatka-Halle,Leverkusen,4500
+1994,88,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,15500
+1994,89,PAOK Sports Arena,Thessaloniki,5000
+1994,90,Adriatic Arena Pesaro,Pesaro,4400
+1994,91,Pavelo Municipal d'Esporta,Badalona,5400
+1994,92,Tivoli Arena,Ljubljana,3000
+1994,93,Pavilhao Fidelidade,Lisbon,3000
+1994,94,Drazen Petrovic Basketball Center,Zagreb,5400
+1994,95,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1994,96,Peace and Friendship Stadium,Piraeus,15600
+1994,97,Telekom Center Athens,Athens,2500
+1994,98,CSKA Sport Hall,Moscow,5500
+1994,99,Arena of Real Madrid Teka,Madrid,7000
+1994,100,Pavilhao Fidelidade,Lisbon,1500
+1994,101,Wilhelm-Dopatka-Halle,Leverkusen,3500
+1994,102,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,15000
+1994,103,Palais des Sport de Beaublanc,Limoges,5500
+1994,104,Peace and Friendship Stadium,Piraeus,15407
+1994,105,Tivoli Arena,Ljubljana,2500
+1994,106,PAOK Sports Arena,Thessaloniki,4500
+1994,107,Arena of Real Madrid Teka,Madrid,9000
+1994,108,Yad Eliyahu Sport Palace,Tel Aviv,3000
+1994,109,Drazen Petrovic Basketball Center,Zagreb,5200
+1994,110,Palais des Sport de Beaublanc,Limoges,6000
+1994,111,Arena of F.C. Barcelona,Barcelona,7600
+1994,112,Pavelo Municipal d'Esporta,Badalona,3500
+1994,113,Unipol Arena - Bologna,Casalecchio di Reno,6000
+1994,114,Drazen Petrovic Basketball Center,Zagreb,6000
+1994,115,Adriatic Arena Pesaro,Pesaro,4400
+1994,116,CSKA Sport Hall,Moscow,4300
+1994,117,Telekom Center Athens,Athens,3000
+1994,118,Arena of Real Madrid Teka,Madrid,12000
+1994,119,Palais des Sport de Beaublanc,Limoges,7500
+1994,120,Peace and Friendship Stadium,Piraeus,15000
+1994,121,Telekom Center Athens,Athens,3000
+1994,122,Palais des Sport de Beaublanc,Limoges,6500
+1994,123,Peace and Friendship Stadium,Piraeus,15000
+1994,124,,,11000
+1994,125,,,11000
+1994,126,,,11000
+1994,127,,,11000
+1995,1,Pavilhao Fidelidade,Lisbon,1500
+1995,2,Peace and Friendship Stadium,Piraeus,11500
+1995,3,Wilhelm-Dopatka-Halle,Leverkusen,2500
+1995,4,Atatürk Spor Salonu,Istanbul,11000
+1995,5,Arena of Olympique d'Antibes,Antibes,3000
+1995,6,Yad Eliyahu Sport Palace,Tel Aviv,9500
+1995,7,Telekom Center Athens,Athens,9000
+1995,8,Unipol Arena - Bologna,Casalecchio di Reno,6752
+1995,9,Ivanofio,Thessaloniki,2500
+1995,10,CSKA Sport Hall,Moscow,4500
+1995,11,AGSM Forum,Treviso,2500
+1995,12,Palacio Municipal,Malaga,5000
+1995,13,Arena of Real Madrid Teka,Madrid,7000
+1995,14,Palais des Sports de Pau,Pau,6500
+1995,15,Arena of F.C. Barcelona,Barcelona,7800
+1995,16,Drazen Petrovic Basketball Center,Zagreb,5000
+1995,17,Telekom Center Athens,Athens,9000
+1995,18,Palacio Municipal,Malaga,5000
+1995,19,Arena of Olympique d'Antibes,Antibes,2500
+1995,20,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1995,21,Peace and Friendship Stadium,Piraeus,10600
+1995,22,Arena of F.C. Barcelona,Barcelona,7200
+1995,23,Unipol Arena - Bologna,Casalecchio di Reno,5200
+1995,24,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1995,25,Peace and Friendship Stadium,Piraeus,11000
+1995,26,CSKA Sport Hall,Moscow,4000
+1995,27,Atatürk Spor Salonu,Istanbul,9000
+1995,28,AGSM Forum,Treviso,3000
+1995,29,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1995,30,Pavilhao Fidelidade,Lisbon,2500
+1995,31,Arena of Real Madrid Teka,Madrid,8500
+1995,32,Palais des Sports de Pau,Pau,8000
+1995,33,Ivanofio,Thessaloniki,2000
+1995,34,Telekom Center Athens,Athens,4000
+1995,35,Arena of Olympique d'Antibes,Antibes,4500
+1995,36,Wilhelm-Dopatka-Halle,Leverkusen,4000
+1995,37,AGSM Forum,Treviso,3000
+1995,38,Unipol Arena - Bologna,Casalecchio di Reno,5000
+1995,39,Drazen Petrovic Basketball Center,Zagreb,5000
+1995,40,Palais des Sports de Pau,Pau,8000
+1995,41,Peace and Friendship Stadium,Piraeus,11640
+1995,42,Arena of F.C. Barcelona,Barcelona,4000
+1995,43,Arena of Olympique d'Antibes,Antibes,1900
+1995,44,Palacio Municipal,Malaga,5000
+1995,45,Atatürk Spor Salonu,Istanbul,9000
+1995,46,Yad Eliyahu Sport Palace,Tel Aviv,9500
+1995,47,Unipol Arena - Bologna,Casalecchio di Reno,5700
+1995,48,Pavilhao Fidelidade,Lisbon,2500
+1995,49,Ivanofio,Thessaloniki,2500
+1995,50,Arena of Real Madrid Teka,Madrid,7500
+1995,51,Pavilhao Fidelidade,Lisbon,2500
+1995,52,Wilhelm-Dopatka-Halle,Leverkusen,3500
+1995,53,CSKA Sport Hall,Moscow,2500
+1995,54,Atatürk Spor Salonu,Istanbul,7500
+1995,55,Telekom Center Athens,Athens,10000
+1995,56,Drazen Petrovic Basketball Center,Zagreb,5000
+1995,57,Ivanofio,Thessaloniki,2000
+1995,58,AGSM Forum,Treviso,4200
+1995,59,CSKA Sport Hall,Moscow,2600
+1995,60,Palacio Municipal,Malaga,5000
+1995,61,Palais des Sports de Pau,Pau,7500
+1995,62,Arena of Real Madrid Teka,Madrid,11500
+1995,63,Drazen Petrovic Basketball Center,Zagreb,5200
+1995,64,Arena of F.C. Barcelona,Barcelona,7500
+1995,65,Pavilhao Fidelidade,Lisbon,1450
+1995,66,Telekom Center Athens,Athens,15000
+1995,67,Peace and Friendship Stadium,Piraeus,15000
+1995,68,Atatürk Spor Salonu,Istanbul,9500
+1995,69,Wilhelm-Dopatka-Halle,Leverkusen,2500
+1995,70,Arena of Olympique d'Antibes,Antibes,1500
+1995,71,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1995,72,Unipol Arena - Bologna,Casalecchio di Reno,5500
+1995,73,Ivanofio,Thessaloniki,1600
+1995,74,Arena of Real Madrid Teka,Madrid,12000
+1995,75,Atatürk Spor Salonu,Istanbul,12000
+1995,76,CSKA Sport Hall,Moscow,4100
+1995,77,AGSM Forum,Treviso,3000
+1995,78,Pavilhao Fidelidade,Lisbon,2500
+1995,79,Palais des Sports de Pau,Pau,7600
+1995,80,Drazen Petrovic Basketball Center,Zagreb,5200
+1995,81,Palacio Municipal,Malaga,5000
+1995,82,Ivanofio,Thessaloniki,1500
+1995,83,Arena of Olympique d'Antibes,Antibes,3200
+1995,84,Wilhelm-Dopatka-Halle,Leverkusen,3500
+1995,85,Arena of F.C. Barcelona,Barcelona,6000
+1995,86,Unipol Arena - Bologna,Casalecchio di Reno,5700
+1995,87,Drazen Petrovic Basketball Center,Zagreb,5200
+1995,88,Telekom Center Athens,Athens,11000
+1995,89,Palacio Municipal,Malaga,5000
+1995,90,Pavilhao Fidelidade,Lisbon,2600
+1995,91,Peace and Friendship Stadium,Piraeus,15000
+1995,92,Atatürk Spor Salonu,Istanbul,9500
+1995,93,CSKA Sport Hall,Moscow,4000
+1995,94,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1995,95,Arena of F.C. Barcelona,Barcelona,7000
+1995,96,Arena of Real Madrid Teka,Madrid,1500
+1995,97,Ivanofio,Thessaloniki,2000
+1995,98,Palais des Sports de Pau,Pau,8500
+1995,99,Wilhelm-Dopatka-Halle,Leverkusen,1500
+1995,100,AGSM Forum,Treviso,2700
+1995,101,CSKA Sport Hall,Moscow,4200
+1995,102,Drazen Petrovic Basketball Center,Zagreb,5200
+1995,103,Telekom Center Athens,Athens,
+1995,104,Arena of Real Madrid Teka,Madrid,2000
+1995,105,Peace and Friendship Stadium,Piraeus,13700
+1995,106,Arena of F.C. Barcelona,Barcelona,6000
+1995,107,AGSM Forum,Treviso,3000
+1995,108,Arena of Olympique d'Antibes,Antibes,2000
+1995,109,Palacio Municipal,Malaga,5000
+1995,110,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1995,111,Palais des Sports de Pau,Pau,8500
+1995,112,Unipol Arena - Bologna,Casalecchio di Reno,5700
+1995,113,Palais des Sports de Pau,Pau,8500
+1995,114,Telekom Center Athens,Athens,18000
+1995,115,Atatürk Spor Salonu,Istanbul,13000
+1995,116,Peace and Friendship Stadium,Piraeus,15500
+1995,117,CSKA Sport Hall,Moscow,5000
+1995,118,AGSM Forum,Treviso,5000
+1995,119,Arena of F.C. Barcelona,Barcelona,7200
+1995,120,Arena of Real Madrid Teka,Madrid,10500
+1995,121,CSKA Sport Hall,Moscow,5000
+1995,122,AGSM Forum,Treviso,5900
+1995,123,Arena of Real Madrid Teka,Madrid,12000
+1995,124,,,12500
+1995,125,,,11000
+1995,126,,,10500
+1995,127,,,12500
+1996,1,Telekom Center Athens,Athens,3000
+1996,2,Arena of Split Croatia Insurance,Split,2000
+1996,3,Pabellón Municipal San Pablo de Sevilla,Sevilla,4500
+1996,4,Hellenicon Olympic Complex,Athens,1200
+1996,5,Palais des Sport de Beaublanc,Limoges,3500
+1996,6,Atatürk Spor Salonu,Istanbul,6000
+1996,7,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,8,PalaDozza,Bologna,4500
+1996,9,Peace and Friendship Stadium,Piraeus,8000
+1996,10,Wilhelm-Dopatka-Halle,Leverkusen,1500
+1996,11,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,6000
+1996,12,DYNAMO (1),Moscow,2500
+1996,13,Tivoli Arena,Ljubljana,3000
+1996,14,Arena of F.C. Barcelona,Barcelona,7800
+1996,15,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,16,Atatürk Spor Salonu,Istanbul,6000
+1996,17,Palais des Sport de Beaublanc,Limoges,4000
+1996,18,Arena of Region Wallonne,Charleroi,2600
+1996,19,Max-Schmeling-Halle,Berlin,7500
+1996,20,Peace and Friendship Stadium,Piraeus,7000
+1996,21,Arena of Split Croatia Insurance,Split,1000
+1996,22,Aleksandar Nikolic Hall,Belgrade,3500
+1996,23,DYNAMO (1),Moscow,1500
+1996,24,Palais des Sports de Pau,Pau,6000
+1996,25,Hellenicon Olympic Complex,Athens,1831
+1996,26,Tivoli Arena,Ljubljana,4500
+1996,27,Telekom Center Athens,Athens,3500
+1996,28,CSKA Sport Hall,Moscow,3000
+1996,29,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,30,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,31,Arena of Region Wallonne,Charleroi,4000
+1996,32,Madrid Arena,Madrid,4000
+1996,33,Wilhelm-Dopatka-Halle,Leverkusen,2000
+1996,34,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,8500
+1996,35,Aleksandar Nikolic Hall,Belgrade,4500
+1996,36,Unipol Arena - Bologna,Casalecchio di Reno,5405
+1996,37,PalaDozza,Bologna,2500
+1996,38,Arena of F.C. Barcelona,Barcelona,4000
+1996,39,Telekom Center Athens,Athens,4500
+1996,40,Astroballe,Villeurbanne,3500
+1996,41,Pabellón Municipal San Pablo de Sevilla,Sevilla,3800
+1996,42,Arena of Adecco,Milano,
+1996,43,Palais des Sport de Beaublanc,Limoges,4000
+1996,44,Hellenicon Olympic Complex,Athens,2500
+1996,45,Peace and Friendship Stadium,Piraeus,
+1996,46,Madrid Arena,Madrid,3800
+1996,47,Palais des Sports de Pau,Pau,6000
+1996,48,Unipol Arena - Bologna,Casalecchio di Reno,
+1996,49,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,50,Max-Schmeling-Halle,Berlin,5431
+1996,51,Arena of F.C. Barcelona,Barcelona,3800
+1996,52,DYNAMO (1),Moscow,2000
+1996,53,CSKA Sport Hall,Moscow,3200
+1996,54,Arena of Adecco,Milano,2658
+1996,55,Atatürk Spor Salonu,Istanbul,10000
+1996,56,Peace and Friendship Stadium,Piraeus,8000
+1996,57,Wilhelm-Dopatka-Halle,Leverkusen,3000
+1996,58,Arena of Split Croatia Insurance,Split,3500
+1996,59,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2500
+1996,60,Palais des Sports de Pau,Pau,6500
+1996,61,Arena of Adecco,Milano,
+1996,62,Max-Schmeling-Halle,Berlin,8500
+1996,63,Tivoli Arena,Ljubljana,4500
+1996,64,Arena of F.C. Barcelona,Barcelona,4500
+1996,65,CSKA Sport Hall,Moscow,4000
+1996,66,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,67,Madrid Arena,Madrid,4000
+1996,68,Arena of Region Wallonne,Charleroi,3000
+1996,69,Astroballe,Villeurbanne,2700
+1996,70,Unipol Arena - Bologna,Casalecchio di Reno,5585
+1996,71,Aleksandar Nikolic Hall,Belgrade,8000
+1996,72,Palais des Sports de Pau,Pau,7000
+1996,73,PalaDozza,Bologna,6000
+1996,74,Telekom Center Athens,Athens,12000
+1996,75,Pabellón Municipal San Pablo de Sevilla,Sevilla,3500
+1996,76,CSKA Sport Hall,Moscow,4500
+1996,77,Hellenicon Olympic Complex,Athens,2000
+1996,78,Arena of Adecco,Milano,3000
+1996,79,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,80,Madrid Arena,Madrid,4000
+1996,81,Wilhelm-Dopatka-Halle,Leverkusen,1300
+1996,82,Astroballe,Villeurbanne,3711
+1996,83,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7000
+1996,84,Unipol Arena - Bologna,Casalecchio di Reno,5534
+1996,85,Arena of F.C. Barcelona,Barcelona,5400
+1996,86,Astroballe,Villeurbanne,3800
+1996,87,Atatürk Spor Salonu,Istanbul,7000
+1996,88,Arena of Adecco,Milano,4000
+1996,89,Palais des Sport de Beaublanc,Limoges,3500
+1996,90,Max-Schmeling-Halle,Berlin,8500
+1996,91,Peace and Friendship Stadium,Piraeus,7000
+1996,92,PalaDozza,Bologna,4435
+1996,93,Arena of Split Croatia Insurance,Split,3500
+1996,94,DYNAMO (1),Moscow,2500
+1996,95,Palais des Sports de Pau,Pau,7800
+1996,96,Pabellón Municipal San Pablo de Sevilla,Sevilla,4900
+1996,97,CSKA Sport Hall,Moscow,4600
+1996,98,Max-Schmeling-Halle,Berlin,8500
+1996,99,Arena of Split Croatia Insurance,Split,3500
+1996,100,Tivoli Arena,Ljubljana,4500
+1996,101,Atatürk Spor Salonu,Istanbul,10000
+1996,102,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,103,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,104,Arena of Region Wallonne,Charleroi,3500
+1996,105,Wilhelm-Dopatka-Halle,Leverkusen,1500
+1996,106,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12000
+1996,107,DYNAMO (1),Moscow,500
+1996,108,Aleksandar Nikolic Hall,Belgrade,6500
+1996,109,PalaDozza,Bologna,4500
+1996,110,Telekom Center Athens,Athens,5000
+1996,111,Tivoli Arena,Ljubljana,3500
+1996,112,Palais des Sport de Beaublanc,Limoges,4000
+1996,113,Hellenicon Olympic Complex,Athens,1500
+1996,114,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,115,Madrid Arena,Madrid,7000
+1996,116,Arena of Region Wallonne,Charleroi,2000
+1996,117,Astroballe,Villeurbanne,6800
+1996,118,Pabellón Municipal San Pablo de Sevilla,Sevilla,2000
+1996,119,Unipol Arena - Bologna,Casalecchio di Reno,5700
+1996,120,Aleksandar Nikolic Hall,Belgrade,4000
+1996,121,Pabellón Municipal San Pablo de Sevilla,Sevilla,2000
+1996,122,Palais des Sports de Pau,Pau,6800
+1996,123,Wilhelm-Dopatka-Halle,Leverkusen,2000
+1996,124,Arena of Region Wallonne,Charleroi,2000
+1996,125,Peace and Friendship Stadium,Piraeus,8000
+1996,126,Max-Schmeling-Halle,Berlin,8500
+1996,127,Hellenicon Olympic Complex,Athens,1000
+1996,128,Palais des Sport de Beaublanc,Limoges,4000
+1996,129,Atatürk Spor Salonu,Istanbul,6000
+1996,130,DYNAMO (1),Moscow,1800
+1996,131,,Pesaro,600
+1996,132,Arena of F.C. Barcelona,Barcelona,7000
+1996,133,Telekom Center Athens,Athens,5000
+1996,134,Tivoli Arena,Ljubljana,4000
+1996,135,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,5500
+1996,136,Aleksandar Nikolic Hall,Belgrade,8000
+1996,137,Unipol Arena - Bologna,Casalecchio di Reno,5250
+1996,138,Arena of Adecco,Milano,4200
+1996,139,CSKA Sport Hall,Moscow,3000
+1996,140,Yad Eliyahu Sport Palace,Tel Aviv,9000
+1996,141,PalaDozza,Bologna,5000
+1996,142,Madrid Arena,Madrid,3500
+1996,143,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,144,Astroballe,Villeurbanne,4500
+1996,145,Arena of Region Wallonne,Charleroi,3000
+1996,146,Palais des Sports de Pau,Pau,7800
+1996,147,DYNAMO (1),Moscow,2000
+1996,148,Pabellón Municipal San Pablo de Sevilla,Sevilla,3500
+1996,149,Arena of F.C. Barcelona,Barcelona,7200
+1996,150,Max-Schmeling-Halle,Berlin,8500
+1996,151,Peace and Friendship Stadium,Piraeus,9000
+1996,152,PalaDozza,Bologna,4312
+1996,153,Hellenicon Olympic Complex,Athens,1000
+1996,154,Palais des Sport de Beaublanc,Limoges,4000
+1996,155,Wilhelm-Dopatka-Halle,Leverkusen,1200
+1996,156,Arena of Split Croatia Insurance,Split,3000
+1996,157,PalaDozza,Bologna,4334
+1996,158,Astroballe,Villeurbanne,5600
+1996,159,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,4000
+1996,160,Arena of Adecco,Milano,2500
+1996,161,CSKA Sport Hall,Moscow,4500
+1996,162,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,163,Madrid Arena,Madrid,2800
+1996,164,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,165,Telekom Center Athens,Athens,6500
+1996,166,Tivoli Arena,Ljubljana,4500
+1996,167,,Thessaloniki,3500
+1996,168,Unipol Arena - Bologna,Casalecchio di Reno,5650
+1996,169,Pabellón Municipal San Pablo de Sevilla,Sevilla,6600
+1996,170,Palais des Sports de Pau,Pau,7200
+1996,171,Arena of Split Croatia Insurance,Split,3500
+1996,172,Arena of F.C. Barcelona,Barcelona,7700
+1996,173,Peace and Friendship Stadium,Piraeus,12000
+1996,174,Max-Schmeling-Halle,Berlin,8500
+1996,175,Arena of Region Wallonne,Charleroi,4000
+1996,176,Palais des Sport de Beaublanc,Limoges,6000
+1996,177,Atatürk Spor Salonu,Istanbul,4000
+1996,178,Hellenicon Olympic Complex,Athens,800
+1996,179,DYNAMO (1),Moscow,3000
+1996,180,Wilhelm-Dopatka-Halle,Leverkusen,500
+1996,181,Telekom Center Athens,Athens,5000
+1996,182,Tivoli Arena,Ljubljana,2300
+1996,183,Astroballe,Villeurbanne,6000
+1996,184,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,6000
+1996,185,Arena of Adecco,Milano,2500
+1996,186,CSKA Sport Hall,Moscow,2500
+1996,187,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,188,Atatürk Spor Salonu,Istanbul,5000
+1996,189,Madrid Arena,Madrid,2900
+1996,190,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,191,Aleksandar Nikolic Hall,Belgrade,5000
+1996,192,Unipol Arena - Bologna,Casalecchio di Reno,5650
+1996,193,PalaDozza,Bologna,5000
+1996,194,Astroballe,Villeurbanne,5000
+1996,195,Arena of Adecco,Milano,5000
+1996,196,Max-Schmeling-Halle,Berlin,9000
+1996,197,Aleksandar Nikolic Hall,Belgrade,6000
+1996,198,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,10500
+1996,199,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,200,Telekom Center Athens,Athens,11000
+1996,201,Unipol Arena - Bologna,Casalecchio di Reno,5550
+1996,202,Arena of F.C. Barcelona,Barcelona,7800
+1996,203,Peace and Friendship Stadium,Piraeus,15000
+1996,204,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1996,205,Pabellón Municipal San Pablo de Sevilla,Sevilla,5100
+1996,206,Tivoli Arena,Ljubljana,4500
+1996,207,Madrid Arena,Madrid,3500
+1996,208,Palais des Sport de Beaublanc,Limoges,6000
+1996,209,Arena of Adecco,Milano,5400
+1996,210,Aleksandar Nikolic Hall,Belgrade,7000
+1996,211,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12000
+1996,212,Drazen Petrovic Basketball Center,Zagreb,5200
+1996,213,Astroballe,Villeurbanne,3726
+1996,214,Arena of Adecco,Milano,4100
+1996,215,PalaDozza,Bologna,7655
+1996,216,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12000
+1996,217,Telekom Center Athens,Athens,18000
+1996,218,Tivoli Arena,Ljubljana,4500
+1996,219,Arena of F.C. Barcelona,Barcelona,7000
+1996,220,Astroballe,Villeurbanne,
+1996,221,Peace and Friendship Stadium,Piraeus,17032
+1996,222,Arena of Adecco,Milano,4600
+1996,223,PalaDozza,Bologna,7666
+1996,224,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12000
+1996,225,,,11700
+1996,226,,,11700
+1996,227,,,12500
+1996,228,,,12500
+1997,1,Arena of Split Croatia Insurance,Split,2500
+1997,2,PalaDozza,Bologna,5023
+1997,3,CSKA Sport Hall,Moscow,3000
+1997,4,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,5000
+1997,5,Yad Eliyahu Sport Palace,Tel Aviv,8500
+1997,6,Arena of FC Porto,Matosinhos,1500
+1997,7,Madrid Arena,Madrid,4000
+1997,8,Aleksandar Nikolic Hall,Belgrade,4000
+1997,9,Palais des Sports de Pau,Pau,6500
+1997,10,Goldberg Arena,Jerusalem,3050
+1997,11,National Athletic Center Mikras,Athens,10587
+1997,12,Drazen Petrovic Basketball Center,Zagreb,4500
+1997,13,Mamak Kapali Spor Salonu,Ankara,1000
+1997,14,Unipol Arena - Bologna,Casalecchio di Reno,6500
+1997,15,Drazen Petrovic Basketball Center,Zagreb,5200
+1997,16,Tivoli Arena,Ljubljana,3000
+1997,17,Peace and Friendship Stadium,Piraeus,8000
+1997,18,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,19,Palais des Sport de Beaublanc,Limoges,3500
+1997,20,AGSM Forum,Treviso,4000
+1997,21,Arena of Split Croatia Insurance,Split,3500
+1997,22,Arena of F.C. Barcelona,Barcelona,7000
+1997,23,Goldberg Arena,Jerusalem,3050
+1997,24,Max-Schmeling-Halle,Berlin,6109
+1997,25,CSKA Sport Hall,Moscow,3000
+1997,26,Aleksandar Nikolic Hall,Belgrade,3000
+1997,27,PAOK Sports Arena,Thessaloniki,2000
+1997,28,PalaDozza,Bologna,6132
+1997,29,Peace and Friendship Stadium,Piraeus,6000
+1997,30,Arena of Real Madrid Teka,Madrid,2000
+1997,31,Arena of FC Porto,Matosinhos,1500
+1997,32,AGSM Forum,Treviso,3500
+1997,33,Arena of F.C. Barcelona,Barcelona,8000
+1997,34,Atatürk Spor Salonu,Istanbul,7000
+1997,35,Max-Schmeling-Halle,Berlin,6500
+1997,36,Arena of Basket Racing,Paris,3500
+1997,37,Madrid Arena,Madrid,4000
+1997,38,Palais des Sports de Pau,Pau,6000
+1997,39,PalaDozza,Bologna,5466
+1997,40,Palais des Sport de Beaublanc,Limoges,4000
+1997,41,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,10000
+1997,42,Arena of Real Madrid Teka,Madrid,5000
+1997,43,Arena of FC Porto,Matosinhos,800
+1997,44,PAOK Sports Arena,Thessaloniki,3000
+1997,45,Unipol Arena - Bologna,Casalecchio di Reno,6725
+1997,46,Atatürk Spor Salonu,Istanbul,10000
+1997,47,Tivoli Arena,Ljubljana,4000
+1997,48,National Athletic Center Mikras,Athens,5145
+1997,49,Drazen Petrovic Basketball Center,Zagreb,3000
+1997,50,Mamak Kapali Spor Salonu,Ankara,4300
+1997,51,National Athletic Center Mikras,Athens,4000
+1997,52,CSKA Sport Hall,Moscow,4000
+1997,53,Palais des Sport de Beaublanc,Limoges,4500
+1997,54,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,55,Arena of FC Porto,Matosinhos,300
+1997,56,Arena of Split Croatia Insurance,Split,3500
+1997,57,Aleksandar Nikolic Hall,Belgrade,5000
+1997,58,Unipol Arena - Bologna,Casalecchio di Reno,6500
+1997,59,Goldberg Arena,Jerusalem,3200
+1997,60,Tivoli Arena,Ljubljana,4500
+1997,61,Mamak Kapali Spor Salonu,Ankara,4000
+1997,62,Arena of Real Madrid Teka,Madrid,3000
+1997,63,Peace and Friendship Stadium,Piraeus,10000
+1997,64,Palais des Sport de Beaublanc,Limoges,4500
+1997,65,PAOK Sports Arena,Thessaloniki,1500
+1997,66,AGSM Forum,Treviso,4500
+1997,67,Atatürk Spor Salonu,Istanbul,7500
+1997,68,Arena of F.C. Barcelona,Barcelona,5400
+1997,69,Unipol Arena - Bologna,Casalecchio di Reno,6500
+1997,70,Max-Schmeling-Halle,Berlin,9000
+1997,71,Arena of Basket Racing,Paris,3600
+1997,72,Tivoli Arena,Ljubljana,4500
+1997,73,CSKA Sport Hall,Moscow,5000
+1997,74,PAOK Sports Arena,Thessaloniki,2000
+1997,75,Madrid Arena,Madrid,4000
+1997,76,Aleksandar Nikolic Hall,Belgrade,7500
+1997,77,National Athletic Center Mikras,Athens,5064
+1997,78,Arena of Real Madrid Teka,Madrid,3500
+1997,79,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,11000
+1997,80,Arena of FC Porto,Matosinhos,400
+1997,81,Atatürk Spor Salonu,Istanbul,11000
+1997,82,Palais des Sports de Pau,Pau,7600
+1997,83,Arena of Basket Racing,Paris,3000
+1997,84,PalaDozza,Bologna,5512
+1997,85,Arena of Split Croatia Insurance,Split,3000
+1997,86,Mamak Kapali Spor Salonu,Ankara,4500
+1997,87,Madrid Arena,Madrid,2500
+1997,88,National Athletic Center Mikras,Athens,5582
+1997,89,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,90,Palais des Sport de Beaublanc,Limoges,3500
+1997,91,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7000
+1997,92,Goldberg Arena,Jerusalem,3000
+1997,93,Unipol Arena - Bologna,Casalecchio di Reno,7073
+1997,94,Palais des Sports de Pau,Pau,6500
+1997,95,Drazen Petrovic Basketball Center,Zagreb,5000
+1997,96,Tivoli Arena,Ljubljana,4000
+1997,97,Mamak Kapali Spor Salonu,Ankara,3200
+1997,98,Arena of Split Croatia Insurance,Split,3000
+1997,99,Max-Schmeling-Halle,Berlin,6948
+1997,100,CSKA Sport Hall,Moscow,4000
+1997,101,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,102,Peace and Friendship Stadium,Piraeus,8000
+1997,103,AGSM Forum,Treviso,4000
+1997,104,Aleksandar Nikolic Hall,Belgrade,7000
+1997,105,Goldberg Arena,Jerusalem,3000
+1997,106,Arena of F.C. Barcelona,Barcelona,5300
+1997,107,Drazen Petrovic Basketball Center,Zagreb,5000
+1997,108,Arena of Basket Racing,Paris,4000
+1997,109,Madrid Arena,Madrid,3000
+1997,110,PAOK Sports Arena,Thessaloniki,3500
+1997,111,Palais des Sports de Pau,Pau,7200
+1997,112,PalaDozza,Bologna,5693
+1997,113,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7500
+1997,114,Arena of Real Madrid Teka,Madrid,1500
+1997,115,Peace and Friendship Stadium,Piraeus,7000
+1997,116,AGSM Forum,Treviso,4000
+1997,117,Atatürk Spor Salonu,Istanbul,7500
+1997,118,Arena of F.C. Barcelona,Barcelona,3700
+1997,119,Max-Schmeling-Halle,Berlin,8500
+1997,120,Arena of Basket Racing,Paris,4000
+1997,121,Arena of FC Porto,Matosinhos,1000
+1997,122,Arena of Real Madrid Teka,Madrid,6000
+1997,123,Goldberg Arena,Jerusalem,3000
+1997,124,Arena of Split Croatia Insurance,Split,3000
+1997,125,Mamak Kapali Spor Salonu,Ankara,4000
+1997,126,Palais des Sport de Beaublanc,Limoges,3000
+1997,127,CSKA Sport Hall,Moscow,4000
+1997,128,Arena of Basket Racing,Paris,4000
+1997,129,Tivoli Arena,Ljubljana,4000
+1997,130,Max-Schmeling-Halle,Berlin,6325
+1997,131,Atatürk Spor Salonu,Istanbul,4000
+1997,132,Aleksandar Nikolic Hall,Belgrade,6500
+1997,133,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2000
+1997,134,PAOK Sports Arena,Thessaloniki,2500
+1997,135,Palais des Sports de Pau,Pau,6300
+1997,136,National Athletic Center Mikras,Athens,5240
+1997,137,PalaDozza,Bologna,5310
+1997,138,Peace and Friendship Stadium,Piraeus,7000
+1997,139,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,140,AGSM Forum,Treviso,4000
+1997,141,Madrid Arena,Madrid,4000
+1997,142,Unipol Arena - Bologna,Casalecchio di Reno,6469
+1997,143,Arena of F.C. Barcelona,Barcelona,7000
+1997,144,Drazen Petrovic Basketball Center,Zagreb,5200
+1997,145,Arena of FC Porto,Matosinhos,1000
+1997,146,Aleksandar Nikolic Hall,Belgrade,3000
+1997,147,Goldberg Arena,Jerusalem,3500
+1997,148,Atatürk Spor Salonu,Istanbul,7500
+1997,149,Mamak Kapali Spor Salonu,Ankara,5000
+1997,150,Arena of Split Croatia Insurance,Split,3000
+1997,151,CSKA Sport Hall,Moscow,5500
+1997,152,Palais des Sport de Beaublanc,Limoges,4000
+1997,153,Arena of Real Madrid Teka,Madrid,3000
+1997,154,Unipol Arena - Bologna,Casalecchio di Reno,7000
+1997,155,Arena of Basket Racing,Paris,3800
+1997,156,Tivoli Arena,Ljubljana,4000
+1997,157,Peace and Friendship Stadium,Piraeus,5000
+1997,158,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,6000
+1997,159,National Athletic Center Mikras,Athens,3450
+1997,160,PalaDozza,Bologna,5500
+1997,161,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,162,AGSM Forum,Treviso,4000
+1997,163,Madrid Arena,Madrid,10700
+1997,164,PAOK Sports Arena,Thessaloniki,2100
+1997,165,Unipol Arena - Bologna,Casalecchio di Reno,6415
+1997,166,Arena of F.C. Barcelona,Barcelona,5700
+1997,167,Palais des Sports de Pau,Pau,6200
+1997,168,Drazen Petrovic Basketball Center,Zagreb,5200
+1997,169,Palais des Sport de Beaublanc,Limoges,4000
+1997,170,Arena of Basket Racing,Paris,4000
+1997,171,Goldberg Arena,Jerusalem,3200
+1997,172,Arena of Split Croatia Insurance,Split,3000
+1997,173,Mamak Kapali Spor Salonu,Ankara,
+1997,174,Arena of FC Porto,Matosinhos,1000
+1997,175,Arena of Real Madrid Teka,Madrid,5000
+1997,176,CSKA Sport Hall,Moscow,4500
+1997,177,Tivoli Arena,Ljubljana,4500
+1997,178,Max-Schmeling-Halle,Berlin,7985
+1997,179,Atatürk Spor Salonu,Istanbul,11000
+1997,180,Aleksandar Nikolic Hall,Belgrade,4000
+1997,181,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2500
+1997,182,PAOK Sports Arena,Thessaloniki,3500
+1997,183,Palais des Sports de Pau,Pau,7500
+1997,184,Drazen Petrovic Basketball Center,Zagreb,4500
+1997,185,Peace and Friendship Stadium,Piraeus,10000
+1997,186,Yad Eliyahu Sport Palace,Tel Aviv,9000
+1997,187,AGSM Forum,Treviso,3000
+1997,188,Madrid Arena,Madrid,7300
+1997,189,Max-Schmeling-Halle,Berlin,8140
+1997,190,Arena of F.C. Barcelona,Barcelona,8000
+1997,191,National Athletic Center Mikras,Athens,2453
+1997,192,PalaDozza,Bologna,5136
+1997,193,Peace and Friendship Stadium,Piraeus,6000
+1997,194,PalaDozza,Bologna,5788
+1997,195,National Athletic Center Mikras,Athens,7150
+1997,196,AGSM Forum,Treviso,4000
+1997,197,CSKA Sport Hall,Moscow,5000
+1997,198,Max-Schmeling-Halle,Berlin,8500
+1997,199,Unipol Arena - Bologna,Casalecchio di Reno,6596
+1997,200,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12000
+1997,201,Aleksandar Nikolic Hall,Belgrade,7000
+1997,202,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1997,203,Arena of Split Croatia Insurance,Split,3500
+1997,204,Tivoli Arena,Ljubljana,4500
+1997,205,Arena of F.C. Barcelona,Barcelona,7900
+1997,206,PAOK Sports Arena,Thessaloniki,3000
+1997,207,Madrid Arena,Madrid,8000
+1997,208,Drazen Petrovic Basketball Center,Zagreb,5200
+1997,209,PalaDozza,Bologna,7128
+1997,210,CSKA Sport Hall,Moscow,5000
+1997,211,Max-Schmeling-Halle,Berlin,8500
+1997,212,Aleksandar Nikolic Hall,Belgrade,
+1997,213,AGSM Forum,Treviso,4000
+1997,214,National Athletic Center Mikras,Athens,12000
+1997,215,Unipol Arena - Bologna,Casalecchio di Reno,8093
+1997,216,CSKA Sport Hall,Moscow,5000
+1997,217,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12000
+1997,218,Max-Schmeling-Halle,Berlin,8500
+1997,219,PalaDozza,Bologna,8093
+1997,220,Aleksandar Nikolic Hall,Belgrade,7000
+1997,221,AGSM Forum,Treviso,5000
+1997,222,,,9000
+1997,223,,,10500
+1997,224,,,11900
+1997,225,,,11900
+1998,1,Atatürk Spor Salonu,Istanbul,4500
+1998,2,PAOK Sports Arena,Thessaloniki,3500
+1998,3,Sports Palace Zvezdny,Saratov,2200
+1998,4,,,5200
+1998,5,Haldun Alagas Sports Hall,Istanbul,6000
+1998,6,Pavelló Nou Congost,Manresa,4750
+1998,7,Arena of KK Crvena Zvezda,Belgrade,
+1998,8,Yad Eliyahu Sport Palace,Tel Aviv,9500
+1998,9,Unipol Arena - Bologna,Casalecchio di Reno,7109
+1998,10,Max-Schmeling-Halle,Berlin,6153
+1998,11,Palace of Sports CSK VVS,Samara,3000
+1998,12,Tivoli Arena,Ljubljana,3800
+1998,13,Drazen Petrovic Basketball Center,Zagreb,3000
+1998,14,Telekom Center Athens,Athens,3000
+1998,15,Astroballe,Villeurbanne,3478
+1998,16,Palais des Sports de Pau,Pau,6135
+1998,17,Kaunas Sports Hall,Kaunas,3000
+1998,18,Haldun Alagas Sports Hall,Istanbul,5500
+1998,19,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1998,20,Jazine Arena,Zadar,2400
+1998,21,Max-Schmeling-Halle,Berlin,6203
+1998,22,CSKA Sport Hall,Moscow,3000
+1998,23,Tivoli Arena,Ljubljana,4500
+1998,24,PalaDozza,Bologna,4980
+1998,25,Jazine Arena,Zadar,2400
+1998,26,PAOK Sports Arena,Thessaloniki,2000
+1998,27,Astroballe,Villeurbanne,4399
+1998,28,Sports Palace Zvezdny,Saratov,2200
+1998,29,Palais des Sports de Pau,Pau,7543
+1998,30,Itelyum Arena,Varese,3393
+1998,31,Pavelló Nou Congost,Manresa,4800
+1998,32,Drazen Petrovic Basketball Center,Zagreb,5200
+1998,33,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,8000
+1998,34,Unipol Arena - Bologna,Casalecchio di Reno,6708
+1998,35,Peace and Friendship Stadium,Piraeus,7000
+1998,36,Arena of Real Madrid Teka,Madrid,1800
+1998,37,Telekom Center Athens,Athens,4000
+1998,38,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,6000
+1998,39,PalaDozza,Bologna,5552
+1998,40,Palace of Sports CSK VVS,Samara,3000
+1998,41,Haldun Alagas Sports Hall,Istanbul,4500
+1998,42,Arena of Tau Ceramica,Vitoria,4200
+1998,43,Itelyum Arena,Varese,3730
+1998,44,CSKA Sport Hall,Moscow,3000
+1998,45,Atatürk Spor Salonu,Istanbul,6000
+1998,46,Peace and Friendship Stadium,Piraeus,3000
+1998,47,Arena of Real Madrid Teka,Madrid,2300
+1998,48,PalaDozza,Bologna,5572
+1998,49,Sports Palace Zvezdny,Saratov,2600
+1998,50,Haldun Alagas Sports Hall,Istanbul,4000
+1998,51,Kaunas Sports Hall,Kaunas,3500
+1998,52,Pavelló Nou Congost,Manresa,4800
+1998,53,Telekom Center Athens,Athens,16000
+1998,54,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1998,55,Unipol Arena - Bologna,Casalecchio di Reno,6978
+1998,56,CSKA Sport Hall,Moscow,2300
+1998,57,Max-Schmeling-Halle,Berlin,5845
+1998,58,PAOK Sports Arena,Thessaloniki,2000
+1998,59,Tivoli Arena,Ljubljana,4000
+1998,60,Arena of KK Crvena Zvezda,Belgrade,5000
+1998,61,Jazine Arena,Zadar,2400
+1998,62,Astroballe,Villeurbanne,3377
+1998,63,Itelyum Arena,Varese,3302
+1998,64,Palais des Sports de Pau,Pau,7200
+1998,65,Kaunas Sports Hall,Kaunas,4200
+1998,66,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,5700
+1998,67,Drazen Petrovic Basketball Center,Zagreb,5000
+1998,68,Telekom Center Athens,Athens,6000
+1998,69,,,3000
+1998,70,CSKA Sport Hall,Moscow,2600
+1998,71,Arena of Real Madrid Teka,Madrid,2500
+1998,72,PalaDozza,Bologna,5092
+1998,73,Arena of KK Crvena Zvezda,Belgrade,6000
+1998,74,PAOK Sports Arena,Thessaloniki,2000
+1998,75,Palace of Sports CSK VVS,Samara,3000
+1998,76,Sports Palace Zvezdny,Saratov,2600
+1998,77,Itelyum Arena,Varese,3596
+1998,78,Arena of Tau Ceramica,Vitoria,4800
+1998,79,Pavelló Nou Congost,Manresa,4650
+1998,80,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,9200
+1998,81,Unipol Arena - Bologna,Casalecchio di Reno,6662
+1998,82,,,2000
+1998,83,Atatürk Spor Salonu,Istanbul,9000
+1998,84,Arena of Real Madrid Teka,Madrid,3300
+1998,85,Telekom Center Athens,Athens,5000
+1998,86,Max-Schmeling-Halle,Berlin,5913
+1998,87,PalaDozza,Bologna,5051
+1998,88,Kaunas Sports Hall,Kaunas,4200
+1998,89,Haldun Alagas Sports Hall,Istanbul,6500
+1998,90,Arena of Tau Ceramica,Vitoria,4750
+1998,91,Yad Eliyahu Sport Palace,Tel Aviv,9000
+1998,92,Arena of KK Crvena Zvezda,Belgrade,6000
+1998,93,CSKA Sport Hall,Moscow,3500
+1998,94,Atatürk Spor Salonu,Istanbul,8500
+1998,95,Tivoli Arena,Ljubljana,4050
+1998,96,Palace of Sports CSK VVS,Samara,3000
+1998,97,Drazen Petrovic Basketball Center,Zagreb,2500
+1998,98,Unipol Arena - Bologna,Casalecchio di Reno,6710
+1998,99,PAOK Sports Arena,Thessaloniki,2000
+1998,100,Astroballe,Villeurbanne,5572
+1998,101,Sports Palace Zvezdny,Saratov,2600
+1998,102,Kaunas Sports Hall,Kaunas,3800
+1998,103,Palais des Sports de Pau,Pau,7700
+1998,104,Pavelló Nou Congost,Manresa,5000
+1998,105,Yad Eliyahu Sport Palace,Tel Aviv,9000
+1998,106,Max-Schmeling-Halle,Berlin,6082
+1998,107,Jazine Arena,Zadar,2400
+1998,108,Tivoli Arena,Ljubljana,3500
+1998,109,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,11000
+1998,110,Jazine Arena,Zadar,2400
+1998,111,Arena of Tau Ceramica,Vitoria,4650
+1998,112,Itelyum Arena,Varese,3268
+1998,113,Palais des Sports de Pau,Pau,6200
+1998,114,Arena of KK Crvena Zvezda,Belgrade,2500
+1998,115,Drazen Petrovic Basketball Center,Zagreb,5200
+1998,116,Atatürk Spor Salonu,Istanbul,6000
+1998,117,Peace and Friendship Stadium,Piraeus,4000
+1998,118,Palace of Sports CSK VVS,Samara,3000
+1998,119,Arena of Real Madrid Teka,Madrid,2500
+1998,120,Astroballe,Villeurbanne,4428
+1998,121,Sports Palace Zvezdny,Saratov,2600
+1998,122,Jazine Arena,Zadar,2400
+1998,123,Arena of KK Crvena Zvezda,Belgrade,6000
+1998,124,Pavelló Nou Congost,Manresa,4800
+1998,125,Drazen Petrovic Basketball Center,Zagreb,5200
+1998,126,Itelyum Arena,Varese,3644
+1998,127,Arena of Tau Ceramica,Vitoria,7500
+1998,128,Palace of Sports CSK VVS,Samara,3500
+1998,129,PAOK Sports Arena,Thessaloniki,2500
+1998,130,PalaDozza,Bologna,5677
+1998,131,Max-Schmeling-Halle,Berlin,5534
+1998,132,Atatürk Spor Salonu,Istanbul,4500
+1998,133,Haldun Alagas Sports Hall,Istanbul,7500
+1998,134,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,8700
+1998,135,Peace and Friendship Stadium,Piraeus,5000
+1998,136,Kaunas Sports Hall,Kaunas,4000
+1998,137,Palais des Sports de Pau,Pau,6350
+1998,138,Telekom Center Athens,Athens,7000
+1998,139,Yad Eliyahu Sport Palace,Tel Aviv,8000
+1998,140,Unipol Arena - Bologna,Casalecchio di Reno,8253
+1998,141,CSKA Sport Hall,Moscow,2000
+1998,142,Tivoli Arena,Ljubljana,4100
+1998,143,Astroballe,Villeurbanne,3474
+1998,144,Arena of Real Madrid Teka,Madrid,1800
+1998,145,PAOK Sports Arena,Thessaloniki,2000
+1998,146,Max-Schmeling-Halle,Berlin,5348
+1998,147,Drazen Petrovic Basketball Center,Zagreb,5200
+1998,148,Arena of KK Crvena Zvezda,Belgrade,4000
+1998,149,Pavelló Nou Congost,Manresa,4750
+1998,150,Arena of Tau Ceramica,Vitoria,9500
+1998,151,Sports Palace Zvezdny,Saratov,2600
+1998,152,Itelyum Arena,Varese,4500
+1998,153,PalaDozza,Bologna,5943
+1998,154,Palace of Sports CSK VVS,Samara,3000
+1998,155,Atatürk Spor Salonu,Istanbul,8000
+1998,156,Jazine Arena,Zadar,2400
+1998,157,Telekom Center Athens,Athens,4000
+1998,158,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,3700
+1998,159,Astroballe,Villeurbanne,3209
+1998,160,Kaunas Sports Hall,Kaunas,4200
+1998,161,Haldun Alagas Sports Hall,Istanbul,4500
+1998,162,Palais des Sports de Pau,Pau,7200
+1998,163,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1998,164,Peace and Friendship Stadium,Piraeus,3500
+1998,165,Unipol Arena - Bologna,Casalecchio di Reno,6796
+1998,166,CSKA Sport Hall,Moscow,4000
+1998,167,Tivoli Arena,Ljubljana,4000
+1998,168,Arena of Real Madrid Teka,Madrid,2600
+1998,169,Drazen Petrovic Basketball Center,Zagreb,3000
+1998,170,PAOK Sports Arena,Thessaloniki,1500
+1998,171,Pavelló Nou Congost,Manresa,4500
+1998,172,Arena of KK Crvena Zvezda,Belgrade,5000
+1998,173,Itelyum Arena,Varese,4559
+1998,174,Arena of Tau Ceramica,Vitoria,8300
+1998,175,Sports Palace Zvezdny,Saratov,2600
+1998,176,PalaDozza,Bologna,7429
+1998,177,Palace of Sports CSK VVS,Samara,2000
+1998,178,Jazine Arena,Zadar,2400
+1998,179,Atatürk Spor Salonu,Istanbul,8000
+1998,180,Max-Schmeling-Halle,Berlin,7214
+1998,181,Haldun Alagas Sports Hall,Istanbul,4000
+1998,182,Peace and Friendship Stadium,Piraeus,2000
+1998,183,CSKA Sport Hall,Moscow,4000
+1998,184,Kaunas Sports Hall,Kaunas,3000
+1998,185,Palais des Sports de Pau,Pau,7000
+1998,186,Telekom Center Athens,Athens,3000
+1998,187,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,2175
+1998,188,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1998,189,Unipol Arena - Bologna,Casalecchio di Reno,6558
+1998,190,Tivoli Arena,Ljubljana,4000
+1998,191,Astroballe,Villeurbanne,3602
+1998,192,Arena of Real Madrid Teka,Madrid,3000
+1998,193,Kaunas Sports Hall,Kaunas,4200
+1998,194,Haldun Alagas Sports Hall,Istanbul,9000
+1998,195,Astroballe,Villeurbanne,3356
+1998,196,Tivoli Arena,Ljubljana,4050
+1998,197,Telekom Center Athens,Athens,15000
+1998,198,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,9700
+1998,199,Unipol Arena - Bologna,Casalecchio di Reno,7165
+1998,200,Peace and Friendship Stadium,Piraeus,5000
+1998,201,Atatürk Spor Salonu,Istanbul,6000
+1998,202,Arena of Real Madrid Teka,Madrid,5200
+1998,203,Drazen Petrovic Basketball Center,Zagreb,4500
+1998,204,Palais des Sports de Pau,Pau,6300
+1998,205,PalaDozza,Bologna,7007
+1998,206,CSKA Sport Hall,Moscow,4000
+1998,207,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1998,208,Itelyum Arena,Varese,4500
+1998,209,Astroballe,Villeurbanne,5235
+1998,210,Tivoli Arena,Ljubljana,4050
+1998,211,Kaunas Sports Hall,Kaunas,4200
+1998,212,PalaDozza,Bologna,6732
+1998,213,Palais des Sports de Pau,Pau,7800
+1998,214,Peace and Friendship Stadium,Piraeus,10000
+1998,215,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,10250
+1998,216,Arena of Real Madrid Teka,Madrid,5300
+1998,217,Unipol Arena - Bologna,Casalecchio di Reno,7019
+1998,218,Astroballe,Villeurbanne,5487
+1998,219,Palais des Sports de Pau,Pau,8000
+1998,220,,,11500
+1998,221,,,
+1998,222,,,
+1998,223,,,
+1999,1,Tri lilije,Lasko,1050
+1999,2,,Sarajevo,1000
+1999,3,La Meilleraie,Cholet,3800
+1999,4,,Vienna,3200
+1999,5,Arena of F.C. Barcelona,Barcelona,4700
+1999,6,Kaunas Sports Hall,Kaunas,2800
+1999,7,Tivoli Arena,Ljubljana,4000
+1999,8,Bursa Atatürk,Bursa,2250
+1999,9,Atatürk Spor Salonu,Istanbul,5000
+1999,10,Peace and Friendship Stadium,Piraeus,2000
+1999,11,Pabellón Municipal San Pablo de Sevilla,Sevilla,5000
+1999,12,PalaDozza,Bologna,4623
+1999,13,PAOK Sports Arena,Thessaloniki,1000
+1999,14,PalaDozza,Bologna,4713
+1999,15,Arena of F.C. Barcelona,Barcelona,5400
+1999,16,CSKA Sport Hall,Moscow,4000
+1999,17,Arena of Real Madrid Teka,Madrid,4000
+1999,18,Bursa Atatürk,Bursa,2400
+1999,19,Max-Schmeling-Halle,Berlin,6250
+1999,20,Itelyum Arena,Varese,3523
+1999,21,Peace and Friendship Stadium,Piraeus,3000
+1999,22,Yad Eliyahu Sport Palace,Tel Aviv,7000
+1999,23,Palais des Sports de Pau,Pau,5500
+1999,24,Drazen Petrovic Basketball Center,Zagreb,4800
+1999,25,La Meilleraie,Cholet,4000
+1999,26,PAOK Sports Arena,Thessaloniki,1500
+1999,27,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,4000
+1999,28,AGSM Forum,Treviso,2700
+1999,29,Kaunas Sports Hall,Kaunas,2750
+1999,30,Arena of Real Madrid Teka,Madrid,2700
+1999,31,Telekom Center Athens,Athens,5000
+1999,32,Atatürk Spor Salonu,Istanbul,5500
+1999,33,Itelyum Arena,Varese,3642
+1999,34,Astroballe,Villeurbanne,2360
+1999,35,Pabellón Municipal San Pablo de Sevilla,Sevilla,
+1999,36,Palais des Sports de Pau,Pau,6500
+1999,37,,Vienna,4500
+1999,38,AGSM Forum,Treviso,2936
+1999,39,Max-Schmeling-Halle,Berlin,5600
+1999,40,Tri lilije,Lasko,1200
+1999,41,,Sarajevo,4500
+1999,42,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,3200
+1999,43,CSKA Sport Hall,Moscow,3500
+1999,44,Tivoli Arena,Ljubljana,4000
+1999,45,Telekom Center Athens,Athens,10000
+1999,46,Yad Eliyahu Sport Palace,Tel Aviv,6500
+1999,47,Astroballe,Villeurbanne,3338
+1999,48,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,49,Max-Schmeling-Halle,Berlin,7222
+1999,50,Peace and Friendship Stadium,Piraeus,2000
+1999,51,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,52,PalaDozza,Bologna,4692
+1999,53,La Meilleraie,Cholet,3000
+1999,54,CSKA Sport Hall,Moscow,4000
+1999,55,Arena of F.C. Barcelona,Barcelona,4200
+1999,56,Kaunas Sports Hall,Kaunas,2900
+1999,57,Bursa Atatürk,Bursa,3200
+1999,58,Atatürk Spor Salonu,Istanbul,5000
+1999,59,Yad Eliyahu Sport Palace,Tel Aviv,9700
+1999,60,Pabellón Municipal San Pablo de Sevilla,Sevilla,5000
+1999,61,AGSM Forum,Treviso,2649
+1999,62,CSKA Sport Hall,Moscow,4500
+1999,63,Itelyum Arena,Varese,3351
+1999,64,Palais des Sports de Pau,Pau,6000
+1999,65,PAOK Sports Arena,Thessaloniki,500
+1999,66,Telekom Center Athens,Athens,8000
+1999,67,Arena of Real Madrid Teka,Madrid,3000
+1999,68,Max-Schmeling-Halle,Berlin,5321
+1999,69,Astroballe,Villeurbanne,3488
+1999,70,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,71,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7400
+1999,72,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,73,La Meilleraie,Cholet,2500
+1999,74,Astroballe,Villeurbanne,4020
+1999,75,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,10300
+1999,76,,Budapest,1000
+1999,77,AGSM Forum,Treviso,3280
+1999,78,,Vienna,2000
+1999,79,Kaunas Sports Hall,Kaunas,2500
+1999,80,Telekom Center Athens,Athens,5000
+1999,81,Tivoli Arena,Ljubljana,4050
+1999,82,Atatürk Spor Salonu,Istanbul,5000
+1999,83,Tri lilije,Lasko,2000
+1999,84,Pabellón Municipal San Pablo de Sevilla,Sevilla,6200
+1999,85,Arena of F.C. Barcelona,Barcelona,3800
+1999,86,CSKA Sport Hall,Moscow,5000
+1999,87,Tri lilije,Lasko,1000
+1999,88,,Budapest,1200
+1999,89,,Vienna,3000
+1999,90,Bursa Atatürk,Bursa,2650
+1999,91,Max-Schmeling-Halle,Berlin,6743
+1999,92,Tivoli Arena,Ljubljana,4050
+1999,93,,,2000
+1999,94,Yad Eliyahu Sport Palace,Tel Aviv,9500
+1999,95,PalaDozza,Bologna,4863
+1999,96,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,97,La Meilleraie,Cholet,4000
+1999,98,Arena of F.C. Barcelona,Barcelona,7200
+1999,99,PAOK Sports Arena,Thessaloniki,3500
+1999,100,Kaunas Sports Hall,Kaunas,3500
+1999,101,Arena of Real Madrid Teka,Madrid,5200
+1999,102,Peace and Friendship Stadium,Piraeus,1000
+1999,103,PalaDozza,Bologna,4803
+1999,104,Palais des Sports de Pau,Pau,5000
+1999,105,Bursa Atatürk,Bursa,1550
+1999,106,Atatürk Spor Salonu,Istanbul,2500
+1999,107,Itelyum Arena,Varese,3520
+1999,108,Pabellón Municipal San Pablo de Sevilla,Sevilla,5000
+1999,109,PAOK Sports Arena,Thessaloniki,1500
+1999,110,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,8200
+1999,111,Palais des Sports de Pau,Pau,7000
+1999,112,,Vienna,1000
+1999,113,AGSM Forum,Treviso,2786
+1999,114,Tivoli Arena,Ljubljana,4050
+1999,115,Telekom Center Athens,Athens,2000
+1999,116,Arena of Real Madrid Teka,Madrid,3500
+1999,117,Tri lilije,Lasko,1000
+1999,118,Astroballe,Villeurbanne,6300
+1999,119,Itelyum Arena,Varese,3381
+1999,120,,Budapest,800
+1999,121,Palais des Sports de Pau,Pau,5500
+1999,122,Tri lilije,Lasko,2000
+1999,123,Atatürk Spor Salonu,Istanbul,3000
+1999,124,Kaunas Sports Hall,Kaunas,3300
+1999,125,Bursa Atatürk,Bursa,2782
+1999,126,Max-Schmeling-Halle,Berlin,5388
+1999,127,Arena of KK Crvena Zvezda,Belgrade,4000
+1999,128,La Meilleraie,Cholet,2500
+1999,129,PAOK Sports Arena,Thessaloniki,1800
+1999,130,Pabellón Municipal San Pablo de Sevilla,Sevilla,6250
+1999,131,REX,Podgorica,4300
+1999,132,Itelyum Arena,Varese,4350
+1999,133,Arena of F.C. Barcelona,Barcelona,4800
+1999,134,Peace and Friendship Stadium,Piraeus,1500
+1999,135,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,136,PalaDozza,Bologna,4698
+1999,137,CSKA Sport Hall,Moscow,4000
+1999,138,AGSM Forum,Treviso,2237
+1999,139,Telekom Center Athens,Athens,2000
+1999,140,Tivoli Arena,Ljubljana,4050
+1999,141,Arena of Real Madrid Teka,Madrid,2500
+1999,142,Astroballe,Villeurbanne,4000
+1999,143,Yad Eliyahu Sport Palace,Tel Aviv,9500
+1999,144,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7200
+1999,145,PAOK Sports Arena,Thessaloniki,1000
+1999,146,REX,Podgorica,4000
+1999,147,Palais des Sports de Pau,Pau,6000
+1999,148,Tri lilije,Lasko,3000
+1999,149,Itelyum Arena,Varese,4196
+1999,150,Max-Schmeling-Halle,Berlin,6551
+1999,151,Kaunas Sports Hall,Kaunas,3100
+1999,152,Bursa Atatürk,Bursa,2957
+1999,153,Arena of KK Crvena Zvezda,Belgrade,2000
+1999,154,La Meilleraie,Cholet,2500
+1999,155,Pabellón Municipal San Pablo de Sevilla,Sevilla,6000
+1999,156,Atatürk Spor Salonu,Istanbul,3000
+1999,157,Astroballe,Villeurbanne,4585
+1999,158,PalaDozza,Bologna,4784
+1999,159,Arena of F.C. Barcelona,Barcelona,4200
+1999,160,CSKA Sport Hall,Moscow,4000
+1999,161,AGSM Forum,Treviso,3000
+1999,162,Telekom Center Athens,Athens,2000
+1999,163,Tivoli Arena,Ljubljana,4000
+1999,164,Arena of Real Madrid Teka,Madrid,2000
+1999,165,Peace and Friendship Stadium,Piraeus,3500
+1999,166,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,167,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,6200
+1999,168,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,169,PAOK Sports Arena,Thessaloniki,300
+1999,170,REX,Podgorica,4000
+1999,171,Itelyum Arena,Varese,3398
+1999,172,Atatürk Spor Salonu,Istanbul,2500
+1999,173,Tri lilije,Lasko,2000
+1999,174,Bursa Atatürk,Bursa,3246
+1999,175,Max-Schmeling-Halle,Berlin,7611
+1999,176,Kaunas Sports Hall,Kaunas,3100
+1999,177,La Meilleraie,Cholet,4000
+1999,178,Arena of KK Crvena Zvezda,Belgrade,3000
+1999,179,Pabellón Municipal San Pablo de Sevilla,Sevilla,5700
+1999,180,Palais des Sports de Pau,Pau,6000
+1999,181,AGSM Forum,Treviso,3000
+1999,182,Peace and Friendship Stadium,Piraeus,1000
+1999,183,PalaDozza,Bologna,4769
+1999,184,Arena of F.C. Barcelona,Barcelona,3800
+1999,185,CSKA Sport Hall,Moscow,5200
+1999,186,Telekom Center Athens,Athens,2000
+1999,187,Tivoli Arena,Ljubljana,4050
+1999,188,Arena of Real Madrid Teka,Madrid,2500
+1999,189,Astroballe,Villeurbanne,3892
+1999,190,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,191,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,7100
+1999,192,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,193,Arena of F.C. Barcelona,Barcelona,5200
+1999,194,CSKA Sport Hall,Moscow,3000
+1999,195,PalaDozza,Bologna,4948
+1999,196,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12400
+1999,197,Telekom Center Athens,Athens,5000
+1999,198,Tivoli Arena,Ljubljana,4050
+1999,199,Astroballe,Villeurbanne,4200
+1999,200,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,201,Atatürk Spor Salonu,Istanbul,3000
+1999,202,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,203,AGSM Forum,Treviso,3076
+1999,204,REX,Podgorica,5000
+1999,205,Peace and Friendship Stadium,Piraeus,3500
+1999,206,Arena of Real Madrid Teka,Madrid,4000
+1999,207,PAOK Sports Arena,Thessaloniki,2000
+1999,208,Max-Schmeling-Halle,Berlin,8500
+1999,209,Arena of F.C. Barcelona,Barcelona,7800
+1999,210,CSKA Sport Hall,Moscow,5000
+1999,211,Telekom Center Athens,Athens,12000
+1999,212,Tivoli Arena,Ljubljana,4050
+1999,213,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,214,Arena of F.C. Barcelona,Barcelona,7800
+1999,215,Telekom Center Athens,Athens,10000
+1999,216,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,12250
+1999,217,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,218,Tivoli Arena,Ljubljana,4050
+1999,219,Drazen Petrovic Basketball Center,Zagreb,5200
+1999,220,Astroballe,Villeurbanne,5600
+1999,221,PalaDozza,Bologna,5191
+1999,222,Arena of F.C. Barcelona,Barcelona,8000
+1999,223,Darussafaka Ayhan Sahenk Spor Salonu,Istanbul,13650
+1999,224,Yad Eliyahu Sport Palace,Tel Aviv,10000
+1999,225,,,8000
+1999,226,,,8000
+1999,227,,,8000
+1999,228,,,8500

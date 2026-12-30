@@ -447,3 +447,13 @@ def test_roster_minutes_say_how_many_games_have_them(supro, euro):
     everyone = [p for players in rosters.values() for p in players]
     assert all(p['min_gp'] < p['gp'] for p in everyone if 'min_gp' in p) and any('min_gp' in p for p in everyone)
     assert all('min_gp' not in p for players in clubs.rosters(euro[0]).values() for p in players)
+
+
+def test_the_crowds(games, tmp_path):
+    crowds = suproleague.crowds(CACHE)
+    assert list(crowds.columns) == ['season', 'gamecode', 'arena', 'city', 'crowd']
+    assert list(zip(crowds['season'], crowds['gamecode'])) == [(SEASON, g['gamecode']) for g in games]
+    assert (crowds['crowd'].dropna() > 0).all()             # a crowd of 0 is not known
+    final_four = {g['gamecode'] for g in games if g['phase'] == 'FF'}
+    assert crowds.loc[~crowds['gamecode'].isin(final_four), 'crowd'].notna().sum() == 203
+    assert suproleague.crowds(str(tmp_path)).empty

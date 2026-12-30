@@ -125,6 +125,7 @@ def main():
             'Fetching per-game player box scores',
             'fetch_player_games.py'
         )))
+        results.append(('Fetch Game Info', run_step('Fetching arenas, crowds and quarter scores', 'fetch_game_info.py')))
         # after the box scores: its games are those in the play-by-play or the box scores
         results.append(('Fetch Coaches', run_step('Fetching coach names per game', 'fetch_coaches.py')))
         results.append(('Fetch Birth Dates', run_step('Fetching player birth dates', 'fetch_birth_dates.py')))
@@ -370,6 +371,8 @@ def main():
         files_to_add = glob.glob(round_path(f"*{round_suffix}.png")) + glob.glob(round_path(f"*{round_suffix}.json"))
         # Always include the dashboard export — it doesn't carry a round suffix
         files_to_add += glob.glob('docs/data/current/*.json')
+        # arena, crowd and quarter scores of every game
+        files_to_add += glob.glob('data_cache/game_info_*.csv')
         # Per-season files, player, club, coach and season pages and Game Finder data (git add takes directories)
         files_to_add += [d for d in ('docs/data/percentiles', 'docs/data/players', 'docs/data/assists', 'docs/data/finder', 'docs/data/onoff', 'docs/data/possession_starts', 'docs/data/rotations', 'docs/data/lineups', 'docs/data/moments', 'docs/data/impact', 'docs/data/local_players', 'docs/data/shots', 'docs/data/clubs', 'docs/data/coaches', 'docs/data/season_pages', 'docs/data/awards', 'docs/data/series', 'docs/data/starts', 'docs/data/timeouts', 'docs/data/transfers', 'docs/data/twins') if os.path.isdir(d)]
         files_to_add += [f for f in ('docs/data/greatest_teams.json', 'docs/data/projections.json', 'docs/data/scoring_clock.json', 'docs/data/teammate_shots.json', 'docs/data/shots_allowed.json', 'docs/data/coach_decisions.json', 'docs/data/league_history.json', 'docs/data/aging.json') if os.path.isfile(f)]
