@@ -1140,21 +1140,21 @@
         "TPM_Rank":114
     },
     {
-        "player.code":"008099",
-        "player.name":"STRAZEL, MATTHEW",
-        "player.team.code":"IST",
-        "gamesPlayed":19,
-        "mins_played":23.0149122807,
-        "Total_PM":0.0,
-        "TPM_40":0.0,
-        "TPM_Rank":115
-    },
-    {
         "player.code":"015153",
         "player.name":"COFFEY, AMIR",
         "player.team.code":"HTA",
         "gamesPlayed":16,
         "mins_played":19.0552083333,
+        "Total_PM":0.0,
+        "TPM_40":0.0,
+        "TPM_Rank":115
+    },
+    {
+        "player.code":"008099",
+        "player.name":"STRAZEL, MATTHEW",
+        "player.team.code":"IST",
+        "gamesPlayed":19,
+        "mins_played":23.0149122807,
         "Total_PM":0.0,
         "TPM_40":0.0,
         "TPM_Rank":116
