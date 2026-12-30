@@ -117,11 +117,15 @@ def _swing(club):
     """(before, after): of two seasons in a row, the biggest rise in rating that came with a better record and a better
     finish, or the biggest fall that did the opposite and cost the playoffs. None without one. Seasons without a rating or
     an end of their own (stopped, expelled, in progress) are not compared, nor seasons of two competitions: a rating is
-    against its own competition's average."""
+    against its own competition's average. So FIBA's last season is not compared with the first of the league's either,
+    when the competition split and changed hands."""
     pairs = []
     done = _done(club)
     for a, b in zip(done, done[1:]):
-        if b['season'] != a['season'] + 1 or a.get('comp') != b.get('comp') or None in (a['rating'], b['rating']) or 'stopped' in (a['finish'], b['finish']):
+        if b['season'] != a['season'] + 1 or a.get('comp') != b.get('comp') or (a['season'] in FIBA_SEASONS) != (
+                b['season'] in FIBA_SEASONS):
+            continue
+        if None in (a['rating'], b['rating']) or 'stopped' in (a['finish'], b['finish']):
             continue
         change = b['rating'] - a['rating']
         record = b['w'] / b['gp'] - a['w'] / a['gp']

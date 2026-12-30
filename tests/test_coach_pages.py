@@ -473,14 +473,17 @@ def test_the_second_competition_takes_overtime_from_its_column_and_keeps_missing
     assert tg[['pace', 'ortg', 'oreb_rate', 'pf_rate', 'rotation', 'bench']].isna().all().all()
 
 
-def test_overtime_comes_from_the_column_only_with_comp():
-    rows = [{'season': 2000, 'gamecode': 1001, 'date': '2000-10-01', 'phase': 'RS', 'round': 1, 'team': t, 'opp': o,
-             'home': t == 'AAA', 'won': t == 'AAA', 'team_pts': p, 'opp_pts': 150 - p, 'starter': True, 'minutes': 200.0,
-             **{c: 10 for c in cp.BOX}} for t, o, p in (('AAA', 'BBB', 80), ('BBB', 'AAA', 70))]
-    pg = pd.DataFrame(rows)
+def test_a_league_table_counts_overtimes_from_the_minutes_also_with_an_ot_column():
+    def rows(gamecode):
+        return [{'season': 2000, 'gamecode': gamecode, 'date': '2000-10-01', 'phase': 'RS', 'round': 1, 'team': t,
+                 'opp': o, 'home': t == 'AAA', 'won': t == 'AAA', 'team_pts': p, 'opp_pts': 150 - p, 'starter': True,
+                 'minutes': 200.0, **{c: 10 for c in cp.BOX}} for t, o, p in (('AAA', 'BBB', 80), ('BBB', 'AAA', 70))]
+    supro, league = pd.DataFrame(rows(1001)), pd.DataFrame(rows(1))
     with pytest.raises(ValueError, match=r'\bot\b'):
-        cp.team_games(pg, comp='S')
-    assert list(cp.team_games(pg.assign(ot=1))['ot']) == [1, 1]       # without comp the column is FIBA's
-    merged = pg.assign(ot=pd.array([1, None], dtype='Int64'))           # merged with the league's: from the minutes
-    assert list(cp.team_games(merged)['ot']) == [0, 0]
-    assert list(cp.team_games(pg.assign(ot=float('nan')))['ot']) == [0, 0]
+        cp.team_games(supro, comp='S')
+    for table in (supro, supro.assign(ot=1)):       # the SuproLeague's table needs comp
+        with pytest.raises(ValueError, match='comp'):
+            cp.team_games(table)
+    assert list(cp.team_games(league.assign(ot=1))['ot']) == [0, 0]
+    merged = pd.concat([league, supro.assign(ot=1)], ignore_index=True)        # merged with the league's
+    assert list(cp.team_games(merged)['ot']) == [0, 0, 0, 0]

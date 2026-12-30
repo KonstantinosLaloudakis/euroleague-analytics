@@ -123,7 +123,7 @@ def _by_round(games, season, comp):
         if g['phase'] == 'PO':
             kind = season_formats.playoff_round(season, 'PO', g['round'], comp)
             if kind is None:
-                raise coach_pages.UnknownRound([g['round']])
+                raise coach_pages.UnknownRound([g['round']], season)
             found.setdefault(kind, {}).setdefault(_pair(g), []).append(g)
     return {k: _by_code(v.values()) for k, v in found.items()}
 

@@ -295,10 +295,11 @@ def _pct(made, attempts):
 
 
 def rosters(pg):
-    """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2, fg3
-    and ft are percentages, None without an attempt. A total is None when no game of the player has the figure; a row
-    whose minutes miss a game has `min_gp` = the games they are summed over, and one with another total that misses
-    some has `have` (`_have`). pg also needs `stl` and `blk`. shared = the player also played for another team that season. gs = None when it is not known for one of the player's games whether they started it
+    """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2,
+    fg3 and ft are percentages, None without an attempt. A total is None when no game of the player has the figure; a
+    row whose minutes miss a game has `min_gp` = the games they are summed over, and one with another total that misses
+    some has `have` (`_have`). pg also needs `stl` and `blk`. shared = the player also played for another team that
+    season. gs = None when it is not known for one of the player's games whether they started it
     (`player_games.unknown_starters`)."""
     totalled = ['pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir']
     sums = ['minutes'] + totalled + ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']

@@ -84,14 +84,15 @@ def official(tg, totals):
 def _with_gaps(tg, pg, comp):
     """The sums of `team_games` with NaN for what is missing: a sum of no figures at all, a sum of `WHOLE_LINES` that
     lacks one player's line, and every box figure of the clubs whose players' lines are incomplete
-    (`suproleague.NO_TEAM_FIGURES`; without `comp` the table is FIBA's: `fiba_seasons.INCOMPLETE`)."""
+    (`suproleague.NO_TEAM_FIGURES`; without `comp` the table is FIBA's: `fiba_seasons.INCOMPLETE`). FIBA's `rotation`
+    also needs the minutes of every player."""
     sums = BOX + ['minutes']
     by = pg.groupby(['season', 'gamecode', 'team'])      # in the row order of `tg`
     found, lines = by[sums].count(), by.size().to_numpy()
     have = {c: found[c].to_numpy() for c in sums}
     tg = tg.assign(**{c: tg[c].astype(float).where(have[c] == lines if c in WHOLE_LINES else have[c] > 0)
                       for c in sums})
-    tg['rotation'] = tg['rotation'].where(tg['minutes'].notna())
+    tg['rotation'] = tg['rotation'].where(tg['minutes'].notna() if comp else have['minutes'] == lines)
     short = (tg['team'].isin(suproleague.NO_TEAM_FIGURES) if comp else
              pd.Series([key in fiba_seasons.INCOMPLETE for key in zip(tg['season'], tg['team'])], index=tg.index))
     tg.loc[short, BOX + ['rotation']] = np.nan
@@ -103,16 +104,23 @@ def team_games(pg, totals=None, comp=None):
     style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without.
     `pg` needs `round` only for `season_formats.SERIES_FINAL`, with `comp` and with `ot`.
 
-    A table with the column `ot` filled in every row is FIBA's, passed on its own (`fiba_seasons.load`; with comp = 'S' the SuproLeague's
-    of `suproleague.load`): its overtimes are that column (some minutes are wrong) and what is missing stays empty
-    (`_with_gaps`)."""
-    gaps = 'ot' in pg and bool(pg['ot'].notna().all())     # a table merged with the league's has gaps in it
+    FIBA's table (`fiba_seasons.load`; its seasons are `FIBA_SEASONS`) and the SuproLeague's (`suproleague.load`, with
+    comp = 'S') are passed on their own, each with the column `ot`: their overtimes are that column (some minutes are
+    wrong) and what is missing stays empty (`_with_gaps`). ValueError for FIBA's rows beside other seasons or without
+    `ot`, and for the SuproLeague's table without `comp`."""
+    nineties = pg['season'].isin(FIBA_SEASONS)
+    fiba = bool(nineties.any())
+    if fiba and not (nineties.all() and 'ot' in pg and pg['ot'].notna().all()):
+        raise ValueError("pass FIBA's table on its own, with the column 'ot' (fiba_seasons.load)")
+    if not comp and len(pg) and suproleague.supro_rows(pg).all():
+        raise ValueError(f"the SuproLeague's table needs comp='{suproleague.COMP}'")
+    gaps = bool(comp) or fiba
     pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES,
                    _bench=pg['minutes'].where(~pg['starter'].fillna(False).astype(bool), 0.0), _unknown=unknown_starters(pg))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     if 'round' in pg:
         first['round'] = ('round', 'first')
-    if comp and not gaps:
+    if comp and 'ot' not in pg:
         raise ValueError("comp: the table needs the column 'ot' (suproleague.load with it in usecols)")
     if gaps:
         first['ot'] = ('ot', 'first')

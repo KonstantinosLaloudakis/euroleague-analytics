@@ -60,9 +60,10 @@ def load_supro(cache_dir, usecols):
 
 
 def load_fiba(cache_dir, usecols):
-    """(player-games, team-games, {season: final tables}) of FIBA's seasons, None without its folder. The team-games
-    also count the games without any player. The player rows do not have them: a club's game list, records and series
-    need their scores from `fiba_seasons.load(..., placeholders=True)`."""
+    """(player-games, team-games, final tables) of FIBA's seasons, None without its folder. The tables are in the
+    shape of final_standings.json: {'1991': {'RS': rows}}. The team-games also count the games without any player. The
+    player rows do not have them: a club's game list, records and series need their scores from
+    `fiba_seasons.load(..., placeholders=True)`."""
     usecols = list(usecols) + ['ot']
     rows = fiba_seasons.load(cache_dir, usecols=usecols + ['player_id'], placeholders=True)
     if rows is None:
@@ -71,7 +72,7 @@ def load_fiba(cache_dir, usecols):
     pg = rows[rows['player_id'].notna()].reset_index(drop=True)
     if 'player_id' not in usecols:
         pg = pg.drop(columns='player_id')
-    return pg, _team_games(rows), fiba_seasons.tables(cache_dir)
+    return pg, _team_games(rows), {str(s): t for s, t in fiba_seasons.tables(cache_dir).items()}
 
 
 def _team_games(pg, comp=None):

@@ -407,7 +407,7 @@ def everyone():
 def club_rows(loaded):
     """{team: season rows}, as clubs.season_rows gives them."""
     _, tg, tables = loaded
-    return clubs.season_rows(tg, {str(s): t for s, t in tables.items()}, CURRENT_SEASON, [])
+    return clubs.season_rows(tg, tables, CURRENT_SEASON, [])
 
 
 @pytest.fixture(scope='module')
@@ -427,7 +427,8 @@ def test_load_fiba(loaded, rows, tmp_path):
     assert list(pg.columns) == [c for c in player_games.COLUMNS if c in STATS_COLUMNS] + ['ot']
     assert len(pg) == len(rows) and pg['player_id'].notna().all()
     assert len(tg) == 3046 and tg['coach'].isna().all()
-    assert tables == fiba_seasons.tables(CACHE)
+    # the keys of final_standings.json
+    assert tables == {str(s): t for s, t in fiba_seasons.tables(CACHE).items()}
     assert 'player_id' not in page_data.load_fiba(CACHE, ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp',
                                                            'home', 'won', 'team_pts', 'opp_pts', 'starter',
                                                            'minutes'] + coach_pages.BOX)[0]
@@ -487,11 +488,30 @@ def test_a_round_outside_the_table_names_the_season(everyone):
     pg = everyone[everyone['season'] == 1992].copy()
     pg.loc[pg['phase'] == 'PO', 'round'] = 14
     for read in (coach_pages.team_games, lambda p: series_history.season_series(p, False)):
-        with pytest.raises(ValueError, match='round') as e:
+        with pytest.raises(ValueError, match='round.* in 1992') as e:
             read(pg)
-    with pytest.raises(ValueError) as e:
-        coach_pages.team_games(pg)
-    assert e.value.seasons == [1992]
+        assert e.value.seasons == [1992]
+
+
+def test_a_mixed_table_is_refused(everyone):
+    nineties = everyone[everyone['season'] == 1999]
+    league = pd.read_csv(os.path.join(CACHE, 'player_games_2000.csv'), dtype=player_games.DTYPES,
+                         usecols=STATS_COLUMNS)
+    one_empty = nineties.copy()
+    one_empty.loc[one_empty.index[0], 'ot'] = pd.NA
+    for table in (nineties.drop(columns='ot'), one_empty, pd.concat([nineties, league], ignore_index=True),
+                  pd.concat([nineties, league.assign(ot=0)], ignore_index=True)):
+        with pytest.raises(ValueError, match="FIBA's table on its own"):
+            coach_pages.team_games(table)
+
+
+def test_rotation_needs_the_minutes_of_every_player(loaded, rows):
+    tg = loaded[1].set_index(['season', 'gamecode', 'team'])
+    by = rows.groupby(['season', 'gamecode', 'team'])['minutes']
+    partial = (by.count() > 0) & (by.count() < by.size())
+    assert partial.sum() == 6 and partial[1995, 111, 'PAU']
+    assert tg.loc[partial[partial].index, 'rotation'].isna().all()
+    assert tg.loc[partial[~partial & (by.count() > 0)].index, 'rotation'].notna().any()
 
 
 def test_overtime_comes_from_the_column(loaded, games):
@@ -533,7 +553,7 @@ def test_the_two_games_without_players_count_for_the_clubs(loaded, club_rows):
     assert len(tg[(tg['season'] == 1991) & (tg['team'] == 'PAR')]) == 19
     row, = [r for r in club_rows['PAR'] if r['season'] == 1991]
     assert (row['gp'], row['finish']) == (19, 'title')
-    place, = [r for r in tables[1991]['RS'] if r['code'] == 'PAR']
+    place, = [r for r in tables['1991']['RS'] if r['code'] == 'PAR']
     assert place['w'] + place['l'] == 14
     assert pg[(pg['season'] == 1991) & (pg['team'] == 'PAR')]['gamecode'].nunique() == 17
 
@@ -683,6 +703,20 @@ def test_story_words(loaded, club_rows, everyone):
     scorer = _club('PAN', club_rows['PAN'], pg, finals)['scorer']
     assert 'since 1991-92' in scorer
     assert 'since 2000-01' in _club('PAN', club_rows['PAN'], pg, {})['scorer']
+
+
+def _rated(season, finish, rating, w):
+    return {**_row(season, finish), 'rating': rating, 'w': w, 'l': 20 - w}
+
+
+def test_no_story_compares_the_last_season_of_fiba_with_the_first_of_the_league():
+    def swing(before, after):
+        rows = [_rated(after, 'ff', 6.0, 15), _rated(before, 'rs', -4.0, 4)]        # newest first
+        return club_story._swing({'rows': rows, 'current': CURRENT_SEASON, 'finals': {}})
+
+    assert swing(1999, 2000) is None
+    for before, after in ((1998, 1999), (2000, 2001)):
+        assert [r['season'] for r in swing(before, after)] == [before, after]
 
 
 def test_a_quarterfinal_of_the_nineties_is_called_that():
