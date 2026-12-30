@@ -1,6 +1,6 @@
 # The 1990s: seasons 1991-92 to 1999-2000
 
-Status: written 2026-12-30, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-30, including the three choices. Nothing is built.
 
 ## Why
 
@@ -106,7 +106,7 @@ All 27 lists and 3,123 player pages were read on 2026-12-30.
 - **People:** one code for one person across the 1990s, the SuproLeague and the league's seasons. A new player gets `F` + FIBA number; a player who already has such a code keeps it. Every match by hand is stored with its reason, and our birth date stays. Where it is not sure, two people stay two.
 - **Names:** new players carry FIBA's last name and first given name. The 100 with the most points get a reviewed everyday name (Joe Arlauckas, not Joseph John).
 - **Clubs:** one reviewed table from FIBA's club number to our code. Ulker stays `UKS`; Fenerbahce of 1998-99 is `ULK`. Paris Basket Racing is not today's Paris Basketball. Clubs carry their usual name, not that year's sponsor.
-- **Missing is not zero.** Stored empty: PIR, plus-minus and starters; blocks of games in which nobody has one; a whole team's zero in assists, steals, turnovers or fouls; the minutes of a team-game that is more than 10 minutes off; and the impossible figures above, for the whole team in that game.
+- **Missing is not zero.** Stored empty: PIR, plus-minus and starters; blocks in all nine seasons (see below); a whole team's zero in assists, steals, turnovers or fouls; the minutes of a team-game that is more than 10 minutes off; and the impossible figures above, for the whole team in that game.
 - **Clubs with a missing log:** the official score counts and the games stay. The season's team shooting, rebounds and assists of that club are not shown, as for Siena.
 
 ## Rules for the pages
@@ -118,6 +118,15 @@ All 27 lists and 3,123 player pages were read on 2026-12-30.
 - **Every "since 2000-01"** is changed where the page has the 1990s and kept where it has not (Coaches, How the Game Changed, league averages). A test compares the texts with the seasons in the files.
 - **Credit:** "1991-92 to 1999-2000: statistics by FIBA" with a link, on the season and series pages and in About.
 - **About** explains the two formats, what is missing, which figures were taken out and why, the clubs with a missing log, and that official all-time lists start in 2000-01.
+
+## Settled while planning (2026-12-30)
+
+- **Blocks are left out of all nine seasons,** not only of the games without any. Only 67 games of 1998-2000 have them, and a career total with those few would not be "since 2000-01", as the page says.
+- **The two Partizan games without any player** count for the clubs and in the tables, with their score. No player gets a game for them.
+- **Eight player rows whose shots do not add up to the points** keep the points, which match the score, and lose the shots.
+- **Four team-games with no offensive rebound at all** keep the total and lose the split.
+- **1996-97 to 1999-2000 show one set of tables,** the second groups with all 16 games.
+- **New clubs** use the league's own EuroCup code and logo where it has one (11 of 17).
 
 ## Must not happen
 
