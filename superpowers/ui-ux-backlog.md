@@ -50,7 +50,7 @@ scrolls sideways, no script errors. Items 39-46 are done, see "Done".
 
 ## Done
 
-- **How Players Age** (2026-12-30, `feat/how-players-age`, built, not published): a new page in the Players menu, linked from
+- **How Players Age** (2026-12-30, published): a new page in the Players menu, linked from
   How the Game Changed, Projections and All-Time Records, with a section on About.
   Spec: `superpowers/specs/2026-12-30-how-players-age-design.md`.
 - **The 1990s** (2026-12-30, published): 1991-92 to 1999-2000 on
