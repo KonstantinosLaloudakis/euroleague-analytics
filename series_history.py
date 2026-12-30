@@ -166,7 +166,9 @@ def season_series(pg, complete, comp=None):
     has once the Final Four has begun (2 in 2007-08, 3 since), by 3 before that.
     complete: the season is over, so a missing or odd game raises ValueError.
 
-    comp = 'S': `pg` is the SuproLeague's table alone. It also has r1-r8, best of 3 like its quarterfinals."""
+    comp = 'S': `pg` is the SuproLeague's table alone. It also has r1-r8, best of 3 like its quarterfinals, and so do
+    FIBA's seasons from 1996-97. Their `pg` may have the rows without a player (`fiba_seasons.load(placeholders=True)`),
+    so that `rs_h2h` has every earlier meeting."""
     games = game_rows(pg)
     season = int(pg['season'].iloc[0]) if games else None
     if season == season_formats.SERIES_FINAL and not comp:
@@ -183,7 +185,7 @@ def season_series(pg, complete, comp=None):
     if len(pairs) > quarterfinals or (complete and (len(pairs) < quarterfinals or not required <= set(ff))):
         raise ValueError(f"{len(pairs)} quarterfinals and {', '.join(sorted(ff)) or 'no Final Four games'}")
     r16_need = season_formats.wins_needed(season, 'r16', comp)
-    if len(sixteen) > ROUND_OF_16 or (comp and complete and (
+    if len(sixteen) > ROUND_OF_16 or (season_formats.has_round_of_16(season, comp) and complete and (
             len(sixteen) < ROUND_OF_16 or not all(_winner(p, r16_need) for p in sixteen))):
         raise ValueError(f'{len(sixteen)} round of 16 series')
 

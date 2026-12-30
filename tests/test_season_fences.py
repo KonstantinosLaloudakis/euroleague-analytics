@@ -1,4 +1,5 @@
 """Seasons with box scores only (before 2007-08) stay out of whatever did not ask for them."""
+import ast
 import glob
 import os
 import re
@@ -98,3 +99,45 @@ def test_percentiles_leave_out_a_box_only_season(tmp_path):
     without = run('without', [FIRST_SEASON])
     assert list(without) == [f'{FIRST_SEASON}.json']
     assert run('with', [FIRST_BOX_SEASON, FIRST_SEASON]) == without
+
+
+# the seasons before FIRST_BOX_SEASON (FIBA's): only these builders may ask for them
+FIBA_READERS = {'build_player_pages.py', 'build_game_highs.py', 'build_clubs.py', 'build_seasons.py',
+                'build_series.py', 'build_awards.py', 'build_rivalry_notes.py', 'build_round_hooks.py'}
+# where `load_fiba` and `fiba_seasons.load` are written
+FIBA_DEFINED_IN = {'fiba_seasons.py', 'page_data.py'}
+
+
+def _reads_fiba(source):
+    """Does the code call or import `load_fiba` or `fiba_seasons.load`? Comments and docstrings do not count."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom):
+            names = {a.name for a in node.names}
+            if 'load_fiba' in names or node.module == 'fiba_seasons' and 'load' in names:
+                return True
+        elif isinstance(node, ast.Name) and node.id == 'load_fiba':
+            return True
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            if node.attr == 'load_fiba' or (node.value.id, node.attr) == ('fiba_seasons', 'load'):
+                return True
+    return False
+
+
+def test_only_these_scripts_read_the_nineties():
+    tracked = subprocess.run(['git', 'ls-files', '*.py'], cwd=ROOT, capture_output=True, text=True,
+                             check=True).stdout.split()
+    readers = set()
+    for name in tracked:
+        if '/' not in name and name not in FIBA_DEFINED_IN:
+            with open(os.path.join(ROOT, name), encoding='utf-8') as fh:
+                if _reads_fiba(fh.read()):
+                    readers.add(name)
+    assert readers <= FIBA_READERS, readers - FIBA_READERS
+
+
+def test_the_fence_sees_each_way_of_reading():
+    for source in ('found = load_fiba(cache_dir, USECOLS)', 'pg = fiba_seasons.load(cache_dir)',
+                   'found = page_data.load_fiba(cache_dir, USECOLS)', 'from page_data import (DATA_DIR,\n    load_fiba)',
+                   'from fiba_seasons import load'):
+        assert _reads_fiba(source), source
+    assert not _reads_fiba('"""`fiba_seasons.load`"""\nfiba_seasons.people(d); fiba_seasons.INCOMPLETE  # load_fiba')

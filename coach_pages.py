@@ -9,9 +9,11 @@ import math
 import numpy as np
 import pandas as pd
 
+import fiba_seasons
 import season_formats
 import suproleague
 from player_games import unknown_starters
+from season_config import FIBA_SEASONS
 
 MIN_RANK = 100          # games for the win-percentage rank
 MIN_STYLE = 30          # games for a style profile and for the coaches it is compared with
@@ -32,17 +34,19 @@ STAGES = ['rs', 'ts', 'pi', 'po', 'ff', 'final', 'title']      # `finish`, lowes
 BOX = ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb', 'ast', 'tov', 'pf']
 USECOLS = ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp', 'home', 'won', 'team_pts', 'opp_pts',
            'starter', 'minutes'] + BOX
+# the shots and the split of the rebounds: a team-game in which one player's line lacks them has no sum of them
+WHOLE_LINES = ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'oreb', 'dreb']
 # metric -> decimals of the shown values
 METRICS = {'pace': 1, 'ortg': 1, 'drtg': 1, 'fg3_rate': 4, 'ast_rate': 4, 'tov_rate': 4, 'oreb_rate': 4,
            'fta_rate': 4, 'pf_rate': 4, 'rotation': 2, 'bench': 4}
 
 
 class UnknownRound(ValueError):
-    """Playoff games of `season_formats.SERIES_FINAL` with a round no stage has."""
+    """Playoff games with a round that the season's format (`season_formats`) does not have."""
 
-    def __init__(self, rounds):
-        super().__init__(f"unknown playoff round(s) {', '.join(map(str, rounds))} in {season_formats.SERIES_FINAL}")
-        self.seasons = [season_formats.SERIES_FINAL]
+    def __init__(self, rounds, season=season_formats.SERIES_FINAL):
+        super().__init__(f"unknown playoff round(s) {', '.join(map(str, rounds))} in {season}")
+        self.seasons = [season]
 
 
 class UnknownPhase(ValueError):
@@ -77,40 +81,48 @@ def official(tg, totals):
     return tg.assign(**{c: tg[c].astype(float).where(~use, t[c]) for c in BOX})
 
 
-def _with_gaps(tg, pg):
-    """The sums of `team_games` with NaN for what is missing: a sum of no figures at all, and every box figure of
-    `suproleague.NO_TEAM_FIGURES`, whose players' lines are incomplete."""
+def _with_gaps(tg, pg, comp):
+    """The sums of `team_games` with NaN for what is missing: a sum of no figures at all, a sum of `WHOLE_LINES` that
+    lacks one player's line, and every box figure of the clubs whose players' lines are incomplete
+    (`suproleague.NO_TEAM_FIGURES`; without `comp` the table is FIBA's: `fiba_seasons.INCOMPLETE`)."""
     sums = BOX + ['minutes']
-    found = pg.groupby(['season', 'gamecode', 'team'])[sums].count()      # in the row order of `tg`
-    tg = tg.assign(**{c: tg[c].astype(float).where(found[c].to_numpy() > 0) for c in sums})
+    by = pg.groupby(['season', 'gamecode', 'team'])      # in the row order of `tg`
+    found, lines = by[sums].count(), by.size().to_numpy()
+    have = {c: found[c].to_numpy() for c in sums}
+    tg = tg.assign(**{c: tg[c].astype(float).where(have[c] == lines if c in WHOLE_LINES else have[c] > 0)
+                      for c in sums})
     tg['rotation'] = tg['rotation'].where(tg['minutes'].notna())
-    tg.loc[tg['team'].isin(suproleague.NO_TEAM_FIGURES), BOX + ['rotation']] = np.nan
+    short = (tg['team'].isin(suproleague.NO_TEAM_FIGURES) if comp else
+             pd.Series([key in fiba_seasons.INCOMPLETE for key in zip(tg['season'], tg['team'])], index=tg.index))
+    tg.loc[short, BOX + ['rotation']] = np.nan
     return tg
 
 
 def team_games(pg, totals=None, comp=None):
     """One row per team per game in playing order: result, stage, overtime flag, effective shooting (`efg`) and the
     style metrics. The metrics are only right with `totals` (`team_totals.frame`); all the rest is the same without.
-    `pg` needs `round` only for `season_formats.SERIES_FINAL` and with `comp`.
+    `pg` needs `round` only for `season_formats.SERIES_FINAL`, with `comp` and with `ot`.
 
-    comp = 'S': `pg` is the SuproLeague's table alone. Its overtimes are the column `ot` (some minutes are wrong), a
-    figure none of a team's players has stays empty, and `suproleague.NO_TEAM_FIGURES` have no box figures."""
+    A table with the column `ot` filled in every row is FIBA's, passed on its own (`fiba_seasons.load`; with comp = 'S' the SuproLeague's
+    of `suproleague.load`): its overtimes are that column (some minutes are wrong) and what is missing stays empty
+    (`_with_gaps`)."""
+    gaps = 'ot' in pg and bool(pg['ot'].notna().all())     # a table merged with the league's has gaps in it
     pg = pg.assign(_rot=pg['minutes'] >= ROTATION_MINUTES,
                    _bench=pg['minutes'].where(~pg['starter'].fillna(False).astype(bool), 0.0), _unknown=unknown_starters(pg))
     first = {c: (c, 'first') for c in ('date', 'phase', 'opp', 'home', 'won', 'team_pts', 'opp_pts')}
     if 'round' in pg:
         first['round'] = ('round', 'first')
-    if comp:
-        if 'ot' not in pg:
-            raise ValueError("comp: the table needs the column 'ot' (suproleague.load with it in usecols)")
+    if comp and not gaps:
+        raise ValueError("comp: the table needs the column 'ot' (suproleague.load with it in usecols)")
+    if gaps:
         first['ot'] = ('ot', 'first')
     sums = {c: (c, 'sum') for c in BOX + ['minutes']}
     tg = pg.groupby(['season', 'gamecode', 'team'], as_index=False).agg(
         **first, **sums, rotation=('_rot', 'sum'), bench_min=('_bench', 'sum'), unknown=('_unknown', 'any'))
     if totals is not None:
         tg = official(tg, totals)
-    if comp:
-        tg = _with_gaps(tg, pg)
+    if gaps:
+        tg = _with_gaps(tg, pg, comp)
     other = tg[['season', 'gamecode', 'team', 'minutes'] + BOX].rename(
         columns={'team': 'opp', **{c: 'o_' + c for c in BOX + ['minutes']}})
     tg = tg.merge(other, on=['season', 'gamecode', 'opp'], how='left')
@@ -118,7 +130,7 @@ def team_games(pg, totals=None, comp=None):
         tg[c] = tg[c].astype(float)
     tg['home'], tg['won'] = tg['home'].astype(bool), tg['won'].astype(bool)
     tg['margin'] = tg['team_pts'] - tg['opp_pts']
-    tg['ot'] = tg['ot'].astype(int) if comp else overtimes(tg['minutes'], tg['o_minutes'])
+    tg['ot'] = tg['ot'].astype(int) if gaps else overtimes(tg['minutes'], tg['o_minutes'])
 
     def poss(p):
         return tg[p + 'fg2a'] + tg[p + 'fg3a'] + 0.44 * tg[p + 'fta'] - tg[p + 'oreb'] + tg[p + 'tov']
@@ -176,15 +188,15 @@ def _series_stages(tg, stage):
         stage[final.index] = np.where(final['team'] == wins.idxmax(), STAGES.index('title'), STAGES.index('final'))
 
 
-def _supro_stages(tg, stage):
-    """Sets the playoff stages of the SuproLeague's series: the round of 16 ranks as a Top 16, a quarterfinal as
-    playoffs."""
-    mine = tg[tg['phase'] == 'PO']
-    rounds = pd.Series([season_formats.playoff_round(season, 'PO', r, suproleague.COMP)
-                        for season, r in zip(mine['season'], mine['round'])], index=mine.index, dtype=object)
-    if rounds.isna().any():
-        raise UnknownRound(sorted({int(r) for r in mine.loc[rounds.isna(), 'round']}))
-    stage[mine.index] = rounds.map({'r16': STAGES.index('ts'), 'qf': STAGES.index('po')})
+def _knockout_stages(mine, stage, comp):
+    """Sets the stages of `mine`, the series games of the SuproLeague (comp) or of FIBA's seasons: the round of 16 ranks
+    as a Top 16, a quarterfinal as playoffs."""
+    for season, games in mine.groupby('season'):
+        rounds = pd.Series([season_formats.playoff_round(season, 'PO', r, comp) for r in games['round']],
+                           index=games.index, dtype=object)
+        if rounds.isna().any():
+            raise UnknownRound(sorted({int(r) for r in games.loc[rounds.isna(), 'round']}), int(season))
+        stage[games.index] = rounds.map({'r16': STAGES.index('ts'), 'qf': STAGES.index('po')})
 
 
 def _stages(tg, comp=None):
@@ -198,10 +210,14 @@ def _stages(tg, comp=None):
         if gc is not None:
             m = (tg['season'] == season) & (tg['gamecode'] == gc)
             stage[m] = np.where(tg.loc[m, 'won'], STAGES.index('title'), STAGES.index('final'))
+    series = tg['phase'] == 'PO'
     if comp:
-        _supro_stages(tg, stage)
+        _knockout_stages(tg[series], stage, comp)
     else:
         _series_stages(tg, stage)
+        fiba = series & tg['season'].isin(FIBA_SEASONS)
+        if fiba.any():
+            _knockout_stages(tg[fiba], stage, None)
     return stage.astype(int)
 
 

@@ -15,6 +15,7 @@ import season_formats
 import series_history
 import suproleague
 from coach_pages import STAGES
+from season_config import FIBA_SEASONS
 
 LEADERS = ['pts', 'reb', 'ast', 'stl', 'blk', 'pir']        # per game; `impact` comes with them
 EXPELLED = 'expelled'
@@ -140,16 +141,18 @@ def min_gp(tg, season):
 
 
 def _qualified(pg, tg, season):
-    """Totals and games (`gp`) of the players with `min_gp` games."""
+    """Totals, the games that have each figure (`with_{figure}`) and games played (`gp`) of the players with `min_gp`
+    games."""
     by = pg[pg['season'] == season].groupby('player_id')
-    t = by[LEADERS].sum().assign(gp=by.size())
+    t = by[LEADERS].sum().join(by[LEADERS].count().add_prefix('with_')).assign(gp=by.size())
     return t[t['gp'] >= (min_gp(tg, season) or 0)]
 
 
 def leaders(pg, tg, impact, season, n=10):
     """{stat: top `n`, [{code, name, team, teams, gp, v}]} for LEADERS (per game) and `impact`.
 
-    A player needs `min_gp` games, for whichever club; v is over all of them. On a tie more games come first. `teams` starts
+    A player needs `min_gp` games, for whichever club; v is over those of them that have the figure, and a row where
+    that is not all of them has `have`: {stat: games}. On a tie more games come first. `teams` starts
     with his main club: the one he played most games for, the later one if level. impact = the rows of the season's impact
     file; they also need its own mark (`q`)."""
     g = pg[pg['season'] == season].sort_values(['date', 'gamecode'], kind='stable', ignore_index=True)
@@ -163,26 +166,29 @@ def leaders(pg, tg, impact, season, n=10):
 
     top = {}
     for k in LEADERS:
-        by = t[t[k] > 0].assign(v=lambda d: d[k] / d['gp']).sort_values(['v', 'gp', 'player_id'], ascending=[False, False, True])
-        top[k] = [(c, gp, _average(total, gp)) for c, gp, total in zip(by.index[:n], by['gp'], by[k])]
+        by = t[t[k] > 0].assign(v=lambda d: d[k] / d[f'with_{k}']).sort_values(['v', 'gp', 'player_id'],
+                                                                             ascending=[False, False, True])
+        top[k] = [(c, gp, _average(total, have), {} if have == gp else {'have': {k: int(have)}})
+                  for c, gp, total, have in zip(by.index[:n], by['gp'], by[k], by[f'with_{k}'])]
     rated = [(r['code'], t.at[r['code'], 'gp'], r['rapm']) for r in impact if r['q'] and r['code'] in t.index]
-    top['impact'] = sorted(rated, key=lambda r: (-r[2], -r[1], r[0]))[:n]
-    names = clubs.player_names(pg, {c for found in top.values() for c, _, _ in found})
-    return {k: [{'code': c, 'name': names[c], 'team': clubs_of[c][0], 'teams': clubs_of[c], 'gp': int(games), 'v': float(v)}
-                for c, games, v in found] for k, found in top.items()}
+    top['impact'] = [(*r, {}) for r in sorted(rated, key=lambda r: (-r[2], -r[1], r[0]))[:n]]
+    names = clubs.player_names(pg, {r[0] for found in top.values() for r in found})
+    return {k: [{'code': c, 'name': names[c], 'team': clubs_of[c][0], 'teams': clubs_of[c], 'gp': int(games), 'v': float(v),
+                 **have} for c, games, v, have in found] for k, found in top.items()}
 
 
 def scorers(pg, tg, season):
     """The scoring leader as in `leaders`, or all of them when several have exactly the same average."""
     t = _qualified(pg, tg, season)
-    average = t['pts'] / t['gp']
+    average = t['pts'] / t['with_pts']
     return leaders(pg, tg, [], season, int((average == average.max()).sum()))['pts']
 
 
 def best_games(pg, season, n=5, comp=None):
     """{stat: the `n` highest single games, [{code, name, team, opp, home, v, gamecode, date, score: [own, opponent's]}]}, the
-    earlier one first on a tie. comp = 'S': the SuproLeague has no PIR, so that list is empty and every row has
-    `pir`: None."""
+    earlier one first on a tie. The SuproLeague (comp = 'S') and FIBA's seasons have no PIR, so that list is empty and
+    every row has `pir`: None."""
+    no_pir = bool(comp) or season in FIBA_SEASONS
     played = (pg['minutes'] > 0) | pg['minutes'].isna()      # empty = the minutes of the game are unknown
     g = pg[(pg['season'] == season) & played]
     top = {k: g[g[k] > 0].sort_values([k, 'date', 'gamecode', 'player_id'], ascending=[False, True, True, True])[:n]
@@ -190,7 +196,7 @@ def best_games(pg, season, n=5, comp=None):
     names = clubs.player_names(pg, {c for d in top.values() for c in d['player_id']})
     return {k: [{'code': r['player_id'], 'name': names[r['player_id']], 'team': r['team'], 'opp': r['opp'], 'home': bool(r['home']),
                  'v': int(r[k]), 'gamecode': int(r['gamecode']), 'date': r['date'], 'score': [int(r['team_pts']), int(r['opp_pts'])],
-                 **({'pir': None} if comp else {})}
+                 **({'pir': None} if no_pir else {})}
                 for r in d.to_dict('records')] for k, d in top.items()}
 
 
@@ -224,7 +230,9 @@ def trend(season, pace_league, pg, totals):
 
     A season pace.json lacks has no pace, and its points a game (per team) come from the box scores. fg3_rate = threes per
     100 shots tried, from the official totals as on How the Game Changed: a game that lacks one team's totals is left out,
-    and a season without any has none. Points and threes are those of the regular season and Top 16."""
+    and a season without any has none. Points and threes are those of the regular season and Top 16. FIBA's seasons have
+    no trend and no league season is compared with one, also when `pg` has their rows."""
+    pg = pg[~pg['season'].isin(FIBA_SEASONS)]
     pace = {r['season']: r for r in pace_league}
     games = pg[pg['season'].isin([season - 1, season]) & pg['phase'].isin(series_history.EARLIER)]
     team_games = games.drop_duplicates(['season', 'gamecode', 'team'])

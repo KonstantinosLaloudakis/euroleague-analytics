@@ -4,17 +4,27 @@ import json
 import os
 import re
 import shutil
+import warnings
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
+import club_story
+import clubs
+import coach_pages
 import fetch_fiba_seasons
 import fetch_suproleague
 import fiba_seasons
+import page_data
 import player_games
+import season_story
+import seasons
+import series_history
+import story_text
 import suproleague
-from season_config import BOX_SEASONS, FIBA_SEASONS
+import team_totals
+from season_config import BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = str(ROOT / 'data_cache')
@@ -372,3 +382,329 @@ def test_a_row_of_a_game_that_is_not_in_the_list_names_the_file(tmp_path):
     path.write_text(json.dumps(json.loads(path.read_text(encoding='utf-8'))[:-1]), encoding='utf-8')
     with pytest.raises(ValueError, match=r'player_games\.csv.*228'):
         fiba_seasons.load(str(tmp_path))
+
+
+# ── Stages, series and tables of the nine seasons ────────────────────────────
+
+STATS_COLUMNS = clubs.USECOLS + ['stl', 'blk']
+TEAM_METRICS = ('pace', 'ortg', 'drtg', 'efg', 'fg3_rate', 'ast_rate', 'tov_rate', 'oreb_rate', 'fta_rate', 'pf_rate',
+                'rotation')
+
+
+@pytest.fixture(scope='module')
+def loaded():
+    """(player rows, team-games, tables) as page_data.load_fiba gives them."""
+    return page_data.load_fiba(CACHE, STATS_COLUMNS)
+
+
+@pytest.fixture(scope='module')
+def everyone():
+    """The player rows with one row for each team of the games without any player."""
+    return fiba_seasons.load(CACHE, usecols=STATS_COLUMNS + ['ot'], placeholders=True)
+
+
+@pytest.fixture(scope='module')
+def club_rows(loaded):
+    """{team: season rows}, as clubs.season_rows gives them."""
+    _, tg, tables = loaded
+    return clubs.season_rows(tg, {str(s): t for s, t in tables.items()}, CURRENT_SEASON, [])
+
+
+@pytest.fixture(scope='module')
+def series(everyone):
+    return {s: series_history.season_series(g, True) for s, g in everyone.groupby('season')}
+
+
+def _reached(tg, season):
+    found = {}
+    for team, stage in tg[tg['season'] == season].groupby('team')['stage'].max().items():
+        found.setdefault(coach_pages.STAGES[stage], set()).add(team)
+    return found
+
+
+def test_load_fiba(loaded, rows, tmp_path):
+    pg, tg, tables = loaded
+    assert list(pg.columns) == [c for c in player_games.COLUMNS if c in STATS_COLUMNS] + ['ot']
+    assert len(pg) == len(rows) and pg['player_id'].notna().all()
+    assert len(tg) == 3046 and tg['coach'].isna().all()
+    assert tables == fiba_seasons.tables(CACHE)
+    assert 'player_id' not in page_data.load_fiba(CACHE, ['season', 'gamecode', 'date', 'phase', 'round', 'team', 'opp',
+                                                           'home', 'won', 'team_pts', 'opp_pts', 'starter',
+                                                           'minutes'] + coach_pages.BOX)[0]
+    assert page_data.load_fiba(str(tmp_path), STATS_COLUMNS) is None
+
+
+def test_stages_of_1991_and_1999(loaded):
+    tg = loaded[1]
+    first, last = _reached(tg, 1991), _reached(tg, 1999)
+    assert (first['title'], first['final'], first['ff']) == ({'PAR'}, {'JOV'}, {'MIL', 'EST'})
+    assert {k: len(v) for k, v in first.items()} == {'title': 1, 'final': 1, 'ff': 2, 'po': 4, 'rs': 8}
+    assert (last['title'], last['final'], last['ff']) == ({'PAN'}, {'TEL'}, {'IST', 'BAR'})
+    assert {k: len(v) for k, v in last.items()} == {'title': 1, 'final': 1, 'ff': 2, 'po': 4, 'ts': 8, 'rs': 8}
+
+
+def test_nine_champions_from_the_stages(loaded, everyone):
+    pg, tg, _ = loaded
+    for season, (winner, score, lost, loser) in CHAMPIONS.items():
+        final = seasons.final(season, pg, tg)
+        assert (final['winner'], final['loser'], final['score']) == (winner, loser, [score, lost]), season
+        assert _reached(tg, season)['title'] == {winner}
+        assert 'best_of' not in final
+
+
+def test_every_series_winner_is_in_the_next_round(series):
+    for season, found in series.items():
+        r16 = [f'r{i}' for i in range(1, 9)] if season >= 1996 else []
+        qf = [f'qf{i}' for i in range(1, 5)]
+        assert list(found) == r16 + qf + ['sf1', 'sf2', 'final', 'third'], season
+        for slot in r16 + qf:
+            e = found[slot]
+            assert (e['format'], max(e['wins'].values()), e['status']) == ('best_of_3', 2, 'completed'), (season, slot)
+        for slot in ('sf1', 'sf2', 'final', 'third'):
+            assert found[slot]['format'] == 'single_game'
+        teams = {slot: {e['high_seed']['team'], e['low_seed']['team']} for slot, e in found.items()}
+        if r16:
+            for i, slot in enumerate(qf):
+                assert teams[slot] == {found[f'r{2 * i + 1}']['winner'], found[f'r{2 * i + 2}']['winner']}
+        for slot, feeders in (('sf1', ('qf1', 'qf4')), ('sf2', ('qf2', 'qf3'))):
+            assert teams[slot] == {found[q]['winner'] for q in feeders}
+        assert teams['final'] == {found['sf1']['winner'], found['sf2']['winner']}
+        assert series_history.index_row(season, found, False)['champion'] == CHAMPIONS[season][0]
+        for e in found.values():
+            for players in e['players'].values():
+                assert players and all(p['pir'] is None for p in players)
+                assert [p['pts'] for p in players] == sorted((p['pts'] for p in players), reverse=True)
+
+
+def test_a_round_of_16_series_missing_is_an_error(everyone, series):
+    pg = everyone[everyone['season'] == 1999]
+    gone = [g['gamecode'] for g in series[1999]['r1']['games']]
+    with pytest.raises(ValueError):
+        series_history.season_series(pg[~pg['gamecode'].isin(gone)], True)
+
+
+def test_a_round_outside_the_table_names_the_season(everyone):
+    pg = everyone[everyone['season'] == 1992].copy()
+    pg.loc[pg['phase'] == 'PO', 'round'] = 14
+    for read in (coach_pages.team_games, lambda p: series_history.season_series(p, False)):
+        with pytest.raises(ValueError, match='round') as e:
+            read(pg)
+    with pytest.raises(ValueError) as e:
+        coach_pages.team_games(pg)
+    assert e.value.seasons == [1992]
+
+
+def test_overtime_comes_from_the_column(loaded, games):
+    tg = loaded[1]
+    ot = {(g['season'], g['gamecode']): g['ot'] for g in games}
+    assert [ot[k] for k in zip(tg['season'], tg['gamecode'])] == list(tg['ot'])
+    assert tg['ot'].max() == 3
+
+
+def test_a_club_with_a_missing_log_has_results_but_no_team_figures(loaded, club_rows):
+    tg = loaded[1]
+    mine = tg[(tg['season'] == 1996) & (tg['team'] == 'BAR')]
+    assert len(mine) == 23 and mine['margin'].notna().all()
+    for stat in TEAM_METRICS:
+        assert mine[stat].isna().all(), stat
+    against = tg[(tg['season'] == 1996) & (tg['opp'] == 'BAR')]
+    assert against['efg'].notna().any() and against['pace'].isna().all()
+    stats = clubs.team_stats(tg)
+    for season, club in fiba_seasons.INCOMPLETE:
+        assert all(s == {'v': None, 'rank': None, 'teams': None} for s in stats[season, club].values()), (season, club)
+    assert stats[1996, 'OLY']['ortg']['v'] is not None
+    row, = [r for r in club_rows['BAR'] if r['season'] == 1996]
+    assert row['gp'] == 23 and row['finish'] == 'final' and row['rating'] is not None
+
+
+def test_a_row_without_shots_empties_the_shooting_of_the_game(loaded, rows):
+    tg = loaded[1].set_index(['season', 'gamecode', 'team'])
+    short = rows[rows['fg2a'].isna()].drop_duplicates(['season', 'gamecode', 'team'])
+    assert len(short) == 8
+    for key in zip(short['season'], short['gamecode'], short['team']):
+        assert tg.loc[key][['efg', 'fg3_rate', 'fta_rate', 'pace']].isna().all(), key
+    # the one line without the split of its rebounds: no offensive-rebound share for that team in that game
+    line = rows[(rows['season'] == 1992) & (rows['gamecode'] == 71) & rows['reb'].notna() & rows['oreb'].isna()]
+    assert len(line) == 1 and pd.isna(tg.loc[(1992, 71, line['team'].iloc[0])]['oreb_rate'])
+
+
+def test_the_two_games_without_players_count_for_the_clubs(loaded, club_rows):
+    pg, tg, tables = loaded
+    assert len(tg[(tg['season'] == 1991) & (tg['team'] == 'PAR')]) == 19
+    row, = [r for r in club_rows['PAR'] if r['season'] == 1991]
+    assert (row['gp'], row['finish']) == (19, 'title')
+    place, = [r for r in tables[1991]['RS'] if r['code'] == 'PAR']
+    assert place['w'] + place['l'] == 14
+    assert pg[(pg['season'] == 1991) & (pg['team'] == 'PAR')]['gamecode'].nunique() == 17
+
+
+def test_the_series_tells_of_the_games_without_players(everyone, series):
+    """Partizan's two games without players are in the groups, so they can be among a series' earlier meetings."""
+    pg = everyone[everyone['season'] == 1991]
+    assert len(series_history.game_rows(pg)) == GAMES[1991]
+    assert all(p['code'] == p['code'] for e in series[1991].values() for ps in e['players'].values() for p in ps)
+
+
+def test_the_club_parts_take_the_rows_without_players(everyone, loaded):
+    """With placeholders=True the player lists are the same and the game lists have the scores."""
+    pg, tg, _ = loaded
+    rows = everyone[everyone['season'] == 1991]
+    mine = pg[pg['season'] == 1991]
+    tg = tg[tg['season'] == 1991]
+    assert clubs.rosters(rows)[1991, 'PAR'] == clubs.rosters(mine)[1991, 'PAR']
+    assert clubs.leaders(rows, 'PAR') == clubs.leaders(mine, 'PAR')
+    assert seasons.leaders(rows, tg, [], 1991) == seasons.leaders(mine, tg, [], 1991)
+    assert seasons.best_games(rows, 1991) == seasons.best_games(mine, 1991)
+    listed = clubs.game_lists(rows, tg)[1991, 'PAR']
+    assert len(listed) == 19 and all(isinstance(g['pf'], int) for g in listed)
+    assert clubs.records(rows, tg, 'PAR')['win_run']['n'] >= 1
+
+
+# ── Figures that are not there ───────────────────────────────────────────────
+
+def _line(gc, player, team='AAA', opp='BBB', season=1992, **figures):
+    row = {'season': season, 'gamecode': gc, 'date': f'1993-01-{gc:02d}', 'phase': 'RS', 'round': gc, 'team': team,
+           'opp': opp, 'home': True, 'won': True, 'team_pts': 80, 'opp_pts': 70, 'player_id': player,
+           'player_name': f'{player}, ONE', 'starter': None, 'minutes': 20.0, 'ot': 0, 'pir': None, 'blk': None,
+           'pts': 10, 'reb': 2, 'ast': 1, 'stl': 1, 'tov': 1, 'fg2m': 5, 'fg2a': 8, 'fg3m': 0, 'fg3a': 0, 'ftm': 0,
+           'fta': 0, 'oreb': 1, 'dreb': 1, 'pf': 2}
+    return {**row, **figures}
+
+
+@pytest.fixture
+def made():
+    """XXX plays four games, one without his rebounds; nobody has blocks or PIR."""
+    lines = [_line(1, 'XXX', reb=6), _line(2, 'XXX', reb=9), _line(3, 'XXX', reb=0), _line(4, 'XXX', reb=None)]
+    lines += [_line(gc, 'XXX', 'BBB', 'AAA', won=False, team_pts=70, opp_pts=80, player_id=f'Y{gc}') for gc in range(1, 5)]
+    pg = pd.DataFrame(lines).astype({**{c: 'Int64' for c in ('reb', 'blk', 'pir', 'pts', 'ast', 'stl', 'tov')},
+                                     'starter': 'boolean'})
+    return pg, coach_pages.add_coaches(coach_pages.team_games(pg), {})
+
+
+def test_a_figure_is_divided_by_the_games_that_have_it(made):
+    pg, tg = made
+    p, = clubs.rosters(pg)[1992, 'AAA']
+    assert (p['gp'], p['reb'], p['have']) == (4, 15, {'reb': 3})
+    assert p['reb'] / p['have']['reb'] == 5.0
+    assert p['blk'] is None and p['pir'] is None and p['pts'] == 40
+    # a player whose figures are all there has no key
+    assert all('have' not in q for q in clubs.rosters(pg)[1992, 'BBB'])
+    top = clubs.leaders(pg, 'AAA')
+    assert top['reb'] == [{'code': 'XXX', 'name': 'XXX, ONE', 'gp': 4, 'v': 15, 'f': 1992, 'l': 1992, 'have': {'reb': 3}}]
+    assert 'have' not in top['pts'][0] and top['pir'] == []
+
+
+def test_a_leader_with_missing_games(made):
+    pg, tg = made
+    assert seasons.min_gp(tg, 1992) == 2
+    top = seasons.leaders(pg, tg, [], 1992)
+    x, = [r for r in top['reb'] if r['code'] == 'XXX']
+    assert (x['gp'], x['v'], x['have']) == (4, 5.0, {'reb': 3})
+    assert top['blk'] == [] and top['pir'] == []
+    assert all('have' not in r for r in top['pts'])
+    # the minimum is of games played: two games are enough, one of them without the figure
+    two = pd.concat([pg, pd.DataFrame([_line(1, 'ZZZ', reb=None), _line(2, 'ZZZ', reb=8)]).astype({'reb': 'Int64'})],
+                    ignore_index=True)
+    z, = [r for r in seasons.leaders(two, tg, [], 1992)['reb'] if r['code'] == 'ZZZ']
+    assert (z['gp'], z['v'], z['have']) == (2, 8.0, {'reb': 1})
+
+
+def test_the_top_player_of_a_roster_divides_each_figure(made):
+    roster = [{'code': 'XXX', 'name': 'X', 'gp': 4, 'pts': 30, 'pir': None, 'have': {'pts': 3}}]
+    assert clubs.top_player(roster) == {'code': 'XXX', 'name': 'X', 'pts': 10.0, 'pir': None}
+
+
+def test_best_games_by_points_have_an_empty_pir(loaded):
+    best = seasons.best_games(loaded[0], 1995)
+    assert best['pir'] == [] and best['pts'][0]['v'] == 63 and all(g['pir'] is None for g in best['pts'])
+
+
+def test_no_roster_of_the_nineties_has_an_invented_zero(loaded):
+    for players in clubs.rosters(loaded[0]).values():
+        assert all(p['blk'] is None and p['pir'] is None and p['gs'] is None for p in players)
+
+
+# ── Beside the league's table ────────────────────────────────────────────────
+
+def test_the_rows_join_the_league_without_new_types(loaded):
+    frames = [pd.read_csv(os.path.join(CACHE, f'player_games_{s}.csv'), dtype=player_games.DTYPES,
+                          usecols=STATS_COLUMNS) for s in (2000, 2001)]
+    league = pd.concat(frames, ignore_index=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', FutureWarning)
+        pg = pd.concat([loaded[0], league], ignore_index=True)
+        for c, dtype in league.dtypes.items():
+            if dtype.kind in 'ib':
+                assert pg[c].dtype.kind == dtype.kind, c
+            elif dtype.kind == 'f':
+                assert pg[c].dtype.kind == 'f', c
+        tg = pd.concat([loaded[1], coach_pages.add_coaches(coach_pages.team_games(league), {})], ignore_index=True)
+        clubs.rosters(pg), clubs.leaders(pg, 'OLY'), clubs.records(pg, tg, 'OLY'), clubs.team_stats(tg)
+        seasons.leaders(pg, tg, [], 2000), seasons.best_games(pg, 2000)
+    assert clubs.rosters(pg)[2001, 'OLY'] == clubs.rosters(league)[2001, 'OLY']
+
+
+def test_the_trend_does_not_see_the_nineties(loaded):
+    league = pd.read_csv(os.path.join(CACHE, 'player_games_2000.csv'), dtype=player_games.DTYPES, usecols=STATS_COLUMNS)
+    totals = team_totals.frame([2000], CACHE)
+    alone = seasons.trend(2000, [], league, totals)
+    assert seasons.trend(2000, [], pd.concat([loaded[0], league], ignore_index=True), totals) == alone
+    assert alone['pts']['prev'] is None
+
+
+# ── Stories ──────────────────────────────────────────────────────────────────
+
+def _club(code, rows, pg, finals):
+    return {f['kind']: f['text'] for f in club_story.story(
+        {'code': code, 'rows': rows, 'leaders': clubs.leaders(pg, code), 'finals': finals, 'current': CURRENT_SEASON,
+         'active': False, 'names': {}})}
+
+
+def _final_of(season, pg, tg):
+    f = seasons.final(season, pg, tg)
+    return {'winner': f['winner'], 'loser': f['loser'], 'score': f['score'], 'best_of': None, 'ot': f['ot']}
+
+
+def _row(season, finish='po', po=(1, 2)):
+    return {'season': season, 'gp': 20, 'w': 10, 'l': 10, 'po': list(po), 'finish': finish, 'reached': finish,
+            'rating': 1.0, 'rank': 5, 'coaches': [], 'place': 3}
+
+
+def test_story_words(loaded, club_rows, everyone):
+    pg, tg, _ = loaded
+    assert story_text.since(1991) == 'since 1991-92' and story_text.since(2000) == 'since 2000-01'
+    finals = {s: _final_of(s, pg, tg) for s in FIBA_SEASONS}
+    out = sorted(_reached(tg, 1999)['ts'])
+    told = [_club(c, [r for r in club_rows[c] if r['season'] == 1999], pg[pg['season'] == 1999], finals) for c in out]
+    words = ' '.join(t for club in told for t in club.values())
+    assert 'round of 16' in words and 'Top 16' not in words and '2000-01' not in words
+    assert all('{s:1999}' in ' '.join(club.values()) for club in told if club)
+    # the start of the data is the first season of the finals it was given
+    scorer = _club('PAN', club_rows['PAN'], pg, finals)['scorer']
+    assert 'since 1991-92' in scorer
+    assert 'since 2000-01' in _club('PAN', club_rows['PAN'], pg, {})['scorer']
+
+
+def test_a_quarterfinal_of_the_nineties_is_called_that():
+    club = {'code': 'AAA', 'leaders': {'pts': [{'code': 'P', 'v': 90, 'gp': 9, 'l': 1993}]}, 'finals': {}, 'current': CURRENT_SEASON, 'active': False, 'names': {}}
+    early = club_story.story({**club, 'rows': [_row(1993), _row(1992, 'rs', (0, 0))]})
+    told = ' '.join(f['text'] for f in early)
+    assert 'the quarterfinals' in told and 'one win short of the Final Four' in told
+    # 1996 to 1999: the playoff record holds the round of 16, so it does not tell how close the quarterfinal was
+    late = club_story.story({**club, 'rows': [_row(1998, po=(2, 3)), _row(1997, 'rs', (0, 0))]})
+    told = ' '.join(f['text'] for f in late)
+    assert 'the quarterfinals' in told and 'one win short' not in told
+
+
+def test_the_season_story_of_1999(loaded, club_rows):
+    pg, tg, _ = loaded
+    finals = {s: _final_of(s, pg, tg) for s in FIBA_SEASONS}
+    data = {'season': 1999, 'status': 'done', 'teams': seasons.teams(1999, club_rows), 'finals': finals,
+            'scorers': seasons.scorers(pg, tg, 1999), 'regular': {}}
+    told = ' '.join(f['text'] for f in season_story.summary(data))
+    assert 'Top 16' not in told and '2000-01' not in told and 'title' in told
+    best = {'code': 'AAA', 'rank': 1, 'reached': 'ts', 'finish': 'ts'}
+    fact, = season_story._best({**data, 'teams': [best]})
+    assert fact['text'].endswith('which lost in the round of 16.')
+    fact, = season_story._the_final({**data, 'season': 1997, 'finals': {**finals, 1997: {**finals[1997], 'ot': 1}}})
+    assert fact['text'] == 'It was the only final since 1991-92 that went to overtime.'

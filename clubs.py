@@ -185,18 +185,29 @@ def player_names(pg, codes):
     return g.groupby('player_id')['player_name'].last().to_dict()
 
 
+def _have(counts, games):
+    """{'have': {figure: the games that have it}} for the figures that miss some of the `games` but not all, {} when
+    none does: such a figure is per that many games."""
+    some = {k: int(c) for k, c in counts.items() if 0 < c < games}
+    return {'have': some} if some else {}
+
+
 def leaders(pg, team, n=10):
     """{stat: top `n` players by total at the club, [{code, name, gp, v, f, l}]}; f, l = first and last season. Annulled
-    games count. On a tie the player with fewer games comes first. A game without a PIR (the SuproLeague's) is not among
-    the games of the PIR list."""
+    games count. On a tie the player with fewer games comes first. A game without a PIR (the SuproLeague's and FIBA's)
+    is not among the games of the PIR list. A row of another total that misses some of the player's games has `have`
+    (`_have`)."""
     by = pg[pg['team'] == team].groupby('player_id')
-    t = by[[k for k in LEADERS if k != 'gp']].sum()
+    figures = [k for k in LEADERS if k != 'gp']
+    t = by[figures].sum()
+    found = by[[k for k in figures if k != 'pir']].count()
     t['gp'], t['f'], t['l'] = by.size(), by['season'].min(), by['season'].max()
     games = {k: 'gp' for k in LEADERS}
     games['pir'], t['with_pir'] = 'with_pir', by['pir'].count()
     top = {k: t[t[k] > 0].sort_values([k, games[k], 'player_id'], ascending=[False, True, True])[:n] for k in LEADERS}
     names = player_names(pg, {c for d in top.values() for c in d.index})
-    return {k: [{'code': c, 'name': names[c], 'gp': int(gp), 'v': int(v), 'f': int(f), 'l': int(l)}
+    return {k: [{'code': c, 'name': names[c], 'gp': int(gp), 'v': int(v), 'f': int(f), 'l': int(l),
+                 **(_have({k: found.at[c, k]}, gp) if k in found else {})}
                 for c, gp, v, f, l in zip(d.index, d[games[k]], d[k], d['f'], d['l'])] for k, d in top.items()}
 
 
@@ -285,16 +296,17 @@ def _pct(made, attempts):
 
 def rosters(pg):
     """{(season, team): [player]}, most minutes first: totals of all games for the team, annulled ones included; fg2, fg3
-    and ft are percentages, None without an attempt. min and pir are None when no game of the player has the figure; a row whose minutes miss a game has
-    `min_gp` = the games they are summed over. pg also
-    needs `stl` and `blk`. shared = the player also played for another team that season. gs = None when it is not known for one of the player's games whether they started it
+    and ft are percentages, None without an attempt. A total is None when no game of the player has the figure; a row
+    whose minutes miss a game has `min_gp` = the games they are summed over, and one with another total that misses
+    some has `have` (`_have`). pg also needs `stl` and `blk`. shared = the player also played for another team that season. gs = None when it is not known for one of the player's games whether they started it
     (`player_games.unknown_starters`)."""
-    sums = ['minutes', 'pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
+    totalled = ['pts', 'reb', 'ast', 'stl', 'tov', 'blk', 'pir']
+    sums = ['minutes'] + totalled + ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
     names = player_names(pg, set(pg['player_id']))
     teams = pg.groupby(['season', 'player_id'])['team'].nunique()
     t = pg.assign(_unknown=unknown_starters(pg)).groupby(['season', 'team', 'player_id']).agg(
         gp=('gamecode', 'size'), gs=('starter', 'sum'), unknown=('_unknown', 'any'),
-        with_min=('minutes', 'count'), with_pir=('pir', 'count'),
+        with_min=('minutes', 'count'), **{f'with_{k}': (k, 'count') for k in totalled},
         **{k: (k, 'sum') for k in sums}).reset_index()
     out = {}
     for r in t.sort_values(['minutes', 'player_id'], ascending=[False, True]).to_dict('records'):
@@ -303,8 +315,8 @@ def rosters(pg):
             'code': code, 'name': names[code], 'gp': r['gp'], 'gs': None if r['unknown'] else int(r['gs']),
             'min': round(r['minutes'], 1) if r['with_min'] else None,
             **({'min_gp': int(r['with_min'])} if r['with_min'] < r['gp'] else {}),
-            **{k: int(r[k]) for k in ('pts', 'reb', 'ast', 'stl', 'tov', 'blk')},
-            'pir': int(r['pir']) if r['with_pir'] else None,
+            **{k: int(r[k]) if r[f'with_{k}'] else None for k in totalled},
+            **_have({k: r[f'with_{k}'] for k in totalled}, r['gp']),
             'fg2': _pct(r['fg2m'], r['fg2a']), 'fg3': _pct(r['fg3m'], r['fg3a']), 'ft': _pct(r['ftm'], r['fta']),
             'shared': bool(teams[r['season'], code] > 1)})
     return out
@@ -316,7 +328,7 @@ def top_player(roster):
     by = 'pts' if all(p['pir'] is None for p in roster) else 'pir'
     p = min(roster, key=lambda p: (-(p[by] or 0), p['gp'], p['code']))
     return {'code': p['code'], 'name': p['name'],
-            **{k: None if p[k] is None else round(p[k] / p['gp'], 1) for k in ('pts', 'pir')}}
+            **{k: None if p[k] is None else round(p[k] / p.get('have', {}).get(k, p['gp']), 1) for k in ('pts', 'pir')}}
 
 
 def team_stats(tg):

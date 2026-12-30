@@ -9,9 +9,9 @@ scorers (seasons.scorers), regular (clubs.regular_records; only needed while the
 """
 from club_story import CLOSE_FINAL, MAX_LISTED, MIN_RATED, SHOWN_RANK
 from clubs import LAST_TOP16
-from season_config import season_label
-from season_formats import SERIES_FINAL
-from story_text import SINCE, _and, _count, _n, _nth, _t, _wl
+from season_config import FIRST_BOX_SEASON, season_label
+from season_formats import SERIES_FINAL, has_round_of_16
+from story_text import _and, _count, _n, _nth, _t, _wl, since
 
 MAX_FACTS = 5
 SURPRISE_RANK = 7       # a Final Four team's rating rank is a surprise from here down
@@ -69,16 +69,18 @@ def _the_final(data):
     if not f or f.get('best_of') or data.get('comp'):
         return
     margin, margins = _margin(f), [_margin(x) for x in finals]
+    # the data starts with the first season that has a final, and no later than the box scores do
+    when = since(min([FIRST_BOX_SEASON, *data['finals']]))
     if f['ot']:
         n = sum(x['ot'] > 0 for x in finals)
-        text = f"It was {'the only final' if n == 1 else f'one of {_n(n)} finals'} {SINCE} that went to overtime."
+        text = f"It was {'the only final' if n == 1 else f'one of {_n(n)} finals'} {when} that went to overtime."
     elif margin <= CLOSE_FINAL:
         n = sum(m <= margin for m in margins)
         points = 'a single point' if margin == 1 else f'{_n(margin)} points or fewer'
-        text = (f'It was the closest final {SINCE}.' if n == 1 else f'It was one of {_n(n)} finals {SINCE} decided by {points}.')
+        text = (f'It was the closest final {when}.' if n == 1 else f'It was one of {_n(n)} finals {when} decided by {points}.')
     elif margin == max(margins) and len(margins) > 1:
-        text = (f'It was the most one-sided final {SINCE}.' if margins.count(margin) == 1 else
-                f'No final {SINCE} has had a bigger winning margin.')
+        text = (f'It was the most one-sided final {when}.' if margins.count(margin) == 1 else
+                f'No final {when} has had a bigger winning margin.')
     else:
         return
     yield _fact(data, 'final', text)
@@ -107,7 +109,7 @@ def _best(data):
     elif f and best['code'] == f['loser']:
         yield _fact(data, 'best', f'The losing finalist had the best rating in {_league(data)}.')
     elif f and best['code'] != f['winner']:
-        second = 'lost in the round of 16' if data['season'] == SERIES_FINAL else 'went out in the Top 16'
+        second = 'lost in the round of 16' if has_round_of_16(data['season'], data.get('comp')) else 'went out in the Top 16'
         how = {'ff': 'lost in the semifinals', 'po': 'lost in the quarterfinals', 'pi': 'lost in the play-in',
                'ts': second}.get(reached) or (
                    'missed the playoffs' if data['season'] > LAST_TOP16 else 'went out in the regular season')

@@ -229,3 +229,28 @@ def test_the_table_of_the_second_competition():
     for has in (sf.has_final_four, sf.has_third_place, sf.third_place_required, sf.has_quarterfinals):
         assert has(2000, comp='S') is True, has.__name__
     assert not sf.has_final_four(2000) and not sf.has_third_place(2000) and not sf.third_place_required(2000)
+
+
+# ── the seasons FIBA ran ──
+
+def test_formats_of_the_nineties():
+    early, late = range(1991, 1996), range(1996, 2000)
+    assert list(early) + list(late) == season_config.FIBA_SEASONS
+    for s in early:
+        assert [sf.playoff_round(s, 'PO', r) for r in (15, 16, 17)] == ['qf'] * 3
+        assert sf.playoff_round(s, 'PO', 14) is None and sf.playoff_round(s, 'PO', 18) is None
+        assert (sf.wins_needed(s, 'r16'), sf.wins_needed(s, 'qf')) == (None, 2), s
+        assert not sf.has_round_of_16(s)
+    for s in late:
+        assert [sf.playoff_round(s, 'PO', r) for r in (17, 19, 20, 22)] == ['r16', 'r16', 'qf', 'qf']
+        assert sf.playoff_round(s, 'PO', 16) is None and sf.playoff_round(s, 'PO', 23) is None
+        assert (sf.wins_needed(s, 'r16'), sf.wins_needed(s, 'qf')) == (2, 2), s
+        assert sf.has_round_of_16(s)
+    for s in season_config.FIBA_SEASONS:
+        assert sf.wins_needed(s, 'sf') is None and sf.wins_needed(s, 'final') is None
+        assert sf.playoff_round(s, 'FF', 18) is None
+        for has in (sf.has_quarterfinals, sf.has_third_place, sf.third_place_required, sf.has_final_four):
+            assert has(s), (s, has.__name__)
+        assert not sf.has_top16(s)
+    assert [s for s in range(2000, 2027) if sf.has_round_of_16(s)] == [2000]
+    assert sf.has_round_of_16(2000, comp='S')

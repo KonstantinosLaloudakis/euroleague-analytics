@@ -7,6 +7,7 @@ import json
 import os
 
 import coach_pages
+import fiba_seasons
 import suproleague
 from build_coaches import load, load_schedule
 from build_onoff import write_if_changed
@@ -55,7 +56,27 @@ def load_supro(cache_dir, usecols):
     if pg is None:
         return None
     check_scores(pg)
-    return pg, coach_pages.add_coaches(coach_pages.team_games(pg, comp=suproleague.COMP), {})
+    return pg, _team_games(pg, suproleague.COMP)
+
+
+def load_fiba(cache_dir, usecols):
+    """(player-games, team-games, {season: final tables}) of FIBA's seasons, None without its folder. The team-games
+    also count the games without any player. The player rows do not have them: a club's game list, records and series
+    need their scores from `fiba_seasons.load(..., placeholders=True)`."""
+    usecols = list(usecols) + ['ot']
+    rows = fiba_seasons.load(cache_dir, usecols=usecols + ['player_id'], placeholders=True)
+    if rows is None:
+        return None
+    check_scores(rows)
+    pg = rows[rows['player_id'].notna()].reset_index(drop=True)
+    if 'player_id' not in usecols:
+        pg = pg.drop(columns='player_id')
+    return pg, _team_games(rows), fiba_seasons.tables(cache_dir)
+
+
+def _team_games(pg, comp=None):
+    """The team-games of a table of FIBA's data, which names no coaches."""
+    return coach_pages.add_coaches(coach_pages.team_games(pg, comp=comp), {})
 
 
 # ── Input files that may be missing ──────────────────────────────────────────

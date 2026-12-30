@@ -480,5 +480,7 @@ def test_overtime_comes_from_the_column_only_with_comp():
     pg = pd.DataFrame(rows)
     with pytest.raises(ValueError, match=r'\bot\b'):
         cp.team_games(pg, comp='S')
-    assert list(cp.team_games(pg.assign(ot=1))['ot']) == [0, 0]       # a merged table without comp: from the minutes
+    assert list(cp.team_games(pg.assign(ot=1))['ot']) == [1, 1]       # without comp the column is FIBA's
+    merged = pg.assign(ot=pd.array([1, None], dtype='Int64'))           # merged with the league's: from the minutes
+    assert list(cp.team_games(merged)['ot']) == [0, 0]
     assert list(cp.team_games(pg.assign(ot=float('nan')))['ot']) == [0, 0]
