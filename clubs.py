@@ -254,7 +254,7 @@ def records(pg, tg, team):
     top = {k: first(mine[played & (mine[k] > 0)], k) for k in BESTS}
     names = player_names(pg, {r['player_id'] for r in top.values() if r is not None})
     return {'biggest_win': game(wins, 'margin'), 'biggest_loss': game(losses, 'margin', False),
-            'most_points': game(g, 'team_pts'), 'fewest_allowed': game(g, 'opp_pts', False),
+            'fewest_allowed': game(g, 'opp_pts', False),
             'win_run': _longest_run(g, True), 'loss_run': _longest_run(g, False),
             'players': {k: None if r is None else {'code': r['player_id'], 'name': names[r['player_id']],
                                                    'v': int(r[k]), **_game(r)} for k, r in top.items()}}

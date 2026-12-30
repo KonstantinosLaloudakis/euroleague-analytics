@@ -92,8 +92,92 @@ test('club records print the score only where the value is not the score', async
   const p = await open('?team=OLY'), rec = json('clubs/OLY.json').records;
   const li = cardOf(p.body, 'cl-records-h').split('<li>');
   const of = label => li.find(x => x.includes('>' + label + '<'));
-  assert.match(of('Most points'), new RegExp('>' + rec.most_points.score.join('–') + ' vs '));
+  assert.match(of('Fewest points allowed'), new RegExp('>' + rec.fewest_allowed.score.join('–') + ' vs '));
   assert.match(of('Biggest win'), />vs /);
+});
+
+/* ── Best team games ──────────────────────────────────────────── */
+
+const FINAL_FOUR = 'Final Four games count only under All: they are played on neutral ground.';
+/* The rows of the part, by label. */
+const bestRow = (html, label) => html.split('<li>').slice(1).find(x => x.includes('class="what">' + label + '<'));
+const labels = html => [...html.matchAll(/class="what">([^<]+)</g)].map(m => m[1]);
+/* A club file with these best games under All and Home. */
+const withGames = (all, home) => {
+  const c = json('clubs/OLY.json');
+  c.records.team_games = { all, home, away: {} };
+  return { 'clubs/OLY.json': c };
+};
+const G = o => Object.assign({ v: 30, n: 1, season: 2012, gamecode: 253, date: '2013-05-12', opp: 'MAD', home: true, score: [100, 88], ot: 0 }, o);
+
+test('best team games: after the two lists, All chosen, "Most points" only there', async () => {
+  const p = await open('?team=OLY');
+  const card = cardOf(p.body, 'cl-records-h');
+  assert.ok(card.indexOf('>Best team games</h3>') > card.indexOf('<h3>Players</h3>'));
+  assert.doesNotMatch(card, />Most points</);
+  assert.match(card, /role="group" aria-label="Venue"/);
+  for (const [venue, label, on] of [['all', 'All', 'true'], ['home', 'Home', 'false'], ['away', 'Away', 'false']]) {
+    assert.match(card, new RegExp('<button type="button" class="cl-btn" id="cl-tg-' + venue + '" aria-pressed="' + on + '">' + label + '</button>'));
+  }
+  const part = card.slice(card.indexOf('>Best team games<'));
+  const best = json('clubs/OLY.json').records.team_games.all;
+  assert.deepEqual(labels(part), ['Points', 'Rebounds', 'Assists', 'Three-pointers', 'Steals', 'Blocks', 'PIR']);
+  assert.match(bestRow(part, 'Points'), new RegExp('>' + best.pts.score.join('–') + ' vs '));
+  assert.match(bestRow(part, 'Assists'), new RegExp('class="val">' + best.ast.v + '<[\\s\\S]*>vs '));
+  assert.match(bestRow(part, 'Assists'), /href="finder\.html\?who=team&amp;team=OLY&amp;sort=ast:desc" aria-label="All games sorted by Assists">All games</);
+  assert.ok(!part.includes(FINAL_FOUR));
+  assert.doesNotMatch(card, /undefined|NaN/);
+});
+
+test('best team games: ties and overtimes are said only where there are any', async () => {
+  const p = await open('?team=OLY', withGames({ pts: G({ ot: 1 }), reb: G({ n: 2, ot: 2 }), ast: G() }, {}));
+  const part = cardOf(p.body, 'cl-records-h').split('>Best team games<')[1];
+  assert.match(bestRow(part, 'Points'), />100–88 vs Real Madrid, 12 May 2013, OT</);
+  assert.match(bestRow(part, 'Rebounds'), />vs Real Madrid, 12 May 2013, 2 OT<[\s\S]*>and 1 more</);
+  assert.match(bestRow(part, 'Assists'), />vs Real Madrid, 12 May 2013<\/a>/);
+  assert.doesNotMatch(bestRow(part, 'Points') + bestRow(part, 'Assists'), /more/);
+  assert.match(bestRow(part, 'Points'), /href="replay\.html\?season=2012&amp;game=253"/);
+});
+
+test('best team games: Home redraws the part only, with its own rows and links', async () => {
+  const p = await open('?team=OLY', withGames({ ast: G({ v: 40 }) }, { ast: G({ v: 33 }) }));
+  p.el('cl-body').innerHTML += '<!-- kept -->';
+  p.el('cl-tg-home').listeners.click[0]();
+  const home = p.el('cl-tg').innerHTML;
+  assert.match(bestRow(home, 'Assists'), /class="val">33<[\s\S]*team=OLY&amp;ha=home&amp;sort=ast:desc/);
+  assert.ok(home.includes(FINAL_FOUR));
+  assert.deepEqual(['all', 'home', 'away'].map(v => p.el('cl-tg-' + v).attrs['aria-pressed']), ['false', 'true', 'false']);
+  assert.match(p.el('cl-body').innerHTML, /<!-- kept -->$/);   // the buttons stay, so the pressed one keeps the focus
+  p.el('cl-tg-all').listeners.click[0]();
+  assert.match(p.el('cl-tg').innerHTML, /class="val">40</);
+  assert.ok(!p.el('cl-tg').innerHTML.includes(FINAL_FOUR));
+});
+
+test('best team games: a club file without them shows no new part', async () => {
+  for (const games of [undefined, {}]) {
+    const c = json('clubs/OLY.json');
+    c.records.team_games = games;
+    const p = await open('?team=OLY', { 'clubs/OLY.json': c });
+    const card = cardOf(p.body, 'cl-records-h');
+    assert.doesNotMatch(card, /Best team games|cl-tg|undefined/);
+    assert.match(card, /FIBA’s games have no PIR\./);
+    assert.deepEqual(p.errors, []);
+  }
+});
+
+test('best team games: the limits of FIBA’s seasons and of the SuproLeague, only where the club has them', async () => {
+  const fiba = 'FIBA’s games have no blocks and no PIR, and their team rebounds add up the players’ figures, so they are slightly low.';
+  const supro = 'The SuproLeague’s games have no PIR, and their team rebounds add up the players’ figures, so they are slightly low.';
+  const clubs = json('clubs/index.json').clubs.map(c => json('clubs/' + c.c + '.json'));
+  const has = (c, test) => c.seasons.some(test);
+  const old = r => r.season < 2000, s = r => r.comp === 'S';
+  const picks = [clubs.find(c => has(c, old) && !has(c, s)), clubs.find(c => has(c, s) && !has(c, old)), clubs.find(c => !has(c, s) && !has(c, old))];
+  for (const c of picks) {
+    const card = cardOf((await open('?team=' + c.code)).body, 'cl-records-h');
+    assert.equal(card.includes(fiba), has(c, old), c.code);
+    assert.equal(card.includes(supro), has(c, s), c.code);
+    assert.equal(card.split('games have no').length - 1, has(c, old) + has(c, s), c.code);   // said once
+  }
 });
 
 test('games without a known coach are explained on the club and the season page, only there', async () => {

@@ -225,6 +225,9 @@ const FIRST_BOX_SEASON = 2000;
 const FIRST_PBP_SEASON = 2007;
 const FIRST_FIBA_SEASON = 1991;     // the seasons before FIRST_BOX_SEASON, which FIBA ran and whose statistics are its
 const SERIES_FINAL = 2000;      // a final series instead of a Final Four
+// A game's number of overtimes, '' for none; and what a page says when only home or away games are chosen.
+function overtimeText(n) { return !n ? '' : n === 1 ? 'OT' : n + ' OT'; }
+const NEUTRAL_NOTE = 'Final Four games count only under All: they are played on neutral ground.';
 function hasReplay(season) { return season >= FIRST_PBP_SEASON; }
 function hasFinalFour(season) { return season !== SERIES_FINAL; }
 // Where a team of the season with a final series finished, in the words of the table columns' other seasons.
@@ -374,5 +377,5 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_FIBA_SEASON, isFiba, lacksPir, FIBA_MARK, hasFibaSeason, totalsNote, gameTotalsNote, fibaCredit, firstDataSeason, FIBA_TOTALS_NOTE,
         FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
         SUPRO, isSupro, seasonId, seasonName, SIENA_NOTE, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
-        withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT };
+        withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT, overtimeText, NEUTRAL_NOTE };
 }

@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import season_config
+import team_highs
 
 from tests import project_docs
 
@@ -92,11 +93,30 @@ def test_every_record_of_a_completed_season_has_a_replay():
     missing = []
     for club in _clubs():
         rec = club["records"]
-        games = [rec[k] for k in ("biggest_win", "biggest_loss", "most_points", "fewest_allowed")] + list(rec["players"].values())
+        games = [rec[k] for k in ("biggest_win", "biggest_loss", "fewest_allowed")] + list(rec["players"].values())
+        games += [g for venue in rec["team_games"].values() for g in venue.values()]
         for g in games:
             if g and g["season"] in season_config.COMPLETED_SEASONS and not (DOCS / "data" / str(g["season"]) / f"{g['gamecode']}.json").exists():
                 missing.append((club["code"], g["season"], g["gamecode"]))
     assert missing == []
+
+
+def test_the_best_team_games_are_the_top_of_the_finder_files():
+    """Against the finished seasons: the season being played can have a newer Finder file than the club files."""
+    finished = team_highs.club_bests(
+        [r for r in team_highs.load(str(DOCS / "data")) if r["season"] != season_config.CURRENT_SEASON])
+    files = {c["code"]: c["records"]["team_games"] for c in _clubs()}
+    assert set(finished) <= set(files)
+    for code, venues in files.items():
+        for venue in team_highs.VENUES:
+            listed, older = venues.get(venue, {}), finished.get(code, {}).get(venue, {})
+            assert set(older) <= set(listed), (code, venue)
+            for key, best in listed.items():
+                top = older.get(key)
+                if best["season"] == season_config.CURRENT_SEASON:
+                    assert top is None or best["v"] > top["v"], (code, venue, key)
+                else:
+                    assert {**best, "n": top["n"]} == top and best["n"] >= top["n"], (code, venue, key)
 
 
 def test_every_club_has_a_name_and_a_logo():
