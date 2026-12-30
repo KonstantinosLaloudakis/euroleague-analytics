@@ -26,7 +26,7 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 | Minutes of players 30 and over, % | 24.1 | 20.0 | 29.3 | 39.2 | 43.0 |
 
 - It is not a change of clubs: the ten clubs that played every season since 2007-08 went from 27.4 to 29.4.
-- 22 players of 35 or more played in 2025-26, the most of any season; this season already has 29, with two clubs more.
+- 22 players of 35 or more played in 2025-26, the most of any season; this season already has 29, with as many clubs (20).
 - The youngest champion is Partizan 1991-92 (23.0). Efes in 2021 and 2022 and Olympiacos in 2026 were about 31.
 
 **When players peak.** The same player in two seasons in a row, at least 200 minutes in each, against the league of each season. Difference from age 27, with the range that luck alone gives:
@@ -42,7 +42,7 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 - **Older players do not fade more slowly than before.** The fall in points per minute from 27 to 33 is 22 ±10% (1991-92 to 2003-04), 24 ±9% (to 2014-15) and 19 ±6% (since). Clubs use older players more; there is no sign that they age better.
 - **Two biases, both told on the page.** Players who do not come back scored 6% less per minute than those who do, so simple averages by age look too flat. And a player who comes back often had a good year, so the next one looks like a decline. A second method (each player against his own average) gives the same shape with a smaller fall: points -16% instead of -30% at 35, minutes -6.5 instead of -7.8. For the rise of the youngest the two disagree more (minutes at 20: -2.2 against -6.5), so the page makes no claim about its size.
 
-**Records.** Our ten youngest players are in the same order as [Wikipedia's list](https://en.wikipedia.org/wiki/List_of_youngest_EuroLeague_players_since_the_2000%E2%80%9301_season), with the same ages but for a different first game for one of them. Two gaps came out of the comparison and are fixed first:
+**Records.** Our ten youngest players are in the same order as [Wikipedia's list](https://en.wikipedia.org/wiki/List_of_youngest_EuroLeague_players_since_the_2000%E2%80%9301_season), with the same ages to within a day, except one player whose first game differs. Two gaps came out of the comparison and are fixed first:
 - **Zaza Pachulia** is in the league's file as born on 2 October 1984; the NBA and FIBA have 10 February. Day and month are swapped, which would have given him a false record for 10 points.
 - **Enes Kanter** has no birth date there (20 May 1992).
 
