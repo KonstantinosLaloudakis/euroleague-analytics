@@ -32,14 +32,20 @@ def path(season, cache_dir):
     return os.path.join(cache_dir, f'game_info_{season}.csv')
 
 
+def _mapping(value):
+    """`value`, or {} where the list has null or something else than an object."""
+    return value if isinstance(value, dict) else {}
+
+
 def _quarters(game):
     """Both sides' points by quarter; eight empty cells unless each side's four give its final score, or less in a game
     with overtime."""
     sides = game['local'], game['road']
-    overtime = any(side['partials'].get('extraPeriods') for side in sides)
+    partials = [_mapping(side.get('partials')) for side in sides]
+    overtime = any(p.get('extraPeriods') for p in partials)
     cells = []
-    for side in sides:
-        four = [side['partials'].get(f'partials{i}') for i in (1, 2, 3, 4)]
+    for side, quarters in zip(sides, partials):
+        four = [quarters.get(f'partials{i}') for i in (1, 2, 3, 4)]
         if None in four or not (sum(four) == side['score'] or overtime and sum(four) < side['score']):
             return [None] * len(QUARTERS)
         cells += four
@@ -52,7 +58,7 @@ def rows(payload):
     for game in payload['data']:
         if not game.get('played'):
             continue
-        venue = game.get('venue') or {}
+        venue = _mapping(game.get('venue'))
         out.append([game['gameCode'], venue.get('name'), venue.get('code'), venue.get('capacity') or None,
                     game.get('audience') or None, *_quarters(game)])
     table = pd.DataFrame(out, columns=COLUMNS).sort_values('gamecode', ignore_index=True)
@@ -131,7 +137,7 @@ def main(argv=None):
         try:
             payload = _saved(season, args.from_saved) if args.from_saved else fetch(season)
             store(season, payload, args.cache_dir)
-        except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as e:
+        except Exception as e:      # whatever the answer holds: this step must never stop the nightly update
             print(f'WARNING: game info of {season} not updated, the old file stays: {e!r}')
     return 0
 

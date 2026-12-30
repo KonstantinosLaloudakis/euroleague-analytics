@@ -209,7 +209,6 @@ def test_game_highs_are_built_right_after_the_game_records():
     assert order.index('build_game_highs.py') == order.index('calculate_game_records.py') + 1
 
 
-
 def test_game_info_is_fetched_right_after_the_box_scores_and_committed():
     order = _step_order()
     assert order.index('fetch_game_info.py') == order.index('fetch_player_games.py') + 1

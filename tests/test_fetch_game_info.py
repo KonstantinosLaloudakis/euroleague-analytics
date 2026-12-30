@@ -48,6 +48,24 @@ def test_rows():
     assert out.loc[6, 'h1':'a4'].isna().all()                   # both sides' cells
 
 
+@pytest.mark.parametrize('partials', [None, 'missing', {'partials1': 20}])
+def test_a_game_without_its_quarters_keeps_its_row(partials):
+    odd = _game(1)
+    if partials == 'missing':
+        del odd['local']['partials']
+    else:
+        odd['local']['partials'] = partials
+    out = fgi.rows(_payload(odd, _game(2))).set_index('gamecode')
+    assert out.loc[1, 'h1':'a4'].isna().all() and out.loc[1, 'crowd'] == 5000
+    assert out.loc[2, 'h1':'a4'].notna().all()
+
+
+@pytest.mark.parametrize('venue', [None, 'O\'Hall'])
+def test_an_odd_venue_gives_an_empty_arena(venue):
+    out = fgi.rows(_payload({**_game(1), 'venue': venue}))
+    assert out.loc[0, ['arena', 'arena_code', 'capacity']].isna().all() and out.loc[0, 'crowd'] == 5000
+
+
 class _Answer:
     def __init__(self, payload, status=200):
         self.payload, self.status_code = payload, status
@@ -81,6 +99,12 @@ def league(monkeypatch):
     return fake
 
 
+class _Html(_Answer):
+    """A page where JSON was expected."""
+    def json(self):
+        return json.loads('<html>')
+
+
 def _run(tmp_path):
     assert fgi.main(['--cache-dir', str(tmp_path)]) == 0
 
@@ -108,6 +132,18 @@ def test_one_retry(league, tmp_path):
     league.answers += [requests.ConnectionError('down'), _Answer(_payload(_game(1)))]
     _run(tmp_path)
     assert fgi.load(CURRENT_SEASON, str(tmp_path))['gamecode'].tolist() == [1] and league.waits == [5]
+
+
+@pytest.mark.parametrize('answer', [
+    _Html(None),
+    _Answer(_payload(_game(1), None)),                      # an entry that is not a game
+    _Answer(_payload(_game(1), {**_game(2), 'local': None})),
+])
+def test_a_surprise_in_an_answer_keeps_the_file(league, tmp_path, capsys, answer):
+    before = _store(league, tmp_path, _game(1))
+    league.answers += [answer, answer]
+    _run(tmp_path)
+    assert _file(tmp_path).read_bytes() == before and 'WARNING' in capsys.readouterr().out
 
 
 def test_a_shorter_answer_keeps_the_file(league, tmp_path, capsys):
@@ -157,8 +193,11 @@ def test_load(tmp_path):
 
 def test_the_stored_seasons():
     for s in BOX_SEASONS:
+        box_file = f'{CACHE}/player_games_{s}.csv'
+        if s == CURRENT_SEASON and not (os.path.isfile(box_file) and os.path.isfile(fgi.path(s, CACHE))):
+            continue                                # after a rollover, until the new season has both
         info = fgi.load(s, CACHE)
-        box = pd.read_csv(f'{CACHE}/player_games_{s}.csv', usecols=['gamecode'])['gamecode'].unique()
+        box = pd.read_csv(box_file, usecols=['gamecode'])['gamecode'].unique()
         if s != CURRENT_SEASON:                     # tonight's games can be in one of the two only
             assert set(box) <= set(info['gamecode']), s
     known = {s: int(fgi.load(s, CACHE)['crowd'].notna().sum()) for s in (2000, 2005, 2025)}
