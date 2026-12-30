@@ -98,6 +98,9 @@
       { href: 'shotquality.html', text: 'Shot Quality',
         desc: 'How good the shots are, and who makes more of them',
         words: 'shots shot-making luck expected points xpts' },
+      { href: 'how-players-age.html', text: 'How Players Age',
+        desc: 'When players peak, and the youngest and oldest',
+        words: 'age youngest oldest young old aging' },
     ] },
     { label: 'History', links: [
       { href: 'seasons.html', text: 'Seasons',

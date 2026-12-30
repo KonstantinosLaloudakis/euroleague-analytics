@@ -185,7 +185,7 @@ function noneCard() {
 /* ── The page ─────────────────────────────────────────────────── */
 
 const intro = () => '<p class="pj-intro">What to expect of each player, worked out from earlier seasons and age. Every projection has a range that about '
-  + '8 in 10 players who stay regulars land in. <b>PIR</b> is the EuroLeague\'s own index rating. <b>Impact</b> means points per 100 possessions better than an average player. <a href="about.html#projections">How it works</a></p>';
+  + '8 in 10 players who stay regulars land in. <b>PIR</b> is the EuroLeague\'s own index rating. <b>Impact</b> means points per 100 possessions better than an average player. <a href="about.html#projections">How it works</a> &middot; Ages in the whole league: <a href="how-players-age.html">How Players Age</a></p>';
 
 /* Saves the choice in the address, so that what is on screen can be shared. */
 function remember() {

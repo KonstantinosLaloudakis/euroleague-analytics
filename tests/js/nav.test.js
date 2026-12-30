@@ -36,7 +36,7 @@ test('currentPage', () => {
 test('NAV_GROUPS', () => {
   assert.deepEqual(nav.NAV_GROUPS.map(g => g.label), ['Season', 'Teams', 'Players', 'History']);
   const links = nav.NAV_GROUPS.flatMap(g => g.links);
-  assert.equal(links.length, 38);
+  assert.equal(links.length, 39);
   for (const l of links) assert.ok(l.text && l.desc && l.words, l.href);
   const players = nav.NAV_GROUPS.find(g => g.label === 'Players').links.map(l => l.href);
   assert.equal(players[players.indexOf('compare.html') + 1], 'scouting.html');
@@ -46,6 +46,7 @@ test('NAV_GROUPS', () => {
   const teams = nav.NAV_GROUPS.find(g => g.label === 'Teams').links.map(l => l.href);
   assert.equal(teams[teams.indexOf('coaches.html') + 1], 'transfers.html');
   assert.equal(teams[teams.indexOf('pace.html') + 1], 'possession-starts.html');
+  assert.deepEqual([players.at(-1), players.at(-2)], ['how-players-age.html', 'shotquality.html']);
   const history = nav.NAV_GROUPS.find(g => g.label === 'History').links;
   assert.deepEqual(history.slice(0, 3).map(l => l.text), ['Seasons', 'All-Time Records', 'Awards']);
   const season = nav.NAV_GROUPS.find(g => g.label === 'Season').links;

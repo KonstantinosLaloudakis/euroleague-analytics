@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>How Players Age — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="How old EuroLeague players are, when they are at their best, and the youngest and oldest since 1991-92.">
+  <meta property="og:title" content="How Players Age — EuroLeague Analytics">
+  <meta property="og:description" content="When EuroLeague players peak, what fades first, and the youngest and oldest since 1991-92.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <script async src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pa-lede { font-size: 1.05rem; line-height: 1.55; color: var(--text-primary); max-width: 70ch; margin: 0 0 1rem; }
+    .pa-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .pa-tile { background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary)); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 0.6rem; text-align: center; }
+    .pa-tile-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); line-height: 1.35; min-height: 2.7em; }
+    .pa-tile-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.75rem; line-height: 1.2; color: var(--text-primary); white-space: nowrap; }
+    .pa-tile-value span { font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+    .pa-tile-seasons { font-size: 12px; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .pa-card { margin-bottom: 1rem; scroll-margin-top: 5rem; }
+    .pa-title { font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+    .pa-text { font-size: 0.95rem; line-height: 1.55; color: var(--text-primary); max-width: 75ch; margin: 0 0 0.75rem; }
+    .pa-caption { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); margin: 0 0 0.6rem; }
+    .pa-note { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); max-width: 90ch; margin: 0.6rem 0 0; }
+    .pa-duo, .pa-trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .pa-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pa-figure { margin: 0; min-width: 0; }
+    .pa-figure[hidden] { display: none; }
+    .pa-figure figcaption { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; min-height: 2.7em; }
+    .pa-chart { height: 240px; }
+
+    .pa-changes { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+    .pa-change { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 6rem; gap: 0.6rem; align-items: center; min-height: 2rem; font-size: 0.85rem; color: var(--text-primary); }
+    .pa-track { height: 10px; }
+    .pa-bar { display: block; height: 100%; background: var(--accent-purple); border-radius: 0 4px 4px 0; }
+    .pa-gain { background: var(--accent-blue); }
+    .pa-change-text { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .pa-pick { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+    .pa-pick select { width: auto; min-width: 12rem; min-height: 44px; }
+    .pa-ends { display: flex; gap: 0.4rem; }
+    .pa-btn { min-height: 44px; padding: 0 1.1rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-secondary); font: 600 0.85rem 'Inter', sans-serif; cursor: pointer; }
+    .pa-btn[aria-pressed="true"] { background: #9333ea; border-color: var(--accent-purple); color: #fff; }
+
+    .pa-table { font-variant-numeric: tabular-nums; }
+    .standings-tbl.pa-table th { font-size: 12px; text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: bottom; text-align: right; padding: 0.5rem 0.4rem; }
+    .standings-tbl.pa-table td { text-align: right; padding: 0.45rem 0.4rem; }
+    .standings-tbl.pa-table thead th:not(:first-child) { min-width: 3.6rem; }
+    .standings-tbl.pa-table thead th:first-child { text-align: left; padding-left: 0.6rem; }
+    .standings-tbl.pa-table thead th.sticky-col { background: var(--bg-secondary); }
+    /* the first cell heads its row and looks like a cell */
+    .standings-tbl.pa-table tbody th { background: var(--sticky-bg, var(--bg-card)); color: var(--text-primary); font-size: inherit; font-weight: 400; text-align: left; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--border); padding: 0.45rem 0.4rem 0.45rem 0.6rem; }
+    .standings-tbl.pa-list-table td, .standings-tbl.pa-list-table thead th, .standings-tbl.pa-table td.pa-left { text-align: left; }
+    .standings-tbl.pa-scorer-table thead th:nth-child(2), .standings-tbl.pa-scorer-table thead th:nth-child(n+5) { text-align: left; }
+    .standings-tbl.pa-club-table { max-width: 520px; }
+    .pa-rank { display: inline-block; min-width: 1.6rem; color: var(--text-muted); }
+    .pa-nowrap, .pa-champ { white-space: nowrap; }
+    .pa-champ { display: inline-block; margin-left: 0.4rem; }
+    .pa-sub { display: block; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .pa-sofar { font-size: 12px; color: var(--text-muted); }
+    .pa-more { font-size: 0.9rem; margin: 0 0 1rem; }
+    .pa-more a { display: inline-block; padding: 13px 0; }
+
+    @media (max-width: 860px) {
+      .pa-duo, .pa-trio { grid-template-columns: minmax(0, 1fr); }
+      .pa-figure figcaption { min-height: 0; }
+    }
+    @media (max-width: 640px) {
+      .pa-card { padding: 1rem; }
+      .pa-tiles { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+      .pa-tile { padding: 0.8rem 0.3rem; }
+      .pa-tile-value { font-size: 1.4rem; }
+      .pa-tile-value span { font-size: 0.85rem; }
+      .pa-change { grid-template-columns: 7.2rem minmax(0, 1fr) 5.4rem; gap: 0.4rem; font-size: 0.8rem; }
+      .pa-pick select { flex: 1; }
+      .standings-tbl.pa-table td, .standings-tbl.pa-table tbody th { height: 52px; }
+      .pa-table .season-link { display: inline-block; padding: 15px 0; margin: -15px 0; }
+      .pa-table .player-link::after, .pa-table .club-link::after { inset: -15px -6px; }
+      .supro-note a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main>
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>How Players Age</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">How old the league is, when players are at their best, and who was the youngest and the oldest.</p>
+    </header>
+
+    <div id="pa-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="player-links.js"></script>
+  <script src="club-links.js"></script>
+  <script src="season-links.js"></script>
+  <script src="error-state.js"></script>
+  <script src="how-the-game-changed-core.js"></script>
+  <script src="how-players-age-core.js"></script>
+  <script src="how-players-age.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

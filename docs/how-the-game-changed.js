@@ -39,6 +39,7 @@ function tableHtml(data) {
     + SeasonLinks.link(SUPRO.season, SUPRO.name, 'season-link', SUPRO.comp) + ', so part of the change to 2001-02 is a change of teams.</p>'
     + '<p>2019-20 was stopped in March 2020; its numbers cover the games played.</p>'
     + '<p>The play-in, playoffs and Final Four are left out: they are usually slower, and not every team plays them.</p>'
+    + '<p>How old the players are: <a href="how-players-age.html">How Players Age</a></p>'
     + '<p><a href="about.html#how-the-game-changed">How it works</a></p></div></section>';
 }
 
