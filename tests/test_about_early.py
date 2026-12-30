@@ -250,8 +250,8 @@ def test_the_nineties_credit_and_name():
 
 
 # Every place where About still counts from 2000-01: a piece of the text around it, and why it stays.
-OLD_ABOUT = re.compile(r'(?:since|from|start in|starts in|back to) (?:the )?2000(?:(?:-|/)(?:20)?01)?(?!\d)'
-                       r'|2000(?:-|/)(?:20)?01 on\b', re.I)
+OLD_ABOUT = re.compile(r'(?:since|from|starts? in|begins? in|back to) (?:the )?(?:SuproLeague of )?2000(?:(?:-|/)(?:20)?01)?(?!\d)'
+                       r'|2000(?:-|/)(?:20)?01 on(?:wards)?\b', re.I)
 KEPT_ABOUT = {
     'any head coach since 2000-01': 'FIBA names no coaches',
     'every head coach since 2000-01': 'FIBA names no coaches',
@@ -276,6 +276,7 @@ def test_every_since_2000_in_about_has_a_reason():
 
 @pytest.mark.parametrize('sentence', [
     'Every EuroLeague game since 2000-01. ', 'The records go back to 2000-01.', 'The Finder covers 2000-01 on.',
-    'every player since 2000/01', 'Since 2000, every game counts', 'from the 2000-2001 season'])
+    'every player since 2000/01', 'It covers 2000-01 onwards.', 'The data begin in 2000-01.',
+    'every game since the SuproLeague of 2000-01', 'Since 2000, every game counts', 'from the 2000-2001 season'])
 def test_a_later_first_season_in_about_is_seen(sentence):
     assert unexcused(sentence, OLD_ABOUT, KEPT_ABOUT)
