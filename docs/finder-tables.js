@@ -10,7 +10,7 @@
   const FC = typeof module !== 'undefined' && module.exports ? require('./finder-core.js') : window.FinderCore;
   // In the browser the constants are no properties of `window`: they are named here, constants.js having run.
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { SUPRO, SUPRO_MARK, SUPRO_KEY, SUPRO_TOTALS_NOTE, SIENA_NOTE, isSupro };
+    : { SUPRO, SUPRO_MARK, SUPRO_KEY, SIENA_NOTE, isSupro, isFiba, gameTotalsNote, FIBA_MARK, FIRST_BOX_SEASON };
 
   const PLAYER_STATS = ['pts', 'reb', 'ast', 'stl', 'blk', 'fg3m', 'pir', 'pm'];
   const TEAM_STATS = ['mar', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fg3m', 'pir'];
@@ -33,15 +33,16 @@
   const teamCell = (code, h) =>
     '<span class="team-cell">' + h.teamLogo(code) + '<span>' + h.esc(code) + '</span></span>';
 
-  // A SuproLeague game is marked (`K.SUPRO_MARK`, explained under the table).
+  // A SuproLeague game is marked (`K.SUPRO_MARK`, explained under the table), a game of FIBA's seasons by its name.
   const fromSupro = r => K.isSupro(r.season, r.gc);
+  const originMark = r => (fromSupro(r) ? K.SUPRO_MARK : K.isFiba(r.season) ? K.FIBA_MARK : '');
 
   // Replay needs play-by-play, which the early seasons lack.
   function dateLink(r, h) {
     const date = h.esc(FC.formatDate(r.date));
     const out = h.hasReplay(r.season) ? '<a href="replay.html?season=' + r.season + '&game=' + encodeURIComponent(r.gc) + '">' +
       date + '</a>' : date;
-    return fromSupro(r) ? out + ' ' + K.SUPRO_MARK : out;
+    return originMark(r) ? out + ' ' + originMark(r) : out;
   }
 
   // The opponent with "@" for an away game; nobody is away at a Final Four.
@@ -183,7 +184,7 @@
         : h.playerLink(run.p) + '<span class="st-clubs">' + clubs(run, h) + '</span>';
       const isOpen = open.has(i);
       return '<tr><td class="key st-len">' + run.len + '</td><td class="l st-who">' + who +
-        (run.games.some(fromSupro) ? ' ' + K.SUPRO_MARK : '') +
+        Array.from(new Set(run.games.map(originMark).filter(Boolean)), mark => ' ' + mark).join('') +
         '<span class="st-narrow st-dates"><span>' + from + ' \u2013</span> <span>' + to + '</span>' + (run.active ? ' ' + badge : '') + '</span></td>' +
         '<td class="l st-wide">' + from + '</td><td class="l st-wide">' + to + '</td>' +
         '<td class="l st-wide">' + (run.active ? badge : '') + '</td>' +
@@ -218,25 +219,44 @@
       ? resultNote(h.esc('Plus-minus covers games since ' + h.seasonLabel(h.firstPbp) + '.')) : '';
   }
 
-  // Under a search for something no SuproLeague game has, while it could hold such games.
+  // Can the search hold games of the SuproLeague, or of FIBA's seasons?
+  const reachesSupro = s => s.comp !== 'E' && s.from <= K.SUPRO.season && s.to >= K.SUPRO.season;
+  const reachesFiba = s => s.comp !== 'S' && s.from < K.FIRST_BOX_SEASON;
+
+  // Under a search for something no SuproLeague or FIBA game has, while it could hold such games.
   function leftOutNote(s, h) {
-    const year = K.SUPRO.season;
-    return FC.asksWhatSuproLacks(s) && s.comp !== 'E' && s.from <= year && s.to >= year
+    const supro = FC.asksWhatSuproLacks(s) && reachesSupro(s)
       ? resultNote(h.esc('SuproLeague games have no PIR, plus-minus or starters, so this search leaves them out.')) : '';
+    const fiba = FC.asksWhatFibaLacks(s) && reachesFiba(s)
+      ? resultNote(h.esc('Games before ' + h.seasonLabel(K.FIRST_BOX_SEASON) +
+        ' have no PIR, plus-minus, starters or blocks, so this search leaves them out.')) : '';
+    return supro + fiba;
   }
 
-  // Under a team search on rebounds or turnovers that can hold SuproLeague games: those team lines add up the players,
-  // without what the box score credits to the team.
+  // Under a team search on rebounds or turnovers that can hold SuproLeague or FIBA games: those team lines add up the
+  // players, without what the box score credits to the team.
   const GAP_STATS = ['reb', 'oreb', 'dreb', 'tov'];
-  const SUPRO_PHASES = ['RS', 'PO', 'FF'];
+  const GAP_PHASES = ['RS', 'PO', 'FF'];
   function teamGapNote(s, h) {
-    const year = K.SUPRO.season;
     const asked = s.conds.some(c => GAP_STATS.indexOf(c.stat) >= 0) || !!(s.sort && GAP_STATS.indexOf(s.sort.key) >= 0);
-    const can = s.comp !== 'E' && s.from <= year && s.to >= year && !FC.asksWhatSuproLacks(s) &&
-      (!s.phases.length || s.phases.some(p => SUPRO_PHASES.indexOf(p) >= 0));
-    return s.who === 'team' && asked && can
-      ? resultNote(h.esc("SuproLeague team rebounds and turnovers add up the players' figures, so they are slightly low."))
-      : '';
+    if (s.who !== 'team' || !asked || (s.phases.length && !s.phases.some(p => GAP_PHASES.indexOf(p) >= 0))) return '';
+    const supro = reachesSupro(s) && !FC.asksWhatSuproLacks(s);
+    const fiba = reachesFiba(s) && !FC.asksWhatFibaLacks(s);
+    if (!supro && !fiba) return '';
+    const before = 'before ' + h.seasonLabel(K.FIRST_BOX_SEASON);
+    const whose = supro && fiba ? 'Team rebounds and turnovers of the SuproLeague and of games ' + before
+      : supro ? 'SuproLeague team rebounds and turnovers' : 'Team rebounds and turnovers ' + before;
+    return resultNote(h.esc(whose + " add up the players' figures, so they are slightly low."));
+  }
+
+  // Under a team search that reaches clubs whose box figures are left out, a player's log missing. `incomplete` is the
+  // index's {season: [club codes]}; `h` needs esc, seasonLabel and teamText.
+  function incompleteNote(s, incomplete, h) {
+    if (s.who !== 'team' || s.comp === 'S') return '';
+    const clubNames = Object.keys(incomplete || {}).map(Number).filter(y => y >= s.from && y <= s.to).sort()
+      .flatMap(y => incomplete[y].map(code => h.teamText(code) + ' (' + h.seasonLabel(y) + ')'));
+    return clubNames.length ? resultNote(h.esc('Some player logs are missing, so team figures are left out for ' +
+      joinNames(clubNames) + '.')) : '';
   }
 
   // Under "SuproLeague only" for seasons that have none.
@@ -246,10 +266,11 @@
       ? resultNote(h.esc('SuproLeague games are from ' + h.seasonLabel(year) + ' only.')) : '';
   }
 
-  // Under a result with SuproLeague games among `rows`. totals: its figures add games up; marked: it shows the mark.
-  function suproNote(rows, totals, marked = true) {
-    if (!rows.some(fromSupro)) return '';
-    return resultNote([totals ? K.SUPRO_TOTALS_NOTE : '', marked ? K.SUPRO_KEY : ''].filter(Boolean).join(' '));
+  // Under a result with games among `rows` that are not the league's. totals: its figures add games up; marked: it
+  // shows the marks, of which the SuproLeague's needs its key.
+  function sourceNote(rows, totals, marked = true) {
+    const text = [totals ? K.gameTotalsNote(rows) : '', marked && rows.some(fromSupro) ? K.SUPRO_KEY : ''].filter(Boolean);
+    return text.length ? resultNote(text.join(' ')) : '';
   }
 
   // Under a team result with a SuproLeague game of Siena: why its box figures are dashes.
@@ -282,7 +303,8 @@
   }
 
   const api = { gamesTable, groupsTable, streaksTable, streakGamesRow, annulledNote, pmNote, streakRules, streakNote,
-    noStreaksText, count, leftOutNote, noSuproNote, suproNote, teamGapNote, sienaNote };
+    noStreaksText, count, leftOutNote, noSuproNote, sourceNote, teamGapNote, sienaNote,
+    incompleteNote };
   if (typeof window !== 'undefined') window.FinderTables = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

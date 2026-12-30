@@ -132,5 +132,6 @@ def test_the_fiba_credit():
     assert 'SuproLeague statistics: FIBA' in section('early-seasons')
     url = fetch_suproleague.BASE + fetch_suproleague.EDITION
     assert ABOUT.count(f'href="{url}"') >= 2            # the early seasons and Data Sources
-    assert f"'{fetch_suproleague.BASE}{fetch_suproleague.EDITION}'" in (ROOT / 'docs' / 'constants.js').read_text(encoding='utf-8')
+    js = (ROOT / 'docs' / 'constants.js').read_text(encoding='utf-8')
+    assert f"FIBA_HISTORY = '{fetch_suproleague.BASE}'" in js and f"FIBA_HISTORY + '{fetch_suproleague.EDITION}'" in js
     assert 'No scraping is involved' not in ABOUT

@@ -178,7 +178,7 @@ test('the Finder scripts work as browser scripts: a marked row and the line unde
   assert.equal(page.FinderCore.matchRow(row(), search({ comp: 'S' })), true);
   assert.ok(FT2.gamesTable([row()], search(), { key: 'date', dir: 'desc' }, 10, h).includes('class="supro-mark"'));
   assert.match(FT2.leftOutNote(s, h), LEFT_OUT);
-  assert.match(FT2.suproNote([row()], true), /Includes the SuproLeague, 2000-01\./);
+  assert.match(FT2.sourceNote([row()], true), /Includes the SuproLeague, 2000-01\./);
   assert.equal(page.FinderStreaks.findStreaks([row(), row({ gc: 1002, date: '2000-11-08', sec: null })],
     search({ mode: 'streaks', res: 'W' }), 2001).length, 1);
 });
@@ -197,10 +197,11 @@ test('the season table keeps a missing PIR last when sorted up', async () => {
   const player = await w.CareerData.player('APN');
   w.setupSort(player);
   const seasons = () => [...p.el('table-wrap').innerHTML.matchAll(/class="szn-link">(\d{4})/g)].map(m => m[1]);
+  const without = ['1997', '1998', '1999', '2000'];     // FIBA's seasons and the SuproLeague have no PIR
   th.click();
-  assert.equal(seasons().at(-1), '2000', 'down');
+  assert.deepEqual(seasons().slice(-4).sort(), without, 'down');
   th.click();
-  assert.equal(seasons().at(-1), '2000', 'up');
+  assert.deepEqual(seasons().slice(-4).sort(), without, 'up');
 });
 
 

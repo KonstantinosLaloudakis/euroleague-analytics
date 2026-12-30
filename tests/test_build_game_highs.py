@@ -5,11 +5,12 @@ import pandas as pd
 import pytest
 
 import build_game_highs as bgh
+import fiba_seasons
 import game_highs
 import suproleague
 from build_coaches import load
 from pbp_games import rank_by
-from season_config import (BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON,
+from season_config import (BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS, FIRST_BOX_SEASON,
                            season_label)
 from tests.test_build_clubs import coach_file, put
 from tests.test_game_highs import box
@@ -121,16 +122,18 @@ def real():
 
 @pytest.fixture(scope='module')
 def finished():
-    """The lines of every finished season's box scores."""
+    """The lines of every finished season's box scores, FIBA's included."""
     pg = load(os.path.join(ROOT, 'data_cache'), COMPLETED_BOX_SEASONS, CURRENT_SEASON, bgh.USECOLS)[0]
     supro = suproleague.load(os.path.join(ROOT, 'data_cache'), usecols=bgh.USECOLS + ['ot'])
-    return game_highs.lines(pg) + (game_highs.lines(supro, comp=suproleague.COMP) if supro is not None else [])
+    fiba = fiba_seasons.load(os.path.join(ROOT, 'data_cache'), usecols=bgh.USECOLS + ['ot'])
+    return (game_highs.lines(pg) + (game_highs.lines(supro, comp=suproleague.COMP) if supro is not None else [])
+            + (game_highs.lines(fiba) if fiba is not None else []))
 
 
 def test_the_lists_are_the_top_of_the_box_scores(real, finished):
     """Without the season being played, whose box scores can be newer than the committed file."""
     for stat in game_highs.STATS:
-        rows = [r for r in real[stat] if r['season'] in COMPLETED_BOX_SEASONS]
+        rows = [r for r in real[stat] if r['season'] != CURRENT_SEASON]
         top = rank_by([{**l, 'value': l['line'][stat]} for l in finished if l['line'][stat] is not None], 'value',
                       limit=len(rows))
         keys = ('season', 'phase', 'round', 'gamecode', 'player', 'player_name', 'team', 'opp', 'home', 'won', 'final',
@@ -146,5 +149,5 @@ def test_the_lists_are_the_top_of_the_box_scores(real, finished):
 def test_the_records_of_the_early_seasons(real):
     best = {k: real[k][0]['value'] for k in game_highs.STATS}
     assert best['rebounds'] >= 24 and best['pir'] >= 63 and best['steals'] >= 11 and best['blocks'] >= 10
-    assert real['seasons'][0] == FIRST_BOX_SEASON
-    assert set(real['seasons']) <= set(BOX_SEASONS)
+    assert real['seasons'][0] == FIBA_SEASONS[0]
+    assert set(real['seasons']) <= set(FIBA_SEASONS + BOX_SEASONS)

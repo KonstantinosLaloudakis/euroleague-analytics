@@ -195,5 +195,5 @@ test('Records: a subtitle true of both competitions, and the career tabs name th
   const p = await open({ page: 'records.html', body: 'records-content', busy: false }, '');
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
   assert.match(html, /<p class="subtitle">Career, season and single-game records<\/p>/);
-  assert.match(p.body, /Seasons since 2000-01/);
+  assert.match(p.body, /Seasons since 1991-92/);
 });

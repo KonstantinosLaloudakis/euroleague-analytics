@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!player) { showError(ErrorState.html({
         title: "We don't have a page for this player",
-        text: 'The link may be old, or we have no games of the player since 2000-01.',
+        text: `The link may be old, or we have no games of the player since ${seasonLabel(FIRST_FIBA_SEASON)}.`,
         actions: [{ label: 'Search players', action: 'search' }, { label: 'Player Stats', href: 'players.html' }],
     })); return; }
 
@@ -126,7 +126,7 @@ function renderChart(all) {
       <div class="chart-header">
         <div>
           <div class="card-title">Career PIR Trend</div>
-          <div class="card-sub">Performance Index Rating per game · all EuroLeague seasons${hasSuproSeason(all) ? ' · the SuproLeague has no PIR' : ''}</div>
+          <div class="card-sub">Performance Index Rating per game · ${hasFibaSeason(all) ? `PIR since ${seasonLabel(FIRST_BOX_SEASON)}` : 'all EuroLeague seasons'}${hasSuproSeason(all) ? ' · the SuproLeague has no PIR' : ''}</div>
         </div>
         ${peakSzn ? `<div class="chart-peak">Peak: ${peak.toFixed(1)} (${peakSzn.season})</div>` : ''}
       </div>
@@ -169,7 +169,7 @@ function renderTableSection(player) {
       <div style="padding:12px 0 0"><div id="table-wrap" class="scroll-x">${buildTable(player, 'scoring')}</div></div>
       ${player.seasons.some(hasDagger)
         ? '<div class="dagger-note">\u2020 From box scores; not in the official season stats</div>' : ''}
-      ${hasSuproSeason(player.seasons) ? `<p class="supro-note supro-inset">${SUPRO_TOTALS_NOTE}</p>` : ''}
+      ${totalsNote(player.seasons) ? `<p class="supro-note supro-inset">${totalsNote(player.seasons)}</p>` : ''}
     </div>`;
 }
 
@@ -197,7 +197,7 @@ function buildTable(player, tabKey) {
         const isCur = s.season_code === CURRENT_SEASON_CODE;
         const cells = cols.map(c => `<td class="${hl(c)}">${fmt(s[c])}</td>`).join('');
         return `<tr class="${isCur ? 'current-szn' : ''}">
-          <td><span class="szn-link">${s.season}${hasDagger(s) ? '\u2020' : ''}${s.comp ? ` <span class="supro-word">${SUPRO.name}</span>` : ''}</span></td>
+          <td><span class="szn-link">${s.season}${hasDagger(s) ? '\u2020' : ''}${s.comp ? ` <span class="supro-word">${SUPRO.name}</span>` : ''}${hasFibaSeason([s]) ? ` ${FIBA_MARK}` : ''}</span></td>
           <td>${clubCell(s)}</td>
           <td style="text-align:right">${s.gp ?? '—'}</td>${cells}</tr>`;
     }).join('');
@@ -362,8 +362,15 @@ function gcReplayUrl(g) { return `replay.html?season=${g.season}&game=${g.gc}`; 
 // Replay needs play-by-play, which the early seasons lack.
 function gcDateLink(g) {
     const date = hasReplay(g.season) ? `<a href="${gcReplayUrl(g)}">${gcDate(g.date)}</a>` : gcDate(g.date);
-    return isSupro(g.season, g.gc) ? `${date} ${SUPRO_MARK}` : date;
+    const mark = gcOrigin(g, SUPRO_MARK);
+    return mark ? `${date} ${mark}` : date;
 }
+// What says where a game comes from that is not the league's: `supro` for one of the SuproLeague.
+const gcOrigin = (g, supro) => isSupro(g.season, g.gc) ? supro : isFiba(g.season) ? FIBA_MARK : '';
+// A made-attempted cell; null where the box score has no shots.
+const gcShots = (made, att) => made == null ? null : `${made}-${att}`;
+// The line under totals of `games`.
+const gcTotalsNote = games => gameTotalsNote(games) ? `<p class="supro-note">${gameTotalsNote(games)}</p>` : '';
 const gcSupro = games => games.some(g => isSupro(g.season, g.gc));
 // A season of the SuproLeague alone is named for it in the season menus.
 function gcSeasonLabel(file, k) {
@@ -388,9 +395,9 @@ const GC_COLS = [
     ['GS',   g => g.st == null ? UNKNOWN_STARTER : g.st === 1 ? '\u2713' : '', g => g.st ?? -1],
     ['MIN',  g => gcMinutes(g.min), g => g.min],
     ['PTS',  g => g.pts, g => g.pts],
-    ['2P',   g => `${g.fg2m}-${g.fg2a}`, g => g.fg2m],
-    ['3P',   g => `${g.fg3m}-${g.fg3a}`, g => g.fg3m],
-    ['FT',   g => `${g.ftm}-${g.fta}`, g => g.ftm],
+    ['2P',   g => gcShots(g.fg2m, g.fg2a), g => g.fg2m],
+    ['3P',   g => gcShots(g.fg3m, g.fg3a), g => g.fg3m],
+    ['FT',   g => gcShots(g.ftm, g.fta), g => g.ftm],
     ['REB',  g => g.reb, g => g.reb],
     ['AST',  g => g.ast, g => g.ast],
     ['STL',  g => g.stl, g => g.stl],
@@ -690,8 +697,9 @@ function renderHighsCard(games) {
     const highs = CareerGames.careerHighs(games);
     const cnt = CareerGames.counters(games);
     const defs = [['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['fg3m','3PM'],['pir','PIR'],['min','MIN']];
-    // PIR keeps its tile: a player of the SuproLeague alone has a dash there
-    const tiles = defs.filter(([k]) => highs[k] || k === 'pir').map(([k, lbl]) => {
+    // PIR keeps its tile, and with a season of FIBA's every tile stays: a figure nobody counted is a dash
+    const every = hasFibaSeason(games);
+    const tiles = defs.filter(([k]) => highs[k] || k === 'pir' || every).map(([k, lbl]) => {
         const h = highs[k], g = h && h.game;
         if (!h || !h.value) {
             return `<div class="gc-high"><div class="lbl">${lbl}</div><div class="val">\u2014</div></div>`;
@@ -701,7 +709,7 @@ function renderHighsCard(games) {
         return `<${tag} class="gc-high"${tag === 'a' ? ` href="${gcReplayUrl(g)}"` : ''}>
           <div class="lbl">${lbl}</div><div class="val">${v}</div>
           <div class="ctx">${g.home === 1 ? 'vs' : '@'} ${gcOppCode(g.opp, 16)}</div>
-          <div class="ctx">${gcDate(g.date)}</div>${isSupro(g.season, g.gc) ? `<div class="ctx">${SUPRO.name}</div>` : ''}</${tag}>`;
+          <div class="ctx">${gcDate(g.date)}</div>${gcOrigin(g, SUPRO.name) ? `<div class="ctx">${gcOrigin(g, SUPRO.name)}</div>` : ''}</${tag}>`;
     }).join('');
     return `<div class="card" id="highs-card">
       <div class="card-title">Career Highs</div>
@@ -710,7 +718,7 @@ function renderHighsCard(games) {
       <div class="gc-counters">
         <span><b>${cnt.pts20}</b>20+ point games</span>
         <span><b>${cnt.doubleDoubles}</b>Double-doubles</span>
-      </div>${gcSupro(games) ? `<p class="supro-note">${SUPRO_TOTALS_NOTE}</p>` : ''}</div>`;
+      </div>${gcTotalsNote(games)}</div>`;
 }
 
 function setupLogCard(file, seasons) {
@@ -785,11 +793,11 @@ function setupSplitsCard(file, seasons, allGames) {
         const opts = `<option value="career"${scope === 'career' ? ' selected' : ''}>Career</option>` + seasons.map(k =>
             `<option value="${k}"${k === scope ? ' selected' : ''}>${gcSeasonLabel(file, k)}</option>`).join('');
         // not under a season that its name already gives to the SuproLeague
-        const note = gcSupro(games) && (scope === 'career' || !games.every(g => isSupro(g.season, g.gc)));
+        const named = scope !== 'career' && games.every(g => isSupro(g.season, g.gc));
         host.innerHTML = `<div class="card">
           <div class="gc-head"><div class="card-title">Splits</div>
             <div class="gc-controls"><select class="gc-select" aria-label="Splits scope">${opts}</select></div></div>
-          ${tables}${note ? `<p class="supro-note">${SUPRO_TOTALS_NOTE}</p>` : ''}${CareerJumps.BACK}</div>`;
+          ${tables}${named ? '' : gcTotalsNote(games)}${CareerJumps.BACK}</div>`;
         host.querySelector('select').addEventListener('change', e => draw(e.target.value));
         host.querySelectorAll('th[data-split-sort]').forEach(th => th.addEventListener('click', () => {
             const k = th.dataset.splitSort;

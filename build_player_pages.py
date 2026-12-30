@@ -6,6 +6,7 @@ import sys
 
 import pandas as pd
 
+import fiba_seasons
 import player_games
 import suproleague
 import team_totals
@@ -17,7 +18,7 @@ from fetch_player_career_stats import (
 from player_pages import (
     add_codes, fill_gaps, find_aliases, finder_season, finder_team_season, game_file, protect_later_names, records_rankings,
 )
-from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIRST_SEASON
+from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS, FIRST_SEASON
 
 PLAYERS_DIR = os.path.join('docs', 'data', 'players')
 FINDER_DIR = os.path.join('docs', 'data', 'finder')
@@ -122,8 +123,9 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
           schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None,
           finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR, records_path=RECORDS_PATH,
           totals_loader=team_totals.load):
-    """The SuproLeague's rows (`suproleague.load` from the folder of `csv_glob`) join the league's after the checks
-    that are made on the league's alone, and before the careers are built."""
+    """The rows of the SuproLeague and of FIBA's seasons (`suproleague.load` and `fiba_seasons.load` from the folder of
+    `csv_glob`) join the league's after the checks that are made on the league's alone, and before the careers are
+    built. The players they alone have never take over a name."""
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
               'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
               'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0,
@@ -147,6 +149,9 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
         games['starter'] = games['starter'].astype('boolean').mask(unknown)
 
     supro = suproleague.load(os.path.dirname(csv_glob))
+    fiba, unplayed = fiba_seasons.load(os.path.dirname(csv_glob), placeholders=True), None
+    if fiba is not None:        # the games without any player have a row for each team: for the team files alone
+        unplayed, fiba = fiba[fiba['player_id'].isna()], fiba[fiba['player_id'].notna()]
 
     with open(career_path, encoding='utf-8') as f:
         career = json.load(f)
@@ -160,26 +165,29 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
         games = games.copy()
         games['player_id'] = games['player_id'].replace(aliases)
     report['aliases'] = aliases
-    if supro is not None:       # its new players never take part in find_aliases
-        supro = supro.assign(player_id=supro['player_id'].replace(aliases))
+    # their new players never take part in find_aliases
+    others = [(rows.assign(player_id=rows['player_id'].replace(aliases)), comp)
+              for rows, comp in ((supro, suproleague.COMP), (fiba, None)) if rows is not None]
 
     seasons = sorted({int(s) for s in games['season'].dropna()})
     schedules = {s: schedule_loader(s) for s in seasons}
     api_names = api_team_names(players)
     names_by_season = {s: {**_team_names(rows), **player_games.CLUB_NAMES, **api_names} for s, rows in schedules.items()}
+    if fiba is not None:
+        names_by_season.update({s: {**player_games.CLUB_NAMES, **fiba_seasons.CLUB_NAMES, **api_names}
+                                for s in FIBA_SEASONS})
 
     new_players, gaps = fill_gaps(players, games, names_by_season)
     created = [g['code'] for g in gaps if g['code'] not in players]
-    supro_only = set()
-    if supro is not None:
-        league = set(new_players)
-        new_players, more = fill_gaps(new_players, supro, names_by_season, comp=suproleague.COMP)
-        supro_only = set(new_players) - league
+    league = set(new_players)
+    for rows, comp in others:
+        new_players, more = fill_gaps(new_players, rows, names_by_season, comp=comp)
         gaps += more
-        games = pd.concat([games, supro], ignore_index=True)
+        games = pd.concat([games, rows], ignore_index=True)
+    added = set(new_players) - league       # players of the SuproLeague or FIBA's seasons alone
     touched = {g['code'] for g in gaps}
     report['gap_rows'] = len(gaps)
-    report['new_players'] = len({*created, *supro_only})
+    report['new_players'] = len({*created, *added})
 
     by_code = {e['code']: e for e in index}
     for code in sorted(touched):
@@ -198,15 +206,15 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
         _write_careers(careers_dir, new_players, report)
     if records_path:
         _write_if_changed(records_path, _dump(records_rankings(new_players)))
-    name_to_code, _ = build_name_index({c: p for c, p in new_players.items() if c not in supro_only})
+    name_to_code, _ = build_name_index({c: p for c, p in new_players.items() if c not in added})
     _, api_collisions = build_name_index(players)
     report['taken_over_names'] = sorted(
         n for n in api_collisions
         if name_to_code.get(n) in created)
     name_to_code = protect_later_names(name_to_code, new_players, games)
-    if supro_only:              # a new SuproLeague player never takes over a name
+    if added:                   # a new player of those never takes over a name
         later = {normalize_name(n) for n in games.loc[games['season'] >= FIRST_SEASON, 'player_name']}
-        for name, code in build_name_index({c: new_players[c] for c in sorted(supro_only)})[0].items():
+        for name, code in build_name_index({c: new_players[c] for c in sorted(added)})[0].items():
             if name not in later:
                 name_to_code.setdefault(name, code)
     _write_if_changed(index_path, _dump(add_codes(name_to_code, new_players)))
@@ -224,7 +232,7 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
             report['files_unchanged'] += 1
 
     if finder_dir:
-        _write_finder(finder_dir, games, new_players, report, names_by_season, totals_loader)
+        _write_finder(finder_dir, games, unplayed, new_players, report, names_by_season, totals_loader)
     return report
 
 
@@ -242,9 +250,9 @@ def _write_careers(careers_dir, players, report):
             report['careers_removed'] += 1
 
 
-def _write_finder(finder_dir, games, new_players, report, names_by_season, totals_loader):
+def _write_finder(finder_dir, games, unplayed, new_players, report, names_by_season, totals_loader):
     """Per-season player and team finder files, players.json (code -> name) and index.json, from the
-    alias-remapped games."""
+    alias-remapped games. `unplayed`: the rows of FIBA's games without any player (None without FIBA's folder)."""
     def put(name, obj):
         key = 'finder_written' if _write_if_changed(os.path.join(finder_dir, name), _dump(obj)) \
             else 'finder_unchanged'
@@ -254,6 +262,12 @@ def _write_finder(finder_dir, games, new_players, report, names_by_season, total
     for season in seasons:
         sg = games[games['season'] == season]
         put(f'{season}.json', finder_season(season, sg))
+        if season in FIBA_SEASONS:      # no official totals
+            placeholders = unplayed[unplayed['season'] == season]
+            if len(placeholders):
+                sg = pd.concat([sg, placeholders], ignore_index=True)
+            put(os.path.join('teams', f'{season}.json'), finder_team_season(season, sg))
+            continue
         totals = totals_loader(season)
         ours = sg[~suproleague.supro_rows(sg)]          # only the league's have official totals
         without = sorted(gc for gc, score in team_totals.scores(counted(ours)).items()
@@ -271,9 +285,14 @@ def _write_finder(finder_dir, games, new_players, report, names_by_season, total
     team_names = {}
     for season in sorted(names_by_season):          # later seasons win; API names already win inside each season
         team_names.update(names_by_season[season])
+    short = {}          # season -> clubs without team figures, a log of their players missing
+    for season, club in sorted(fiba_seasons.INCOMPLETE):
+        if unplayed is not None and season in seasons:
+            short.setdefault(str(season), []).append(club)
     put('index.json', {'seasons': seasons, 'current': CURRENT_SEASON, 'teams': teams,
                        'names': {c: team_names[c] for c in teams if c in team_names},
-                       'annulled': {str(s): sorted(codes) for s, codes in VOID.items()}})
+                       'annulled': {str(s): sorted(codes) for s, codes in VOID.items()},
+                       **({'incomplete': short} if short else {})})
 
 
 if __name__ == '__main__':

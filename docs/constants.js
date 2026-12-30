@@ -223,6 +223,7 @@ function seasonLabel(s) { return `${s}-${String(s + 1).slice(-2)}`; }
 // As season_config.py and season_formats.py: box scores go back further than play-by-play, so than replays.
 const FIRST_BOX_SEASON = 2000;
 const FIRST_PBP_SEASON = 2007;
+const FIRST_FIBA_SEASON = 1991;     // the seasons before FIRST_BOX_SEASON, which FIBA ran and whose statistics are its
 const SERIES_FINAL = 2000;      // a final series instead of a Final Four
 function hasReplay(season) { return season >= FIRST_PBP_SEASON; }
 function hasFinalFour(season) { return season !== SERIES_FINAL; }
@@ -237,7 +238,8 @@ const UNKNOWN_STARTER = '<span title="Starters unknown">\u2013</span>';
 // 2000-01 had two top competitions. The second one's games have codes above `after`; its rows and files carry `comp`.
 const SUPRO = { season: 2000, id: '2000s', comp: 'S', name: 'SuproLeague', after: 1000 };
 // Its statistics are FIBA's (fetch_suproleague.py): its season and series pages say so and link to FIBA's page of it.
-const SUPRO_SOURCE = 'https://www.fiba.basketball/en/history/112-fiba-mens-european-club-competitions-tier-1/2177';
+const FIBA_HISTORY = 'https://www.fiba.basketball/en/history/112-fiba-mens-european-club-competitions-tier-1/';
+const SUPRO_SOURCE = FIBA_HISTORY + '2177';
 const SUPRO_CREDIT = '<p class="supro-note">SuproLeague statistics: <a href="' + SUPRO_SOURCE + '" target="_blank" rel="noopener">FIBA</a></p>';
 function isSupro(season, gamecode) { return Number(season) === SUPRO.season && Number(gamecode) > SUPRO.after; }
 function seasonId(season, comp) { return comp === SUPRO.comp ? SUPRO.id : season; }
@@ -249,6 +251,32 @@ const SUPRO_TOTALS_NOTE = 'Includes the SuproLeague, ' + seasonLabel(SUPRO.seaso
 const SUPRO_MARK = '<abbr class="supro-mark" title="SuproLeague">S</abbr>';
 const SUPRO_KEY = 'S = SuproLeague.';
 function hasSuproSeason(seasons) { return (seasons || []).some(s => s.comp === SUPRO.comp); }
+// FIBA's seasons: a season's origin is told by its year, they carry no `comp`.
+function isFiba(season) { return season != null && Number(season) < FIRST_BOX_SEASON; }
+// No PIR, plus-minus or starters: every game of FIBA's seasons and of the SuproLeague.
+function lacksPir(season, gamecode) { return isFiba(season) || isSupro(season, gamecode); }
+const FIBA_MARK = '<abbr class="supro-mark" title="Statistics by FIBA">FIBA</abbr>';
+// The nine seasons in running text ("1999-2000", where a season label is "1999-00").
+const FIBA_SPAN = seasonLabel(FIRST_FIBA_SEASON) + ' to ' + (FIRST_BOX_SEASON - 1) + '-' + FIRST_BOX_SEASON;
+const FIBA_TOTALS_NOTE = 'Includes FIBA\u2019s seasons, ' + FIBA_SPAN + '.';
+// `seasons`: rows with `season` (a year or "1995-96") or `season_code` ("E1995").
+function hasFibaSeason(seasons) {
+    return (seasons || []).some(s => isFiba(s.season_code ? s.season_code.slice(1) : parseInt(s.season, 10)));
+}
+// The line under totals of `seasons` (rows as for hasFibaSeason, with `comp`): which of them are not the league's.
+function totalsNote(seasons) {
+    return [hasFibaSeason(seasons) ? FIBA_TOTALS_NOTE : '', hasSuproSeason(seasons) ? SUPRO_TOTALS_NOTE : ''].filter(Boolean).join(' ');
+}
+// The same for totals of games ({season, gc}).
+function gameTotalsNote(games) {
+    return totalsNote(games.map(g => ({ season: g.season, comp: isSupro(g.season, g.gc) ? SUPRO.comp : undefined })));
+}
+// FIBA's season pages are numbered in a row, as fiba_seasons.FIRST_EDITION.
+const FIBA_FIRST_EDITION = 2159;
+function fibaCredit(season) {
+    return '<p class="supro-note">' + FIBA_SPAN + ': statistics by <a href="' + FIBA_HISTORY
+        + (FIBA_FIRST_EDITION + Number(season) - FIRST_FIBA_SEASON) + '" target="_blank" rel="noopener">FIBA</a></p>';
+}
 // Lists and pickers of seasons: `rows` newest first, with the second competition's row (`supro`, the `suproleague` key of
 // an index file) after its season's. Without it `rows` as they are.
 function withSuproRow(rows, supro) {
@@ -341,7 +369,8 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
+    module.exports = { FIRST_FIBA_SEASON, isFiba, lacksPir, FIBA_MARK, hasFibaSeason, totalsNote, gameTotalsNote, fibaCredit,
+        FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
         SUPRO, isSupro, seasonId, seasonName, SIENA_NOTE, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
         withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT };
 }

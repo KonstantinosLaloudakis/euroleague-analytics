@@ -6,7 +6,7 @@
   'use strict';
 
   // In the browser a `const` of constants.js is no property of `window`: named here, constants.js having run.
-  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SUPRO, isSupro };
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { SUPRO, isSupro, isFiba };
 
   const STAT_DEFS = [
     ['pts', 'PTS'], ['reb', 'REB'], ['oreb', 'OREB'], ['dreb', 'DREB'], ['ast', 'AST'],
@@ -103,6 +103,14 @@
   // Does the search ask for something no SuproLeague game has (PIR, plus-minus, who started)?
   function asksWhatSuproLacks(s) {
     return !!s.role || s.conds.some(c => c.stat === 'pir' || c.stat === 'pm');
+  }
+  // The same for the games of FIBA's seasons, which have no blocks either.
+  function asksWhatFibaLacks(s) {
+    return asksWhatSuproLacks(s) || s.conds.some(c => c.stat === 'blk');
+  }
+  // A game of a competition or season that never has what the search asks for.
+  function neverHas(row, s) {
+    return (asksWhatSuproLacks(s) && K.isSupro(row.season, row.gc)) || (asksWhatFibaLacks(s) && K.isFiba(row.season));
   }
 
   function matchRow(row, s) {
@@ -388,7 +396,7 @@
     STATS, TEAM_STATS, statsFor, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, decodeTeamSeason, tens,
     isNeutral, matchRow, filterRows, defaultSort, sortRows, groupBySubject, groupByPlayer: groupBySubject,
     encodeSearch, decodeSearch, defaultSearch, isDefault, switchSearch, fallbackSearch, seasonsInRange,
-    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, COMP_LABELS,
+    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, asksWhatFibaLacks, neverHas, COMP_LABELS,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

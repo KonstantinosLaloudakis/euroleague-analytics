@@ -43,8 +43,8 @@ def pct_to_float(val):
 
 def attempt_weighted_pct(seasons, made_key, att_key):
     """True career shooting %: Σ(made×gp) / Σ(attempts×gp) × 100."""
-    total_made = sum((s.get(made_key) or 0) * (s['gp'] or 0) for s in seasons if s.get('gp'))
-    total_att  = sum((s.get(att_key)  or 0) * (s['gp'] or 0) for s in seasons if s.get('gp'))
+    total_made = sum((s.get(made_key) or 0) * games_with(s, made_key) for s in seasons if s.get('gp'))
+    total_att  = sum((s.get(att_key)  or 0) * games_with(s, att_key) for s in seasons if s.get('gp'))
     return round(total_made / total_att * 100, 1) if total_att > 0 else None
 
 
@@ -55,24 +55,35 @@ STAT_COLS = ['gp', 'ppg', 'rpg', 'oreb', 'dreb', 'apg',
 MADE_ATT_COLS = ['fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_att']
 
 
+def games_with(season, key):
+    """The games of a season row that have the per-game figure `key`: 0 without the figure, else the row's `have[key]`
+    where it misses some games (FIBA's seasons), else all of them."""
+    if season.get(key) is None:
+        return 0
+    return (season.get('have') or {}).get(key, season['gp'] or 0)
+
+
+def _total(seasons, key):
+    """The sum behind the averages `key`; None where no season with games has the figure."""
+    played = [s for s in seasons if s['gp']]
+    if played and all(s[key] is None for s in played):
+        return None
+    return round(sum((s[key] or 0) * games_with(s, key) for s in seasons), 1)
+
+
 def career_summary(seasons):
-    """Career block from season rows: GP total, raw totals, GP-weighted averages, attempt-weighted %."""
+    """Career block from season rows: GP total, raw totals, averages weighted by the games that have the figure,
+    attempt-weighted %."""
     total_gp = sum(s['gp'] for s in seasons if s['gp'])
 
-    # Career totals: raw sums before rounding
-    total_pts = sum((s['ppg'] or 0) * (s['gp'] or 0) for s in seasons)
-    total_ast = sum((s['apg'] or 0) * (s['gp'] or 0) for s in seasons)
-    total_reb = sum((s['rpg'] or 0) * (s['gp'] or 0) for s in seasons)
-    total_stl = sum((s['spg'] or 0) * (s['gp'] or 0) for s in seasons)
-
     career = {'gp': total_gp,
-              'total_pts': round(total_pts, 1),
-              'total_ast': round(total_ast, 1),
-              'total_reb': round(total_reb, 1),
-              'total_stl': round(total_stl, 1)}
+              'total_pts': _total(seasons, 'ppg'),
+              'total_ast': _total(seasons, 'apg'),
+              'total_reb': _total(seasons, 'rpg'),
+              'total_stl': _total(seasons, 'spg')}
 
     for c in [c for c in STAT_COLS if c not in ('gp', 'fg2_pct', 'fg3_pct', 'ft_pct')]:
-        vals = [(s[c], s['gp']) for s in seasons if s[c] is not None and s['gp']]
+        vals = [(s[c], games_with(s, c)) for s in seasons if s[c] is not None and s['gp']]
         career[c] = round(sum(v * g for v, g in vals) / sum(g for _, g in vals), 1) if vals else None
 
     # Career shooting %: attempt-weighted

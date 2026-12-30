@@ -1,7 +1,8 @@
 """Build the Game Highs lists of All-Time Records: the best single games of every season's box scores.
 
 Reads:  data_cache/player_games_{S}.csv (with coaches_{S}.json, through page_data.load_games, and schedule_{S}.json),
-        data_cache/suproleague/ (suproleague.load) when it is there, the names of the Replay files in docs/data/{S}/
+        data_cache/suproleague/ and data_cache/fiba/ (suproleague.load, fiba_seasons.load) when they are there, the
+        names of the Replay files in docs/data/{S}/
 Writes: docs/data/current/game_highs.json
 
   python build_game_highs.py [--cache-dir D] [--data-dir D] [--out F]
@@ -15,9 +16,10 @@ import os
 import sys
 
 import coach_pages
+import fiba_seasons
 import game_highs
 import suproleague
-from page_data import DATA_DIR, load_games, replay_check
+from page_data import DATA_DIR, check_scores, load_games, replay_check
 from pbp_games import write_json_if_changed
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
@@ -38,6 +40,10 @@ def main(argv=None):
         supro = suproleague.load(args.cache_dir, usecols=USECOLS + ['ot'])
         if supro is not None:
             lines += game_highs.lines(supro, comp=suproleague.COMP)
+        fiba = fiba_seasons.load(args.cache_dir, usecols=USECOLS + ['ot'])
+        if fiba is not None:
+            check_scores(fiba)
+            lines += game_highs.lines(fiba)
         out = game_highs.build_output(lines, CURRENT_SEASON, replay_check(args.data_dir, CURRENT_SEASON))
     except ValueError as e:
         print(f'build_game_highs: {e}; nothing written', file=sys.stderr)

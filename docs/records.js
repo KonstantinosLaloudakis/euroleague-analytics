@@ -97,8 +97,13 @@ function tabHtml(data, tabKey, minGp) {
     const tab   = TABS.find(t => t.key === tabKey);
     const lists = computeRankings(data, minGp)[tabKey];
     const supro = data.suproleague || [];
-    // The SuproLeague has no PIR: the PIR lists carry neither the mark nor the note, the 2P% card beside them has both.
+    // The SuproLeague and FIBA's seasons have no PIR: the PIR lists carry neither the mark nor the note and say since
+    // when they count; the 2P% card beside them has both.
     const pir   = tabKey === 'efficiency';
+    // the career cards' note goes by what the lists cover
+    const note  = totalsNote([{ season: data.first_season },
+        ...(supro.length ? [{ season: SUPRO.season, comp: SUPRO.comp }] : [])]);
+    const pirNote = pir ? sinceNote('PIR', data.first_season) : '';
     const option = (value, text) => `<option value="${value}"${minGp === value ? ' selected' : ''}>${text}</option>`;
     return `
     <div class="filter-row">
@@ -109,12 +114,12 @@ function tabHtml(data, tabKey, minGp) {
         ${option(200, '200 GP')}
         ${option(0, 'No minimum')}
       </select>
-      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP${supro.length && !pir ? ` &nbsp;·&nbsp; ${SUPRO_TOTALS_NOTE}` : ''}</span>
+      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
     </div>
     <div class="records-grid">
-      ${renderCard(lists.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, pir ? [] : supro)}
-      ${renderCard(lists.avg,    tab.avgLabel,    tab.avgSub,    'avg',    tab.avgFmt, supro, pir && supro.length ? SUPRO_TOTALS_NOTE : '')}
-      ${renderCard(lists.season, tab.seasonLabel, tab.seasonSub, 'season', tab.fmtS)}
+      ${renderCard(lists.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, pir ? [] : supro, pir ? pirNote : note)}
+      ${renderCard(lists.avg,    tab.avgLabel,    tab.avgSub,    'avg',    tab.avgFmt, supro, note)}
+      ${renderCard(lists.season, tab.seasonLabel, tab.seasonSub, 'season', tab.fmtS, [], pirNote)}
     </div>`;
 }
 
@@ -134,7 +139,7 @@ function renderCard(rows, title, sub, type, fmt, supro = [], note = '') {
     const trows = rows.map((r, i) => {
         const cls = [rankCls(i), i >= TOP_INITIAL ? 'hidden' : ''].filter(Boolean).join(' ');
         const year   = parseInt(r.season, 10);
-        const meta   = !isCareer ? seasonLink(year, r.comp ? seasonName(year, r.comp) : r.season, r.comp)
+        const meta   = !isCareer ? seasonLink(year, r.comp ? seasonName(year, r.comp) : r.season, r.comp) + fibaTag(year)
             : metaParts([`${r.seasons} season${r.seasons !== 1 ? 's' : ''}`, supro.includes(r.code) ? SUPRO.name : '']);
         const col3   = isCareer ? r.seasons : (r.team_name || r.team_code || '—');
         return `<tr class="${cls}">
@@ -205,6 +210,12 @@ function seasonLink(season, label, comp) {
     return label ? SeasonLinks.link(season, esc(label), undefined, comp) : '';
 }
 
+/* Beside the season of a game or a season row of FIBA's. */
+function fibaTag(season) { return isFiba(season) ? ` ${FIBA_MARK}` : ''; }
+
+/* On a list that leaves out the seasons without `what`, where the data goes back further. */
+function sinceNote(what, first) { return isFiba(first) ? `${what} since ${seasonLabel(FIRST_BOX_SEASON)}` : ''; }
+
 /* The line under a name, one span for each part: the separators come from records.html, and a phone has none. */
 function metaParts(parts) {
     return parts.filter(Boolean).map(p => `<span>${p}</span>`).join('');
@@ -270,30 +281,31 @@ const HIGH_CARDS = [
     { key: 'assists',  title: 'Assists',  unit: 'AST', cls: 'season' },
     { key: 'threes',   title: 'Threes',   unit: '3PM', cls: 'q4', own: true },
     { key: 'steals',   title: 'Steals',   unit: 'STL', cls: 'career', own: true },
-    { key: 'blocks',   title: 'Blocks',   unit: 'BLK', cls: 'avg', own: true },
-    { key: 'pir',      title: 'PIR',      unit: 'PIR', cls: 'post' },
+    { key: 'blocks',   title: 'Blocks',   unit: 'BLK', cls: 'avg', own: true, since: 'Blocks' },
+    { key: 'pir',      title: 'PIR',      unit: 'PIR', cls: 'post', since: 'PIR' },
 ];
 
 function renderHighs(d) {
     if (d.error) return errorMsg('game-high');
     const cards = HIGH_CARDS.filter(c => d[c.key]);   // a cached file may lack the newer lists
+    const note = c => c.since ? sinceNote(c.since, d.seasons && d.seasons[0]) : '';
     return legend(`Single-game bests from the official box scores &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay (from ${seasonLabel(FIRST_PBP_SEASON)})`) +
-        `<div class="records-grid game-grid">${cards.map(c => renderHighCard(d[c.key], c, d.current_season)).join('')}</div>`;
+        `<div class="records-grid game-grid">${cards.map(c => renderHighCard(d[c.key], c, d.current_season, note(c))).join('')}</div>`;
 }
 
 function lineSummary(line, c) {
-    const parts = [`${line.points} PTS`, `${line.rebounds} REB`, `${line.assists} AST`];
-    if (c.own) parts.push(`${line[c.key]} ${c.unit}`);
+    const parts = [`${line.points} PTS`, `${line.rebounds ?? '–'} REB`, `${line.assists ?? '–'} AST`];
+    if (c.own) parts.push(`${line[c.key] ?? '–'} ${c.unit}`);
     parts.push(`${line.pir ?? '–'} PIR`);
     return parts.map(p => `<span>${p}</span>`).join(' ');   // the dots come from records.html
 }
 
-function renderHighCard(rows, c, current) {
+function renderHighCard(rows, c, current, note) {
     const trows = rows.length ? rows.map((r, i) => {
         const sep  = r.home ? 'vs' : '@';
         const game = replayLink(r, `${sep} ${esc(teamName(r.opp))}`, esc(`${teamName(r.team)} ${sep} ${teamName(r.opp)}`));
         const season = r.comp ? seasonName(r.season, r.comp) : r.season_label;
-        const meta = metaParts([esc(teamName(r.team)), seasonLink(r.season, season, r.comp), stageLabel(r)]);
+        const meta = metaParts([esc(teamName(r.team)), seasonLink(r.season, season, r.comp) + fibaTag(r.season), stageLabel(r)]);
         return `<tr class="${rowCls(r, i)}">
           ${rankCell(r)}
           <td>
@@ -309,7 +321,7 @@ function renderHighCard(rows, c, current) {
           </td>
         </tr>`;
     }).join('') : emptyRow(4);
-    return cardShell(c.title, 'Single game', c.cls, 'gr-table hi-table',
+    return cardShell(c.title, note ? `Single game · ${note}` : 'Single game', c.cls, 'gr-table hi-table',
         `<tr><th>#</th><th>Player</th><th>Game</th><th>${c.unit}</th></tr>`, trows, showMoreBtn(rows.length, false));
 }
 

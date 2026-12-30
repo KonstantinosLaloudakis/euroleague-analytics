@@ -19,8 +19,9 @@
   function bySubject(rows, who) {
     const out = new Map();
     rows.forEach(r => {
-      // A player without minutes did not play; in a few SuproLeague games the minutes of those who did are unknown.
-      if (who !== 'team' && !(r.sec > 0) && !(r.sec == null && K.isSupro(r.season, r.gc))) return;
+      // A player without minutes did not play; in some SuproLeague and FIBA games the minutes of those who did are
+      // unknown.
+      if (who !== 'team' && !(r.sec > 0) && !(r.sec == null && K.lacksPir(r.season, r.gc))) return;
       const list = out.get(r.p);
       if (list) list.push(r);
       else out.set(r.p, [r]);
@@ -52,9 +53,9 @@
       all.sort(inOrder);
       const latest = all[all.length - 1];
       const playsNow = !!now && all.some(r => now.indexOf(r.season) >= 0);
-      // A search on what no SuproLeague game has leaves those games out: they neither extend a run nor end it.
-      const skip = FC.asksWhatSuproLacks(s);
-      const counting = all.filter(r => !(skip && K.isSupro(r.season, r.gc)) && FC.matchRow(r, choosers));
+      // A search on what no game of a competition or season has leaves those games out: they neither extend a run nor
+      // end it.
+      const counting = all.filter(r => !FC.neverHas(r, s) && FC.matchRow(r, choosers));
       const last = counting[counting.length - 1];
       let run = [];
       const close = () => {

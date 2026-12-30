@@ -242,11 +242,16 @@ function renderToT() {
   const colorA  = lastTeamInk(_slotA);
   const colorB  = lastTeamInk(_slotB);
 
+  const bothSeasons = [..._slotA.seasons, ..._slotB.seasons];
+  const note = totalsNote(bothSeasons);
+
   const rowsHtml = TOT_STATS.map(({ key, label, pct }) => {
     const vA = careerA[key];
     const vB = careerB[key];
-    if (vA == null && vB == null && key !== 'pir') return '';   // PIR keeps its row: two dashes
-    // A player without the figure (PIR: the SuproLeague alone) gets a dash, and neither side wins or has a bar.
+    // PIR keeps its row, and with a season of FIBA's every row stays: two dashes
+    if (vA == null && vB == null && key !== 'pir' && !hasFibaSeason(bothSeasons)) return '';
+    // A player without the figure (PIR: the SuproLeague or FIBA's seasons alone) gets a dash, and neither side wins or
+    // has a bar.
     const both = vA != null && vB != null;
 
     const numA   = Number(vA) || 0;
@@ -291,8 +296,7 @@ function renderToT() {
         <span style="color:${colorA};font-weight:700">${PlayerNames.responsiveHtml(_slotA.name)}</span>
         <span style="color:${colorB};font-weight:700">${PlayerNames.responsiveHtml(_slotB.name)}</span>
       </div>
-      <div class="tot-rows">${rowsHtml}</div>${
-        hasSuproSeason(_slotA.seasons) || hasSuproSeason(_slotB.seasons) ? `<p class="supro-note">${SUPRO_TOTALS_NOTE}</p>` : ''}
+      <div class="tot-rows">${rowsHtml}</div>${note ? `<p class="supro-note">${note}</p>` : ''}
     </div>`;
 }
 
@@ -306,7 +310,7 @@ function buildSeasonTable(player) {
   const seasonRows = (player.seasons || []).map(s => {
     const cols = TABLE_COLS.map(c => `<td>${fmt(s[c.key], c.dec)}</td>`).join('');
     return `<tr>
-      <td>${s.comp ? `${s.season} <span class="supro-word">${SUPRO.name}</span>` : s.season}</td>
+      <td>${s.comp ? `${s.season} <span class="supro-word">${SUPRO.name}</span>` : s.season}${hasFibaSeason([s]) ? ` ${FIBA_MARK}` : ''}</td>
       <td>${s.team_name || s.team_code}</td>
       <td>${s.gp != null ? Math.round(s.gp) : '—'}</td>
       ${cols}
@@ -334,7 +338,7 @@ function buildSeasonTable(player) {
           </tr>
           ${seasonRows}
         </tbody>
-      </table>${hasSuproSeason(player.seasons) ? `<p class="supro-note supro-inset">${SUPRO_TOTALS_NOTE}</p>` : ''}
+      </table>${totalsNote(player.seasons) ? `<p class="supro-note supro-inset">${totalsNote(player.seasons)}</p>` : ''}
     </div>`;
 }
 
