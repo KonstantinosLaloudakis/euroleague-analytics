@@ -303,31 +303,33 @@ function highsTab(players) {
     const switches = group('Whose games', 'who', [['players', 'Players'], ['teams', 'Teams']], _highsWho)
         + (teams ? group('Venue', 'venue', VENUES, _venue) : '');
     const body = !teams ? renderHighs(players)
-        : _teamHighs ? renderTeamHighs(_teamHighs, _venue) : '<p class="error-msg">Loading…</p>';
+        : _teamHighs ? renderTeamHighs(_teamHighs, _venue) : '<p class="error-msg" role="status">Loading…</p>';
     return `<div class="hi-switches">${switches}</div>${body}`;
 }
 
 function bindHighsSwitches() {
     const bind = (id, choose) => document.getElementById(id).addEventListener('click', () => {
         choose();
-        redraw(id);
+        redraw({ id });
         if (_highsWho === 'teams') return loadTeamHighs();
     });
     for (const who of ['players', 'teams']) bind(`hi-who-${who}`, () => { _highsWho = who; });
     if (_highsWho === 'teams') for (const [venue] of VENUES) bind(`hi-venue-${venue}`, () => { _venue = venue; });
 }
 
-// Draws the page again; the focus goes back to the switch that had it.
-function redraw(focusId) {
+// Draws the page again; the focus goes back to the switch or category tab that had it.
+function redraw(focused) {
+    const { id, dataset } = focused || {};
     renderPage();
-    const el = focusId && document.getElementById(focusId);
+    const el = id ? document.getElementById(id)
+        : dataset && dataset.tab && document.querySelector(`.cat-tab[data-tab="${dataset.tab}"]`);
     if (el) el.focus();
 }
 
 function loadTeamHighs() {
     return _teamLoad || (_teamLoad = Promise.all([loadJson(TEAM_HIGHS_URL), ClubLinks.ready]).then(([d]) => {
         _teamHighs = d;
-        if (_activeTab === 'highs' && _highsWho === 'teams') redraw(document.activeElement && document.activeElement.id);
+        if (_activeTab === 'highs' && _highsWho === 'teams') redraw(document.activeElement);
     }));
 }
 

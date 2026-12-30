@@ -139,7 +139,7 @@ test('teams: away games say @, the Final Four always vs, and overtimes are count
   const w = (await records()).global;
   const game = extra => cards(w.renderTeamHighs(teamFile({ has_replay: false, ...extra }), 'all'))[0];
   assert.match(game({ home: false }), />@ [^<]+<\/span>/);
-  assert.match(game({ home: false, phase: 'FF' }), />vs [^<]+<\/span>[\s\S]*<span>Final Four<\/span>|<span>Final Four<\/span>[\s\S]*>vs /);
+  assert.match(game({ home: false, phase: 'FF' }), /<span>Final Four<\/span>[\s\S]*>vs /);
   assert.match(game({ won: false, ot: 1 }), />L 134-124 OT</);
   assert.match(game({ ot: 3 }), />W 134-124 3\u00a0OT</);
   assert.doesNotMatch(game({}), /replay\.html/);
@@ -243,7 +243,7 @@ test('teams: a file that arrives after the reader has left the tab does not brin
     let release;
     t.w.fetch = url => (url.includes('team_highs') ? new Promise(r => { release = () => r(fetch(url)); }) : fetch(url));
     const done = t.press('hi-who-teams');
-    assert.match(t.html(), /Loading…/);
+    assert.match(t.html(), /<p class="error-msg" role="status">Loading…<\/p>/);
     if (leave) await t.tab('scoring');
     else { t.p.el('hi-who-teams').focused = false; t.w.document.activeElement = { id: 'hi-who-teams' }; }
     release();
@@ -253,6 +253,29 @@ test('teams: a file that arrives after the reader has left the tab does not brin
     assert.equal(/Loading…/.test(t.html()), false);
     if (!leave) assert.equal(t.p.el('hi-who-teams').focused, true);
   }
+});
+
+test('teams: the focus stays on a category tab when the file arrives', async () => {
+  const t = await highsPage();
+  const fetch = t.w.fetch;
+  let release;
+  t.w.fetch = url => (url.includes('team_highs') ? new Promise(r => { release = () => r(fetch(url)); }) : fetch(url));
+  const found = [];   // the redrawn tab, as the page looks it up
+  t.w.document.querySelector = sel => ({ focus() { found.push(sel); } });
+  const done = t.press('hi-who-teams');
+  t.w.document.activeElement = { id: '', dataset: { tab: 'scoring' } };
+  release();
+  await done;
+  await settle();
+  assert.deepEqual(found, ['.cat-tab[data-tab="scoring"]']);
+});
+
+test('the Game Highs tables fit their cards: one column up to 720px, and narrower cells below 360px', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
+  assert.match(html, /@media \(max-width: 720px\) \{ \.records-grid\.game-grid \{ grid-template-columns: 1fr; \} \}/);
+  assert.match(html, /@media \(max-width: 359px\) \{\s*\.hi-table td, \.hi-table thead th \{ padding-left: 4px; padding-right: 4px; \}\s*\}/);
+  assert.ok(html.indexOf('(max-width: 359px)') > html.indexOf('padding-left: 8px; padding-right: 8px'));   // the later rule wins
+  assert.match(html, /\.finder-all:focus-visible \{ outline-offset: -2px; \}/);   // the card hides what is outside it
 });
 
 test('teams: the switches look like the Finder\'s and are tall enough for a thumb', () => {

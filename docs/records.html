@@ -42,7 +42,8 @@
     /* game-record tabs: wider tables, so 3 columns only on wide screens */
     .records-grid.game-grid { grid-template-columns: 1fr 1fr; }
     @media (min-width: 1250px) { .records-grid.game-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 580px) { .records-grid.game-grid { grid-template-columns: 1fr; } }
+    /* one column until two of the wide tables fit side by side */
+    @media (max-width: 720px) { .records-grid.game-grid { grid-template-columns: 1fr; } }
 
     .record-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; min-width: 0; }
     .record-card-header {
@@ -116,6 +117,9 @@
     @media (max-width: 900px) {
       .hi-table td, .hi-table thead th { padding-left: 8px; padding-right: 8px; }
     }
+    @media (max-width: 359px) {
+      .hi-table td, .hi-table thead th { padding-left: 4px; padding-right: 4px; }
+    }
     .gw-table thead th:nth-child(1), .gw-table td:nth-child(1) { text-align: left; width: auto; font-weight: 400; font-size: 12px; }
     .gw-table thead th:nth-child(2), .gw-table td:nth-child(2) { text-align: right; }
     .gw-buzzer {
@@ -151,6 +155,7 @@
     /* under each team card: the full list in the Game Finder */
     .finder-all { display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--text-blue); text-decoration: none; }
     .finder-all:hover { text-decoration: underline; }
+    .finder-all:focus-visible { outline-offset: -2px; }   /* the card hides what is outside it */
     @media (max-width: 640px) {
       .hi-switches button, .finder-all, .show-more-btn { min-height: 44px; }
       /* team rows: the club and the game are links of their own height, without style.css's invisible area around them */
