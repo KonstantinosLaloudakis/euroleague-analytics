@@ -62,6 +62,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **Best team games** (built 2026-12-31): a Players / Teams switch in Game Highs on All-Time Records, with the 25 best team
+  games for the same seven stats, and each club's best game for them under its records, both for all games, home or away.
+  From the Game Finder's team files: `team_highs.py` / `build_team_highs.py` write `docs/data/current/team_highs.json`,
+  `build_clubs.py` the clubs'. Spec: `superpowers/specs/2026-12-31-team-game-highs-design.md`.
 - **How Players Age** (2026-12-30, published): `how-players-age.html`, last in the
   Players menu: how the league became older, when players peak and what fades most, the youngest and oldest since
   1991-92, the best scorer at every age and the clubs by age. `aging.py` / `build_aging.py` write `docs/data/aging.json`;

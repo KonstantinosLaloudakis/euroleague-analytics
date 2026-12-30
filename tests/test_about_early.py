@@ -98,9 +98,18 @@ def test_the_odds_check(box):
 
 def test_game_highs_says_that_early_steals_can_be_short():
     """The seasons are those of the Finder's note on steals credited to the team alone."""
-    assert ('Up to 2008-09 the league credited some steals to the team and to no player, so a few steals games of those '
-            'years may be too low.') in section('all-time-records')
+    assert ("Up to 2008-09 the league credited some steals to the team and to no player, so a few players' steals games "
+            'of those years may be too low.') in section('all-time-records')
     assert 'in the seasons up to 2008-09 about' in section('game-finder')
+
+
+def test_about_tells_of_the_best_team_games():
+    highs = section('all-time-records')
+    for said in ('Players or Teams', 'all games, home or away', 'neutral ground, so they count only under All',
+                 'team_highs.json', 'official team totals', 'Game Finder', 'annulled', 'overtimes'):
+        assert said in highs
+    clubs_text = section('clubs')
+    assert 'Best team games' in clubs_text and 'the earliest, with the number of others' in clubs_text
 
 
 def test_the_two_forfeits_are_the_ones_named():
