@@ -174,6 +174,42 @@ test('a game without the searched figure neither extends nor ends a streak', () 
   }
 });
 
+test('a game of the other result ends a streak, with or without the searched figure', () => {
+  for (const [res, won] of [['W', 1], ['L', 0]]) {
+    for (const who of [{ p: 'P1', won }, { p: 'PAN', won, reb: 30 }]) {
+      const team = who.p === 'PAN';
+      const conds = [{ stat: 'reb', op: 'ge', val: team ? 25 : 0 }];
+      const games = [{}, {}, { won: 1 - won, reb: null }, {}].map((o, i) =>
+        row({ ...who, gc: i + 1, date: `1995-11-0${i + 1}`, ...o }));
+      const found = FS.findStreaks(games, search({ mode: 'streaks', who: team ? 'team' : 'player', res, conds }), 2001);
+      assert.deepEqual(found.map(r => [r.from, r.to]), [['1995-11-01', '1995-11-02']], `${res} ${who.p}`);
+    }
+  }
+});
+
+test('Real Madrid 1992-93: no run of wins with 25 rebounds goes through the loss in Zadar', () => {
+  const rows = FC.decodeTeamSeason(json('finder/teams/1992.json'));
+  const loss = rows.find(r => r.team === 'MAD' && r.opp === 'ZAD' && r.date.startsWith('1993-02-23'));
+  assert.deepEqual([loss.won, loss.reb], [0, null]);
+  const s = search({ mode: 'streaks', who: 'team', res: 'W', from: 1992, to: 1992, conds: [{ stat: 'reb', op: 'ge', val: 25 }] });
+  const runs = FS.findStreaks(rows, s, 2001).filter(r => r.p === 'MAD');
+  assert.ok(runs.length);
+  for (const run of runs) assert.ok(!(run.from < loss.date && loss.date < run.to), `${run.from} to ${run.to}`);
+});
+
+test('the streak rules say that a game without the figure is skipped, where one of the seasons searched lacks it', () => {
+  const SKIP = 'A game without a searched figure is skipped unless it fails the search anyway.';
+  const rows = [row({ reb: null }), row({ season: 2001, date: '2001-11-01' })];
+  const rules = o => FT.streakRules(search({ mode: 'streaks', ...o }), rows);
+  const reb = { conds: [{ stat: 'reb', op: 'ge', val: 1 }] };
+  assert.ok(rules(reb).endsWith(SKIP));
+  assert.ok(rules({ dd: true }).endsWith(SKIP));
+  for (const o of [{ ...reb, from: 2000 }, { conds: [{ stat: 'pts', op: 'ge', val: 1 }] }, { res: 'W' },
+    { conds: [{ stat: 'pir', op: 'ge', val: 1 }], from: 1995, to: 1995 }]) {       // the last: the left-out line's
+    assert.ok(!rules(o).includes(SKIP), JSON.stringify(o));
+  }
+});
+
 test('a FIBA game without minutes counts in a streak', () => {
   const games = [row({}), row({ gc: 2, date: '1995-11-08', sec: null }), row({ gc: 3, date: '1995-11-15' })];
   assert.equal(FS.findStreaks(games, search({ mode: 'streaks', res: 'W' }), 2001)[0].len, 3);

@@ -282,10 +282,15 @@
   }
 
   // Beside the number of streaks, above the table: what does not end one (plain text).
-  function streakRules(s) {
+  // `rows` are all rows of the loaded seasons.
+  function streakRules(s, rows = []) {
     const rules = [];
     if (s.who !== 'team') rules.push('A game the player missed does not end a streak.');
     if (!s.one && s.from !== s.to) rules.push('Streaks carry over between seasons.');
+    // Where the search's own line says that whole seasons are left out, that is not said twice.
+    if (rows.some(r => r.season >= s.from && r.season <= s.to && !FC.neverHas(r, s) && FC.lacksFigure(r, s))) {
+      rules.push('A game without a searched figure is skipped unless it fails the search anyway.');
+    }
     return rules.join(' ');
   }
 

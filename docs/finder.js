@@ -272,7 +272,7 @@
     if (streaks) {
       // A run could be joined across a season that did not load, so none is listed then.
       const runs = loaded.failed.length ? [] : FS.findStreaks(loaded.rows, search, latestSeason());
-      await show({ search, runs, failed: loaded.failed, shown: PAGE_SIZE, open: new Set() }, historyMode, fold);
+      await show({ search, runs, rules: FT.streakRules(search, loaded.rows), failed: loaded.failed, shown: PAGE_SIZE, open: new Set() }, historyMode, fold);
       return;
     }
     let rows = FC.filterRows(loaded.rows, search);
@@ -406,7 +406,7 @@
     if (!st.runs.length) {
       return html + '</div></div>' + message(FT.noStreaksText(s, latestSeason(), helpers)) + annulledNote;
     }
-    html += '<div class="result-status">' + esc([plural(st.runs.length, 'streak', 'streaks'), FT.streakRules(s)].filter(Boolean).join('. ')) + '</div></div></div>';
+    html += '<div class="result-status">' + esc([plural(st.runs.length, 'streak', 'streaks'), st.rules].filter(Boolean).join('. ')) + '</div></div></div>';
     return html + FT.streaksTable(st.runs, s, st.shown, st.open, helpers) +
       FT.streakNote(seasonLabel(Math.min(...seasons)), helpers) + annulledNote;
   }

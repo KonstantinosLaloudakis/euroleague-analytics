@@ -113,9 +113,17 @@
     return (asksWhatSuproLacks(s) && K.isSupro(row.season, row.gc)) || (asksWhatFibaLacks(s) && K.isFiba(row.season));
   }
 
-  // Can the game not be judged: a figure the search asks for is missing, and none it has rules the game out?
+  // Is a figure the search asks for missing from the game?
+  function lacksFigure(row, s) {
+    const stats = statsFor(s.who);
+    return s.conds.some(c => stats[c.stat].get(row) == null)
+      || ((s.dd || s.td) && TEN_STATS.some(k => k !== 'blk' && row[k] == null));
+  }
+
+  // Can the game not be judged: a figure the search asks for is missing, and nothing it has rules the game out?
   function cannotTell(row, s) {
     if (neverHas(row, s)) return true;
+    if ((s.res === 'W' && !row.won) || (s.res === 'L' && row.won)) return false;
     const stats = statsFor(s.who);
     let missing = false;
     for (const c of s.conds) {
@@ -414,7 +422,7 @@
     STATS, TEAM_STATS, statsFor, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, decodeTeamSeason, tens,
     isNeutral, matchRow, filterRows, defaultSort, sortRows, groupBySubject, groupByPlayer: groupBySubject,
     encodeSearch, decodeSearch, defaultSearch, isDefault, switchSearch, fallbackSearch, seasonsInRange,
-    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, asksWhatFibaLacks, cannotTell, COMP_LABELS,
+    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, asksWhatFibaLacks, cannotTell, neverHas, lacksFigure, COMP_LABELS,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
