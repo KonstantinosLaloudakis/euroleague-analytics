@@ -8,6 +8,7 @@ import os
 
 FIRST_SEASON = 2007          # play-by-play and everything built from it
 FIRST_BOX_SEASON = 2000      # box scores only before FIRST_SEASON
+FIRST_FIBA_SEASON = 1991     # FIBA ran the competition before FIRST_BOX_SEASON
 CURRENT_SEASON = int(os.environ.get('EUROLEAGUE_SEASON', '2026'))
 
 ALL_SEASONS = list(range(FIRST_SEASON, CURRENT_SEASON + 1))
@@ -16,6 +17,7 @@ COMPLETED_SEASONS = list(range(FIRST_SEASON, CURRENT_SEASON))
 BOX_SEASONS = list(range(FIRST_BOX_SEASON, CURRENT_SEASON + 1))
 COMPLETED_BOX_SEASONS = list(range(FIRST_BOX_SEASON, CURRENT_SEASON))
 EARLY_SEASONS = list(range(FIRST_BOX_SEASON, FIRST_SEASON))   # fetched once, by hand (--early)
+FIBA_SEASONS = list(range(FIRST_FIBA_SEASON, FIRST_BOX_SEASON))     # FIBA's data, fetched once, by hand
 
 
 def season_label(season=None):

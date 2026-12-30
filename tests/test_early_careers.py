@@ -105,7 +105,7 @@ def test_every_club_in_the_box_scores_has_a_name_and_a_colour():
 
 def test_reviewed_club_names_are_the_sites_names():
     names = _constants_block('TEAM_NAMES')
-    assert len(player_games.CLUB_NAMES) == 29
+    assert len(player_games.CLUB_NAMES) == 46
     assert {c: names.get(c) for c in player_games.CLUB_NAMES} == player_games.CLUB_NAMES
 
 

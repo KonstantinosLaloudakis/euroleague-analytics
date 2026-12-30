@@ -119,15 +119,16 @@ def objects(text, start):
     return found
 
 
-def read_pages(pages):
-    """(games, players, logs), each by FIBA's id; a log is (its games, FIBA's season line)."""
-    games = {g['gameId']: g for g in objects(unpack(get(f'{EDITION}/games', pages)), '{"gameId":') if 'teamA' in g}
-    listed = unpack(get(f'{EDITION}/players', pages))
+def read_pages(pages, edition=EDITION):
+    """(games, players, logs) of one of FIBA's competitions, each by FIBA's id; a log is (its games, FIBA's season
+    line)."""
+    games = {g['gameId']: g for g in objects(unpack(get(f'{edition}/games', pages)), '{"gameId":') if 'teamA' in g}
+    listed = unpack(get(f'{edition}/players', pages))
     players = {p['playerId']: p for p in objects(listed, '{"playerId":') if 'firstName' in p}
     slugs = {int(m[1]): m[0] for m in re.finditer(r'players/(\d+)-[^"\\ ]+', listed)}
     logs = {}
     for number in players:
-        text = unpack(get(f'{EDITION}/{slugs[number]}', pages))
+        text = unpack(get(f'{edition}/{slugs[number]}', pages))
         key = '"playerGamesStats":'
         at = text.find(key)
         stats = json.JSONDecoder().raw_decode(text, at + len(key))[0] if at >= 0 else {}
@@ -135,11 +136,11 @@ def read_pages(pages):
     return games, players, logs
 
 
-def check_logs(players, logs):
+def check_logs(players, logs, no_log=NO_LOG):
     """Each log has as many games, and as many points, as FIBA's own season line for the player."""
     wrong = []
     for number, (log, season) in logs.items():
-        if not log and number in NO_LOG:
+        if not log and number in no_log:
             continue
         have = len(log), sum(g['points'] or 0 for g in log)
         line = players[number]['gamesPlayed'], season.get('totalPoints')

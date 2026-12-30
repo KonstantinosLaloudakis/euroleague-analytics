@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 import build_game_highs
+import fiba_files
 import game_highs
 import player_games
 import suproleague
@@ -224,7 +225,7 @@ def test_records_mark_supro_seasons():
 
 def test_highs_rank_supro_games():
     league = pd.DataFrame(LEAGUE, columns=player_games.COLUMNS).astype(player_games.DTYPES)
-    supro = pd.DataFrame(SUPRO_ROWS, columns=player_games.COLUMNS).astype(suproleague._DTYPES)
+    supro = pd.DataFrame(SUPRO_ROWS, columns=player_games.COLUMNS).astype(fiba_files.DTYPES)
     supro['ot'] = 1
     lines = game_highs.lines(league) + game_highs.lines(supro, comp='S')
     out = game_highs.build_output(lines, S + 1, lambda s, gc: False)

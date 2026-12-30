@@ -26,6 +26,10 @@ const TEAM_COLORS = {
     PAU:'#00954C', PEM:'#7A1FA2', PER:'#0A67B1', PES:'#C8102E', PET:'#B08D57', TRE:'#00A651', UKS:'#6A1B9A',
     VER:'#FFCD00', WRO:'#00843D', ZAD:'#0072CE',
     IRA:'#1565C0', LEV:'#E32219', LUL:'#F28C00', RAA:'#00838F', SPL:'#F2C500',
+    ARI:'#C9A100', BUD:'#1E3A8A', CHA:'#00796B', CHO:'#9C1B30', CTU:'#1976D2', JOV:'#007A33', LMG:'#00693E', NIO:'#B22222',
+    ANB:'#0B5FA5', ANT:'#B71C1C', BEN:'#E83030', BUR:'#00695C', CAS:'#1A237E', DHE:'#EF6C00', FCP:'#00428C',
+    GKI:'#4A148C', KAL:'#0277BD', LAS:'#2E7D32', MAN:'#D32F2F', PBR:'#283593', SAR:'#AD1457', SEV:'#388E3C',
+    SMR:'#5D4037', TTK:'#00838F', VAR:'#C62828',
 };
 
 const TEAM_NAMES = {
@@ -56,6 +60,11 @@ const TEAM_NAMES = {
     PER:'Peristeri', PES:'Pesaro', PET:'St. Petersburg Lions', TRE:'Treviso', UKS:'Ulker', VER:'Verona',
     WRO:'Slask Wroclaw', ZAD:'Zadar',
     IRA:'Iraklis', LEV:'Bayer Leverkusen', LUL:'Plannja Lulea', RAA:'Maccabi Raanana', SPL:'Split',
+    // In FIBA's seasons only (before 2000-01)
+    ANB:'Antibes', ANT:'Antwerp', BEN:'Benfica', BUR:'Tofas Bursa', CAS:'Caserta', DHE:'Den Helder',
+    FCP:'Porto', GKI:'Guildford Kings', KAL:'Kalev Tallinn', LAS:'Pivovarna Lasko', MAN:'Manresa',
+    PBR:'Paris Basket Racing', SAR:'Avtodor Saratov', SEV:'Caja San Fernando Sevilla', SMR:'Samara',
+    TTK:'Turk Telekom', VAR:'Varese',
 };
 
 // ── Team home-arena timezones (IANA) ────────────────────────────────────

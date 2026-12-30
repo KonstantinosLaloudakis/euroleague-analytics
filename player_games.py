@@ -86,7 +86,7 @@ def fix_team(season, code):
     return fix[1] if fix and season <= fix[0] else code
 
 
-# clubs of the early seasons (and of the SuproLeague) that no official season row names, without the sponsor of one year (as in docs/constants.js)
+# clubs of the early seasons, of the SuproLeague and of FIBA's seasons that no official season row names, without the sponsor of one year (as in docs/constants.js)
 CLUB_NAMES = {
     'AEK': 'AEK Athens', 'COL': 'Cologne', 'DYN': 'Dynamo Moscow', 'EST': 'Estudiantes', 'FOR': 'Fortitudo Bologna',
     'FRA': 'Skyliners Frankfurt', 'JER': 'Hapoel Jerusalem', 'LON': 'London Towers', 'LUG': 'Lugano',
@@ -95,6 +95,11 @@ CLUB_NAMES = {
     'UKS': 'Ulker', 'VER': 'Verona', 'WRO': 'Slask Wroclaw', 'ZAD': 'Zadar',
     # in the SuproLeague only
     'IRA': 'Iraklis', 'LEV': 'Bayer Leverkusen', 'LUL': 'Plannja Lulea', 'RAA': 'Maccabi Raanana', 'SPL': 'Split',
+    # in FIBA's seasons only (before 2000-01)
+    'ANB': 'Antibes', 'ANT': 'Antwerp', 'BEN': 'Benfica', 'BUR': 'Tofas Bursa', 'CAS': 'Caserta', 'DHE': 'Den Helder',
+    'FCP': 'Porto', 'GKI': 'Guildford Kings', 'KAL': 'Kalev Tallinn', 'LAS': 'Pivovarna Lasko', 'MAN': 'Manresa',
+    'PBR': 'Paris Basket Racing', 'SAR': 'Avtodor Saratov', 'SEV': 'Caja San Fernando Sevilla', 'SMR': 'Samara',
+    'TTK': 'Turk Telekom', 'VAR': 'Varese',
 }
 
 

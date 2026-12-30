@@ -1,0 +1,81 @@
+"""The seasons before FIRST_BOX_SEASON, which FIBA ran: reading data_cache/fiba/ and its rules. No network.
+
+The files are FIBA's (`fetch_fiba_seasons.py`) and are kept apart from the league's. Game codes start at 1 in each
+season, so a game is (season, gamecode). Without the folder every function gives nothing; a folder with a file missing,
+unreadable or of another shape raises ValueError.
+"""
+import os
+
+import fiba_files
+from season_config import FIRST_FIBA_SEASON
+
+FOLDER = 'fiba'
+FIRST_EDITION = 2159        # FIBA's id of the competition of FIRST_FIBA_SEASON; each later season has the next one
+
+
+def season_of(edition):
+    return FIRST_FIBA_SEASON + edition - FIRST_EDITION
+
+
+# Reviewed: (season, club) -> why the players' points of some of its games miss the final score. The games are kept and
+# the official score counts.
+INCOMPLETE = {
+    (season_of(edition), club): f'The log of one player of the club ({who}) is empty'
+    for edition, club, who in [
+        (2159, 'ARI', 'not listed by FIBA'), (2159, 'DHE', 'Marco de Waard'), (2161, 'PAN', 'not listed by FIBA'),
+        (2162, 'OLY', 'not listed by FIBA'), (2164, 'BAR', 'Ramon Rivas'), (2165, 'PAO', 'Ron Rowan'),
+        (2165, 'AEK', 'Ramon Rivas'), (2165, 'VIR', 'not listed by FIBA')]
+}
+
+_GAME_KEYS = {'season', 'gamecode', 'fiba', 'date', 'phase', 'round', 'home', 'away', 'score', 'ot', 'group'}
+_GAME_ID = ['season', 'gamecode']
+
+
+def _read(cache_dir):
+    return fiba_files.read(os.path.join(cache_dir, FOLDER), _GAME_KEYS, _GAME_ID)
+
+
+def load(cache_dir, usecols=None, placeholders=False):
+    """The player-game rows in `player_games.COLUMNS` and 'ot' (of the game); None without the folder. `usecols`: only
+    these columns, in the table's order. `placeholders`: also the rows of the games without any player, one for a team,
+    with the score and no player or figure."""
+    data = _read(cache_dir)
+    if data is None:
+        return None
+    rows = fiba_files.with_ot(data, _GAME_ID)
+    if not placeholders:
+        rows = rows[rows['player_id'].notna()].reset_index(drop=True)
+    return fiba_files.only(rows, usecols)
+
+
+def games(cache_dir):
+    """Every game: season, gamecode, fiba, date, phase, round, home, away, score [home, away], ot (0 to 3), group."""
+    data = _read(cache_dir)
+    return [] if data is None else data['games.json']
+
+
+def people(cache_dir):
+    """Our code -> {fiba, name, born, known, why?}; `known`: on the site before these seasons."""
+    data = _read(cache_dir)
+    return {} if data is None else data['people.json']
+
+
+def standings(games):
+    """{season: {'RS': [{group, pos, code, w, l}, ...]}}: the groups of each season's last group stage. A club's line
+    counts all its group games of the season, so from 1996-97 also those of the first stage."""
+    out = {}
+    for season in sorted({g['season'] for g in games}):
+        played = [g for g in games if g['season'] == season and g['phase'] == 'RS']
+        last = max(g['round'] for g in played)
+        rows = []
+        for group in sorted({g['group'] for g in played if g['round'] == last}):
+            clubs = {c for g in played if g['group'] == group for c in (g['home'], g['away'])}
+            rows += [{'group': group, **row} for row in fiba_files.ranking(clubs, played)]
+        out[season] = {'RS': rows}
+    return out
+
+
+def tables(cache_dir):
+    """season -> its final group tables, in the shape of final_standings.json; {} without the folder."""
+    data = _read(cache_dir)
+    return {} if data is None else standings(data['games.json'])

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const NO_LOGO = ['UKS', 'IRA', 'LEV', 'LUL', 'RAA'];   // no image to ask for: the badge with the code
+  const NO_LOGO = ['UKS', 'IRA', 'LEV', 'LUL', 'RAA', 'ANB', 'DHE', 'GKI', 'PBR', 'FCP', 'SMR'];   // no image to ask for: the badge with the code
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c =>
