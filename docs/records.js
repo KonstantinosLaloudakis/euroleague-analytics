@@ -303,8 +303,19 @@ function highsTab(players) {
     const switches = group('Whose games', 'who', [['players', 'Players'], ['teams', 'Teams']], _highsWho)
         + (teams ? group('Venue', 'venue', VENUES, _venue) : '');
     const body = !teams ? renderHighs(players)
-        : _teamHighs ? renderTeamHighs(_teamHighs, _venue) : '<p class="error-msg" role="status">Loading…</p>';
+        : _teamHighs ? teamHighsBody() : '<p class="hi-loading" role="status">Loading…</p>';
     return `<div class="hi-switches">${switches}</div>${body}`;
+}
+
+// A list that cannot be drawn (a file or a script of an older visit) ends in the error box.
+function teamHighsBody() {
+    try {
+        return renderTeamHighs(_teamHighs, _venue);
+    } catch (e) {
+        console.error(e);
+        _teamHighs = { error: true };
+        return renderTeamHighs(_teamHighs, _venue);
+    }
 }
 
 function bindHighsSwitches() {
@@ -327,10 +338,13 @@ function redraw(focused) {
 }
 
 function loadTeamHighs() {
-    return _teamLoad || (_teamLoad = Promise.all([loadJson(TEAM_HIGHS_URL), ClubLinks.ready]).then(([d]) => {
-        _teamHighs = d;
-        if (_activeTab === 'highs' && _highsWho === 'teams') redraw(document.activeElement);
-    }));
+    // ClubLinks is read inside the chain: without that script the error box, not "Loading…" for ever
+    return _teamLoad || (_teamLoad = new Promise(done => done(Promise.all([loadJson(TEAM_HIGHS_URL), ClubLinks.ready])))
+        .then(([d]) => d, e => { console.error(e); return { error: true }; })
+        .then(d => {
+            _teamHighs = d;
+            if (_activeTab === 'highs' && _highsWho === 'teams') redraw(document.activeElement);
+        }));
 }
 
 function highsLegend(d, notes = '') {
@@ -358,6 +372,7 @@ function renderTeamHighs(d, venue) {
     const lists = d[venue];
     const cards = HIGH_CARDS.filter(c => lists[c.key]);
     const notes = `<br>Team rebounds before ${seasonLabel(FIRST_BOX_SEASON)} and in the ${SUPRO.name} add up the players' figures, so they are slightly low.`
+        + ` Some games before ${seasonLabel(FIRST_BOX_SEASON + 1)} have no team figures but the score, so they count only for points.`
         + (venue === 'all' ? '' : ` ${NEUTRAL_NOTE}`);
     return highsLegend(d, notes) +
         `<div class="records-grid game-grid">${cards.map(c => renderTeamCard(lists[c.key], c, venue, d.current_season, cardNote(c, d))).join('')}</div>`;

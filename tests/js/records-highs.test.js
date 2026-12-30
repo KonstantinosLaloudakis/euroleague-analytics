@@ -177,12 +177,20 @@ test('teams: the text above the cards', async () => {
   const w = (await records()).global;
   const d = json(TEAMS_URL);
   const all = `Single-game bests from the box scores · ${d.games_scanned.toLocaleString()} games since ${seasonLabel(d.seasons[0])} · click a game for its replay (from 2007-08) `
-    + `Team rebounds before ${seasonLabel(FIRST_BOX_SEASON)} and in the SuproLeague add up the players' figures, so they are slightly low.`;
+    + `Team rebounds before ${seasonLabel(FIRST_BOX_SEASON)} and in the SuproLeague add up the players' figures, so they are slightly low. `
+    + `Some games before ${seasonLabel(FIRST_BOX_SEASON + 1)} have no team figures but the score, so they count only for points.`;
   assert.equal(legendText(w.renderTeamHighs(d, 'all')), all);
   for (const venue of ['home', 'away']) assert.equal(legendText(w.renderTeamHighs(d, venue)), `${all} ${NEUTRAL_NOTE}`);
   for (const [i, c] of cards(w.renderTeamHighs(d, 'all')).entries()) {
     assert.equal(c.includes('since 2000-01'), ['blocks', 'pir'].includes(KEYS[i]), KEYS[i]);
   }
+});
+
+test('teams: the games without any team figure but the score are all before 2001-02', () => {
+  const { seasons } = json('finder/index.json');
+  const bare = seasons.filter(y => FC.decodeTeamSeason(json('finder/teams/' + y + '.json'))
+    .some(r => ['reb', 'ast', 'fg3m', 'stl', 'blk', 'pir'].every(k => r[k] == null)));
+  assert.ok(bare.length > 0 && bare.every(y => y <= FIRST_BOX_SEASON), String(bare));
 });
 
 test('teams: a missing list leaves out its card', async () => {
@@ -236,6 +244,36 @@ test('teams: a failed load says so under the switch, and Players still works', a
   assert.equal(cards(t.html()).length, 7);
 });
 
+test('teams: with a script of an older visit missing, the error box and not Loading for ever; Players still works', async () => {
+  const t = await highsPage();
+  t.w.ClubLinks = undefined;
+  await t.press('hi-who-teams');
+  await settle();
+  assert.equal(pressed(t.html(), 'hi-who-teams'), 'true');
+  assert.match(t.html(), /error-state/);
+  assert.doesNotMatch(t.html(), /Loading…/);
+  await t.press('hi-venue-home');
+  assert.match(t.html(), /error-state/);
+  await t.press('hi-who-players');
+  assert.equal(cards(t.html()).length, 7);
+});
+
+test('teams: a list that cannot be drawn ends in the error box, drawn once', async () => {
+  const d = teamFile();
+  delete d.all;
+  const t = await highsPage({ [TEAMS_URL]: d });
+  let draws = 0;
+  const draw = t.w.renderTeamHighs;
+  t.w.renderTeamHighs = (...a) => { draws++; return draw(...a); };
+  await t.press('hi-who-teams');
+  await settle();
+  assert.match(t.html(), /error-state/);
+  assert.equal(pressed(t.html(), 'hi-who-teams'), 'true');
+  assert.equal(draws, 2);   // the one that failed, and the error box
+  await t.press('hi-who-players');
+  assert.equal(cards(t.html()).length, 7);
+});
+
 test('teams: a file that arrives after the reader has left the tab does not bring it back; focus survives its arrival', async () => {
   for (const leave of [true, false]) {
     const t = await highsPage();
@@ -243,7 +281,7 @@ test('teams: a file that arrives after the reader has left the tab does not brin
     let release;
     t.w.fetch = url => (url.includes('team_highs') ? new Promise(r => { release = () => r(fetch(url)); }) : fetch(url));
     const done = t.press('hi-who-teams');
-    assert.match(t.html(), /<p class="error-msg" role="status">Loading…<\/p>/);
+    assert.match(t.html(), /<p class="hi-loading" role="status">Loading…<\/p>/);
     if (leave) await t.tab('scoring');
     else { t.p.el('hi-who-teams').focused = false; t.w.document.activeElement = { id: 'hi-who-teams' }; }
     release();
@@ -282,6 +320,7 @@ test('teams: the switches look like the Finder\'s and are tall enough for a thum
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
   assert.match(html, /<script src="club-links\.js"><\/script>/);
   assert.match(html, /<meta name="description" content="[^"]*team[^"]*">/);
+  assert.match(html, /\.error-msg, \.hi-loading \{/);
   assert.match(html, /\.hi-switches button\[aria-pressed="true"\] \{/);
   const phone = [...html.matchAll(/@media \(max-width: 640px\) \{([\s\S]*?)\n    \}/g)].map(m => m[1]).join('\n');
   for (const sel of ['.hi-switches button', '.finder-all', '.show-more-btn', '.th-table .p-name a']) {

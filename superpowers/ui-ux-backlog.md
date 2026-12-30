@@ -44,6 +44,9 @@ Ordered by impact.
 All 38 pages at 360, 820 and 1024px, five everyday tasks on a phone, and names, units and links across pages. No page
 scrolls sideways, no script errors. Items 39-46 are done, see "Done".
 
+- **47. Comebacks on small phones** (seen 2026-12-31): the Comebacks table on All-Time Records is 41px wider than
+  its card at 320px (1px at 360px).
+
 ## Data gaps seen on the site (not UI, but visible)
 
 *(MVP Race rounds 10–11 gap done — see "Done" below.)*

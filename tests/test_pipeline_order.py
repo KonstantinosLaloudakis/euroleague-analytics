@@ -209,7 +209,6 @@ def test_game_highs_are_built_right_after_the_game_records():
     assert order.index('build_game_highs.py') == order.index('calculate_game_records.py') + 1
 
 
-
 def test_team_highs_are_built_after_the_finder_files():
     order = _step_order()
     assert order.index('build_player_pages.py') < order.index('build_team_highs.py')

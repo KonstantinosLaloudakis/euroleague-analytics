@@ -171,13 +171,41 @@ test('best team games: the limits of FIBA’s seasons and of the SuproLeague, on
   const clubs = json('clubs/index.json').clubs.map(c => json('clubs/' + c.c + '.json'));
   const has = (c, test) => c.seasons.some(test);
   const old = r => r.season < 2000, s = r => r.comp === 'S';
-  const picks = [clubs.find(c => has(c, old) && !has(c, s)), clubs.find(c => has(c, s) && !has(c, old)), clubs.find(c => !has(c, s) && !has(c, old))];
+  const picks = [clubs.find(c => has(c, old) && !has(c, s)), clubs.find(c => has(c, s) && !has(c, old) && c.code !== 'SIE'), clubs.find(c => !has(c, s) && !has(c, old))];
   for (const c of picks) {
     const card = cardOf((await open('?team=' + c.code)).body, 'cl-records-h');
     assert.equal(card.includes(fiba), has(c, old), c.code);
     assert.equal(card.includes(supro), has(c, s), c.code);
     assert.equal(card.split('games have no').length - 1, has(c, old) + has(c, s), c.code);   // said once
   }
+});
+
+test('best team games: a season without team figures is said to count only for points, with the reason', async () => {
+  const lead = async code => /<p class="cl-lead">(.*?)<\/p>/.exec(cardOf((await open('?team=' + code)).body, 'cl-records-h'))[1];
+  const gap = (season, why) => 'The ' + season + ' season counts only for points in the best team games: ' + why + '.';
+  assert.ok((await lead('PAN')).endsWith(gap('1993-94', 'FIBA has no figures for one of the club’s players')));
+  assert.ok((await lead('BAR')).endsWith(gap('1996-97', 'FIBA has no figures for Ramon Rivas, one of the club’s players')));
+  assert.doesNotMatch(await lead('MAD'), /counts only for points/);
+  // every such season there is, from the club files
+  for (const { c: code } of json('clubs/index.json').clubs) {
+    const gaps = json('clubs/' + code + '.json').seasons.filter(r => r.incomplete);
+    if (!gaps.length) continue;
+    const text = await lead(code);
+    for (const r of gaps) assert.ok(text.includes(gap(r.season + '-' + String(r.season + 1).slice(-2), r.incomplete)), code);
+  }
+});
+
+test('best team games: Siena\u2019s SuproLeague season counts only for points, and none of its rebounds are added up', async () => {
+  const card = cardOf((await open('?team=SIE')).body, 'cl-records-h');
+  assert.ok(card.includes('The SuproLeague’s games have no PIR. The 2000-01 SuproLeague season counts only for points in the best team games: '
+    + 'the game logs of Ron Rowan of Siena are missing.'));
+  assert.doesNotMatch(card, /slightly low|add up the players/);
+});
+
+test('best team games: no part, so nothing about which seasons count in it', async () => {
+  const c = json('clubs/PAN.json');
+  c.records.team_games = {};
+  assert.doesNotMatch(cardOf((await open('?team=PAN', { 'clubs/PAN.json': c })).body, 'cl-records-h'), /counts only for points/);
 });
 
 test('games without a known coach are explained on the club and the season page, only there', async () => {

@@ -18,8 +18,12 @@ const NO_COACHES = 'FIBA\u2019s seasons name no coaches.';
 const NO_PIR = 'FIBA\u2019s games have no PIR.';
 const LOW_REBOUNDS = ', and their team rebounds add up the players\u2019 figures, so they are slightly low.';
 const FIBA_TEAM_LIMITS = 'FIBA\u2019s games have no blocks and no PIR' + LOW_REBOUNDS;
+const SUPRO_NO_PIR = 'The SuproLeague\u2019s games have no PIR.';
 const SUPRO_TEAM_LIMITS = 'The SuproLeague\u2019s games have no PIR' + LOW_REBOUNDS;
 const VENUES = [['all', 'All'], ['home', 'Home'], ['away', 'Away']];
+/* A season of the club that only Points of the best team games can count: no team figure but the score. */
+const pointsOnly = (season, why) => 'The ' + season + ' season counts only for points in the best team games: ' + why + '.';
+const SIENA_GAP = 'the game logs of Ron Rowan of Siena are missing';
 
 /* "2009-10 to 2026-27", breaking only around "to". */
 const spanHtml = (f, l) => C.span(f, l).replace(/\d{4}-\d{2}/g, '<span class="cl-nb">$&</span>');
@@ -300,7 +304,11 @@ function recordsCard(club) {
   const note = totalsNote(club.seasons);
   // with the team games, the longer sentences about FIBA's and the SuproLeague's games say what NO_PIR says
   const limits = !hasBest ? [hasFibaSeason(club.seasons) && NO_PIR]
-    : [hasFibaSeason(club.seasons) && FIBA_TEAM_LIMITS, hasSuproSeason(club.seasons) && SUPRO_TEAM_LIMITS];
+    : [hasFibaSeason(club.seasons) && FIBA_TEAM_LIMITS,
+      // Siena has no team figures there, so nothing of it is added up
+      hasSuproSeason(club.seasons) && (club.code === 'SIE' ? SUPRO_NO_PIR : SUPRO_TEAM_LIMITS),
+      ...club.seasons.filter(s => s.incomplete).map(s => pointsOnly(C.season(s.season), s.incomplete)),
+      ...club.seasons.filter(s => club.code === 'SIE' && s.comp === SUPRO.comp).map(s => pointsOnly(seasonName(s.season, s.comp), SIENA_GAP))];
   return card('cl-records-h', 'Club records', '<p class="cl-lead">' + ['Best single games ' + C.since(firstSeason()) + '.' + opens, note, ...limits]
     .filter(Boolean).join(' ') + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
     + '</ul></div><div><h3>Players</h3><ul class="cl-rec">' + players + '</ul></div></div>' + best
