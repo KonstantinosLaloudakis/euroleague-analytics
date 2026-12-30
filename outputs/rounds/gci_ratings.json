@@ -1,6 +1,6 @@
 {
   "season": "2026",
-  "round": 19,
+  "round": 20,
   "teams": {
     "ASV": {
       "gci": 27.3,
@@ -7259,7 +7259,7 @@
   ],
   "game_of_round": {
     "gamecode": 185,
-    "round": 19,
+    "round": 20,
     "home": "VIR",
     "away": "MAD",
     "home_score": 113,
