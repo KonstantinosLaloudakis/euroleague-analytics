@@ -81,3 +81,14 @@ Careers, game logs, Records, the Game Finder and the name search cover 1991-92 o
 ## Percentiles
 
 `docs/data/percentiles/{S}.json` — Per-season player percentile ranks (this season, all seasons since 2007-08, plus position and impact for the current season), written by `build_percentiles.py`; ranking logic in `percentiles.py`
+
+## How Players Age
+
+`docs/data/aging.json` — Ages since 1991-92 (spec: `superpowers/specs/2026-12-30-how-players-age-design.md`), written by `build_aging.py` (Phase 2, after `build_league_history.py`; rules in `aging.py`) from `player_games_{S}.csv`, FIBA's and the SuproLeague's folders (without them it starts in 2000-01), `birth_dates.json` with the `born` of their `people.json` (the league's date wins) and the impact files. Under 20 s.
+
+- **Shape:** `current` (season being played, else null), `first`, `rows` (oldest first: `s`, `avg`, `u24`, `mid`, `o30`, `n35`, `ten` since play-by-play, `ch` = champions' average ages `{c, a, comp?}`), `ten` (clubs with games in every finished season since 2007-08), `ages` 20-36, `curves` (`min`, `pts` = % of the league's rate, `impact`: `{n, v, e}`, `v` = 0 at 27), `best` ([from, to] or null), `skills` and `eras` (change from 27 to 33), `back` (`stay`, `gone`), `lists` (`play`, `pts10/20/30`, `reb10`, `ast10`: `young` and `old`, ten rows `{c, n, t, o, s, g, dt, y, d, v?, comp?}`), `by_age`, `clubs`, `unknown`, `lede`, `parts`.
+- **Ages:** on 1 October for averages, shares (by minutes, rows with minutes), curves and `by_age`; exact on the game's day in the lists. 29 February counts as 1 March in other years. A birth date of 1 January counts in a list only for `aging.CONFIRMED`.
+- **Rows without minutes** (FIBA's) count in the lists and in points a game, not in averages or curves. A statistic is compared only with the minutes of the rows that have it.
+- **Curves:** pairs of seasons in a row with 200+ minutes each, weighted 2/(1/m1+1/m2), ranges from 1,000 draws of players (seed 1). Every age from 20 to 35 needs a pair, else the build stops. `back` uses the same 200 minutes. Findings, curves, `back` and `by_age` leave the season being played out.
+- **Failure:** as `build_league_history.py`: missing data of a finished season (impact included) is exit 1; trouble with the current season alone, or no `birth_dates.json`, keeps the old file.
+- **Rebuild:** after a change of a birth date, of FIBA's or the SuproLeague's files or of an impact file, run `build_aging.py`. `tests/test_build_aging.py` pins figures of the seasons to 2025-26; a change of them needs a look, not a new number.
