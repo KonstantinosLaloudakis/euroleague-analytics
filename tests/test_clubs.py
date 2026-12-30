@@ -11,7 +11,7 @@ import clubs
 import coach_pages as cp
 import coaches
 import player_games
-from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, COMPLETED_BOX_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON, FIBA_SEASONS
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 CACHE = os.path.join(ROOT, 'data_cache')
@@ -389,14 +389,14 @@ def test_the_clubs_of_the_champions_agree_on_every_page():
             return json.load(f)
     by_series = {r['season']: r['champion'] for r in read('series', 'index.json')['seasons'] if r.get('champion')}
     by_pages = {r['season']: r['champion'] for r in read('season_pages', 'index.json')['seasons'] if r['champion']}
-    assert by_series == by_pages and len([s for s in by_series if s <= 2025]) == 25
+    assert by_series == by_pages and len([s for s in by_series if s <= 2025]) == 25 + len(FIBA_SEASONS)
     counted = Counter(by_series.values())
     second = read('series', 'index.json')['suproleague']                # the season of two competitions has two champions
     assert read('season_pages', 'index.json')['suproleague']['champion'] == second['champion']
     assert {r['c']: r['ti'] for r in read('clubs', 'index.json')['clubs'] if r['ti']} == counted + Counter([second['champion']])
     coached = Counter(r['team'] for c in read('coaches', 'index.json')['coaches']
                       for r in read('coaches', f"{c['c']}.json")['seasons'] if r['finish'] == 'title')
-    assert coached == counted
+    assert coached == Counter(c for s, c in by_series.items() if s >= BOX_SEASONS[0])      # FIBA's seasons name no coaches
 
 
 def test_forfeits_are_in_the_official_standings_and_in_no_record():

@@ -115,6 +115,9 @@ function twinHTML(rows, season, comp) {
     + esc(nameOfSeason(season, other.comp, rows)) + ' playoffs &rarr;</a></p>' : '';
 }
 
+/* Whose statistics they are, where they are not the league's. */
+const creditHTML = view => (view.comp ? SUPRO_CREDIT : isFiba(view.season) ? fibaCredit(view.season) : '');
+
 function renderList(root, view, rows) {
   const champ = S.champion(view.series, nameOf);
   root.innerHTML = (view.banner || '') + '<div class="sr-top">' + pickerHTML(rows, view.season, champ, view.comp)
@@ -122,7 +125,7 @@ function renderList(root, view, rows) {
     + seasonPageHTML(view.season, view.comp) + '</div>' + twinHTML(rows, view.season, view.comp)
     + S.groups(view.series).map(g => '<section class="series-section"><h2 class="series-section-title">' + g.title + '</h2><div class="sr-grid">'
       + g.cards.map(c => cardHTML(c, seasonId(view.season, view.comp))).join('') + '</div></section>').join('')
-    + (view.comp ? SUPRO_CREDIT : '');
+    + creditHTML(view);
   document.title = nameOfSeason(view.season, view.comp, rows) + ' ' + TITLE;
 }
 
@@ -163,11 +166,12 @@ async function route() {
   if (run !== _run) return;
   root.removeAttribute('aria-busy');
   const sub = document.getElementById('sr-sub');
-  if (sub) sub.textContent = 'Every EuroLeague playoff series since ' + seasonLabel(FIRST_BOX_SEASON)
+  const since = seasonLabel(firstDataSeason((rows || []).map(r => r.season)));
+  if (sub) sub.textContent = 'Every EuroLeague playoff series since ' + since
     + (rows && rows.some(r => r.comp) ? ', and those of the ' + seasonName(SUPRO.season, SUPRO.comp) : '');
   setBack('playoffs.html', 'Playoff bracket');
   if (view.unknown) {
-    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since ' + seasonLabel(FIRST_BOX_SEASON) + '.',
+    renderNotFound(root, 'We don’t have these playoffs', 'The link may be old or mistyped. The list has every EuroLeague playoffs since ' + since + '.',
       S.url(null, null), 'See all playoff series');
   } else if (view.early != null) {
     renderNotFound(root, 'Not started yet', 'The ' + S.seasonTxt(view.early) + ' playoffs start in April.', S.url(null, null), 'See the latest playoffs');
@@ -201,7 +205,7 @@ function renderSeries(root, entry, view, name) {
   document.title = (high && low ? nameOf(high) + ' vs ' + nameOf(low) : S.roundTitle(entry)) + ', ' + name + ' playoffs — EuroLeague Analytics';
   const ids = ['hero', 'timeline', 'players', 'tale', 'momentum', 'simulate', 'h2h', 'recaps'];
   root.innerHTML = (view.banner || '') + ids.map(id => `<section id="series-${id}" class="series-section"></section>`).join('')
-    + (view.comp ? SUPRO_CREDIT : '');
+    + creditHTML(view);
   const box = id => document.getElementById('series-' + id);
   renderHero(box('hero'), entry, view.season, view.comp, name);
   renderTimeline(box('timeline'), entry);
@@ -270,7 +274,7 @@ function renderHero(container, entry, season, comp, name) {
         <h2 class="series-title">${esc(S.roundTitle(entry))} · ${SeasonLinks.link(season, esc(name), 'sr-season-link', comp)}</h2>
         <div class="series-hero-meta">
           <span class="series-status-chip ${chip[0]}">${esc(chip[1])}</span>
-          <span class="series-format-chip">${S.formatTxt(entry, comp)}</span>
+          <span class="series-format-chip">${S.formatTxt(entry, comp || isFiba(season))}</span>
         </div>
       </div>
       <div class="series-teams">

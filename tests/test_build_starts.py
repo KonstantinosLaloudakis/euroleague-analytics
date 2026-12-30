@@ -5,7 +5,7 @@ import os
 import pytest
 
 import build_starts as bs
-from season_config import COMPLETED_SEASONS
+from season_config import COMPLETED_SEASONS, FIRST_BOX_SEASON
 from tests.test_build_clubs import coach_file, game, put, round_robin, schedule, write
 from tests.test_build_greatest_teams import current, final_four
 
@@ -108,6 +108,8 @@ def load(*p):
 
 def test_every_season_page_has_its_file():
     for row in load('season_pages', 'index.json')['seasons']:
+        if row['season'] < FIRST_BOX_SEASON:      # FIBA's seasons have no starts
+            continue
         s = load('starts', f"{row['season']}.json")
         assert s['season'] == row['season'] and s['teams']
         assert all(len(t['w']) == len(t['o']) == len(t['d']) for t in s['teams'])

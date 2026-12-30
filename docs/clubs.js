@@ -13,6 +13,9 @@ const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAP
 const coachLink = c => (c.name ? cellLink('coaches.html?code=' + encodeURIComponent(c.code), esc(c.name)) : 'Unknown');
 const playerLink = p => PlayerLinks.link(p.name, null, { code: p.code });
 const winner = w => winnerHtml(w, p => PlayerLinks.link(p.name, null, { code: p.code }, 'cl-link'));
+const firstSeason = () => firstDataSeason(cl.index.seasons);
+const NO_COACHES = 'FIBA\u2019s seasons name no coaches.';
+const NO_PIR = 'FIBA\u2019s games have no PIR.';
 
 /* "2009-10 to 2026-27", breaking only around "to". */
 const spanHtml = (f, l) => C.span(f, l).replace(/\d{4}-\d{2}/g, '<span class="cl-nb">$&</span>');
@@ -58,14 +61,16 @@ function renderTable() {
 }
 
 function showList() {
-  $('cl-sub').textContent = 'Every EuroLeague club ' + C.SINCE
+  const first = firstSeason();
+  $('cl-sub').textContent = 'Every EuroLeague club ' + C.since(first)
     + (cl.index.suproleague == null ? '' : ', and every club of the ' + seasonName(cl.index.suproleague, SUPRO.comp));
   const counted = cl.index.suproleague == null
     ? 'EuroLeague games only. &ldquo;Earlier&rdquo; = titles won before that, and Maccabi&rsquo;s 2001 SuproLeague title.'
     : 'EuroLeague games and the SuproLeague of ' + C.season(cl.index.suproleague) + '. &ldquo;Earlier&rdquo; = titles won before that.';
   $('cl-body').innerHTML = '<section class="cl-card" aria-labelledby="cl-list-h"><div class="cl-head"><h2 id="cl-list-h">All ' + cl.rows.length + ' clubs</h2>'
     + '<button type="button" class="cl-btn" id="cl-active" aria-pressed="false">This season&rsquo;s teams</button></div>'
-    + '<div id="cl-list"></div><p class="cl-note">Numbers count from ' + C.season(FIRST_BOX_SEASON) + ', ' + counted + ' Playoff and Final Four games are part of W–L. '
+    + '<div id="cl-list"></div><p class="cl-note">Numbers count from ' + C.season(first) + ', ' + counted + ' Playoff and Final Four games are part of W–L. '
+    + (first < FIRST_BOX_SEASON ? FIBA_TOTALS_NOTE + ' ' : '')
     + noFinalFourNote(cl.index.suproleague != null) + '</p></section>';
   renderTable();
   $('cl-active').addEventListener('click', e => {
@@ -136,7 +141,7 @@ function bestCard(club) {
   if (!rows.length) return '';
   const own = rows.some(r => r.comp) ? ' A SuproLeague rating is against that competition\u2019s own teams.' : '';
   return card('cl-best-h', 'Best seasons', '<p class="cl-lead">Ordered by how far the club went, then by rating. ' + RATING_NOTE + '.' + own + '</p><ol class="cl-best">'
-    + rows.map(r => '<li><a href="' + esc(C.url(club.code, r.season)) + '"><span class="yr">' + C.season(r.season) + (r.comp ? ' <span class="supro-word">' + SUPRO.name + '</span>' : '') + '</span><span class="fin">' + finishHtml(r) + '</span>'
+    + rows.map(r => '<li><a href="' + esc(C.url(club.code, r.season)) + '"><span class="yr">' + C.season(r.season) + (isFiba(r.season) ? ' ' + FIBA_MARK : '') + (r.comp ? ' <span class="supro-word">' + SUPRO.name + '</span>' : '') + '</span><span class="fin">' + finishHtml(r) + '</span>'
       + '<span class="rec"><b>' + C.wl(r.w, r.l) + '</b></span><span class="rat">Rating ' + C.signed(r.rating) + (r.rank ? ', ' + C.rankText(r) : '') + '</span>'
       + (r.coaches.length ? '<span class="who"><small>Coach</small>' + esc(C.mainCoach(C.coachList(r))) + '</span>' : '')
       + (r.top ? '<span class="who"><small>Best player</small>' + esc(PlayerNames.full(r.top.name)) + '</span>' : '') + '</a></li>').join('') + '</ol>');
@@ -167,7 +172,7 @@ function seasonsCard(club) {
   const has = f => club.seasons.some(r => r.finish === f);
   const word = f => {
     const rows = club.seasons.filter(r => r.finish === f);
-    return C.finishText(f, null, C.onlySeriesFinal(rows) ? SERIES_FINAL : null, rows.every(r => r.comp) ? SUPRO.comp : undefined);
+    return C.finishText(f, null, C.onlySeriesFinal(rows) ? SERIES_FINAL : null, C.allRoundOf16(rows) ? SUPRO.comp : undefined);
   };
   const two = hasSuproSeason(club.seasons);
   const fourThen = club.seasons.some(r => r.season === SERIES_FINAL && !r.comp && C.FOUR.includes(r.reached));
@@ -182,7 +187,9 @@ function seasonsCard(club) {
     + table([['Season', 1], ['W–L'], ['Finish', 1], ['Place', 1], ['Rating'], ['Playoffs'], ['Coach', 1], ['Best player', 1]],
       club.seasons.map(r => seasonRow(club, r)).join(''))
     + '<p class="cl-note">Place = in the regular season. Playoffs include the Final Four. Best player = the highest total PIR for the club that season.'
-    + (two ? ' In the SuproLeague, which has no PIR, the most points.<span class="cl-narrow"> ' + SUPRO_KEY + '</span>' : '')
+    + (hasFibaSeason(club.seasons) ? ' In FIBA&rsquo;s seasons' + (two ? ' and the SuproLeague' : '') + ', which have no PIR, the most points.'
+      : two ? ' In the SuproLeague, which has no PIR, the most points.' : '')
+    + (two ? '<span class="cl-narrow"> ' + SUPRO_KEY + '</span>' : '')
     + (fourThen ? ' ' + seasonLabel(SERIES_FINAL) + ' had no Final Four: a semifinal of that season counts as one.' : '') + '</p>');
 }
 
@@ -237,24 +244,27 @@ const leaderTabs = club => C.LEADERS.filter(([k]) => club.leaders[k].length);
 
 function leadersCard(club) {
   if (!club.leaders.gp.length) return '';
-  return card('cl-leaders-h', 'Greatest players', '<p class="cl-lead">Totals for this club ' + C.SINCE + '.'
-    + (hasSuproSeason(club.seasons) ? ' ' + SUPRO_TOTALS_NOTE : '') + '</p>' + tabs('cl-leaders', 'cl-tab-', leaderTabs(club), 'Ranked by'));
+  const note = totalsNote(club.seasons);
+  return card('cl-leaders-h', 'Greatest players', '<p class="cl-lead">Totals for this club ' + C.since(firstSeason()) + '.'
+    + (note ? ' ' + note : '') + '</p>' + tabs('cl-leaders', 'cl-tab-', leaderTabs(club), 'Ranked by'));
 }
 
 function leadersTable(key) {
   const club = cl.club;
   const label = C.LEADERS.find(([k]) => k === key)[1], games = key === 'gp';
   const body = C.leaderRows(club, key, cl.index).map((p, i) => '<tr><td class="rk">' + (i + 1) + '</td><td class="l">' + playerLink(p) + (p.now ? '<small>Played this season</small>' : '') + '</td>'
-    + '<td><b>' + p.v.toLocaleString('en-US') + '</b></td>' + (games ? '' : '<td>' + p.gp + '</td><td>' + (p.v / p.gp).toFixed(1) + '</td>') + '<td class="span">' + spanHtml(p.f, p.l) + '</td></tr>').join('');
+    + '<td><b>' + p.v.toLocaleString('en-US') + '</b></td>' + (games ? '' : '<td>' + p.gp + '</td><td>' + (p.v / (p.have?.[key] ?? p.gp)).toFixed(1) + '</td>') + '<td class="span">' + spanHtml(p.f, p.l) + '</td></tr>').join('');
   const head = [['#'], ['Player', 1], [label]].concat(games ? [] : [['Games'], ['Per game']], [['Seasons']]);
-  return table(head, body, '', 2)
-    + (key === 'pir' && hasSuproSeason(club.seasons) ? '<p class="cl-note">SuproLeague games have no PIR.</p>' : '');
+  const without = key === 'pir' ? [hasFibaSeason(club.seasons) ? NO_PIR : '', hasSuproSeason(club.seasons) ? 'SuproLeague games have no PIR.' : '']
+    .filter(Boolean).join(' ') : '';
+  return table(head, body, '', 2) + (without ? '<p class="cl-note">' + without + '</p>' : '');
 }
 
 function recordsCard(club) {
   const r = C.recordRows(club.records);
   let marked = false;
   const mark = g => {
+    if (isFiba(g.season)) return ' ' + FIBA_MARK;
     if (!isSupro(g.season, g.gamecode)) return '';
     marked = true;
     return ' ' + SUPRO_MARK;
@@ -270,27 +280,33 @@ function recordsCard(club) {
   const team = r.team.map(x => li(x.label, x.value, '<div>' + game(x.game, x.showScore) + '</div>')).join('')
     + r.runs.map(x => li(x.label, x.value, '<div><span class="game">' + x.detail + (x.from ? mark(x.from) : '') + (x.note ? ', ' + x.note : '') + '</span></div>')).join('');
   const players = r.players.map(x => li(x.label, x.value, '<div class="who">' + playerLink(x) + '</div><div>' + game(x.game, false) + '</div>')).join('');
-  return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.SINCE + '.' + opens
-    + (hasSuproSeason(club.seasons) ? ' ' + SUPRO_TOTALS_NOTE : '') + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
+  const note = totalsNote(club.seasons);
+  return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.since(firstSeason()) + '.' + opens
+    + (note ? ' ' + note : '') + (hasFibaSeason(club.seasons) ? ' ' + NO_PIR : '') + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
     + '</ul></div><div><h3>Players</h3><ul class="cl-rec">' + players + '</ul></div></div>'
     + (marked ? '<p class="cl-note">' + SUPRO_KEY + '</p>' : '')
     + (club.seasons.some(s => s.finish === 'expelled') ? '<p class="cl-note">Player totals and player records include the games that were annulled; team records do not.</p>' : ''));
 }
 
 function coachesCard(club) {
-  if (!club.coaches.length) return '';
+  const fiba = hasFibaSeason(club.seasons);
+  if (!club.coaches.length) return fiba ? card('cl-coaches-h', 'Coaches', '<p class="cl-note">' + NO_COACHES + '</p>') : '';
+  // the games of FIBA's seasons are not games whose coach is unknown
+  const coached = club.totals.gp - club.seasons.filter(r => isFiba(r.season)).reduce((n, r) => n + r.gp, 0);
   const body = club.coaches.map(c => '<tr><td class="l">' + coachLink(c) + '</td><td>' + c.seasons + '</td><td>' + (c.gp ? C.wl(c.w, c.l) : '–') + '</td><td>' + C.pctTxt(c.gp ? c.w / c.gp : null) + '</td>'
     + '<td class="l">' + finishHtml({ finish: c.finish, reached: c.reached, season: C.coachFinishSeason(c) }) + '</td></tr>').join('');
   return card('cl-coaches-h', 'Coaches', table([['Coach', 1], ['Seasons'], ['W–L'], ['Win %'], ['Best finish', 1]], body)
     + '<p class="cl-note">Most games first. Each game goes to the head coach the league lists for it, who was sometimes missing on the night. '
-    + C.uncoachedText(club.totals.gp, club.coaches) + (hasSuproSeason(club.seasons) ? ' The SuproLeague\u2019s data names no coaches.' : '') + '</p>');
+    + C.uncoachedText(coached, club.coaches) + (fiba ? ' ' + NO_COACHES : '')
+    + (hasSuproSeason(club.seasons) ? ' The SuproLeague\u2019s data names no coaches.' : '') + '</p>');
 }
 
 function showClub(club) {
-  setHead({ title: teamName(club.code), sub: C.headline(club.totals), team: club.code, earlier: C.earlierText(club.earlier, club.totals.titles) });
+  const first = firstSeason(), note = totalsNote(club.seasons);
+  setHead({ title: teamName(club.code), sub: C.headline(club.totals, first), team: club.code, earlier: C.earlierText(club.earlier, club.totals.titles, first) });
   const now = club.active && cl.index.current.includes(club.code);
   $('cl-body').innerHTML = topRow(C.url(), 'All clubs', now ? '<a class="cl-btn" href="team.html?team=' + encodeURIComponent(club.code) + '">This season &rarr;</a>' : '')
-    + tilesHtml(C.tiles(club)) + (hasSuproSeason(club.seasons) ? '<p class="supro-note">' + SUPRO_TOTALS_NOTE + '</p>' : '') + storyCard(club) + '<section class="cl-card" id="cl-honours" aria-labelledby="cl-honours-h" hidden></section>' + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
+    + tilesHtml(C.tiles(club, first)) + (note ? '<p class="supro-note">' + note + '</p>' : '') + storyCard(club) + '<section class="cl-card" id="cl-honours" aria-labelledby="cl-honours-h" hidden></section>' + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
   bindTabs('cl-leaders', 'cl-tab-', leaderTabs(club).map(([k]) => k), leadersTable);
   drawChart(club);
   Honours.ready.then(() => fillHonours(club.code));
@@ -313,7 +329,7 @@ function factsCard(d) {
   const coaches = list.map(c => '<span>' + coachLink(c) + ' ' + C.wl(c.w, c.gp - c.w) + '</span>').join('');
   const series = C.seriesRows(d.season, d.series, d.games, r.comp)
     .map(x => '<span>' + cellLink(x.url, x.title) + (x.opp ? ' ' + x.score + ' vs ' + esc(teamName(x.opp)) : '') + '</span>').join('');
-  const notes = C.seasonNotes(r, teamName(d.code)).concat((!r.comp && C.uncoachedText(r.gp, r.coaches)) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
+  const notes = C.seasonNotes(r, teamName(d.code)).concat((!r.comp && !isFiba(r.season) && C.uncoachedText(r.gp, r.coaches)) || []).map(n => '<p class="cl-lead">' + esc(n) + '</p>').join('');
   return '<section class="cl-card cl-facts" aria-label="Season summary"><dl>' + item('Finish', finishHtml(r)) + (coaches ? item(list.length > 1 ? 'Coaches' : 'Coach', coaches) : '')
     + (series ? item('Playoff series', series) : '') + '<div id="cl-awards" hidden></div></dl><p class="cl-note" id="cl-greatest" hidden></p><p class="cl-note" id="cl-local" hidden></p>' + notes + (r.rating == null ? '' : '<p class="cl-note">' + RATING_NOTE + '.</p>') + '</section>';
 }
@@ -326,14 +342,17 @@ function rosterCard(d) {
     + '<p class="cl-note">Averages per game, most total minutes first. Impact = points added per 100 possessions compared with an average player; wins = wins added. '
     + '<a href="about.html#impact">How impact works</a>.'
     + (hasReplay(d.season) ? '' : ' Impact and wins start in ' + C.season(FIRST_PBP_SEASON) + '.')
-    + (d.roster.some(p => p.min_gp != null) ? ' Minutes are averaged over the games that have them.' : '')
+    + (d.roster.some(p => p.have) ? ' An average counts the games that have the figure.'
+      : d.roster.some(p => p.min_gp != null) ? ' Minutes are averaged over the games that have them.' : '')
     + (shared ? ' Season total: the player also played for another club that season, and the number covers both.' : '')
     + (C.hasAnnulled(d.games) ? ' Player numbers include the games that were later annulled, as on the Careers pages.' : '') + '</p>');
 }
 
 function statsCard(d) {
-  if (d.row.comp && Object.values(d.stats).every(v => v.v == null)) {
-    const why = d.code === 'SIE' ? C.SIENA_NOTE : 'The box scores are incomplete, so the team figures are left out.';
+  const fiba = isFiba(d.season);
+  if ((d.row.comp || d.row.incomplete) && Object.values(d.stats).every(v => v.v == null)) {
+    const why = d.row.incomplete ? d.row.incomplete + ', so the team figures are left out.'
+      : d.code === 'SIE' ? C.SIENA_NOTE : 'The box scores are incomplete, so the team figures are left out.';
     return card('cl-stats-h', 'Team stats', '<p class="cl-note">' + esc(why) + '</p>');
   }
   const s = C.statRows(d.stats);
@@ -343,8 +362,10 @@ function statsCard(d) {
   return card('cl-stats-h', 'Team stats', '<div class="cl-two">' + side('Offence', s.offence) + side('Defence and pace', s.defence) + '</div>'
     + '<p class="cl-note">Averages of the single games. Effective shooting counts a three as one and a half baskets; turnovers are per possession; rebounds are the share taken at that basket; '
     + 'free throws and three-pointers are attempts per shot attempted; pace is possessions per game.'
-    // Siena has no team figures, so a SuproLeague rank counts one club fewer than the rating's
-    + (d.row.comp && Object.values(d.stats).some(v => v.rank != null && v.teams < d.row.teams) ? ' Siena is left out of these ranks, as its team figures are unknown.' : '')
+    // a club without team figures (Siena; an empty log) makes these ranks count fewer clubs than the rating's
+    + ((d.row.comp || fiba) && Object.values(d.stats).some(v => v.rank != null && v.teams < d.row.teams)
+      ? (fiba ? ' A club with an empty log is left out of these ranks, as its team figures are unknown.' : ' Siena is left out of these ranks, as its team figures are unknown.') : '')
+    + (fiba ? ' FIBA\u2019s team rebounds and turnovers add up the players, so those credited to a team alone are missing.' : '')
     + (d.row.comp ? ' SuproLeague team rebounds and turnovers add up the players, so those credited to a team alone are missing.' : '')
     + (d.row.rank == null ? '' : ' Best = the better end for the club: fewest points allowed, for example. Pace and three-point share have no better end, so they are ranked from fastest and from most.') + '</p>');
 }
@@ -450,10 +471,11 @@ async function renderSeason(club, season) {
 }
 
 function showUnknownClub() {
-  setHead({ title: 'Club not found', sub: 'Every EuroLeague club ' + C.SINCE });
+  const since = C.since(firstSeason());
+  setHead({ title: 'Club not found', sub: 'Every EuroLeague club ' + since });
   $('cl-body').innerHTML = ErrorState.html({
     title: 'We don’t have this club',
-    text: 'The link may be old or mistyped. The list has every club with a EuroLeague game ' + C.SINCE + '.',
+    text: 'The link may be old or mistyped. The list has every club with a EuroLeague game ' + since + '.',
     actions: [{ label: 'See all clubs', href: C.url() }],
   });
 }
@@ -463,7 +485,7 @@ function showUnknownSeason(club) {
   setHead({ title: name, sub: 'Season not found', team: club.code });
   $('cl-body').innerHTML = topRow(C.url(club.code), name) + ErrorState.html({
     title: 'We don’t have this season',
-    text: 'Either ' + name + ' did not play in the EuroLeague then, or the link is mistyped. The club page lists every season it played ' + C.SINCE + '.',
+    text: 'Either ' + name + ' did not play in the EuroLeague then, or the link is mistyped. The club page lists every season it played ' + C.since(firstSeason()) + '.',
     actions: [{ label: 'See ' + name, href: C.url(club.code) }],
   });
 }

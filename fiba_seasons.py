@@ -6,7 +6,10 @@ unreadable or of another shape raises ValueError.
 """
 import os
 
+import pandas as pd
+
 import fiba_files
+import player_games
 from season_config import FIRST_FIBA_SEASON
 
 FOLDER = 'fiba'
@@ -47,6 +50,12 @@ def load(cache_dir, usecols=None, placeholders=False):
     if not placeholders:
         rows = rows[rows['player_id'].notna()].reset_index(drop=True)
     return fiba_files.only(rows, usecols)
+
+
+def with_rows(pg, cache_dir, placeholders=False):
+    """The league's player-games with FIBA's rows after them; `pg` itself without the folder."""
+    rows = load(cache_dir, usecols=player_games.COLUMNS, placeholders=placeholders)
+    return pg if rows is None else pd.concat([pg, rows], ignore_index=True)
 
 
 def games(cache_dir):

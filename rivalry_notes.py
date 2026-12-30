@@ -1,7 +1,7 @@
 """Rules for Rivalry Notes: shareable all-time facts about a pair of EuroLeague clubs.
 
 All functions take a DataFrame with the ``player_games`` columns (one row per player per game).
-Team facts cover every season in the frame ("since 2000-01"); text uses ``{t:CODE}`` tokens for clubs
+Team facts cover every season in the frame ("since" its first, `data_from`); text uses ``{t:CODE}`` tokens for clubs
 (the page fills in names) and writes dates, scores and numbers out in full.
 
 The rows of the SuproLeague (`suproleague`) count as meetings too. A sentence about a set of games that has some of them
@@ -10,6 +10,8 @@ names both competitions (`_scope`), one about a single such game says SuproLeagu
 import json
 import os
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from itertools import combinations
 
 import pandas as pd
@@ -18,9 +20,9 @@ import round_hooks
 import season_formats
 import suproleague
 from player_games import normalize_player_id
-from season_config import FIRST_BOX_SEASON, season_label
+from season_config import FIBA_SEASONS, FIRST_BOX_SEASON, season_label
 
-SINCE = season_label(FIRST_BOX_SEASON)
+_FIRST = ContextVar('first_season', default=FIRST_BOX_SEASON)       # of the data the facts are written from
 
 _MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 _COLUMNS = ['season', 'gamecode', 'date', 'phase', 'round', 'home', 'away', 'home_pts', 'away_pts',
@@ -49,6 +51,25 @@ MAX_BOTH_SIDES = 3
 PLAYOFF_WINS = 3   # playoff series are best-of-5
 
 _TEAM_STATS = [('pts', 'points'), ('fg3a', 'three-point attempts'), ('fg3m', 'three-pointers made')]
+
+
+def first_season(games):
+    """The first season of the data: the box scores', or an earlier one where `games` has FIBA's."""
+    return min(FIRST_BOX_SEASON, int(pd.to_numeric(games['season']).min())) if len(games) else FIRST_BOX_SEASON
+
+
+@contextmanager
+def data_from(games):
+    """Write the facts of these `games`: "since" is their `first_season`."""
+    token = _FIRST.set(first_season(games))
+    try:
+        yield
+    finally:
+        _FIRST.reset(token)
+
+
+def _since():
+    return season_label(_FIRST.get())
 
 
 def fmt_date(iso):
@@ -132,11 +153,11 @@ def _series_fact(m, a, b):
     wins = {a: int((m['winner'] == a).sum()), b: int((m['winner'] == b).sum())}
     league = _scope(m)
     if wins[a] == wins[b]:
-        text = f"{_t(a)} and {_t(b)} are tied {wins[a]}-{wins[b]} in the {league} series since {SINCE}."
+        text = f"{_t(a)} and {_t(b)} are tied {wins[a]}-{wins[b]} in the {league} series since {_since()}."
     else:
         lead, other = (a, b) if wins[a] > wins[b] else (b, a)
         text = (f"{_t(lead)} lead the {league} series with {_t(other)} "
-                f"{wins[lead]}-{wins[other]} since {SINCE}.")
+                f"{wins[lead]}-{wins[other]} since {_since()}.")
     return _fact('series', text, value=len(m))
 
 
@@ -157,7 +178,7 @@ def _streak_facts(m, a, b):
     run = _run_length([x == w for x in winners])
     if run >= MIN_STREAK:
         if run == len(m):
-            text = f"{_t(w)} have won all {run} {_scope(m)} meetings with {_t(loser)} since {SINCE}."
+            text = f"{_t(w)} have won all {run} {_scope(m)} meetings with {_t(loser)} since {_since()}."
         else:
             text = (f"{_t(w)} have won {run} straight {_scope(m.iloc[len(m) - run:])} games against {_t(loser)} "
                     f"(since {fmt_date(m.iloc[len(m) - run]['date'])}).")
@@ -167,7 +188,7 @@ def _streak_facts(m, a, b):
         head = f"{_t(w)}'s {_score(last)} win on {fmt_date(last['date'])}"
         if prior == len(m) - 1:
             # "first win since 2000-01" would read as "since a win in 2000-01"
-            text = (f"{head} was their first in {len(m)} {_scope(m)} meetings with {_t(loser)} since {SINCE}, "
+            text = (f"{head} was their first in {len(m)} {_scope(m)} meetings with {_t(loser)} since {_since()}, "
                     f"ending {_a(prior)} {prior}-game losing streak.")
         else:
             # the game before the run was the winner's previous win in the matchup (no draws)
@@ -198,7 +219,7 @@ def _home_streak_facts(m, a, b):
                 continue   # implied by the other club's overall winning streak
             if run == len(hg):
                 text = (f"{_t(club)} have lost all {run} of their {_scope(hg)} home games against {_t(other)} "
-                        f"since {SINCE}.")
+                        f"since {_since()}.")
             else:
                 text = (f"{_t(club)} have lost their last {run} {_scope(hg.iloc[len(hg) - run:])} home games against "
                         f"{_t(other)} (since {fmt_date(hg.iloc[len(hg) - run]['date'])}).")
@@ -214,7 +235,7 @@ def _home_streak_facts(m, a, b):
                 head = f"{_t(club)}'s {_score(last)} win on {fmt_date(last['date'])}"
                 if since_date is None:
                     text = (f"{head} was their first in {len(hg)} {_scope(hg)} home games against {_t(other)} "
-                            f"since {SINCE}.")
+                            f"since {_since()}.")
                 else:
                     since = _win_since(wins_before.iloc[-1], hg.iloc[len(hg) - 1 - prior:], 'home ', other)
                     text = f"{head} was their first {since}, after {prior} straight home losses."
@@ -229,7 +250,7 @@ def _margin_fact(m, a, b):
     league, word = _scope(m), 'SuproLeague ' if _is_supro(best) else ''
     among = 'the EuroLeague and SuproLeague games' if ' and ' in league else f'a {league} game'
     text = (f"{_t(best['winner'])}'s {_score(best)} {word}win over {_t(best['loser'])} on {fmt_date(best['date'])} "
-            f"{widest} ({best['margin']} points) in {among} between the clubs since {SINCE}.")
+            f"{widest} ({best['margin']} points) in {among} between the clubs since {_since()}.")
     return _fact('margin_record', text, date=best['date'], cites_last=best['date'] == m.iloc[-1]['date'],
                  value=best['margin'])
 
@@ -247,8 +268,25 @@ def _team_games(m, games):
             rows.append({'season': g.season, 'gamecode': g.gamecode, 'date': g.date, 'team': team, 'pts': pts})
     pts = pd.DataFrame(rows)
     tg = pts.merge(tg, on=['season', 'gamecode', 'team'], how='left').fillna({'fg3m': 0, 'fg3a': 0})
+    tg = _without_unknown_shots(tg, sub)
     tg['_gc'] = pd.to_numeric(tg['gamecode'], errors='coerce')
     return tg.sort_values(['date', '_gc']).reset_index(drop=True)
+
+
+def _without_unknown_shots(tg, sub):
+    """In FIBA's seasons a player's log or shots can be missing: the team's threes of that game are then unknown."""
+    old = sub[sub['season'].isin(FIBA_SEASONS)]
+    if old.empty:
+        return tg
+    by = old.groupby(['season', 'gamecode', 'team'])
+    scored = by['pts'].sum()
+    lines = by.size() - by['fg3a'].count()
+    tg = tg.astype({'fg3m': float, 'fg3a': float})
+    for i, r in tg[tg['season'].isin(FIBA_SEASONS)].iterrows():
+        key = (r['season'], r['gamecode'], r['team'])
+        if key not in scored.index or scored[key] != r['pts'] or lines[key]:
+            tg.loc[i, ['fg3m', 'fg3a']] = float('nan')
+    return tg
 
 
 def _team_record_facts(m, games, a, b):
@@ -264,7 +302,8 @@ def _team_record_facts(m, games, a, b):
             for stat, label in _TEAM_STATS:
                 val = getattr(r, stat)
                 rival = current[current['team'] != r.team][stat].max()
-                if val > earlier[stat].max() and val > rival:
+                # "the most" cannot be said where an earlier meeting's count is unknown
+                if val > earlier[stat].max() and val > rival and not earlier[stat].isna().any():
                     stats.append((stat, val))
                     fresh_stats.add(stat)
             if stats:
@@ -293,7 +332,7 @@ def _record_text(stats, team, other, date, league, tied=False, supro=False):
     meetings = f'the {league} meetings' if ' and ' in league else f'a {league} meeting'
     game = ' (SuproLeague)' if supro and ' and ' in league else ''
     return (f"{_t(team)}'s {what} on {fmt_date(date)}{game} {most} by either club in {meetings} "
-            f"with {_t(other)} since {SINCE}.")
+            f"with {_t(other)} since {_since()}.")
 
 
 def _ff_round_names(m, games):
@@ -325,7 +364,7 @@ def _big_game_facts(m, games, a, b, current_season=None):
                  f"({_t(r.winner)} {r.win_pts}-{r.lose_pts})" for r, s in zip(ff.itertuples(index=False), _supro(ff))]
         n = len(ff)
         where = 'the Final Four (EuroLeague and SuproLeague)' if ' and ' in league else f'the {league} Final Four'
-        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} at {where} since {SINCE}: "
+        text = (f"{_t(a)} and {_t(b)} have met {_times(n)} at {where} since {_since()}: "
                 f"{'; '.join(parts)}.")
         out.append(_fact('big_games', text, date=ff.iloc[-1]['date'],
                          cites_last=ff.iloc[-1]['date'] == m.iloc[-1]['date'], value=n))
@@ -353,10 +392,13 @@ def _big_game_facts(m, games, a, b, current_season=None):
             parts.append(f"{season_label(season)}{' SuproLeague' if supro else ''} ({result})")
         n = len(parts)
         if _scope(po) == 'SuproLeague':           # one season: naming it and the competition twice reads as a stutter
-            text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the playoffs since {SINCE}, "
-                    f"in that season's SuproLeague ({results[0]}).")
+            # "that season" is the one of `since`, so another one has to be named
+            one = int(po['season'].iloc[0])
+            when = "that season's" if one == _FIRST.get() else f'the {season_label(one)}'
+            text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the playoffs since {_since()}, "
+                    f"in {when} SuproLeague ({results[0]}).")
         else:
-            text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the {_scope(po)} playoffs since {SINCE}: "
+            text = (f"{_t(a)} and {_t(b)} have met {_times(n)} in the {_scope(po)} playoffs since {_since()}: "
                     f"{'; '.join(parts)}.")
         out.append(_fact('big_games', text, date=po.iloc[-1]['date'],
                          cites_last=po.iloc[-1]['date'] == m.iloc[-1]['date'], value=n))
@@ -398,7 +440,7 @@ def _pfact(ftype, text, active_ids, **kw):
 def _pair_rows(games, m, a, b):
     """One row per player per meeting (either club), ids normalized, in game order."""
     sub = games.merge(m[['season', 'gamecode']], on=['season', 'gamecode'])
-    sub = sub[sub['team'].isin((a, b))].copy()
+    sub = sub[sub['team'].isin((a, b)) & sub['player_id'].notna()].copy()     # not the games without any player
     sub['player_id'] = sub['player_id'].map(normalize_player_id)
     sub['won'] = sub['won'].astype(bool)
     sub['_gc'] = pd.to_numeric(sub['gamecode'], errors='coerce')
@@ -409,6 +451,7 @@ def _pair_rows(games, m, a, b):
 def player_names(games, ids):
     """id (normalized) -> raw player_name from that player's latest row."""
     want = {normalize_player_id(i) for i in ids}
+    games = games[games['player_id'].notna()]
     df = games.assign(_id=games['player_id'].map(normalize_player_id))
     df = df[df['_id'].isin(want)].assign(_gc=lambda d: pd.to_numeric(d['gamecode'], errors='coerce'))
     df = df.sort_values(['date', '_gc'])
@@ -428,11 +471,11 @@ def _perfect_facts(rows, a, b, active_ids):
             team = splits[0][0]
             other = b if team == a else a
             text = (f"{_p(pid)} is {wins}-{n - wins} with {_t(team)} in {_scope(g)} games against {_t(other)} "
-                    f"since {SINCE}.")
+                    f"since {_since()}.")
         else:
             detail = ', '.join(f"{w}-{k - w} with {_t(t)}" for t, k, w in splits)
             text = (f"{_p(pid)} is {wins}-{n - wins} in {_scope(g)} games between {_t(a)} and {_t(b)} "
-                    f"since {SINCE} ({detail}).")
+                    f"since {_since()} ({detail}).")
         f = _pfact('player_perfect', text, active_ids, date=g['date'].iloc[-1], value=n)
         if not f['active']:
             f['key'] = 'player_perfect_past'   # a retired player's record ranks below the team facts
@@ -448,7 +491,7 @@ def _last_rows(rows, last):
 
 def _may_predate_data(prev):
     """True when the player's earlier rows reach the first season, so he may have older games we can't see."""
-    return bool(len(prev)) and int(prev['season'].min()) <= FIRST_BOX_SEASON
+    return bool(len(prev)) and int(prev['season'].min()) <= _FIRST.get()
 
 
 def _first_win_facts(rows, last, a, b, active_ids):
@@ -477,7 +520,7 @@ def _high_fact(rows, m, a, b, active_ids):
     league, word = _scope(rows), 'SuproLeague ' if _is_supro(top) else ''
     among = 'the EuroLeague and SuproLeague games' if ' and ' in league else f'a {league} game'
     text = (f"{_p(top['player_id'])}'s {int(top['pts'])} {word}points on {fmt_date(top['date'])} {most} by a player "
-            f"in {among} between {_t(a)} and {_t(b)} since {SINCE}.")
+            f"in {among} between {_t(a)} and {_t(b)} since {_since()}.")
     return [_pfact('player_high', text, active_ids, date=top['date'], value=top['pts'])]
 
 
@@ -494,7 +537,7 @@ def _leader_facts(rows, m, a, b, active_ids, fresh=True):
     verb = 'is tied for the most' if len(leaders) > 1 else 'has scored the most'
     league = _scope(rows)
     text = (f"{_p(top)} {verb} points in {league} games between {_t(a)} and {_t(b)} "
-            f"since {SINCE} ({int(after[top])}).")
+            f"since {_since()} ({int(after[top])}).")
     out = [_pfact('player_leader', text, active_ids, date=latest[top], value=after[top])]
     if not fresh or len(m) < MIN_PASS_MEETINGS:
         return out
@@ -510,7 +553,7 @@ def _leader_facts(rows, m, a, b, active_ids, fresh=True):
             continue
         q = max(passed, key=lambda i: (after[i], latest[i], i))
         text = (f"On {fmt_date(last['date'])}, {_p(pid)} moved past {_p(q)} into {_ordinal(rank_after)} place "
-                f"in points in {league} games between {_t(a)} and {_t(b)} since {SINCE} "
+                f"in points in {league} games between {_t(a)} and {_t(b)} since {_since()} "
                 f"({int(after[pid])} to {int(after[q])}).")
         out.append(_pfact('player_leader', text, active_ids, date=last['date'], cites_last=True,
                           value=after[pid], key='player_leader_pass'))
@@ -528,7 +571,7 @@ def _games_fact(rows, a, b, active_ids):
     top = max(tops, key=lambda i: (latest[i], i))   # tie: most recent
     most = 'tied for the most' if len(tops) > 1 else 'the most'
     text = (f"{_p(top)} has played {int(counts[top])} {_scope(rows)} games between {_t(a)} and {_t(b)}, "
-            f"{most} of any player since {SINCE}.")
+            f"{most} of any player since {_since()}.")
     return [_pfact('player_games', text, active_ids, date=latest[top], value=counts[top])]
 
 
@@ -548,7 +591,7 @@ def _both_sides_fact(rows, a, b, active_ids):
     else:
         verb = 'has' if len(names) == 1 else 'have'
     text = (f"{who} {verb} played for both clubs in {_scope(rows)} games between {_t(a)} and {_t(b)} "
-            f"since {SINCE}.")
+            f"since {_since()}.")
     return [_pfact('both_sides', text, active_ids, date=max(latest[i] for i in shown), value=len(both))]
 
 
@@ -647,7 +690,8 @@ def pair_notes(games, a, b, season, active_ids):
     last = m.iloc[-1]
     cur = round_hooks._in_season(games, season)
     fresh = (not cur.empty) and str(last['date']) >= str(round_hooks.round_games(cur)['date'].min())
-    facts = team_facts(m, games, a, b, season) + player_facts(games, m, a, b, active_ids, fresh)
+    with data_from(games):
+        facts = team_facts(m, games, a, b, season) + player_facts(games, m, a, b, active_ids, fresh)
     ranked_src = rank_facts(facts, fresh)
     ids = set()
     for f in ranked_src:
@@ -688,4 +732,4 @@ def build_rivalry_notes(games, season, teams):
         entry, used = pair_notes(games, a, b, season, active_ids)
         pairs[f'{a}-{b}'] = entry
         ids |= used
-    return {'season': int(season), 'since': SINCE, 'players': player_names(games, ids), 'pairs': pairs}
+    return {'season': int(season), 'since': season_label(first_season(games)), 'players': player_names(games, ids), 'pairs': pairs}

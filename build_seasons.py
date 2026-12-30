@@ -6,7 +6,8 @@ Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (as build_c
         (seasons with play-by-play only),
         docs/data/current/pace.json (from calculate_game_records.py), dashboard.json (archived and current: numbering of the
         series), docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons),
-        data_cache/suproleague/ and docs/data/series/{S}s.json (the second competition of 2000-01, when the folder is there)
+        data_cache/suproleague/ and docs/data/series/{S}s.json (the second competition of 2000-01, when the folder is there),
+        data_cache/fiba/ (FIBA's seasons before 2000-01, when the folder is there)
 Writes: docs/data/season_pages/index.json, docs/data/season_pages/{S}.json and {S}s.json
 
   python build_seasons.py [--cache-dir D] [--data-dir D] [--out D]
@@ -18,7 +19,8 @@ message, exit 0). A missing standings, series, impact, pace or team totals file 
 
 In the files: `score` of a final is [winner's, loser's]; `summary` has {t:CODE} and {p:code} tokens, and every player in it
 is in leaders.pts; `min_gp` = the games a player needs to be in `leaders`. The SuproLeague's page has `comp` and no `prev`,
-`next` or trend; its row in the index is `suproleague`, beside `seasons`.
+`next` or trend; its row in the index is `suproleague`, beside `seasons`. The pages of FIBA's seasons have no trend,
+and no page compares its season's numbers with theirs; their rows are in `seasons`.
 """
 import argparse
 import os
@@ -33,7 +35,7 @@ import series_history
 import suproleague
 import team_totals
 from page_data import (DATA_DIR, load_games, load_impact, load_schedule, load_series, load_standings,
-                       load_supro, read_json, replay_check, write_files)
+                       load_fiba, load_supro, read_json, replay_check, write_files)
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
 USECOLS = clubs.USECOLS + ['stl', 'blk']
@@ -83,6 +85,32 @@ def check_finals(played, status, finals):
         raise e
 
 
+def _fiba_data_page(s, pg, tg, tables, rows, final, finals, data_dir, comp=None, no_box=None):
+    """(the season page, its row for the index) of a season in FIBA's data, without play-by-play or trend: the
+    SuproLeague's (`comp`) or one before it. tables, rows: of that table alone; finals = those the summary compares."""
+    page_id = suproleague.PAGE_ID if comp else s
+    series = load_series(page_id, data_dir, CURRENT_SEASON)
+    if not series:
+        print(f'WARNING {page_id}: no playoff series; run build_series.py')
+    leaders = seasons.leaders(pg, tg, [], s)
+    row = seasons.index_row(s, tg, rows, final, leaders, CURRENT_SEASON, comp=comp)
+    lines = seasons.playoffs(series, [])
+    best_games = seasons.best_games(pg, s, comp=comp)
+    for g in lines + [g for top in best_games.values() for g in top]:
+        g['replay'] = False         # no play-by-play
+    page = {
+        'season': s, **({'comp': comp} if comp else {}), 'status': row['status'], 'prev': None, 'next': None,
+        'format': seasons.format_facts(s, tables, {e['id']: e for e in series}, comp=comp),
+        'champion': row['champion'], 'runner_up': row['runner_up'], 'final': {**final, 'replay': False},
+        'summary': season_story.summary({
+            'season': s, **({'comp': comp} if comp else {}), 'status': row['status'], 'teams': seasons.teams(s, rows),
+            'finals': finals, 'scorers': seasons.scorers(pg, tg, s), 'regular': clubs.regular_records(tg, s)}),
+        'standings': seasons.standings(s, tables, rows), 'series': lines, 'ratings': seasons.ratings(s, rows),
+        'min_gp': seasons.min_gp(tg, s), 'leaders': leaders, 'best_games': best_games, 'trend': {},
+        'notes': seasons.notes(s, rows, comp=comp, no_box=no_box)}
+    return page, row
+
+
 def supro_page(cache_dir, data_dir):
     """(the SuproLeague's season page, its row for the index), None without its folder."""
     found = load_supro(cache_dir, USECOLS)
@@ -94,26 +122,34 @@ def supro_page(cache_dir, data_dir):
     rows = clubs.season_rows(tg, tables, CURRENT_SEASON, [], comp=comp)
     final = seasons.final(s, pg, tg, comp=comp)
     check_finals([s], {s: 'done'}, {s: final} if final else {})
-    series = load_series(suproleague.PAGE_ID, data_dir, CURRENT_SEASON)
-    if not series:
-        print(f'WARNING {suproleague.PAGE_ID}: no playoff series; run build_series.py')
-    leaders = seasons.leaders(pg, tg, [], s)
-    row = seasons.index_row(s, tg, rows, final, leaders, CURRENT_SEASON, comp=comp)
-    lines = seasons.playoffs(series, [])
-    best_games = seasons.best_games(pg, s, comp=comp)
-    for g in lines + [g for top in best_games.values() for g in top]:
-        g['replay'] = False         # no play-by-play
-    page = {
-        'season': s, 'comp': comp, 'status': row['status'], 'prev': None, 'next': None,
-        'format': seasons.format_facts(s, tables, {e['id']: e for e in series}, comp=comp),
-        'champion': row['champion'], 'runner_up': row['runner_up'], 'final': {**final, 'replay': False},
-        'summary': season_story.summary({
-            'season': s, 'comp': comp, 'status': row['status'], 'teams': seasons.teams(s, rows), 'finals': {s: final},
-            'scorers': seasons.scorers(pg, tg, s), 'regular': clubs.regular_records(tg, s)}),
-        'standings': seasons.standings(s, tables, rows), 'series': lines, 'ratings': seasons.ratings(s, rows),
-        'min_gp': seasons.min_gp(tg, s), 'leaders': leaders, 'best_games': best_games, 'trend': {},
-        'notes': seasons.notes(s, rows, comp=comp)}
-    return page, row
+    return _fiba_data_page(s, pg, tg, tables, rows, final, {s: final}, data_dir, comp=comp)
+
+
+def _no_box(pg, tg, season):
+    """(club, games) for the club in the season's games without a box score, None without any."""
+    blank = tg[(tg['season'] == season) & ~tg['gamecode'].isin(pg.loc[pg['season'] == season, 'gamecode'])]
+    if blank.empty:
+        return None
+    found = blank['team'].value_counts()
+    return str(found.index[0]), int(found.iloc[0])
+
+
+def fiba_pages(cache_dir, data_dir, league_finals):
+    """{season: (its page, its row for the index)} of FIBA's seasons, {} without the folder. Their summaries compare a
+    final with those of every season; `prev` and `next` link them among themselves."""
+    found = load_fiba(cache_dir, USECOLS)
+    if not found:
+        return {}
+    pg, tg, tables = found
+    rows = clubs.season_rows(tg, tables, CURRENT_SEASON, [])
+    played = sorted(int(s) for s in tg['season'].unique())
+    finals = {s: f for s in played for f in [seasons.final(s, pg, tg)] if f}
+    check_finals(played, {s: 'done' for s in played}, finals)
+    out = {s: _fiba_data_page(s, pg, tg, tables, rows, finals[s], {**finals, **league_finals}, data_dir,
+                              no_box=_no_box(pg, tg, s)) for s in played}
+    for before, after in zip(played, played[1:]):
+        out[before][0]['next'], out[after][0]['prev'] = after, before
+    return out
 
 
 def build(pg, codes, schedule, cache_dir, data_dir):
@@ -132,7 +168,14 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     for s, n in sorted(seasons.left_out(pg, totals).items()):
         print(f'WARNING {s}: the three-point share leaves out {n} game(s) without team totals')
 
+    nineties = fiba_pages(cache_dir, data_dir, finals)
+    before = max(nineties, default=None)        # the season before the first of the league's
     files, index = {}, []
+    for s, (page, row) in sorted(nineties.items()):
+        files[f'{s}.json'] = page
+        index.append(row)
+    if nineties:
+        files[f'{before}.json']['next'] = played[0]
     for i, s in enumerate(played):
         final, series = finals.get(s), load_series(s, data_dir, CURRENT_SEASON)
         if not tables.get(str(s), {}).get('RS'):
@@ -149,7 +192,7 @@ def build(pg, codes, schedule, cache_dir, data_dir):
         for g in lines + [g for top in best_games.values() for g in top]:
             g['replay'] = g['gamecode'] is not None and replay(s, g['gamecode'])
         files[f'{s}.json'] = {
-            'season': s, 'status': status[s], 'prev': played[i - 1] if i else None,
+            'season': s, 'status': status[s], 'prev': played[i - 1] if i else before,
             'next': played[i + 1] if i + 1 < len(played) else None,
             'format': seasons.format_facts(s, tables, {e['id']: e for e in series}, playin),
             'champion': row['champion'], 'runner_up': row['runner_up'],

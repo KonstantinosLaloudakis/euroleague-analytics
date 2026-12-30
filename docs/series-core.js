@@ -81,10 +81,10 @@
   const ROUND_TITLE = { qf: 'Quarterfinal', sf: 'Semifinal', third: 'Third-place game', final: 'Final' };
   const roundTitle = e => ROUND_TITLE[e.round] || e.label || '';
 
-  /* comp: the SuproLeague, whose home order we do not state. */
-  function formatTxt(e, comp) {
+  /* `unstated`: the home order is not stated, as for the SuproLeague and FIBA's seasons. */
+  function formatTxt(e, unstated) {
     if (e.format === 'best_of_5') return 'Best-of-5 · 2-2-1 home pattern';
-    if (e.format === 'best_of_3') return comp ? 'Best-of-3' : 'Best-of-3 · 1-1-1 home pattern';
+    if (e.format === 'best_of_3') return unstated ? 'Best-of-3' : 'Best-of-3 · 1-1-1 home pattern';
     return 'Final Four · Single game';
   }
 

@@ -104,24 +104,24 @@ def test_percentiles_leave_out_a_box_only_season(tmp_path):
 # the seasons before FIRST_BOX_SEASON (FIBA's): only these builders may ask for them
 FIBA_READERS = {'build_player_pages.py', 'build_game_highs.py', 'build_clubs.py', 'build_seasons.py',
                 'build_series.py', 'build_awards.py', 'build_rivalry_notes.py', 'build_round_hooks.py'}
-# where `load_fiba` and `fiba_seasons.load` are written
+# where `load_fiba` and `fiba_seasons.load` / `with_rows` are written
 FIBA_DEFINED_IN = {'fiba_seasons.py', 'page_data.py'}
 
 
 def _reads_fiba(source):
-    """Does the code call or import `load_fiba` or `fiba_seasons.load`? Comments and docstrings do not count."""
+    """Does the code call or import `load_fiba`, `fiba_seasons.load` or `fiba_seasons.with_rows`? Comments and docstrings do not count."""
     nodes = list(ast.walk(ast.parse(source)))
     readers = {'fiba_seasons'} | {a.asname for n in nodes if isinstance(n, ast.Import) for a in n.names
                                   if a.name == 'fiba_seasons' and a.asname}
     for node in nodes:
         if isinstance(node, ast.ImportFrom):
             names = {a.name for a in node.names}
-            if 'load_fiba' in names or node.module == 'fiba_seasons' and names & {'load', '*'}:
+            if 'load_fiba' in names or node.module == 'fiba_seasons' and names & {'load', 'with_rows', '*'}:
                 return True
         elif isinstance(node, ast.Name) and node.id == 'load_fiba':
             return True
         elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            if node.attr == 'load_fiba' or node.attr == 'load' and node.value.id in readers:
+            if node.attr == 'load_fiba' or node.attr in ('load', 'with_rows') and node.value.id in readers:
                 return True
     return False
 
@@ -142,7 +142,7 @@ def test_the_fence_sees_each_way_of_reading():
     for source in ('found = load_fiba(cache_dir, USECOLS)', 'pg = fiba_seasons.load(cache_dir)',
                    'found = page_data.load_fiba(cache_dir, USECOLS)', 'from page_data import (DATA_DIR,\n    load_fiba)',
                    'from fiba_seasons import load', 'from fiba_seasons import load as read',
-                   'from fiba_seasons import *', 'import fiba_seasons as fs\nfs.load(cache_dir)',
+                   'from fiba_seasons import *', 'fiba_seasons.with_rows(pg, cache_dir)', 'import fiba_seasons as fs\nfs.load(cache_dir)',
                    'from page_data import load_fiba as read', 'import page_data as data\ndata.load_fiba(d, c)'):
         assert _reads_fiba(source), source
     assert not _reads_fiba('import fiba_seasons as fs\nfs.people(d)')

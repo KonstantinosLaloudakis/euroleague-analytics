@@ -4,7 +4,8 @@ Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache
         data_cache/final_standings.json, standings_{S}.json (current season), schedule_{S}.json,
         docs/data/series/, docs/data/impact/{S}.json, dashboard.json (archived and current: numbering of the series),
         docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons),
-        data_cache/suproleague/ (the second competition of 2000-01, when the folder is there)
+        data_cache/suproleague/ (the second competition of 2000-01, when the folder is there),
+        data_cache/fiba/ (FIBA's seasons before 2000-01, when the folder is there)
 Writes: docs/data/clubs/index.json, docs/data/clubs/{CODE}.json, docs/data/clubs/{CODE}/{S}.json
 
   python build_clubs.py [--cache-dir D] [--data-dir D] [--out D]
@@ -22,6 +23,9 @@ Replay page says so until then.
 The SuproLeague is a table of its own: the same rules run on it apart, and a club's rows of both are put together (no
 club played in both). Its rows have `comp`. A club's all-time parts (leaders, records, coaches) use both tables.
 
+FIBA's seasons are one more table of the same kind, without `comp`. A season row of a club with a missing log has
+`incomplete`, the reason its team figures are empty.
+
 Names: `players` in a club file has every {p:} of its story, `coaches` every {c:}.
 """
 import argparse
@@ -36,11 +40,12 @@ import club_story
 import clubs
 import coach_pages
 import coaches
+import fiba_seasons
 import suproleague
 import team_totals
-from page_data import (DATA_DIR, load_games, load_impact, load_series, load_standings, load_supro, read_json,
+from page_data import (DATA_DIR, load_fiba, load_games, load_impact, load_series, load_standings, load_supro, read_json,
                        replay_check, write_files)
-from season_config import BOX_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS
 
 USECOLS = clubs.USECOLS + ['stl', 'blk']
 
@@ -71,8 +76,9 @@ def _own_finals(rows, finals):
 def club_page(code, rows, pg, tg, names, finals, playing, latest):
     """The club's file; `rows` = its season rows with `top`, ratings not rounded."""
     leaders = clubs.leaders(pg, code)
-    # a SuproLeague title is counted by its season row, so it is not among the earlier ones as well
-    counted = {r['season'] + 1 for r in rows if r.get('comp') and r['finish'] == 'title'}
+    # a title of the SuproLeague or of FIBA's seasons is counted by its season row, so it is not among the earlier ones
+    counted = {r['season'] + 1 for r in rows
+               if (r.get('comp') or r['season'] in FIBA_SEASONS) and r['finish'] == 'title'}
     story = club_story.story({'code': code, 'rows': rows, 'leaders': leaders, 'finals': finals, 'current': CURRENT_SEASON,
                               'active': any(r['season'] == CURRENT_SEASON for r in rows), 'names': names})
     told = {p for f in story for p in re.findall(r'\{p:(\w+)\}', f['text'])}
@@ -99,6 +105,18 @@ def index_page(pages, tg):
             'current': sorted(tg[tg['season'] == CURRENT_SEASON]['team'].unique()), 'clubs': rows}
 
 
+def _add_rows(rows, found):
+    """Put another table's season rows into the clubs' rows, newest first."""
+    for code, mine in found.items():
+        rows[code] = sorted(rows.get(code, []) + mine, key=lambda r: -r['season'])
+
+
+def _in_order(tg, other):
+    """Both tables of team-games in playing order."""
+    return pd.concat([tg, other], ignore_index=True).sort_values(
+        ['season', 'date', 'gamecode', 'home'], ascending=[True, True, True, False], kind='stable', ignore_index=True)
+
+
 def build(pg, codes, schedule, cache_dir, data_dir):
     """{path below the output folder: payload}, the index last."""
     tg = coach_pages.add_coaches(coach_pages.team_games(pg, team_totals.frame(BOX_SEASONS, cache_dir)), codes)
@@ -110,15 +128,10 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     rosters, stats, games = clubs.rosters(pg), clubs.team_stats(tg), clubs.game_lists(pg, tg)
     supro = load_supro(cache_dir, USECOLS)
     series = {}
-    for s in seasons:
-        for e in load_series(s, data_dir, CURRENT_SEASON):
-            for side in ('high_seed', 'low_seed'):
-                series.setdefault((s, e[side]['team']), []).append(e['id'])
     if supro:
         spg, stg = supro
         standings = {str(suproleague.SEASON): suproleague.tables(cache_dir)}
-        for code, found in clubs.season_rows(stg, standings, CURRENT_SEASON, [], comp=suproleague.COMP).items():
-            rows[code] = sorted(rows.get(code, []) + found, key=lambda r: -r['season'])
+        _add_rows(rows, clubs.season_rows(stg, standings, CURRENT_SEASON, [], comp=suproleague.COMP))
         both = clubs.rosters(spg)
         for key in both.keys() & rosters.keys():
             raise ValueError(f'{key[1]} is in both competitions of {key[0]}')
@@ -135,8 +148,23 @@ def build(pg, codes, schedule, cache_dir, data_dir):
                 series.setdefault((suproleague.SEASON, e[side]['team']), []).append(e['id'])
         # the all-time parts of a club use both tables, in playing order
         pg = pd.concat([pg, spg], ignore_index=True)
-        tg = pd.concat([tg, stg], ignore_index=True).sort_values(
-            ['season', 'date', 'gamecode', 'home'], ascending=[True, True, True, False], kind='stable', ignore_index=True)
+        tg = _in_order(tg, stg)
+    fiba = load_fiba(cache_dir, USECOLS)
+    if fiba:
+        fpg, ftg, tables = fiba
+        # with the games without any player: they have a score, for the game lists and the records
+        full = fiba_seasons.load(cache_dir, usecols=USECOLS + ['ot'], placeholders=True)
+        _add_rows(rows, clubs.season_rows(ftg, tables, CURRENT_SEASON, []))
+        rosters.update(clubs.rosters(fpg))
+        stats.update(clubs.team_stats(ftg))
+        games.update(clubs.game_lists(full, ftg))
+        pg = pd.concat([pg, full], ignore_index=True)
+        tg = _in_order(tg, ftg)
+        seasons = sorted(int(s) for s in tg['season'].unique())
+    for s in seasons:
+        for e in load_series(s, data_dir, CURRENT_SEASON):
+            for side in ('high_seed', 'low_seed'):
+                series.setdefault((s, e[side]['team']), []).append(e['id'])
     impact = {s: {r['code']: (r['rapm'], r['wins']) for r in load_impact(s, data_dir)} for s in seasons}
     replay = replay_check(data_dir, CURRENT_SEASON)
 
@@ -146,6 +174,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
         for r in mine:
             r['top'] = clubs.top_player(rosters[r['season'], code])
             r['coaches'] = [{'code': c['code'], 'name': names.get(c['code']), 'gp': c['gp'], 'w': c['w']} for c in r['coaches']]
+            if (r['season'], code) in fiba_seasons.INCOMPLETE:
+                r['incomplete'] = fiba_seasons.INCOMPLETE[r['season'], code]
         pages[code] = files[f'{code}.json'] = club_page(code, mine, pg, tg, names, _own_finals(mine, finals), playing,
                                                         seasons[-1])
         for i, r in enumerate(mine):

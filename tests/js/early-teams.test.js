@@ -61,8 +61,8 @@ test('series page 2000-01: list, a round of 16 series and the final, no Replay a
 test('series page: an unknown series of an old season is a plain not found', async () => {
   const p = await series('?season=2001&id=r3');
   assert.match(p.body, /Series not found/);
-  const old = await series('?season=1999');
-  assert.match(old.body, /We don’t have these playoffs[\s\S]*since 2000-01/);
+  const old = await series('?season=1989');
+  assert.match(old.body, /We don’t have these playoffs[\s\S]*since 1991-92/);
 });
 
 /* ---------- Clubs ---------- */
@@ -124,7 +124,7 @@ test('clubs: games a club has no coach for are shown as unknown', () => {
 test('clubs page: the list says where it starts and what 2000-01 counts', async () => {
   const p = await clubs('');
   assert.ok(p.body.includes('The 2000-01 EuroLeague had no Final Four: its two losing semifinalists are counted in that column.'));
-  assert.match(p.body, /Numbers count from 2000-01/);
+  assert.match(p.body, /Numbers count from 1991-92/);
   assert.doesNotMatch(p.body, /2007-08/);
 });
 
@@ -133,10 +133,10 @@ test('clubs page: records before 2007-08 are text, the lead says which games ope
   const rec = vir.body.split('<section ').find(s => s.includes('cl-records-h'));
   assert.doesNotMatch(rec, /replay\.html\?season=200[0-6]&/);
   assert.match(rec, /<span class="game">/);
-  assert.match(rec, /since 2000-01\./);
+  assert.match(rec, /since 1991-92\./);
   assert.equal((await clubs('?team=FOR&season=2000')).sub, 'Semifinals');
   const oly = await clubs('?team=OLY');
-  assert.match(oly.body, /Totals for this club since 2000-01/);
+  assert.match(oly.body, /Totals for this club since 1991-92/);
 });
 
 test('clubs page: an old season asks for no rotation or lineup file', async () => {
@@ -150,7 +150,7 @@ test('clubs page: an old season asks for no rotation or lineup file', async () =
 
 test('clubs page: a season the club did not play is a plain not found', async () => {
   const p = await clubs('?team=ULK&season=2004');
-  assert.match(p.body, /We don’t have this season[\s\S]*since 2000-01/);
+  assert.match(p.body, /We don’t have this season[\s\S]*since 1991-92/);
 });
 
 const bestOf = (club, name) => {
@@ -237,7 +237,7 @@ test('season page: a forfeit is said, with its clubs and score', async () => {
   assert.match(text(p.body), /Maccabi Tel Aviv was awarded a forfeit against Valencia Basket , 20–0\. It counts in the official standings, but in no record, rating or streak\./);
   assert.match(p.body, /Points a game and the three-point share: regular season and Top 16 only\.</);
   assert.match((await seasons('?season=2012')).body, /Pace page/);
-  assert.match((await seasons('?season=1999')).body, /since 2000-01/);
+  assert.match((await seasons('?season=1989')).body, /since 1991-92/);
 });
 
 /* ---------- Logos and links ---------- */

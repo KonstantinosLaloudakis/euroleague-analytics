@@ -7,10 +7,12 @@ import pandas as pd
 import build_greatest_teams
 import build_rivalry_notes
 import build_round_hooks
+import fiba_seasons
 import greatest_teams
 import player_games
 import rivalry_notes
-from season_config import BOX_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON
+from season_config import (BOX_SEASONS, COMPLETED_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON, FIRST_FIBA_SEASON,
+                           season_label)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,10 +50,11 @@ def test_greatest_teams_leaves_2000_01_out_of_rows_and_of_the_odds(tmp_path, mon
 
 def test_awards_have_our_numbers_since_2004_05_and_titles_since_2000_01():
     index, details = data('awards', 'index.json'), data('awards', 'details.json')
-    assert index['numbers_from'] == FIRST_BOX_SEASON
+    assert index['numbers_from'] == FIRST_FIBA_SEASON
     held = [(s, club) for won in index['titles'].values() for s, club, *_ in won]
     first = min(s for s, _ in held)
-    assert first == 2000 and {club for s, club in held if s == first} == {'VIR', 'TEL'}       # two competitions
+    assert first == FIRST_FIBA_SEASON
+    assert {club for s, club in held if s == FIRST_BOX_SEASON} == {'VIR', 'TEL'}       # two competitions
     for season in ('2004', '2005', '2006'):
         for award in ('mvp', 'first', 'second'):
             for x in details[season]['win'][award]:
@@ -72,17 +75,17 @@ def test_every_winner_has_a_code_with_a_game_for_his_club():
 # ── Rivalry notes and hooks ──
 
 def test_rivalry_notes_count_from_the_first_box_season():
-    assert rivalry_notes.SINCE == '2000-01'
     reaches = lambda s: rivalry_notes._may_predate_data(pd.DataFrame({'season': [s, CURRENT_SEASON]}))
     assert reaches(FIRST_BOX_SEASON) and not reaches(FIRST_BOX_SEASON + 1) and not reaches(2007)
 
 
 def test_the_built_notes_use_no_plus_minus_and_keep_ulker_apart():
     built = data('current', 'rivalry_notes.json')
-    assert built['since'] == '2000-01'
+    assert built['since'] == season_label(FIRST_FIBA_SEASON)
     pg = box(BOX_SEASONS).drop(columns='plus_minus')
+    everything = fiba_seasons.with_rows(pg, ROOT / 'data_cache', placeholders=True)
     a, b = 'OLY', 'ULK'
-    entry, _ = rivalry_notes.pair_notes(pg, a, b, CURRENT_SEASON, set(pg[pg['season'] == CURRENT_SEASON]['player_id']))
+    entry, _ = rivalry_notes.pair_notes(everything, a, b, CURRENT_SEASON, set(pg[pg['season'] == CURRENT_SEASON]['player_id']))
     if f'{a}-{b}' in built['pairs']:         # only pairs of this season's clubs are built
         assert entry == built['pairs'][f'{a}-{b}']
     assert rivalry_notes.meetings(pg, a, b)['season'].min() >= 2006          # Fenerbahce's first season

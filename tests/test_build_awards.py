@@ -273,8 +273,9 @@ def test_real_titles(built):
 
 
 def test_real_early_players(built):
-    # Navarro, Fotsis, Jasikevicius and Diamantidis played before our data; Doncic did not
+    # Arlauckas was old enough to have played before 1991-92; the whole careers of Navarro, Fotsis, Jasikevicius,
+    # Diamantidis and Doncic are in the data
     index, _ = built
-    assert {'ADI', 'BEZ', 'ADG', 'JKO'} <= set(index['early'])
-    assert '005929' not in index['early']
+    assert 'F105071' in index['early']
+    assert not {'ADI', 'BEZ', 'ADG', 'JKO', '005929'} & set(index['early'])
     assert index['early'] == sorted(index['early'])

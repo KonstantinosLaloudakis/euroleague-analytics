@@ -18,6 +18,7 @@ const textLink = (code, season) => ClubLinks.link(code, season, esc(teamName(cod
 const playerLink = p => PlayerLinks.link(p.name, null, { code: p.code });
 const winner = w => winnerHtml(w, p => PlayerLinks.link(p.name, null, { code: p.code }, 'cl-link'));
 const dash = '–';
+const firstSeason = () => firstDataSeason(sn.index.seasons.map(r => r.season));
 
 function setHead(title, sub) {
   $('sn-title').textContent = title;
@@ -42,7 +43,7 @@ function listRow(r) {
 }
 
 function showList() {
-  setHead('Seasons', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON)
+  setHead('Seasons', 'Every EuroLeague season since ' + C.season(firstSeason())
     + (sn.index.suproleague ? ', and the ' + seasonName(SUPRO.season, SUPRO.comp) : ''));
   $('sn-body').innerHTML = card('sn-list-h', 'All seasons', table([['Season', 1], ['Champion', 1], ['Final', 1], ['Leading scorer', 1], ['Best rating', 1]],
     withSuproRow(sn.index.seasons, sn.index.suproleague).map(listRow).join(''), 'sn-list') + '<p class="cl-note">' + RATING_NOTE + '.</p>');
@@ -89,6 +90,12 @@ function annulledCard(d) {
 function notesCard(d) {
   const league = sn.index.suproleague ? '<a class="sn-inline" href="' + S.url(SUPRO.id) + '">' + SUPRO.name + '</a>' : SUPRO.name;
   const note = {
+    fiba: n => ['FIBA ran the competition, called the European League until ' + C.season(n.renamed - 1) + ' and the EuroLeague from '
+      + C.season(n.renamed) + '.'],
+    fiba_missing: () => ['Its statistics have no PIR, plus-minus, starters, coaches or blocks, and no rebounds or turnovers credited to a team alone.'],
+    incomplete: n => [esc(teamName(n.team) + '’s team figures are left out. ' + n.why + '.')],
+    no_box: n => [esc((['No', 'One', 'Two', 'Three'][n.games] || n.games) + ' of ' + teamName(n.team) + '’s games '
+      + (n.games === 1 ? 'has no box score, so it counts' : 'have no box score, so they count') + ' for the clubs and not for the players.')],
     split_europe: () => ['Maccabi, Panathinaikos, CSKA and Efes played in a rival competition, the ' + league + '.'],
     supro_missing: () => ['The SuproLeague’s statistics have no PIR, starters or coaches.'],
     no_team_figures: n => [esc(n.teams.join() === 'SIE' ? C.SIENA_NOTE : 'The team figures of ' + n.teams.map(teamName).join(', ') + ' are left out.')],
@@ -177,10 +184,12 @@ function standingsCard(d) {
     + (b.title ? '<h3>' + esc(b.title) + '</h3>' : '') + table(head, b.rows.map(row).join(''), 'sn-stand' + (finish ? ' has-finish' : ''), 2)
     + '</div>').join('') + '</div>' : '');
   const title = d.status === 'playing' ? 'Standings so far' : d.status === 'stopped' ? 'Standings when it stopped' : 'Final standings';
-  // the SuproLeague's places come from our own tie rule (suproleague.standings)
-  const whose = d.comp ? 'Places and records worked out from the games, ' : 'Official places and records, ';
+  // the SuproLeague's and FIBA's places come from our own tie rule, not from an official table
+  const whose = d.comp || isFiba(d.season) ? 'Places and records worked out from the games, ' : 'Official places and records, ';
+  const stages = d.notes.some(n => n.key === 'two_stages')
+    ? '<p class="cl-lead">Two group stages: 10 games, then 6 in new groups. The tables count all 16.</p>' : '';
   return card('sn-standings-h', title, '<p class="cl-lead">' + whose + (d.standings.TS.length ? 'group by group' : 'regular season')
-    + (d.series.length ? '. Playoff games are not in them.' : '.') + '</p>'
+    + (d.series.length ? '. Playoff games are not in them.' : '.') + '</p>' + stages
     + part(blocks.slice(0, d.standings.RS.length)) + part(blocks.slice(d.standings.RS.length))
     + penalties + expelled);
 }
@@ -260,7 +269,7 @@ function twinLink(d) {
 /* [previous, next] season. The SuproLeague's page has no neighbours of its own: its arrows go to the EuroLeague's. */
 function neighbours(d) {
   if (!d.comp) return [d.prev, d.next];
-  const all = sn.index.seasons.map(r => r.season);
+  const all = sn.index.seasons.map(r => r.season).filter(s => s >= FIRST_BOX_SEASON);   // of the two competitions' own years
   const before = all.filter(s => s < d.season), after = all.filter(s => s > d.season);
   return [before.length ? Math.max(...before) : null, after.length ? Math.min(...after) : null];
 }
@@ -271,20 +280,21 @@ function showSeason(d) {
   $('sn-body').innerHTML = topRow(S.url(), 'All seasons', steps(...neighbours(d), S.url)) + twinLink(d) + heroCard(d) + storyCard(d)
     + '<p class="sn-links" id="sn-moves" hidden></p>' + annulledCard(d) + notesCard(d) + playoffsCard(d)
     + '<section class="cl-card" id="sn-awards" aria-labelledby="sn-awards-h" hidden></section>' + standingsCard(d) + ratingsCard(d)
-    + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d) + (d.comp ? SUPRO_CREDIT : '');
+    + '<section class="cl-card" id="sn-replay" aria-labelledby="sn-replay-h" hidden></section>' + leadersCard(d) + bestCard(d) + leagueCard(d)
+    + (d.comp ? SUPRO_CREDIT : isFiba(d.season) ? fibaCredit(d.season) : '');
   bindTabs('sn-leaders', 'sn-tab-', S.leaderTabs(d.leaders).map(([k]) => k), leadersTable);
   bindTabs('sn-best', 'sn-btab-', S.bestTabs(d.best_games).map(([k]) => k), bestTable);
-  if (d.comp) return;   // the awards, the moves and the season's map are the EuroLeague's
+  if (d.comp || isFiba(d.season)) return;   // FIBA's seasons and the SuproLeague have no awards, moves or season map
   Honours.ready.then(() => fillAwards(d.season));
   Moves.has(d.season).then(there => fillMoves(d.season, there));
   fillReplay(d);
 }
 
 function showUnknownSeason() {
-  setHead('Season not found', 'Every EuroLeague season since ' + C.season(FIRST_BOX_SEASON));
+  setHead('Season not found', 'Every EuroLeague season since ' + C.season(firstSeason()));
   $('sn-body').innerHTML = ErrorState.html({
     title: 'We don’t have this season',
-    text: 'The link may be old or mistyped, or the season has no games yet. The list has every season with games since ' + C.season(FIRST_BOX_SEASON) + '.',
+    text: 'The link may be old or mistyped, or the season has no games yet. The list has every season with games since ' + C.season(firstSeason()) + '.',
     actions: [{ label: 'See all seasons', href: S.url() }],
   });
 }

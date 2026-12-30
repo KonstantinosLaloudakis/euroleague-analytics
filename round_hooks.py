@@ -1,7 +1,7 @@
 """Rules for the Season Hub round hooks: career milestones and hot streaks.
 
 All functions take a DataFrame with the ``player_games`` columns. Career totals
-cover every season in the frame ("since 2000-01"); streaks and "upcoming"
+cover every season in the frame (its first is `since`); streaks and "upcoming"
 only look at the current season.
 """
 import calendar
@@ -13,6 +13,7 @@ import requests
 
 import suproleague
 from player_games import normalize_player_id
+from season_config import FIRST_BOX_SEASON
 
 STEPS = {'pts': 1000, 'reb': 500, 'ast': 500, 'fg3m': 100, 'gp': 100}
 STREAKS = [('pts20', 3), ('pts10', 8), ('three', 8), ('pir15', 5), ('dd', 3)]
@@ -176,7 +177,8 @@ def build_round_hooks(games, season):
     if cur.empty:
         return {'season': season, 'phase': None, 'round': None, 'milestones': [], 'streaks': []}
     phase, rnd = latest_round(cur)
-    return {'season': season, 'phase': phase, 'round': rnd,
+    first = int(pd.to_numeric(games['season']).min())      # only said where it is before the box scores
+    return {'season': season, 'phase': phase, 'round': rnd, **({'since': first} if first < FIRST_BOX_SEASON else {}),
             'milestones': milestones(games, season), 'streaks': streaks(cur)}
 
 
@@ -187,7 +189,8 @@ def _int_or_none(v):
 def on_this_day(games, birthdays, per_group=3):
     """'MM-DD' -> games (PIR, then points) plus birthdays.
 
-    A SuproLeague game has no PIR (`pir` is None, `comp` = 'S'): it is ordered by its points among the others' PIR.
+    A SuproLeague game has no PIR (`pir` is None, `comp` = 'S'): it is ordered by its points among the others' PIR. So
+    is a game of FIBA's seasons, which may also lack rebounds or assists (None).
     Per day: the top ``per_group`` games from years before the latest game's year, plus the top
     ``per_group`` from that year on, so the page (which drops the current year) always has history.
     """
@@ -200,11 +203,14 @@ def on_this_day(games, birthdays, per_group=3):
     pir = pd.to_numeric(df['pir'], errors='coerce').astype(float)
     df['_supro'] = suproleague.is_supro(pd.to_numeric(df['season'], errors='coerce'),
                                         pd.to_numeric(df['gamecode'], errors='coerce')).astype(bool)
-    df['_pir'] = pir.mask(df['_supro'] & pir.isna(), df['_pts']).fillna(0)
+    # FIBA's seasons and the SuproLeague: a figure may be missing, and PIR always is
+    df['_gaps'] = df['_supro'] | (pd.to_numeric(df['season'], errors='coerce') < FIRST_BOX_SEASON)
+    df['_pir'] = pir.mask(df['_gaps'] & pir.isna(), df['_pts']).fillna(0)
     df = df.sort_values(['_pir', '_pts'], ascending=False, kind='stable')
     build_year = int(str(df['date'].max())[:4]) if len(df) else 0
     counts = {}
-    for r, supro, rank in zip(df.itertuples(), df['_supro'], df['_pir']):
+    for r, supro, gaps, rank in zip(df.itertuples(), df['_supro'], df['_gaps'], df['_pir']):
+        figure = _int_or_none if gaps else int
         date = str(r.date)
         day = out.get(date[5:10])
         if day is None:
@@ -217,8 +223,7 @@ def on_this_day(games, birthdays, per_group=3):
         day['games'].append((ordered, {
             'year': int(date[:4]), 'season': int(r.season), 'gamecode': int(r.gamecode),
             'player_id': r.player_id, 'name': r.player_name, 'team': r.team, 'opp': r.opp,
-            'pts': int(r.pts), 'reb': int(r.reb), 'ast': int(r.ast),
-            'pir': _int_or_none(r.pir) if supro else int(r.pir),
+            'pts': int(r.pts), 'reb': figure(r.reb), 'ast': figure(r.ast), 'pir': figure(r.pir),
             'team_pts': _int_or_none(r.team_pts), 'opp_pts': _int_or_none(r.opp_pts), **({'comp': 'S'} if supro else {})}))
     for day in out.values():
         day['games'] = [g for _, g in sorted(day['games'], key=lambda x: x[0])]

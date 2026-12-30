@@ -6,7 +6,7 @@
   const DASH = '\u2013';
   const MINUS = '\u2212';
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, SUPRO, seasonId, isSupro, SIENA_NOTE };
+    : { FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, SUPRO, seasonId, isSupro, SIENA_NOTE, isFiba, FIBA_MARK };
 
   /* ── Address ────────────────────────────────────────────────── */
 
@@ -28,10 +28,12 @@
   /* ── Small formats ──────────────────────────────────────────── */
 
   const season = s => s + '-' + String(s + 1).slice(-2);
-  /* The season cell of a row: the competition in words where the table is wide, "S" where it is narrow. Ready HTML. */
-  const seasonCellText = row => season(row.season) + (row.comp
-    ? ' <span class="supro-word cl-wide">' + K.SUPRO.name + '</span><abbr class="supro-mark cl-narrow" title="' + K.SUPRO.name + '">S</abbr>' : '');
-  const SINCE = 'since ' + season(K.FIRST_BOX_SEASON);   // first season of the data
+  /* The season cell of a row: the competition in words where the table is wide, "S" where it is narrow, and FIBA's mark on
+     FIBA's seasons. Ready HTML. */
+  // FIBA's mark goes below the year (beside it, it pushes the table's last column out), in one span as the link is a flex box
+  const seasonCellText = row => (K.isFiba(row.season) ? '<span>' + season(row.season) + '<br>' + K.FIBA_MARK + '</span>' : season(row.season))
+    + (row.comp ? ' <span class="supro-word cl-wide">' + K.SUPRO.name + '</span><abbr class="supro-mark cl-narrow" title="' + K.SUPRO.name + '">S</abbr>' : '');
+  const since = first => 'since ' + season(first ?? K.FIRST_BOX_SEASON);   // `first` = the first season of the data
   const span = (f, l) => (f === l ? season(f) : season(f) + ' to ' + season(l));
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
   const wl = (w, l) => w + DASH + l;
@@ -89,11 +91,14 @@
   /* `reached` = the stage so far, for a season still being played. `year` = the season, when the finish is of one season.
      `comp` = the SuproLeague's, whose stage before the quarterfinals was a round of 16, not a Top 16. */
   function finishText(finish, reached, year, comp) {
-    if (comp && finish === 'ts') return 'Round of 16';
+    if (finish === 'ts' && (comp || (year != null && K.isFiba(year)))) return 'Round of 16';
     if (finish === 'playing' && reached && reached !== 'rs' && FINISH[reached]) return FINISH[reached] + ', in progress';
     // the SuproLeague of that year did have a Final Four
     return (year === K.SERIES_FINAL && !(comp && finish === 'ff') && K.SERIES_FINAL_FINISH[finish]) || FINISH[finish] || finish;
   }
+
+  /* Is a "ts" finish of all these rows a round of 16 (FIBA's and the SuproLeague's), not a Top 16? */
+  const allRoundOf16 = rows => rows.length > 0 && rows.every(r => r.comp || K.isFiba(r.season));
 
   /* The season a coach of a club file reached the best finish in, when its words are that season's (clubs.coaches_at). */
   const coachFinishSeason = coach => coach.finish_season || null;
@@ -102,17 +107,18 @@
   const onlySeriesFinal = rows => rows.length > 0 && rows.every(r => r.season === K.SERIES_FINAL && !r.comp);
   const FOUR = ['ff', 'final', 'title'];   // reached the last four
 
-  const headline = t => [count(t.seasons, 'season'), count(t.gp, 'game')].concat(t.titles ? count(t.titles, 'title') : []).join(' \u00b7 ') + ' ' + SINCE;
+  const headline = (t, first) => [count(t.seasons, 'season'), count(t.gp, 'game')].concat(t.titles ? count(t.titles, 'title') : []).join(' \u00b7 ')
+    + ' ' + since(first);
 
   const joinAnd = list => (list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]);
 
   /* list = [{year, note}], titles = how many the data counts ("Also" only when there is one). A title with a note
      (SuproLeague) is not from before the data, so it stands apart. */
-  function earlierText(list, titles) {
+  function earlierText(list, titles, first) {
     if (!list || !list.length) return '';
     const before = list.filter(e => !e.note).map(e => e.year), noted = list.filter(e => e.note).map(e => e.year + ' (' + e.note + ')');
     const parts = [];
-    if (before.length) parts.push(joinAnd(before) + ' (before ' + season(K.FIRST_BOX_SEASON) + ')');
+    if (before.length) parts.push(joinAnd(before) + ' (before ' + season(first ?? K.FIRST_BOX_SEASON) + ')');
     if (noted.length) parts.push(joinAnd(noted));
     return (titles === 0 ? 'Champions in ' : 'Also champions in ') + parts.join(', and in ');
   }
@@ -135,7 +141,7 @@
   /* The coaches of a season row. Before the play-by-play many games have no coach: they get an entry of their own (code and
      name null), so that the one known coach does not look like the season's. */
   function coachList(row) {
-    if (row.comp) return row.coaches;   // its data names no coaches
+    if (row.comp || K.isFiba(row.season)) return row.coaches;   // their data names no coaches
     const sum = key => row.coaches.reduce((n, c) => n + c[key], 0);
     const gp = row.gp - sum('gp');
     if (!(row.season < K.FIRST_PBP_SEASON && gp > 0)) return row.coaches;
@@ -234,7 +240,7 @@
     return STAGES.find(s => done.includes(s)) || null;
   }
 
-  function tiles(club) {
+  function tiles(club, first) {
     const t = club.totals, out = [];
     const four = !onlySeriesFinal(club.seasons.filter(r => FOUR.includes(r.reached)));
     out.push({ value: wl(t.w, t.l), label: 'Wins' + DASH + 'losses', small: t.gp ? pctTxt(t.w / t.gp) + ' won' : '' });
@@ -242,11 +248,11 @@
     if (t.ff) {
       out.push({ value: t.ff, label: t.ff === 1 ? 'Final Four' : 'Final Fours', small: '' },
         { value: t.finals, label: t.finals === 1 ? 'Final' : 'Finals', small: '' },
-        { value: t.titles, label: t.titles === 1 ? 'Title' : 'Titles', small: SINCE });
+        { value: t.titles, label: t.titles === 1 ? 'Title' : 'Titles', small: since(first) });
     } else {
       const best = bestFinish(club.seasons);
       const year = onlySeriesFinal(club.seasons.filter(r => r.reached === best)) ? K.SERIES_FINAL : null;
-      const comp = club.seasons.filter(r => r.reached === best).every(r => r.comp) ? K.SUPRO.comp : undefined;
+      const comp = allRoundOf16(club.seasons.filter(r => r.reached === best)) ? K.SUPRO.comp : undefined;
       if (best) out.push({ value: finishText(best, null, year, comp), label: 'Best finish', small: '', words: true });
     }
     return out;
@@ -323,6 +329,7 @@
     if (row.finish === 'stopped') out.push('The season was stopped early and never finished: no playoffs and no champion.');
     if (row.penalty) out.push(penaltyText(row, name));
     if (row.comp) out.push('The ' + K.SUPRO.name + '\u2019s statistics have no PIR, starters or coaches.');
+    if (K.isFiba(row.season)) out.push('FIBA\u2019s statistics have no PIR, starters or coaches.');
     return out;
   }
 
@@ -339,7 +346,8 @@
       const r = { code: p.code, name: p.name, gp: p.gp, gs: p.gs == null ? DASH : p.gs, shared: p.shared && p.impact != null, impact: signed(p.impact), wins: signed(p.wins) };
       // a figure nobody has stays a dash; `min_gp` = the games whose minutes are known, where not all are
       PER_GAME.forEach(k => {
-        const games = k === 'min' && p.min_gp != null ? p.min_gp : p.gp;
+        // `have` = the games that have the figure, where not all the player's games do
+        const games = p.have?.[k] ?? (k === 'min' && p.min_gp != null ? p.min_gp : p.gp);
         r[k] = fixed(games && p[k] != null ? p[k] / games : null);
       });
       ['fg2', 'fg3', 'ft'].forEach(k => { r[k] = fixed(p[k]); });
@@ -405,6 +413,7 @@
      (season_formats.FINAL_SERIES_ROUNDS). */
   const SERIES_ROUNDS = { r: [11, 13], qf: [14, 16], sf: [17, 21], final: [22, 26] };
   const SUPRO_ROUNDS = { r: [19, 21], qf: [22, 24] };     // season_formats.SUPRO_ROUNDS; it had a Final Four
+  const FIBA_ROUNDS = { r: [17, 19], qf: [20, 22] };      // season_formats.FIBA_ROUNDS_WITH_16; a Final Four too
 
   /* ids = the club's playoff series in playing order. A quarterfinal is all its playoff games, then come its Final Four games.
      comp: the season's competition, for the SuproLeague. */
@@ -413,7 +422,7 @@
     const byRound = ids.some(id => /^r\d$/.test(id));
     return ids.map(id => {
       const kind = id.replace(/\d$/, '');
-      const rounds = comp ? SUPRO_ROUNDS : byRound ? SERIES_ROUNDS : null;
+      const rounds = comp ? SUPRO_ROUNDS : !byRound ? null : K.isFiba(s) ? FIBA_ROUNDS : SERIES_ROUNDS;
       const series = rounds && rounds[kind] ? po.filter(x => x.round >= rounds[kind][0] && x.round <= rounds[kind][1])
         : !rounds && kind === 'qf' ? po : null;        // null: one game of the Final Four
       const g = series ? series[0] : ff[kind === 'sf' ? 0 : 1];
@@ -423,7 +432,7 @@
   }
 
   const api = {
-    SINCE, DEFAULT_SORT, LEADERS, SIENA_NOTE: K.SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
+    since, allRoundOf16, DEFAULT_SORT, LEADERS, SIENA_NOTE: K.SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     FOUR, finishText, coachFinishSeason, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
     leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };

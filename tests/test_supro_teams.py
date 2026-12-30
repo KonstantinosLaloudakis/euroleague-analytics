@@ -67,8 +67,9 @@ def test_five_new_clubs():
     index = {c['c']: c for c in _data('clubs', 'index.json')['clubs']}
     for code in NEW_CLUBS:
         club = _data('clubs', f'{code}.json')
-        assert [(r['season'], r['comp']) for r in club['seasons']] == [(S, 'S')], code
-        assert (index[code]['f'], index[code]['n']) == (S, 1)
+        # FIBA's seasons, before the data, can come first
+        assert [(r['season'], r.get('comp')) for r in club['seasons'] if r['season'] >= S] == [(S, 'S')], code
+        assert (index[code]['f'], index[code]['n']) == (club['seasons'][-1]['season'], len(club['seasons'])), code
 
 
 def test_a_supro_club_that_reached_the_quarterfinals_is_told_so():
@@ -98,7 +99,7 @@ def test_siena_has_no_team_figures():
 
 def test_a_pir_leader_counts_the_games_with_a_pir():
     club = _data('clubs', 'PAN.json')
-    mine = [p for r in club['seasons'] if not r.get('comp')
+    mine = [p for r in club['seasons'] if not r.get('comp') and r['season'] >= S      # FIBA's games have no PIR
             for p in _data('clubs', 'PAN', f"{r['season']}.json")['roster']]
     for leader in club['leaders']['pir']:
         assert leader['gp'] == sum(p['gp'] for p in mine if p['code'] == leader['code']), leader['name']
@@ -120,7 +121,7 @@ def test_season_page_2000s():
 
 def test_season_page_2000_is_the_euroleague():
     page = _data('season_pages', f'{S}.json')
-    assert page['champion'] == 'VIR' and 'comp' not in page and page['prev'] is None and page['next'] == S + 1
+    assert page['champion'] == 'VIR' and 'comp' not in page and page['prev'] == S - 1 and page['next'] == S + 1
 
 
 def test_series_file_2000s():

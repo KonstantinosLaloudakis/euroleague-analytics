@@ -23,6 +23,7 @@ FIBA_ROUND_OF_16 = range(1996, FIRST_BOX_SEASON)      # FIBA's seasons with a ro
 FIBA_ROUNDS = {'qf': range(15, 18)}
 FIBA_ROUNDS_WITH_16 = {'r16': range(17, 20), 'qf': range(20, 23)}
 FIBA_WINS = 2
+FIBA_RENAMED = FIBA_ROUND_OF_16[0]      # FIBA's European League was called the EuroLeague from this season on
 NO_QUARTERFINALS = (2001, 2002, 2003)       # the Top 16 group winners went to the Final Four
 NO_THIRD_PLACE = (2000, 2001)
 LAST_SURE_THIRD_PLACE = 2006     # later it was not always played (2025-26 had none)

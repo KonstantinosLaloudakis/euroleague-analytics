@@ -273,6 +273,8 @@ function gameTotalsNote(games) {
 }
 // FIBA's season pages are numbered in a row, as fiba_seasons.FIRST_EDITION.
 const FIBA_FIRST_EDITION = 2159;
+// The first season of a page's own rows (years): without FIBA's data it is the first one with box scores.
+function firstDataSeason(years) { return years && years.length ? Math.min(...years) : FIRST_BOX_SEASON; }
 function fibaCredit(season) {
     return '<p class="supro-note">' + FIBA_SPAN + ': statistics by <a href="' + FIBA_HISTORY
         + (FIBA_FIRST_EDITION + Number(season) - FIRST_FIBA_SEASON) + '" target="_blank" rel="noopener">FIBA</a></p>';
@@ -369,7 +371,7 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { FIRST_FIBA_SEASON, isFiba, lacksPir, FIBA_MARK, hasFibaSeason, totalsNote, gameTotalsNote, fibaCredit,
+    module.exports = { FIRST_FIBA_SEASON, isFiba, lacksPir, FIBA_MARK, hasFibaSeason, totalsNote, gameTotalsNote, fibaCredit, firstDataSeason, FIBA_TOTALS_NOTE,
         FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
         SUPRO, isSupro, seasonId, seasonName, SIENA_NOTE, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
         withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT };

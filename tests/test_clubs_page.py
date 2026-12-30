@@ -105,7 +105,7 @@ def test_every_club_has_a_name_and_a_logo():
     codes = {c["c"] for c in json.loads(_read(CLUBS / "index.json"))["clubs"]}
     assert codes - known == set()
     missing = sorted(c for c in codes if not (DOCS / "logos" / "64" / f"{c}.png").exists())
-    assert missing == ["IRA", "LEV", "LUL", "RAA", "UKS"]     # their codes are shown
+    assert missing == ["ANB", "DHE", "FCP", "GKI", "IRA", "LEV", "LUL", "PBR", "RAA", "SMR", "UKS"]     # their codes are shown
 
 
 def test_opponent_column_is_as_wide_as_its_longest_word():

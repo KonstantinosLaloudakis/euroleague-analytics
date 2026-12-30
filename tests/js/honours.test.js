@@ -121,11 +121,13 @@ test('Careers: chips in the hero, linked to their tabs and the season pages', as
 });
 
 test('Careers, real files: the line for players from before our data, none for a young one', async () => {
-  for (const code of ['ADI', 'BEZ', 'ADG', 'JKO', '005929']) {
+  const early = new Set(require('./page-harness.js').json('awards/index.json').early);
+  assert.ok(early.size && !early.has('005929') && !early.has('ADI'));     // Navarro's whole career is in the data now
+  for (const code of [[...early][0], 'ADI', '005929']) {
     const p = await open(PLAYER, '?code=' + code, noExtras(code));
     assert.equal(p.el('hero-honours').hidden, false, code);
-    assert.equal(p.el('hero-since').hidden, code === '005929', code);
-    assert.equal(p.el('hero-since').textContent, code === '005929' ? '' : 'Awards since 2004-05, titles since 2000-01', code);
+    assert.equal(p.el('hero-since').hidden, !early.has(code), code);
+    assert.equal(p.el('hero-since').textContent, early.has(code) ? 'Awards since 2004-05, titles since 1991-92' : '', code);
     assert.deepEqual(p.errors, [], code);
   }
 });

@@ -168,12 +168,12 @@ test('the SuproLeague\'s season and series pages credit FIBA, the EuroLeague\'s 
 
 test('the list subtitles name the SuproLeague where the lists have it', async () => {
   const sub = async (run, q, el, files) => (await run(q, files)).el(el).textContent;
-  assert.equal(await sub(seasons, '', 'sn-sub'), 'Every EuroLeague season since 2000-01, and the 2000-01 SuproLeague');
-  assert.equal(await sub(series, '?season=2000s', 'sr-sub'), 'Every EuroLeague playoff series since 2000-01, and those of the 2000-01 SuproLeague');
-  assert.equal(await sub(clubs, '', 'cl-sub'), 'Every EuroLeague club since 2000-01, and every club of the 2000-01 SuproLeague');
-  assert.equal(await sub(seasons, '', 'sn-sub', without('season_pages/index.json')), 'Every EuroLeague season since 2000-01');
-  assert.equal(await sub(series, '', 'sr-sub', without('series/index.json')), 'Every EuroLeague playoff series since 2000-01');
-  assert.equal(await sub(clubs, '', 'cl-sub', without('clubs/index.json')), 'Every EuroLeague club since 2000-01');
+  assert.equal(await sub(seasons, '', 'sn-sub'), 'Every EuroLeague season since 1991-92, and the 2000-01 SuproLeague');
+  assert.equal(await sub(series, '?season=2000s', 'sr-sub'), 'Every EuroLeague playoff series since 1991-92, and those of the 2000-01 SuproLeague');
+  assert.equal(await sub(clubs, '', 'cl-sub'), 'Every EuroLeague club since 1991-92, and every club of the 2000-01 SuproLeague');
+  assert.equal(await sub(seasons, '', 'sn-sub', without('season_pages/index.json')), 'Every EuroLeague season since 1991-92');
+  assert.equal(await sub(series, '', 'sr-sub', without('series/index.json')), 'Every EuroLeague playoff series since 1991-92');
+  assert.equal(await sub(clubs, '', 'cl-sub', without('clubs/index.json')), 'Every EuroLeague club since 1991-92');
 });
 
 test('the old notes on the split link to the SuproLeague\'s season, and are plain text without it', async () => {

@@ -7,7 +7,7 @@ import pytest
 import club_story
 import clubs
 import coaches
-from season_config import COMPLETED_SEASONS, CURRENT_SEASON
+from season_config import COMPLETED_SEASONS, CURRENT_SEASON, FIRST_FIBA_SEASON, season_label
 from tests.test_clubs import CACHE, ROOT, real  # noqa: F401  (`real` is a fixture)
 
 NOW = 2026      # the season in progress in the made-up clubs
@@ -652,7 +652,7 @@ def test_every_real_story_is_clean(real, stories):  # noqa: F811
             assert not re.sub(r'\{t:[A-Z]{3}\}|\{[pc]:\w+\}|\{s:\d{4}\}', '', text).count('{'), (t, text)
             said += set(re.findall(r'\{s:(\d+)\}', text))
             if re.search(r'\b(only Final Four|anyone else|furthest|Final Fours|gone past|among the last four \w+ times)\b', text):
-                assert 'since 2000-01' in text.lower(), (t, text)
+                assert f'since {season_label(FIRST_FIBA_SEASON)}' in text.lower(), (t, text)
         played = {str(r['season']) for r in real[2][t]}
         assert set(said) <= played and all(said.count(s) <= 2 for s in said), t
 

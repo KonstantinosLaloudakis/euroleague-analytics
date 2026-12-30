@@ -254,11 +254,11 @@ test('a current season without games: not in the list, and its address says so',
 });
 
 test('a bad address: a message with a way back, no request for a season file, nothing echoed', async () => {
-  for (const q of ['?season=2012-13', '?season=1999', '?season=%3Cscript%3E']) {
+  for (const q of ['?season=2012-13', '?season=1989', '?season=%3Cscript%3E']) {
     const p = await open(q);
     assert.equal(p.title, 'Season not found', q);
     assert.match(p.body, /We don’t have this season[\s\S]*href="seasons\.html"/);
-    assert.doesNotMatch(p.body, /<script|1999|2012-13/);
+    assert.doesNotMatch(p.body, /<script|1989|2012-13/);
     assert.deepEqual(p.asked.filter(f => /^season_pages\/\d/.test(f)), []);
     assert.deepEqual(p.errors, []);
   }

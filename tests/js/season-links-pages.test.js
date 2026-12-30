@@ -20,7 +20,7 @@ test('a team-season header links to its season', async () => {
   assert.deepEqual(linked(p.el('cl-season').innerHTML), [2012]);
   assert.match(p.el('cl-season').innerHTML, /2012-13 season/);
   assert.deepEqual(p.errors, []);
-  for (const q of ['', '?team=OLY', '?team=OLY&season=1999']) assert.equal((await clubs(q)).el('cl-season').hidden, true, q);
+  for (const q of ['', '?team=OLY', '?team=OLY&season=1989']) assert.equal((await clubs(q)).el('cl-season').hidden, true, q);
 });
 
 test('a team-season page is the same without the list of seasons', async () => {

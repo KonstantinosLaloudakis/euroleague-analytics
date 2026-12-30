@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 import pandas as pd
 
 import clubs
+import fiba_seasons
 import season_formats
 import series_history
 import suproleague
@@ -108,13 +109,24 @@ def playoffs(series, playin):
     return sorted(out, key=lambda r: (ROUNDS.index(r['round']), r['id'] or ''))
 
 
-def notes(season, rows, forfeits=(), comp=None):
+def notes(season, rows, forfeits=(), comp=None, no_box=None):
     """What the page has to explain: {'key': 'stopped'}, {'key': 'annulled', 'teams'} (expelled clubs),
     {'key': 'penalty', 'team', 'wins'} (wins the league took off), {'key': 'forfeit', 'games'} (games not played,
     [{gamecode, home, away, score}]; they are in the standings only) and {'key': 'split_europe'}.
 
     comp = 'S': the SuproLeague's page has {'key': 'supro_missing'} (no PIR, starters or coaches in its data) and
-    {'key': 'no_team_figures', 'teams'} (`suproleague.NO_TEAM_FIGURES`) instead."""
+    {'key': 'no_team_figures', 'teams'} (`suproleague.NO_TEAM_FIGURES`) instead.
+
+    A page of FIBA's seasons has {'key': 'fiba', 'renamed'} (the season from which the competition was called the
+    EuroLeague), {'key': 'fiba_missing'}, {'key': 'incomplete', 'team', 'why'} per club with a missing log
+    (`fiba_seasons.INCOMPLETE`), {'key': 'no_box', 'team', 'games'} (`no_box` = (club, games of it without a box score))
+    and {'key': 'two_stages'} where the tables count two group stages."""
+    if season in FIBA_SEASONS and not comp:
+        return ([{'key': 'fiba', 'renamed': season_formats.FIBA_RENAMED}, {'key': 'fiba_missing'}]
+                + [{'key': 'incomplete', 'team': team, 'why': why}
+                   for (s, team), why in sorted(fiba_seasons.INCOMPLETE.items()) if s == season]
+                + ([{'key': 'no_box', 'team': no_box[0], 'games': no_box[1]}] if no_box else [])
+                + ([{'key': 'two_stages'}] if season in season_formats.FIBA_ROUND_OF_16 else []))
     if comp:
         gaps = sorted(r['code'] for r in teams(season, rows) if r['code'] in suproleague.NO_TEAM_FIGURES)
         return [{'key': 'supro_missing'}] + ([{'key': 'no_team_figures', 'teams': gaps}] if gaps else [])

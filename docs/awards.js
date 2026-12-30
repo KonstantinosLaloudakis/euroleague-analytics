@@ -152,6 +152,7 @@ function mostTab() {
   const two = Object.values(aw.index.titles).some(won => won.some(t => t[2]));     // two champions in one season
   return '<p class="cl-lead">Awards since ' + C.season(aw.index.first) + ', titles since ' + C.season(aw.index.numbers_from)
     + '. Total counts both. A title counts for a player whose last ' + (two ? 'EuroLeague or SuproLeague' : 'EuroLeague') + ' club that season was the champion and who played for it.'
+    + (aw.index.numbers_from < FIRST_BOX_SEASON ? ' ' + FIBA_TOTALS_NOTE : '')
     + (two ? ' In ' + C.season(SUPRO.season) + ' Virtus Bologna won the EuroLeague and Maccabi the SuproLeague, and both titles count.' : '') + '</p>'
     + table(head, body, 'aw-most', 2)
     + (!aw.all && players.length > MOST_SHOWN ? '<button type="button" class="cl-btn aw-showall" data-all="1">Show all ' + players.length + '</button>' : '');

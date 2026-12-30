@@ -83,7 +83,8 @@
     return ' <span class="hub-hook-count">' + num(value - gap) + ' / ' + num(value) + '</span>';
   }
 
-  function milestonesCard(ms, deps) {
+  /* `since`: the first season of the totals, when it is before the first one with box scores. */
+  function milestonesCard(ms, deps, since) {
     const line = m => logoHtml(deps, m.team) + ' ' + deps.playerLink(m.name, deps.short(m.name), { code: m.player_id }) +
       ' ' + ach(milestoneText(m)) + (m.kind === 'reached' ? '' : countSpan(m));
     const list = (ms || []).filter(m => milestoneText(m)).slice(0, MAX_LINES);
@@ -93,7 +94,7 @@
     let body = '';
     if (reached.length) body += '<div class="hub-hook-sub">Reached</div>' + lines(reached.map(line));
     if (upcoming.length) body += '<div class="hub-hook-sub">Coming up</div>' + lines(upcoming.map(line));
-    return card('Milestones', body, SITE + ' · since ' + K.seasonLabel(K.FIRST_BOX_SEASON));
+    return card('Milestones', body, SITE + ' · since ' + K.seasonLabel(since ?? K.FIRST_BOX_SEASON));
   }
 
   function streaksCard(ss, deps) {
@@ -120,8 +121,8 @@
     const items = (day.games || []).slice(0, MAX_GAMES).map(g =>
       '<span class="hub-hook-year">' + escapeHtml(g.year) + '</span> ' +
       deps.playerLink(g.name, deps.short(g.name), { code: g.player_id }) + ' ' +
-      '<strong class="hub-hook-stat">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb) + ' reb ' +
-      escapeHtml(g.ast) + ' ast</strong> · ' +
+      '<strong class="hub-hook-stat">' + escapeHtml(g.pts) + ' pts ' + escapeHtml(g.reb ?? '–') + ' reb ' +
+      escapeHtml(g.ast ?? '–') + ' ast</strong> · ' +
       match(g) + (g.comp ? ' · SuproLeague' : ''));
     const bds = day.birthdays || [];
     if (bds.length) {
@@ -144,7 +145,7 @@
 
   function renderHubHooks(hooks, day, deps) {
     const h = hooks || {};
-    const cards = milestonesCard(h.milestones, deps) + streaksCard(h.streaks, deps) + dayCard(day, deps);
+    const cards = milestonesCard(h.milestones, deps, h.since) + streaksCard(h.streaks, deps) + dayCard(day, deps);
     if (!cards) return '';
     return '<div class="hub-section-head"><h2>' + headingText(h) + '</h2></div><div class="hub-hooks-grid">' + cards + '</div>';
   }

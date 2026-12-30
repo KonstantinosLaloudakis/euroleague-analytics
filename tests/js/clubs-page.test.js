@@ -33,7 +33,7 @@ test('an unknown club: a message with a way back, and no request for its file', 
 });
 
 test('a mistyped season or one the club did not play: a message with a way back, and no request for its file', async () => {
-  for (const q of ['?team=OLY&season=2012-13', '?team=OLY&season=1999', '?team=ORL&season=2012']) {
+  for (const q of ['?team=OLY&season=2012-13', '?team=OLY&season=1989', '?team=ORL&season=2012']) {
     const p = await open(q);
     assert.equal(p.sub, 'Season not found', q);
     assert.match(p.body, /We don’t have this season/);
@@ -101,11 +101,13 @@ test('games without a known coach are explained on the club and the season page,
   for (const q of ['?team=ROA', '?team=ROA&season=2007']) assert.ok((await open(q)).body.includes(note), q);
   for (const q of ['?team=OLY&season=2012', '?team=CSK&season=2021']) assert.doesNotMatch((await open(q)).body, /not known/, q);
   // a club still playing can have a game without a coach any day, so its total is set here
-  const c = json('clubs/OLY.json'), known = c.coaches.reduce((n, x) => n + x.gp, 0);
+  // FIBA's seasons name no coaches, and their games are not among the unknown ones
+  const c = json('clubs/OLY.json'), unnamed = c.seasons.filter(r => r.season < 2000).reduce((n, r) => n + r.gp, 0);
+  const known = c.coaches.reduce((n, x) => n + x.gp, 0) + unnamed;
   c.totals.gp = known;
   assert.doesNotMatch((await open('?team=OLY', { 'clubs/OLY.json': c })).body, /not known/);
   c.totals.gp = known + 2;
-  assert.ok((await open('?team=OLY', { 'clubs/OLY.json': c })).body.includes('The coach of 2 of the club’s ' + (known + 2) + ' games is not known'));
+  assert.ok((await open('?team=OLY', { 'clubs/OLY.json': c })).body.includes('The coach of 2 of the club’s ' + (known - unnamed + 2) + ' games is not known'));
 });
 
 /* ── Team-season page ─────────────────────────────────────────── */

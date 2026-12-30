@@ -1,7 +1,8 @@
 """Build the playoff series of every season for the Series page.
 
 Reads:  data_cache/player_games_{S}.csv; docs/data/archive/{S}/dashboard.json (only whether it exists);
-        data_cache/suproleague/ (the second competition of 2000-01, when the folder is there)
+        data_cache/suproleague/ (the second competition of 2000-01, when the folder is there);
+        data_cache/fiba/ (FIBA's seasons before 2000-01, when the folder is there)
 Writes: docs/data/series/{S}.json, {S}s.json and docs/data/series/index.json (`suproleague` = the row of {S}s.json)
 
   python build_series.py [--cache-dir D] [--archive-dir D] [--out D]
@@ -18,11 +19,12 @@ import sys
 
 import pandas as pd
 
+import fiba_seasons
 import player_games
 import series_history
 import suproleague
 from build_onoff import write_if_changed
-from season_config import BOX_SEASONS, CURRENT_SEASON
+from season_config import BOX_SEASONS, CURRENT_SEASON, FIBA_SEASONS
 
 OUT_DIR = os.path.join('docs', 'data', 'series')
 ARCHIVE_DIR = os.path.join('docs', 'data', 'archive')
@@ -71,6 +73,21 @@ def load_supro(cache_dir):
     return None if pg is None else series_history.season_series(pg, True, comp=suproleague.COMP)
 
 
+def load_fiba_series(cache_dir):
+    """{season: {slot: series}} of FIBA's seasons, {} without its folder."""
+    # with the games without any player: they are among the earlier meetings of a series
+    rows = fiba_seasons.load(cache_dir, usecols=series_history.USECOLS, placeholders=True)
+    if rows is None:
+        return {}
+    out = {}
+    for s, g in rows.groupby('season'):
+        try:
+            out[int(s)] = series_history.season_series(g, True)
+        except ValueError as e:
+            raise ValueError(f'{s}: {e}') from e
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--cache-dir', default='data_cache')
@@ -85,6 +102,7 @@ def main(argv=None):
             else:
                 seasons[s] = load_season(s, args.cache_dir, complete=True)
         supro = load_supro(args.cache_dir)
+        seasons.update(load_fiba_series(args.cache_dir))
     except ValueError as e:
         print(f'build_series: {e}; nothing written', file=sys.stderr)
         return 1
@@ -97,6 +115,10 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     changed = sum(write_if_changed(os.path.join(args.out, f'{s}.json'), {'season': s, 'series': series})
                   for s, series in seasons.items() if series)
+    for s in FIBA_SEASONS:          # of a build that had the folder
+        path = os.path.join(args.out, f'{s}.json')
+        if s not in seasons and os.path.exists(path):
+            os.remove(path)
     index = {'seasons': rows}
     supro_path = os.path.join(args.out, f'{suproleague.PAGE_ID}.json')
     if supro:

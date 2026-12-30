@@ -410,7 +410,7 @@ def _return(club):
     rows = club['rows'][::-1]
     gaps = [(b['season'] - a['season'] - 1, b['season'], b) for a, b in zip(rows, rows[1:])]
     # "returned to the EuroLeague" needs a season in it before the absence
-    gaps = [g for g in gaps if not all(x.get('comp') for x in rows if x['season'] < g[1])]
+    gaps = [g for g in gaps if not g[2].get('comp') and not all(x.get('comp') for x in rows if x['season'] < g[1])]
     away, season, r = max(gaps, key=lambda g: g[:2], default=(0, None, None))
     if away < MIN_AWAY or (len(rows) == 2 and season != club['current']):     # those two are already listed
         return

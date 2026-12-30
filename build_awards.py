@@ -1,7 +1,7 @@
 """Build the Awards files: every winner (awards_history.py), the players' titles and our numbers beside each winner.
 
 Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache/coach_people.json,
-        data_cache/birth_dates.json, docs/data/impact/{S}.json, schedule_{S}.json, data_cache/suproleague/
+        data_cache/birth_dates.json, docs/data/impact/{S}.json, schedule_{S}.json, data_cache/suproleague/, data_cache/fiba/
 Writes: docs/data/awards/index.json, docs/data/awards/details.json
 
   python build_awards.py [--cache-dir D] [--data-dir D] [--out D]
@@ -14,7 +14,7 @@ A missing impact file or birth-date file only gives a warning.
 index.json: `rows` = every winner, newest season first (`n` = name: "LAST, FIRST" for a player, "First Last" for a coach as
 on the coach pages; `c` = code or null; `t` = club code, or its name; `one` = named by one source only), `rs_trophy` =
 the first season whose Top Scorer counts the regular season only, `titles` =
-{player: [[season, club]]} from `numbers_from` on, a SuproLeague title as [season, club, 'S'], `names` = theirs, `early` = the players with awards or titles who were
+{player: [[season, club]]} from `numbers_from` (the first season there is) on, a SuproLeague title as [season, club, 'S'], `names` = theirs, `early` = the players with awards or titles who were
 old enough to have played before `numbers_from` (or have no birth date): their lists here may not be their whole career.
 details.json: per season with numbers, `lists` (the best five of each) and `win` = {award: [numbers]} in the order of the
 rows of `index.json`; a value is [number, place or null] and is left out when we have none. Seasons before play-by-play
@@ -31,9 +31,10 @@ import clubs
 import coach_pages
 import coaches
 import fetch_birth_dates
+import fiba_seasons
 import seasons
 import suproleague
-from page_data import DATA_DIR, load_games, load_impact, load_supro, write_files
+from page_data import DATA_DIR, load_fiba, load_games, load_impact, load_supro, write_files
 from season_config import BOX_SEASONS, CURRENT_SEASON
 
 
@@ -106,10 +107,22 @@ def build(pg, codes, schedule, cache_dir, data_dir):
             impact = load_impact(s, data_dir, ('code', 'rapm', 'drapm', 'q', 'gp'), ('rapm', 'drapm')) or None
             details[str(s)] = season_details(s, pg[pg['season'] == s], [w for w in winners if w[0] == s], born, impact, names,
                                              {t: r for t, rs in team_rows.items() for r in rs if r['season'] == s})
-    index = {'first': awards_history.FIRST, 'numbers_from': BOX_SEASONS[0],
+    first, early_born = BOX_SEASONS[0], born
+    fiba = load_fiba(cache_dir, clubs.USECOLS)
+    if fiba:        # the champions of FIBA's seasons
+        fpg, ftg, _ = fiba
+        won = {int(s): seasons.final(int(s), fpg, ftg)['winner'] for s in ftg['season'].unique()}
+        for code, found in awards.titles(fpg, won).items():
+            titles[code] = sorted(found + titles.get(code, []), key=lambda t: t[0])
+        names = {**clubs.player_names(fpg, set(fpg['player_id'])), **names}
+        first = min(won)
+        if born:    # only for `early`: the numbers beside the winners stay as they are
+            people = fiba_seasons.people(cache_dir)
+            early_born = {**{c: p['born'] for c, p in people.items() if p['born']}, **born}
+    index = {'first': awards_history.FIRST, 'numbers_from': first,
              'not_awarded': sorted(awards_history.NOT_AWARDED), 'rs_trophy': awards.RS_TROPHY, 'rows': rows, 'titles': titles,
              'names': {c: names[c] for c in titles},
-             'early': awards.early({r['c'] for r in rows if r['c'] and r['a'] != 'coach'} | set(titles), born, BOX_SEASONS[0])}
+             'early': awards.early({r['c'] for r in rows if r['c'] and r['a'] != 'coach'} | set(titles), early_born, first)}
     return {'index.json': index, 'details.json': details}
 
 

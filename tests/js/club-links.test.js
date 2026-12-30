@@ -107,7 +107,7 @@ test('Careers: each season links its club, a season with two clubs links both', 
 });
 
 test('Careers: no link to a page that does not exist, the name stays', async () => {
-  const html = await careerTable([[2016, 'ORL', 'Orleans'], [1999, 'OLY', 'Olympiacos'], [2012, 'XXX', 'Unknown Club'], [2012, 'XXX;OLY', 'Unknown Club;Olympiacos'], [2012, null, null]]);
+  const html = await careerTable([[2016, 'ORL', 'Orleans'], [1989, 'OLY', 'Olympiacos'], [2012, 'XXX', 'Unknown Club'], [2012, 'XXX;OLY', 'Unknown Club;Olympiacos'], [2012, null, null]]);
   assert.deepEqual(hrefs(html), ['clubs.html?team=OLY&season=2012']);
   assert.match(html, /<td>Orleans<\/td>/);
   assert.equal(html.match(/Unknown Club/g).length, 2);
