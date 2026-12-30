@@ -66,10 +66,15 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   Shot Quality lists close twos, long twos, corner threes or other threes, a season or careers: who made the most and who
   is most accurate against the league, with the luck range. `shot_zones.py` / `build_shot_quality.py` write
   `docs/data/shots/zones/`. Design: `superpowers/specs/2026-12-29-zone-leaders-design.md`.
+- **The 1990s, 1991-92 to 1999-2000** (2026-12-30, built on the branch `feat/nineties`, merge to come; not published):
+  FIBA's nine seasons (1,523 games, 58 clubs) in careers, records, Game Highs, the Game Finder, Compare, search, clubs,
+  season and series pages, awards' titles, head-to-head and the hub, marked "FIBA"; About section, credit, and a build
+  that works without `data_cache/fiba/`. Coaches, Greatest Teams and How the Game Changed stay as they are.
+  Spec: `superpowers/specs/2026-12-30-nineties-design.md`.
 - **The SuproLeague of 2000-01** (2026-12-29, published): the season's second top
   competition from FIBA's history pages (213 games, 20 clubs) in careers, records, the Game Finder, clubs, a season
   page and playoffs of its own, awards and head-to-head, always marked. 1991-92 to 1999-2000 from the same source
-  stays a later idea. Spec: `superpowers/specs/2026-12-29-suproleague-design.md`.
+  was built on `feat/nineties` (above). Spec: `superpowers/specs/2026-12-29-suproleague-design.md`.
 - **Game Highs back to 2000-01** (2026-12-29, published): the Game Highs tab of
   All-Time Records ranks the official box scores of every season since 2000-01, with new Steals and Blocks cards.
   `game_highs.py` / `build_game_highs.py` write `docs/data/current/game_highs.json`.

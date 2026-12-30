@@ -185,7 +185,7 @@ def test_about_has_the_clubs_entry_and_section():
     entry = next(line for line in html.splitlines() if ">Clubs</span>" in line)
     assert 'href="clubs.html"' in entry and 'href="#clubs"' in entry
     assert "former clubs" in next(line for line in html.splitlines() if "Menus &amp; Search" in line)
-    for text in ("Rating", "home court", "Best seasons", "2019-20", "2021-22", "Coaches", "Careers", "Player totals", "since 2000-01", "Wikipedia"):
+    for text in ("Rating", "home court", "Best seasons", "2019-20", "2021-22", "Coaches", "Careers", "Player totals", "since 1991-92", "Wikipedia"):
         assert text in sec, text
     assert not re.search(rf"\b{season_config.CURRENT_SEASON}\b|{season_config.season_label(season_config.CURRENT_SEASON)}", sec)
 
@@ -211,7 +211,8 @@ def test_about_facts_match_the_code():
     assert f"{['', 'one', 'two', 'three', 'four'][clubs.MIN_RANKED]} or more" in sec
     # the same split of the sources as in club_history.py
     assert "2000-01 to 2006-07" in club_history.__doc__ and "Wikipedia" in club_history.__doc__
-    assert "2000-01 to 2006-07" in sec and club_history.NOTES[("TEL", 2000)] in sec
+    # About counts FIBA's titles from the games too
+    assert "1991-92 to 2006-07" in sec and club_history.NOTES[("TEL", 2000)] in sec
 
 
 def test_claude_md_documents_the_clubs():

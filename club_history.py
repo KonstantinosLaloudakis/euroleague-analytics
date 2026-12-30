@@ -2,7 +2,8 @@
 
 Source: Wikipedia's "EuroLeague Championship Game", list of title holders (no second independent source could be opened).
 Only clubs that also played since 2007-08 are listed. The titles of 2000-01 to 2006-07 are counted from the box scores
-(they agree with the `winner` of each season in the league's own API).
+(they agree with the `winner` of each season in the league's own API). With FIBA's data (`data_cache/fiba/`) those of
+1991-92 to 1999-2000 are counted from the games as well, and the entries for them here are left out.
 
 In 2000-01 two competitions crowned a champion: Virtus Bologna won the EuroLeague, counted from the box scores, and
 Maccabi the FIBA SuproLeague, which is listed here and marked.

@@ -48,7 +48,7 @@ test('the text above the cards', async () => {
   const w = (await records()).global;
   for (const d of [file(KEYS), json('current/game_highs.json')]) {
     const text = /<span class="filter-legend">(.*?)<\/span>/.exec(w.renderHighs(d))[1].replace(/&nbsp;/g, ' ').replace(/ +/g, ' ');
-    assert.equal(text, `Single-game bests from the official box scores · ${d.games_scanned.toLocaleString()} games since ${seasonLabel(d.seasons[0])} · click a game for its replay (from 2007-08)`);
+    assert.equal(text, `Single-game bests from the box scores · ${d.games_scanned.toLocaleString()} games since ${seasonLabel(d.seasons[0])} · click a game for its replay (from 2007-08)`);
   }
 });
 

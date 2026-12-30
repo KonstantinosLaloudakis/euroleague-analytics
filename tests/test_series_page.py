@@ -36,7 +36,7 @@ def test_page_never_parses_dates_or_matches_recaps_by_hand():
 
 
 def test_playoffs_page_links_the_history():
-    assert re.search(r'<a href="series\.html">Every playoff series since 2000-01', _read(DOCS / "playoffs.html"))
+    assert re.search(r'<a href="series\.html">Every playoff series since 1991-92', _read(DOCS / "playoffs.html"))
 
 
 def test_recap_cards_link_their_series_without_nested_links():

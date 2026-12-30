@@ -50,6 +50,9 @@ scrolls sideways, no script errors. Items 39-46 are done, see "Done".
 
 ## Done
 
+- **The 1990s** (2026-12-30, built on the branch `feat/nineties`, merge to come; not published): 1991-92 to 1999-2000 on
+  every history page that has them, "since 1991-92" in the texts, footers and preview image, a section on About.
+  Spec: `superpowers/specs/2026-12-30-nineties-design.md`.
 - **Shortcuts on long pages, item 46** (2026-12-27, `feat/page-shortcuts`): Careers has a row of links to its cards (`career-jumps.js`), "Back to
   shortcuts" under the last three and ten opponents before "Show all"; About's contents are in six groups, folded on phones, with the
   sections in the same order and each entry of Dashboard Pages folded under its name. Seasons and Shot Quality are as long and have no row yet.

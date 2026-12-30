@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-EuroLeague basketball statistics, every season since 2000-01 (play-by-play since 2007-08). Python scripts download data, compute metrics and write JSON; a vanilla JS site in `docs/` (GitHub Pages, no build step) reads it.
+EuroLeague basketball statistics, every season since 1991-92 (play-by-play since 2007-08; 1991-92 to 1999-2000 from FIBA). Python scripts download data, compute metrics and write JSON; a vanilla JS site in `docs/` (GitHub Pages, no build step) reads it.
 
 ## Reference
 
@@ -36,6 +36,7 @@ node --test tests/js/*.test.js
 
 - Root: live scripts and the inputs the pipeline reads there. No chart, one-off script or result belongs in it (`tests/test_repo_layout.py`).
 - `data/`: shots (`shot_data_{S}_{S}.csv`), one copy. `data_cache/`: play-by-play, box scores and the other fetched sources.
+- `data_cache/fiba/`: FIBA's seasons 1991-92 to 1999-2000, fetched once by hand and read only through `fiba_seasons.py`; the site builds without the folder.
 - `data_cache/suproleague/`: FIBA's SuproLeague of 2000-01, a second competition of that season (game codes above 1000, `comp: 'S'` in JSON), fetched once by hand and read only through `suproleague.py`.
 - `outputs/rounds/`: every output of a round, through `round_files.py` (`round_path` to read, `round_out` to write). The refresh workflow commits it.
 - `docs/`: the published site. Notes go to `superpowers/` (`specs/`, `plans/`, `reports/`, `reference/`), never to `docs/`.
@@ -43,7 +44,7 @@ node --test tests/js/*.test.js
 
 ## Rules for the pipeline
 
-- **Season:** a season is its starting year (2026 = 2026-27). Take it from `season_config.py` (`CURRENT_SEASON`, `season_label()`, `season_code()`, and two lists: `ALL_SEASONS`/`COMPLETED_SEASONS` = with play-by-play, from 2007-08; `BOX_SEASONS`/`COMPLETED_BOX_SEASONS` = with box scores, from 2000-01, only for the history pages that say so); a year written in a script fails `tests/test_no_hardcoded_season.py`. `EUROLEAGUE_SEASON` overrides it for one run.
+- **Season:** a season is its starting year (2026 = 2026-27). Take it from `season_config.py` (`CURRENT_SEASON`, `season_label()`, `season_code()`, and three lists: `ALL_SEASONS`/`COMPLETED_SEASONS` = with play-by-play, from 2007-08; `BOX_SEASONS`/`COMPLETED_BOX_SEASONS` = with box scores, from 2000-01, only for the history pages that say so; `FIBA_SEASONS` = 1991-92 to 1999-2000, only for the history pages that take them by name); a year written in a script fails `tests/test_no_hardcoded_season.py`. `EUROLEAGUE_SEASON` overrides it for one run.
 - **Round:** outputs carry the round (`adjusted_ratings_R34.json`), taken from `max(GP)` in `mvp_standings_derived.json` and passed as `EUROLEAGUE_ROUND_SUFFIX`.
 - **Export:** `export_dashboard_data.py` writes `docs/data/current/dashboard.json`, which most pages read; a new current-season metric goes in there. Chart helpers are in `chart_utils.py`.
 - **CI caches:** the path list of a cache step is part of the cache's identity. Changing it mid-season makes a run fetch the whole season again.

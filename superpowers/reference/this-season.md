@@ -12,11 +12,11 @@ Files in `docs/data/current/`, and what becomes of them after the season.
 
 ## Milestones and On this day
 
-`docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py` from every box score since 2000-01 (career totals too); a game before 2007-08 has no Replay link (`hasReplay`). SuproLeague games count; an On this day game of it has `comp` and `pir: null` and is ordered by points
+`docs/data/current/round_hooks.json` — Season Hub milestones (reached last round, coming up) and active streaks; `docs/data/current/on_this_day.json` — per calendar day, best past performances and birthdays. Both written by `build_round_hooks.py` from every box score since 1991-92 (career totals too, FIBA's seasons from `fiba_seasons.with_rows`; `round_hooks.json` has `since` with the games, none without); a game before 2007-08 has no Replay link (`hasReplay`). SuproLeague games count; an On this day game of it has `comp` and `pir: null` and is ordered by points, and so is a FIBA game, without `comp`
 
 ## Rivalry Notes
 
-`docs/data/current/rivalry_notes.json` — Rivalry Notes for every pair of current teams, written by `build_rivalry_notes.py`; rules in `rivalry_notes.py`. Counts every box score since 2000-01 (`BOX_SEASONS`; Ulker is `UKS`, not Fenerbahce; forfeits are no meeting). A player whose games reach 2000-01 gets no "first" or new-high fact. SuproLeague meetings count: a pair with some has `supro` (how many) and, when the last one is such, `last.comp`; a fact names the competitions of the games it speaks of, and never cites a SuproLeague win as a EuroLeague one (`_win_since`)
+`docs/data/current/rivalry_notes.json` — Rivalry Notes for every pair of current teams, written by `build_rivalry_notes.py`; rules in `rivalry_notes.py`. Counts every box score since 1991-92 (`BOX_SEASONS` and, with `fiba_seasons.with_rows`, FIBA's; `rivalry_notes.data_from` gives the year the sentences say; a player's facts cannot see the logs of `fiba_seasons.INCOMPLETE`, only team three-point claims are guarded; Ulker is `UKS`, not Fenerbahce; forfeits are no meeting). A player whose games reach the first season of the data gets no "first" or new-high fact. SuproLeague meetings count: a pair with some has `supro` (how many) and, when the last one is such, `last.comp`; a fact names the competitions of the games it speaks of, and never cites a SuproLeague win as a EuroLeague one (`_win_since`)
 
 ## Highlights
 
@@ -32,7 +32,7 @@ Files in `docs/data/current/`, and what becomes of them after the season.
 
 ## Search index
 
-`docs/data/current/search_index.json` — Nav search index (players since 2000-01 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
+`docs/data/current/search_index.json` — Nav search index (players since 1991-92 + current teams), written by `fetch_player_career_stats.py`, then rewritten by `build_player_pages.py` (box-score players added); the same script also rewrites `player_career_stats.json` and `player_index.json` (box-score season rows and box-only players) after `fetch_player_career_stats.py`
 
 ## Archive
 

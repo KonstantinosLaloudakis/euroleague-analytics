@@ -271,7 +271,7 @@ def main():
         )))
         # From the box scores, not the play-by-play: the daily replay workflow lacks those of the season being played.
         results.append(('Game Highs', run_step(
-            'Ranking the best single games since 2000-01',
+            'Ranking the best single games since 1991-92',
             'build_game_highs.py'
         )))
         # After the club pages and the game records, which write pace.json. The daily replay workflow rewrites pace.json later,

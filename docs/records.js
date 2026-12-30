@@ -289,7 +289,7 @@ function renderHighs(d) {
     if (d.error) return errorMsg('game-high');
     const cards = HIGH_CARDS.filter(c => d[c.key]);   // a cached file may lack the newer lists
     const note = c => c.since ? sinceNote(c.since, d.seasons && d.seasons[0]) : '';
-    return legend(`Single-game bests from the official box scores &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay (from ${seasonLabel(FIRST_PBP_SEASON)})`) +
+    return legend(`Single-game bests from the box scores &nbsp;·&nbsp; ${d.games_scanned.toLocaleString()} games since ${sinceLabel(d)} &nbsp;·&nbsp; click a game for its replay (from ${seasonLabel(FIRST_PBP_SEASON)})`) +
         `<div class="records-grid game-grid">${cards.map(c => renderHighCard(d[c.key], c, d.current_season, note(c))).join('')}</div>`;
 }
 

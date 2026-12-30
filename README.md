@@ -1,10 +1,10 @@
 # EuroLeague Analytics
 
-[![EuroLeague Analytics: every season since 2000-01](docs/og-image.png)](https://konstantinoslaloudakis.github.io/euroleague-analytics/)
+[![EuroLeague Analytics: every season since 1991-92](docs/og-image.png)](https://konstantinoslaloudakis.github.io/euroleague-analytics/)
 
 **[Open the website](https://konstantinoslaloudakis.github.io/euroleague-analytics/)** · [How the numbers are made](https://konstantinoslaloudakis.github.io/euroleague-analytics/about.html)
 
-Statistics, history and forecasts for EuroLeague basketball. The site covers every season since 2000-01 (play-by-play since 2007-08), the SuproLeague of 2000-01 included, with a page for every player, club, coach and season, and updates itself during the season.
+Statistics, history and forecasts for EuroLeague basketball. The site covers every season since 1991-92 (play-by-play since 2007-08), the SuproLeague of 2000-01 included, with a page for every player, club, coach and season, and updates itself during the season.
 
 ## What you can look up
 
@@ -87,4 +87,4 @@ node --test tests/js/*.test.js
 
 ## Data and license
 
-Games, box scores, play-by-play and shots come from the EuroLeague's API through [`euroleague_api`](https://pypi.org/project/euroleague-api/). SuproLeague statistics: [FIBA](https://www.fiba.basketball/en/history/112-fiba-mens-european-club-competitions-tier-1/2177). Transfers also use Wikipedia's transaction lists (CC BY-SA). The code is under the [MIT License](LICENSE).
+Games, box scores, play-by-play and shots come from the EuroLeague's API through [`euroleague_api`](https://pypi.org/project/euroleague-api/). Statistics of 1991-92 to 1999-2000 and of the SuproLeague: [FIBA](https://www.fiba.basketball/en/history/112-fiba-mens-european-club-competitions-tier-1). Transfers also use Wikipedia's transaction lists (CC BY-SA). The code is under the [MIT License](LICENSE).

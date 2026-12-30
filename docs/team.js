@@ -166,7 +166,7 @@ function renderCoach(teamCode) {
     });
 }
 
-// "Club history": the club's page with every season since 2000-01; hidden when it has none.
+// "Club history": the club's page with every season since 1991-92; hidden when it has none.
 function renderClubLink(teamCode) {
     const el = document.getElementById('dd-club');
     el.hidden = true;

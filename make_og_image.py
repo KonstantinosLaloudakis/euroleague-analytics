@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.patches import FancyBboxPatch
 
 TITLE = 'EuroLeague Analytics'
-SUBTITLE = 'Every season since 2000-01  |  6,500+ games'
+SUBTITLE = 'Every season since 1991-92  |  8,500+ games'
 TOPICS = ['Player impact', 'Win probability', 'Shot quality', 'Title odds', 'MVP race']
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs', 'og-image.png')
 W, H = 1200, 630  # the size social sites ask for
