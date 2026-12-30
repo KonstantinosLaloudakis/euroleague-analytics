@@ -136,10 +136,15 @@ def player_seasons(pg, impact):
     return out.assign(impact_m=out['min_m'])
 
 
-def curve(table, stat, years=None):
+class NoPairs(ValueError):
+    """No player has two seasons in a row at an age the curve needs."""
+
+
+def curve(table, stat, years=None, need=AGES[:-1]):
     """{'n': pairs, 'v': [...], 'e': [...]} for the ages AGES: the changes of the same players from one season to the
     next, their weighted mean per age added up, 0 at PEAK. e = 1.96 standard deviations over draws of the players with
-    replacement. years = (first, last): only pairs with both seasons inside. ValueError when an age has no pair."""
+    replacement. years = (first, last): only pairs with both seasons inside. NoPairs when an age of `need` (the age in the
+    first of the two seasons) has no pair; a step without pairs outside `need` counts as no change."""
     weight = f'{stat}_m'
     t = table[(table[weight] >= MIN_MINUTES) & table[stat].notna()]
     if years:
@@ -153,9 +158,9 @@ def curve(table, stat, years=None):
     weights, changes = np.zeros((2, len(players), len(AGES) - 1))
     np.add.at(weights, (who, step), w)
     np.add.at(changes, (who, step), w * (d['r_n'] - d['r']).to_numpy(dtype=float))
-    gaps = [str(AGES[i]) for i in np.flatnonzero(weights.sum(0) == 0)]
+    gaps = [str(AGES[i]) for i in np.flatnonzero(weights.sum(0) == 0) if AGES[i] in need]
     if gaps:
-        raise ValueError(f"{stat}{f' {years[0]} to {years[1]}' if years else ''}: no player with two seasons in a row "
+        raise NoPairs(f"{stat}{f' {years[0]} to {years[1]}' if years else ''}: no player with two seasons in a row "
                          f"at age {', '.join(gaps)}")
 
     def added_up(counts):
@@ -182,9 +187,9 @@ def best_years(curves):
     return (AGES[lo], AGES[hi]) if hi > lo else None
 
 
-def _change(table, stat, years=None):
+def _change(table, stat, years=None, need=AGES[:-1]):
     """The curve's {n, v, e} at 33, against 27."""
-    c = curve(table, stat, years)
+    c = curve(table, stat, years, need)
     at = 33 - AGES[0]
     return {'n': c['n'], 'v': c['v'][at], 'e': c['e'][at]}
 
@@ -206,8 +211,15 @@ def eras(first, last):
 
 
 def era_changes(table, first, last):
-    """[{from, to, n, v, e}]: the change in points per minute from 27 to 33 in each period."""
-    return [{'from': a, 'to': b, **_change(table, 'pts', (a, b))} for a, b in eras(first, last)]
+    """[{from, to, n, v, e}]: the change in points per minute from 27 to 33 in each period that has pairs at every age
+    between."""
+    out = []
+    for a, b in eras(first, last):
+        try:
+            out.append({'from': a, 'to': b, **_change(table, 'pts', (a, b), range(PEAK, 33))})
+        except NoPairs:
+            pass
+    return out
 
 
 def back(table, last):
@@ -365,8 +377,11 @@ def _seasons(period):
 
 
 def _eras(periods, older_used_more):
+    """None with fewer than two periods: there is nothing to compare."""
+    if len(periods) < 2:
+        return None
     a, c = periods[0], periods[-1]
-    holds = (len(periods) > 1 and a['v'] < 0 and c['v'] < 0
+    holds = (a['v'] < 0 and c['v'] < 0
              and a['v'] - a['e'] <= c['v'] + c['e'] and c['v'] - c['e'] <= a['v'] + a['e'])
     if holds:
         sign = 'Clubs use older players more; there is' if older_used_more else 'There is'

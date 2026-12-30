@@ -110,6 +110,42 @@ def test_eras_are_cut_at_the_seasons_there_are():
     assert aging.eras(2000, 2012) == [(2000, 2003), (2004, 2012)]
 
 
+def without(pg, season, age):
+    """`pg` without the players of `age` in `season`."""
+    return pg[~((pg['season'] == season) & (pg['season'] - pg['born'].str[:4].astype(int) == age))]
+
+
+def three_periods():
+    return league(seasons=(2002, 2003, 2004, 2005, 2015, 2016))
+
+
+def periods(pg):
+    return [(e['from'], e['to']) for e in aging.era_changes(seasons_of(pg), 2002, 2016)]
+
+
+ALL_THREE = [(2002, 2003), (2004, 2014), (2015, 2016)]
+
+
+def test_a_period_needs_pairs_only_from_27_to_33():
+    pg = three_periods()
+    whole = aging.era_changes(seasons_of(pg), 2002, 2016)
+    for age in (26, 33, 34):
+        gap = aging.era_changes(seasons_of(without(pg, 2002, age)), 2002, 2016)
+        assert [(e['from'], e['to']) for e in gap] == ALL_THREE, age
+        assert gap[0]['v'] < 0 and gap[1:] == whole[1:], age
+
+
+@pytest.mark.parametrize('age', [27, 30, 32])
+def test_a_period_with_a_gap_between_27_and_33_is_left_out(age):
+    assert periods(without(three_periods(), 2002, age)) == ALL_THREE[1:]
+
+
+def test_one_period_or_none_left():
+    one = without(without(three_periods(), 2002, 30), 2004, 30)
+    assert periods(one) == ALL_THREE[2:]
+    assert periods(without(one, 2015, 30)) == []
+
+
 def test_back_the_next_season_or_not():
     # P1 has his 200 minutes again, P2 does not play and P3 plays too little; the last season cannot say
     pg = table([row('P1', 2010, 25, 250, pts=100), row('P2', 2010, 25, 250, pts=50), row('P3', 2010, 25, 250, pts=50),
@@ -344,6 +380,14 @@ def test_eras_that_are_apart():
     assert e['title'] == 'From 27 to 33, then and now'
     assert e['text'] == ('Points per minute fell by 22% from 27 to 33 in the seasons 1991-92 to 2003-04, fell by 23% '
                          'in 2004-05 to 2014-15 and rose by 5% in 2015-16 to 2025-26.')
+
+
+@pytest.mark.parametrize('left', [1, 0])
+def test_no_finding_about_the_periods_when_there_are_not_two(left):
+    d = payload()
+    d['eras'] = d['eras'][:left]
+    p = parts(d)
+    assert p['eras'] is None and p['skills']['text']
 
 
 def test_the_season_being_played_is_in_no_sentence():

@@ -245,6 +245,15 @@ def test_without_fiba_it_starts_with_the_league(monkeypatch):
     assert all(p['text'] for p in d['parts'].values())
 
 
+def test_without_either_folder_it_still_builds(monkeypatch):
+    monkeypatch.setattr(ba, 'load_fiba', lambda *a: None)
+    monkeypatch.setattr(ba, 'load_supro', lambda *a: None)
+    d = built(*rows_to_pinned())
+    assert d['first'] == d['rows'][0]['s'] == FIRST_FIBA_SEASON + 9
+    assert [(e['from'], e['to']) for e in d['eras']] == [(2000, 2003), (2004, 2014), (2015, PINNED)]
+    assert all(p['text'] for p in d['parts'].values())
+
+
 def test_the_committed_file_is_that_of_the_data(real, committed):
     """Up to PINNED; the seasons after it are only in the file."""
     fresh = built(*real)

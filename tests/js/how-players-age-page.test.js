@@ -58,6 +58,20 @@ test('without Plotly all texts and lists are there and nothing is thrown', async
   assert.ok(p.body.includes('code=' + d.lists.play.young[0].c));
 });
 
+test('without the finding about the periods their part is left out', async () => {
+  for (const eras of [data().eras.slice(0, 1), []]) {
+    const d = data(), stub = plotly();
+    d.eras = eras;
+    d.parts.eras = null;
+    const p = await load({ [FILE]: d }, stub.extra);
+    assert.deepEqual(p.errors, []);
+    assert.ok(!p.body.includes('id="pa-eras"'));
+    assert.equal((p.body.match(/class="pa-change"/g) || []).length, d.skills.length);
+    assert.equal(stub.drawn.length, 7);
+    assert.ok(p.body.includes(esc(d.parts.skills.text)) && p.body.includes('id="records"'));
+  }
+});
+
 test('a file that does not load', async () => {
   const p = await load({ [FILE]: null });
   assert.ok(p.body.includes('Couldn&#39;t load the data'), p.body);
