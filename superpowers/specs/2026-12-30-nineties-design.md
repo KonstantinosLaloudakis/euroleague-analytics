@@ -1,6 +1,6 @@
 # The 1990s: seasons 1991-92 to 1999-2000
 
-Status: approved by the owner on 2026-12-30, including the three choices. Nothing is built.
+Status: approved by the owner on 2026-12-30, including the three choices. Built and published on 2026-12-30.
 
 ## Why
 
