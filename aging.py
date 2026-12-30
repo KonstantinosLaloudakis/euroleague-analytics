@@ -242,6 +242,7 @@ def one_name(pg, careers):
     names = {**dict(zip(last['player_id'], last['player_name'])), **careers}
     return pg.assign(player_name=pg['player_id'].map(names))
 
+
 def _list_row(r, stat):
     out = {'c': r.player_id, 'n': r.player_name, 't': r.team, 'o': r.opp, 's': int(r.season), 'g': int(r.gamecode),
            'dt': r.date, 'y': r.y, 'd': r.d}

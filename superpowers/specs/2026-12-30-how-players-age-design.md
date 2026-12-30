@@ -81,6 +81,8 @@ Every player-game since 1991-92 with a birth date and minutes (EuroLeague, Supro
 - A player born on 1 January, often a stand-in date, enters a list only when a second source has the same date (today Mike Mitchell).
 - Players without a birth date (16, with 46 games) are left out, and the page says so.
 
+- **Names:** one per player, the one Careers uses.
+
 ## Parts
 - `aging.py`: pure functions for ages, season rows, curves with ranges, lists and findings.
 - `build_aging.py`: writes `docs/data/aging.json`; in `refresh_all.py` after impact. Failure rules as in `build_league_history.py`: trouble with the current season keeps the old file, a finished season with missing data stops the build. Without FIBA's folder it starts in 2000-01.
