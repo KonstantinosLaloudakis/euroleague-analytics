@@ -12,6 +12,8 @@ import pytest
 import club_story
 import clubs
 import coach_pages
+import fetch_birth_dates
+import fetch_suproleague
 import player_games
 import season_formats
 import season_story
@@ -24,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = str(ROOT / 'data_cache')
 SEASON = season_formats.SPLIT_EUROPE
 
-# our code -> games that FIBA has him born on another day
+# our code -> the league has him born on another day than FIBA; FIBA's day stands (fetch_birth_dates.FIXED)
 OTHER_BIRTH_DATE = {'AXU', 'APD', 'KNI', 'AWK', 'BEZ', 'AQM', 'AWO', 'AEV', 'AYW', 'AXT'}
 # Haris Brkic left Buducnost for Partizan in the season
 IN_BOTH_COMPETITIONS = {'AEV'}
@@ -171,10 +173,18 @@ def test_known_players_agree_on_the_birth_date(people):
     for code, p in people.items():
         if p['known'] and code in ours:
             assert p['born'] == ours[code]['birthDate'][:10], code
-    other = {c for c, p in people.items() if p.get('why', '').startswith('FIBA has him born ')}
+    other = {c for c, p in people.items() if p.get('why', '').startswith('The league has him born ')}
     assert other == OTHER_BIRTH_DATE
     for code in other:
-        assert people[code]['why'].split()[-1] != people[code]['born'], code
+        p, (_, day, registered) = people[code], fetch_birth_dates.FIXED[code]
+        assert p['why'].split()[-1] == registered != p['born'] == day, code
+
+
+def test_the_reason_of_a_corrected_date():
+    player = {'firstName': 'Raimonds', 'lastName': 'Miglienieks', 'dateOfBirth': '1970-07-16'}
+    ours = {'AYW': ('MIGLIENIKS, RAIMONDS', '1970-07-16')}
+    people, _ = fetch_suproleague.build_people({104677: player}, {104677: ([{}], None)}, ours)
+    assert people['AYW']['why'] == 'The league has him born 1970-08-17'
 
 
 def test_missing_is_empty(rows, games):

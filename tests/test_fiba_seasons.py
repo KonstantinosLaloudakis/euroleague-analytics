@@ -45,7 +45,7 @@ NEW_CLUBS = {'ANT', 'BEN', 'CAS', 'KAL', 'LAS', 'MAN', 'SAR', 'SEV', 'TTK', 'VAR
 NO_LOGO_CLUBS = {'ANB', 'DHE', 'GKI', 'PBR', 'FCP', 'SMR'}
 REBOUND_GAMES = {15670, 15717, 16747, 21365}        # FIBA's ids
 SHORT_NAMES = {'D.'}        # FIBA has no more than the initial
-# our code -> FIBA has them born on another day (our date stays)
+# our code -> the league has them born on another day than FIBA; FIBA's day stands (fetch_birth_dates.FIXED)
 OTHER_BIRTH_DATE = {
     'ABC', 'ABE', 'ABZ', 'ACC', 'ADH', 'ADN', 'AEV', 'AEW', 'AGJ', 'AJA', 'AJB', 'AJT', 'APD', 'AQL', 'AWK', 'AXE',
     'AXU', 'BEZ', 'BFP', 'BSE', 'KNI', 'TFW'}
@@ -296,10 +296,19 @@ def test_a_birth_date_that_differs_has_a_reason(people):
             assert p['born'] == ours[code]['birthDate'][:10], code
         elif p['known'] and code not in supro:
             assert p.get('why'), code       # we have no date: FIBA's, said so
-    other = {c: p for c, p in people.items() if p.get('why', '').startswith('FIBA has him born ')}
+    other = {c: p for c, p in people.items() if p.get('why', '').startswith('The league has him born ')}
     assert set(other) == OTHER_BIRTH_DATE
     for code, p in other.items():
-        assert re.match(r'FIBA has him born (\d{4}-\d\d-\d\d)', p['why'])[1] != p['born'], code
+        day = re.match(r'The league has him born (\d{4}-\d\d-\d\d)', p['why'])[1]
+        assert day == fetch_birth_dates.FIXED[code][2] != p['born'] == fetch_birth_dates.FIXED[code][1], code
+
+
+@pytest.mark.parametrize('number, reason', [(1, ''), (111816, ': ' + fetch_fiba_seasons.BY_HAND[111816][1])])
+def test_the_reason_of_a_corrected_date(number, reason):
+    player = {'firstName': 'Tim', 'lastName': 'Nees', 'dateOfBirth': '1971-10-30'}
+    ours = {'AQL': ('NEES, TIM', '1971-10-30')}
+    people, _ = fetch_fiba_seasons.build_people({number: player}, {number: [{}]}, ours, {})
+    assert people['AQL']['why'] == 'The league has him born 1971-04-30' + reason
 
 
 @pytest.mark.parametrize('code', sorted(c for c, _ in fetch_fiba_seasons.BY_HAND.values()))

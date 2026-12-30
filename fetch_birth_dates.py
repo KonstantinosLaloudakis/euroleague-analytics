@@ -2,9 +2,10 @@
 birth, nat}}: the league's codes of the birth country and the nationality, '' = none) up to date, from the league's people
 list (one request a season for both).
 
-Only adds players and corrects values. A date that gives an age outside 14 to 50 in the fetched season (a placeholder) is
-taken as unknown, and a blank country or name never replaces a known one. When a request fails both files are kept as they
-are; trouble with one file does not stop the other (a warning, exit 0).
+Only adds players and corrects values; the reviewed days of FIXED stand over the league's. A date that gives an age
+outside 14 to 50 in the fetched season (a placeholder) is taken as unknown, and a blank country or name never replaces a
+known one. When a request fails both files are kept as they are; trouble with one file does not stop the other (a
+warning, exit 0).
 
 The seasons before play-by-play are fetched once, by hand, with --early: a request a second, no limit on waiting, and
 only new persons are added (an old list must not replace newer values).
@@ -27,6 +28,37 @@ PATH = os.path.join('data_cache', 'birth_dates.json')
 ORIGINS_PATH = os.path.join('data_cache', 'origins.json')
 LIMIT = 1000
 AGES = range(14, 51)     # on 1 October of the fetched season
+
+# Reviewed: code -> (name, right day, the league's day; None = the league has none)
+FIXED = {
+    'ABC': ('GUROVIC, MILAN', '1975-06-17', '1976-06-17'),
+    'ABE': ('HAMMINK, GERRIT', '1969-07-12', '1969-04-12'),
+    'ABZ': ('ANDERSEN, MICHAEL', '1974-01-29', '1976-01-21'),
+    'ACC': ('DUNKLEY, SPENCER', '1969-09-05', '1969-05-08'),
+    'ADH': ('KARNISOVAS, ARTURAS', '1971-04-27', '1971-04-24'),
+    'ADN': ('DAMIAO, MARCELO', '1975-03-19', '1975-09-19'),
+    'AEV': ('BRKIC, HARIS', '1974-07-24', '1974-07-29'),
+    'AEW': ('KUZMANOVIC, VLADIMIR', '1971-07-31', '1974-07-31'),
+    'AGJ': ('KOTNIK, SLAVKO', '1962-11-03', '1962-11-11'),
+    'AJA': ('BENNETT, ELMER', '1970-02-13', '1970-02-12'),
+    'AJB': ('CORCHIANI, CHRIS', '1968-03-28', '1968-03-23'),
+    'AJT': ('WILLIAMS, HENRY', '1970-06-06', '1970-06-01'),
+    'APD': ('BESOK, HUSEYIN', '1975-08-02', '1975-02-08'),
+    'AQL': ('NEES, TIM', '1971-10-30', '1971-04-30'),
+    'AQM': ('FRIGOUT, DAVID', '1973-05-08', '1973-08-05'),
+    'AWK': ('ERDENAY, HAKKI HARUN', '1968-05-27', '1968-05-22'),
+    'AWO': ('PACHULIA, ZAZA', '1984-02-10', '1984-10-02'),
+    'AXE': ('BASHMINOV, ALEXANDR', '1978-06-07', '1978-05-07'),
+    'AXT': ('BIGUS, RAFAEL', '1976-07-12', '1976-01-01'),
+    'AXU': ('ALANOVIC, VLADAN', '1967-07-03', '1967-07-06'),
+    'AYW': ('MIGLIENIKS, RAIMONDS', '1970-07-16', '1970-08-17'),
+    'BEZ': ('FOTSIS, ANTONIS', '1981-04-01', '1981-04-02'),
+    'BFP': ('MARCACCINI, GIANCARLO', '1972-11-08', '1972-11-11'),
+    'BSE': ('MORALES, JUANAN', '1969-04-18', '1969-01-01'),
+    'KNI': ('DROBNJAK, PREDRAG', '1975-10-27', '1975-08-09'),
+    'TFW': ('TSAKALIDIS, JAKE', '1979-06-10', '1979-01-10'),
+    '000936': ('KANTER, ENES', '1992-05-20', None),
+}
 
 
 def _day(value):
@@ -102,14 +134,17 @@ def _origins(seasons):
 
 
 def _merge(data, found, add_only=False):
-    """Put the fetched (name, day) of each code into `data`; returns how many were added or corrected."""
+    """Put the fetched (name, day) of each code into `data`; returns how many were added or corrected. The reviewed days
+    of FIXED (FIBA and Wikidata against the league; Kanter: published biographies) replace the fetched ones and are put in
+    for every code of the table, also with add_only."""
+    found = {**found, **{code: (found.get(code, (name,))[0], day) for code, (name, day, _) in FIXED.items()}}
     changed = 0
     for code in sorted(found):
         name, day = found[code]
         old = data.get(code)
         if old is None:
             data[code] = {'name': name, 'birthDate': f'{day}T00:00:00'}
-        elif not add_only and _day(old.get('birthDate')) != day:
+        elif (not add_only or code in FIXED) and _day(old.get('birthDate')) != day:
             old['birthDate'] = f'{day}T00:00:00'
         else:
             continue

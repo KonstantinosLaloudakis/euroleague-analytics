@@ -7,6 +7,7 @@ import fetch_birth_dates as fb
 import fetch_coaches as fc
 from tests.test_fetch_coaches import Resp, Session
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OLD = {'AAA': {'name': 'OLD, ONE', 'birthDate': '1990-01-02T00:00:00'}}
 
 
@@ -24,7 +25,8 @@ def quick(monkeypatch):
 
 
 @pytest.fixture
-def path(tmp_path):
+def path(tmp_path, monkeypatch):
+    monkeypatch.setattr(fb, 'FIXED', {}, raising=False)     # the made-up files count their own people only
     p = tmp_path / 'birth_dates.json'
     p.write_text(json.dumps(OLD), encoding='utf-8')
     return p
@@ -152,6 +154,30 @@ def test_a_date_giving_an_impossible_age_is_not_stored_and_replaces_nothing(path
 def test_the_ages_at_the_ends_are_stored(path, born):
     assert fb.fetch([2019], str(path), session=people(person('BBB', born + 'T00:00:00'))) == 1
     assert read(path)['BBB']['birthDate'] == born + 'T00:00:00'
+
+
+# ── corrections ──
+
+def test_a_corrected_date_survives_a_fetch(monkeypatch):
+    monkeypatch.setattr(fb, 'FIXED', {'AWO': fb.FIXED['AWO']})
+    data = {'AWO': {'name': 'PACHULIA, ZAZA', 'birthDate': '1984-02-10T00:00:00'}}
+    assert fb._merge(data, {'AWO': ('PACHULIA, ZAZA', '1984-10-02')}) == 0
+    assert data['AWO']['birthDate'][:10] == '1984-02-10'
+
+
+@pytest.mark.parametrize('add_only', [False, True])
+def test_the_corrections_are_put_in_even_when_nobody_was_fetched(add_only):
+    data = {'AWO': {'name': 'PACHULIA, ZAZA', 'birthDate': '1984-10-02T00:00:00'}}
+    assert fb._merge(data, {}, add_only) == len(fb.FIXED)
+    assert {c: data[c]['birthDate'][:10] for c in ('AWO', '000936')} == {'AWO': '1984-02-10', '000936': '1992-05-20'}
+
+
+def test_the_corrections():
+    assert len(fb.FIXED) == 27
+    for code, (name, day, league) in fb.FIXED.items():
+        assert day != league and fb._day(day) == day and (league is None) == (code == '000936'), code
+    born = fb.load(os.path.join(ROOT, 'data_cache', 'birth_dates.json'))
+    assert all(born[code] == day for code, (_, day, _) in fb.FIXED.items())
 
 
 # ── birth countries and nationalities ──

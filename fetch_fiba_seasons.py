@@ -24,7 +24,7 @@ import fiba_files
 import fiba_seasons
 import player_games
 import suproleague
-from fetch_birth_dates import AGES
+from fetch_birth_dates import AGES, FIXED
 from fetch_suproleague import plain, words
 from projections import whole_age
 from season_config import FIBA_SEASONS
@@ -69,7 +69,8 @@ NO_SPLIT = {
                      'the two sides have 51 rebounds (27 offensive, 24 defensive) from 36 missed shots and free throws, '
                      "while the game's total is within the limit: the split is wrong, not the total",
 }
-# FIBA's number -> (our code, why), decided by hand: the rule (the same birth date and a word of the name) misses them
+# FIBA's number -> (our code, why), decided by hand: the rule (the same birth date and a word of the name) misses them,
+# some only with the league's own date (fetch_birth_dates.FIXED)
 BY_HAND = {
     22704: ('AKH', 'the same birth date; Bazarevitch is Bazarevich'),
     108201: ('AGJ', 'the same name, born in the same month; Olimpija Ljubljana here and in 2000-01'),
@@ -81,7 +82,7 @@ BY_HAND = {
     126839: ('ASH', 'the same birth date; Miloserdov is Milosserdov'),
     115658: ('ABC', 'the same name and day, one year apart'),
     122915: ('AEW', 'the same name and day, three years apart'),
-    102236: ('BSE', 'Juan Antonio Morales is Juanan Morales, born the same year; our date is a 1 January'),
+    102236: ('BSE', 'Juan Antonio Morales is Juanan Morales, born the same year; the league\'s date is a 1 January'),
     102404: ('ABE', 'Gerrit Hammink, born in the same year on the same day of another month'),
     117084: ('BFP', 'Giancarlo Marcaccini, born three days apart'),
     115542: ('AJB', 'Christopher Corchiani is Chris Corchiani, born five days apart'),
@@ -186,6 +187,8 @@ def build_people(players, logs, ours, supro):
                 why = "We have no birth date: this is FIBA's" + (f'; {why}' if why else '')
             elif known_born != born:
                 why = f'FIBA has him born {born}' + (f': {why}' if why else '')
+            if league_day := FIXED.get(code, (None, None, None))[2]:
+                why = f'The league has him born {league_day}' + (f': {why}' if why else '')
             if why:
                 people[code]['why'] = why
         codes[number] = code

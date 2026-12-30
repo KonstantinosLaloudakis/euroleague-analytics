@@ -122,6 +122,7 @@ def test_the_suproleague_figures():
     broken = set(minutes[minutes == 0].index)
     lines = int((rows['minutes'].isna() & ~rows['gamecode'].isin(broken)).sum())
     fouls = rows.groupby(['gamecode', 'team'])['pf'].count()
+    other_birth = sum('The league has him born' in p.get('why', '') for p in people.values())
     text = section('early-seasons')
     for said in (f'all {len(games)} games of its {len(clubs_there)} clubs',
                  f'{len(only_there)} of those clubs have no other season here',
@@ -130,7 +131,7 @@ def test_the_suproleague_figures():
                  f'missing for {len(broken)} games and for {lines} players’ lines in other games'.replace('’', "'"),
                  f'in {int((fouls == 0).sum())} games of a team',
                  f"in {len(suproleague.INCOMPLETE)} of Siena's games",
-                 f'For {len(fetch_suproleague.OTHER_BIRTH_DATE)} of them FIBA has another birth date'):
+                 f'For {other_birth} of them the league has another birth date'):
         assert said in text, said
 
 
@@ -162,12 +163,12 @@ def test_the_nineties_size(nineties, later_players):
     only_there = [c for c in clubs_there
                   if all(r['season'] < FIRST_BOX_SEASON for r in
                          json.loads((ROOT / 'docs' / 'data' / 'clubs' / f'{c}.json').read_text(encoding='utf-8'))['seasons'])]
-    other_birth = sum('FIBA has him born' in people[c].get('why', '') for c in players & later_players)
+    other_birth = sum('The league has him born' in people[c].get('why', '') for c in players & later_players)
     text = section('nineties')
     for said in (f'{len(games):,} games of {len(clubs_there)} clubs',
                  f'{len(only_there)} of them with no season here after 1999-2000',
                  f'{len(players):,} players, {len(players - later_players)} of them with no game here after 1999-2000',
-                 f'For {other_birth} of the matched players FIBA has another birth date'):
+                 f'For {other_birth} of the matched players the league has another birth date'):
         assert said in text, said
 
 
