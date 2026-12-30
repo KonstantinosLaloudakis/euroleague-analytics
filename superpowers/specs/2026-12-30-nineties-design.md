@@ -75,8 +75,8 @@ All 27 lists and 3,123 player pages were read on 2026-12-30.
 
 ### Effect on the records
 
-- **Points in a game:** Joe Arlauckas' 63 for Real Madrid at Virtus Bologna (1995-96) replaces Hayes-Davis' 50. Fourteen of the top 25 would come from the 1990s.
-- **Rebounds:** the record stays 24, now shared by Fotsis, Sabonis and Binion. **Steals:** stays 11, shared by Trepagnier and Marcus Webb. **Assists, threes:** unchanged.
+- **Points in a game:** Joe Arlauckas' 63 for Real Madrid at Virtus Bologna (1995-96) replaces Hayes-Davis' 50. Eleven of the top 25 come from the 1990s (fourteen games reach 40 points; ties at 40 are cut newest first).
+- **Rebounds:** the record stays 24, now shared by Fotsis, Sabonis and Binion. **Steals:** stays 11, shared by Trepagnier and Marcus Webb. **Assists, threes:** the records stay; the lists gain Elmer Bennett's 17 assists (1998-99) and Antonello Riva's 9 threes (1991-92).
 - **Career points, assists, games:** the leaders do not change. **Steals:** Riccardo Pittis goes from 102nd to 3rd, Panov from 270th into the top ten. **Rebounds:** Turkcan from 21st to 8th.
 
 ## What changes for readers
