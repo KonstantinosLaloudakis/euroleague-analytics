@@ -151,6 +151,21 @@
             "FT%": "50.0%"
         },
         {
+            "Player": "BRYANT, ELIJAH",
+            "Team": "HTA",
+            "Season": 2026,
+            "ClutchPoints": 23,
+            "ClutchFGM": 6,
+            "ClutchFGA": 8,
+            "ClutchFTM": 9,
+            "ClutchFTA": 9,
+            "Clutch3PM": 2,
+            "ClutchFoulsDrawn": 6,
+            "ClutchTurnovers": 4,
+            "FG%": "75.0%",
+            "FT%": "100.0%"
+        },
+        {
             "Player": "NDIAYE, MBAYE",
             "Team": "OLY",
             "Season": 2026,
@@ -241,6 +256,21 @@
             "FT%": "50.0%"
         },
         {
+            "Player": "CLARK III, JIMMY",
+            "Team": "TEL",
+            "Season": 2026,
+            "ClutchPoints": 19,
+            "ClutchFGM": 6,
+            "ClutchFGA": 11,
+            "ClutchFTM": 6,
+            "ClutchFTA": 8,
+            "Clutch3PM": 1,
+            "ClutchFoulsDrawn": 6,
+            "ClutchTurnovers": 3,
+            "FG%": "54.5%",
+            "FT%": "75.0%"
+        },
+        {
             "Player": "HORTON TUCKER, TALEN",
             "Team": "ULK",
             "Season": 2026,
@@ -254,6 +284,21 @@
             "ClutchTurnovers": 1,
             "FG%": "83.3%",
             "FT%": "77.8%"
+        },
+        {
+            "Player": "SHIELDS, SHAVON",
+            "Team": "ULK",
+            "Season": 2026,
+            "ClutchPoints": 18,
+            "ClutchFGM": 5,
+            "ClutchFGA": 12,
+            "ClutchFTM": 5,
+            "ClutchFTA": 6,
+            "Clutch3PM": 3,
+            "ClutchFoulsDrawn": 5,
+            "ClutchTurnovers": 1,
+            "FG%": "41.7%",
+            "FT%": "83.3%"
         },
         {
             "Player": "BALDWIN IV, WADE",
@@ -298,21 +343,6 @@
             "ClutchFoulsDrawn": 3,
             "ClutchTurnovers": 2,
             "FG%": "50.0%",
-            "FT%": "100.0%"
-        },
-        {
-            "Player": "SHIELDS, SHAVON",
-            "Team": "ULK",
-            "Season": 2026,
-            "ClutchPoints": 17,
-            "ClutchFGM": 5,
-            "ClutchFGA": 11,
-            "ClutchFTM": 4,
-            "ClutchFTA": 4,
-            "Clutch3PM": 3,
-            "ClutchFoulsDrawn": 4,
-            "ClutchTurnovers": 1,
-            "FG%": "45.5%",
             "FT%": "100.0%"
         },
         {
@@ -466,6 +496,21 @@
             "FT%": "42.9%"
         },
         {
+            "Player": "LEDAY, ZACH",
+            "Team": "HTA",
+            "Season": 2026,
+            "ClutchPoints": 15,
+            "ClutchFGM": 4,
+            "ClutchFGA": 5,
+            "ClutchFTM": 5,
+            "ClutchFTA": 6,
+            "Clutch3PM": 2,
+            "ClutchFoulsDrawn": 5,
+            "ClutchTurnovers": 1,
+            "FG%": "80.0%",
+            "FT%": "83.3%"
+        },
+        {
             "Player": "BROWN, STERLING",
             "Team": "ZAL",
             "Season": 2026,
@@ -486,28 +531,13 @@
             "Season": 2026,
             "ClutchPoints": 14,
             "ClutchFGM": 5,
-            "ClutchFGA": 9,
+            "ClutchFGA": 10,
             "ClutchFTM": 3,
             "ClutchFTA": 3,
             "Clutch3PM": 1,
             "ClutchFoulsDrawn": 3,
             "ClutchTurnovers": 3,
-            "FG%": "55.6%",
-            "FT%": "100.0%"
-        },
-        {
-            "Player": "BRYANT, ELIJAH",
-            "Team": "HTA",
-            "Season": 2026,
-            "ClutchPoints": 14,
-            "ClutchFGM": 4,
-            "ClutchFGA": 6,
-            "ClutchFTM": 5,
-            "ClutchFTA": 5,
-            "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 3,
-            "ClutchTurnovers": 4,
-            "FG%": "66.7%",
+            "FG%": "50.0%",
             "FT%": "100.0%"
         },
         {
@@ -801,13 +831,13 @@
             "Season": 2026,
             "ClutchPoints": 11,
             "ClutchFGM": 4,
-            "ClutchFGA": 9,
+            "ClutchFGA": 11,
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 3,
             "ClutchFoulsDrawn": 0,
             "ClutchTurnovers": 1,
-            "FG%": "44.4%",
+            "FG%": "36.4%",
             "FT%": "N/A"
         },
         {
@@ -891,13 +921,13 @@
             "Season": 2026,
             "ClutchPoints": 10,
             "ClutchFGM": 4,
-            "ClutchFGA": 7,
+            "ClutchFGA": 8,
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 2,
             "ClutchFoulsDrawn": 1,
             "ClutchTurnovers": 1,
-            "FG%": "57.1%",
+            "FG%": "50.0%",
             "FT%": "N/A"
         },
         {
@@ -1141,21 +1171,6 @@
             "FT%": "100.0%"
         },
         {
-            "Player": "CLARK III, JIMMY",
-            "Team": "TEL",
-            "Season": 2026,
-            "ClutchPoints": 8,
-            "ClutchFGM": 3,
-            "ClutchFGA": 7,
-            "ClutchFTM": 1,
-            "ClutchFTA": 2,
-            "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 3,
-            "ClutchTurnovers": 2,
-            "FG%": "42.9%",
-            "FT%": "50.0%"
-        },
-        {
             "Player": "FAYE, MOUHAMED",
             "Team": "PRS",
             "Season": 2026,
@@ -1321,21 +1336,6 @@
             "FT%": "100.0%"
         },
         {
-            "Player": "LEDAY, ZACH",
-            "Team": "HTA",
-            "Season": 2026,
-            "ClutchPoints": 7,
-            "ClutchFGM": 2,
-            "ClutchFGA": 3,
-            "ClutchFTM": 2,
-            "ClutchFTA": 2,
-            "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 1,
-            "FG%": "66.7%",
-            "FT%": "100.0%"
-        },
-        {
             "Player": "JONES, TYRIQUE",
             "Team": "OLY",
             "Season": 2026,
@@ -1386,13 +1386,13 @@
             "Season": 2026,
             "ClutchPoints": 6,
             "ClutchFGM": 2,
-            "ClutchFGA": 9,
+            "ClutchFGA": 11,
             "ClutchFTM": 0,
             "ClutchFTA": 0,
             "Clutch3PM": 2,
             "ClutchFoulsDrawn": 3,
             "ClutchTurnovers": 4,
-            "FG%": "22.2%",
+            "FG%": "18.2%",
             "FT%": "N/A"
         },
         {
@@ -1591,6 +1591,21 @@
             "FT%": "50.0%"
         },
         {
+            "Player": "POWELL, DWIGHT",
+            "Team": "ULK",
+            "Season": 2026,
+            "ClutchPoints": 6,
+            "ClutchFGM": 0,
+            "ClutchFGA": 0,
+            "ClutchFTM": 6,
+            "ClutchFTA": 6,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 3,
+            "ClutchTurnovers": 0,
+            "FG%": "N/A",
+            "FT%": "100.0%"
+        },
+        {
             "Player": "ULANOVAS, EDGARAS",
             "Team": "ZAL",
             "Season": 2026,
@@ -1758,6 +1773,21 @@
         {
             "Player": "COFFEY, AMIR",
             "Team": "HTA",
+            "Season": 2026,
+            "ClutchPoints": 5,
+            "ClutchFGM": 1,
+            "ClutchFGA": 1,
+            "ClutchFTM": 3,
+            "ClutchFTA": 4,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 2,
+            "ClutchTurnovers": 0,
+            "FG%": "100.0%",
+            "FT%": "75.0%"
+        },
+        {
+            "Player": "GRANT, JERIAN",
+            "Team": "PAN",
             "Season": 2026,
             "ClutchPoints": 5,
             "ClutchFGM": 1,
@@ -2011,21 +2041,6 @@
             "FT%": "N/A"
         },
         {
-            "Player": "GRANT, JERIAN",
-            "Team": "PAN",
-            "Season": 2026,
-            "ClutchPoints": 4,
-            "ClutchFGM": 1,
-            "ClutchFGA": 1,
-            "ClutchFTM": 2,
-            "ClutchFTA": 3,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 2,
-            "ClutchTurnovers": 0,
-            "FG%": "100.0%",
-            "FT%": "66.7%"
-        },
-        {
             "Player": "SPAGNOLO, MATTEO",
             "Team": "BAS",
             "Season": 2026,
@@ -2258,12 +2273,12 @@
             "ClutchFGM": 1,
             "ClutchFGA": 1,
             "ClutchFTM": 0,
-            "ClutchFTA": 0,
+            "ClutchFTA": 2,
             "Clutch3PM": 1,
-            "ClutchFoulsDrawn": 0,
+            "ClutchFoulsDrawn": 2,
             "ClutchTurnovers": 0,
             "FG%": "100.0%",
-            "FT%": "N/A"
+            "FT%": "0.0%"
         },
         {
             "Player": "THOMPSON, DARIUS",
@@ -2504,6 +2519,21 @@
             "ClutchTurnovers": 1,
             "FG%": "100.0%",
             "FT%": "0.0%"
+        },
+        {
+            "Player": "FORREST, TRENT",
+            "Team": "ULK",
+            "Season": 2026,
+            "ClutchPoints": 2,
+            "ClutchFGM": 1,
+            "ClutchFGA": 1,
+            "ClutchFTM": 0,
+            "ClutchFTA": 0,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 0,
+            "ClutchTurnovers": 0,
+            "FG%": "100.0%",
+            "FT%": "N/A"
         },
         {
             "Player": "EDWARDS, KESSLER",
@@ -2789,21 +2819,6 @@
             "ClutchTurnovers": 0,
             "FG%": "0.0%",
             "FT%": "50.0%"
-        },
-        {
-            "Player": "POWELL, DWIGHT",
-            "Team": "ULK",
-            "Season": 2026,
-            "ClutchPoints": 2,
-            "ClutchFGM": 0,
-            "ClutchFGA": 0,
-            "ClutchFTM": 2,
-            "ClutchFTA": 2,
-            "Clutch3PM": 0,
-            "ClutchFoulsDrawn": 1,
-            "ClutchTurnovers": 0,
-            "FG%": "N/A",
-            "FT%": "100.0%"
         },
         {
             "Player": "ROGKAVOPOULOS, NIKOLAOS",
@@ -3348,6 +3363,21 @@
         {
             "Player": "GUEYE, MOUHAMADOU",
             "Team": "PAM",
+            "Season": 2026,
+            "ClutchPoints": 0,
+            "ClutchFGM": 0,
+            "ClutchFGA": 1,
+            "ClutchFTM": 0,
+            "ClutchFTA": 0,
+            "Clutch3PM": 0,
+            "ClutchFoulsDrawn": 0,
+            "ClutchTurnovers": 0,
+            "FG%": "0.0%",
+            "FT%": "N/A"
+        },
+        {
+            "Player": "DIBARTOLOMEO, JOHN",
+            "Team": "TEL",
             "Season": 2026,
             "ClutchPoints": 0,
             "ClutchFGM": 0,
