@@ -64,11 +64,13 @@ def games_with(season, key):
 
 
 def _total(seasons, key):
-    """The sum behind the averages `key`; None where no season with games has the figure."""
+    """The sum behind the averages `key`; None where no season with games has the figure. A row of FIBA's seasons has
+    the exact sum in `tot`."""
     played = [s for s in seasons if s['gp']]
     if played and all(s[key] is None for s in played):
         return None
-    return round(sum((s[key] or 0) * games_with(s, key) for s in seasons), 1)
+    return round(sum(s['tot'][key] if key in s.get('tot', {}) else (s[key] or 0) * games_with(s, key)
+                     for s in seasons), 1)
 
 
 def career_summary(seasons):

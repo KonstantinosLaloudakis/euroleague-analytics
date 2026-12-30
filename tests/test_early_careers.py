@@ -116,7 +116,7 @@ def _load(name):
 def test_built_careers_reach_back_past_2000():
     players = _load('player_career_stats.json')['players']
     navarro = next(p for p in players.values() if normalize_name(p['name']) == 'NAVARRO, JUAN CARLOS')
-    assert round(navarro['career']['total_pts']) == 4320        # 1998-99 and 1999-2000 included
+    assert round(navarro['career']['total_pts']) == 4319        # 1997-98 and 1999-2000 included
 
 
 def test_built_name_links_go_where_they_went_without_the_early_seasons():

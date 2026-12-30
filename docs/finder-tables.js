@@ -253,8 +253,10 @@
   // index's {season: [club codes]}; `h` needs esc, seasonLabel and teamText.
   function incompleteNote(s, incomplete, h) {
     if (s.who !== 'team' || s.comp === 'S') return '';
+    // a club named in the search narrows the list; the opponent is never the club a result is about
+    const asked = code => (!s.team || code === s.team) && code !== s.opp;
     const clubNames = Object.keys(incomplete || {}).map(Number).filter(y => y >= s.from && y <= s.to).sort()
-      .flatMap(y => incomplete[y].map(code => h.teamText(code) + ' (' + h.seasonLabel(y) + ')'));
+      .flatMap(y => incomplete[y].filter(asked).map(code => h.teamText(code) + ' (' + h.seasonLabel(y) + ')'));
     return clubNames.length ? resultNote(h.esc('Some player logs are missing, so team figures are left out for ' +
       joinNames(clubNames) + '.')) : '';
   }

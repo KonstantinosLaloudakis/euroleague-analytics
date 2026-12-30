@@ -53,9 +53,8 @@
       all.sort(inOrder);
       const latest = all[all.length - 1];
       const playsNow = !!now && all.some(r => now.indexOf(r.season) >= 0);
-      // A search on what no game of a competition or season has leaves those games out: they neither extend a run nor
-      // end it.
-      const counting = all.filter(r => !FC.neverHas(r, s) && FC.matchRow(r, choosers));
+      // A game without a figure the search asks for is left out: it neither extends a run nor ends it.
+      const counting = all.filter(r => !FC.cannotTell(r, s) && FC.matchRow(r, choosers));
       const last = counting[counting.length - 1];
       let run = [];
       const close = () => {

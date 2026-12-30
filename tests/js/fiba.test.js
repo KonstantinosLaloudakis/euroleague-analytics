@@ -82,6 +82,11 @@ test('a player of the 1990s alone: PIR tile with a dash, no PIR chart, no Replay
   }
 });
 
+test('the PIR chart of a player of the 1990s, the SuproLeague and later says one thing about 2000-01', async () => {
+  const sub = async code => /<div class="card-sub">(Performance Index Rating per game[^<]*)</.exec((await playerPage(code)).body)[1];
+  assert.equal(await sub('APN'), 'Performance Index Rating per game · PIR since the 2000-01 EuroLeague');
+});
+
 test('a game without its shots prints a dash, not null-null', async () => {
   const file = json(`players/${ARLAUCKAS}.json`);
   const at = c => file.cols.indexOf(c);
@@ -100,7 +105,7 @@ test('the message for an unknown player names the first season', async () => {
 test('compare marks the seasons, notes the totals and keeps a row without a value as dashes', async () => {
   const p = await open({ page: 'compare.html', body: 'compare-tot', busy: false }, `?a=${ARLAUCKAS}&b=${GALIS}`);
   const tables = p.el('compare-tables').innerHTML;
-  assert.ok(tables.includes('1993-94 ' + MARK) || tables.includes('1995-96 ' + MARK));
+  assert.ok(tables.includes('1993-94 ' + MARK));
   assert.ok(tables.includes(ONE) && p.body.includes(ONE));
   for (const label of ['PIR', 'BPG']) {
     const row = p.body.split('tot-row-block').find(b => b.includes(`>${label}<`));
@@ -144,6 +149,31 @@ test('a PIR or block streak leaves FIBA games out instead of ending at one', () 
   }
 });
 
+test('a game without the searched figure neither extends nor ends a streak', () => {
+  const three = (who, middle, ask) => FS.findStreaks([row(who), row({ ...who, gc: 2, date: '1995-11-08', ...middle }),
+    row({ ...who, gc: 3, date: '1995-11-15' })], search({ mode: 'streaks', who: who.p === 'PAN' ? 'team' : 'player',
+    ...ask }), 2001);
+  const player = { reb: 12, ast: 11 };
+  for (const [middle, ask] of [
+    [{ reb: null }, { conds: [{ stat: 'reb', op: 'ge', val: 10 }] }],
+    [{ sec: null }, { conds: [{ stat: 'min', op: 'ge', val: 15 }] }],
+    [{ reb: null }, { conds: [{ stat: 'pts', op: 'ge', val: 20 }, { stat: 'reb', op: 'ge', val: 10 }] }],
+    [{ reb: null, ast: 5 }, { dd: true }],
+    [{ reb: null, ast: null }, { td: true }],
+  ]) {
+    const found = three(player, middle, ask);
+    assert.equal(found.length && found[0].len, 2, JSON.stringify([middle, ask]));
+  }
+  assert.equal(three({ p: 'PAN', reb: 40 }, { reb: null }, { conds: [{ stat: 'reb', op: 'ge', val: 30 }] })[0].len, 2);
+  // a figure the game has can still rule it out, and end the streak
+  for (const [middle, ask] of [
+    [{ reb: null, pts: 2 }, { conds: [{ stat: 'pts', op: 'ge', val: 20 }, { stat: 'reb', op: 'ge', val: 10 }] }],
+    [{ reb: null, pts: 2, ast: 1 }, { dd: true }],
+  ]) {
+    assert.equal(three(player, middle, ask).length, 0, JSON.stringify([middle, ask]));
+  }
+});
+
 test('a FIBA game without minutes counts in a streak', () => {
   const games = [row({}), row({ gc: 2, date: '1995-11-08', sec: null }), row({ gc: 3, date: '1995-11-15' })];
   assert.equal(FS.findStreaks(games, search({ mode: 'streaks', res: 'W' }), 2001)[0].len, 3);
@@ -158,6 +188,12 @@ test('team searches name the clubs without team figures, and say that rebounds a
   for (const s of [search({ from: 1991 }), team({ from: 2000 }), team({ from: 1991, comp: 'S' })]) {
     assert.equal(FT.incompleteNote(s, incomplete, H), '');
   }
+  // a club named in the search: only its seasons; the opponent is never the club a row is about
+  const bar = FT.incompleteNote(team({ from: 1991, team: 'BAR' }), incomplete, H);
+  assert.ok(bar.includes('BAR (1996-97)') && !bar.includes('ARI') && !bar.includes('DHE'), bar);
+  assert.equal(FT.incompleteNote(team({ from: 1991, team: 'PAN' }), incomplete, H), '');
+  const others = FT.incompleteNote(team({ from: 1991, opp: 'ARI' }), incomplete, H);
+  assert.ok(others.includes('DHE (1991-92) and BAR (1996-97)') && !others.includes('ARI'), others);
   const reb = { conds: [{ stat: 'reb', op: 'le', val: 25 }] };
   assert.ok(FT.teamGapNote(team({ ...reb, comp: 'E' }), H).includes('before 2000-01 add up'));
   assert.ok(FT.teamGapNote(team(reb), H).includes('of the SuproLeague and of games before 2000-01 add up'));

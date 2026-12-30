@@ -53,7 +53,8 @@ def _pct(made, att):
 def box_season_row(games, season, team_names, comp=None):
     """One player's games in one season and competition -> season row shaped like an API row, with source 'box' and
     `comp` when given. An average uses the games that have the figure; with none it is None. A row of FIBA's seasons
-    says in `have` how many games that is, for each average that misses some games but not all."""
+    says in `have` how many games that is, for each average that misses some games but not all, and in `tot` the sums
+    of points, rebounds, assists and steals: its career totals add those up, not the rounded averages."""
     g = games.sort_values(['date', 'gamecode'], kind='stable')
     gp = len(g)
     codes = list(dict.fromkeys(g['team']))
@@ -65,7 +66,9 @@ def box_season_row(games, season, team_names, comp=None):
         col, nd = _AVERAGES[key]
         return round(float(g[col].sum()) / counts[key], nd) if counts[key] else None
 
-    have = {key: n for key, n in counts.items() if 0 < n < gp} if season in FIBA_SEASONS and not comp else {}
+    fiba = season in FIBA_SEASONS and not comp
+    have = {key: n for key, n in counts.items() if 0 < n < gp} if fiba else {}
+    tot = {key: int(g[_AVERAGES[key][0]].sum()) for key in ('ppg', 'rpg', 'apg', 'spg') if counts[key]} if fiba else {}
     sums = {c: float(g[c].sum()) for c in ('fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta')}
     return {
         'season': season_label(code),
@@ -82,6 +85,7 @@ def box_season_row(games, season, team_names, comp=None):
         **{key: avg(key) for key in ('fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_att')},
         'source': 'box',
         **({'have': have} if have else {}),
+        **({'tot': tot} if tot else {}),
         **({'comp': comp} if comp else {}),
     }
 

@@ -36,7 +36,8 @@ def test_bodiroga_career():
     games = [dict(zip(log['cols'], r)) for r in log['seasons'][str(S)]]
     assert sum(g['pts'] for g in games if g['gc'] > suproleague.AFTER) == 427
     assert rows[0]['ppg'] == round(427 / 24, 1)
-    assert player['career']['total_pts'] == round(sum(s['ppg'] * s['gp'] for s in player['seasons']), 1)
+    assert player['career']['total_pts'] == round(sum(s['tot']['ppg'] if 'tot' in s else s['ppg'] * s['gp']
+                                                     for s in player['seasons']), 1)
 
 
 def test_brkic_has_a_row_in_each_competition():

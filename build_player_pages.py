@@ -10,6 +10,7 @@ import fiba_seasons
 import player_games
 import suproleague
 import team_totals
+import transfer_clubs
 from clubs import VOID, counted
 from fetch_player_career_stats import (
     OUT_FULL, OUT_INDEX, OUT_SEARCH, build_name_index, build_search_index, career_summary, normalize_name,
@@ -173,9 +174,9 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     schedules = {s: schedule_loader(s) for s in seasons}
     api_names = api_team_names(players)
     names_by_season = {s: {**_team_names(rows), **player_games.CLUB_NAMES, **api_names} for s, rows in schedules.items()}
-    if fiba is not None:
-        names_by_season.update({s: {**player_games.CLUB_NAMES, **fiba_seasons.CLUB_NAMES, **api_names}
-                                for s in FIBA_SEASONS})
+    if fiba is not None:        # no sponsor of a later year: the site's plain names
+        plain = {c: transfer_clubs.team_name(c) for c in sorted({*fiba['team'], *fiba['opp'], *unplayed['team']})}
+        names_by_season.update(dict.fromkeys(FIBA_SEASONS, plain))
 
     new_players, gaps = fill_gaps(players, games, names_by_season)
     created = [g['code'] for g in gaps if g['code'] not in players]

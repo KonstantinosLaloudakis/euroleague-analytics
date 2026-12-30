@@ -113,6 +113,24 @@
     return (asksWhatSuproLacks(s) && K.isSupro(row.season, row.gc)) || (asksWhatFibaLacks(s) && K.isFiba(row.season));
   }
 
+  // Can the game not be judged: a figure the search asks for is missing, and none it has rules the game out?
+  function cannotTell(row, s) {
+    if (neverHas(row, s)) return true;
+    const stats = statsFor(s.who);
+    let missing = false;
+    for (const c of s.conds) {
+      const v = stats[c.stat].get(row);
+      if (v == null) missing = true;
+      else if (!(c.op === 'ge' ? v >= c.val : v <= c.val)) return false;
+    }
+    const need = s.td ? 3 : s.dd ? 2 : 0;
+    if (tens(row) < need) {             // ten blocks in a game is out of reach: a missing BLK decides nothing
+      if (tens(row) + TEN_STATS.filter(k => k !== 'blk' && row[k] == null).length < need) return false;
+      missing = true;
+    }
+    return missing;
+  }
+
   function matchRow(row, s) {
     if (row.season != null && (row.season < s.from || row.season > s.to)) return false;
     if (s.comp && K.isSupro(row.season, row.gc) !== (s.comp === K.SUPRO.comp)) return false;
@@ -396,7 +414,7 @@
     STATS, TEAM_STATS, statsFor, PHASES, PHASE_LABELS, MAX_CONDS, decodeSeason, decodeTeamSeason, tens,
     isNeutral, matchRow, filterRows, defaultSort, sortRows, groupBySubject, groupByPlayer: groupBySubject,
     encodeSearch, decodeSearch, defaultSearch, isDefault, switchSearch, fallbackSearch, seasonsInRange,
-    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, asksWhatFibaLacks, neverHas, COMP_LABELS,
+    hasSearchParams, formatDate, condText, summarizeSearch, asksWhatSuproLacks, asksWhatFibaLacks, cannotTell, COMP_LABELS,
   };
   if (typeof window !== 'undefined') window.FinderCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

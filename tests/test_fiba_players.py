@@ -11,11 +11,12 @@ import build_game_highs
 import fiba_files
 import fiba_seasons
 import player_games
+import transfer_clubs
 from build_player_pages import build
 from fetch_player_career_stats import career_summary, normalize_name
 from page_data import DATA_DIR
 from player_pages import box_season_row, records_rankings
-from season_config import FIBA_SEASONS, FIRST_BOX_SEASON
+from season_config import FIBA_SEASONS, FIRST_BOX_SEASON, FIRST_SEASON
 
 OLD = {f'E{s}' for s in FIBA_SEASONS}
 
@@ -58,11 +59,21 @@ def test_career_totals_equal_the_games(careers):
         summary = career_summary(rows)
         for total, col in totals.items():
             have = [g[col] for g in games if g[col] is not None]
-            if not have:
-                assert summary[total] is None, (code, total)
-            else:       # the averages have one decimal
-                assert abs(summary[total] - sum(have)) <= 0.05 * len(have) + 0.05, (code, total)
+            assert summary[total] == (sum(have) if have else None), (code, total)
+            if len(rows) == len(player['seasons']):     # of FIBA's seasons alone: the card adds up his games
+                assert player['career'][total] == summary[total], (code, total)
         assert player['career'] == career_summary(player['seasons']), code
+
+
+def test_a_club_carries_its_plain_name(careers):
+    for code, player in careers.items():
+        for s in player['seasons']:
+            if s['season_code'] in OLD:
+                plain = ' / '.join(map(transfer_clubs.team_name, s['team_code'].split(';')))
+                assert s['team_name'] == plain, (code, s['season_code'])
+    for row in _data('current', 'records.json')['season']['scoring']:
+        if int(row[1][:4]) < FIRST_BOX_SEASON:
+            assert row[3] == ' / '.join(map(transfer_clubs.team_name, row[2].split(';'))), row
 
 
 def test_a_season_row_says_how_many_games_have_a_figure(careers):
@@ -129,13 +140,14 @@ def test_finder_team_files_of_the_nineties():
 
 def test_highs():
     highs = _data('current', 'game_highs.json')
-    top = highs['points'][0]
+    # a later season's game can pass these, so only the lines of FIBA's seasons are read
+    old = {stat: [r for r in highs[stat] if r['season'] < FIRST_BOX_SEASON] for stat in ('points', 'rebounds', 'steals')}
+    top = old['points'][0]
     assert (top['player'], top['value'], top['season'], top['line']['pir']) == ('F105071', 63, 1995, None)
-    assert [r['value'] for r in highs['rebounds'][:4]] == [24, 24, 24, highs['rebounds'][3]['value']]
-    assert highs['rebounds'][3]['value'] < 24
-    assert {r['player_name'].split(',')[0] for r in highs['rebounds'][:3]} == {'FOTSIS', 'SABONIS', 'BINION'}
-    assert [r['value'] for r in highs['steals'][:2]] == [11, 11]
-    assert {r['player_name'].split(',')[0] for r in highs['steals'][:2]} == {'TREPAGNIER', 'WEBB'}
+    assert [r['value'] for r in old['rebounds'][:2]] == [24, 24] and old['rebounds'][2]['value'] < 24
+    assert {r['player_name'].split(',')[0] for r in old['rebounds'][:2]} == {'SABONIS', 'BINION'}
+    assert [r['value'] for r in old['steals'][:2]] == [11, 10]
+    assert [r['player_name'].split(',')[0] for r in old['steals'][:2]] == ['WEBB', 'PAPADAKOS']
     assert all(r['season'] >= FIRST_BOX_SEASON for stat in ('pir', 'blocks') for r in highs[stat])
     assert highs['seasons'][0] == FIBA_SEASONS[0]
 
@@ -173,13 +185,22 @@ def test_have_is_written_only_where_games_miss():
     row = box_season_row(_frame(rows), OLD_SEASON, {})
     assert row['have'] == {'rpg': 2, 'apg': 1, 'spg': 1, 'fg2_made': 2, 'fg2_att': 2}
     assert (row['rpg'], row['apg'], row['pir'], row['bpg']) == (5.5, 2.0, None, None)
+    assert row['tot'] == {'ppg': 30, 'rpg': 11, 'apg': 2, 'spg': 1}
+    assert box_season_row(_frame([_old_row(stl=None)]), OLD_SEASON, {})['tot'] == {'ppg': 10, 'rpg': 3, 'apg': 2}
     career = career_summary([row])
     assert (career['total_reb'], career['total_ast'], career['total_pts']) == (11.0, 2.0, 30.0)
     assert (career['rpg'], career['fg2_pct'], career['pir'], career['bpg']) == (5.5, 75.0, None, None)
     for season in (FIRST_BOX_SEASON, FIRST_BOX_SEASON + 10):
         league = box_season_row(_frame([_row(season=season), _row(season=season, reb=None)]), season, {})
-        assert 'have' not in league
-    assert 'have' not in box_season_row(_frame(rows), OLD_SEASON, {}, comp='S')
+        assert 'have' not in league and 'tot' not in league
+    supro = box_season_row(_frame(rows), OLD_SEASON, {}, comp='S')
+    assert 'have' not in supro and 'tot' not in supro
+
+
+def test_a_total_is_the_sum_of_the_games_not_of_rounded_averages():
+    rows = [_old_row(gamecode=n, ast=2 if n <= 3 else 1) for n in range(1, 26)]     # 28 assists, 1.12 a game
+    row = box_season_row(_frame(rows), OLD_SEASON, {})
+    assert (row['apg'], career_summary([row])['total_ast']) == (1.1, 28)
 
 
 def test_a_total_nobody_counted_is_not_zero():
@@ -235,7 +256,7 @@ PLACEHOLDERS = [_old_row(gamecode=3, team=t, opp=o, home=h, won=h, team_pts=p, o
 PEOPLE = [('P1', 'DOE, JOHN', True), ('F7', 'ROE, RICHARD', False), ('F8', 'NEW, MAN', False)]
 
 
-def _build(root, old):
+def _build(root, old, players=None):
     cache = root / 'cache'
     cache.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(LEAGUE, columns=player_games.COLUMNS).to_csv(cache / f'player_games_{FIRST_BOX_SEASON}.csv',
@@ -243,7 +264,7 @@ def _build(root, old):
     if old:
         _write_fiba(cache, OLD_ROWS + PLACEHOLDERS, PEOPLE, [_game(1), _game(2, 'BAR', 'PAN'), _game(3)])
     career = root / 'career.json'
-    career.write_text(json.dumps({'index': [], 'players': {}}), encoding='utf-8')
+    career.write_text(json.dumps({'index': [], 'players': players or {}}), encoding='utf-8')
     report = build(players_dir=str(root / 'players'), career_path=str(career), index_path=str(root / 'index.json'),
                    csv_glob=str(cache / 'player_games_*.csv'), schedule_loader=lambda s: [],
                    search_path=str(root / 'search.json'), required_seasons=[FIRST_BOX_SEASON],
@@ -271,6 +292,15 @@ def test_build_with_the_folder(tmp_path):
     assert columns['reb'][at[1, 'PAN']] == 9 and columns['blk'][at[1, 'PAN']] is None
     finder = _read(tmp_path, f'finder/{OLD_SEASON}.json')
     assert len(finder['data'][0]) == len(OLD_ROWS)
+
+
+def test_build_names_a_club_of_fibas_seasons_without_its_sponsor(tmp_path):
+    later = box_season_row(_frame([_row(season=FIRST_SEASON)]), FIRST_SEASON, {'PAN': 'Panathinaikos Sponsor Athens'})
+    del later['source']                                     # a row of the league's season stats
+    _build(tmp_path, True, {'P1': {'name': 'DOE, JOHN', 'seasons': [later], 'career': career_summary([later])}})
+    names = {s['season_code']: s['team_name'] for s in _read(tmp_path, 'careers/P1.json')['seasons']}
+    assert names[f'E{OLD_SEASON}'] == 'Panathinaikos'
+    assert names[f'E{FIRST_BOX_SEASON}'] == names[f'E{FIRST_SEASON}'] == 'Panathinaikos Sponsor Athens'
 
 
 def test_build_without_the_folder(tmp_path):

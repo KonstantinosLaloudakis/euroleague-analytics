@@ -126,7 +126,8 @@ function renderChart(all) {
       <div class="chart-header">
         <div>
           <div class="card-title">Career PIR Trend</div>
-          <div class="card-sub">Performance Index Rating per game · ${hasFibaSeason(all) ? `PIR since ${seasonLabel(FIRST_BOX_SEASON)}` : 'all EuroLeague seasons'}${hasSuproSeason(all) ? ' · the SuproLeague has no PIR' : ''}</div>
+          <div class="card-sub">Performance Index Rating per game · ${!hasFibaSeason(all) ? 'all EuroLeague seasons' + (hasSuproSeason(all) ? ' · the SuproLeague has no PIR' : '')
+                : hasSuproSeason(all) ? `PIR since the ${seasonLabel(FIRST_BOX_SEASON)} EuroLeague` : `PIR since ${seasonLabel(FIRST_BOX_SEASON)}`}</div>
         </div>
         ${peakSzn ? `<div class="chart-peak">Peak: ${peak.toFixed(1)} (${peakSzn.season})</div>` : ''}
       </div>

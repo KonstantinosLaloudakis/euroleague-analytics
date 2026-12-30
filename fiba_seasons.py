@@ -27,8 +27,6 @@ INCOMPLETE = {
         (1997, 'AEK', 'Ramon Rivas'), (1997, 'VIR', 'not listed by FIBA')]
 }
 
-# Clubs that no schedule of these seasons names and `player_games.CLUB_NAMES` leaves to the later schedules
-CLUB_NAMES = {'CHA': 'Charleroi', 'CHO': 'Cholet', 'JOV': 'Joventut', 'LMG': 'Limoges', 'NIO': 'Panionios'}
 
 _GAME_KEYS = {'season', 'gamecode', 'fiba', 'date', 'phase', 'round', 'home', 'away', 'score', 'ot', 'group'}
 _GAME_ID = ['season', 'gamecode']
