@@ -76,7 +76,7 @@ const changesCaption = caption => '<p class="pa-caption">' + esc(caption) + ' &p
   + ' As in the charts above, the falls are probably too large.</p>';
 
 /* The periods: two groups of bars, each with its own scale. */
-const erasHtml = data => changesCaption('From 27 to 33, in three periods.')
+const erasHtml = data => changesCaption('From 27 to 33, period by period.')
   + [['eraMin', 'Change in minutes a game'], ['eras', 'Change in points per minute']]
     .map(([kind, label]) => '<p class="pa-group">' + label + '</p>' + bars(data, kind)).join('');
 

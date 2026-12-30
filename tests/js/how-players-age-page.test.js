@@ -93,6 +93,13 @@ test('under both sets of bars: the falls are probably too large', async () => {
   }
 });
 
+test('two periods are not called three', async () => {
+  const d = data();
+  d.eras = d.eras.slice(1);
+  const card = (await load({ [FILE]: d })).body.split('id="pa-eras"')[1].split('</section>')[0];
+  assert.ok(card.includes('From 27 to 33, period by period.') && !card.includes('three'), card);
+});
+
 test('the charts by age say since when', async () => {
   const d = data();
   d.first = 2000;
