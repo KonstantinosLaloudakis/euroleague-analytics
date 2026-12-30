@@ -11,8 +11,10 @@ Results, scores and home clubs come from the box scores; the games lists only ad
 game. The season being played is the current one while it has no champion: it is in `rows`, the games abroad, the crowds
 and the largest crowds, but in no average over seasons, and `current` names it.
 
-A completed season with missing results is an error (exit 1, nothing written). Trouble with the current season alone
-keeps the old file (a message, exit 0). A missing games list or crowds.csv is a warning: those games have no crowd.
+A completed season with missing results, or without its games list, is an error (exit 1, nothing written), and so is a
+FIBA folder without its crowds.csv: without them the games abroad are not recognised and the averages move. Trouble with
+the current season alone keeps the old file (a message, exit 0); its missing games list is only a warning: those games
+have no crowd, and none counts as abroad.
 """
 import argparse
 import os
@@ -45,7 +47,8 @@ def _games(rows, comp=None):
 
 
 def load_info(cache_dir, seasons):
-    """The stored games lists of `seasons`; a warning for a season without its file."""
+    """The stored games lists of `seasons`. ValueError for a completed season without its file, a warning for the
+    current one."""
     frames = []
     for s in seasons:
         try:
@@ -54,17 +57,22 @@ def load_info(cache_dir, seasons):
             e.seasons = [s]
             raise
         if table is None:
-            print(f'WARNING {fetch_game_info.path(s, cache_dir)} is missing: no crowds of {s}')
+            path = fetch_game_info.path(s, cache_dir)
+            if s != CURRENT_SEASON:
+                e = ValueError(f'{path} is missing')
+                e.seasons = [s]
+                raise e
+            print(f'WARNING {path} is missing: no crowds of {s}, and games abroad are not recognised')
         else:
             frames.append(table.assign(season=s))
     return pd.concat(frames, ignore_index=True)[INFO] if frames else pd.DataFrame(columns=INFO)
 
 
 def _fiba_crowds(module, cache_dir):
-    """The crowds FIBA has, with its city where it names no arena."""
+    """The crowds FIBA has, with its city where it names no arena. ValueError without them."""
     table = module.crowds(cache_dir)
     if table.empty:
-        print(f'WARNING {os.path.join(cache_dir, module.FOLDER)}: no crowds.csv')
+        raise ValueError(f"{os.path.join(cache_dir, module.FOLDER, 'crowds.csv')} is missing or has no games")
     return table.assign(arena=table['arena'].fillna(table['city']), arena_code=None)[CROWDS]
 
 

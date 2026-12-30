@@ -90,12 +90,13 @@ def test_a_season_that_has_not_started(root, empty):
     assert d['current'] is None and [r['s'] for r in d['rows']] == SEASONS[:2] and d['crowds']['s'] == 2017
 
 
-def test_a_missing_games_list_is_a_warning(root, capsys):
-    (root / 'data_cache' / 'game_info_2017.csv').unlink()
+def test_a_missing_games_list_of_the_current_season_is_a_warning(root, capsys):
+    (root / 'data_cache' / f'game_info_{CURRENT}.csv').unlink()
     assert bh.main([]) == 0
-    assert 'WARNING' in capsys.readouterr().out
-    row = read(root)['rows'][1]
-    assert (row['s'], row['n'], row['crowd'], row['known']) == (2017, 6, None, 0.0)
+    out_ = capsys.readouterr().out
+    assert 'WARNING' in out_ and 'games abroad are not recognised' in out_
+    row = read(root)['rows'][-1]
+    assert (row['s'], row['n'], row['crowd'], row['known']) == (CURRENT, 6, None, 0.0)
 
 
 def test_an_unlisted_arena_is_a_warning_and_the_file_is_written(root, capsys):
@@ -103,10 +104,6 @@ def test_an_unlisted_arena_is_a_warning_and_the_file_is_written(root, capsys):
     table = pd.read_csv(path)
     table.loc[0, ['arena', 'arena_code']] = 'Far Hall', 'F1'          # AAA's first home game
     table.to_csv(path, index=False)
-    before = root / 'data_cache' / 'game_info_2016.csv'
-    other = pd.read_csv(before)
-    other.loc[2, ['arena', 'arena_code']] = 'Far Hall', 'F1'          # BBB has played there
-    other.to_csv(before, index=False)
     assert bh.main([]) == 0
     assert 'WARNING AAA played at home in Far Hall' in capsys.readouterr().out
     assert out(root).exists()
@@ -123,6 +120,21 @@ def stops(root, capsys, message, code=1):
 def test_a_missing_completed_season_stops_the_build(root, capsys):
     (root / 'data_cache' / 'player_games_2016.csv').unlink()
     stops(root, capsys, 'player_games_2016.csv is missing')
+
+
+def test_a_missing_games_list_of_a_completed_season_stops_the_build(root, capsys):
+    (root / 'data_cache' / 'game_info_2017.csv').unlink()
+    stops(root, capsys, 'game_info_2017.csv is missing')
+
+
+@pytest.mark.parametrize('module', [bh.fiba_seasons, bh.suproleague])
+def test_a_fiba_folder_without_its_crowds_stops_the_build(root, capsys, monkeypatch, module):
+    rows = bh.pd.DataFrame(round_robin(1999))[bh.SCORES]
+    if module is bh.fiba_seasons:
+        monkeypatch.setattr(module, 'load', lambda *a, **k: rows)
+    else:
+        monkeypatch.setattr(bh, 'load_supro', lambda *a: (rows, None))
+    stops(root, capsys, 'crowds.csv is missing')
 
 
 def test_a_broken_games_list_of_a_completed_season_stops_the_build(root, capsys):
@@ -177,22 +189,56 @@ def payload(real):
     return pinned(*real)
 
 
+def to(figure, decimals):
+    """A figure of the reference, given with `decimals`: the file's more exact one is within half of the last one."""
+    return pytest.approx(figure, abs=.51 * 10 ** -decimals)
+
+
 def test_the_real_file(payload):
     rows = {(r['s'], r.get('comp')): r for r in payload['rows']}
     for key, n, win, v, crowd in [((1991, None), 91, 58.2, 3.14, 4746), ((2000, 'S'), 180, 66.1, 4.31, 3628),
                                   ((2005, None), 216, 64.4, 4.38, None), ((2020, None), 306, 55.2, 2.93, 1944),
                                   ((2025, None), 343, 64.4, 3.53, 9536)]:
         r = rows[key]
-        assert (r['n'], r['win'], r['v'], r['crowd']) == (n, win, v, crowd), key
+        assert (r['n'], r['crowd']) == (n, crowd), key
+        assert (r['win'], r['v']) == (to(win, 1), to(v, 2)), key
     s = payload['spans']
     assert (s['old']['n'], s['new']['n'], s['closed']['n'], s['around']['n']) == (1281, 5757, 306, 2196)
-    assert (s['old']['v'], s['new']['v'], s['around']['v']) == (5.11, 3.92, 3.77)
-    assert [payload['sources'][k]['v'] for k in ('two', 'three', 'ft')] == [1.85, 0.95, 1.11]
+    assert [s[k]['v'] for k in ('old', 'new', 'around')] == [to(x, 2) for x in (5.11, 3.92, 3.77)]
+    assert [payload['sources'][k]['v'] for k in ('two', 'three', 'ft')] == [to(x, 2) for x in (1.85, 0.95, 1.11)]
     assert payload['double']['v'] == pytest.approx(-0.55, abs=.02)
-    assert [g['win'] for g in payload['groups']] == [69.4, 69.5, 64.7, 53.9, 47.4]
+    assert [g['win'] for g in payload['groups']] == [to(x, 1) for x in (69.4, 69.5, 64.7, 53.9, 47.4)]
     assert (payload['abroad']['n'], payload['abroad']['w']) == (137, 82)
     assert [c['c'] for c in payload['clubs'] if abs(c['v']) > c['e']] == ['BAS'] and len(payload['clubs']) == 29
     assert payload['largest'][0]['crowd'] == 22567
+
+
+@pytest.mark.parametrize('season', [2023, 2024, 2025])
+def test_a_move_abroad_would_have_been_named(real, monkeypatch, season):
+    """Each season replayed as the one being played, as if nobody had listed the games abroad."""
+    games = real[0]
+    games = games[games['season'] <= season]
+    mine = games[(games['season'] == season) & games['abroad'] & (games['phase'] != 'FF')]
+    before = games[games['season'] < season]
+    moved_ = {(r.home, r.arena) for r in mine.itertuples()
+              if not ((before['home'] == r.home) & ((before['arena'] == r.arena)
+                                                    | (before['arena_code'] == r.arena_code))).any()}
+    monkeypatch.setattr(hc, 'ABROAD', [])
+    assert moved_ and moved_ <= set(hc.unlisted(games.assign(abroad=False)))
+
+
+def test_every_arena_abroad_since_then_is_new_in_one_of_those_seasons(real, monkeypatch):
+    games = real[0][real[0]['date'] <= DAY]
+    listed = games[games['abroad'] & (games['season'] >= hc.ABROAD_SINCE) & (games['phase'] != 'FF')]
+    monkeypatch.setattr(hc, 'ABROAD', [])
+    named = {pair for s in range(hc.ABROAD_SINCE, PINNED_CURRENT + 1) for pair in hc.unlisted(games[games['season'] <= s])}
+    assert set(zip(listed['home'], listed['arena'])) <= named
+
+
+def test_todays_files_give_no_warning(real):
+    games, _, _, current = real
+    if current is not None:
+        assert hc.unlisted(games) == []
 
 
 def test_the_slips_are_games_of_the_league(real):

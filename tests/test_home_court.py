@@ -4,6 +4,7 @@ import pytest
 
 import home_court as hc
 from player_games import FORFEITS
+from season_config import FIRST_BOX_SEASON, season_label
 
 CLUBS = [f'C{i:02d}' for i in range(12)]
 
@@ -111,6 +112,15 @@ def test_unknown_crowds_are_not_zero():
     assert (row['crowd'], row['known']) == (5000, 66.7)
 
 
+def test_figures_are_stored_nearly_exact():
+    row, = hc.season_rows(table({'hs': 90}, {'hs': 71}, {'hs': 60}))
+    assert (row['win'], row['v']) == (66.67, 3.667)
+
+
+def test_the_range_is_that_of_95_percent():
+    assert hc._mean_range([1, 2, 3, 4, 5]) == (3.0, 1.386)         # 1.96 * sqrt(2.5 / 5); 90% would be 1.163
+
+
 def test_a_season_with_few_known_crowds_has_none():
     few = table({'crowd': 4000}, {}, {})
     assert hc.season_rows(few)[0]['crowd'] is None
@@ -126,6 +136,14 @@ def test_spans_are_cut_around_the_season_without_crowds():
         'old': (1998, 1999, 2), 'new': (2000, closed + 6, closed + 6 - 2000),
         'closed': (closed, closed, 1), 'around': (closed - 4, closed + 5, 8)}
     assert set(hc.spans(table({'season': 2001}), None)) == {'new'}
+
+
+def test_the_season_being_played_is_in_no_span():
+    closed = hc.NO_CROWDS
+    games = table(*[{'season': s} for s in range(1998, closed + 8)])
+    assert hc.spans(games, 1999)['old']['n'] == 1
+    assert 'closed' not in hc.spans(games, closed)
+    assert hc.spans(games, closed + 3)['around']['n'] == 7
 
 
 # ── crowds ──
@@ -154,6 +172,20 @@ def test_a_club_needs_three_known_home_crowds_before_the_season_is_shown():
     assert hc.club_crowds(games, 2002) == {'s': 2001, 'rows': [{'c': 'BBB', 'n': 3, 'avg': 3000},
                                                                {'c': 'AAA', 'n': 3, 'avg': 1000}]}
     assert hc.club_crowds(games[games['season'] == 2002].assign(away='AAA'), 2002)['s'] == 2002
+
+
+def test_an_unknown_crowd_is_no_crowd_of_a_club():
+    games = table(*[{'season': 2001, 'crowd': c} for c in (1000, 2000, np.nan)], {'season': 2001, 'crowd': 3000},
+                  *[{'season': 2002, 'crowd': c} for c in (5000, 5000, np.nan)])
+    # two known home crowds are not three, and the unknown one is not in the average
+    assert hc.club_crowds(games, 2002) == {'s': 2001, 'rows': [{'c': 'AAA', 'n': 3, 'avg': 2000}]}
+
+
+def test_the_crowds_of_a_season_with_few_known_ones_are_not_shown():
+    games = table({'season': 2001, 'crowd': 1000}, {'season': 2001, 'crowd': 2000}, {'season': 2002, 'crowd': 9000},
+                  {'season': 2002}, {'season': 2002})
+    assert hc.club_crowds(games, None)['s'] == 2001
+    assert hc.club_crowds(games[games['season'] == 2002], None) is None
 
 
 def test_largest_once_a_club():
@@ -218,10 +250,24 @@ def moved(season, arena, code=None):
 
 def test_an_unlisted_arena_is_named():
     assert hc.unlisted(moved(2003, 'Other')) == [('AAA', 'Other')]
-    assert hc.unlisted(moved(2003, 'Renamed', 'X1')) == [('AAA', 'Renamed')]        # by its code
-    assert hc.unlisted(moved(2003, 'Brand new')) == []          # nobody else plays there
+    assert hc.unlisted(moved(2003, 'Brand new')) == [('AAA', 'Brand new')]      # whether or not others play there
     assert hc.unlisted(moved(2003, 'Old')) == []
-    assert hc.unlisted(moved(2003, 'Old with a sponsor', 'O1')) == []
+    assert hc.unlisted(moved(2003, 'Old with a sponsor', 'O1')) == []           # the same code
+    assert hc.unlisted(moved(2003, 'Old', 'O2')) == []                          # the same name
+
+
+def test_a_final_four_arena_is_not_named():
+    games = moved(2003, 'Brand new')
+    games.loc[games['season'] == 2003, 'phase'] = 'FF'
+    assert hc.unlisted(games) == []
+
+
+def test_an_arena_somebody_has_checked_is_not_named(monkeypatch):
+    for arena in ('Brand new', 'N1'):
+        monkeypatch.setattr(hc, 'AT_HOME', {('AAA', arena)})
+        assert hc.unlisted(moved(2003, 'Brand new', 'N1')) == []
+    monkeypatch.setattr(hc, 'AT_HOME', {('BBB', 'Brand new')})
+    assert hc.unlisted(moved(2003, 'Brand new', 'N1')) == [('AAA', 'Brand new')]
 
 
 def test_a_listed_arena_is_not_named():
@@ -233,7 +279,8 @@ def test_a_listed_arena_is_not_named():
 def test_slips_are_not_abroad():
     season, code = 2008, 37
     assert (season, code) in hc.SLIPS and len(hc.SLIPS) == 6
-    games = table({'season': season - 1, 'home': 'LEM', 'arena': 'ANTARES'},
+    games = table({'season': season - 1, 'home': 'AVE', 'arena': 'PALA DEL MAURO'},
+                  {'season': season, 'home': 'AVE', 'arena': 'PALA DEL MAURO'},
                   {'season': season, 'gamecode': code, 'home': 'AVE', 'arena': 'ANTARES'})
     assert hc.unlisted(games) == [] and not hc.abroad(games).any()
 
@@ -269,15 +316,17 @@ def payload(**changes):
     groups = [{'lo': a, 'hi': b, 'n': 100, 'win': w, 'v': 0.1, 'e': 1.0}
               for a, b, w in [(0, 70, 69.4), (70, 90, 69.5), (90, 110, 64.7), (110, 130, 53.9), (130, None, 47.4)]]
     base = {
-        'current': None, 'no_crowds': hc.NO_CROWDS,
+        'current': None, 'first': 1991, 'no_crowds': hc.NO_CROWDS,
         'rows': [{'s': 1991, 'n': 90, 'e': 3.0, 'crowd': 4746}, {'s': 1992, 'n': 90, 'e': 1.8, 'crowd': None},
-                 {'s': 1993, 'n': 90, 'e': 1.6, 'crowd': 9536}],
+                 {'s': 1993, 'n': 90, 'e': 1.6, 'crowd': 9536}]
+        + [{'s': s, 'n': 90, 'e': 1.8, 'v': 4.0, 'crowd': None} for s in (2000, 2001)],
         'spans': {'old': span(1991, 5.11, 0.70), 'new': span(2000, 3.92, 0.34, 63.0),
                   'closed': span(2020, 2.93, 1.50, 55.2), 'around': span(2016, 3.77, 0.52, 63.3)},
         'sources': {'two': est(1.85, .31), 'three': est(.95, .32), 'ft': est(1.11, .18), 'tov': est(-.87, .12),
                     'pf': est(-.59, .12), 'fg2': [53.5, 51.8], 'quarters': [est(1.0, .2)] * 4},
         'double': est(-.55, 1.37), 'groups': groups,
-        'abroad': {**est(-.21, 2.44), 'n': 137, 'w': 82, 'rs': 132, 'rows': [{'c': 'TEL'}, {'c': 'DUB'}]},
+        'abroad': {**est(-.21, 2.44), 'n': 137, 'w': 82, 'rs': 132,
+                   'rows': [{'c': 'TEL', 's': 2002}, {'c': 'DUB', 's': hc.ABROAD_SINCE}]},
         'clubs': [{'c': 'AAA', 'n': 90, **est(2.4, 2.0)}] + [{'c': 'BBB', 'n': 90, **est(1.0, 2.0)}] * 28,
         'largest': [{'c': 'PAR', 'o': 'PAN', 'dt': '2009-03-05', 'crowd': 22567}]}
     return {**base, **changes}
@@ -298,8 +347,8 @@ def test_the_findings_that_hold():
         'Since 2000-01 home teams have won 63% of their games, by 3.9 points a game on average. In the 1990s it was '
         '5.1 points. That is a real fall, but nearly all of it came before 2000-01.')
     assert 'about 1.8 points' in p['worth']['note']
-    assert p['sources']['text'] == ('Of the 3.9 points, 1.9 come from two-pointers, 0.9 from threes and 1.1 from free '
-                                    'throws. Home teams also lose the ball 0.9 times less a game.')
+    assert p['sources']['text'] == ('Of the 3.9 points, about 1.9 come from two-pointers, 0.9 from threes and 1.1 from '
+                                    'free throws. Home teams also lose the ball 0.9 times less a game.')
     assert p['sources']['note'] == 'Every quarter adds to it.'
     assert p['closed']['title'] == 'A year without crowds: home still counted'
     assert p['closed']['text'] == (
@@ -308,11 +357,16 @@ def test_the_findings_that_hold():
     assert p['crowds']['title'] == 'Bigger crowds, no bigger edge'
     assert p['crowds']['text'].startswith('Home teams win 69% in front of their smallest crowds and only 47% in front')
     assert p['crowds']['text'].endswith('a club does 0.6 points worse, within ±1.4.')
+    assert p['crowds']['note'].startswith(
+        f'Counted are group-stage games since {season_label(FIRST_BOX_SEASON)} from seasons with at least 80% of the '
+        f'crowds known, without {season_label(hc.NO_CROWDS)} and {season_label(hc.NO_CROWDS + 1)}. This is no proof')
     assert 'about a point could hide' in p['crowds']['note']
     assert p['abroad']['text'] == (
         '2 clubs played 137 home games in another country, because they could not play at home. They won 82. Their '
         'edge was 0.2 points smaller than at home, with a range of ±2.4, so it may well have been the same.')
-    assert p['abroad']['note'] == 'The edge comes from the group-stage games (132 of the 137).'
+    assert p['abroad']['note'] == (
+        "The edge comes from the group-stage games (132 of the 137). Where they were played is from the league's and "
+        "FIBA's records; for some of the older games we found no second source.")
     assert p['clubs']['title'] == 'No fortress we can prove'
     assert p['clubs']['text'] == ('Of 29 clubs with at least 80 home games, 1 is further from the average than luck '
                                   'explains; luck alone would give about 1.')
@@ -342,12 +396,52 @@ def test_the_neutral_findings():
     assert p['abroad']['text'].endswith('3.0 points larger than at home, with a range of ±2.4.')
     assert p['clubs']['title'] == 'Home edge by club' and '3 are further' in p['clubs']['text']
     assert p['clubs']['note'] == 'In alphabetical order.'
+    assert p['crowds']['note'].startswith('Counted are group-stage games since')
+    assert p['crowds']['note'].endswith('A head count does not measure noise.')
     assert p['attendance']['title'] == 'Attendance'
 
 
 def test_a_fall_in_points_beyond_luck_is_not_called_luck():
     spans = {**payload()['spans'], 'around': span(2016, 6.0, 0.5, 63.0)}
     assert 'within the range' not in parts(spans=spans)['closed']['text']
+
+
+def test_figures_are_rounded_once():
+    sources = {**payload()['sources'], 'three': est(.954, .32)}
+    spans = {**payload()['spans'], 'new': span(2000, 3.916, .34, 64.46)}
+    p = parts(sources=sources, spans=spans)
+    assert '1.0 from threes' in p['sources']['text'] and 'won 64% of' in p['worth']['text']
+
+
+def seasons_of(values):
+    """Season rows of the span `new`, one a season, all with the range 1."""
+    return [{'s': 2000 + i, 'n': 100, 'e': 1.0, 'v': v, 'crowd': None} for i, v in enumerate(values)]
+
+
+@pytest.mark.parametrize('values, nearly_all', [([4, 4, 4, 4], True), ([4, 4.2, 3.8, 3.9], True),
+                                                ([2, 3, 4, 5], True), ([6, 5, 4, 3], False)])
+def test_the_fall_came_before_only_without_a_fall_since(values, nearly_all):
+    spans = {**payload()['spans'], 'new': span(2000, 3.92, 0.34)}           # 2000 to 2003
+    text = parts(spans=spans, rows=seasons_of(values))['worth']['text']
+    assert ('nearly all of it came before 2000-01.' in text) == nearly_all
+    assert text.endswith('That is a real fall.') != nearly_all
+
+
+def test_the_trend_leaves_out_the_seasons_outside_the_span():
+    spans = {**payload()['spans'], 'new': span(2000, 3.92, 0.34)}
+    rows = seasons_of([4, 4, 4, 4]) + [{'s': 2004, 'n': 9, 'e': .1, 'v': -20.0, 'crowd': None},
+                                       {'s': 2000, 'comp': 'S', 'n': 9, 'e': .1, 'v': 40.0, 'crowd': None}]
+    assert 'nearly all' in parts(spans=spans, rows=rows, current=2004)['worth']['text']
+
+
+def test_where_the_games_abroad_come_from():
+    def note(**changes):
+        return parts(**changes)['abroad']['note']
+
+    new = {**payload()['abroad'], 'rows': [{'c': 'DUB', 's': hc.ABROAD_SINCE}]}
+    assert note(abroad=new).endswith("from the league's and FIBA's records.")
+    assert note(first=2000).endswith("from the league's records; for some of the older games we found no second source.")
+    assert note(first=2000, abroad=new).endswith("from the league's records.")
 
 
 def test_a_sentence_without_its_span_is_left_out():
