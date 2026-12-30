@@ -1,6 +1,6 @@
 # Home Court
 
-Status: written 2026-12-31, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-31, including the three choices. Nothing is built.
 
 ## Why
 Everybody says that a loud arena wins games. The site has every result since 1991-92 and can now have the crowds, but it has no page on what playing at home is worth, and it shows no attendance at all.
@@ -42,15 +42,15 @@ Everybody says that a loud arena wins games. The site has every result since 199
 
 **Do crowds matter?** The model gives every club a strength in every season and every season a home edge, all at once.
 - **2020-21:** 8 ±6 percentage points fewer home wins than in 2016-17 to 2019-20 and 2022-23 to 2025-26, but only 0.8 ±1.6 points a game. Home was still worth 2.9 points without a crowd.
-- **The same club with a bigger or smaller crowd than usual:** no difference. A crowd twice the usual: -0.4 ±1.4 points. Below 70% of the usual: +0.1 ±1.3. Above 130%: -0.8 ±1.3.
-- **It looks like the opposite.** Home teams win 69% in front of small crowds and 48% in front of their biggest, because the best visitors fill the arena. The page shows this and explains it.
-- **Clubs with bigger crowds** do not have a bigger edge: +0.09 ±0.14 points per 1,000 spectators.
+- **The same club with a bigger or smaller crowd than usual:** no difference. A crowd twice the usual: -0.6 ±1.4 points. Below 70% of the usual: +0.1 ±1.3. Above 130%: -1.0 ±1.3.
+- **It looks like the opposite.** Home teams win 69% in front of small crowds and 47% in front of their biggest, because the best visitors fill the arena. The page shows this and explains it.
+- **Clubs with bigger crowds** do not have a bigger edge: +0.11 ±0.15 points per 1,000 spectators.
 - The gap in fouls was small in 2020-21 (0.2 against 0.8), but it was as small in 2021-22, with crowds back. So the page does not say that referees follow the crowd.
 - So: **we find no sign that size matters.** An effect of about a point can still hide in the range; the page says so. It also says that a head count does not measure noise.
 
 **Home games far from home.** 137 games, 10 clubs, in another country: Partizan, Cibona and Split in Spain in 1991-92 (Partizan became champion), Crvena zvezda and Buducnost in 1999-2000, Maccabi in 2003 and since 2023, Hapoel in Bulgaria, Dubai in Bosnia, single games of others. They won 82 (60%). The edge was the same as at home: -0.2 ±2.4 points. The range is wide.
 
-**Fortresses.** 29 clubs with 80 home games or more. The edge above the league's runs from -2.2 (Pau) to +3.2 (Treviso), and only one is beyond luck (Baskonia, +2.6 ±2.0), which is what luck alone gives among 29. A club's edge in odd and in even seasons is unrelated (correlation 0.06). Two corrections to what the owner was told before: Cibona does not stand out, and neither does any other club for certain.
+**Fortresses.** 29 clubs with 80 home games or more. The edge above the league's runs from -2.2 (Pau) to +3.1 (Treviso), and only one is beyond luck (Baskonia, +2.4 ±2.0), which is what luck alone gives among 29. A club's edge in odd and in even seasons is unrelated (correlation 0.06). Two corrections to what the owner was told before: Cibona does not stand out, and neither does any other club for certain.
 
 **Crowds have doubled.** 4,700 on average in 1991-92, 3,900 in 2000-01, 8,600 in 2019-20, 10,400 in 2023-24, 9,500 in 2025-26. The largest: 22,567, Partizan against Panathinaikos on 5 March 2009.
 
@@ -79,7 +79,7 @@ Everybody says that a loud arena wins games. The site has every result since 199
 - **Games abroad:** a list kept by hand (club, season, arena), because the league's neutral-venue mark is almost never set. A new arena of a club that is in no list prints a warning in the nightly update and changes nothing. Six arena slips in the league's data are known and ignored: Avellino in Le Mans in 2008, CSKA in Istanbul twice in 2003 ([CSKA's own page](https://cskabasket.com/en/game/80/) says Moscow for one of them), Roma in Ljubljana in 2003, Panathinaikos and Malaga swapped in 2005-06. Maccabi's move to Thessaloniki in 2003 is [confirmed by the club](https://maccabi.co.il/a-home-blowout-in-thessalonkii/), the three clubs in Spain by [several sources](https://en.wikipedia.org/wiki/Polideportivo_Fernando_Mart%C3%ADn). For Vienna, Budapest and Sarajevo in 1999 I found only FIBA's own data; the builder looks for a second source for these and for Maccabi's game in Treviso, and the page names FIBA or the league as the source where there is none.
 
 ## Parts
-- `fetch_attendance.py`: the league's games list, one request a night for the current season, into `data_cache/attendance_{S}.csv` (game, arena, city, capacity, crowd). Finished seasons are stored once, from the lists already saved; FIBA's go into its own two folders, so FIBA's data stays removable. A failed request keeps the old file and never stops the update.
+- `fetch_game_info.py`: the league's games list, one request a night for the current season, into `data_cache/game_info_{S}.csv` (game, arena, capacity, crowd, points by quarter: part 2 needs them). Finished seasons are stored once, from the lists already saved; FIBA's go into its own two folders (`crowds.csv`), so FIBA's data stays removable. A failed request keeps the old file and never stops the update.
 - `home_court.py`: pure functions for season rows, the model, crowd groups, clubs, lists and findings.
 - `build_home_court.py`: writes `docs/data/home_court.json`; in `refresh_all.py` after the box scores. Results, scores and home clubs come from the box scores, joined by game. Failure rules as in `build_aging.py`. Without FIBA's folders it starts in 2000-01.
 - The page, its script and a core script without DOM. No sideways scroll on a phone. About and `superpowers/reference/teams.md`, `sources.md` and `season-rollover.md` get their sections.
