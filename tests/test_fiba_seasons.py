@@ -297,6 +297,7 @@ def test_a_birth_date_that_differs_has_a_reason(people):
         elif p['known'] and code not in supro:
             assert p.get('why'), code       # we have no date: FIBA's, said so
     other = {c: p for c, p in people.items() if p.get('why', '').startswith('The league has him born ')}
+    assert not [c for c, p in people.items() if p.get('why', '').startswith('FIBA has him born ')]   # not reviewed
     assert set(other) == OTHER_BIRTH_DATE
     for code, p in other.items():
         day = re.match(r'The league has him born (\d{4}-\d\d-\d\d)', p['why'])[1]

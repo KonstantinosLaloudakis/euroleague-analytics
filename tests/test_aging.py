@@ -307,9 +307,7 @@ def test_peak_without_best_years():
 def test_peak_when_those_who_leave_did_not_score_less(stay, gone):
     d = payload()
     d['back'] = {'stay': stay, 'gone': gone}
-    assert parts(d)['peak']['note'] == (
-        'These changes compare only players with at least 200 minutes in two seasons in a row. Many of those who did had '
-        'just had a good year, which makes the fall look a little steeper than it is.')
+    assert parts(d)['peak']['note'] == 'These changes compare only players with at least 200 minutes in two seasons in a row.'
 
 
 def test_skills_when_the_largest_fall_is_within_its_range():

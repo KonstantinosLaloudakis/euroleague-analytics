@@ -62,6 +62,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **How Players Age** (2026-12-30, branch `feat/how-players-age`, built, not published): `how-players-age.html`, last in the
+  Players menu: how the league became older, when players peak and what fades first, the youngest and oldest since
+  1991-92, the best scorer at every age and the clubs by age. `aging.py` / `build_aging.py` write `docs/data/aging.json`;
+  27 birth dates were corrected first. Spec: `superpowers/specs/2026-12-30-how-players-age-design.md`.
 - **Leaders by shot zone** (2026-12-30; published): "Shots from" on the Players tab of
   Shot Quality lists close twos, long twos, corner threes or other threes, a season or careers: who made the most and who
   is most accurate against the league, with the luck range. `shot_zones.py` / `build_shot_quality.py` write

@@ -312,11 +312,11 @@ def _peak(payload):
         return f"{abs(x)}{unit} {'more' if x > 0 else 'less'}"
 
     z = _whole(100 * (1 - payload['back']['gone'] / payload['back']['stay']))
-    note = f'These changes compare only players with at least {MIN_MINUTES} minutes in two seasons in a row. '
+    note = f'These changes compare only players with at least {MIN_MINUTES} minutes in two seasons in a row.'
     if payload['back']['gone'] < payload['back']['stay'] and z:
-        note += (f'Players who did not reach {MIN_MINUTES} minutes again the next season scored {z}% less per minute '
-                 'than those who did. ')
-    note += 'Many of those who did had just had a good year, which makes the fall look a little steeper than it is.'
+        note += (f' Players who did not reach {MIN_MINUTES} minutes again the next season scored {z}% less per minute '
+                 'than those who did. Many of those who did had just had a good year, which makes the fall look a little '
+                 'steeper than it is.')
     best = payload['best']
     if best:
         text = ('At these ages a player loses less than a minute a game, 5% of his points per minute and half a point of impact '

@@ -1,0 +1,82 @@
+"""How Players Age: its About section and the figures quoted there."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+import aging
+from fetch_birth_dates import FIXED
+from season_config import season_label
+from seasons import shown
+
+DOCS = Path(__file__).resolve().parent.parent / 'docs'
+ABOUT = (DOCS / 'about.html').read_text(encoding='utf-8')
+DATA = json.loads((DOCS / 'data' / 'aging.json').read_text(encoding='utf-8'))
+NAMED = re.compile(r'completed seasons from (\d{4}-\d\d) to (\d{4}-\d\d)')
+# The second method (each player against his own average) is not built. Its fall in points per minute at 35, against
+# 30% by the page's method, was worked out once by hand (2026-12-30, the spec's "Two biases"); no test can check it.
+SECOND_METHOD = '16%'
+
+
+def section(name='how-players-age'):
+    """The text of an About section, without markup."""
+    html = ABOUT.split(f'<div class="about-section" id="{name}">')[1].split('<p class="about-back">')[0]
+    text = re.sub(r'<[^>]+>', '', html).replace('&rsquo;', "'").replace('&mdash;', '-').replace('&plusmn;', '±')
+    return re.sub(r'\s+', ' ', text)
+
+
+def named():
+    """The rows of the file for the two seasons the text names."""
+    by_label = {season_label(r['s']): r for r in DATA['rows']}
+    first, last = NAMED.search(section()).groups()
+    return by_label[first], by_label[last]
+
+
+def test_about_has_the_section_listed_and_linked():
+    contents = ABOUT.split('id="about-contents"')[1].split('</nav>')[0]
+    assert contents.count('href="#how-players-age"') == 1
+    pages = ABOUT.split('id="dashboard-pages"')[1].split('</ul>')[0]
+    line = next(li for li in pages.split('<li>') if '<span class="metric-name">How Players Age</span>' in li)
+    assert 'href="how-players-age.html"' in line and 'href="#how-players-age"' in line
+    assert 'href="how-players-age.html"' in ABOUT.split('id="how-players-age">')[1].split('<p class="about-back">')[0]
+
+
+def test_the_ages_and_shares_are_those_of_the_named_seasons():
+    a, b = named()
+    assert a['s'] == DATA['first']
+    text = section()
+    for quoted in (f"the average age went from {shown(a['avg'])} to {shown(b['avg'])}",
+                   f"players up to 24 went from {shown(a['u24'])}% to {shown(b['u24'])}%",
+                   f"players of 30 and over from {shown(a['o30'])}% to {shown(b['o30'])}%"):
+        assert quoted in text, quoted
+
+
+def test_the_figures_of_the_curves_are_those_of_the_data():
+    """The curves and `back` hold every finished season, so once a later one is finished they are not those About
+    names, and are not checked until About is updated (season-rollover.md)."""
+    latest = max(r['s'] for r in DATA['rows'] if r['s'] != DATA['current'])
+    if named()[1]['s'] != latest:
+        assert named()[1]['s'] < latest
+        pytest.skip("About's figures are from before the latest finished season")
+    less = int(100 * (1 - DATA['back']['gone'] / DATA['back']['stay']) + 0.5)
+    at_35 = int(abs(DATA['curves']['pts']['v'][DATA['ages'].index(35)]) + 0.5)
+    text = section()
+    assert f'scored {less}% fewer points per minute than those who did' in text
+    assert f'at 35, {SECOND_METHOD} fewer points per minute than at {aging.PEAK}, not {at_35}%' in text
+
+
+def test_the_rules_are_those_of_the_build():
+    text = section()
+    none_from_the_league = sum(league is None for _, _, league in FIXED.values())
+    for quoted in (f'at least {aging.MIN_MINUTES} minutes in both', f'{aging.DRAWS:,} times',
+                   f'at least {aging.MIN_GAMES} games', f'ages {aging.AGES[0]} to {aging.AGES[-1]}',
+                   f'Age {aging.PEAK} is', f'corrected {len(FIXED)} of them',
+                   f'For {len(FIXED) - none_from_the_league}, FIBA and Wikidata agree'):
+        assert quoted in text, quoted
+    assert none_from_the_league == 1 and 'Enes Kanter' in text
+
+
+def test_the_early_seasons_say_that_birth_dates_were_corrected():
+    early = ABOUT.split('id="early-seasons">')[1].split('id="suproleague"')[0]
+    assert 'birth dates, <a href="#how-players-age">a few of them corrected</a>' in early

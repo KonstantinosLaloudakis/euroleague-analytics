@@ -174,6 +174,7 @@ def test_known_players_agree_on_the_birth_date(people):
         if p['known'] and code in ours:
             assert p['born'] == ours[code]['birthDate'][:10], code
     other = {c for c, p in people.items() if p.get('why', '').startswith('The league has him born ')}
+    assert not [c for c, p in people.items() if p.get('why', '').startswith('FIBA has him born ')]   # not reviewed
     assert other == OTHER_BIRTH_DATE
     for code in other:
         p, (_, day, registered) = people[code], fetch_birth_dates.FIXED[code]

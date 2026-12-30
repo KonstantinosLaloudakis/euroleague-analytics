@@ -69,8 +69,6 @@ KNOWN = {
     # lists that game with the same line (10 points, 5 of 6, away to Zalgiris); RealGM and Italian Wikipedia list both clubs.
     125890: 'BTZ',
 }
-# of those, the ones FIBA has born on another day than we do (our date stays, unless fetch_birth_dates.FIXED has it)
-OTHER_BIRTH_DATE = {109061, 118342, 110261, 107750, 124763, 118396, 129927, 110239, 104677, 116140}
 # of those, the ones FIBA writes so differently that name and birth date do not suggest them
 OTHER_NAME = {108310, 119853, 130727, 121740, 128977}
 # Reviewed: the same birth date and a common name word, or the same full name, and still two people (or not sure enough)
@@ -194,8 +192,6 @@ def build_people(players, logs, ours):
             people[code] = {'fiba': number, 'name': ours[code][0], 'born': ours[code][1], 'known': True}
             if not ours[code][1]:       # we have none: FIBA's
                 people[code].update(born=born, why='We have no birth date for him: this is FIBA\'s')
-            elif number in OTHER_BIRTH_DATE and born != ours[code][1]:
-                people[code]['why'] = f'FIBA has him born {born}'
             elif born != ours[code][1]:
                 unreviewed.append(f'{number} {p["lastName"]}: born {born}, {code} {ours[code][1]}')
             elif number in OTHER_NAME:
@@ -205,7 +201,7 @@ def build_people(players, logs, ours):
             people[code]['why'] = f'The league has him born {league_day}' + (f': {reason}' if reason else '')
         codes[number] = code
     if unreviewed:
-        raise ValueError('pairs to review (KNOWN, APART, OTHER_BIRTH_DATE):\n' + '\n'.join(unreviewed))
+        raise ValueError('pairs to review (KNOWN, APART, fetch_birth_dates.FIXED):\n' + '\n'.join(unreviewed))
     if len(people) != len(codes):
         raise ValueError('one code for two FIBA numbers')
     return people, codes
