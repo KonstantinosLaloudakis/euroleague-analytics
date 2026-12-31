@@ -98,9 +98,9 @@ Chart sizes, colours from the site's palette, exact wording within the rules.
 - New wording, so that it reads plainly: the lede, `worth`, the note of `sources`, `crowds`, `abroad`, `clubs` and the captions of the ± ranges. The range is "how far luck could have moved the figure", never "the range that luck alone gives".
 - Shares of games won are whole numbers everywhere (a second decimal place would be rounded twice).
 - The nightly update warns about every arena new to a club, checked ones being listed in `home_court.AT_HOME`: the planned rule missed most real moves.
-- A finished season without its games list stops the build of this file with exit 1, the current season too once it has a champion.
+- A finished season without its games list stops the build of this file with exit 1. The current season, once it has a champion, keeps the old file with a warning (exit 0): exit 1 would drop that night's update of the whole site.
 - The `clubs` sentence names the clubs beyond luck, up to three, with the side each is on, so that nobody hunts for them in the list.
 - Each club is compared with the league of its own seasons: the mean effect of all home games of a season, a club that is not listed counting as 0, the seasons weighted by the club's home games. Before, the figures stood against the clubs that are not listed. Now Baskonia and CSKA Moscow are beyond their range. Since 2000-01 alone, Cibona and CSKA are further out than luck usually gives, but in the 1990s Cibona's edge was smaller than the average, so there is still no fortress to name.
 - The 2020-21 sentence says what each fall carries: the fall in wins is more than luck explains, the fall in points is not.
 - Clubs abroad "mostly" could not play at home: for some games of the 1990s the reason is not documented.
-- A games list that lags behind the box scores is a warning for the season being played and stops the build for a finished one, like a missing list.
+- A games list that lags behind the box scores is a warning for the season being played, keeps the old file for the season just finished, and stops the build for an older one, like a missing list.

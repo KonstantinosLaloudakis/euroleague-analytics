@@ -138,12 +138,12 @@ def test_a_fiba_folder_without_its_crowds_stops_the_build(root, capsys, monkeypa
     stops(root, capsys, 'crowds.csv is missing')
 
 
-def test_a_missing_games_list_of_the_current_season_stops_the_build_once_it_has_a_champion(root, capsys):
+def test_a_missing_games_list_of_the_current_season_keeps_the_old_file_once_it_has_a_champion(root, capsys):
     final_four = [r for gc, (a, b) in enumerate([('AAA', 'BBB'), ('CCC', 'DDD'), ('AAA', 'CCC')], 7)
                   for r in game(CURRENT, gc, a, b, 90, 80, 'FF')]
     season_files(root, CURRENT, round_robin(CURRENT) + final_four)
     (root / 'data_cache' / f'game_info_{CURRENT}.csv').unlink()
-    stops(root, capsys, f'game_info_{CURRENT}.csv is missing')
+    stops(root, capsys, f'game_info_{CURRENT}.csv is missing', code=0)
 
 
 def test_a_broken_games_list_of_a_completed_season_stops_the_build(root, capsys):
@@ -187,12 +187,13 @@ def test_a_finished_games_list_behind_the_box_scores_stops_the_build(root, capsy
     stops(root, capsys, "game_info_2017.csv lacks 1 of the season's games in the box scores")
 
 
-def test_the_list_of_a_season_just_finished_may_not_lag(root, capsys):
+def test_a_lagging_list_of_a_season_just_finished_keeps_the_old_file(root, capsys):
     final_four = [r for gc, (a, b) in enumerate([('AAA', 'BBB'), ('CCC', 'DDD'), ('AAA', 'CCC')], 7)
                   for r in game(CURRENT, gc, a, b, 90, 80, 'FF')]
     season_files(root, CURRENT, round_robin(CURRENT) + final_four)
     drop_last_game(root, CURRENT)
-    stops(root, capsys, f"game_info_{CURRENT}.csv lacks 1 of the season's games")
+    # code 0: a failed games list on the night of the final must not hold back the whole site's update
+    stops(root, capsys, f"game_info_{CURRENT}.csv lacks 1 of the season's games", code=0)
 
 
 def test_box_scores_behind_the_schedule_keep_the_old_file(root, capsys):

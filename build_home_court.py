@@ -53,7 +53,8 @@ def _games(rows, comp=None):
 def load_info(cache_dir, played, current):
     """The stored games lists of the seasons of `played`, {season: the game codes of its box scores}. ValueError for a
     season whose list is missing or lacks some of those games, unless it is `current`, the one being played: that is a
-    warning. ValueError also for a game without its code or a code twice."""
+    warning. ValueError also for a game without its code or a code twice. The error's `seasons` names the season: `main`
+    keeps the old file for CURRENT_SEASON, also between its final and the rollover."""
     frames = []
     for s in sorted(played):
         path = fetch_game_info.path(s, cache_dir)
@@ -61,20 +62,17 @@ def load_info(cache_dir, played, current):
             table = fetch_game_info.load(s, cache_dir)
             if table is not None and fetch_game_info.odd_codes(table):
                 raise ValueError(f'{path}: a game without its code, or a code twice')
+            missing = 0 if table is None else len(played[s] - set(table['gamecode']))
+            said = f'{path} is missing' if table is None else (
+                f"{path} lacks {missing} of the season's games in the box scores" if missing else None)
+            if said and s != current:
+                raise ValueError(said)
         except ValueError as e:
             e.seasons = [s]
             raise
-        if table is None:
-            if s != current:        # no `seasons` on the error: main would forgive it for a finished current season
-                raise ValueError(f'{path} is missing')
-            print(f'WARNING {path} is missing: no crowds of {s}, and games abroad are not recognised')
-        else:
-            missing = len(played[s] - set(table['gamecode']))
-            if missing:
-                said = f"{path} lacks {missing} of the season's games in the box scores"
-                if s != current:
-                    raise ValueError(said)
-                print(f'WARNING {said}: no crowds of them, and games abroad are not recognised among them')
+        if said:
+            print(f'WARNING {said}: no crowds of its missing games, and games abroad are not recognised among them')
+        if table is not None:
             frames.append(table.assign(season=s))
     return pd.concat(frames, ignore_index=True)[INFO] if frames else pd.DataFrame(columns=INFO)
 
@@ -152,8 +150,9 @@ def main(argv=None):
         games, box, info, current = loaded
         payload = build(games, box, info, current, replay_check(args.data_dir, CURRENT_SEASON))
     except ValueError as e:
-        print(f'build_home_court: {e}; nothing written', file=sys.stderr)
-        return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1
+        forgiven = getattr(e, 'seasons', None) == [CURRENT_SEASON]
+        print(f"build_home_court: {'WARNING ' if forgiven else ''}{e}; nothing written", file=sys.stderr)
+        return 0 if forgiven else 1
     if current is not None:
         for club, arena in home_court.unlisted(games):
             print(f'WARNING {club} played at home in {arena} for the first time: if that is in another country, add it '
