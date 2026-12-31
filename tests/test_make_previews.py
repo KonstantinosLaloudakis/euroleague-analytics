@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -98,9 +98,9 @@ def test_the_figure_and_line_of_each_page():
                                                        mp.home_court(home()), mp.the_bonus(bonus()))}
     assert said == {
         ('How the Game Changed', '30% → 41%', 'Threes as a share of all shots, 2000-01 to 2001-02'),
-        ('How Players Age', '24 to 29', 'Roughly a player’s best years. Line: minutes a game by age'),
+        ('How Players Age', '24 to 29', 'Roughly a player’s best years. Line: how minutes change with age'),
         ('Home Court', '+4 points', 'What playing at home is worth a game, since 2000-01'),
-        ('The Bonus', '25% → 86%', 'Fouls that bring two free throws: 4th of the quarter, then 5th')}
+        ('The Bonus', '25% → 86%', 'Team fouls that bring two free throws: 4th of the quarter, then 5th')}
     assert mp.home_court(home(v=1.2))['big'] == '+1 point'
     assert mp.home_court(home(v=2.5))['big'] == '+3 points'      # halves go up, as on the page
 
@@ -108,14 +108,29 @@ def test_the_figure_and_line_of_each_page():
 def test_the_charts_of_each_page():
     assert mp.game_changed(changed())['values'] == [30.05, 41.2]
     court = mp.home_court(home())
-    assert court['values'] == [4.0, 2.0, 3.0]      # both rows of the first season, not the current one
-    assert court['labels'] == ['2000-01', '', '2001-02']
+    assert court['values'] == [4.0, 3.0]      # a bar a season, not the current one
+    assert court['labels'] == ['2000-01', '2001-02']
     fouls = mp.the_bonus(bonus())
     assert fouls['labels'] == ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th+']
     assert fouls['hot'] == [False] * 4 + [True] * 3
     sources = [s['source'] for s in (mp.game_changed(changed()), mp.players_age(aged()), court, fouls)]
-    assert sources == ['Data: euroleague.net', 'Data: euroleague.net and FIBA', 'Data: euroleague.net and FIBA',
+    assert sources == ['Data: euroleague.net', 'Data: euroleague.net and FIBA', 'Data: euroleague.net',
                        'Data: euroleague.net']
+
+
+def test_the_second_competition_of_a_season_is_not_on_the_picture():
+    # the average and the page's own chart leave the SuproLeague out
+    without = home()
+    without['rows'] = [r for r in without['rows'] if 'comp' not in r]
+    assert len(without['rows']) < len(home()['rows'])
+    assert mp.home_court(without) == mp.home_court(home())
+
+
+def test_the_line_of_each_page_fits_on_one_line():
+    canvas = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    for spec in (mp.game_changed(changed()), mp.players_age(aged()), mp.home_court(home()), mp.the_bonus(bonus())):
+        font, lines = mp._fit_lines(canvas, spec['line'], 1080)
+        assert lines == [spec['line']] and font.size == 36 * mp.SCALE, spec['page']
 
 
 def test_no_picture_without_its_finding():

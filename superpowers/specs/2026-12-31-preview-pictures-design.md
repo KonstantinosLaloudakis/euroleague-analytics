@@ -1,6 +1,6 @@
 # Preview pictures for the story pages: design
 
-Status: approved by the owner on 2026-12-31. Nothing is built.
+Status: approved by the owner on 2026-12-31; built on `feat/preview-pictures`. After the final review two lines changed (what the age line shows, whose fouls).
 
 ## Why
 
@@ -15,9 +15,9 @@ Each of the four story pages gets a picture of its own (1200 x 630): the page's 
 | Page | Figure | Line | Chart |
 |---|---|---|---|
 | How the Game Changed | 30% → 41% | Threes as a share of all shots, 2000-01 to 2025-26 | line by season (`sh3`) |
-| How Players Age | 24 to 29 | Roughly a player's best years. Line: minutes a game by age | line by age (`curves.min`), the best years shaded |
-| Home Court | +4 points | What playing at home is worth a game, since 2000-01 | bars by season (`v`), from 0 |
-| The Bonus | 25% → 86% | Fouls that bring two free throws: 4th of the quarter, then 5th | bars by foul number (`fts`), from 0, the fifth and later in purple |
+| How Players Age | 24 to 29 | Roughly a player's best years. Line: how minutes change with age | line by age (`curves.min`), the best years shaded |
+| Home Court | +4 points | What playing at home is worth a game, since 2000-01 | bars by season (`v`), from 0, one a season (without the SuproLeague) |
+| The Bonus | 25% → 86% | Team fouls that bring two free throws: 4th of the quarter, then 5th | bars by foul number (`fts`), from 0, the fifth and later in purple |
 
 - Every figure, season and bar comes from the page's own JSON, finished seasons only. Nothing is typed in.
 - The site's picture (`og-image.png`, the other pages and the README) is drawn again in the same style and the site's fonts, with the same facts in larger type.

@@ -62,13 +62,14 @@ def players_age(d):
     if not isinstance(best, list) or len(best) != 2 or not all(b in ages for b in best) or best[0] >= best[1]:
         return None
     return _story('ages', 'How Players Age', f'{best[0]} to {best[1]}',
-                  'Roughly a player’s best years. Line: minutes a game by age', BOTH,
+                  'Roughly a player’s best years. Line: how minutes change with age', BOTH,
                   values=values, ages=ages, best=list(best))
 
 
 def home_court(d):
     span = d['spans']['new']
-    rows = [r for r in _finished(d) if r['s'] >= span['from']]
+    # one bar a season: the SuproLeague's row (`comp`) is left out, as in the average and in the page's chart
+    rows = [r for r in _finished(d) if not r.get('comp') and r['s'] >= span['from']]
     values = [r['v'] for r in rows]
     if not _numbers([span['v'], span['e']]) or not _numbers(values):
         return None
@@ -78,7 +79,7 @@ def home_court(d):
     labels = [''] * len(rows)
     labels[0], labels[-1] = season_label(rows[0]['s']), season_label(rows[-1]['s'])
     return _story('bars', 'Home Court', f'+{points} point{"" if points == 1 else "s"}',
-                  f'What playing at home is worth a game, since {season_label(span["from"])}', BOTH,
+                  f'What playing at home is worth a game, since {season_label(span["from"])}', LEAGUE,
                   values=values, labels=labels, hot=[True] * len(rows))
 
 
@@ -94,7 +95,7 @@ def the_bonus(d):
     labels = [ordinals.get(k, f'{k}th') for k in share]
     labels[-1] += '+'
     return _story('bars', 'The Bonus', f'{_whole(fourth)}% → {_whole(fifth)}%',
-                  'Fouls that bring two free throws: 4th of the quarter, then 5th', LEAGUE,
+                  'Team fouls that bring two free throws: 4th of the quarter, then 5th', LEAGUE,
                   values=values, labels=labels, hot=[k >= 5 for k in share])
 
 
