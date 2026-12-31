@@ -56,6 +56,17 @@ def test_the_minimum():
         f'A career needs {fdr.CAREER_MINUTES:,} minutes')
 
 
+def test_the_luck_range_is_read_with_an_example():
+    """The figures as the page shows them (fouls-drawn-core.js, `rates` and `luck`)."""
+    p = next(p for p in season_file(EXAMPLE)['players'] if p['n'] == 'HIFI, NADIR')
+    q, s = p['fd'] / p['m'], p['s']
+    spread = max(0, s[0] - 2 * q * s[1] + q * q * s[2])
+    rate = f'{q * 40:.1f}'
+    margin = f"{1.96 * (spread * p['g'] / (p['g'] - 1)) ** 0.5 / p['m'] * 40:.1f}"
+    has(f'Nadir Hifi\'s {rate} ±{margin} in {season_label(EXAMPLE)} means that the true figure is very likely '
+        f'between {float(rate) - float(margin):.1f} and {float(rate) + float(margin):.1f} (19 times in 20)')
+
+
 def test_the_role():
     fit = INDEX['fit']
     has(f"the finished seasons {season_label(FIRST)} to {season_label(LAST)} ({fit['n']:,} player-seasons)",
@@ -65,7 +76,7 @@ def test_the_role():
 
 def test_how_it_lasts():
     repeat, top = INDEX['repeat'], INDEX['top']
-    meaning = '1 means the same order again and 0 means no connection'
+    meaning = '1 means that one season tells the next exactly, and 0 means no connection'
     has(meaning, f"({repeat['fd']['n']:,} pairs of seasons)",
         f"Assists - {repeat['ast']['r']:.2f}", f"Fouls drawn - {repeat['fd']['r']:.2f}",
         f"Points - {repeat['pts']['r']:.2f}",
@@ -75,7 +86,7 @@ def test_how_it_lasts():
         f"Three-point percentage - {repeat['fg3']['r']:.2f} ({fdr.MIN_FG3A} or more attempts in both seasons, "
         f"{repeat['fg3']['n']:,} pairs)",
         f"after a change of club the figure for fouls drawn is {repeat['moved']['r']:.2f} ({repeat['moved']['n']:,} pairs)",
-        'Of the five highest of each season, those listed again the next season had been '
+        'Of the five players fouled most per 40 minutes each season, those listed again the next season had been '
         f"{top['now']:.1f} fouls per 40 minutes above the league and were still {top['next']:.1f} above.",
         f"That was {top['n']} of {top['of']}")
     assert top['above'] == top['n']
@@ -86,7 +97,10 @@ def test_the_three_kinds():
     kinds = INDEX['kinds']
     has(f"about {round(100 * kinds['ft'])}% of drawn fouls bring the player free throws, "
         f"{round(100 * kinds['off'])}% are offensive fouls by an opponent",
-        f"since {season_label(FIRST_SEASON)}")
+        f"since {season_label(FIRST_SEASON)}",
+        f'A career\'s three kinds count only seasons since {season_label(FIRST_SEASON)}, so for a career that began '
+        'earlier they need not add up to the figure per 40 minutes.',
+        'We have no counts of fouls drawn for the 1990s or the SuproLeague.')
 
 
 def test_no_split_for_two_games():
@@ -110,7 +124,7 @@ def test_offensive_fouls_rose():
     assert max(before) < min(since)
     has(f'between {min(before):.1f}% and {max(before):.1f}% of all drawn fouls in each season from '
         f'{season_label(FIRST_SEASON)} to {season_label(change - 1)}',
-        f'between {min(since):.1f}% and {max(since):.1f}% in each season since')
+        f'between {min(since):.1f}% and {max(since):.1f}% in each finished season since')
 
 
 def test_one_foul_in_twenty_is_missing_at_the_start():
@@ -127,7 +141,9 @@ def test_one_foul_in_twenty_is_missing_at_the_start():
     for s in (FIRST, FIRST + 1):
         assert round(1 / (1 - ratio[s] / usual)) in range(18, 24), (s, ratio[s])
     assert min(later) > 0.98
-    has(f'In {season_label(FIRST)} and {season_label(FIRST + 1)} about one drawn foul in twenty is missing')
+    has(f'In {season_label(FIRST)} and {season_label(FIRST + 1)} about one drawn foul in twenty is missing, so totals and '
+        'figures per 40 minutes are a little low, also in careers that include them. The difference from the role is less '
+        'affected, because it is measured against the same season\'s league.')
 
 
 def differs(p):

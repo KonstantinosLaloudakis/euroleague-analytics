@@ -156,7 +156,7 @@ def add_expected(season, fit):
     if fit:
         codes, x, _ = role_inputs(season)
         values = season['league']['fd'] + fit['b'][0] + x @ np.array(fit['b'][1:])
-        expected = {code: round(float(v), 2) for code, v in zip(codes, values)}
+        expected = {code: round(float(v), 4) for code, v in zip(codes, values)}
     return {**season, 'players': [{**p, 'exp': expected.get(p['c'])} for p in season['players']]}
 
 
@@ -182,7 +182,7 @@ def careers(seasons):
         expected = None
         if weight:
             diff = sum((_per40(p['fd'], p['m']) - p['exp']) * p['m'] for p in listed) / weight
-            expected = round(_per40(drawn, minutes) - diff, 2)
+            expected = round(_per40(drawn, minutes) - diff, 4)
         known = [p for _, p in rows if p['k'] is not None]
         km = round(float(sum(p['m'] for p in known)), 2)
         players.append({
@@ -262,9 +262,9 @@ def findings(fixed):
     out = {}
     top, fit, kinds = fixed.get('top'), fixed.get('fit'), fixed.get('kinds')
     if top and top['n'] and top['next'] >= NEXT_SHARE * top['now'] and top['above'] >= ABOVE_SHARE * top['n']:
-        out['lasts'] = ('Drawing fouls lasts. Of the five highest of each season, those listed again the next season '
-                        f"had been {top['now']:.1f} fouls per 40 minutes above the league and were still "
-                        f"{top['next']:.1f} above.")
+        out['lasts'] = ('Drawing fouls lasts. Of the five players fouled most per 40 minutes each season, those listed '
+                        f"again the next season had been {top['now']:.1f} fouls per 40 minutes above the league and "
+                        f"were still {top['next']:.1f} above.")
     if fit and R2_RANGE[0] <= fit['r2'] <= R2_RANGE[1]:
         out['role'] = ('Role explains only part of it. How much a player shoots, passes, loses the ball and rebounds in '
                        f"attack accounts for about {round(100 * fit['r2'])}% of the differences between players.")

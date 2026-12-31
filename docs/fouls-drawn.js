@@ -40,6 +40,9 @@ const NUMBERS = [
   { key: 'other', label: 'Neither', cls: 'fd-extra', kind: true, cell: r => one(r.other) },
 ];
 
+/* Phones leave the extra columns out until "More columns" is on. */
+const hiddenOnPhones = key => NUMBERS.some(c => c.key === key && c.cls === 'fd-extra');
+
 /* Club logos, then the name. In a season they open the club's page of that season; a career's clubs belong to no one
    season, so there they are pictures only (the player's page lists them). */
 function who(r) {
@@ -88,7 +91,7 @@ function noteHtml(file, cols, rows) {
   return '<p class="fd-note">Listed: at least ' + count(file.min) + ' minutes. Expected from role: what players with similar shots, assists, '
     + 'turnovers and offensive rebounds draw on average. This says how often he is fouled, not why. His style, his strength and how '
     + 'referees see him all play a part, and the numbers cannot separate them.</p>'
-    + '<p class="fd-note">± is how far luck could have moved the figure per 40 minutes.'
+    + '<p class="fd-note">± is how far luck could have moved the figure per 40 minutes. Figures are rounded, so a difference can look 0.1 off.'
     + (kinds ? ' The three kinds split the fouls drawn, per 40 minutes: those that led to his free throws, offensive fouls by an '
       + 'opponent, and the rest.' : ' Fouls drawn can be split by kind only with play-by-play, which starts in '
       + seasonLabel(FIRST_PBP_SEASON) + '.')
@@ -211,6 +214,8 @@ function wire() {
   const select = byId('fd-season'), search = byId('fd-search'), more = byId('fd-more');
   select.value = String(fd.state.season);
   search.value = fd.state.q;
+  fd.more = hiddenOnPhones(fd.state.sort);   // an address can ask for a column that phones hide
+  more.setAttribute('aria-pressed', String(fd.more));
   select.addEventListener('change', () => {
     fd.state.season = select.value === 'career' ? 'career' : Number(select.value);
     fd.state.sort = F.sortFor(fd.state.sort, fd.state.season);
@@ -227,6 +232,11 @@ function wire() {
   more.addEventListener('click', () => {
     fd.more = !fd.more;
     more.setAttribute('aria-pressed', String(fd.more));
+    if (!fd.more && hiddenOnPhones(fd.state.sort)) {   // no table sorted by what it does not show
+      fd.state.sort = 'per40';
+      fd.state.asc = false;
+      address();
+    }
     draw();
   });
   byId('fd-list').addEventListener('click', onClick);

@@ -200,6 +200,18 @@ def test_the_role_fit_and_the_expected_figure():
     assert fd.fit_role([]) is None
 
 
+def test_the_expected_figure_keeps_its_tenth():
+    """The page rounds the stored figure to one decimal. 7.3533 stored with two is 7.35, which reads 7.3."""
+    season = {'season': 2025, 'league': {'fd': 4.0}, 'inputs': {role: 0.0 for role in fd.ROLE}, 'players': [
+        {'c': 'A1', 'n': 'DOE, JOHN', 't': ['OLY'], 'g': 60, 'm': 2400.0, 'fd': 540, 's': [1.0, 1.0, 1.0],
+         'r': [0, 0, 0, 0, 0], 'k': None, 'l': True}]}
+    out = fd.add_expected(season, {'b': [3.3533, 0, 0, 0, 0, 0]})
+    assert out['players'][0]['exp'] == 7.3533
+    assert f"{out['players'][0]['exp']:.1f}" == '7.4'
+    career = fd.careers([out])['players'][0]
+    assert career['exp'] == 7.3533
+
+
 def test_careers_add_up():
     first = season_of(2015, {'A1': (8, 9), 'B1': (5, 6), 'C1': (3, 5)}, minutes=1200.0)
     second = season_of(2016, {'A1': (6, 2), 'B1': (5, 7)}, minutes=1600.0)
@@ -295,7 +307,7 @@ FIXED = {'kinds': {'ft': 0.452, 'off': 0.071, 'other': 0.477}, 'fit': {'r2': 0.3
 
 def test_findings_say_only_what_holds():
     assert fd.findings(FIXED) == {
-        'lasts': 'Drawing fouls lasts. Of the five highest of each season, those listed again the next season had been '
+        'lasts': 'Drawing fouls lasts. Of the five players fouled most per 40 minutes each season, those listed again the next season had been '
                  '4.4 fouls per 40 minutes above the league and were still 3.2 above.',
         'role': 'Role explains only part of it. How much a player shoots, passes, loses the ball and rebounds in attack '
                 'accounts for about 38% of the differences between players.',

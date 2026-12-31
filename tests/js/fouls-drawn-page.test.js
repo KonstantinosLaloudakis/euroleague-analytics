@@ -47,6 +47,7 @@ test('the real files: findings, the newest listed season, 50 rows and the rest o
   assert.deepEqual(heads(list(p)), ['#', 'Player', 'Per 40 min', 'Difference', 'Expected from role', 'Fouls drawn', 'Minutes', 'Led to free throws', 'Offensive fouls', 'Neither']);
   assert.ok(list(p).includes('Listed: at least ' + json(seasonFile(s)).min + ' minutes. Expected from role: what players with similar shots, assists, turnovers and offensive rebounds draw on average.'));
   assert.ok(list(p).includes('This says how often he is fouled, not why. His style, his strength and how referees see him all play a part, and the numbers cannot separate them.'));
+  assert.ok(list(p).includes('± is how far luck could have moved the figure per 40 minutes. Figures are rounded, so a difference can look 0.1 off.'));
   assert.ok(p.body.includes('href="the-bonus.html"') && p.body.includes('href="about.html#fouls-drawn"'));
   assert.ok(!/undefined|NaN|>null</.test(p.body + list(p)));
   click(p, { act: 'all' });
@@ -266,4 +267,54 @@ test('none of the forbidden words, and no "Beyond chance", in the page\u2019s fi
     const text = fs.readFileSync(path.join(DOCS, f), 'utf8');
     assert.ok(!/flop|\bearns?\b|\bsells?\b|protected|gets the calls|\bshould\b|deserve|beyond chance/i.test(text), f);
   }
+});
+
+test('the expected figure reads as the tenth of its unrounded value', async () => {
+  const p = await load('?season=2025', { [seasonFile(2025)]: made([player('T1', 'DOE, JOHN', { exp: 7.3533 })]) });
+  assert.ok(rows(list(p))[0].includes('<td class="fd-extra">7.4</td>'), rows(list(p))[0]);
+});
+
+test('a finished season: every expected figure on the page is the fit of the index, rounded once', async () => {
+  const season = 2025, file = json(seasonFile(season)), b = index().fit.b;
+  const p = await load('?season=' + season);
+  click(p, { act: 'all' });
+  const shown = new Map(rows(list(p)).map(r => [r.match(/player\.html\?code=([^"&]+)/)[1],
+    r.match(/<td class="fd-extra">([^<]*)<\/td>/)[1]]));
+  const roles = ['fg2a', 'fg3a', 'ast', 'tov', 'oreb'];
+  const wrong = file.players.filter(x => x.l).filter(x => {
+    const exp = roles.reduce((v, role, i) => v + b[i + 1] * (x.r[i] / x.m * 40 - file.inputs[role]), file.league.fd + b[0]);
+    return shown.get(x.c) !== exp.toFixed(1);
+  });
+  assert.deepEqual(wrong.map(x => x.n), []);
+});
+
+const HIDDEN = ['exp', 'fd', 'm', 'ft', 'off', 'other'];
+const pressed = p => p.el('fd-more').attrs['aria-pressed'];
+const toggle = p => p.el('fd-more').listeners.click[0]();
+
+test('sorted by a column that phones hide: More columns starts on', async () => {
+  for (const sort of HIDDEN) {
+    const p = await load('?season=2025&sort=' + sort);
+    assert.equal(pressed(p), 'true', sort);
+    assert.ok(list(p).includes('fd-table show-more'), sort);
+  }
+  for (const search of ['?season=2025', '?season=2025&sort=diff', '?season=2003&sort=ft']) {
+    const p = await load(search);
+    assert.notEqual(pressed(p), 'true', search);
+    assert.ok(!list(p).includes('show-more'), search);
+  }
+});
+
+test('More columns off while sorted by a hidden column: back to per 40 minutes, highest first', async () => {
+  for (const sort of HIDDEN) {
+    const p = await load('?season=2025&asc=1&sort=' + sort);
+    toggle(p);
+    assert.equal(pressed(p), 'false', sort);
+    assert.match(list(p), /aria-sort="descending"[^>]*><button type="button" data-sort="per40"/, sort);
+    assert.equal(p.replaced.at(-1), 'fouls-drawn.html?season=2025', sort);
+  }
+  const p = await load('?season=2025&sort=diff&asc=1');
+  toggle(p);
+  toggle(p);
+  assert.match(list(p), /aria-sort="ascending"[^>]*><button type="button" data-sort="diff"/, 'a column on show stays');
 });
