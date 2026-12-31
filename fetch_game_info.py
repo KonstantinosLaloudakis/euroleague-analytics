@@ -54,8 +54,8 @@ def _quarters(game):
 
 
 def _crowd(game):
-    """The reported crowd; None, and said, for one that cannot be."""
-    crowd = game.get('audience')
+    """The reported crowd; None for 0, which means not known, and for one that cannot be, which is said."""
+    crowd = game.get('audience') or None
     if crowd is None or 1 <= crowd <= MOST:
         return crowd
     print(f"WARNING game {game.get('gameCode')}: a crowd of {crowd} is not from 1 to {MOST:,}, taken as not known")
