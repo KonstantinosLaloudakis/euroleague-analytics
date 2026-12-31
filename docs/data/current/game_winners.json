@@ -1,13 +1,36 @@
 {
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "seasons": [
   2011,
   2026
  ],
  "current_season": 2026,
- "games_scanned": 5222,
+ "games_scanned": 5227,
  "window_seconds": 10,
  "all": [
+  {
+   "season": 2026,
+   "phase": "RS",
+   "round": 20,
+   "gamecode": 198,
+   "player": "009025",
+   "player_name": "BROWN, ANTHONY",
+   "team": "BES",
+   "opp": "MUN",
+   "home": false,
+   "quarter": 4,
+   "clock": "00:00",
+   "seconds_left": 0,
+   "points": 3,
+   "shot": "3PT",
+   "before": "71-72",
+   "after": "74-72",
+   "final": "74-72",
+   "ot": false,
+   "buzzer": true,
+   "season_label": "2026-27",
+   "has_replay": true
+  },
   {
    "season": 2026,
    "phase": "RS",
@@ -4265,6 +4288,29 @@
   }
  ],
  "buzzer_beaters": [
+  {
+   "season": 2026,
+   "phase": "RS",
+   "round": 20,
+   "gamecode": 198,
+   "player": "009025",
+   "player_name": "BROWN, ANTHONY",
+   "team": "BES",
+   "opp": "MUN",
+   "home": false,
+   "quarter": 4,
+   "clock": "00:00",
+   "seconds_left": 0,
+   "points": 3,
+   "shot": "3PT",
+   "before": "71-72",
+   "after": "74-72",
+   "final": "74-72",
+   "ot": false,
+   "buzzer": true,
+   "season_label": "2026-27",
+   "has_replay": true
+  },
   {
    "season": 2026,
    "phase": "RS",
