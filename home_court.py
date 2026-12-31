@@ -502,7 +502,8 @@ def _crowds(payload):
     if not _within(double):
         return _part('Crowds and the home edge', f'{text} After allowing for the opponent, {does}, more than luck '
                      'explains.', counted + 'A head count does not measure noise.')
-    text += (f' After allowing for the opponent nothing is left of that: {does}, and luck could have moved that figure by '
+    nothing = ' nothing is left of that' if fills else ''       # only a gap in that direction can vanish
+    text += (f' After allowing for the opponent{nothing}: {does}, and luck could have moved that figure by '
              f"{_one(double['e'])} points either way.")
     points = max(_whole(double['e']), 1)
     size = 'a point' if points == 1 else f'{points} points'

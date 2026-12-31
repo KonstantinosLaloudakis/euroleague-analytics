@@ -105,7 +105,8 @@ def test_an_unlisted_arena_is_a_warning_and_the_file_is_written(root, capsys):
     table.loc[0, ['arena', 'arena_code']] = 'Far Hall', 'F1'          # AAA's first home game
     table.to_csv(path, index=False)
     assert bh.main([]) == 0
-    assert 'WARNING AAA played at home in Far Hall' in capsys.readouterr().out
+    assert ('WARNING AAA played at home in Far Hall for the first time: if that is in another country, add it to '
+            'home_court.ABROAD, else to home_court.AT_HOME') in capsys.readouterr().out.splitlines()
     assert out(root).exists()
 
 
@@ -135,6 +136,14 @@ def test_a_fiba_folder_without_its_crowds_stops_the_build(root, capsys, monkeypa
     else:
         monkeypatch.setattr(bh, 'load_supro', lambda *a: (rows, None))
     stops(root, capsys, 'crowds.csv is missing')
+
+
+def test_a_missing_games_list_of_the_current_season_stops_the_build_once_it_has_a_champion(root, capsys):
+    final_four = [r for gc, (a, b) in enumerate([('AAA', 'BBB'), ('CCC', 'DDD'), ('AAA', 'CCC')], 7)
+                  for r in game(CURRENT, gc, a, b, 90, 80, 'FF')]
+    season_files(root, CURRENT, round_robin(CURRENT) + final_four)
+    (root / 'data_cache' / f'game_info_{CURRENT}.csv').unlink()
+    stops(root, capsys, f'game_info_{CURRENT}.csv is missing')
 
 
 def test_a_broken_games_list_of_a_completed_season_stops_the_build(root, capsys):

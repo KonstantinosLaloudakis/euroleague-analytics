@@ -11,7 +11,8 @@ Results, scores and home clubs come from the box scores; the games lists only ad
 game. The season being played is the current one while it has no champion: it is in `rows`, the games abroad, the crowds
 and the largest crowds, but in no average over seasons, and `current` names it.
 
-A completed season with missing results, or without its games list, is an error (exit 1, nothing written), and so is a
+A completed season with missing results, or without its games list, is an error (exit 1, nothing written); the current
+season's list counts as such once that season has a champion, as the season is then in the averages. So is a
 FIBA folder without its crowds.csv: without them the games abroad are not recognised and the averages move. Trouble with
 the current season alone keeps the old file (a message, exit 0); its missing games list is only a warning: those games
 have no crowd, and none counts as abroad.
@@ -46,9 +47,9 @@ def _games(rows, comp=None):
     return out.assign(**{'as': mine['opp_pts'].astype(int)})
 
 
-def load_info(cache_dir, seasons):
-    """The stored games lists of `seasons`. ValueError for a completed season without its file, a warning for the
-    current one."""
+def load_info(cache_dir, seasons, current):
+    """The stored games lists of `seasons`. ValueError for a season without its file, unless it is `current`, the one
+    being played: that is a warning."""
     frames = []
     for s in seasons:
         try:
@@ -58,10 +59,8 @@ def load_info(cache_dir, seasons):
             raise
         if table is None:
             path = fetch_game_info.path(s, cache_dir)
-            if s != CURRENT_SEASON:
-                e = ValueError(f'{path} is missing')
-                e.seasons = [s]
-                raise e
+            if s != current:        # no `seasons` on the error: main would forgive it for a finished current season
+                raise ValueError(f'{path} is missing')
             print(f'WARNING {path} is missing: no crowds of {s}, and games abroad are not recognised')
         else:
             frames.append(table.assign(season=s))
@@ -84,7 +83,8 @@ def load(cache_dir):
         return None
     pg = loaded[0]
     games = [_games(pg)]
-    info = load_info(cache_dir, sorted(int(s) for s in pg['season'].unique()))
+    current = clubs.open_season(coach_pages.team_games(pg), CURRENT_SEASON)
+    info = load_info(cache_dir, sorted(int(s) for s in pg['season'].unique()), current)
     crowds = [info[CROWDS]]
     supro = load_supro(cache_dir, clubs.USECOLS)
     if supro:
@@ -103,7 +103,7 @@ def load(cache_dir):
     games['crowd'] = games['crowd'].astype(float)
     games['abroad'] = home_court.abroad(games)
     box = pg.groupby(BOX[:3], as_index=False)[BOX[3:]].sum()
-    return games, box, info, clubs.open_season(coach_pages.team_games(pg), CURRENT_SEASON)
+    return games, box, info, current
 
 
 def build(games, box, info, current, replay):
@@ -143,8 +143,8 @@ def main(argv=None):
         return 0 if getattr(e, 'seasons', None) == [CURRENT_SEASON] else 1
     if current is not None:
         for club, arena in home_court.unlisted(games):
-            print(f'WARNING {club} played at home in {arena}, where it never had and another club has: if that is in '
-                  'another country, add it to home_court.ABROAD')
+            print(f'WARNING {club} played at home in {arena} for the first time: if that is in another country, add it '
+                  'to home_court.ABROAD, else to home_court.AT_HOME')
     changed = write_if_changed(args.out or os.path.join(args.data_dir, 'home_court.json'), payload)
     print(f"{len(payload['rows'])} seasons; home_court.json {'written' if changed else 'unchanged'}")
     return 0

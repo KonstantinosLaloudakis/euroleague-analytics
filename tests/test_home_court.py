@@ -388,6 +388,18 @@ def test_the_findings_that_hold():
         'Panathinaikos on 5 March 2009.')
 
 
+@pytest.mark.parametrize('small, big, start', [
+    (69.4, 47.4, ' After allowing for the opponent nothing is left of that: with twice'),
+    (47.4, 69.4, ' After allowing for the opponent: with twice'),
+    (60.0, 60.0, ' After allowing for the opponent: with twice'),
+])
+def test_nothing_is_left_only_of_a_gap_that_was_there(small, big, start):
+    groups = payload()['groups']
+    groups[0]['win'], groups[-1]['win'] = small, big
+    text = parts(groups=groups)['crowds']['text']
+    assert start in text and ('nothing is left' in text) == (small > big)
+
+
 def test_the_neutral_findings():
     spans = {**payload()['spans'], 'new': span(2000, 0.2, 0.34), 'closed': span(2020, 1.0, 1.5, 55.0)}
     found = hc.findings(payload(
