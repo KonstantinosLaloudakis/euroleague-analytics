@@ -106,6 +106,24 @@ def test_what_weakens_it():
         'because teams then play and foul in another way')
 
 
+def test_who_is_fouled():
+    t = INDEX['target']
+    three, four = t['share'][3], t['share'][4]
+    at = t['steps'][tf.LIMIT - 1]
+    others = [abs(s[p]['v']) for s in t['steps'] if s is not at for p in ('Guard', 'Center')]
+    model = json.loads((DOCS.parent / 'position_model.json').read_text(encoding='utf-8'))
+    assert (three['k'], four['k'], at['a']) == (3, 4, 3) and (t['agree'], t['season']) == (model['agree'], model['season'])
+    assert model['swapped'] < 1
+    has(f"{three['Guard']}% are on guards when it has three fouls in the quarter and {four['Guard']}% when it has four",
+        f"Centers go from {three['Center']}% to {four['Center']}%, forwards from {three['Forward']}% to {four['Forward']}%",
+        f"from {t['n']:,} fouls",
+        f"share falls by {-at['Guard']['v']} ±{at['Guard']['e']} points and the centers' rises by {at['Center']['v']} "
+        f"±{at['Center']['e']}", f'No other step is larger than {max(others)}.',
+        'Set against who was on court, guards are fouled less and centers more', 'two of the 19 seasons do not show it',
+        f'every one of the seasons {season_label(HAND_SEASONS[0])} to {season_label(HAND_SEASONS[1])}, checked once',
+        f"On players of {season_label(t['season'])} left out of the fit", f"for {t['agree']:.0f}%", 'We have not tested that.')
+
+
 def test_the_size_of_the_balance():
     spread, v = INDEX['spread'], INDEX['limit']['v']
     has(f"between {spread['lo']:.1f} and +{spread['hi']:.1f} attacks a game",

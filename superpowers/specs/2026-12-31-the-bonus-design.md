@@ -103,4 +103,10 @@ Each finding has the "Download image" button, with its note at most 185 characte
 3. **Teams sorted by balance, with "about" points beside it** (recommended), or sorted by fouls. The balance answers the question; the points keep it in proportion.
 
 ## Left for later
-Players who draw or commit the fifth foul, fouling on purpose at the end of games, and the bonus in Replay and the live win chances.
+Players who commit the fifth foul, fouling on purpose at the end of games, and the bonus in Replay and the live win chances.
+
+## Added later the same day: who is fouled
+Approved by the owner on 2026-12-31 as a further finding.
+- **Tested first:** which players draw the fifth team foul. It does not repeat beyond how many fouls a player draws (correlation 0.04 from one season to the next, the third foul as control 0.03), so there is no list of players.
+- **Finding:** from three fouls to four, the fouls move from guards (45.3% to 41.5%) to centers (25.5% to 28.6%). Against the usual shares of the five on court, in the same minute: -4.6 and +3.5 points, the only step of that size. Set against who is on court it holds in all 19 seasons; the plain shares do not show it in 2007-08 and only half in 2012-13.
+- **Approach:** a card on this page after what an attack is worth, from fixed figures of the finished seasons (`foul_targets.py`, `--all` only). Positions before this season are not listed, so all are estimated from the box scores (`fit_positions.py`, `position_model.json`). A page or a player list was dropped, because the finding is about groups.

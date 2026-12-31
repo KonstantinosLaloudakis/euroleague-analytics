@@ -1,13 +1,14 @@
 """Build the data of The Bonus: what a team's fifth foul of a quarter changes, by team and coach.
 
 Reads:  PBP via build_lineups.pbp_source(S), data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json (finished
-        seasons), data_cache/coach_people.json
+        seasons), data_cache/coach_people.json; with --all also data_cache/pbp_lineups_{S}.csv (finished seasons) and
+        position_model.json
 Writes: docs/data/team_fouls/{S}.json and docs/data/team_fouls/index.json
 
   python build_team_fouls.py        # current season + index; earlier season files are read from disk
   python build_team_fouls.py --all  # every season, and the fixed figures of the finished ones
 
-Rules in team_fouls.py. Only --all computes the fixed figures (from finished seasons alone); the default run keeps them
+Rules in team_fouls.py, those of who is fouled in foul_targets.py. Only --all computes the fixed figures (from finished seasons alone); the default run keeps them
 from the index on disk, and leaves an index it cannot use as it is, for --all to repair. Files are rewritten only when their bytes change. Trouble with the current season keeps the old
 files (a message, exit 0); a finished season without data stops --all, and so does one whose fifth foul does not bring
 two free throws far more often than the fourth (exit 1, nothing written). A season file is not replaced by one with
@@ -25,17 +26,22 @@ import build_possession_starts as bps
 import clubs
 import coach_pages
 import coaches
+import foul_targets
 import garbage_time
 import team_fouls
 import team_totals
 import timeouts
 from build_lineups import pbp_source
-from build_onoff import write_if_changed
-from lineup_utils import _garbage_rows
+from build_onoff import _season_name_codes, write_if_changed
+from lineup_utils import _garbage_rows, parse_lineup
+from onoff import resolve_codes
+from pbp_order import in_play_order
+from player_games import DTYPES, fix_codes
 from season_config import ALL_SEASONS, CURRENT_SEASON
 
 OUT_DIR = os.path.join('docs', 'data', 'team_fouls')
 PBP_COLUMNS = bps.PBP_COLUMNS
+LINEUP_COLUMNS = ['Gamecode', 'CODETEAM', 'PLAYER_ID', 'PLAYER', 'PLAYTYPE', 'PERIOD', 'MARKERTIME']
 MIN_JUMP = 30       # points of share between the fourth and the fifth foul, or the fouls are miscounted
 
 
@@ -90,10 +96,51 @@ def build_season(season, cache_dir):
             'finished': finished, 'notes': notes}
 
 
-def try_season(season, cache_dir):
-    """`build_season`, with unreadable input as the reason."""
+def game_fives(g, season_codes):
+    """{team: the five player codes on court per row, None where the lineup is not five players} of one game."""
+    columns = [c for c in g.columns if c.startswith('Lineup_') and g[c].notna().any()]
+    lineups = {c: [parse_lineup(v) or () for v in g[c]] for c in columns}
+    rows = g[g['PLAYER_ID'].notna() & g['PLAYER'].notna()]
+    names = {n for fives in lineups.values() for five in fives for n in five}
+    codes = resolve_codes(names, dict(zip(rows['PLAYER_ID'], rows['PLAYER'])), season_codes)
+    return {c[len('Lineup_'):].strip(): [tuple(codes[n] for n in five) if five and all(codes[n] for n in five) else None
+                                         for five in fives] for c, fives in lineups.items()}
+
+
+def season_targets(season, cache_dir, games, model):
+    """({drawn, positions}, notes) of a finished season for `foul_targets.shift`, from the games in `games`; a string
+    that says why when the play-by-play with lineups cannot be used."""
+    path = os.path.join(cache_dir, f'pbp_lineups_{season}.csv')
+    if not os.path.exists(path):
+        return f'no lineups ({path})'
+    df = pd.read_csv(path, low_memory=False, usecols=lambda c: c in LINEUP_COLUMNS or c.startswith('Lineup_'))
+    lacking = [c for c in LINEUP_COLUMNS if c not in df]
+    if lacking:
+        return f'lineups lack {", ".join(lacking)} ({path})'
+    df = in_play_order(fix_codes(df[df['Gamecode'].isin(games)], season, 'PLAYER_ID'), by_game=True)
+    season_codes = {n: next(iter(c)) for n, c in _season_name_codes(df).items() if len(c) == 1}
+    drawn, gone = [], len(games - set(df['Gamecode'].astype(int)))
+    for gc, g in df.groupby('Gamecode', sort=True):
+        drawn += [{**d, 'gc': int(gc)} for d in foul_targets.drawn_fouls(g, game_fives(g, season_codes))]
+    if not drawn:
+        return f'no fouls drawn in the lineups ({path})'
+    box = pd.read_csv(os.path.join(cache_dir, f'player_games_{season}.csv'), dtype=DTYPES)
+    notes = [f'{season}: games of the play-by-play without lineups: {gone}'] if gone else []
+    return {'drawn': drawn, 'positions': foul_targets.positions(box, model)}, notes
+
+
+def try_season(season, cache_dir, model=None):
+    """`build_season`, with unreadable input as the reason. With the position `model` a finished season's record also
+    has who was fouled."""
     try:
-        return build_season(season, cache_dir)
+        found = build_season(season, cache_dir)
+        if model and not isinstance(found, str) and found['finished']:
+            targets = season_targets(season, cache_dir, set(found['record']['teams']['gc']), model)
+            if isinstance(targets, str):
+                return targets
+            found['record'].update(targets[0])
+            found['notes'] += targets[1]
+        return found
     except ValueError as e:
         return f'{type(e).__name__}: {e}'
 
@@ -164,12 +211,16 @@ def main(argv=None):
     garbage_time.model_wp()   # raises before anything is written when the model is missing
     seasons = ALL_SEASONS if args.all else [CURRENT_SEASON]
     jobs = min(args.jobs, len(seasons))
-    dirs = [args.cache_dir] * len(seasons)
+    model = None
+    if args.all:
+        with open(foul_targets.MODEL_PATH, encoding='utf-8') as f:      # raises before anything is written too
+            model = json.load(f)
+    dirs, models = [args.cache_dir] * len(seasons), [model] * len(seasons)
     if jobs > 1:
         with ProcessPoolExecutor(jobs) as pool:
-            results = dict(zip(seasons, pool.map(try_season, seasons, dirs)))
+            results = dict(zip(seasons, pool.map(try_season, seasons, dirs, models)))
     else:
-        results = dict(zip(seasons, map(try_season, seasons, dirs)))
+        results = dict(zip(seasons, map(try_season, seasons, dirs, models)))
 
     built = {s: r for s, r in results.items() if not isinstance(r, str)}
     failed = {s: r for s, r in results.items() if isinstance(r, str)}
@@ -200,8 +251,8 @@ def main(argv=None):
     for season, r in built.items():
         changed += write_if_changed(os.path.join(args.out, f'{season}.json'), r['payload'])
     if args.all:
-        fixed = team_fouls.fixed([r['record'] for r in built.values() if r['finished']],
-                                 coaches.coach_names(args.cache_dir))
+        records = [r['record'] for r in built.values() if r['finished']]
+        fixed = team_fouls.fixed(records, coaches.coach_names(args.cache_dir), foul_targets.shift(records, model))
     else:
         fixed = stored_fixed(args.out)
         if fixed is None and had_files:

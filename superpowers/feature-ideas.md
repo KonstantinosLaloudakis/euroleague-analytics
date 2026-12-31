@@ -70,12 +70,13 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   season since 2000-01 and over careers, per 40 minutes, beside what the role explains, and what the fouls lead to.
   `fouls_drawn.py` / `build_fouls_drawn.py` write `docs/data/fouls_drawn/`. Spec:
   `superpowers/specs/2026-12-31-fouls-drawn-design.md`. The percentile card has a row for it, per game. Left for later: foul trouble caused
-  to opponents, and players who draw the fifth team foul.
+  to opponents.
 - **The Bonus** (published 2026-12-31): `the-bonus.html`, in the Teams menu after How
   Possessions Start: what a team's fifth foul of a quarter changes, what an attack is then worth, and which teams and
   coaches get there more often, since 2007-08. `team_fouls.py` / `build_team_fouls.py` write `docs/data/team_fouls/`.
-  Spec: `superpowers/specs/2026-12-31-the-bonus-design.md`. Left for later: players who draw or commit the fifth foul,
-  fouling on purpose at the end of games, and the bonus in Replay and the live win chances.
+  Spec: `superpowers/specs/2026-12-31-the-bonus-design.md`. A further card (2026-12-31): at four fouls, fouls move from guards
+  to centers (`foul_targets.py`). Who draws the fifth foul was tested and is only a matter of who draws the most fouls. Left for
+  later: players who commit the fifth foul, fouling on purpose at the end of games, and the bonus in Replay and the live win chances.
 - **Shareable cards** (2026-12-31, published): "Download image" saves a picture of every player's career
   (Careers) and of each finding of How the Game Changed, How Players Age and Home Court, with its source and the day of
   the data. `docs/share-card.js`. Spec: `superpowers/specs/2026-12-31-share-cards-design.md`.

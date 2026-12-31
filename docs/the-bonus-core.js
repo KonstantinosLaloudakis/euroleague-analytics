@@ -49,6 +49,19 @@
       text: v.pts.toFixed(2), range: '±' + v.e.toFixed(2) }, place(v.pts, v.e, min, max)));
   }
 
+  /* ── Who is fouled ── */
+
+  const PLURAL = { Guard: 'Guards', Forward: 'Forwards', Center: 'Centers' };
+
+  /* Each position's share of the fouls with three fouls and with four, on the scale of the longest bar. */
+  function targetGroups(data) {
+    const t = data.target, at = k => t && t.share.find(s => s.k === k);
+    if (!at(3) || !at(4)) return [];
+    const most = Math.max(...[3, 4].flatMap(k => Object.keys(PLURAL).map(p => at(k)[p])));
+    return Object.keys(PLURAL).map(p => ({ label: PLURAL[p], rows: [3, 4].map(k => ({ label: k + ' fouls', bonus: k === 4,
+      share: at(k)[p] / most, text: at(k)[p].toFixed(1) + '%' })) }));
+  }
+
   /* ── What it is worth, in points a game ── */
 
   /* The free throws made, which is the longest bar: the others are drawn on its scale. */
@@ -114,6 +127,8 @@
           { label: 'Under the limit (scale ' + min.toFixed(2) + ' to ' + max.toFixed(2) + ', not from 0)', rows: rows.filter(r => r.k < 4) },
           { label: 'At the limit' + (step ? ': ' + step + ' from three fouls to four' : ''), rows: rows.filter(r => r.k >= 4) }] };
       }],
+      ['target', false, () => ({ groups: targetGroups(data).map(g => ({ label: g.label,
+        rows: g.rows.map(r => Object.assign({ gain: r.bonus }, r)) })) })],
       ['size', false, () => ({ groups: [{ label: 'Points a team a game', rows: sizeRows(data) },
         { label: EXTREMES, rows: sizeExtremes(data, K.TEAM_NAMES) }] })],
       ['habit', false, () => {
@@ -124,7 +139,7 @@
     ]);
   }
 
-  const api = { priceRows, valueScale, valueRows, sizeRows, sizeExtremes, coachScale, coachRows, teamRows, rangeText, aboutPoints, cards, EXTREMES };
+  const api = { priceRows, valueScale, valueRows, targetGroups, sizeRows, sizeExtremes, coachScale, coachRows, teamRows, rangeText, aboutPoints, cards, EXTREMES };
   if (typeof window !== 'undefined') window.BonusCore = api;
   if (node) module.exports = api;
 })();

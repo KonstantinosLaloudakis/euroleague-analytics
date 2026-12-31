@@ -242,7 +242,7 @@ def test_no_finished_season():
     found = F.fixed([])
     assert found['span'] is None and found['coaches'] == [] and found['high'] == []
     said = F.findings(found)
-    assert said == {'lede': None, 'parts': dict.fromkeys(['price', 'value', 'size', 'habit'])}
+    assert said == {'lede': None, 'parts': dict.fromkeys(['price', 'value', 'target', 'size', 'habit'])}
 
 
 # ── findings ──
@@ -268,6 +268,11 @@ FIXED = {
                 coach('Low Down', ('a', 50, -5.0), ('b', 50, -4.1), ('c', 50, -3.8), ('d', 50, -6.0))],
     'carry': {'club': {'r': .37, 'lo': .1, 'hi': .53, 'pairs': 156, 'coaches': 47},
               'same': {'r': .62, 'n': 169}, 'new': {'r': .21, 'n': 158}},
+    'target': {'n': 900, 'agree': 79.1, 'season': FIRST + 2,
+               'share': [{'k': 3, 'n': 9, 'Guard': 45.3, 'Forward': 29.2, 'Center': 25.5},
+                         {'k': 4, 'n': 9, 'Guard': 41.4, 'Forward': 30.0, 'Center': 28.6}],
+               'steps': [{'a': a, 'b': a + 1, 'Guard': {'v': g, 'e': .9}, 'Forward': {'v': .5, 'e': .8},
+                          'Center': {'v': c, 'e': .8}} for a, g, c in ((2, -1.4, .8), (3, -4.6, 3.5), (4, -.4, -.1))]},
 }
 
 
@@ -309,6 +314,34 @@ def test_value_without_a_clean_step(step, v):
     found = part('value', lambda f: f['steps'][step].update(v=v))
     assert found['title'] == 'Points an attack by team fouls'
     assert 'no difference' not in found['text'] and '1.17' in found['text']
+
+
+def test_target():
+    p = part('target')
+    assert p['title'] == 'Fouls move from guards to centers'
+    assert p['text'] == ('Of a team’s fouls on attacking players, 45.3% are on guards when it has three fouls in the quarter and '
+                         '41.4% when it has four. For centers it is 25.5% and 28.6%. No other foul of the quarter changes it as much.')
+    assert 'guards −4.6 ±0.9 points, centers +3.5 ±0.8.' in p['note']
+    assert 'estimated' in p['note'] and 'estimated' in p['card']
+
+
+def _step(f, a, **change):
+    next(s for s in f['target']['steps'] if s['a'] == a).update(change)
+
+
+@pytest.mark.parametrize('change', [
+    lambda f: _step(f, 3, Guard={'v': -.8, 'e': .9}), lambda f: _step(f, 3, Center={'v': .7, 'e': .8}),
+    lambda f: _step(f, 3, Guard={'v': 4.6, 'e': .9}), lambda f: _step(f, 2, Guard={'v': -3.6, 'e': .9})])
+def test_target_without_a_clear_move(change):
+    p = part('target', change)
+    assert p['title'] == 'Who is fouled at the limit' and 'No other foul' not in p['text'] and '45.3%' in p['text']
+
+
+@pytest.mark.parametrize('change', [
+    lambda f: f.update(target=None), lambda f: f.pop('target'), lambda f: f['target'].update(share=[]),
+    lambda f: f['target'].update(steps=[]), lambda f: _step(f, 3, Guard={'v': None, 'e': None})])
+def test_no_target_without_its_figures(change):
+    assert part('target', change) is None
 
 
 def test_size():
@@ -390,6 +423,7 @@ def failing(f):
     f['fts'][4].update(share=30)
     f['steps'][3].update(v=0)
     f['spread'].update(lo=-30)
+    _step(f, 3, Guard={'v': 0, 'e': .9})
     f['carry']['club'].update(lo=-.1)
 
 

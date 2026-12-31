@@ -39,6 +39,21 @@ test('the eight points: four fouls marked and every range inside the scale', () 
   assert.equal(step, '+' + d.steps[3].v.toFixed(2));
 });
 
+test('who is fouled: three fouls beside four for each position, on one scale', () => {
+  const d = data(), groups = B.targetGroups(d), at = k => d.target.share.find(s => s.k === k);
+  assert.deepEqual(groups.map(g => g.label), ['Guards', 'Forwards', 'Centers']);
+  for (const [i, p] of ['Guard', 'Forward', 'Center'].entries()) {
+    assert.deepEqual(groups[i].rows.map(r => r.label), ['3 fouls', '4 fouls']);
+    assert.deepEqual(groups[i].rows.map(r => r.bonus), [false, true]);
+    assert.deepEqual(groups[i].rows.map(r => r.text), [3, 4].map(k => at(k)[p].toFixed(1) + '%'));
+  }
+  const rows = groups.flatMap(g => g.rows);
+  assert.equal(Math.max(...rows.map(r => r.share)), 1);
+  assert.ok(Math.abs(rows[1].share / rows[5].share - at(4).Guard / at(4).Center) < 1e-9);
+  assert.deepEqual(B.cards(d).target.groups.map(g => g.label), ['Guards', 'Forwards', 'Centers']);
+  for (const none of [null, undefined, { share: [] }]) assert.deepEqual(B.targetGroups({ target: none }), []);
+});
+
 test('the three sizes are points a game on one scale', () => {
   const d = data(), rows = B.sizeRows(d);
   assert.deepEqual(rows.map(r => r.text), [d.line.toFixed(1), B.aboutPoints(d.spread.hi, d.limit), B.aboutPoints(d.spread.lo, d.limit)]);
@@ -87,9 +102,9 @@ test('the teams: by balance, ties by name, a missing range is a dash', () => {
 
 const notes = cards => Object.values(cards).map(c => c.note);
 
-test('four pictures with rows, every note at most 185 characters', () => {
+test('five pictures with rows, every note at most 185 characters', () => {
   const d = data(), cards = B.cards(d);
-  assert.deepEqual(Object.keys(cards), ['price', 'value', 'size', 'habit']);
+  assert.deepEqual(Object.keys(cards), ['price', 'value', 'target', 'size', 'habit']);
   for (const [key, c] of Object.entries(cards)) {
     assert.ok(c.note.length <= 185, key + ' ' + c.note.length);
     assert.equal(c.title, d.parts[key].title);
@@ -116,5 +131,5 @@ test('a habit picture without room shows the coaches with more clubs and says so
 test('a part that is null has no picture', () => {
   const d = data();
   d.parts.value = null;
-  assert.deepEqual(Object.keys(B.cards(d)), ['price', 'size', 'habit']);
+  assert.deepEqual(Object.keys(B.cards(d)), ['price', 'target', 'size', 'habit']);
 });

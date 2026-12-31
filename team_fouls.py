@@ -41,7 +41,7 @@ MIN_CLUB = 50               # games at a club before it is named in the sentence
 MIN_CLUBS = 3
 RESAMPLES, SEED = 1000, 1
 FIXED_KEYS = ('span', 'fts', 'reach', 'value', 'limit', 'steps', 'line', 'spread', 'repeat', 'high', 'low', 'coaches',
-              'carry')
+              'carry', 'target')
 
 FOUL_COLUMNS = ['gc', 'team', 'per', 'left', 'num', 'code', 'fts', 'made']
 ATTACK_COLUMNS = ['gc', 'team', 'opp', 'per', 'left', 'fouls', 'pts', 'garbage']
@@ -253,9 +253,9 @@ def _carry(stints):
             'new': {'r': _r(_correlation(new), 2), 'n': len(new)}}
 
 
-def fixed(records, names=None):
-    """The figures of the finished seasons from their `season_record`s; `names` = {coach code: name}. Without a record
-    every figure is empty."""
+def fixed(records, names=None, target=None):
+    """The figures of the finished seasons from their `season_record`s; `names` = {coach code: name}, `target` = who is
+    fouled (`foul_targets.shift`). Without a record every figure is empty."""
     if not records:
         return {**dict.fromkeys(FIXED_KEYS), 'fts': [], 'value': [], 'steps': [], 'high': [], 'low': [], 'coaches': []}
     records = sorted(records, key=lambda r: r['season'])
@@ -292,7 +292,7 @@ def fixed(records, names=None):
             'limit': _slope(worth, worth['fouls'] >= LIMIT), 'steps': steps,
             'line': _r(extra['made'].sum() / len(teams), 2), 'spread': {'lo': _r(lo, 2), 'hi': _r(hi, 2)},
             'repeat': _repeat(teams), 'high': high, 'low': low, 'coaches': _coaches(stints, names or {}),
-            'carry': _carry(stints)}
+            'carry': _carry(stints), 'target': target}
 
 
 # ── Findings ─────────────────────────────────────────────────────────────────
@@ -308,6 +308,11 @@ def _whole(v):
 def _signed(v, nd):
     text = f'{abs(v):.{nd}f}'
     return f'−{text}' if v < 0 and float(text) else text
+
+
+def _plus(v):
+    text = _signed(v, 1)
+    return f'+{text}' if v > 0 and float(text) else text
 
 
 def _seasons(f):
@@ -365,6 +370,36 @@ def _value_part(f):
         return _part('Points an attack by team fouls', text, note, card)
     return _part('An attack becomes worth more',
                  f'{text} Between two and three fouls, where the rule changes nothing, we find no difference.', note, card)
+
+
+def _moves(steps):
+    """Do the fouls go from guards to centers at the limit, beyond luck, in the largest step of all?"""
+    at = next((s for s in steps if s['a'] == LIMIT - 1), None)
+    if not at or None in (at['Guard']['v'], at['Center']['v']):
+        return False
+    largest = max(abs(s[p]['v'] or 0) for s in steps for p in ('Guard', 'Center') if s is not at)
+    return (at['Guard']['v'] < -at['Guard']['e'] and at['Center']['v'] > at['Center']['e']
+            and min(-at['Guard']['v'], at['Center']['v']) > largest)
+
+
+def _target(f):
+    t = f.get('target')
+    share = {s['k']: s for s in t['share']} if t else {}
+    at = next((s for s in t['steps'] if s['a'] == LIMIT - 1), None) if t else None
+    if not at or LIMIT not in share or LIMIT - 1 not in share or None in (at['Guard']['v'], at['Center']['v']):
+        return None
+    three, four = share[LIMIT - 1], share[LIMIT]
+    note = ('Against what the five players on court usually draw, in the same minute of the quarter: guards '
+            f"{_plus(at['Guard']['v'])} ±{at['Guard']['e']:.1f} points, centers {_plus(at['Center']['v'])} "
+            f"±{at['Center']['e']:.1f}. Positions are estimated from the box scores.")
+    card = (f'Share of a team’s fouls on attacking players, by who is fouled, {_seasons(f)}. Positions are estimated from '
+            'the box scores.')
+    text = (f"Of a team’s fouls on attacking players, {three['Guard']:.1f}% are on guards when it has three fouls in "
+            f"the quarter and {four['Guard']:.1f}% when it has four. For centers it is {three['Center']:.1f}% and "
+            f"{four['Center']:.1f}%.")
+    if not _moves(t['steps']):
+        return _part('Who is fouled at the limit', text, note, card)
+    return _part('Fouls move from guards to centers', f'{text} No other foul of the quarter changes it as much.', note, card)
 
 
 def _small(f):
@@ -434,7 +469,7 @@ def _habit(f):
 
 def findings(f):
     """{'lede', 'parts'}: the sentences of the page from the fixed figures. A part without its figures is None."""
-    parts = {'price': _price(f), 'value': _value_part(f), 'size': _size(f), 'habit': _habit(f)}
+    parts = {'price': _price(f), 'value': _value_part(f), 'target': _target(f), 'size': _size(f), 'habit': _habit(f)}
     jump, lede = _jump(f), None
     if jump:
         fourth, fifth = jump

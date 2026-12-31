@@ -28,12 +28,26 @@ def write_box(root, season, gcs=(1,), final=False):
     pg = []
     for gc in gcs:
         for team, opp, home, pts, against in (('AAA', 'BBB', True, 4, 0), ('BBB', 'AAA', False, 0, 4)):
-            row = {c: 0 for c in bt.bps.coach_pages.USECOLS}
+            row = {c: 0 for c in [*bt.bps.coach_pages.USECOLS, *bt.foul_targets.STYLE, 'reb']}
             row.update({'season': season, 'gamecode': gc, 'date': f'{season}-10-{gc:02d}', 'phase': 'RS', 'team': team,
                         'opp': opp, 'home': home, 'won': pts > against, 'team_pts': pts, 'opp_pts': against,
                         'starter': True, 'minutes': 200.0})
-            pg.append(row)
+            pg += [{**row, 'player_id': f'{team[0]}{k}', 'fg2a': k, 'fg3a': 6 - k} for k in range(1, 6)]
     pd.DataFrame(pg).to_csv(root / f'player_games_{season}.csv', index=False)
+
+
+def write_lineups(root, season, gcs=(1,), plays=PLAYS):
+    """The play-by-play with the five of each team; every foul drawn is by A1 or B1."""
+    rows = []
+    for gc in gcs:
+        for i, (team, ptype) in enumerate(plays):
+            rows.append({'Gamecode': gc, 'CODETEAM': team, 'PLAYER_ID': f'P{team[0]}1', 'PLAYER': f'{team[0]}1, ONE',
+                         'PLAYTYPE': ptype, 'PERIOD': 1, 'MARKERTIME': '09:00',
+                         **{f'Lineup_{t}': str([f'{t[0]}{k}, ONE' for k in range(1, 6)]) for t in ('AAA', 'BBB')}})
+    for t in 'AB':                          # a row of each player, for the codes
+        rows += [{**rows[0], 'CODETEAM': t * 3, 'PLAYER_ID': f'P{t}{k}', 'PLAYER': f'{t}{k}, ONE', 'PLAYTYPE': 'AS'}
+                 for k in range(1, 6)]
+    pd.DataFrame(rows).to_csv(root / f'pbp_lineups_{season}.csv', index=False)
 
 
 def write_coaches(root, season, gcs=(1,), home='ONE'):
@@ -53,6 +67,7 @@ def world(tmp_path, monkeypatch):
         write_pbp(tmp_path, s)
         write_box(tmp_path, s)
         write_coaches(tmp_path, s)
+        write_lineups(tmp_path, s)
     return tmp_path
 
 
@@ -79,7 +94,8 @@ def test_all_writes_every_season_and_the_index(world):
     assert index['seasons'] == [2015, 2014, 2013] and index['open'] is True
     assert index['span'] == {'from': 2013, 'to': 2014, 'games': 2}        # the season being played is in none
     assert index['fts'][4] == {'k': 5, 'n': 2, 'share': 100.0}
-    assert list(index['parts']) == ['price', 'value', 'size', 'habit']
+    assert list(index['parts']) == ['price', 'value', 'target', 'size', 'habit']
+    assert index['target']['n'] == 2 and [s['k'] for s in index['target']['share']] == [4]    # A drew the fifth in both
 
 
 def test_a_second_run_changes_nothing(world):
@@ -161,12 +177,40 @@ def test_current_season_trouble_keeps_the_old_files(world, capsys, how, said):
     assert files(world) == before
 
 
-@pytest.mark.parametrize('missing', ['pbp_2013.csv', 'player_games_2013.csv', 'coaches_2013.json'])
+@pytest.mark.parametrize('missing', ['pbp_2013.csv', 'player_games_2013.csv', 'coaches_2013.json',
+                                     'pbp_lineups_2013.csv'])
 def test_a_finished_season_without_data_stops_all(world, capsys, missing):
     os.remove(world / missing)
     assert run(world, '--all') == 1
     assert 'nothing written' in capsys.readouterr().err
     assert not (world / 'out').exists()
+
+
+@pytest.mark.parametrize('column, said', [('MARKERTIME', 'lineups lack MARKERTIME'), ('PLAYTYPE', 'lineups lack PLAYTYPE')])
+def test_lineups_that_cannot_be_used_stop_all(world, capsys, column, said):
+    path = world / 'pbp_lineups_2014.csv'
+    pd.read_csv(path).drop(columns=column).to_csv(path, index=False)
+    assert run(world, '--all') == 1
+    assert said in capsys.readouterr().err and not (world / 'out').exists()
+
+
+def test_the_nightly_run_needs_no_lineups_and_keeps_who_is_fouled(world):
+    run(world, '--all')
+    target = read(world, 'index.json')['target']
+    for s in SEASONS:
+        os.remove(world / f'pbp_lineups_{s}.csv')
+    assert run(world) == 0 and read(world, 'index.json')['target'] == target
+
+
+def test_lineups_count_only_the_games_of_the_season(world):
+    write_lineups(world, 2014, gcs=(1, 9))
+    assert run(world, '--all') == 0 and read(world, 'index.json')['target']['n'] == 2
+
+
+def test_games_without_lineups_are_noted(world, capsys):
+    two_games(world, 2014)
+    assert run(world, '--all') == 0
+    assert '2014: games of the play-by-play without lineups: 1' in capsys.readouterr().out
 
 
 def test_a_season_whose_fifth_foul_brings_no_more_stops_the_build(world, capsys):
@@ -316,6 +360,10 @@ def test_the_real_files(index, season):
         assert index['high'][0] == {'s': 2014, 'c': 'GAL', 'net': 11.2}
         assert index['low'][0] == {'s': 2007, 'c': 'LJU', 'net': -15.0}
         assert len(index['coaches']) == 25 and index['carry']['club']['pairs'] == 156
+        target = index['target']
+        three, four = target['share'][3], target['share'][4]
+        assert [three['Guard'], four['Guard'], three['Center'], four['Center']] == [45.3, 41.5, 25.5, 28.6] and target['n'] == 171207
+        assert target['steps'][3]['Guard'] == {'v': -4.6, 'e': .9} and target['steps'][3]['Center'] == {'v': 3.5, 'e': .8}
     last = season(2025)['teams']
     assert (last['OLY']['net'], last['ASV']['net']) == (6.28, -6.34)
     assert sorted(c for c, t in last.items() if t.get('beyond')) == ['ASV', 'HTA', 'MAD', 'MUN', 'OLY', 'TEL', 'ULK']

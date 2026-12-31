@@ -13,7 +13,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const load = (search = '', files, extra) => open(SPEC, search, files, extra);
 const part = (body, id) => (body.split('<section class="stat-card tb-card" id="' + id + '"')[1] || '').split('</section>')[0];
 const teamRows = p => (p.el('tb-table').innerHTML.split('<tbody>')[1] || '').split('</tbody>')[0].split('<tr>').slice(1);
-const IDS = ['price', 'value', 'size', 'habit', 'teams'];
+const IDS = ['price', 'value', 'target', 'size', 'habit', 'teams'];
 const settle = () => new Promise(r => setTimeout(r, 20));
 const pick = async (p, season) => {
   const select = p.el('tb-season');
@@ -75,6 +75,17 @@ test('a change of season is said in a short line, not by reading the table', asy
   const q = await load('', { [teamFile(2014)]: null });
   await pick(q, 2014);
   assert.equal(q.el('tb-status').textContent, 'This season couldn\u2019t be loaded.');
+});
+
+test('who is fouled: six bars, and no card for an index without the figures', async () => {
+  const d = data(), h = part((await load()).body, 'target');
+  assert.equal((h.match(/class="tb-row[ "]/g) || []).length, 6);
+  assert.ok(h.includes('Offensive fouls and the last 2 minutes of the 4th quarter are left out.'));
+  d.target = null;
+  d.parts.target = null;
+  const p = await load('', { [INDEX]: d });
+  assert.deepEqual(p.errors, []);
+  assert.ok(!p.body.includes('id="target"') && part(p.body, 'size'));
 });
 
 test('the size of it: the nine in ten and the two extremes, or without them', async () => {

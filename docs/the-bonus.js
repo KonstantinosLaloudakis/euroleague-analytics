@@ -56,6 +56,13 @@ function valueHtml(data) {
     + '</span></span><span></span></div>' + '<p class="tb-caption">The scale starts at ' + min.toFixed(2) + ', not at 0.</p>';
 }
 
+function targetHtml(data) {
+  return caption('Share of a team’s fouls on attacking players, by who is fouled, when the team has three fouls in the quarter and '
+    + 'when it has four. Offensive fouls and the last 2 minutes of the 4th quarter are left out. ' + yearSpan() + '.')
+    + B.targetGroups(data).map(g => '<h3 class="tb-h3">' + esc(g.label) + '</h3>'
+      + list('tb-price', g.rows.map(r => row(r.bonus ? ' tb-bonus' : '', esc(r.label), bar(r.share), r.text)))).join('');
+}
+
 function sizeHtml(data) {
   const bars = rows => list('tb-size', rows.map(r => row('', esc(r.label), bar(r.share), r.text)));
   const extremes = B.sizeExtremes(data, TEAM_NAMES);
@@ -179,7 +186,7 @@ function pageHtml(data, cards) {
   const part = (key, inner) => partHtml(p[key], key, p[key] ? inner(data) : '', ShareCard.findingButton(cards, key));
   return (data.lede ? '<p class="tb-lede">' + said(data.lede) + '</p>' : '')
     + '<p class="tb-text">' + esc(RULE) + '</p><p class="tb-text">' + esc(WORDS) + '</p>'
-    + part('price', priceHtml) + part('value', valueHtml) + part('size', sizeHtml) + part('habit', habitHtml)
+    + part('price', priceHtml) + part('value', valueHtml) + part('target', targetHtml) + part('size', sizeHtml) + part('habit', habitHtml)
     + teamsHtml(data)
     + '<p class="tb-more"><a href="about.html#the-bonus">How it works</a></p>'
     + '<p class="tb-more">Who draws the most fouls: <a href="fouls-drawn.html">Fouls Drawn</a></p>';
