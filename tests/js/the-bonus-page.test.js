@@ -1,0 +1,146 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { json, open } = require('./page-harness.js');
+const { seasonLabel } = require('../../docs/constants.js');
+
+const SPEC = { page: 'the-bonus.html', body: 'tb-body' };
+const INDEX = 'team_fouls/index.json';
+const data = () => json(INDEX);
+const newest = () => data().seasons[0];
+const teamFile = s => 'team_fouls/' + s + '.json';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const load = (search = '', files, extra) => open(SPEC, search, files, extra);
+const part = (body, id) => (body.split('<section class="stat-card tb-card" id="' + id + '"')[1] || '').split('</section>')[0];
+const teamRows = p => (p.el('tb-table').innerHTML.split('<tbody>')[1] || '').split('</tbody>')[0].split('<tr>').slice(1);
+const IDS = ['price', 'value', 'size', 'habit', 'teams'];
+const settle = () => new Promise(r => setTimeout(r, 20));
+const pick = async (p, season) => {
+  const select = p.el('tb-season');
+  select.value = String(season);
+  select.listeners.change[0]();
+  await settle();
+};
+
+test('the real files: every title and text, the parts in order, 20 teams', async () => {
+  const d = data(), p = await load();
+  assert.deepEqual(p.errors, []);
+  assert.ok(p.body.includes(esc(d.lede)));
+  assert.ok(p.body.includes('Each team can commit four fouls in a quarter. From the fifth on, a foul on a player who is not shooting brings two free throws.'));
+  for (const [key, x] of Object.entries(d.parts)) {
+    for (const text of [x.title, x.text, x.note].filter(Boolean)) assert.ok(part(p.body, key).includes(esc(text)), key + ': ' + text);
+  }
+  const at = IDS.map(id => p.body.indexOf(' id="' + id + '"'));
+  assert.ok(at.every(i => i >= 0) && at.join() === [...at].sort((a, b) => a - b).join(), at.join());
+  assert.equal(teamRows(p).length, 20);
+  assert.ok(p.body.includes('about.html#the-bonus'));
+  assert.ok(!/undefined|NaN|>null</.test(p.body + p.el('tb-table').innerHTML));
+});
+
+test('the newest season first in the picker, "so far" while it is open', async () => {
+  const d = data(), p = await load();
+  const options = [...p.body.matchAll(/<option value="(\d+)"( selected)?>([^<]*)</g)];
+  assert.deepEqual(options.map(o => +o[1]), d.seasons);
+  assert.equal(options[0][2], ' selected');
+  assert.equal(options[0][3], seasonLabel(newest()) + (d.open ? ' so far' : ''));
+  d.open = false;
+  const q = await load('', { [INDEX]: d });
+  assert.ok(!/so far/i.test(q.body + q.el('tb-table').innerHTML));
+});
+
+test('?season= opens a season and the picker keeps it in the address', async () => {
+  const p = await load('?season=2014');
+  assert.ok(p.asked.includes(teamFile(2014)));
+  assert.match(p.body, /value="2014" selected/);
+  assert.equal(teamRows(p).length, Object.keys(json(teamFile(2014)).teams).length);
+  await pick(p, 2016);
+  assert.equal(p.replaced.at(-1), 'the-bonus.html?season=2016');
+  assert.ok(p.el('tb-table').innerHTML.includes(seasonLabel(2016)));
+});
+
+test('an unknown season opens the newest and says nothing wrong', async () => {
+  for (const search of ['?season=1800', '?season=abc']) {
+    const p = await load(search);
+    assert.deepEqual(p.errors, []);
+    assert.match(p.body, new RegExp('value="' + newest() + '" selected'));
+    assert.equal(teamRows(p).length, 20);
+    assert.ok(!/couldn/i.test(p.body + p.el('tb-table').innerHTML));
+  }
+});
+
+test('a season file that does not load says so, and the picker goes on working', async () => {
+  const p = await load('?season=2014', { [teamFile(2014)]: null });
+  assert.ok(p.el('tb-table').innerHTML.includes('This season couldn\u2019t be loaded.'));
+  assert.ok(part(p.body, 'price'));
+  await pick(p, 2016);
+  assert.equal(teamRows(p).length, Object.keys(json(teamFile(2016)).teams).length);
+});
+
+test('the index that does not load', async () => {
+  const p = await load('', { [INDEX]: null });
+  assert.ok(p.body.includes('Couldn&#39;t load the data'), p.body);
+});
+
+test('the team table: by balance, with range and about points, and the mark', async () => {
+  const d = data(), p = await load('?season=2025'), rows = teamRows(p);
+  const file = json(teamFile(2025));
+  const codes = rows.map(r => r.match(/clubs\.html\?team=([A-Z]+)/)[1]);
+  assert.equal(codes.length, Object.keys(file.teams).length);
+  assert.deepEqual(codes.map(c => file.teams[c].net), codes.map(c => file.teams[c].net).sort((a, b) => b - a));
+  assert.deepEqual(rows.map((r, i) => r.includes('Beyond chance') && codes[i]).filter(Boolean).sort(),
+    codes.filter(c => file.teams[c].beyond).sort());
+  assert.match(rows[0], /<a class="tb-chip" href="about\.html#the-bonus">/);
+  const after = p.el('tb-table').innerHTML;
+  assert.match(after, /fewer teams/);
+  for (const [list, title] of [[d.high, 'highest'], [d.low, 'lowest']]) {
+    assert.ok(p.body.includes(title), title);
+    for (const r of list) assert.ok(p.body.includes('clubs.html?team=' + r.c + '&amp;season=' + r.s), r.c);
+  }
+});
+
+test('a row a coach with a link, a dot a club and a line at the league\'s average', async () => {
+  const d = data(), h = part((await load()).body, 'habit');
+  assert.equal((h.match(/class="tb-coach"/g) || []).length, d.coaches.length);
+  assert.equal((h.match(/class="tb-club-dot"/g) || []).length, d.coaches.reduce((n, c) => n + c.clubs.length, 0));
+  assert.equal((h.match(/class="tb-zero"/g) || []).length, d.coaches.length);
+  for (const c of d.coaches) assert.ok(h.includes('coaches.html?code=' + encodeURIComponent(c.k) + '"'), c.name);
+});
+
+test('markup in a coach\'s or a club\'s name stays text', async () => {
+  const d = data();
+  d.coaches[0].name = '<img src=x>';
+  d.coaches[0].k = '"><em>';
+  d.coaches[0].clubs[0].c = '<i>z</i>';
+  d.high[0].c = '<u>q</u>';
+  const file = json(teamFile(newest()));
+  file.teams['<s>w</s>'] = file.teams[Object.keys(file.teams)[0]];
+  const p = await load('', { [INDEX]: d, [teamFile(newest())]: file });
+  const all = p.body + p.el('tb-table').innerHTML;
+  assert.ok(!/<img src=x>|<em>|<i>z|<u>q|<s>w/.test(all));
+  assert.ok(all.includes('&lt;img src=x&gt;') && all.includes('&lt;s&gt;w'));
+});
+
+test('a part that is null is left out, with no empty heading', async () => {
+  const d = data();
+  for (const key of Object.keys(d.parts)) d.parts[key] = null;
+  d.lede = null;
+  const p = await load('', { [INDEX]: d });
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(IDS.filter(id => p.body.includes(' id="' + id + '"')), ['teams']);
+  assert.ok(!/<h2[^>]*><\/h2>/.test(p.body));
+  assert.ok(!p.body.includes('share-btn'));
+  assert.equal(teamRows(p).length, 20);
+});
+
+test('a button under each finding, ready at once', async () => {
+  const d = data(), p = await load();
+  for (const key of Object.keys(d.parts)) {
+    assert.ok(part(p.body, key).includes('id="sc-' + key + '" aria-label="Download image: ' + esc(d.parts[key].title) + '"'), key);
+    assert.equal(p.el('sc-' + key).hidden, false, key);
+    assert.equal(p.el('sc-' + key).listeners.click.length, 1, key);
+  }
+});
+
+test('a link to the teams scrolls there', async () => {
+  const p = await load('', {}, { location: { search: '', hash: '#teams', pathname: '/the-bonus.html' } });
+  assert.ok(p.el('teams').scrolls.length >= 1);
+});

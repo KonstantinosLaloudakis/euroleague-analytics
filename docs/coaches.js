@@ -130,6 +130,7 @@ function decisionsCard(s) {
     body += '<h3>Fouling when up three</h3><div class="co-tiles co-tiles-2">' + s.tiles.map(t => tile(t.value, t.label, t.small)).join('')
       + '</div><p class="co-note">' + esc(s.three) + '</p>';
   }
+  body += '<p class="co-note">Whose teams reach the team foul limit more often: <a class="co-back" href="the-bonus.html#habit">The Bonus</a></p>';
   return card('co-dec-h', 'Coaching decisions', body + HOW);
 }
 
