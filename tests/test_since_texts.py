@@ -6,6 +6,7 @@ import pytest
 
 import clubs
 import fiba_seasons
+import make_previews
 import suproleague
 from page_data import load_games
 from season_config import BOX_SEASONS, CURRENT_SEASON, FIRST_BOX_SEASON, FIRST_FIBA_SEASON, season_label
@@ -70,7 +71,7 @@ KEPT_BOX = {
 ROOT = DOCS.parent
 # About has its own list, in test_about_early.py
 TEXTS = [p for p in sorted([*DOCS.glob('*.html'), *DOCS.glob('*.js')]) if p.name != 'about.html'] + [
-    ROOT / 'README.md', ROOT / 'make_og_image.py']
+    ROOT / 'README.md', ROOT / 'make_previews.py']
 
 
 def covers(text, part, match):
@@ -170,5 +171,4 @@ def test_the_footers_and_the_preview_say_the_same_games():
              + len(fiba_seasons.games(cache)))
     assert since == season_label(FIRST_FIBA_SEASON)
     assert count <= total and count % 500 == 0      # no floor: new games must not fail it mid-season
-    og = (ROOT / 'make_og_image.py').read_text(encoding='utf-8')
-    assert f"Every season since {since}  |  {games}+ games" in og
+    assert make_previews.SUBTITLE == f"Every season since {since}  |  {games}+ games"

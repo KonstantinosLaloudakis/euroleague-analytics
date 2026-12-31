@@ -237,3 +237,21 @@ def test_team_highs_are_built_after_the_finder_files():
     order = _step_order()
     assert order.index('build_player_pages.py') < order.index('build_team_highs.py')
     assert order.index('build_team_highs.py') == order.index('build_game_highs.py') + 1
+
+
+def test_preview_pictures_are_drawn_after_the_stories_data_and_cannot_hold_it_back():
+    # a picture that cannot be drawn must not stop the commit of the data
+    order = _step_order()
+    for step in ('build_league_history.py', 'build_aging.py', 'build_home_court.py', 'build_team_fouls.py'):
+        assert order.index(step) < order.index('make_previews.py')
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert src.index('n_core = len(results)') < src.index("'make_previews.py'")
+
+
+def test_preview_pictures_are_committed():
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    staged = src[src.index('PHASE 5: GIT AUTOMATION'):]
+    assert "'docs/previews'" in staged and "'docs/og-image.png'" in staged
+    flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
+    add = next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+    assert ' docs/previews/ ' in add and ' docs/og-image.png ' in add
