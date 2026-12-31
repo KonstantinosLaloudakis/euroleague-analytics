@@ -1,11 +1,18 @@
 import re
 from pathlib import Path
 
+import fouls_drawn
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 
 
 def _read(name):
     return (DOCS / name).read_text(encoding="utf-8")
+
+
+def test_the_pages_minimum_of_games_is_the_rules():
+    assert f"const MIN_GAMES = {fouls_drawn.MIN_GAMES};   // a season also asks for this many games (fouls_drawn.py)" \
+        in _read("fouls-drawn.js")
 
 
 def test_fouls_drawn_page_head_nav_and_scripts():
@@ -35,7 +42,7 @@ def test_it_is_between_shot_quality_and_how_players_age_in_the_players_menu():
 def test_the_bonus_and_the_player_page_link_to_it():
     assert 'href="fouls-drawn.html"' in _read("the-bonus.js")
     assert 'id="hero-fouls"' in _read("player.js")
-    assert "'fouls-drawn.html?season=career&q='" in _read("player.js")
+    assert "FoulsDrawnCore.careerHref(p)" in _read("player.js")
 
 
 def test_the_page_links_to_the_method_and_to_the_bonus():

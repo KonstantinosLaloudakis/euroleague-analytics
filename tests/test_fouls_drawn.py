@@ -299,7 +299,7 @@ def test_findings_say_only_what_holds():
                  '4.4 fouls per 40 minutes above the league and were still 3.2 above.',
         'role': 'Role explains only part of it. How much a player shoots, passes, loses the ball and rebounds in attack '
                 'accounts for about 38% of the differences between players.',
-        'kinds': 'About 45% of these fouls bring him free throws and 7% are offensive fouls by the opponent. The rest '
+        'kinds': 'About 45% of drawn fouls bring the player free throws and 7% are offensive fouls by an opponent. The rest '
                  f'bring neither (since {season_label(FIRST_SEASON)}).'}
     top = FIXED['top']
     for change in ({'next': 2.1}, {'above': 71}, {'n': 0, 'above': 0}):

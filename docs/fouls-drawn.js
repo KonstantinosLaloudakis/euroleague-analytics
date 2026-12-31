@@ -7,7 +7,7 @@ const F = FoulsDrawnCore;
 const DIR = 'data/fouls_drawn/';
 const FAILED = 'This season couldn’t be loaded.';
 const PAGE_SIZE = 50;
-const MIN_GAMES = 5;   // a season also asks for this many games (build_fouls_drawn.py)
+const MIN_GAMES = 5;   // a season also asks for this many games (fouls_drawn.py)
 const DASH = '–';
 const esc = s => PlayerNames.escape(s);
 const byId = id => document.getElementById(id);
@@ -35,16 +35,19 @@ const NUMBERS = [
   { key: 'exp', label: 'Expected from role', cls: 'fd-extra', cell: r => one(r.exp) },
   { key: 'fd', label: 'Fouls drawn', cls: 'fd-extra', cell: r => count(r.fd) },
   { key: 'm', label: 'Minutes', cls: 'fd-extra', cell: r => count(r.m) },
-  { key: 'ft', label: 'Free throws', cls: 'fd-extra', kind: true, cell: r => one(r.ft) },
+  { key: 'ft', label: 'Led to free throws', cls: 'fd-extra', kind: true, cell: r => one(r.ft) },
   { key: 'off', label: 'Offensive fouls', cls: 'fd-extra', kind: true, cell: r => one(r.off) },
   { key: 'other', label: 'Neither', cls: 'fd-extra', kind: true, cell: r => one(r.other) },
 ];
 
-/* Logos that open the club's page, then the name. A career's clubs have no one season. */
+/* Club logos, then the name. In a season they open the club's page of that season; a career's clubs belong to no one
+   season, so there they are pictures only (the player's page lists them). */
 function who(r) {
-  const season = fd.state.season === 'career' ? undefined : fd.state.season;
-  const clubs = r.clubs.map(c => ClubLinks.link(c, season, TeamLogos.html(c, { size: 18 }))).join('');
-  return '<span class="fd-who' + (r.clubs.length > 1 ? ' fd-many' : '') + '"><span class="fd-clubs">' + clubs + '</span><span class="fd-name">'
+  const season = fd.state.season, career = season === 'career';
+  const logo = c => TeamLogos.html(c, { size: 18 });
+  const clubs = r.clubs.map(c => (career ? logo(c) : ClubLinks.link(c, season, logo(c)))).join('');
+  const cls = career ? ' fd-career' : r.clubs.length > 1 ? ' fd-many' : '';
+  return '<span class="fd-who' + cls + '"><span class="fd-clubs">' + clubs + '</span><span class="fd-name">'
     + PlayerLinks.link(r.name, null, { code: r.code }) + '</span></span>';
 }
 
@@ -60,32 +63,38 @@ function headHtml(cols) {
 const rowHtml = (cols, r, rank) => '<tr class="fd-row"><td class="rk">' + rank + '</td><th scope="row" class="l">' + who(r) + '</th>'
   + cols.map(c => '<td class="' + c.cls + (c.key === fd.state.sort ? ' sorted' : '') + '">' + c.cell(r) + '</td>').join('') + '</tr>';
 
-/* The listed players, ranked among all of them; under a line of its own, those below the minimum that a search finds. */
-function tableHtml(cols, ranked, under, min) {
+/* The rows on show: the listed players first, then those below the minimum that a search finds. */
+function onShow(ranked, under) {
   const shown = fd.all ? ranked.length + under.length : PAGE_SIZE;
-  const top = ranked.slice(0, shown), rest = under.slice(0, shown - top.length);
-  const total = ranked.length + under.length;
+  const top = ranked.slice(0, shown);
+  return { top, rest: under.slice(0, shown - top.length), total: ranked.length + under.length };
+}
+
+/* The listed players, ranked among all of them; under a line of its own, those below the minimum. */
+function tableHtml(cols, { top, rest, total }, min) {
   return '<div class="scroll-x" tabindex="0" role="region" aria-label="Players, ' + esc(seasonText(fd.state.season)) + '">'
     + '<table class="standings-tbl fd-table' + (fd.more ? ' show-more' : '') + '" data-sticky-cols="2">' + headHtml(cols)
     + (top.length ? '<tbody>' + top.map(x => rowHtml(cols, x.r, x.rank)).join('') + '</tbody>' : '')
     + (rest.length ? '<tbody><tr class="fd-under"><th colspan="' + (cols.length + 2) + '" scope="colgroup"><span>Below the minimum of '
       + count(min) + ' minutes</span></th></tr>' + rest.map(r => rowHtml(cols, r, '')).join('') + '</tbody>' : '')
     + '</table></div>'
-    + (total > shown ? '<button type="button" class="fd-button" data-act="all">Show all ' + count(total) + '</button>' : '');
+    + (total > top.length + rest.length ? '<button type="button" class="fd-button" data-act="all">Show all ' + count(total) + '</button>' : '');
 }
 
-function noteHtml(file, cols) {
+function noteHtml(file, cols, rows) {
   const career = fd.state.season === 'career';
   const kinds = cols.some(c => c.kind);
+  const gap = kinds && !career && rows.some(r => r.ft === null);
   return '<p class="fd-note">Listed: at least ' + count(file.min) + ' minutes. Expected from role: what players with similar shots, assists, '
     + 'turnovers and offensive rebounds draw on average. This says how often he is fouled, not why. His style, his strength and how '
     + 'referees see him all play a part, and the numbers cannot separate them.</p>'
     + '<p class="fd-note">± is how far luck could have moved the figure per 40 minutes.'
-    + (kinds ? ' Free throws, offensive fouls and neither split the fouls drawn, per 40 minutes: those that brought him free throws, '
-      + 'offensive fouls by an opponent, and the rest.' : ' Fouls drawn can be split by kind only with play-by-play, which starts in '
+    + (kinds ? ' The three kinds split the fouls drawn, per 40 minutes: those that led to his free throws, offensive fouls by an '
+      + 'opponent, and the rest.' : ' Fouls drawn can be split by kind only with play-by-play, which starts in '
       + seasonLabel(FIRST_PBP_SEASON) + '.')
     + (career ? ' A career’s three kinds are counted since ' + seasonLabel(FIRST_PBP_SEASON) + '; a dash means fewer than '
-      + count(file.min) + ' minutes since then.' : '') + '</p>';
+      + count(file.min) + ' minutes in seasons with complete play-by-play.' : '')
+    + (gap ? ' A dash means that the play-by-play of one of his games is missing.' : '') + '</p>';
 }
 
 function nobodyText(file) {
@@ -109,15 +118,17 @@ function view() {
   const found = searching ? new Set(F.findPlayers(all.map(x => x.r), q)) : null;
   const ranked = searching ? all.filter(x => found.has(x.r)) : all;
   const under = searching ? F.sortRows(F.findPlayers(F.belowRows(file), q), sort, asc) : [];
-  const empty = !all.length && season !== 'career'
-    ? 'Nobody has reached the minimum of ' + count(file.min) + ' minutes yet (and ' + MIN_GAMES + ' games).' : '';
   const n = ranked.length + under.length;
+  // a search that finds nobody is answered by its own sentence alone
+  const empty = !all.length && season !== 'career' && !(searching && !n)
+    ? 'Nobody has reached the minimum of ' + count(file.min) + ' minutes yet (and ' + MIN_GAMES + ' games).' : '';
+  const rows = onShow(ranked, under);
   const said = empty && !n ? empty : !n ? nobodyText(file)
     : seasonText(season) + ': ' + count(n) + (n === 1 ? ' player' : ' players') + ' shown.';
   const state = text => '<p class="fd-state">' + esc(text) + '</p>';
   return { said, html: (empty ? state(empty) : '')
-    + (n ? tableHtml(cols, ranked, under, file.min) : empty && !searching ? '' : state(nobodyText(file)))
-    + noteHtml(file, cols) };
+    + (n ? tableHtml(cols, rows, file.min) : empty ? '' : state(nobodyText(file)))
+    + noteHtml(file, cols, rows.top.map(x => x.r).concat(rows.rest)) };
 }
 
 /* say: tell a screen reader what is on show. */
@@ -131,7 +142,10 @@ function draw(say) {
 
 function load(season) {
   if (!fd.loading.has(season)) {
-    fd.loading.set(season, fetchJSON(DIR + season + '.json').then(file => { fd.files.set(season, file); }).catch(e => {
+    fd.loading.set(season, fetchJSON(DIR + season + '.json').then(file => {
+      if (!Array.isArray(file.players)) throw new Error('no list of players');
+      fd.files.set(season, file);
+    }).catch(e => {
       console.error('Fouls Drawn: ' + season + ' failed to load:', e);
       fd.loading.delete(season);   // asked for again when it is chosen again
       fd.failed.add(season);
@@ -189,6 +203,7 @@ function onClick(e) {
     if (table) table.focus({ preventScroll: true });
   } else if (act === 'retry') {
     show(true);
+    byId('fd-season').focus();   // the button is gone
   }
 }
 

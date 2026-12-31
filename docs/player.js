@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
     loadShotsLine(code);   // not awaited
-    loadFoulsLine(code, player.name);   // not awaited
+    loadFoulsLine(code);   // not awaited
     loadScoutingLink(code);   // not awaited
     const projection = loadProjectionCard(code);   // not awaited
     const impact = loadImpactCard(code);   // not awaited
@@ -495,7 +495,7 @@ async function loadShotsLine(code) {
 }
 
 // "Fouled 8.2 times per 40 minutes, career" in the hero, for the careers Fouls Drawn lists; silent on any failure.
-async function loadFoulsLine(code, name) {
+async function loadFoulsLine(code) {
     try {
         const r = await fetch('data/fouls_drawn/career.json');
         if (!r.ok) return;
@@ -503,7 +503,7 @@ async function loadFoulsLine(code, name) {
         const a = document.getElementById('hero-fouls');
         if (!p || !a) return;
         a.textContent = FoulsDrawnCore.careerLine(p);
-        a.href = 'fouls-drawn.html?season=career&q=' + encodeURIComponent(PlayerNames.full(name));
+        a.href = FoulsDrawnCore.careerHref(p);
         a.hidden = false;
     } catch { /* no line */ }
 }

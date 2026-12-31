@@ -67,12 +67,19 @@
 
     @media (max-width: 860px) {
       .fd-clubs { gap: 0; }
-      .fd-clubs a, .fd-clubs > .team-logo-wrap, .fd-name a {
+      .fd-clubs a, .fd-who:not(.fd-career) .fd-clubs > .team-logo-wrap, .fd-name a {
         display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
       .fd-name a { justify-content: flex-start; }
+      /* one club: a long name takes two lines beside the logo, not a line of its own under it */
+      .fd-who:not(.fd-many):not(.fd-career) { flex-wrap: nowrap; }
+      .fd-name { white-space: normal; line-height: 1.3; }
       /* several clubs: the name first, their logos in a row under it */
       .fd-who.fd-many { flex-direction: column-reverse; align-items: flex-start; }
       .fd-many .fd-name a { align-items: flex-end; min-height: 44px; padding-bottom: 4px; }
+      /* a career's logos are pictures: one compact line under the name */
+      .fd-who.fd-career { flex-direction: column-reverse; align-items: flex-start; }
+      .fd-career .fd-clubs { gap: 2px; }
+      .fd-career .fd-name a { align-items: flex-end; padding-bottom: 3px; }
       .fd-table .club-link::after, .fd-table .player-link::after { content: none; }
       .standings-tbl.fd-table th, .standings-tbl.fd-table td { padding-left: 0.3rem; padding-right: 0.3rem; }
     }

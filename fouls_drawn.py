@@ -269,7 +269,7 @@ def findings(fixed):
         out['role'] = ('Role explains only part of it. How much a player shoots, passes, loses the ball and rebounds in '
                        f"attack accounts for about {round(100 * fit['r2'])}% of the differences between players.")
     if kinds:
-        out['kinds'] = (f"About {round(100 * kinds['ft'])}% of these fouls bring him free throws and "
-                        f"{round(100 * kinds['off'])}% are offensive fouls by the opponent. The rest bring neither "
+        out['kinds'] = (f"About {round(100 * kinds['ft'])}% of drawn fouls bring the player free throws and "
+                        f"{round(100 * kinds['off'])}% are offensive fouls by an opponent. The rest bring neither "
                         f'(since {season_label(FIRST_SEASON)}).')
     return out

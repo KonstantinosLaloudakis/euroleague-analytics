@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { DOCS, json, open } = require('./page-harness.js');
+const { seasonLabel } = require('../../docs/constants.js');
 
 const SPEC = { page: 'fouls-drawn.html', body: 'fd-body' };
 const INDEX = 'fouls_drawn/index.json';
@@ -40,9 +41,10 @@ test('the real files: findings, the newest listed season, 50 rows and the rest o
   assert.deepEqual(p.errors, []);
   for (const text of Object.values(d.findings)) assert.ok(p.body.includes(esc(text)), text);
   const s = d.seasons[0];
+  assert.equal(p.el('fd-season').value, String(s));
   assert.equal(rows(list(p)).length, Math.min(50, listed(s)));
-  assert.ok(list(p).includes('Show all ' + listed(s)));
-  assert.deepEqual(heads(list(p)), ['#', 'Player', 'Per 40 min', 'Difference', 'Expected from role', 'Fouls drawn', 'Minutes', 'Free throws', 'Offensive fouls', 'Neither']);
+  assert.equal(list(p).includes('Show all ' + listed(s)), listed(s) > 50);   // early in a season fewer are listed
+  assert.deepEqual(heads(list(p)), ['#', 'Player', 'Per 40 min', 'Difference', 'Expected from role', 'Fouls drawn', 'Minutes', 'Led to free throws', 'Offensive fouls', 'Neither']);
   assert.ok(list(p).includes('Listed: at least ' + json(seasonFile(s)).min + ' minutes. Expected from role: what players with similar shots, assists, turnovers and offensive rebounds draw on average.'));
   assert.ok(list(p).includes('This says how often he is fouled, not why. His style, his strength and how referees see him all play a part, and the numbers cannot separate them.'));
   assert.ok(p.body.includes('href="the-bonus.html"') && p.body.includes('href="about.html#fouls-drawn"'));
@@ -54,7 +56,7 @@ test('the real files: findings, the newest listed season, 50 rows and the rest o
 });
 
 test('the season menu: Careers first, then every season, "so far" on the open one', async () => {
-  const d = index(), p = await load();
+  const d = Object.assign(index(), { open: true }), p = await load('', { [INDEX]: d });
   const options = [...p.body.matchAll(/<option value="([^"]+)"[^>]*>([^<]*)<\/option>/g)];
   assert.deepEqual(options.map(o => o[1]), ['career', ...d.all.map(String)]);
   assert.equal(options[0][2], 'Careers');
@@ -78,6 +80,15 @@ test('a traded player is one row with both clubs', async () => {
   assert.ok(all[0].includes('clubs.html?team=PAN&amp;season=2025') && all[0].includes('clubs.html?team=OLY&amp;season=2025'), all[0]);
 });
 
+test('in Careers the club logos are pictures, not links', async () => {
+  const p = await load('?season=career');
+  const first = rows(list(p))[0];
+  assert.ok(first.includes('class="team-logo'), first);
+  assert.ok(!first.includes('clubs.html'), first);
+  assert.ok(first.includes('player.html?code='), 'the name still opens the player');
+  assert.match(first, /class="fd-who fd-career"/);
+});
+
 test('a club without a logo or a page does not break the row', async () => {
   const p = await load('?season=2025', { [seasonFile(2025)]: made([player('T1', 'DOE, JOHN', { t: ['ZZZ'] })]) });
   assert.equal(rows(list(p)).length, 1);
@@ -85,18 +96,24 @@ test('a club without a logo or a page does not break the row', async () => {
 });
 
 test('nobody listed yet: the page opens on the last season with listed players, and the new one says why it is empty', async () => {
-  const d = index();
-  d.all = [2027, ...d.all];
-  const empty = { season: 2027, games: 10, min: 20, players: [player('T1', 'DOE, JOHN', { g: 2, m: 50, l: false, exp: null })] };
-  const files = { [INDEX]: d, [seasonFile(2027)]: empty };
+  const d = Object.assign(index(), { open: true });
+  const next = d.all[0] + 1;
+  d.all = [next, ...d.all];
+  const empty = { season: next, games: 10, min: 20, players: [player('T1', 'DOE, JOHN', { g: 2, m: 50, l: false, exp: null })] };
+  const files = { [INDEX]: d, [seasonFile(next)]: empty };
   const p = await load('', files);
   assert.equal(p.el('fd-season').value, String(d.seasons[0]));
-  assert.match(p.body, /<option value="2027">2027-28 so far<\/option>/);
-  const q = await load('?season=2027', files);
+  assert.ok(p.body.includes('<option value="' + next + '">' + seasonLabel(next) + ' so far</option>'));
+  const q = await load('?season=' + next, files);
   assert.ok(list(q).includes('Nobody has reached the minimum of 20 minutes yet (and 5 games).'), list(q));
   assert.equal(rows(list(q)).length, 0);
   await type(q, 'doe');
   assert.equal(rows(below(list(q))).length, 1);
+  await type(q, 'zzz');
+  const sentence = 'No player of ' + seasonLabel(next) + ' by that name.';
+  assert.ok(list(q).includes(sentence));
+  assert.ok(!list(q).includes('Nobody has reached'), list(q));
+  assert.equal(q.el('fd-status').textContent, sentence);
 });
 
 test('a player below the minimum: his own numbers, no rank, also in small letters and without accents', async () => {
@@ -134,6 +151,20 @@ test('the search of the address is in the box, and careers take it', async () =>
   assert.equal(rows(list(p)).length, 1);
   assert.ok(p.asked.includes('fouls_drawn/career.json'));
   assert.ok(list(p).includes('since 2007-08'));
+  assert.ok(list(p).includes('a dash means fewer than 2,000 minutes in seasons with complete play-by-play.'), list(p));
+});
+
+test('a season says what a dash in the kinds means, only when a row on show has one', async () => {
+  const sentence = 'A dash means that the play-by-play of one of his games is missing.';
+  const gap = { [seasonFile(2025)]: made([player('T1', 'DOE, JOHN'), player('T2', 'ROE, RICHARD', { k: null })]) };
+  const p = await load('?season=2025', gap);
+  assert.ok(list(p).includes(sentence), list(p));
+  await type(p, 'doe');
+  assert.ok(!list(p).includes(sentence), 'the row with the dash is not on show');
+  const q = await load('?season=2025', { [seasonFile(2025)]: made([player('T1', 'DOE, JOHN')]) });
+  assert.ok(!list(q).includes(sentence));
+  const old = await load('?season=2003', { [seasonFile(2003)]: made([player('T1', 'DOE, JOHN', { k: null })]) });
+  assert.ok(!list(old).includes(sentence), 'no kinds before play-by-play');
 });
 
 test('quick changes of season while a file loads slowly: the last choice wins', async () => {
@@ -170,7 +201,15 @@ test('one season failing leaves the menu usable, and it can be asked for again',
   delete files[seasonFile(2015)];
   click(q, { act: 'retry' });
   await settle();
+  assert.ok(q.el('fd-season').focused, 'the button is gone: the keyboard is on the season menu');
   assert.equal(rows(list(q)).length, Math.min(50, listed(2015)));
+});
+
+test('a season file without a list of players counts as failed', async () => {
+  for (const file of [{}, { players: null }, null]) {
+    const p = await load('?season=2025', { [seasonFile(2025)]: file === null ? 'x' : file });
+    assert.ok(list(p).includes('This season couldn’t be loaded.'), JSON.stringify(file) + list(p));
+  }
 });
 
 test('without the index the page says it could not load', async () => {

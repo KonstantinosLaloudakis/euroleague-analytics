@@ -73,7 +73,10 @@
 
   const careerLine = p => 'Fouled ' + rates(p).per40.toFixed(1) + ' times per 40 minutes, career';
 
-  const api = { rates, luck, listRows, belowRows, sortRows, findPlayers, parseParams, buildQuery, careerLine, hasKinds, sortFor };
+  /* The player's row among the careers: searched by the name career.json has, which can differ from his career page's. */
+  const careerHref = p => 'fouls-drawn.html?season=career&q=' + encodeURIComponent(N.full(p.n));
+
+  const api = { rates, luck, listRows, belowRows, sortRows, findPlayers, parseParams, buildQuery, careerLine, careerHref, hasKinds, sortFor };
   if (typeof window !== 'undefined') window.FoulsDrawnCore = api;
   if (node) module.exports = api;
 })();
