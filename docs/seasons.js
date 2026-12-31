@@ -255,7 +255,8 @@ function leagueCard(d) {
   return card('sn-league-h', now ? 'The league so far' : 'The league that season', tilesHtml(tiles) + part
     + '<p class="cl-note">' + listed[0].toUpperCase() + listed.slice(1) + ': regular season '
     + (d.format.top16 ? 'and Top 16 ' : '') + 'only.' + source + '</p>'
-    + '<p class="cl-note">Every season side by side: <a href="how-the-game-changed.html">How the Game Changed</a></p>');
+    + '<p class="cl-note">Every season side by side: <a href="how-the-game-changed.html">How the Game Changed</a></p>'
+    + '<p class="cl-note">What playing at home is worth: <a href="home-court.html">Home Court</a></p>');
 }
 
 /* The other competition of the season, where it had one. */

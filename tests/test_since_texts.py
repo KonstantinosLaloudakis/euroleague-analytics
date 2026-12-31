@@ -19,6 +19,7 @@ SWITCHED = [
     'greatest-teams.js', 'greatest-teams-core.js', 'records.html', 'records.js', 'awards.html', 'awards.js',
     'awards-core.js', 'honours.js', 'index.html', 'hub-hooks.js', 'nav.js', 'playoffs.html', 'team.js',
     'how-players-age.html', 'how-players-age.js', 'how-players-age-core.js',
+    'home-court.html', 'home-court.js', 'home-court-core.js',
 ]
 OLD = re.compile(r'2007(?:-|–|&ndash;)08|since 2007\b|from 2007\b|\b20 seasons')
 PERCENTILES = 'percentiles come from seasons with play-by-play'

@@ -71,7 +71,8 @@ function showList() {
     + '<button type="button" class="cl-btn" id="cl-active" aria-pressed="false">This season&rsquo;s teams</button></div>'
     + '<div id="cl-list"></div><p class="cl-note">Numbers count from ' + C.season(first) + ', ' + counted + ' Playoff and Final Four games are part of W–L. '
     + (first < FIRST_BOX_SEASON ? FIBA_TOTALS_NOTE + ' ' : '')
-    + noFinalFourNote(cl.index.suproleague != null) + '</p></section>';
+    + noFinalFourNote(cl.index.suproleague != null) + '</p>'
+    + '<p class="cl-note">Home games and crowds: <a href="home-court.html">Home Court</a></p></section>';
   renderTable();
   $('cl-active').addEventListener('click', e => {
     cl.activeOnly = !cl.activeOnly;

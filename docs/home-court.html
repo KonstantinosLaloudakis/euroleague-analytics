@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Home Court — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="What playing at home is worth in the EuroLeague, and the crowds, since 1991-92.">
+  <meta property="og:title" content="Home Court — EuroLeague Analytics">
+  <meta property="og:description" content="What playing at home is worth, whether crowds matter, and the largest of them.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <script async src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hc-lede { font-size: 1.05rem; line-height: 1.55; color: var(--text-primary); max-width: 70ch; margin: 0 0 1rem; }
+    .hc-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .hc-tile { background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary)); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 0.6rem; text-align: center; }
+    .hc-tile-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); line-height: 1.35; min-height: 2.7em; }
+    .hc-tile-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.75rem; line-height: 1.2; color: var(--text-primary); white-space: nowrap; }
+    .hc-tile-sub { font-size: 12px; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .hc-card { margin-bottom: 1rem; scroll-margin-top: 5rem; }
+    .hc-title { font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+    .hc-card .hc-h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 1rem 0 0.5rem; }
+    .hc-text { font-size: 0.95rem; line-height: 1.55; color: var(--text-primary); max-width: 75ch; margin: 0 0 0.75rem; }
+    .hc-caption { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); max-width: 90ch; margin: 0 0 0.6rem; }
+    .hc-note { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); max-width: 90ch; margin: 0.6rem 0 0; }
+    .hc-figure { margin: 0; min-width: 0; }
+    .hc-figure[hidden] { display: none; }
+    .hc-figure figcaption { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .hc-chart { height: 280px; }
+
+    .hc-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-bottom: 0.6rem; }
+    .hc-column { min-width: 0; }
+    .hc-card .hc-column .hc-h3 { margin-top: 0; }
+    /* the second crowd chart is the finding: it is framed, the first is grey */
+    .hc-after { border: 1px solid var(--accent-purple); border-radius: var(--radius); padding: 0.6rem 0.7rem; }
+    .hc-duo:has(.hc-after) .hc-column:first-child { padding: 0.6rem 0; }
+    .hc-duo:has(.hc-after) .hc-caption { min-height: 3.1em; }
+    .hc-rows { list-style: none; margin: 0; padding: 0; }
+    .hc-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 5.6rem; gap: 0.6rem; align-items: center; min-height: 2rem; font-size: 0.85rem; color: var(--text-primary); }
+    .hc-value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hc-track { position: relative; display: block; height: 14px; }
+    .hc-bar { display: block; height: 10px; margin-top: 2px; background: var(--accent-purple); border-radius: 0 4px 4px 0; }
+    .hc-raw .hc-bar { background: var(--text-muted); }
+    .hc-zero { position: absolute; top: -4px; bottom: -4px; width: 1px; margin-left: -0.5px; background: var(--text-muted); }
+    .hc-range { position: absolute; top: 6px; height: 2px; background: var(--text-purple); }
+    .hc-dot { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent-purple); border: 1px solid var(--text-primary); }
+    .hc-pairs .hc-row { grid-template-columns: 9.5rem minmax(0, 1fr) 5.6rem; min-height: 2.8rem; }
+    .hc-clubs { max-width: 820px; }
+    .hc-clubs .hc-row { grid-template-columns: 14rem minmax(0, 1fr) 5.6rem; min-height: 2.9rem; border-bottom: 1px solid var(--border); }
+    .hc-clubs .hc-sub { margin-top: -2px; }
+    .hc-clubs .hc-zero { top: -15px; bottom: -15px; }
+
+    .hc-table { font-variant-numeric: tabular-nums; }
+    .standings-tbl.hc-table th { font-size: 12px; text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: bottom; text-align: right; padding: 0.5rem 0.4rem; }
+    .standings-tbl.hc-table td { text-align: right; padding: 0.45rem 0.4rem; }
+    .standings-tbl.hc-table thead th:first-child { text-align: left; padding-left: 0.6rem; }
+    .standings-tbl.hc-table thead th.sticky-col { background: var(--bg-secondary); }
+    /* the first cell heads its row and looks like a cell */
+    .standings-tbl.hc-table tbody th { background: var(--sticky-bg, var(--bg-card)); color: var(--text-primary); font-size: inherit; font-weight: 400; text-align: left; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--border); padding: 0.45rem 0.4rem 0.45rem 0.6rem; }
+    .standings-tbl.hc-abroad-table { max-width: 700px; }
+    .standings-tbl.hc-abroad-table td:nth-child(2), .standings-tbl.hc-abroad-table td:nth-child(3),
+    .standings-tbl.hc-abroad-table thead th:nth-child(2), .standings-tbl.hc-abroad-table thead th:nth-child(3) { text-align: left; }
+    .standings-tbl.hc-crowd-table { max-width: 520px; }
+    .standings-tbl.hc-largest { max-width: 760px; }
+    .hc-sub { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+    .hc-v, .hc-sofar { font-size: 12px; color: var(--text-muted); }
+    .hc-more { font-size: 0.9rem; margin: 0 0 1rem; }
+    .hc-more a { display: inline-block; padding: 13px 0; }
+
+    @media (max-width: 860px) {
+      .hc-tiles { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+      .hc-duo { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .hc-duo:has(.hc-after) .hc-caption { min-height: 0; }
+      .hc-table .club-link, .hc-table .season-link, .hc-table .hc-replay, .hc-clubs .club-link {
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; }
+      .hc-table .hc-sub a { min-height: 44px; }
+      .supro-note a { display: inline-block; padding: 14px 10px; margin: -14px -10px; }
+    }
+    @media (max-width: 640px) {
+      .hc-card { padding: 1rem; }
+      .hc-tiles { gap: 0.6rem; }
+      .hc-tile { padding: 0.8rem 0.3rem; }
+      .hc-tile-value { font-size: 1.4rem; }
+      .hc-chart { height: 240px; }
+      .hc-row, .hc-pairs .hc-row { grid-template-columns: 6.8rem minmax(0, 1fr) 5.2rem; gap: 0.4rem; font-size: 0.8rem; }
+      .hc-clubs .hc-row { grid-template-columns: 6.4rem minmax(0, 1fr) 5.2rem; }
+      .hc-clubs .hc-sub { font-size: 11px; }
+      .standings-tbl.hc-table td, .standings-tbl.hc-table tbody th { padding-left: 0.3rem; padding-right: 0.3rem; }
+      .standings-tbl.hc-table .hc-sub { white-space: normal; }
+      /* room for the last column: the code says the club, and the mark goes under the year */
+      .hc-abroad-table .team-logo-wrap, .hc-largest .team-logo-wrap { display: none; }
+      .hc-table .supro-mark { display: table; margin: -8px auto 4px; }
+      .hc-abroad-table .supro-mark { margin-left: 8px; }
+      .hc-table .hc-sofar { display: block; }
+      .standings-tbl.hc-season-table tbody th { white-space: normal; min-width: 5.8rem; }
+      .standings-tbl.hc-season-table .hc-sub { min-width: 5.5rem; margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+
+  <main>
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Home Court</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">What playing at home is worth, and how many come to watch<span id="hc-since"></span>.</p>
+    </header>
+
+    <div id="hc-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="scroll-hint.js"></script>
+  <script src="club-links.js"></script>
+  <script src="season-links.js"></script>
+  <script src="error-state.js"></script>
+  <script src="clubs-core.js"></script>
+  <script src="home-court-core.js"></script>
+  <script src="home-court.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>

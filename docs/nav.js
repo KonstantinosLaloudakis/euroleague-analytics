@@ -72,6 +72,9 @@
       { href: 'network.html', text: 'Playmaking',
         desc: 'Who assists whom, and where the assists land',
         words: 'assists passing network' },
+      { href: 'home-court.html', text: 'Home Court',
+        desc: 'What playing at home is worth, and the crowds',
+        words: 'home away advantage crowd attendance arena spectators fans' },
     ] },
     { label: 'Players', links: [
       { href: 'players.html', text: 'Player Stats',
