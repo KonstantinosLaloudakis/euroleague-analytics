@@ -1,6 +1,6 @@
 # Preview pictures for the story pages: design
 
-Status: approved by the owner on 2026-12-31; built on `feat/preview-pictures`. After the final review two lines changed (what the age line shows, whose fouls).
+Status: approved by the owner on 2026-12-31; built and published the same day. After the final review two lines changed (what the age line shows, whose fouls).
 
 ## Why
 

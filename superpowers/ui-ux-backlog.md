@@ -50,7 +50,7 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
-- **Preview pictures** (built 2026-12-31 on `feat/preview-pictures`, not published): shared links to the four story
+- **Preview pictures** (published 2026-12-31): shared links to the four story
   pages show pictures of their own instead of the site's one. Spec:
   `superpowers/specs/2026-12-31-preview-pictures-design.md`.
 - **Fouls Drawn** (published 2026-12-31): a new page in the Players menu, linked from The Bonus and the top

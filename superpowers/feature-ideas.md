@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **Preview pictures** (built 2026-12-31 on `feat/preview-pictures`, not published): a shared link to one of the four
+- **Preview pictures** (published 2026-12-31): a shared link to one of the four
   story pages shows a picture with that page's main figure, redrawn by the nightly run when it changes; every page
   names its picture, size and alt text. `make_previews.py`. Spec:
   `superpowers/specs/2026-12-31-preview-pictures-design.md`.
