@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -45,6 +46,20 @@ def test_writes_one_file_per_season(tmp_path):
     assert _load(tmp_path, 2019)['peers']['all'] == 2
     assert _load(tmp_path, CURRENT_SEASON)['peers']['all'] == 2
     assert _load(tmp_path, 2019)['peers']['all_range'] == '2019-20 to 2019-20'
+
+
+def test_every_published_season_ranks_fouls_drawn():
+    import percentiles as P
+    from season_config import ALL_SEASONS
+    files = [Path('docs/data/percentiles') / f'{s}.json' for s in ALL_SEASONS]
+    files = [f for f in files if f.exists()]
+    assert files
+    for f in files:
+        d = json.loads(f.read_text(encoding='utf-8'))
+        assert d['stats'] == P.STATS, f.name
+        i = d['stats'].index('fd')
+        assert all(len(p['v']) == len(P.STATS) and p['v'][i] is not None for p in d['players'].values()), f.name
+        assert max(p['v'][i] for p in d['players'].values() if p['ok']) > 4, f.name
 
 
 def test_second_run_unchanged(tmp_path):

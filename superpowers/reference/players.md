@@ -85,6 +85,8 @@ Careers, game logs, Records, the Game Finder and the name search cover 1991-92 o
 
 `docs/data/percentiles/{S}.json` — Per-season player percentile ranks (this season, all seasons since 2007-08, plus position and impact for the current season), written by `build_percentiles.py`; ranking logic in `percentiles.py`
 
+- **Rows:** `STATS` in `percentiles.py`; the page reads the order from the file's `stats` and the names from `LABELS` in `percentile-card.js`, so a new stat needs both and a rebuild (the default run writes every season, about 3 s). Counts are per game: fouls drawn (`fd`) too, while Fouls Drawn shows them per 40 minutes. Only turnovers rank low as best.
+
 ## Fouls Drawn
 
 `docs/data/fouls_drawn/` — who draws the most fouls since 2000-01, how that compares with the role, and what the fouls lead to (spec: `superpowers/specs/2026-12-31-fouls-drawn-design.md`), written by `build_fouls_drawn.py` (Phase 2, right after `build_team_fouls.py`; rules in `fouls_drawn.py`) from `player_games_{S}.csv` and, since 2007-08, play-by-play (`pbp_source`). About 6 s with `--all`, 2 s without.

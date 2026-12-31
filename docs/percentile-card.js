@@ -11,7 +11,7 @@
 
   const LABELS = {
     min: 'Minutes', pts: 'Points', reb: 'Rebounds', ast: 'Assists', stl: 'Steals', blk: 'Blocks',
-    tov: 'Turnovers', fg2_pct: '2P%', fg3_pct: '3P%', ft_pct: 'FT%', ts_pct: 'True shooting', pir: 'PIR',
+    tov: 'Turnovers', fd: 'Fouls drawn', fg2_pct: '2P%', fg3_pct: '3P%', ft_pct: 'FT%', ts_pct: 'True shooting', pir: 'PIR',
     rapm: 'RAPM', wpa: 'WPA', tpm40: 'TPM per 40', mvp: 'MVP score',
   };
   const PLURAL = { Guard: 'guards', Forward: 'forwards', Center: 'centers' };

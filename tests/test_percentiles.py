@@ -107,7 +107,7 @@ def test_payload_shape_current_vs_past():
         assert not {'iv', 'is', 'ip', 'pos', 'p'} & set(p)
     assert list(past['players']) == ['a', 'b', 'z']
     z = past['players']['z']
-    assert z['ok'] is False and z['s'] == z['a'] == [None] * 12 and z['v'][1] == 4.1
+    assert z['ok'] is False and z['s'] == z['a'] == [None] * len(P.STATS) and z['v'][1] == 4.1
     assert past['players']['a']['v'][1] == 12.3
 
     impact = {'a': {'rapm': 1.26, 'wpa': 5.0}, 'b': {'rapm': -1.0}, 'z': {'rapm': 9.0}}
@@ -120,7 +120,7 @@ def test_payload_shape_current_vs_past():
     assert a['is'] == [100, 100, None, None] and a['ip'] == [100, 100, None, None]
     assert a['p'][1] == 100 and cur['players']['b']['p'][1] == 0
     z = cur['players']['z']
-    assert z['p'] == [None] * 12 and z['is'] == [None] * 4 and z['ip'] == [None] * 4 and z['iv'][0] == 9.0
+    assert z['p'] == [None] * len(P.STATS) and z['is'] == [None] * 4 and z['ip'] == [None] * 4 and z['iv'][0] == 9.0
 
 
 def test_current_season_ranked_as_added_to_pool():
@@ -172,6 +172,16 @@ def test_tov_is_lower_better():
     out = P.season_payload(2019, t, {s: [] for s in P.STATS}, {'all': 0, 'all_range': 'x'}, True, None, None)
     i = P.STATS.index('tov')
     assert [out['players'][c]['s'][i] for c in 'abc'] == [100, 0, 50]
+
+
+def test_fouls_drawn_is_a_per_game_stat_after_turnovers_and_more_ranks_higher():
+    assert P.STATS[P.STATS.index('tov') + 1] == 'fd' and 'fd' not in P.LOWER_BETTER
+    r = P.season_totals(_games([dict(gamecode=1, fd=4), dict(gamecode=2, fd=7)])).loc[(2019, '001')]
+    assert r['fd'] == pytest.approx(5.5)
+    t = _tot({'a': {'fd': 1.0}, 'b': {'fd': 3.0}, 'c': {'fd': 2.0}})
+    out = P.season_payload(2019, t, {s: [] for s in P.STATS}, {'all': 0, 'all_range': 'x'}, True, None, None)
+    i = P.STATS.index('fd')
+    assert [out['players'][c]['s'][i] for c in 'abc'] == [0, 100, 50]
 
 
 def test_percentile_matches_brute_force():
