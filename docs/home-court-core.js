@@ -21,6 +21,8 @@
     return (v < 0 && Number(s) ? '−' : '') + s;
   };
   const rangeText = (v, e) => (v === null ? '–' : one(v) + (e === null ? '' : ' ±' + one(e)));
+  /* For a figure against a level: above it has its "+". */
+  const againstText = (v, e) => (Number(v.toFixed(1)) > 0 ? '+' : '') + rangeText(v, e);
   const winText = (win, e) => Math.round(win) + '%' + (e === undefined ? '' : ' ±' + Math.round(e));
   const crowdText = n => (n === null ? NOT_KNOWN : n.toLocaleString('en-US'));
 
@@ -147,17 +149,18 @@
       quarters: bars(s.quarters.map((q, i) => [['1st', '2nd', '3rd', '4th'][i] + ' quarter', q])) };
   }
 
-  /* The season without crowds beside the seasons around it, in wins and in points. Around it: the seasons before it,
-     and those after the one that followed it, which still had closed arenas. */
+  /* The season without crowds beside the seasons around it, in wins and in points. fromZero = the scale of a pair starts
+     at 0, which it does unless a range reaches below it. */
   function closedRows(data) {
     const { closed, around } = data.spans;
     if (!closed || !around) return [];
-    const range = (a, b) => K.seasonLabel(a) + ' to ' + K.seasonLabel(b);
-    const names = [K.seasonLabel(closed.from), range(around.from, data.no_crowds - 1) + ' and ' + range(data.no_crowds + 2, around.to)];
+    const range = ([a, b]) => K.seasonLabel(a) + (a === b ? '' : ' to ' + K.seasonLabel(b));
+    const names = [K.seasonLabel(closed.from), around.blocks.map(range).join(' and ')];
     return [['Home wins', 'win', 'win_e', winText], ['Points a game', 'v', 'e', rangeText]].map(([label, v, e, show]) => {
       const spans = [closed, around], max = Math.max(...spans.map(s => s[v] + s[e]));
       const min = Math.min(0, ...spans.map(s => s[v] - s[e]));
-      return { label, rows: spans.map((s, i) => Object.assign({ label: names[i], text: show(s[v], s[e]) }, place(s[v], s[e], min, max))) };
+      return { label, fromZero: min === 0,
+        rows: spans.map((s, i) => Object.assign({ label: names[i], text: show(s[v], s[e]) }, place(s[v], s[e], min, max))) };
     });
   }
 
@@ -169,17 +172,14 @@
       const range = g.lo === 0 ? 'Under ' + g.hi + '%' : g.hi === null ? g.lo + '% and more' : g.lo + ' to ' + g.hi + '%';
       const where = g.v === null ? { dot: null, from: null, to: null, zero: null } : place(g.v, g.e, -most, most);
       return Object.assign({ label: range, usual, n: g.n, winText: g.win === null ? '–' : winText(g.win), winShare: (g.win || 0) / 100,
-        edgeText: g.v === null ? '–' : usual ? 'usual' : rangeText(g.v, g.e) }, where);
+        edgeText: g.v === null ? '–' : usual ? 'usual' : againstText(g.v, g.e) }, where);
     });
   }
 
   /* The clubs in the file's order, which is by name; all on one scale with the league's edge in the middle. */
   function clubRows(data) {
     const most = reach(data.clubs);
-    return data.clubs.map(c => {
-      const text = rangeText(c.v, c.e);
-      return Object.assign({ code: c.c, n: c.n, text: (Number(c.v.toFixed(1)) > 0 ? '+' : '') + text }, place(c.v, c.e, -most, most));
-    });
+    return data.clubs.map(c => Object.assign({ code: c.c, n: c.n, text: againstText(c.v, c.e) }, place(c.v, c.e, -most, most)));
   }
 
   const api = { rangeText, winText, crowdText, headTiles, edgeSpec, crowdSpec, sourceRows, closedRows, groupRows, clubRows };

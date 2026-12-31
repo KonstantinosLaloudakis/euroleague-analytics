@@ -135,6 +135,7 @@ def test_spans_are_cut_around_the_season_without_crowds():
     assert {k: (v['from'], v['to'], v['n']) for k, v in spans.items()} == {
         'old': (1998, 1999, 2), 'new': (2000, closed + 6, closed + 6 - 2000),
         'closed': (closed, closed, 1), 'around': (closed - 4, closed + 5, 8)}
+    assert spans['around']['blocks'] == [[closed - 4, closed - 1], [closed + 2, closed + 5]]
     assert set(hc.spans(table({'season': 2001}), None)) == {'new'}
 
 
@@ -144,6 +145,14 @@ def test_the_season_being_played_is_in_no_span():
     assert hc.spans(games, 1999)['old']['n'] == 1
     assert 'closed' not in hc.spans(games, closed)
     assert hc.spans(games, closed + 3)['around']['n'] == 7
+
+
+def test_a_block_around_without_games_is_left_out():
+    closed = hc.NO_CROWDS
+    before = table(*[{'season': s} for s in range(closed - 2, closed + 1)])
+    assert hc.spans(before, None)['around']['blocks'] == [[closed - 2, closed - 1]]
+    after = table({'season': closed + 2})
+    assert hc.spans(after, None)['around']['blocks'] == [[closed + 2, closed + 2]]
 
 
 # ── crowds ──
@@ -327,7 +336,7 @@ def payload(**changes):
         'double': est(-.55, 1.37), 'groups': groups,
         'abroad': {**est(-.21, 2.44), 'n': 137, 'w': 82, 'rs': 132,
                    'rows': [{'c': 'TEL', 's': 2002}, {'c': 'DUB', 's': hc.ABROAD_SINCE}]},
-        'clubs': [{'c': 'AAA', 'n': 90, **est(2.4, 2.0)}] + [{'c': 'BBB', 'n': 90, **est(1.0, 2.0)}] * 28,
+        'clubs': [{'c': 'BAS', 'n': 90, **est(2.4, 2.0)}] + [{'c': 'BBB', 'n': 90, **est(1.0, 2.0)}] * 28,
         'largest': [{'c': 'PAR', 'o': 'PAN', 'dt': '2009-03-05', 'crowd': 22567}]}
     return {**base, **changes}
 
@@ -339,37 +348,40 @@ def parts(**changes):
 def test_the_findings_that_hold():
     found = hc.findings(payload())
     assert found['lede'] == ('Playing at home is worth about 4 points a game in the EuroLeague. We found no sign that '
-                             'a bigger crowd makes it more.')
+                             'a bigger crowd makes it worth more.')
     p = found['parts']
     assert list(p) == ['worth', 'sources', 'closed', 'crowds', 'abroad', 'clubs', 'attendance']
     assert p['worth']['title'] == 'Home is worth about 4 points'
     assert p['worth']['text'] == (
         'Since 2000-01 home teams have won 63% of their games, by 3.9 points a game on average. In the 1990s it was '
-        '5.1 points. That is a real fall, but nearly all of it came before 2000-01.')
+        '5.1 points. That is a real fall, but since 2000-01 it has stayed about the same.')
     assert 'about 1.8 points' in p['worth']['note']
     assert p['sources']['text'] == ('Of the 3.9 points, about 1.9 come from two-pointers, 0.9 from threes and 1.1 from '
                                     'free throws. Home teams also lose the ball 0.9 times less a game.')
-    assert p['sources']['note'] == 'Every quarter adds to it.'
+    assert p['sources']['note'] == 'Home teams outscore the visitors in every quarter.'
     assert p['closed']['title'] == 'A year without crowds: home still counted'
     assert p['closed']['text'] == (
         'In 2020-21 most games had no spectators. Home teams won only 55%, against 63% in the seasons around it, but '
         'they were still 2.9 points better than away. The fall in points, 0.8, is within the range of luck.')
     assert p['crowds']['title'] == 'Bigger crowds, no bigger edge'
     assert p['crowds']['text'].startswith('Home teams win 69% in front of their smallest crowds and only 47% in front')
-    assert p['crowds']['text'].endswith('a club does 0.6 points worse, within ±1.4.')
+    assert p['crowds']['text'].endswith(
+        ' After allowing for the opponent nothing is left of that: with twice its usual crowd a club does 0.6 points '
+        'worse, and luck could have moved that figure by 1.4 points either way.')
     assert p['crowds']['note'].startswith(
         f'Counted are group-stage games since {season_label(FIRST_BOX_SEASON)} from seasons with at least 80% of the '
         f'crowds known, without {season_label(hc.NO_CROWDS)} and {season_label(hc.NO_CROWDS + 1)}. This is no proof')
     assert 'about a point could hide' in p['crowds']['note']
     assert p['abroad']['text'] == (
         '2 clubs played 137 home games in another country, because they could not play at home. They won 82. Their '
-        'edge was 0.2 points smaller than at home, with a range of ±2.4, so it may well have been the same.')
+        'edge was 0.2 points smaller than at home. Luck could have moved that by 2.4 points, so it may well have been '
+        'the same.')
     assert p['abroad']['note'] == (
         "The edge comes from the group-stage games (132 of the 137). Where they were played is from the league's and "
         "FIBA's records; for some of the older games we found no second source.")
     assert p['clubs']['title'] == 'No fortress we can prove'
-    assert p['clubs']['text'] == ('Of 29 clubs with at least 80 home games, 1 is further from the average than luck '
-                                  'explains; luck alone would give about 1.')
+    assert p['clubs']['text'] == ('Of 29 clubs with at least 80 home games, only one, Baskonia, is further from the '
+                                  'average than luck explains. With so many clubs, luck alone would give about one.')
     assert p['attendance']['title'] == 'Crowds have grown'
     assert p['attendance']['text'] == (
         'The average crowd went from 4,746 in 1991-92 to 9,536 in 1993-94. The largest was 22,567: Partizan against '
@@ -392,9 +404,13 @@ def test_the_neutral_findings():
                                     '1.1.')
     assert p['sources']['note'] is None
     assert p['closed']['title'] == 'A year without crowds' and 'still' not in p['closed']['text']
-    assert p['crowds']['title'] == 'Crowds and the home edge' and '2.0 points better, ±1.0' in p['crowds']['text']
-    assert p['abroad']['text'].endswith('3.0 points larger than at home, with a range of ±2.4.')
-    assert p['clubs']['title'] == 'Home edge by club' and '3 are further' in p['clubs']['text']
+    assert p['crowds']['title'] == 'Crowds and the home edge'
+    assert p['crowds']['text'].endswith(' After allowing for the opponent, with twice its usual crowd a club does 2.0 '
+                                        'points better, more than luck explains.')
+    assert p['abroad']['text'].endswith('Their edge was 3.0 points larger than at home, more than luck explains.')
+    assert p['clubs']['title'] == 'Home edge by club'
+    assert p['clubs']['text'] == ('Of 29 clubs with at least 80 home games, 3 are further from the average than luck '
+                                  'explains; luck alone would give about one.')
     assert p['clubs']['note'] == 'In alphabetical order.'
     assert p['crowds']['note'].startswith('Counted are group-stage games since')
     assert p['crowds']['note'].endswith('A head count does not measure noise.')
@@ -404,6 +420,17 @@ def test_the_neutral_findings():
 def test_a_fall_in_points_beyond_luck_is_not_called_luck():
     spans = {**payload()['spans'], 'around': span(2016, 6.0, 0.5, 63.0)}
     assert 'within the range' not in parts(spans=spans)['closed']['text']
+
+
+@pytest.mark.parametrize('n, beyond, text', [
+    (29, 0, 'Of 29 clubs with at least 80 home games, none is further from the average than luck explains.'),
+    (40, 1, 'Of 40 clubs with at least 80 home games, only one, Baskonia, is further from the average than luck '
+            'explains. With so many clubs, luck alone would give about 2.'),
+    (40, 2, 'Of 40 clubs with at least 80 home games, 2 are further from the average than luck explains; luck alone '
+            'would give about 2.')])
+def test_the_clubs_beyond_luck(n, beyond, text):
+    clubs = [{'c': 'BAS', 'n': 90, **est(3, 2)}] * beyond + [{'c': 'BBB', 'n': 90, **est(1, 2)}] * (n - beyond)
+    assert parts(clubs=clubs)['clubs']['text'] == text
 
 
 def test_figures_are_rounded_once():
@@ -418,20 +445,20 @@ def seasons_of(values):
     return [{'s': 2000 + i, 'n': 100, 'e': 1.0, 'v': v, 'crowd': None} for i, v in enumerate(values)]
 
 
-@pytest.mark.parametrize('values, nearly_all', [([4, 4, 4, 4], True), ([4, 4.2, 3.8, 3.9], True),
-                                                ([2, 3, 4, 5], True), ([6, 5, 4, 3], False)])
-def test_the_fall_came_before_only_without_a_fall_since(values, nearly_all):
+@pytest.mark.parametrize('values, steady', [([4, 4, 4, 4], True), ([4, 4.2, 3.8, 3.9], True),
+                                            ([3.8, 3.9, 4, 4.3], True), ([2, 3, 4, 5], False), ([6, 5, 4, 3], False)])
+def test_about_the_same_only_without_a_trend_either_way(values, steady):
     spans = {**payload()['spans'], 'new': span(2000, 3.92, 0.34)}           # 2000 to 2003
     text = parts(spans=spans, rows=seasons_of(values))['worth']['text']
-    assert ('nearly all of it came before 2000-01.' in text) == nearly_all
-    assert text.endswith('That is a real fall.') != nearly_all
+    assert text.endswith('That is a real fall, but since 2000-01 it has stayed about the same.') == steady
+    assert text.endswith('That is a real fall.') != steady
 
 
 def test_the_trend_leaves_out_the_seasons_outside_the_span():
     spans = {**payload()['spans'], 'new': span(2000, 3.92, 0.34)}
     rows = seasons_of([4, 4, 4, 4]) + [{'s': 2004, 'n': 9, 'e': .1, 'v': -20.0, 'crowd': None},
                                        {'s': 2000, 'comp': 'S', 'n': 9, 'e': .1, 'v': 40.0, 'crowd': None}]
-    assert 'nearly all' in parts(spans=spans, rows=rows, current=2004)['worth']['text']
+    assert 'stayed about the same' in parts(spans=spans, rows=rows, current=2004)['worth']['text']
 
 
 def test_where_the_games_abroad_come_from():

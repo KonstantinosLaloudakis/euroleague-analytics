@@ -12,10 +12,12 @@ const plotly = () => {
   const drawn = [];
   return { drawn, extra: { Plotly: { newPlot: (el, traces, layout) => drawn.push({ el, traces, layout }), react() {} } } };
 };
+/* A season's name is in a span of its own, so that it is not broken at its hyphen; the tests read the text without it. */
+const plain = html => html.replace(/<span class="hc-nowrap">([^<]*)<\/span>/g, '$1');
 const load = async (files, extra) => {
   const p = await open(SPEC, '', files, extra);
   await new Promise(r => setImmediate(r));   // charts wait for Plotly
-  return p;
+  return Object.assign(p, { raw: p.body, body: plain(p.body) });
 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const card = (body, id) => (body.split('id="' + id + '"')[1] || '').split('</section>')[0];
@@ -35,7 +37,7 @@ test('the real file: every title and text, two charts and the parts in order', a
   assert.ok(at.every(i => i >= 0) && at.join() === [...at].sort((a, b) => a - b).join(), at.join());
   assert.equal((p.body.match(/class="hc-tile"/g) || []).length, 4);
   assert.ok(p.body.includes('about.html#home-court'));
-  assert.equal(p.el('hc-since').textContent, ' since ' + seasonLabel(d.first));
+  assert.equal(plain(p.el('hc-since').innerHTML), ' since ' + seasonLabel(d.first));
 });
 
 test('without Plotly all texts, rows and tables are there and nothing is thrown', async () => {
@@ -63,6 +65,36 @@ test('the clubs are not a ranking: the file\'s order, no sorting, one colour', a
   assert.deepEqual([...c.matchAll(/clubs\.html\?team=([A-Z]+)"/g)].map(m => m[1]), d.clubs.map(x => x.c));
   assert.ok(!/<button|<select|hc-gain|hc-loss|hc-best|hc-worst/.test(c));
   assert.equal(new Set([...c.matchAll(/class="(hc-dot[^"]*)"/g)].map(m => m[1])).size, 1);
+});
+
+test('the clubs are named in full at every width, so that the order can be seen', async () => {
+  const p = await load(), c = card(p.body, 'hc-clubs');
+  const names = require('node:vm').runInContext('TEAM_NAMES', p.global);
+  for (const club of data().clubs) assert.ok(c.includes('>' + esc(names[club.c]) + '<'), names[club.c]);
+  assert.ok(!c.includes('team-name-code'));
+});
+
+test('a season\'s name is never broken at its hyphen', async () => {
+  const p = await load();
+  const left = html => html.replace(/<span class="hc-nowrap">[^<]*<\/span>/g, '').replace(/<[^>]*>/g, ' ').match(/\d{4}-\d{2}/g);
+  assert.equal(left(p.raw), null);
+  assert.equal(left(p.el('hc-since').innerHTML), null);
+});
+
+test('the ranges are said to be how far luck could have moved a figure', async () => {
+  const p = await load(), said = '± = how far luck could have moved the figure';
+  for (const id of ['hc-sources', 'hc-closed', 'hc-crowds', 'hc-clubs', 'hc-seasons']) assert.ok(card(p.body, id).includes(said), id);
+  assert.ok(card(p.body, 'hc-worth').includes('The thin line through a dot shows how far luck could have moved the figure.'));
+  assert.ok(!p.body.includes('luck alone gives'));
+  assert.ok(card(p.body, 'hc-clubs').includes('How many more points a game home is worth to each club than to the league in the '
+    + 'same seasons. The middle line is the league; to the right of it home is worth more. ' + said + '.'));
+});
+
+test('the two pairs say where their scale starts, when it starts at 0', async () => {
+  assert.ok(card((await load()).body, 'hc-closed').includes('The scale starts at 0.'));
+  const d = data();
+  d.spans.closed.v = 0.5;   // its range reaches below 0
+  assert.ok(!card((await load({ [FILE]: d })).body, 'hc-closed').includes('The scale starts at 0.'));
 });
 
 test('every season: newest first, the SuproLeague in its own row, unknown crowds named', async () => {

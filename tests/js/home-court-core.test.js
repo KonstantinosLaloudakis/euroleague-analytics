@@ -101,11 +101,14 @@ test('the two pairs of the year without crowds, and which seasons are around it'
   assert.deepEqual(pairs[0].rows.map(r => r.text), [closed, around].map(s => Math.round(s.win) + '% ±' + Math.round(s.win_e)));
   assert.deepEqual(pairs[1].rows.map(r => r.text), [closed, around].map(s => H.rangeText(s.v, s.e)));
   for (const p of pairs) for (const r of p.rows) inside(r, p.label);
-  /* the seasons the label names are the ones the figures count */
-  const named = league(d).filter(r => (r.s >= around.from && r.s < d.no_crowds) || (r.s > d.no_crowds + 1 && r.s <= around.to));
+  /* the seasons the label names are the file's blocks, and those are the ones the figures count */
+  const named = league(d).filter(r => around.blocks.some(([a, b]) => r.s >= a && r.s <= b));
   assert.equal(named.reduce((n, r) => n + r.n, 0), around.n);
-  assert.equal(pairs[0].rows[1].label, seasonLabel(around.from) + ' to ' + seasonLabel(d.no_crowds - 1) + ' and '
-    + seasonLabel(d.no_crowds + 2) + ' to ' + seasonLabel(around.to));
+  assert.equal(pairs[0].rows[1].label, around.blocks.map(([a, b]) => seasonLabel(a) + ' to ' + seasonLabel(b)).join(' and '));
+  around.blocks = [[2001, 2003]];
+  assert.equal(H.closedRows(d)[0].rows[1].label, '2001-02 to 2003-04');
+  around.blocks = [[2022, 2022]];
+  assert.equal(H.closedRows(d)[1].rows[1].label, '2022-23');
   delete d.spans.around;
   assert.deepEqual(H.closedRows(d), []);
 });
@@ -117,7 +120,13 @@ test('the five groups of crowds: wins as they are, then the edge, the usual one 
   assert.deepEqual(rows.map(r => r.usual), [false, false, true, false, false]);
   assert.equal(rows[2].edgeText, 'usual');
   assert.equal(rows[2].dot, rows[2].zero);
-  assert.equal(rows[0].edgeText, H.rangeText(d.groups[0].v, d.groups[0].e));
+  d.groups[0].v = 0.066;
+  d.groups[1].v = -0.37;
+  d.groups[3].v = 0.04;
+  const signs = H.groupRows(d);
+  assert.equal(signs[0].edgeText, '+' + H.rangeText(0.066, d.groups[0].e));
+  assert.equal(signs[1].edgeText, H.rangeText(-0.37, d.groups[1].e));
+  assert.equal(signs[3].edgeText, H.rangeText(0.04, d.groups[3].e));
   for (const r of rows) inside(r, r.label);
   d.groups[0] = { lo: 0, hi: 70, n: 0, win: null, v: null, e: null };
   const empty = H.groupRows(d)[0];
