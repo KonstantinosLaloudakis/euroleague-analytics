@@ -6,6 +6,11 @@ on:
     - cron: '0 3 * * *'
   workflow_dispatch: # Allow manual trigger
 
+# One of the two data workflows at a time: both commit to main.
+concurrency:
+  group: site-data
+  cancel-in-progress: false
+
 jobs:
   update-data:
     runs-on: ubuntu-latest
@@ -26,6 +31,12 @@ jobs:
         python -m pip install --upgrade pip
         # same pinned deps as the refresh pipeline
         pip install -r requirements.txt
+
+    # The committed schedule is as old as the last refresh: without a new one, games that just ended are not fetched.
+    - name: Fetch schedule
+      continue-on-error: true
+      run: |
+        python fetch_schedule.py --force
 
     - name: Fetch Latest Season Data
       run: |
@@ -73,9 +84,10 @@ jobs:
       run: |
         python calculate_game_records.py
 
+    # The second push is for a commit that reached main during the run. A conflict fails the run and changes nothing.
     - name: Commit and Push Changes
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         git add docs/data/ data_cache/
-        git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update WP Replay data pipeline" && git push)
+        git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update WP Replay data pipeline" && (git push || (git pull --rebase --autostash && git push)))

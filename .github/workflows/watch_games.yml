@@ -1,0 +1,43 @@
+name: Watch Games
+
+# Starts the Replay and refresh workflows as soon as games are over (watch_games.py says how).
+on:
+  schedule:
+    # Every hour, because GitHub starts scheduled runs hours late: a run without a game to wait for ends at once.
+    - cron: '17 * * * *'
+  workflow_dispatch: # also how a run hands over to the next one
+
+# One watcher at a time; the next one waits its turn.
+concurrency:
+  group: watch-games
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write   # to start the other workflows
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          /*.py
+          /requirements.txt
+        sparse-checkout-cone-mode: false
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+
+    - name: Watch the games
+      run: python watch_games.py
+      env:
+        GH_TOKEN: ${{ github.token }}

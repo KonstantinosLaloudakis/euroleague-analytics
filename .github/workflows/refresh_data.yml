@@ -7,6 +7,11 @@ on:
     - cron: '0 1 * * 3,4,5,6'
   workflow_dispatch: # Manual trigger button in GitHub Actions tab
 
+# One of the two data workflows at a time: both commit to main.
+concurrency:
+  group: site-data
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -84,6 +89,7 @@ jobs:
           data_cache/roster_${{ steps.season.outputs.season }}.json
         key: fetch-cache-${{ steps.season.outputs.season }}-${{ github.run_id }}
 
+    # The second push is for a commit that reached main during the run. A conflict fails the run and changes nothing.
     - name: Commit and push if changed
       if: ${{ !cancelled() && contains(fromJSON('["0", "2"]'), steps.pipeline.outputs.exit_code) }}
       run: |
@@ -91,7 +97,7 @@ jobs:
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         git add docs/data/ docs/previews/ docs/og-image.png docs/*.json data_cache/coaches_*.json data_cache/coach_people.json data_cache/birth_dates.json data_cache/origins.json data_cache/transfers/*.json data_cache/team_strength.json data_cache/team_totals_*.json data_cache/roles_*.json data_cache/teammate_shots_*.json data_cache/shots_allowed_*.json data_cache/coach_decisions_*.json data_cache/game_info_*.csv outputs/
         git add -f *.json 2>/dev/null || true
-        git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update analytics data" && git push)
+        git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update analytics data" && (git push || (git pull --rebase --autostash && git push)))
 
     # After the commit, so a failing test flags the run without holding back the data.
     # Runs against this run's fresh outputs (e.g. new schedule team names need an alias).

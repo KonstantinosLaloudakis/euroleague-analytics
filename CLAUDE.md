@@ -66,5 +66,6 @@ node --test tests/js/*.test.js
 
 ## CI
 
+- `watch_games.yml`: every hour (GitHub starts scheduled runs hours late), `watch_games.py`: a run that finds a game ending within 4 hours waits for it and then starts the two workflows below, so a game is on the site the same evening. The two below take turns (`concurrency: site-data`) and stay scheduled for corrections.
 - `refresh_data.yml`: Wed–Sat 01:00 UTC, the full pipeline, commits the data, then runs the tests.
 - `wp_replay_update.yml`: daily 03:00 UTC, fetches all-seasons PBP and this season's shots (`fetch_shot_data.py`, kept in its own `replay-shots-{S}` CI cache), preprocesses WP replay data. A Replay file keeps its published shots (`adv.s`, `q` = period from the shot's `MINUTE`) when the shot data lacks the game
