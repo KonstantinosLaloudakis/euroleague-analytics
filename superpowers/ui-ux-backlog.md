@@ -50,8 +50,9 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
-- **Exact career totals** (2026-12-31, `feat/exact-career-totals`): points, rebounds, assists and steals of a career are the sums of the
+- **Exact career totals** (2026-12-31, published): points, rebounds, assists and steals of a career are the sums of the
   box scores, as in the game log, no longer average x games (up to 24 points off). About says how many early steals have no player.
+  Nine lines of the box scores since 2007-08 corrected too (`player_games.NO_TIME`, `LINE_FIXES`).
 - **Images to share** (2026-12-31, published): a "Download image" button on every finding of the three story
   pages and at the top of Careers; logos on the images sit on a light tile. Spec:
   `superpowers/specs/2026-12-31-share-cards-design.md`.
