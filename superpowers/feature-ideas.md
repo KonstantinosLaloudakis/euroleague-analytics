@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **Home Court** (2026-12-31, built, not published): `home-court.html`, last in the Teams menu: what playing at home is
+- **Home Court** (2026-12-31, published): `home-court.html`, last in the Teams menu: what playing at home is
   worth since 1991-92 and where the points come from, the year without crowds, whether bigger crowds help, the home
   games played in another country, the home edge by club (no ranking) and the crowds. `home_court.py` /
   `build_home_court.py` write `docs/data/home_court.json`. Spec: `superpowers/specs/2026-12-31-home-court-design.md`.

@@ -53,7 +53,7 @@ scrolls sideways, no script errors. Items 39-46 are done, see "Done".
 
 ## Done
 
-- **Home Court** (2026-12-31, built, not published): a new page in the Teams menu, linked from Seasons, Clubs and How the
+- **Home Court** (2026-12-31, published): a new page in the Teams menu, linked from Seasons, Clubs and How the
   Game Changed, with a section on About. Spec: `superpowers/specs/2026-12-31-home-court-design.md`.
 - **How Players Age** (2026-12-30, published): a new page in the Players menu, linked from
   How the Game Changed, Projections and All-Time Records, with a section on About.
