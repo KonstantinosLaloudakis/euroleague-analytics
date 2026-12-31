@@ -285,7 +285,9 @@ function wired(t, make) {
   t.after(() => { delete global.document; Object.assign(URL, { createObjectURL, revokeObjectURL }); });
   const clock = fakeClock(t);
   let click;
-  const button = { textContent: 'Download image', addEventListener: (type, fn) => { if (type === 'click') click = fn; } };
+  const attrs = { 'aria-label': 'Download image: A career' };
+  const button = { textContent: 'Download image', addEventListener: (type, fn) => { if (type === 'click') click = fn; },
+    getAttribute: name => attrs[name], setAttribute: (name, value) => { attrs[name] = value; } };
   S.wire(button, make, 'a.png');
   return { button, files, clock, tap: () => click() };
 }
@@ -665,7 +667,7 @@ test('the button of a finding: named after it, hidden while it waits for its cha
 
 test('the buttons of a page: each saves its own picture, and those of charts show once drawn', async t => {
   const files = [], buttons = {}, made = [];
-  const button = () => { const b = { hidden: true, addEventListener: (type, fn) => { b.click = fn; } }; return b; };
+  const button = () => { const b = { hidden: true, getAttribute: () => null, setAttribute() {}, addEventListener: (type, fn) => { b.click = fn; } }; return b; };
   buttons['sc-rows'] = button(); buttons['sc-plots'] = button();
   global.document = { getElementById: id => buttons[id], body: { appendChild() {} }, createElement: tag => {
     if (tag === 'a') return { click() { files.push(this.download); }, remove() {} };
@@ -710,4 +712,104 @@ test('words to go before the note of a finding', () => {
   const found = S.findingCards('Home Court', PARTS, [['a', false, () => ({ lead: 'First.', groups: [{ rows: someRows }] })],
     ['d', false, () => ({ lead: 'First.', groups: [{ rows: someRows }] })]]);
   assert.deepStrictEqual([found.a.note, found.d.note], ['First. Short note.', 'First.']);
+});
+
+// ---------- After the final review ----------
+
+const INDEX = status => ({ current: 2026, seasons: [{ season: 2026, status }, { season: 2025, status: 'done' }] });
+/* fetch that answers the season list; `answer` = the body, or an Error for a request that fails. */
+function seasonList(t, answer, ok = true) {
+  const real = global.fetch;
+  t.after(() => { global.fetch = real; });
+  global.fetch = url => {
+    assert.strictEqual(url, 'data/season_pages/index.json');
+    return answer instanceof Error ? Promise.reject(answer) : Promise.resolve({ ok, json: () => Promise.resolve(answer) });
+  };
+}
+
+test('openSeason: the code of the season being played, empty when none is, null when the list did not load', async t => {
+  seasonList(t, INDEX('playing'));
+  assert.strictEqual(await S.openSeason(), 'E2026');
+  seasonList(t, INDEX('done'));
+  assert.strictEqual(await S.openSeason(), '');
+  for (const [answer, ok] of [[new Error('offline')], [INDEX('playing'), false], [{}], [null]]) {
+    seasonList(t, answer, ok);
+    assert.strictEqual(await S.openSeason(), null);
+  }
+});
+
+const THREE = player([season(2024, 'PAN', 8), season(2025, 'PAN', 9), season(2026, 'PAN', 30)]);
+
+test('career: with no season open the last one is an ordinary bar with its year, and may be the best', () => {
+  assert.deepStrictEqual(model(THREE, { current: '' }).bars[2], { label: "'27", v: 30, now: false, best: true });
+  assert.ok(model(player([season(2025, 'PAN', 8)]), { current: '' }).bars.every(b => !b.best), 'still two seasons for gold');
+});
+
+/* setupCareerImage of player.js with its page around it; resolves to the model it draws. */
+async function pageModel(t, list) {
+  seasonList(t, list);
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/player.js'), 'utf8');
+  const body = /^function setupCareerImage[\s\S]*?^}/m.exec(source)[0];
+  let make, drawn;
+  const ShareCard = Object.assign({}, S, { wire: (button, m) => { make = m; }, updatedDay: () => Promise.resolve(null),
+    drawCareer: (canvas, model) => S.drawCareer(canvas, drawn = model, { logo: () => Promise.resolve(null) }) });
+  require('node:vm').runInNewContext(body + '; setupCareerImage(player, "X");', { player: THREE, ShareCard,
+    CURRENT_SEASON_CODE: 'E2026', Honours: { ready: Promise.resolve(), player: () => [], early: () => '' },
+    PlayerNames: { full: n => n, surname: n => n },
+    document: { getElementById: () => ({}), createElement: () => mockCanvas().canvas } });
+  await make();
+  return drawn.bars.map(b => [b.label, b.best]);
+}
+
+test('the picture of a career asks the season list whether a season is open', async t => {
+  assert.deepStrictEqual(await pageModel(t, INDEX('playing')), [["'25", false], ["'26", true], ['so far', false]]);
+  assert.deepStrictEqual(await pageModel(t, INDEX('done')), [["'25", false], ["'26", false], ["'27", true]]);
+  // the list does not load: a picture all the same, with no season marked
+  assert.deepStrictEqual(await pageModel(t, new Error('offline')), [["'25", false], ["'26", false], ["'27", false]]);
+});
+
+test('career: blocks known for only some of the seasons are said to be from the first with box scores', () => {
+  const some = (bpg, year) => Object.assign(season(year, 'PAN', 8), { bpg });
+  const note = (seasons, career, extra) => model(player(seasons, career), extra).note;
+  const mixed = [some(null, 1999), some(0.5, 2001)];
+  assert.strictEqual(note(mixed, AVERAGES, { early: 'Titles since 2000-01' }),
+    'Includes FIBA’s seasons, 1991-92 to 1999-2000. Blocks since 2000-01. Titles since 2000-01');
+  assert.ok(!note(mixed, Object.assign({}, AVERAGES, { bpg: null })).includes('Blocks'), 'no blocks at all: no tile');
+  assert.ok(!note([some(0.5, 2001), some(0, 2002)], AVERAGES).includes('Blocks'), 'every season known');
+});
+
+test('career: the heading names the SuproLeague when every season was played there', async () => {
+  const heading = async seasons => {
+    const m = mockCanvas();
+    await S.drawCareer(m.canvas, model(player(seasons)), { logo: () => Promise.resolve(null) });
+    return m.texts()[0].text;
+  };
+  assert.strictEqual(await heading([season(2000, 'IRA', 8, 'S')]), 'CAREER IN THE SUPROLEAGUE');
+  assert.strictEqual(await heading([season(2000, 'IRA', 8, 'S'), season(2001, 'PAN', 8)]), 'CAREER IN THE EUROLEAGUE');
+});
+
+test('download: the address of the file stays for a minute', async t => {
+  const { clock, tap } = wired(t, () => Promise.resolve(picture));
+  let revoked = 0;
+  URL.revokeObjectURL = () => { revoked++; };
+  tap();
+  await settle();
+  clock.tick(59999);
+  assert.strictEqual(revoked, 0);
+  clock.tick(1);
+  assert.strictEqual(revoked, 1);
+});
+
+test('wire: a failure is said in the name of the button and logged', async t => {
+  const said = [], real = console.error;
+  console.error = (...args) => said.push(args);
+  t.after(() => { console.error = real; });
+  const error = new Error('no');
+  const { button, clock, tap } = wired(t, () => Promise.reject(error));
+  tap();
+  await settle();
+  assert.strictEqual(button.getAttribute('aria-label'), "Couldn't create image: A career");
+  assert.ok(said.length === 1 && said[0].includes(error));
+  clock.tick(2000);
+  assert.strictEqual(button.getAttribute('aria-label'), 'Download image: A career');
 });

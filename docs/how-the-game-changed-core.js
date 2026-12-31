@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { seasonLabel, PLOTLY_THEME };
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { seasonLabel, PLOTLY_THEME, SUPRO };
 
   const COLOR = '#a855f7';
   const TEXT = '#f0f0f5';
@@ -226,12 +226,20 @@
     return ends.every(s => placed(s) === 2) ? ends : specs('none');
   }
 
+  /* The games every figure of the page counts, for a picture seen without the page. */
+  function counted(data) {
+    const first = data.rows[0].s;
+    return 'Regular season and Top 16' +
+      (first === K.SUPRO.season ? '; in ' + K.seasonLabel(first) + ' without the clubs of the SuproLeague.' : '.');
+  }
+
   /* The picture of each finding (share-card.js), by its key: its charts, each as narrow as a phone's. */
   function cards(data) {
     const share = typeof module !== 'undefined' && module.exports ? require('./share-card.js') : window.ShareCard;
     const spec = (charts, i) => (width, height) => (charts.length > 1 ? stackedSpecs(data, charts, width, height)[i]
       : chartSpec(data, charts[i], { small: true, width, height }));
     return share.findingCards('How the Game Changed', data.parts, PARTS.map(({ key, charts }) => [key, false, () => ({
+      lead: counted(data),
       plots: charts.map((c, i) => ({ label: c.label, spec: spec(charts, i) })),
     })]));
   }

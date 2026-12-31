@@ -8,7 +8,7 @@
 
   // the season helpers of constants.js, which the page loads first
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { seasonCount, totalsNote, hasFibaSeason, hasSuproSeason };
+    : { seasonCount, totalsNote, hasFibaSeason, hasSuproSeason, seasonLabel, FIRST_BOX_SEASON };
 
   const W = 1200, H = 1350, M = 60, INNER = W - 2 * M;
   const BG = '#0f1117', TRACK = '#252630', TEXT = '#f0f0f5', MUTED = '#9ca3af', BORDER = '#2d2e3a', TILE = '#f0f0f5';
@@ -59,6 +59,19 @@
       .then(() => fetch('data/current/updated.json'))
       .then(r => (r.ok ? r.json() : null))
       .then(info => (info && dateOf(info.updated) ? info.updated : null))
+      .catch(() => null);
+  }
+
+  /* The code of the season being played by the season list; '' when none is, null when the list did not load. */
+  function openSeason() {
+    return Promise.resolve()
+      .then(() => fetch('data/season_pages/index.json'))
+      .then(r => (r.ok ? r.json() : null))
+      .then(index => {
+        if (!index || !Array.isArray(index.seasons)) return null;
+        const row = index.seasons.find(s => s.status === 'playing');
+        return row ? 'E' + row.season : '';
+      })
       .catch(() => null);
   }
 
@@ -293,7 +306,7 @@
   const counted = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
   /* What the picture of a career says. player = as in data/careers (seasons newest first); honours = Honours.player(code);
-     early = Honours.early(code) or ''; current = the season code of the season being played, null when unknown. */
+     early = Honours.early(code) or ''; current = openSeason(). */
   function careerModel(player, { name, honours, early, current }) {
     // oldest first, the SuproLeague after the EuroLeague of its season
     const seasons = player.seasons.slice().sort((a, b) => yearOf(a) - yearOf(b) || !!a.comp - !!b.comp);
@@ -313,24 +326,29 @@
     const finished = bars.filter(b => !b.now && b.v !== null);
     const top = Math.max(...finished.map(b => b.v));
     // the best of a season or of an open one says nothing, and unknown `current` could make an open season the best
-    const best = current && finished.length > 1 && finished.find(b => b.v === top);
+    const best = has(current) && finished.length > 1 && finished.find(b => b.v === top);
     if (best) best.best = true;
 
+    // the blocks tile averages the games where they are known, the games tile counts all of them
+    const blocks = has(player.career.bpg) && seasons.some(s => s.bpg === null)
+      ? 'Blocks since ' + K.seasonLabel(K.FIRST_BOX_SEASON) + '.' : '';
+
     return {
+      page: 'Career in the ' + (seasons.every(s => s.comp) ? 'SuproLeague' : 'EuroLeague'),
       name,
       span: counted(count, 'season') + ', ' + (first === last ? first : first + ' to ' + last),
       clubs: [...new Set(seasons.flatMap(s => String(s.team_code || '').split(/[;/]/)).filter(Boolean))],
       tiles,
       honours: honours.map(awardWords).map(said => ({ label: said.label, seasons: said.seasons.join(', ') })),
       bars,
-      note: [K.totalsNote(seasons), early].filter(Boolean).join(' '),
+      note: [K.totalsNote(seasons), blocks, early].filter(Boolean).join(' '),
       fiba: K.hasFibaSeason(seasons) || K.hasSuproSeason(seasons),
     };
   }
 
   /* The name on one line, smaller when it is long, and the seasons under it. */
   function careerHeading(ctx, model) {
-    pageName(ctx, 'Career in the EuroLeague');
+    pageName(ctx, model.page);
     let size = 76;
     const font = () => '800 ' + size + 'px ' + TITLE;
     for (ctx.font = font(); ctx.measureText(model.name).width > INNER && size > 40; ctx.font = font()) size -= 2;
@@ -419,7 +437,7 @@
           const a = document.createElement('a');
           a.href = url; a.download = name;
           document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
           resolve();
         } catch (e) { reject(e); }
       }, 'image/png');
@@ -437,16 +455,19 @@
   /* A click makes the picture with make() -> Promise<canvas> and saves it; clicks while it is being made do nothing. */
   function wire(button, make, name) {
     let busy = false, timer;
+    const named = button.getAttribute('aria-label') || LABEL;
+    const show = (text, label) => { button.textContent = text; button.setAttribute('aria-label', label); };
     button.addEventListener('click', async () => {
       if (busy) return;
       busy = true;
       clearTimeout(timer);
-      button.textContent = LABEL;
+      show(LABEL, named);
       try {
         await download(await make(), name);
       } catch (e) {
-        button.textContent = FAILED;
-        timer = setTimeout(() => { button.textContent = LABEL; }, 2000);
+        console.error('No image ' + name + ':', e);
+        show(FAILED, named.replace(LABEL, FAILED));
+        timer = setTimeout(() => show(LABEL, named), 2000);
       } finally {
         busy = false;
       }
@@ -501,7 +522,7 @@
     for (const key of Object.keys(cards)) document.getElementById(findingId(key)).hidden = false;
   }
 
-  const api = { wrap, sourceText, updatedDay, roundRect, loadLogo, drawLogo, drawFinding,
+  const api = { wrap, sourceText, updatedDay, openSeason, roundRect, loadLogo, drawLogo, drawFinding,
     careerModel, drawCareer, fileName, download, buttonHtml, wire, findingCards, findingButton, wireFindings, showFindings };
   if (typeof window !== 'undefined') window.ShareCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

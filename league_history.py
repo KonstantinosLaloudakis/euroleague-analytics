@@ -113,15 +113,17 @@ def findings(rows):
         low = min(rows, key=lambda r: r[key])
         return low, all(v > shown(low[key]) for v in ends(key))
 
-    def part(holds, title, text, neutral_title, neutral_text, note=None):
-        return {'title': title if holds else neutral_title, 'text': text if holds else neutral_text, 'note': note}
+    def part(holds, title, text, neutral_title, neutral_text, note=None, card=None):
+        """`card` = the note of the finding's picture, where `note` is too long for two lines there."""
+        return {'title': title if holds else neutral_title, 'text': text if holds else neutral_text, 'note': note,
+                **({'card': card} if card else {})}
 
     parts = {}
     a, b = ends('sh3')
     threes = b > a
     parts['threes'] = part(
         threes, 'The three-point era', f'Threes grew from {a}% of all shots in {then} to {b}% in {now}.',
-        'Threes', plain('Threes, share of all shots', 'sh3', '%'), _line_note(rows))
+        'Threes', plain('Threes, share of all shots', 'sh3', '%'), _line_note(rows), _line_card(rows))
 
     (a, b), (low, holds) = ends('pts'), lowest('pts')
     note = None
@@ -180,14 +182,27 @@ def findings(rows):
     return {'lede': lede, 'parts': parts}
 
 
+def _line_move(rows):
+    """(share of threes before the line's move and in its season, as shown) where it fell; else None."""
+    share = {r['s']: shown(r['sh3']) for r in rows}
+    old, new = share.get(LINE_MOVED - 1), share.get(LINE_MOVED)
+    return None if old is None or new is None or new >= old else (old, new)
+
+
+def _line_card(rows):
+    moved = f'The three-point line moved to 6.75 m for {season_label(LINE_MOVED)}'
+    fall = _line_move(rows)
+    return f'{moved}: threes fell from {fall[0]}% to {fall[1]}% of shots.' if fall else f'{moved}.'
+
+
 def _line_note(rows):
     """The date of the line's move, and what the share of threes did where the numbers show a fall and a recovery."""
     note = f'The three-point line moved from 6.25 m to 6.75 m for {season_label(LINE_MOVED)}.'
-    share = {r['s']: shown(r['sh3']) for r in rows}
-    old, new = share.get(LINE_MOVED - 1), share.get(LINE_MOVED)
-    if old is None or new is None or new >= old:
+    fall = _line_move(rows)
+    if fall is None:
         return note
-    back = next((s for s, v in share.items() if s > LINE_MOVED and v > old), None)
+    old, new = fall
+    back = next((r['s'] for r in rows if r['s'] > LINE_MOVED and shown(r['sh3']) > old), None)
     if back is None:
         return note
     return (f'{note} Threes fell from {old}% to {new}% of shots that season and were back above the old level in '

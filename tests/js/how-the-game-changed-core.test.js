@@ -233,7 +233,7 @@ test('the pictures: a card a finding, with the page\'s words and charts, never F
   for (const { key, charts } of G.PARTS) {
     const card = found[key], part = real.parts[key];
     assert.deepEqual([card.page, card.title, card.text, card.note, card.fiba],
-      ['How the Game Changed', part.title, part.text, part.card || part.note, false], key);
+      ['How the Game Changed', part.title, part.text, [LEAD, part.card || part.note].filter(Boolean).join(' '), false], key);
     assert.deepEqual(card.plots.map(p => p.label), charts.map(c => c.label), key);
     /* stacked charts are drawn alike, with their ends labelled */
     const labels = charts.length > 1 ? 'ends' : undefined;
@@ -290,4 +290,18 @@ test('the charts of one picture have their seasons at the same places, and their
     seen.add(labelled[0]);
   }
   assert.equal(seen.size, 2);   // where there is no room for all six, none
+});
+
+const LEAD = 'Regular season and Top 16; in 2000-01 without the clubs of the SuproLeague.';
+
+test('every picture says which games it counts, in two lines with its note', () => {
+  const found = Object.values(G.cards(real));
+  assert.equal(found.length, 7);
+  for (const c of found) assert.ok(c.note.startsWith(LEAD) && c.note.length <= 185, c.note.length + ' ' + c.note);
+});
+
+test('without the season of the SuproLeague in the data the pictures do not name it', () => {
+  const found = G.cards({ ...real, rows: real.rows.filter(r => r.s !== 2000) });
+  assert.ok(found.pace.note === 'Regular season and Top 16.', found.pace.note);
+  assert.ok(!found.threes.note.includes('SuproLeague'));
 });

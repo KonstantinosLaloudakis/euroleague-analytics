@@ -41,7 +41,10 @@ sentence are those of the page, word for word, from its data file, so a picture 
   known (734 players of the 1990s).
 - His awards and titles with their seasons, as on the page. Without any, the chart takes the room.
 - Points a game by season, the best season in gold, when there are two finished seasons to compare. The season being played is
-  an outline that says "so far" and is never the best one; while it is unknown, no season is gold.
+  an outline that says "so far" and is never the best one; open means `playing` in the season list, and when that list
+  does not load no season is gold.
+- Where blocks are known for only some of the seasons, the note says since when. A career spent only in the SuproLeague is
+  headed "Career in the SuproLeague".
 - With at most three bars the highest is at most 300 px and the room left is under the chart, so that a short career does not
   draw one giant bar.
 - The page's notes on what is included: FIBA's seasons, the SuproLeague, awards known only since a certain season.
@@ -51,7 +54,8 @@ sentence are those of the page, word for word, from its data file, so a picture 
   with age look steeper than they are, luck ranges are explained, crowds of old seasons are estimates.
   Where a note is too long for two lines, or the picture needs words that the page says beside its chart (the period, what
   `±` means, the order), the finding has a short version, `card`, beside `note` in the data file. The builders write it, so
-  its figures stay correct. Today: peak, skills, eras, worth, sources, closed, crowds, abroad, clubs, attendance. The closed
+  its figures stay correct. Today: threes, peak, skills, eras, worth, sources, closed, crowds, abroad, clubs, attendance. Every picture of
+  How the Game Changed also starts its note with the games counted (regular season and Top 16, without the SuproLeague). The closed
   picture's note starts with "The scale starts at 0." when the page says so.
 - **Source and date on every picture:** "Data: euroleague.net" or "euroleague.net and FIBA" when any of its figures are FIBA's,
   then the day the data was last updated. The figures change every round; a posted picture doesn't. Without a known update day
@@ -62,7 +66,7 @@ sentence are those of the page, word for word, from its data file, so a picture 
 - **Long content shrinks or wraps, never overflows:** the longest name, 20 seasons, 8 clubs and 6 kinds of award are the largest
   today.
 - **When it fails:** a finding with a chart shows its button only once the charts are drawn, so not when Plotly is blocked. A
-  failed picture says "Couldn't create image" on the button, as the percentile card does. The page itself is never affected.
+  failed picture says "Couldn't create image" on the button and in its `aria-label`, and the error is logged. The page itself is never affected.
 
 ## How it is made
 A new file, `docs/share-card.js`, draws the frame (heading, text, footer), rows and the career on a canvas; charts come from the

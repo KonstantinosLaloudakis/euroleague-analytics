@@ -482,15 +482,17 @@ def _sources(payload):
     if not new or any(x['v'] is None for x in three):
         return None
     two, threes, free = (x['v'] for x in three)
+    period = f"Since {season_label(new['from'])}, without {season_label(payload['no_crowds'])}"
     note = 'Home teams outscore the visitors in every quarter.' if s['quarters'] and all(q['v'] > 0 for q in s['quarters']) else None
     if not all(_above(x) for x in three):
         return _part('Where the points come from', 'Points a game more than the visitors: two-pointers '
-                     f'{_signed(two)}, threes {_signed(threes)}, free throws {_signed(free)}.', note, LUCK)
+                     f'{_signed(two)}, threes {_signed(threes)}, free throws {_signed(free)}.', note, f'{period}. {LUCK}')
     text = (f"Of the {_one(new['v'])} points, about {_one(two)} come from two-pointers, {_one(threes)} from threes and "
             f'{_one(free)} from free throws.')
     if s['tov']['v'] < 0:
         text += f" Home teams also lose the ball {_one(s['tov']['v'])} times less a game."
-    return _part('Where the points come from', text, note, LUCK)
+    card = f"{period}, home teams score {_one(new['v'])} points a game more than the visitors. {LUCK}"
+    return _part('Where the points come from', text, note, card)
 
 
 def _verdict(closed, around):

@@ -100,16 +100,18 @@ function renderHero(player) {
     </div>`;
 }
 
-// The picture of the career (share-card.js). The awards are waited for; without their file the picture has none.
+// The picture of the career (share-card.js). The awards are waited for; without their file the picture has none. Not the
+// dashboard's season: it stays the same from the final to the next season, so the season list says whether one is open.
 function setupCareerImage(player, code) {
     ShareCard.wire(document.getElementById('hero-card-image'), () => Honours.ready.then(async () => {
         const honours = Honours.player(code);
+        const [current, updated] = await Promise.all([ShareCard.openSeason(), ShareCard.updatedDay()]);
         const model = ShareCard.careerModel(player, {
-            name: PlayerNames.full(player.name), honours, current: CURRENT_SEASON_CODE,
+            name: PlayerNames.full(player.name), honours, current,
             early: honours.length ? Honours.early(code) : '',   // as the line under the chips
         });
         const canvas = document.createElement('canvas');
-        await ShareCard.drawCareer(canvas, model, { updated: await ShareCard.updatedDay() });
+        await ShareCard.drawCareer(canvas, model, { updated });
         return canvas;
     }), ShareCard.fileName(PlayerNames.surname(player.name), 'career'));
 }

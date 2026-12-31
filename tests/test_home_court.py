@@ -569,7 +569,8 @@ def test_the_short_notes_of_the_pictures():
     assert cards() == {
         'worth': ('The line through a dot shows how far luck could have moved the figure. Group stages and regular '
                   'seasons only; the average since 2000-01 leaves out 2020-21.'),
-        'sources': STEEP_LUCK,
+        'sources': ('Since 2000-01, without 2020-21, home teams score 3.9 points a game more than the visitors. '
+                    + STEEP_LUCK),
         'closed': STEEP_LUCK,
         'crowds': ('Since 2000-01, without 2020-21 and 2021-22. Points a game against the usual crowd, allowing for '
                    'the opponent. ± = luck. An effect of about a point could still hide in the range.'),
@@ -609,8 +610,9 @@ def test_the_neutral_findings_have_their_notes_too():
     found = cards(spans=spans, sources={**payload()['sources'], 'three': est(-.1, .32)},
                   clubs=[{'c': 'AAA', 'n': 90, **est(3, 2)}] * 4 + [{'c': 'BBB', 'n': 90, **est(1, 2)}] * 25)
     usual = cards()
-    for key in ('worth', 'sources', 'closed', 'clubs', 'attendance'):
+    for key in ('worth', 'closed', 'clubs', 'attendance'):
         assert found[key] == usual[key], key
+    assert found['sources'] == 'Since 2000-01, without 2020-21. ' + STEEP_LUCK
     assert all(len(c) <= 185 for c in found.values())
 
 
@@ -619,3 +621,11 @@ def test_every_note_of_the_published_file_fits_two_lines_of_a_picture():
     for key, p in found['parts'].items():
         if p:
             assert len(p.get('card') or p['note'] or '') <= 185, key
+
+
+def test_the_note_of_the_picture_of_the_points_takes_its_seasons_and_figure_from_the_payload():
+    spans = {**payload()['spans'], 'new': span(2001, 4.25, 0.34)}
+    found = parts(spans=spans, no_crowds=2019)['sources']
+    assert found['card'].startswith(
+        'Since 2001-02, without 2019-20, home teams score 4.3 points a game more than the visitors. ')
+    assert found['text'].startswith('Of the 4.3 points')
