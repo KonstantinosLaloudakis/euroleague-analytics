@@ -424,7 +424,7 @@
                     </ul>
                 </details>
                 <details class="toc-group" open>
-                    <summary>Teams <span class="toc-count">12</span></summary>
+                    <summary>Teams <span class="toc-count">13</span></summary>
                     <ul>
                         <li><a href="#clubs">Clubs</a></li>
                         <li><a href="#coaches">Coaches</a></li>
@@ -433,6 +433,7 @@
                         <li><a href="#pace-and-possessions">Pace &amp; Possessions</a></li>
                         <li><a href="#how-the-game-changed">How the Game Changed</a></li>
                         <li><a href="#possession-starts">How Possessions Start</a></li>
+                        <li><a href="#the-bonus">The Bonus</a></li>
                         <li><a href="#game-control-metrics">Game Control Metrics</a></li>
                         <li><a href="#timeouts">Timeouts</a></li>
                         <li><a href="#lineup-net-ratings">Lineup Net Ratings</a></li>
@@ -494,6 +495,7 @@
                 <li><details><summary><span class="metric-name">Coaches</span></summary>The career record of every head coach since 2000-01: wins and losses, playoffs, Final Fours and titles, season by season, by situation and against other coaches, then how their teams played compared with the league. The list also answers whether changing coach during a season helps. Coach names on Timeouts and Team Deep-Dive open these pages. <a href="#coaches">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Pace</span></summary>How fast EuroLeague basketball is played, in possessions per 40 minutes. Headline cards show this season's league pace and its change from last season, how many seasons in a row pace has risen, and the slowest team. Charts cover league pace by season since 2007-08 (with the range of the seasons before the climb shaded), every team this season against last season with a Raw / Opponent-adjusted toggle, regular season against playoff series for each season, pace against net rating for every completed team-season (champions highlighted), and the slowest and fastest games since 2007 with replay links. The Team Deep-Dive also has a Pace card with the team's pace by season against the league average.</details></li>
                 <li><details><summary><span class="metric-name">How Possessions Start</span></summary><a href="possession-starts.html">What a steal, a rebound, a basket or a timeout is worth</a>: points after each kind of start, season by season, where each team&rsquo;s margin comes from, and whether long rebounds start fast breaks. <a href="#possession-starts">Method</a>.</details></li>
+                <li><details><summary><span class="metric-name">The Bonus</span></summary><a href="the-bonus.html">What a team&rsquo;s fifth foul of a quarter changes</a>: what an attack is then worth, and which teams and coaches get there more often, since 2007-08. <a href="#the-bonus">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Player Stats</span></summary>Sortable league-wide player statistics with per-game averages, shooting splits, and advanced metrics (RAPM, WPA, TPM, WIR). Filter by team or search by name.</details></li>
                 <li><details><summary><span class="metric-name">Compare Players</span></summary>Pick any two players from every season since 1991-92 and compare career averages side-by-side via a dual-bar Tale of the Tape (PPG, RPG, APG, SPG, BPG, PIR, FG%), plus full per-season stat tables for each. Shareable via URL params.</details></li>
                 <li><details><summary><span class="metric-name">Scouting Report</span></summary><a href="scouting.html">How a player would look beside any club&rsquo;s players</a>: how he plays, what usually lasts after a change of club and what happened after earlier moves. A what-if, not transfer news. Each listed player&rsquo;s Careers page links to it. <a href="#scouting">Method</a>.</details></li>
@@ -1145,6 +1147,61 @@
             <h4 style="margin-top:1.2rem;color:var(--text-primary);">Count and estimate</h4>
             <p>
                 Here possessions are counted from the play-by-play. The <a href="pace.html">Pace page</a> estimates them from box scores with a <a href="#pace-and-possessions">formula</a>. Over the finished seasons the count is 0.2% below the estimate on average.
+            </p>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="the-bonus">
+            <h3>The Bonus</h3>
+            <p>
+                <a href="the-bonus.html">The Bonus</a> asks what a team&rsquo;s fifth foul of a quarter changes, and which teams and coaches get there more often. Each team can commit four fouls in a quarter. From the fifth on, a foul by the defence on a player who is not shooting brings two free throws. An attack is one team&rsquo;s turn with the ball; an offensive rebound keeps it going. A team is &ldquo;at the limit&rdquo; when it already has four or more fouls in the quarter as the other team&rsquo;s attack starts.
+            </p>
+            <p>
+                The fixed figures here and on the page are from the finished seasons 2007-08 to 2025-26: 4,970 games. The season being played appears only in the table of the teams. Five figures below are not on the page (+0.045, +0.041, +0.014 and the correlations 0.41 and 0.99): they were worked out once, on the seasons 2007-08 to 2025-26.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">What is counted</h4>
+            <ul>
+                <li><span class="metric-name">Which fouls</span> &mdash; Personal, technical, unsportsmanlike and offensive fouls of players. Offensive fouls count towards the four, but bring no free throws. Fouls of the bench and of the coach are not counted.</li>
+                <li><span class="metric-name">When a foul counts</span> &mdash; From the next attack on, so the attack that opens a quarter starts at 0. An offensive foul counts for the attack it gives the other team, also where the older play-by-play lists it after the turnover.</li>
+                <li><span class="metric-name">Left out</span> &mdash; Overtime, so that games compare, and the games of 2021-22 that were later annulled. All other games with play-by-play count, playoffs included.</li>
+                <li><span class="metric-name">The fifth foul</span> &mdash; Of the personal fouls that are a team&rsquo;s fourth foul of a quarter, 25% bring two or more free throws; of those that are its fifth, 86%. A team commits a fifth foul in 62% of quarters, typically with about 3 minutes left.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">What an attack is worth</h4>
+            <ul>
+                <li><span class="metric-name">How attacks are compared</span> &mdash; An attack against a team at the limit is set beside one against a team below it in the same season, quarter and minute. It brings 0.052 &plusmn;0.008 points more.</li>
+                <li><span class="metric-name">The &plusmn; range</span> &mdash; The luck range says how far luck could have moved a figure, worked out game by game. Luck alone could put it anywhere from about 0.044 to 0.060. That does not cover the doubts below.</li>
+                <li><span class="metric-name">Left out of this</span> &mdash; One-sided endings (the <a href="#garbage-time">site&rsquo;s rule</a>), the last 2 minutes of the 4th quarter, and attacks that start with 15 seconds or less left in a quarter, because teams then play and foul in another way. The counts for teams and coaches use every attack of the four quarters.</li>
+                <li><span class="metric-name">The step is where the rule changes</span> &mdash; From three fouls to four the step is +0.062 &plusmn;0.012 points. From none to one it is +0.005 &plusmn;0.011, from one to two &minus;0.001 &plusmn;0.011 and from two to three +0.008 &plusmn;0.011. We find no step below the limit, where the rule changes nothing, so the limit itself is the likely reason. Above the limit there is one more change, the drop from four fouls to five, under &ldquo;What weakens it&rdquo;.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">What weakens it</h4>
+            <ul>
+                <li><span class="metric-name">How good the teams are</span> &mdash; Allowing for how good both teams are, the figure is +0.045 &plusmn;0.008. Within one game, against the same defence, it is +0.041 &plusmn;0.009.</li>
+                <li><span class="metric-name">Within a single quarter</span> &mdash; Within a single quarter it is only +0.014 &plusmn;0.011. This comparison leans low: the attacks before the limit are the ones in which the fouls were made, and fouls bring points. We cannot say by how much.</li>
+                <li><span class="metric-name">After the fifth foul</span> &mdash; An attack is worth a little less again. From four fouls to five it is &minus;0.025 &plusmn;0.014. We do not know why.</li>
+                <li><span class="metric-name">What is not measured</span> &mdash; A foul can also stop a basket. That is not measured, so nothing here says that fouling is good or bad.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">The balance of a team</h4>
+            <ul>
+                <li><span class="metric-name">Balance</span> &mdash; Attacks a game against a team at the limit, less the attacks the team itself defends at the limit.</li>
+                <li><span class="metric-name">How big it is</span> &mdash; Nine team-seasons in ten lie between &minus;7.7 and +6.4 attacks a game: about 0.4 points a game lost and 0.3 gained. Points a game are the balance times the league&rsquo;s average worth of such an attack, not something measured for the team.</li>
+                <li><span class="metric-name">How far it repeats</span> &mdash; We measure this with a correlation: 1 means it repeats exactly and 0 means no link. Between the two halves of a season (every other game) the correlation is 0.59. Between one season and the next it is 0.48 (292 pairs of seasons).</li>
+                <li><span class="metric-name">Better teams</span> &mdash; They tend to have a better balance. The link with the point difference is moderate (correlation 0.41). That proves nothing: it does not show that the balance makes a team better.</li>
+                <li><span class="metric-name">Late fouls</span> &mdash; Fouling on purpose at the end does not make the ranking. Without the last 2 minutes of the 4th quarter the balances hardly change (correlation 0.99).</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Coaches</h4>
+            <p>
+                A coach&rsquo;s figure is the attacks a game a team coached by them defended at the limit, less the league&rsquo;s average that season. A season counts when the coach had at least 10 games at the club. Does the habit carry over? The two figures for the same club use every coach with 10 or more games at a club in a season. The one from club to club takes all 47 coaches with 10 or more games in a season at two or more clubs. The list on the page is shorter: the 25 with 100 or more such games at two or more clubs, by family name with luck ranges, not ranked. The correlations:
+            </p>
+            <ul>
+                <li><span class="metric-name">Same club, next season</span> &mdash; with the same coach: 0.62 (169 pairs of seasons); with a new coach: 0.21 (158 pairs).</li>
+                <li><span class="metric-name">Same coach, another club</span> &mdash; 0.37, luck range 0.10 to 0.53 (156 pairs of clubs).</li>
+            </ul>
+            <p>
+                A club that keeps its coach also keeps more of its players, so the 0.62 overstates the coach&rsquo;s part. The same coach at a new club is the fair test, and its range is wide.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Beyond chance</h4>
+            <p>
+                Each balance in the table has a luck range. &ldquo;Beyond chance&rdquo; can go to fewer teams than have a range clear of 0, because it allows for looking at all teams at once. In 2025-26, 9 of 20 teams had a range clear of 0, and 7 got the mark. There is no mark before a team has played 10 games.
             </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>

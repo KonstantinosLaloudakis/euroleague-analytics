@@ -151,6 +151,7 @@ function notesHtml() {
     timed > first ? esc(C.season(first) + ' to ' + C.season(timed - 1) + ', and a few later games, have no running game clock, so no seconds.') : '',
     'These possessions are counted from the play-by-play. The <a href="pace.html">Pace</a> page estimates them from box scores, so the two differ a little.',
     esc(P.stabilityText(ps.data.stability)),
+    'What a team&rsquo;s fifth foul of a quarter changes is on <a href="the-bonus.html">The Bonus</a>.',
     '<a href="about.html#possession-starts">How it works</a>',
   ];
   return '<div class="ps-notes">' + paragraphs.filter(Boolean).map(p => '<p>' + p + '</p>').join('') + '</div>';
