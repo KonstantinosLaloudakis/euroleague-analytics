@@ -226,3 +226,29 @@ test('a narrow chart has fewer seasons under it, so that they stay apart', async
   assert.deepEqual(avg.layout.xaxis.tickvals, every8.filter((_, i) => i % 2 === 0));
   assert.deepEqual(avg.layout.xaxis.ticktext, avg.layout.xaxis.tickvals);
 });
+
+const BUTTONS = ['older', 'shares', 'peak', 'skills', 'eras'];
+const shown = p => BUTTONS.filter(k => p.el('sc-' + k) && !p.el('sc-' + k).hidden);
+const section = (p, id) => p.body.split('id="' + id + '"')[1].split('</section>')[0];
+
+test('a button under every finding, those of the charts once the charts are drawn', async () => {
+  const d = data(), without = await load();
+  assert.deepEqual(shown(without), ['skills', 'eras']);
+  const p = await load({}, plotly().extra);
+  assert.deepEqual(shown(p), BUTTONS);
+  for (const key of BUTTONS) {
+    const html = section(p, 'pa-' + key);
+    assert.ok(html.includes('id="sc-' + key + '" aria-label="Download image: ' + esc(d.parts[key].title) + '"'), key);
+    assert.ok(html.trimEnd().endsWith('Download image</button>'), key);
+    assert.equal(p.el('sc-' + key).listeners.click.length, 1, key);
+  }
+});
+
+test('a finding that is missing has no button', async () => {
+  const d = data();
+  d.parts.older = null;
+  d.parts.eras = null;
+  const p = await load({ [FILE]: d }, plotly().extra);
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(shown(p), ['shares', 'peak', 'skills']);
+});

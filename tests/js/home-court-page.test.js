@@ -63,7 +63,7 @@ test('the two crowd charts are numbered, each saying what it counts', async () =
 test('the clubs are not a ranking: the file\'s order, no sorting, one colour', async () => {
   const d = data(), c = card((await load()).body, 'hc-clubs');
   assert.deepEqual([...c.matchAll(/clubs\.html\?team=([A-Z]+)"/g)].map(m => m[1]), d.clubs.map(x => x.c));
-  assert.ok(!/<button|<select|hc-gain|hc-loss|hc-best|hc-worst/.test(c));
+  assert.ok(!/<button|<select|hc-gain|hc-loss|hc-best|hc-worst/.test(c.replace(/<button[^>]*class="share-btn"[^>]*>[^<]*<\/button>/, '')));
   assert.equal(new Set([...c.matchAll(/class="(hc-dot[^"]*)"/g)].map(m => m[1])).size, 1);
 });
 
@@ -212,4 +212,29 @@ test('the figures on the page are those of the core', async () => {
   const d = data(), p = await load();
   for (const t of H.headTiles(d)) assert.ok(p.body.includes('>' + t.value + '<'), t.value);
   for (const r of H.clubRows(d)) assert.ok(p.body.includes('>' + r.text + '<'), r.text);
+});
+
+const BUTTONS = ['worth', 'sources', 'closed', 'crowds', 'abroad', 'clubs', 'attendance'];
+const shown = p => BUTTONS.filter(k => p.el('sc-' + k) && !p.el('sc-' + k).hidden);
+
+test('a button under every finding, those of the charts once the charts are drawn', async () => {
+  const d = data(), without = await load();
+  assert.deepEqual(shown(without), ['sources', 'closed', 'crowds', 'abroad', 'clubs']);
+  const p = await load({}, plotly().extra);
+  assert.deepEqual(shown(p), BUTTONS);
+  for (const key of BUTTONS) {
+    const id = key === 'attendance' ? key : 'hc-' + key;
+    assert.ok(card(p.body, id).includes('id="sc-' + key + '" aria-label="Download image: ' + esc(d.parts[key].title) + '"'), key);
+    assert.ok(card(p.body, id).trimEnd().endsWith('Download image</button>'), key);
+    assert.equal(p.el('sc-' + key).listeners.click.length, 1, key);
+  }
+});
+
+test('a finding that is missing has no button', async () => {
+  const d = data();
+  d.parts.closed = null;
+  d.parts.attendance = null;
+  const p = await load({ [FILE]: d }, plotly().extra);
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(shown(p), ['worth', 'sources', 'crowds', 'abroad', 'clubs']);
 });

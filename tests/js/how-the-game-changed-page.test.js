@@ -76,3 +76,29 @@ test('table cells are escaped and the season heads its row', async () => {
   assert.ok(p.body.includes('&lt;img src=y&gt;') && !p.body.includes('<img src=y'));
   assert.equal((p.body.match(/<th scope="row" class="sticky-col">/g) || []).length, d.rows.length);
 });
+
+const BUTTONS = ['threes', 'scoring', 'pace', 'shooting', 'line', 'assists', 'stars'];
+const shown = p => BUTTONS.filter(k => p.el('sc-' + k) && !p.el('sc-' + k).hidden);
+
+test('a button under every finding, once the charts are drawn', async () => {
+  const d = data(), without = await load();
+  assert.deepEqual(shown(without), []);
+  const p = await load({}, plotly().extra);
+  assert.deepEqual(shown(p), BUTTONS);
+  for (const key of BUTTONS) {
+    const html = p.body.split('aria-labelledby="gc-h-' + key + '"')[1].split('</section>')[0];
+    assert.ok(html.includes('id="sc-' + key + '" aria-label="Download image: ' + d.parts[key].title + '"'), key);
+    assert.ok(html.trimEnd().endsWith('Download image</button>'), key);
+    assert.equal(p.el('sc-' + key).listeners.click.length, 1, key);
+  }
+});
+
+test('a finding that is missing has no part and no button', async () => {
+  const d = data(), stub = plotly();
+  d.parts.shooting = null;
+  const p = await load({ [FILE]: d }, stub.extra);
+  assert.deepEqual(p.errors, []);
+  assert.ok(!p.body.includes('gc-h-shooting'));
+  assert.equal(stub.drawn.length, 6);
+  assert.deepEqual(shown(p), BUTTONS.filter(k => k !== 'shooting'));
+});

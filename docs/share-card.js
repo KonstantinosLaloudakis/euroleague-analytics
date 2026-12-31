@@ -453,8 +453,50 @@
     });
   }
 
+  // ---------- The findings of a story page ----------
+
+  /* The pictures of a page's findings, by key. parts = those of the page's data file; contents = [[key, fiba, content]] with
+     content() -> { plots } or { groups }, asked for only when the finding is there. A finding that the file does not have, or
+     with nothing to draw, has no picture. */
+  function findingCards(page, parts, contents) {
+    const cards = {};
+    for (const [key, fiba, content] of contents) {
+      const part = parts[key];
+      if (!part) continue;
+      const { plots, groups } = content();
+      const drawn = plots ? { plots } : { groups: groups.filter(g => g.rows.length) };
+      if (!(drawn.plots || drawn.groups).length) continue;
+      cards[key] = Object.assign({ page, title: part.title, text: part.text, note: part.card || part.note, fiba }, drawn);
+    }
+    return cards;
+  }
+
+  const findingId = key => 'sc-' + key;
+
+  /* The button of a finding's picture, '' without one. A picture of charts waits for the page's: hidden until showFindings. */
+  function findingButton(cards, key) {
+    const card = cards[key];
+    return card ? buttonHtml(findingId(key), card.title, !!card.plots) : '';
+  }
+
+  /* Once the page's HTML is written. `file` starts the name of each picture's file. */
+  function wireFindings(cards, file) {
+    for (const [key, card] of Object.entries(cards)) {
+      wire(document.getElementById(findingId(key)), async () => {
+        const canvas = document.createElement('canvas');
+        await drawFinding(canvas, card, { plotly: window.Plotly, updated: await updatedDay() });
+        return canvas;
+      }, fileName(file, key));
+    }
+  }
+
+  /* The charts are drawn: their pictures can be made. */
+  function showFindings(cards) {
+    for (const key of Object.keys(cards)) document.getElementById(findingId(key)).hidden = false;
+  }
+
   const api = { wrap, sourceText, updatedDay, roundRect, loadLogo, drawLogo, drawFinding,
-    careerModel, drawCareer, fileName, download, buttonHtml, wire };
+    careerModel, drawCareer, fileName, download, buttonHtml, wire, findingCards, findingButton, wireFindings, showFindings };
   if (typeof window !== 'undefined') window.ShareCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

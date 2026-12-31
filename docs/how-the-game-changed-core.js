@@ -1,5 +1,6 @@
-/* How the Game Changed: the charts, head tiles and table rows of docs/data/league_history.json (build_league_history.py).
-   No DOM, and no number worked out. Browser global GameChangedCore, after constants.js; also exported for Node. */
+/* How the Game Changed: the charts, head tiles, table rows and pictures of docs/data/league_history.json
+   (build_league_history.py). No DOM, and no number worked out. Browser global GameChangedCore, after constants.js (and
+   share-card.js for the pictures); also exported for Node. */
 (function () {
   'use strict';
 
@@ -210,7 +211,15 @@
       cells: COLUMNS.map(c => (c.field === 'gp' ? String(r.gp) : one(r[c.field]))) }));
   }
 
-  const api = { PARTS, COLUMNS, headTiles, chartSpec, tableRows, textWidth };
+  /* The picture of each finding (share-card.js), by its key: its charts, each as narrow as a phone's. */
+  function cards(data) {
+    const share = typeof module !== 'undefined' && module.exports ? require('./share-card.js') : window.ShareCard;
+    return share.findingCards('How the Game Changed', data.parts, PARTS.map(({ key, charts }) => [key, false, () => ({
+      plots: charts.map(c => ({ label: c.label, spec: (width, height) => chartSpec(data, c, { small: true, width, height }) })),
+    })]));
+  }
+
+  const api = { PARTS, COLUMNS, headTiles, chartSpec, tableRows, textWidth, cards };
   if (typeof window !== 'undefined') window.GameChangedCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

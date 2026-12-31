@@ -18,13 +18,13 @@ function tilesHtml(data) {
 const figureHtml = (c, text) => '<figure class="gc-figure" id="gc-fig-' + c.field + '" hidden><figcaption>' + esc(c.label) + '</figcaption>'
   + '<div class="gc-chart" id="gc-chart-' + c.field + '" role="img" aria-label="' + esc(c.label + '. ' + text) + '"></div></figure>';
 
-function partHtml({ key, charts }, part) {
+function partHtml({ key, charts }, part, cards) {
   const figures = charts.map(c => figureHtml(c, part.text)).join('');
   const more = key === 'pace' ? '<p class="gc-note">Teams and playoffs: <a href="pace.html">Pace</a></p>' : '';
   return '<section class="stat-card gc-card" aria-labelledby="gc-h-' + key + '"><h2 class="gc-title" id="gc-h-' + key + '">' + esc(part.title) + '</h2>'
     + '<p class="gc-text">' + esc(part.text) + '</p>'
     + (charts.length > 1 ? '<div class="gc-trio">' + figures + '</div>' : figures)
-    + (part.note ? '<p class="gc-note">' + esc(part.note) + '</p>' : '') + more + '</section>';
+    + (part.note ? '<p class="gc-note">' + esc(part.note) + '</p>' : '') + more + ShareCard.findingButton(cards, key) + '</section>';
 }
 
 function tableHtml(data) {
@@ -46,16 +46,19 @@ function tableHtml(data) {
 
 let drawnAt = '';
 
+/* The parts on the page: a finding that the file does not have has none. */
+const partsOf = data => G.PARTS.filter(p => data.parts[p.key]);
+
 /* What a redraw depends on: the screen class and the boxes the labels were placed in. */
-const boxes = () => String(narrow()) + G.PARTS.flatMap(p => p.charts).map(c => byId('gc-chart-' + c.field).clientWidth).join();
+const boxes = data => String(narrow()) + partsOf(data).flatMap(p => p.charts).map(c => byId('gc-chart-' + c.field).clientWidth).join();
 
 /* One of three charts side by side is as narrow as a phone's. */
 function drawCharts(data, plot) {
-  for (const part of G.PARTS) {
+  for (const part of partsOf(data)) {
     for (const c of part.charts) byId('gc-fig-' + c.field).hidden = false;   // shown first: a hidden box has no size
   }
-  drawnAt = boxes();
-  for (const part of G.PARTS) {
+  drawnAt = boxes(data);
+  for (const part of partsOf(data)) {
     for (const c of part.charts) {
       const el = byId('gc-chart-' + c.field);
       const spec = G.chartSpec(data, c, { small: narrow() || part.charts.length > 1,
@@ -67,11 +70,12 @@ function drawCharts(data, plot) {
 
 async function init() {
   const body = byId('gc-body');
-  let data;
+  let data, cards;
   try {
     [data] = await Promise.all([fetchJSON('data/league_history.json'), SeasonLinks.ready]);
+    cards = G.cards(data);
     body.innerHTML = '<p class="gc-lede">' + esc(data.lede) + '</p>' + tilesHtml(data)
-      + G.PARTS.map(p => partHtml(p, data.parts[p.key])).join('') + tableHtml(data);
+      + partsOf(data).map(p => partHtml(p, data.parts[p.key], cards)).join('') + tableHtml(data);
   } catch (e) {
     console.error('How the Game Changed failed to load:', e);
     body.innerHTML = ErrorState.loadFailed();
@@ -79,14 +83,16 @@ async function init() {
     return;
   }
   body.removeAttribute('aria-busy');
+  ShareCard.wireFindings(cards, 'how-the-game-changed');
   plotlyReady().then(Plotly => {
     if (!Plotly) return;
     drawCharts(data, Plotly.newPlot);
+    ShareCard.showFindings(cards);
     let wait;
     window.addEventListener('resize', () => {
       clearTimeout(wait);
       wait = setTimeout(() => {
-        if (boxes() !== drawnAt) drawCharts(data, Plotly.react);
+        if (boxes(data) !== drawnAt) drawCharts(data, Plotly.react);
       }, 150);
     });
   });

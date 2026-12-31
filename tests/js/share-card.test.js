@@ -633,3 +633,65 @@ test('drawCareer: the fonts are asked for the letters of the career', async t =>
   assert.ok(calls.some(c => c.font === '700 28px Inter'));
   assert.ok(calls.every(c => c.text.includes('Šarūnas Jasikevičius')));
 });
+
+const PARTS = { a: { title: 'A', text: 'Said A.', note: 'Long note.', card: 'Short note.' },
+  b: { title: 'B "quoted"', text: 'Said B.', note: 'Note B.' }, c: null, d: { title: 'D', text: 'Said D.', note: null } };
+const someRows = [{ label: 'Threes', text: '+0.9', share: 0.5 }];
+
+test('the cards of a page: the words of each finding, its short note first, and what is drawn', () => {
+  const plot = [{ label: 'Chart', spec: () => ({}) }];
+  const found = S.findingCards('Home Court', PARTS, [['a', true, () => ({ plots: plot })],
+    ['b', false, () => ({ groups: [{ label: 'G', rows: someRows }, { label: 'Empty', rows: [] }] })]]);
+  assert.deepStrictEqual(found, {
+    a: { page: 'Home Court', title: 'A', text: 'Said A.', note: 'Short note.', fiba: true, plots: plot },
+    b: { page: 'Home Court', title: 'B "quoted"', text: 'Said B.', note: 'Note B.', fiba: false,
+      groups: [{ label: 'G', rows: someRows }] },
+  });
+});
+
+test('a finding that is missing, or has nothing to draw, has no card', () => {
+  const never = () => { throw new Error('the figures of a missing finding were asked for'); };
+  const found = S.findingCards('Home Court', PARTS, [['c', false, never], ['e', false, never],
+    ['a', false, () => ({ plots: [] })], ['d', false, () => ({ groups: [{ label: 'G', rows: [] }] })]]);
+  assert.deepStrictEqual(found, {});
+});
+
+test('the button of a finding: named after it, hidden while it waits for its charts', () => {
+  const cards = { a: { title: 'A "a"', plots: [{}] }, b: { title: 'B', groups: [] } };
+  assert.strictEqual(S.findingButton(cards, 'a'), S.buttonHtml('sc-a', 'A "a"', true));
+  assert.strictEqual(S.findingButton(cards, 'b'), S.buttonHtml('sc-b', 'B', false));
+  assert.strictEqual(S.findingButton(cards, 'c'), '');
+});
+
+test('the buttons of a page: each saves its own picture, and those of charts show once drawn', async t => {
+  const files = [], buttons = {}, made = [];
+  const button = () => { const b = { hidden: true, addEventListener: (type, fn) => { b.click = fn; } }; return b; };
+  buttons['sc-rows'] = button(); buttons['sc-plots'] = button();
+  global.document = { getElementById: id => buttons[id], body: { appendChild() {} }, createElement: tag => {
+    if (tag === 'a') return { click() { files.push(this.download); }, remove() {} };
+    const m = mockCanvas();
+    made.push(m);
+    return Object.assign(m.canvas, { toBlob: done => done({}) });
+  } };
+  const { createObjectURL, revokeObjectURL } = URL;
+  Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} });
+  const plotly = mockPlotly();
+  global.window = { Plotly: plotly };
+  global.fetch = async () => ({ ok: true, json: async () => ({ updated: UPDATED }) });
+  const fetched = global.fetch;
+  t.after(() => { delete global.document; delete global.window; if (global.fetch === fetched) delete global.fetch;
+    Object.assign(URL, { createObjectURL, revokeObjectURL }); });
+  withImage(t);
+
+  const cards = { rows: card({ groups: [{ label: '', rows: someRows }] }), plots: card({ plots: plots(1) }) };
+  S.wireFindings(cards, 'home-court');
+  buttons['sc-rows'].hidden = false;
+  S.showFindings(cards);
+  assert.strictEqual(buttons['sc-plots'].hidden, false);
+
+  await buttons['sc-plots'].click();
+  await buttons['sc-rows'].click();
+  assert.deepStrictEqual(files, ['home-court-plots.png', 'home-court-rows.png']);
+  assert.strictEqual(plotly.calls.length, 1);
+  for (const m of made) assert.ok(m.texts().some(e => e.text === 'Data: euroleague.net and FIBA, 31 December 2026'));
+});

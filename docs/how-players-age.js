@@ -1,8 +1,8 @@
 'use strict';
 
-/* "How Players Age" page. Tiles, curves, bars and lists come from PlayersAgeCore (how-players-age-core.js), the trend charts
-   from GameChangedCore; titles and sentences from data/aging.json (build_aging.py). Text and tables are drawn first; the
-   charts follow when Plotly is there, and stay away when it is blocked. */
+/* "How Players Age" page. Tiles, charts, bars, lists and pictures come from PlayersAgeCore (how-players-age-core.js); titles
+   and sentences from data/aging.json (build_aging.py). Text and tables are drawn first; the charts follow when Plotly is
+   there, and stay away when it is blocked. */
 
 const A = PlayersAgeCore;
 const esc = s => PlayerNames.escape(s);
@@ -32,31 +32,14 @@ function tilesHtml(data) {
 
 /* ── Charts ── */
 
-/* The charts of each part. A trend chart is drawn from the rows that have its field, a curve from data.curves. */
-function chartsOf(data) {
-  const trend = (field, label, unit) => {
-    const rows = data.rows.filter(r => r[field] !== undefined);
-    return rows.length ? { id: field, label, unit: unit || '', rows } : null;
-  };
-  const ten = data.rows.find(r => r.ten !== undefined);
-  const curve = (key, label) => ({ id: key, label, curve: true });
-  return {
-    older: [trend('avg', 'Average age, all clubs'), ten && trend('ten', 'Average age of the ' + data.ten.length
-      + ' clubs that played every season since ' + seasonLabel(ten.s))].filter(Boolean),
-    shares: [trend('u24', 'Minutes of players up to 24, %', '%'), trend('o30', 'Minutes of players 30 and over, %', '%')].filter(Boolean),
-    peak: [curve('min', 'Minutes a game, since ' + seasonLabel(data.first)),
-      curve('pts', 'Points per minute, % of the league’s, since ' + seasonLabel(data.first)),
-      curve('impact', 'Impact per 100 possessions, since ' + seasonLabel(FIRST_PBP_SEASON))],
-  };
-}
-
 const figureHtml = c => '<figure class="pa-figure" id="pa-fig-' + c.id + '" hidden><figcaption>' + esc(c.label) + '</figcaption>'
   + '<div class="pa-chart" id="pa-chart-' + c.id + '" role="img" aria-label="' + esc(c.alt) + '"></div></figure>';
 
-/* A finding: its title and sentence from the file, then what the page draws for it. */
-function partHtml(data, key, inner) {
+/* A finding: its title and sentence from the file, then what the page draws for it and the button of its picture. */
+function partHtml(data, key, inner, cards) {
   const part = data.parts[key] || {};
-  return card('pa-' + key, part.title, (part.text ? '<p class="pa-text">' + esc(part.text) + '</p>' : '') + inner + note(part.note));
+  return card('pa-' + key, part.title, (part.text ? '<p class="pa-text">' + esc(part.text) + '</p>' : '') + inner + note(part.note)
+    + ShareCard.findingButton(cards, key));
 }
 
 function chartsHtml(data, key, charts) {
@@ -77,7 +60,7 @@ const changesCaption = caption => '<p class="pa-caption">' + esc(caption) + ' &p
 
 /* The periods: two groups of bars, each with its own scale. */
 const erasHtml = data => changesCaption('From 27 to 33, period by period.')
-  + [['eraMin', 'Change in minutes a game'], ['eras', 'Change in points per minute']]
+  + A.ERA_GROUPS
     .map(([kind, label]) => '<p class="pa-group">' + label + '</p>' + bars(data, kind)).join('');
 
 /* ── Youngest and oldest ── */
@@ -146,14 +129,15 @@ function creditHtml(data) {
 
 /* ── The page ── */
 
-function pageHtml(data, charts) {
+function pageHtml(data, charts, cards) {
+  const part = (key, inner) => partHtml(data, key, inner, cards);
   return (data.lede ? '<p class="pa-lede">' + esc(data.lede) + '</p>' : '') + tilesHtml(data)
-    + partHtml(data, 'older', chartsHtml(data, 'older', charts.older))
-    + partHtml(data, 'shares', chartsHtml(data, 'shares', charts.shares))
-    + partHtml(data, 'peak', chartsHtml(data, 'peak', charts.peak)
+    + part('older', chartsHtml(data, 'older', charts.older))
+    + part('shares', chartsHtml(data, 'shares', charts.shares))
+    + part('peak', chartsHtml(data, 'peak', charts.peak)
       + '<p class="pa-note" id="pa-curve-note" hidden>Each line is the difference from age 27. The band is the range that luck alone gives. How big the rise at the youngest ages is depends on the method.</p>')
-    + partHtml(data, 'skills', changesCaption('Change per minute from 27 to 33, against the league of each season.') + bars(data, 'skills'))
-    + (data.parts.eras ? partHtml(data, 'eras', erasHtml(data)) : '')
+    + part('skills', changesCaption('Change per minute from 27 to 33, against the league of each season.') + bars(data, 'skills'))
+    + (data.parts.eras ? part('eras', erasHtml(data)) : '')
     + recordsHtml(data) + scorersHtml(data) + clubsHtml(data) + seasonsHtml(data)
     + '<p class="pa-more"><a href="about.html#how-players-age">How it works</a></p>' + creditHtml(data);
 }
@@ -173,16 +157,6 @@ function listen(data) {
 
 let drawnAt = '';
 
-const PHONE_BOX = 296;   // the width of a chart on a phone
-const TICK_ROOM = 64;    // pixels a season's name needs under a chart
-
-/* GameChangedCore's ticks are made for fewer seasons than go back to FIBA's: on a narrow box every second one. */
-function thinTicks(axis, width) {
-  if (width / axis.tickvals.length >= TICK_ROOM) return;
-  axis.tickvals = axis.tickvals.filter((_, i) => i % 2 === 0);
-  axis.ticktext = axis.tickvals;
-}
-
 /* What a redraw depends on: the screen class and the boxes of the charts. */
 const boxes = all => String(narrow()) + all.map(c => byId('pa-chart-' + c.id).clientWidth).join();
 
@@ -196,9 +170,7 @@ function drawCharts(data, charts, plot) {
       const el = byId('pa-chart-' + c.id);
       const small = narrow() || group.length > 1;
       const spec = c.curve ? A.curveSpec(data, c.id, { small })
-        : GameChangedCore.chartSpec({ rows: c.rows, current: data.current }, { field: c.id, label: c.label, unit: c.unit },
-          { small, width: el.clientWidth || undefined, height: el.clientHeight || undefined });
-      if (!c.curve) thinTicks(spec.layout.xaxis, el.clientWidth || PHONE_BOX);
+        : A.trendSpec(data, c, { small, width: el.clientWidth || undefined, height: el.clientHeight || undefined });
       plot(el, spec.data, spec.layout, PLOTLY_CONFIG);
     }
   }
@@ -206,11 +178,12 @@ function drawCharts(data, charts, plot) {
 
 async function init() {
   const body = byId('pa-body');
-  let data, charts;
+  let data, charts, cards;
   try {
     [data] = await Promise.all([fetchJSON('data/aging.json'), SeasonLinks.ready, ClubLinks.ready, PlayerLinks.ready]);
-    charts = chartsOf(data);
-    body.innerHTML = pageHtml(data, charts);
+    charts = A.chartsOf(data);
+    cards = A.cards(data);
+    body.innerHTML = pageHtml(data, charts, cards);
   } catch (e) {
     console.error('How Players Age failed to load:', e);
     body.innerHTML = ErrorState.loadFailed();
@@ -220,6 +193,7 @@ async function init() {
   body.removeAttribute('aria-busy');
   byId('pa-since').textContent = ' since ' + seasonLabel(data.first);
   listen(data);
+  ShareCard.wireFindings(cards, 'how-players-age');
   /* The lists are drawn after the browser looked for the address's #records. */
   const toRecords = location.hash === '#records';
   if (toRecords) byId('records').scrollIntoView();
@@ -227,6 +201,7 @@ async function init() {
   plotlyReady().then(Plotly => {
     if (!Plotly) return;
     drawCharts(data, charts, Plotly.newPlot);
+    ShareCard.showFindings(cards);
     if (toRecords && window.scrollY === at) byId('records').scrollIntoView();   // the charts above took room
     let wait;
     window.addEventListener('resize', () => {

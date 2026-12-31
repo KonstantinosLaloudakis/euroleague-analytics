@@ -377,5 +377,5 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_FIBA_SEASON, isFiba, lacksPir, FIBA_MARK, hasFibaSeason, totalsNote, gameTotalsNote, fibaCredit, firstDataSeason, FIBA_TOTALS_NOTE,
         FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
         SUPRO, isSupro, seasonId, seasonName, SIENA_NOTE, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
-        withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT, overtimeText, NEUTRAL_NOTE };
+        withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT, overtimeText, NEUTRAL_NOTE, TEAM_NAMES };
 }

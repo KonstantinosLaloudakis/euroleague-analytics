@@ -1,6 +1,6 @@
 'use strict';
 
-/* "Home Court" page. Tiles, rows and charts come from HomeCourtCore (home-court-core.js); titles and sentences from
+/* "Home Court" page. Tiles, rows, charts and pictures come from HomeCourtCore (home-court-core.js); titles and sentences from
    data/home_court.json (build_home_court.py). Text, rows and tables are drawn first; the two charts by season follow
    when Plotly is there, and stay away when it is blocked. */
 
@@ -33,11 +33,12 @@ function table(cls, head, rows) {
       + cells.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 }
 
-/* A finding: its title and sentence from the file, then what the page draws for it. No finding, no part. */
-function partHtml(part, id, inner) {
+/* A finding: its title and sentence from the file, then what the page draws for it and the button of its picture. No
+   finding, no part. */
+function partHtml(part, id, inner, button) {
   if (!part) return '';
   return '<section class="stat-card hc-card" id="' + id + '" aria-labelledby="h-' + id + '"><h2 class="hc-title" id="h-' + id + '">'
-    + said(part.title) + '</h2><p class="hc-text">' + said(part.text) + '</p>' + inner + note(part.note) + '</section>';
+    + said(part.title) + '</h2><p class="hc-text">' + said(part.text) + '</p>' + inner + note(part.note) + button + '</section>';
 }
 
 function tilesHtml(data) {
@@ -66,8 +67,8 @@ const figureHtml = (id, label, alt) => '<figure class="hc-figure" id="hc-fig-' +
 function sourcesHtml(data) {
   const s = H.sourceRows(data);
   const bars = rows => list('hc-bars', rows.map(r => row(esc(r.label), bar(r.share), r.text)));
-  return duo(column('Points a game more than the visitors', bars(s.points)),
-    s.quarters.length ? column('By quarter', bars(s.quarters)) : '') + caption(LUCK);
+  return duo(column(H.SOURCE_LABELS.points, bars(s.points)),
+    s.quarters.length ? column(H.SOURCE_LABELS.quarters, bars(s.quarters)) : '') + caption(LUCK);
 }
 
 function closedHtml(data) {
@@ -101,7 +102,7 @@ function clubsHtml(data) {
 }
 
 function attendanceHtml(data) {
-  let html = figureHtml('crowd', 'Average crowd by season. A gap = not known.', data.parts.attendance.text);
+  let html = figureHtml('crowd', H.CROWD_LABEL, data.parts.attendance.text);
   if (data.crowds) {
     const now = data.crowds.s === data.current;
     html += '<h3 class="hc-h3">' + (now ? 'This season’s clubs' : 'Clubs in ' + said(seasonLabel(data.crowds.s))) + '</h3>'
@@ -142,16 +143,17 @@ function creditHtml(data) {
 
 /* ── The page ── */
 
-function pageHtml(data) {
+function pageHtml(data, cards) {
   const p = data.parts;
+  const part = (key, inner, id = 'hc-' + key) => partHtml(p[key], id, p[key] ? inner() : '', ShareCard.findingButton(cards, key));
   return (data.lede ? '<p class="hc-lede">' + said(data.lede) + '</p>' : '') + tilesHtml(data)
-    + partHtml(p.worth, 'hc-worth', p.worth ? figureHtml('edge', 'Points a game more than the visitors, by season. The thin line through a dot shows how far luck could have moved the figure.', p.worth.text) : '')
-    + partHtml(p.sources, 'hc-sources', p.sources ? sourcesHtml(data) : '')
-    + partHtml(p.closed, 'hc-closed', p.closed ? closedHtml(data) : '')
-    + partHtml(p.crowds, 'hc-crowds', p.crowds ? crowdsHtml(data) : '')
-    + partHtml(p.abroad, 'hc-abroad', p.abroad ? abroadHtml(data) : '')
-    + partHtml(p.clubs, 'hc-clubs', p.clubs ? clubsHtml(data) : '')
-    + partHtml(p.attendance, 'attendance', p.attendance ? attendanceHtml(data) : '')
+    + part('worth', () => figureHtml('edge', H.EDGE_LABEL + '. The thin line through a dot shows how far luck could have moved the figure.', p.worth.text))
+    + part('sources', () => sourcesHtml(data))
+    + part('closed', () => closedHtml(data))
+    + part('crowds', () => crowdsHtml(data))
+    + part('abroad', () => abroadHtml(data))
+    + part('clubs', () => clubsHtml(data))
+    + part('attendance', () => attendanceHtml(data), 'attendance')
     + seasonsHtml(data)
     + '<p class="hc-more"><a href="about.html#home-court">How it works</a></p>' + creditHtml(data);
 }
@@ -175,10 +177,11 @@ function drawCharts(data, plot) {
 
 async function init() {
   const body = byId('hc-body');
-  let data;
+  let data, cards;
   try {
     [data] = await Promise.all([fetchJSON('data/home_court.json'), SeasonLinks.ready, ClubLinks.ready]);
-    body.innerHTML = pageHtml(data);
+    cards = H.cards(data);
+    body.innerHTML = pageHtml(data, cards);
   } catch (e) {
     console.error('Home Court failed to load:', e);
     body.innerHTML = ErrorState.loadFailed();
@@ -186,6 +189,7 @@ async function init() {
     return;
   }
   body.removeAttribute('aria-busy');
+  ShareCard.wireFindings(cards, 'home-court');
   byId('hc-since').innerHTML = ' since ' + said(seasonLabel(data.first));
   /* The parts are drawn after the browser looked for the address's #attendance. */
   const target = location.hash ? byId(location.hash.slice(1)) : null;
@@ -194,6 +198,7 @@ async function init() {
   plotlyReady().then(Plotly => {
     if (!Plotly) return;
     drawCharts(data, Plotly.newPlot);
+    ShareCard.showFindings(cards);
     if (target && window.scrollY === at) target.scrollIntoView();   // the chart above took room
     let wait;
     window.addEventListener('resize', () => {

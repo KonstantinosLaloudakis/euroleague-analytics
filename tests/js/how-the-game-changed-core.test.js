@@ -226,3 +226,21 @@ test('table rows of the real file: 18 columns with the season, nothing missing',
     assert.ok(r.cells.every(c => /^\d+(\.\d)?$/.test(c)), r.cells.join());
   }
 });
+
+test('the pictures: a card a finding, with the page\'s words and charts, never FIBA\'s', () => {
+  const found = G.cards(real);
+  assert.deepEqual(Object.keys(found), ['threes', 'scoring', 'pace', 'shooting', 'line', 'assists', 'stars']);
+  for (const { key, charts } of G.PARTS) {
+    const card = found[key], part = real.parts[key];
+    assert.deepEqual([card.page, card.title, card.text, card.note, card.fiba],
+      ['How the Game Changed', part.title, part.text, part.card || part.note, false], key);
+    assert.deepEqual(card.plots.map(p => p.label), charts.map(c => c.label), key);
+    card.plots.forEach((plot, i) => assert.deepEqual(plot.spec(540, 300),
+      G.chartSpec(real, charts[i], { small: true, width: 540, height: 300 }), key));
+  }
+});
+
+test('a finding that is missing has no picture', () => {
+  const found = G.cards({ ...real, parts: { ...real.parts, pace: null, stars: undefined } });
+  assert.deepEqual(Object.keys(found), ['threes', 'scoring', 'shooting', 'line', 'assists']);
+});
