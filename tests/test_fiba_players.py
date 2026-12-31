@@ -192,9 +192,9 @@ def test_have_is_written_only_where_games_miss():
     assert (career['rpg'], career['fg2_pct'], career['pir'], career['bpg']) == (5.5, 75.0, None, None)
     for season in (FIRST_BOX_SEASON, FIRST_BOX_SEASON + 10):
         league = box_season_row(_frame([_row(season=season), _row(season=season, reb=None)]), season, {})
-        assert 'have' not in league and 'tot' not in league
+        assert 'have' not in league and league['tot']['ppg'] == 20
     supro = box_season_row(_frame(rows), OLD_SEASON, {}, comp='S')
-    assert 'have' not in supro and 'tot' not in supro
+    assert 'have' not in supro and supro['tot'] == row['tot']
 
 
 def test_a_total_is_the_sum_of_the_games_not_of_rounded_averages():

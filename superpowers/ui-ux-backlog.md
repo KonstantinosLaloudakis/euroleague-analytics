@@ -50,6 +50,8 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
+- **Exact career totals** (2026-12-31, `feat/exact-career-totals`): points, rebounds, assists and steals of a career are the sums of the
+  box scores, as in the game log, no longer average x games (up to 24 points off). About says how many early steals have no player.
 - **Home Court** (2026-12-31, published): a new page in the Teams menu, linked from Seasons, Clubs and How the
   Game Changed, with a section on About. Spec: `superpowers/specs/2026-12-31-home-court-design.md`.
 - **Comebacks on small phones, item 47** (2026-12-31): its tables take the narrower cell padding of Game Highs, so they fit their

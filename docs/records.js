@@ -123,7 +123,7 @@ function tabHtml(data, tabKey, minGp) {
         ${option(200, '200 GP')}
         ${option(0, 'No minimum')}
       </select>
-      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = Σ(stat × GP) &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
+      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = sums of the games &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
     </div>
     <div class="records-grid">
       ${renderCard(lists.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, pir ? [] : supro, pir ? pirNote : note)}
