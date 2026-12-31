@@ -1,6 +1,6 @@
 # Shareable cards
 
-Status: approved by the owner on 2026-12-31, including the three choices. Built, not published.
+Status: approved by the owner on 2026-12-31, including the three choices. Published on 2026-12-31.
 
 ## Why
 The owner posts the project on LinkedIn, and most visitors come from there. The site has findings worth posting, but the only

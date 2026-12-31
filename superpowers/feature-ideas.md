@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **Shareable cards** (2026-12-31, built, not published): "Download image" saves a picture of every player's career
+- **Shareable cards** (2026-12-31, published): "Download image" saves a picture of every player's career
   (Careers) and of each finding of How the Game Changed, How Players Age and Home Court, with its source and the day of
   the data. `docs/share-card.js`. Spec: `superpowers/specs/2026-12-31-share-cards-design.md`.
 - **Home Court** (2026-12-31, published): `home-court.html`, last in the Teams menu: what playing at home is
