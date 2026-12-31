@@ -36,6 +36,57 @@ test('the real files: every title and text, the parts in order, 20 teams', async
   assert.ok(!/undefined|NaN|>null</.test(p.body + p.el('tb-table').innerHTML));
 });
 
+test('"at the limit" is said of the team whose fouls they are', async () => {
+  const p = await load();
+  assert.ok(p.body.includes('A team is \u201cat the limit\u201d when it already has four or more fouls in the quarter as the other '
+    + 'team\u2019s attack starts.'));
+  assert.ok(p.body.includes('An attack is one team\u2019s turn with the ball; an offensive rebound keeps it going.'));
+});
+
+test('the balance comes first in the team table, and the order is said', async () => {
+  const p = await load('?season=2025'), html = p.el('tb-table').innerHTML;
+  const heads = [...html.matchAll(/<th scope="col">([^<]*)</g)].map(m => m[1]);
+  assert.deepEqual(heads, ['Team', 'Balance, \u00b1 luck range', 'About points a game', 'Attacks against a team at the limit, a game',
+    'Attacks defended at the limit, a game', 'Fouls a game', 'Games']);
+  const d = data(), file = json(teamFile(2025)), t = file.teams.OLY;
+  const oly = teamRows(p).find(r => r.includes('team=OLY'));
+  const cells = [...oly.matchAll(/<td>([\s\S]*?)<\/td>/g)].map(m => m[1].replace(/<span.*|<\/?b>/g, ''));
+  assert.deepEqual(cells, ['+' + t.net.toFixed(1), '+' + (t.net * d.limit.v).toFixed(1), t.e.toFixed(1), t.d.toFixed(1),
+    t.fouls.toFixed(1), String(t.g)]);
+  assert.ok(html.indexOf('Sorted by balance, highest first.') < html.indexOf('<table'));
+});
+
+test('a screen reader gets the luck ranges and the clubs\u2019 names', async () => {
+  const d = data(), p = await load();
+  const value = part(p.body, 'value');
+  for (const v of d.value) assert.ok(value.includes(v.pts.toFixed(2) + '<span class="tb-hidden"> \u00b1' + v.e.toFixed(2)), v.k);
+  const names = require('../../docs/constants.js').TEAM_NAMES, first = d.coaches[0].clubs[0];
+  assert.match(part(p.body, 'habit'), new RegExp('<a class="tb-club" href="clubs\\.html\\?team=' + first.c
+    + '"><abbr title="[^"]*" aria-hidden="true">' + first.c + '</abbr><span class="tb-hidden">' + esc(names[first.c]) + '</span> <span>'));
+});
+
+test('a change of season is said in a short line, not by reading the table', async () => {
+  const p = await load();
+  assert.ok(!/aria-live[^>]*id="tb-table"|id="tb-table"[^>]*aria-live/.test(p.body));
+  assert.match(p.body, /<p class="tb-hidden" id="tb-status" role="status">/);
+  await pick(p, 2016);
+  assert.equal(p.el('tb-status').textContent, 'Teams of ' + seasonLabel(2016) + ' shown.');
+  const q = await load('', { [teamFile(2014)]: null });
+  await pick(q, 2014);
+  assert.equal(q.el('tb-status').textContent, 'This season couldn\u2019t be loaded.');
+});
+
+test('the size of it: the nine in ten and the two extremes, or without them', async () => {
+  const d = data(), h = part((await load()).body, 'size');
+  assert.ok(h.includes('In nine of ten seasons a team\u2019s balance is worth between the two ends below.'));
+  assert.ok(h.includes('Highest and lowest of any season'));
+  assert.equal((h.match(/class="tb-row[ "]/g) || []).length, 5);
+  d.low = [];
+  const q = part((await load('', { [INDEX]: d })).body, 'size');
+  assert.ok(!q.includes('Highest and lowest of any season'));
+  assert.equal((q.match(/class="tb-row[ "]/g) || []).length, 3);
+});
+
 test('the newest season first in the picker, "so far" while it is open', async () => {
   const d = data(), p = await load();
   const options = [...p.body.matchAll(/<option value="(\d+)"( selected)?>([^<]*)</g)];

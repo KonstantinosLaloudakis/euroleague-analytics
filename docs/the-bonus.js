@@ -5,6 +5,7 @@
 
 const B = BonusCore;
 const DIR = 'data/team_fouls/';
+const FAILED = 'This season couldn’t be loaded.';
 const esc = s => PlayerNames.escape(s);
 const byId = id => document.getElementById(id);
 
@@ -12,8 +13,8 @@ const byId = id => document.getElementById(id);
 const tb = { data: null, season: null, files: new Map() };
 
 const RULE = 'Each team can commit four fouls in a quarter. From the fifth on, a foul on a player who is not shooting brings two free throws.';
-const WORDS = 'An attack is one team’s turn with the ball; an offensive rebound keeps it going. A team is “at the limit” in an '
-  + 'attack when the other side, the one defending, already has four or more fouls in the quarter as the attack starts.';
+const WORDS = 'An attack is one team’s turn with the ball; an offensive rebound keeps it going. A team is “at the limit” when it '
+  + 'already has four or more fouls in the quarter as the other team’s attack starts.';
 
 const whole = html => html.replace(/\b\d{4}-\d{2,4}\b/g, '<span class="tb-nowrap">$&</span>');
 const said = text => whole(esc(text));
@@ -22,8 +23,11 @@ const pct = x => (100 * x).toFixed(2) + '%';
 const at = (cls, left) => '<span class="' + cls + '" style="left:' + pct(left) + '"></span>';
 const yearSpan = () => seasonLabel(tb.data.span.from) + ' to ' + seasonLabel(tb.data.span.to);
 
-const row = (cls, label, track, text) => '<li class="tb-row' + cls + '"><span class="tb-label">' + label + '</span>'
-  + '<span class="tb-track" aria-hidden="true">' + track + '</span><span class="tb-value">' + esc(text) + '</span></li>';
+/* Text for a screen reader only: what the eye reads from the drawing. */
+const hidden = text => '<span class="tb-hidden">' + text + '</span>';
+const row = (cls, label, track, text, more) => '<li class="tb-row' + cls + '"><span class="tb-label">' + label + '</span>'
+  + '<span class="tb-track" aria-hidden="true">' + track + '</span><span class="tb-value">' + esc(text) + (more ? hidden(' ' + esc(more)) : '')
+  + '</span></li>';
 const bar = share => '<span class="tb-bar" style="width:' + pct(share) + '"></span>';
 const list = (cls, rows) => '<ul class="tb-rows ' + cls + '">' + rows.join('') + '</ul>';
 /* A line across a list, in words: what is under it is at the limit. */
@@ -42,7 +46,7 @@ function priceHtml(data) {
 function valueHtml(data) {
   const { min, max, step } = B.valueScale(data);
   const rows = B.valueRows(data).map(r => (r.marked ? divider('At the limit' + (step ? ': ' + step + ' points from three fouls to four' : '')) : '')
-    + row(r.k >= 4 ? ' tb-bonus' : '', esc(r.label), rangeMark(r), r.text));
+    + row(r.k >= 4 ? ' tb-bonus' : '', esc(r.label), rangeMark(r), r.text, r.range));
   return caption('Points an attack, by the fouls the defence has in the quarter when the attack starts. The line through a dot shows '
     + 'how far luck could have moved it. Late and one-sided stretches are left out. ' + yearSpan() + '.')
     + list('tb-value-rows', rows)
@@ -51,14 +55,21 @@ function valueHtml(data) {
 }
 
 function sizeHtml(data) {
+  const bars = rows => list('tb-size', rows.map(r => row('', esc(r.label), bar(r.share), r.text)));
+  const extremes = B.sizeExtremes(data, TEAM_NAMES);
   return caption('Points a team a game, ' + yearSpan() + '. A team’s balance is the attacks it gets against a team at the limit, less those '
-    + 'it defends at the limit. Nine team seasons in ten lie between the two ends below.')
-    + list('tb-size', B.sizeRows(data).map(r => row('', esc(r.label), bar(r.share), r.text)));
+    + 'it defends at the limit. In nine of ten seasons a team’s balance is worth between the two ends below.')
+    + bars(B.sizeRows(data))
+    + (extremes.length ? '<h3 class="tb-h3">' + esc(B.EXTREMES) + '</h3>' + bars(extremes) : '');
 }
 
-/* One link over the code and its figure, so that the two stay together and are easy to hit. */
-const clubChip = c => '<li>' + ClubLinks.link(c.c, undefined, '<abbr title="' + esc(TEAM_NAMES[c.c] || c.c) + '">' + esc(c.c) + '</abbr> <span>'
-  + esc(c.text) + '</span>', 'tb-club') + '</li>';
+/* One link over the code and its figure, so that the two stay together and are easy to hit. A screen reader gets the club's
+   name, not its code. */
+function clubChip(c) {
+  const name = esc(TEAM_NAMES[c.c] || c.c);
+  return '<li>' + ClubLinks.link(c.c, undefined, '<abbr title="' + name + '" aria-hidden="true">' + esc(c.c) + '</abbr>' + hidden(name)
+    + ' <span>' + esc(c.text) + '</span>', 'tb-club') + '</li>';
+}
 
 function habitHtml(data) {
   const most = B.coachScale(data);
@@ -89,14 +100,14 @@ const seasonText = s => seasonLabel(s) + (tb.data.open && s === tb.data.seasons[
 const chip = '<a class="tb-chip" href="about.html#the-bonus"><span>Beyond chance</span></a>';
 const clubName = (code, season) => ClubLinks.link(code, season, TeamLogos.html(code, { decorative: true }) + ' ' + TeamLogos.name(code));
 
-const HEAD = ['Team', 'Games', 'Fouls a game', 'Attacks defended at the limit, a game', 'Attacks against a team at the limit, a game',
-  'Balance, ± luck range', 'About points a game'];
+const HEAD = ['Team', 'Balance, ± luck range', 'About points a game', 'Attacks against a team at the limit, a game',
+  'Attacks defended at the limit, a game', 'Fouls a game', 'Games'];
 
 function tableHtml(file) {
   const rows = B.teamRows(file, tb.data.limit, TEAM_NAMES).map(r => '<tr><th scope="row" class="sticky-col">' + clubName(r.code, tb.season)
-    + (r.beyond ? chip : '') + '</th><td>' + r.g + '</td><td>' + r.fouls + '</td><td>' + r.d + '</td><td>' + r.e
-    + '</td><td><b>' + r.balance + '</b><span class="tb-sub">' + r.range + '</span></td><td>' + r.about + '</td></tr>').join('');
-  return '<h3 class="tb-h3">' + said(seasonText(tb.season)) + '</h3>'
+    + (r.beyond ? chip : '') + '</th><td><b>' + r.balance + '</b><span class="tb-sub">' + r.range + '</span></td><td>' + r.about
+    + '</td><td>' + r.e + '</td><td>' + r.d + '</td><td>' + r.fouls + '</td><td>' + r.g + '</td></tr>').join('');
+  return '<h3 class="tb-h3">' + said(seasonText(tb.season)) + '</h3><p class="tb-caption">Sorted by balance, highest first.</p>'
     + '<div class="scroll-x" tabindex="0" role="region" aria-label="Teams, ' + esc(seasonText(tb.season)) + '"><table class="standings-tbl tb-table" data-sticky-cols="1"><thead><tr>'
     + HEAD.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<p class="tb-note">Balance = attacks against a team at the limit less attacks defended at it. Above 0, a team’s opponents reached '
@@ -108,15 +119,23 @@ function tableHtml(file) {
 function drawTable() {
   const file = tb.files.get(tb.season);
   byId('tb-table').innerHTML = file ? tableHtml(file)
-    : '<p class="tb-state">' + (file === null ? 'This season couldn’t be loaded.' : 'Loading…') + '</p>';
+    : '<p class="tb-state">' + (file === null ? FAILED : 'Loading…') + '</p>';
 }
 
+/* What a screen reader hears after a change of season, instead of the whole table. */
+const announce = () => {
+  byId('tb-status').textContent = tb.files.get(tb.season) ? 'Teams of ' + seasonText(tb.season) + ' shown.' : FAILED;
+};
+
 /* A failed season is asked for again when it is picked again. */
-async function showSeason(season) {
+async function showSeason(season, say) {
   tb.season = season;
   if (tb.files.get(season) === null) tb.files.delete(season);
   drawTable();
-  if (tb.files.has(season)) return;
+  if (tb.files.has(season)) {
+    if (say) announce();
+    return;
+  }
   let file = null;
   try {
     file = await fetchJSON(DIR + season + '.json');
@@ -124,7 +143,9 @@ async function showSeason(season) {
     console.error('The Bonus: season ' + season + ' failed to load:', e);
   }
   tb.files.set(season, file);
-  if (tb.season === season) drawTable();   // unless another season was picked meanwhile
+  if (tb.season !== season) return;   // another season was picked meanwhile
+  drawTable();
+  if (say) announce();
 }
 
 function extremes(title, rows) {
@@ -138,7 +159,7 @@ function teamsHtml(data) {
   const since = ' since ' + seasonLabel(data.span.from);
   return '<section class="stat-card tb-card" id="teams" aria-labelledby="h-teams"><h2 class="tb-title" id="h-teams">The teams</h2>'
     + '<div class="tb-pick"><label for="tb-season">Season</label><select id="tb-season">' + options + '</select></div>'
-    + '<div id="tb-table" aria-live="polite"></div>'
+    + '<p class="tb-hidden" id="tb-status" role="status"></p><div id="tb-table"></div>'
     + '<div class="tb-duo">' + extremes('Five highest balances' + since, data.high) + extremes('Five lowest balances' + since, data.low)
     + '</div>' + caption('Finished seasons only.') + '</section>';
 }
@@ -174,7 +195,7 @@ async function init() {
   byId('tb-season').addEventListener('change', () => {
     const season = Number(byId('tb-season').value);
     history.replaceState(null, '', 'the-bonus.html?season=' + season + location.hash);
-    showSeason(season);
+    showSeason(season, true);
   });
   await showSeason(tb.season);
   body.removeAttribute('aria-busy');

@@ -315,8 +315,9 @@ def test_size():
     found = part('size')
     assert found['title'] == 'It decides little'
     assert found['text'] == (
-        'Teams make about 7 free throws a game after these fouls, but many of those attacks would have scored anyway. '
-        'For nine in ten teams the whole difference is between 0.4 points a game lost and 0.3 gained.')
+        'Teams make about 7 free throws a game after the other team’s fifth and later fouls of a quarter, but many of '
+        'those attacks would have scored anyway. For nine in ten teams, reaching the limit more or less often than the '
+        'opponent is worth between 0.4 points a game lost and 0.3 gained.')
     assert found['note'].startswith('A balance is a habit, not a mistake')
 
 
@@ -324,7 +325,8 @@ def test_size():
 def test_size_when_it_is_large(spread):
     found = part('size', lambda f: f.update(spread=spread))
     assert found['title'] == 'What the balance is worth'
-    assert 'whole difference' not in found['text']
+    assert 'is worth between 0' not in found['text'] and 'scored anyway' not in found['text']
+    assert 'after the other team’s fifth and later fouls of a quarter' in found['text']
 
 
 def test_habit():
@@ -353,6 +355,12 @@ def test_habit_without_a_link():
     found = part('habit', lambda f: f['carry']['club'].update(lo=-.05))
     assert found['title'] == 'Coaches and team fouls'
     assert found['text'] == 'Over 47 coaches we find no clear link between one club and the next.'
+
+
+def test_the_pictures_say_what_their_figures_are():
+    habit, value = part('habit')['card'], part('value')['card']
+    assert habit.startswith('At the limit = four or more fouls in the quarter. ')
+    assert 'lines show the luck range.' in habit and 'Lines show the luck range.' in value
 
 
 def test_the_lede():

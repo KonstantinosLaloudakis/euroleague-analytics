@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { json } = require('./page-harness.js');
-const { TEAM_NAMES } = require('../../docs/constants.js');
+const { seasonLabel, TEAM_NAMES } = require('../../docs/constants.js');
 const B = require('../../docs/the-bonus-core.js');
 
 const data = () => json('team_fouls/index.json');
@@ -35,14 +35,31 @@ test('the eight points: four fouls marked and every range inside the scale', () 
   assert.ok(min > 0 && min < Math.min(...d.value.map(v => v.pts - v.e)) && max > Math.max(...d.value.map(v => v.pts + v.e)));
   for (const r of rows) assert.ok(r.from >= 0 && r.from <= r.dot && r.dot <= r.to && r.to <= 1, r.label);
   assert.equal(rows[4].text, d.value[4].pts.toFixed(2));
+  assert.equal(rows[4].range, '\u00b1' + d.value[4].e.toFixed(2));
   assert.equal(step, '+' + d.steps[3].v.toFixed(2));
 });
 
 test('the three sizes are points a game on one scale', () => {
   const d = data(), rows = B.sizeRows(d);
   assert.deepEqual(rows.map(r => r.text), [d.line.toFixed(1), B.aboutPoints(d.spread.hi, d.limit), B.aboutPoints(d.spread.lo, d.limit)]);
+  assert.equal(rows[0].label, 'Free throws made after fifth and later fouls');
   assert.equal(rows[0].share, 1);
   assert.equal(rows[2].share, Math.abs(d.spread.lo * d.limit.v) / d.line);
+});
+
+test('the highest and lowest of any season, as points on the same scale', () => {
+  const d = data(), rows = B.sizeExtremes(d, TEAM_NAMES);
+  assert.deepEqual(rows.map(r => r.text), [B.aboutPoints(d.high[0].net, d.limit), B.aboutPoints(d.low[0].net, d.limit)]);
+  for (const [i, x] of [d.high[0], d.low[0]].entries()) {
+    assert.ok(rows[i].label.includes(TEAM_NAMES[x.c] || x.c) && rows[i].label.includes(seasonLabel(x.s)), rows[i].label);
+    assert.equal(rows[i].share, Math.abs(x.net * d.limit.v) / d.line);
+  }
+  assert.equal(B.cards(d).size.groups.length, 2);
+  for (const key of ['high', 'low']) {
+    const none = Object.assign(data(), { [key]: [] });
+    assert.deepEqual(B.sizeExtremes(none, TEAM_NAMES), []);
+    assert.equal(B.cards(none).size.groups.length, 1);
+  }
 });
 
 test('the coaches keep the file\'s order, their clubs on the same scale', () => {
@@ -81,17 +98,18 @@ test('four pictures with rows, every note at most 185 characters', () => {
   /* the fifth foul is said in words, not only shown by colour */
   assert.match(cards.price.groups[1].label, /fifth/i);
   assert.match(cards.value.groups[1].label, /limit/i);
+  assert.match(cards.value.groups[0].label, /scale 1\.05 to 1\.20, not from 0/);
 });
 
 test('a habit picture without room shows the coaches with more clubs and says so', () => {
   const d = data(), all = B.cards(d).habit.groups[0].rows;
   assert.equal(all.length, d.coaches.length);
-  assert.ok(!B.cards(d).habit.note.includes('clubs or more'));
+  assert.ok(!B.cards(d).habit.note.includes('clubs only'));
   const two = d.coaches.filter(c => c.clubs.length === 2);
   while (d.coaches.length <= 26) d.coaches = d.coaches.concat(two);
   const fewer = B.cards(d).habit;
   assert.equal(fewer.groups[0].rows.length, d.coaches.filter(c => c.clubs.length >= 3).length);
-  assert.ok(fewer.note.startsWith('Coaches with 3 clubs or more. '), fewer.note);
+  assert.ok(fewer.note.startsWith('3 or more clubs only. '), fewer.note);
   assert.ok(notes({ fewer }).every(n => n.length <= 185), fewer.note);
 });
 

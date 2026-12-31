@@ -357,7 +357,7 @@ def _value_part(f):
         return None
     note = (f"Compared in the same season, quarter and minute, the step is {_signed(at['v'], 2)} ±{at['e']:.2f} "
             'points.')
-    card = (f"Points an attack by the other team’s fouls at its start, {_seasons(f)}. Lines show luck. Three to four "
+    card = (f"Points an attack by the other team’s fouls at its start, {_seasons(f)}. Lines show the luck range. Three to four "
             f"adds {_signed(at['v'], 2)} ±{at['e']:.2f} in the same season and minute.")
     text = (f'An attack against a team with four fouls brings {pts[LIMIT]:.2f} points, against {pts[LIMIT - 1]:.2f} with '
             'three.')
@@ -379,15 +379,17 @@ def _size(f):
     if not spread or not limit or limit['v'] is None or f['line'] is None:
         return None
     lo, hi = spread['lo'] * limit['v'], spread['hi'] * limit['v']
-    start = f"Teams make about {_whole(f['line'])} free throws a game after these fouls"
+    start = (f"Teams make about {_whole(f['line'])} free throws a game after the other team’s fifth and later fouls of a "
+             'quarter')
     note = 'A balance is a habit, not a mistake: a foul can also stop a basket, and this page does not measure that.'
     card = (f'Points a game, {_seasons(f)}. The ends are those of nine teams in ten. A foul can also stop a basket: that '
             'is not measured.')
     if not _small(f):
         return _part('What the balance is worth', f'{start}. For nine in ten teams the balance is worth between '
                      f'{_signed(lo, 1)} and {_signed(hi, 1)} points a game.', note, card)
-    return _part('It decides little', f'{start}, but many of those attacks would have scored anyway. For nine in ten teams '
-                 f'the whole difference is between {abs(lo):.1f} points a game lost and {hi:.1f} gained.', note, card)
+    return _part('It decides little', f'{start}, but many of those attacks would have scored anyway. For nine in ten teams, '
+                 'reaching the limit more or less often than the opponent is worth between '
+                 f'{abs(lo):.1f} points a game lost and {hi:.1f} gained.', note, card)
 
 
 def _most(coaches, sign):
@@ -410,8 +412,8 @@ def _habit(f):
     if not club or club['r'] is None or club['lo'] is None:
         return None
     note = 'Clubs that keep a coach also keep players, so only the same coach at another club is a fair test.'
-    card = (f'Attacks a game defended at the limit, against the league’s average, {_seasons(f)}. By family name; lines '
-            'show luck.')
+    card = (f'At the limit = four or more fouls in the quarter. Attacks a game against the league’s average, {_seasons(f)}, '
+            'by family name; lines show the luck range.')
     over = f"Over {club['coaches']} coaches"
     if club['lo'] <= 0:
         return _part('Coaches and team fouls', f'{over} we find no clear link between one club and the next.', note, card)
