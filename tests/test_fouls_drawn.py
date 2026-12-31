@@ -51,6 +51,13 @@ def test_a_trip_belongs_to_one_foul():
     assert ft(rv('00:09'), ('CM', 'BBB', 'B1', '00:04'), rv('00:04'), shot('00:04'), shot('00:04')) == 1
 
 
+def test_what_ends_a_trip():
+    rv, shot = ('RV', 'AAA', 'A1', '05:00'), ('FTM', 'AAA', 'A1', '05:00')
+    live = ('O', 'AAA', 'A2', '05:00')
+    assert fd.game_kinds(plays(rv, rv, shot, live, shot))['A1'][1] == 2
+    assert fd.game_kinds(plays(rv, shot, rv, shot))['A1'][1] == 2
+
+
 def test_where_the_search_for_a_trips_foul_stops():
     def kinds(*rows):
         return fd.game_kinds(plays(*rows))['A1'][1]
@@ -245,6 +252,24 @@ def test_the_fixed_figures():
     json.dumps(f, allow_nan=False)
 
 
+def test_the_top_five_and_those_listed_again():
+    later = {'A1': (12, 9), 'B1': (7, 6), 'C1': (6, 5), 'D1': (4, 3), 'F1': (3, 1), 'G1': (5, 4), 'H1': (2, 2)}
+    seasons = [season_of(2015, PLAYERS), season_of(2016, later)]
+    then, after = (s['league']['fd'] for s in seasons)
+    assert then != after
+    top = fitted(seasons)['top']
+    # the five highest of 2015 are A1, B1, C1, D1 and G1 (E1 and F1 draw one); D1, C1, B1, A1, G1 are all listed again
+    assert (top['n'], top['of']) == (5, 5)
+    del later['C1']
+    seasons[1] = season_of(2016, later)
+    after = seasons[1]['league']['fd']
+    top = fitted(seasons)['top']
+    assert (top['n'], top['of']) == (4, 5)
+    assert top['now'] == pytest.approx(np.mean([8, 5, 2, 2]) - then, abs=0.006)
+    assert top['next'] == pytest.approx(np.mean([12, 7, 4, 5]) - after, abs=0.006)
+    assert top['above'] == sum(v > after for v in (12, 7, 4, 5))
+
+
 def test_a_new_club_and_enough_threes():
     first = season_of(2015, PLAYERS)
     second = season_of(2016, PLAYERS)
@@ -270,8 +295,8 @@ FIXED = {'kinds': {'ft': 0.452, 'off': 0.071, 'other': 0.477}, 'fit': {'r2': 0.3
 
 def test_findings_say_only_what_holds():
     assert fd.findings(FIXED) == {
-        'lasts': 'Drawing fouls lasts. The five highest of each season were 4.4 fouls per 40 minutes above the league. '
-                 'Those listed again the next season were still 3.2 above.',
+        'lasts': 'Drawing fouls lasts. Of the five highest of each season, those listed again the next season had been '
+                 '4.4 fouls per 40 minutes above the league and were still 3.2 above.',
         'role': 'Role explains only part of it. How much a player shoots, passes, loses the ball and rebounds in attack '
                 'accounts for about 38% of the differences between players.',
         'kinds': 'About 45% of these fouls bring him free throws and 7% are offensive fouls by the opponent. The rest '

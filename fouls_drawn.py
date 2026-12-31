@@ -262,9 +262,9 @@ def findings(fixed):
     out = {}
     top, fit, kinds = fixed.get('top'), fixed.get('fit'), fixed.get('kinds')
     if top and top['n'] and top['next'] >= NEXT_SHARE * top['now'] and top['above'] >= ABOVE_SHARE * top['n']:
-        out['lasts'] = ('Drawing fouls lasts. The five highest of each season were '
-                        f"{top['now']:.1f} fouls per 40 minutes above the league. Those listed again the next season "
-                        f"were still {top['next']:.1f} above.")
+        out['lasts'] = ('Drawing fouls lasts. Of the five highest of each season, those listed again the next season '
+                        f"had been {top['now']:.1f} fouls per 40 minutes above the league and were still "
+                        f"{top['next']:.1f} above.")
     if fit and R2_RANGE[0] <= fit['r2'] <= R2_RANGE[1]:
         out['role'] = ('Role explains only part of it. How much a player shoots, passes, loses the ball and rebounds in '
                        f"attack accounts for about {round(100 * fit['r2'])}% of the differences between players.")
