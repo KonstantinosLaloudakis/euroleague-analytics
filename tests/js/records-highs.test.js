@@ -327,3 +327,13 @@ test('teams: the switches look like the Finder\'s and are tall enough for a thum
     assert.match(phone, new RegExp(sel.replace(/\./g, '\\.') + '[^{}]*\\{[^}]*min-height: 44px'), sel);
   }
 });
+
+test('a comeback wraps only between "trailed", the score with its dot, and the clock', async () => {
+  const w = (await records()).global;
+  const d = json('current/comebacks.json');
+  const r = { ...d.overall[0], trailing: '18-46', quarter: 2, clock: '03:04' };
+  const line = /<span class="p-meta">(trailed .*)<\/span>\s*<\/td>/.exec(w.renderComebacks({ ...d, overall: [r] }))[1];
+  assert.equal(line, 'trailed <span>18-46 ·</span> <span>Q2 3:04</span>');
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
+  assert.match(html, /\.cb-table \.val-deficit \.p-meta > span \{ white-space: nowrap; \}/);
+});
