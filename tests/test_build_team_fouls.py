@@ -107,17 +107,29 @@ def test_a_default_run_keeps_the_fixed_figures_of_the_index_on_disk(world):
 
 
 @pytest.mark.parametrize('text', ['{', '{"seasons": []}', '[]', None])
-def test_an_index_that_cannot_be_read(world, capsys, text):
+def test_an_index_that_cannot_be_read_is_left_for_all_to_repair(world, capsys, text):
+    """Empty figures written over it would look like an index in order."""
     run(world, '--all')
+    index = world / 'out' / 'index.json'
     if text is None:
-        os.remove(world / 'out' / 'index.json')
+        os.remove(index)
     else:
-        (world / 'out' / 'index.json').write_text(text, encoding='utf-8')
+        index.write_text(text, encoding='utf-8')
+    (world / 'out' / '2015.json').unlink()
+    capsys.readouterr()
     assert run(world) == 0
-    assert '--all' in capsys.readouterr().out
+    assert 'build_team_fouls.py --all' in capsys.readouterr().out
+    assert read(world, '2015.json')['games'] == 1
+    assert not index.exists() if text is None else index.read_text(encoding='utf-8') == text
+    assert run(world, '--all') == 0 and read(world, 'index.json')['span']['games'] == 2
+
+
+def test_the_first_run_writes_an_index_without_fixed_figures(world, capsys):
+    assert run(world) == 0
     index = read(world, 'index.json')
+    assert index['seasons'] == [2015]
     assert index['span'] is None and index['coaches'] == [] and index['lede'] is None
-    assert index['seasons'] == [2015, 2014, 2013]
+    assert '--all' in capsys.readouterr().out
 
 
 def break_current(world, how):
@@ -317,6 +329,7 @@ def test_the_committed_sentences_are_those_of_the_figures(index):
 
 def test_the_committed_teams_balance_out(index, season):
     """What one team is ahead by, others are behind by."""
+    # `net` is rounded to two decimals, so each team's product can be off by 0.005 a game
     for s in index['seasons']:
         teams = season(s)['teams']
-        assert sum(t['net'] * t['g'] for t in teams.values()) == pytest.approx(0, abs=1)
+        assert sum(t['net'] * t['g'] for t in teams.values()) == pytest.approx(0, abs=.005 * sum(t['g'] for t in teams.values()))

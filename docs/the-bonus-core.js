@@ -83,7 +83,7 @@
 
   const teamRows = (file, limit, names) => Object.entries(file.teams)
     .map(([code, t]) => ({ code, g: t.g, fouls: t.fouls.toFixed(1), d: t.d.toFixed(1), e: t.e.toFixed(1), net: t.net,
-      balance: signed(t.net), range: t.ci === null ? DASH : '±' + t.ci.toFixed(1), about: aboutPoints(t.net, limit),
+      balance: signed(t.net), range: t.ci === null ? DASH : '±' + t.ci.toFixed(1), about: limit && limit.v !== null ? aboutPoints(t.net, limit) : null,
       beyond: !!t.beyond }))
     .sort((a, b) => b.net - a.net || (names[a.code] || a.code).localeCompare(names[b.code] || b.code));
 

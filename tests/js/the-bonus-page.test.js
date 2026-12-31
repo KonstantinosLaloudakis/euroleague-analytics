@@ -8,6 +8,7 @@ const INDEX = 'team_fouls/index.json';
 const data = () => json(INDEX);
 const newest = () => data().seasons[0];
 const teamFile = s => 'team_fouls/' + s + '.json';
+const teams = s => Object.keys(json(teamFile(s)).teams).length;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const load = (search = '', files, extra) => open(SPEC, search, files, extra);
 const part = (body, id) => (body.split('<section class="stat-card tb-card" id="' + id + '"')[1] || '').split('</section>')[0];
@@ -21,17 +22,17 @@ const pick = async (p, season) => {
   await settle();
 };
 
-test('the real files: every title and text, the parts in order, 20 teams', async () => {
+test('the real files: every title and text, the parts in order, every team', async () => {
   const d = data(), p = await load();
   assert.deepEqual(p.errors, []);
   assert.ok(p.body.includes(esc(d.lede)));
-  assert.ok(p.body.includes('Each team can commit four fouls in a quarter. From the fifth on, a foul on a player who is not shooting brings two free throws.'));
+  assert.ok(p.body.includes('Each team can commit four fouls in a quarter. From the fifth on, a foul by the defence on a player who is not shooting brings two free throws.'));
   for (const [key, x] of Object.entries(d.parts)) {
     for (const text of [x.title, x.text, x.note].filter(Boolean)) assert.ok(part(p.body, key).includes(esc(text)), key + ': ' + text);
   }
   const at = IDS.map(id => p.body.indexOf(' id="' + id + '"'));
   assert.ok(at.every(i => i >= 0) && at.join() === [...at].sort((a, b) => a - b).join(), at.join());
-  assert.equal(teamRows(p).length, 20);
+  assert.equal(teamRows(p).length, teams(newest()));
   assert.ok(p.body.includes('about.html#the-bonus'));
   assert.ok(!/undefined|NaN|>null</.test(p.body + p.el('tb-table').innerHTML));
 });
@@ -113,7 +114,7 @@ test('an unknown season opens the newest and says nothing wrong', async () => {
     const p = await load(search);
     assert.deepEqual(p.errors, []);
     assert.match(p.body, new RegExp('value="' + newest() + '" selected'));
-    assert.equal(teamRows(p).length, 20);
+    assert.equal(teamRows(p).length, teams(newest()));
     assert.ok(!/couldn/i.test(p.body + p.el('tb-table').innerHTML));
   }
 });
@@ -179,7 +180,7 @@ test('a part that is null is left out, with no empty heading', async () => {
   assert.deepEqual(IDS.filter(id => p.body.includes(' id="' + id + '"')), ['teams']);
   assert.ok(!/<h2[^>]*><\/h2>/.test(p.body));
   assert.ok(!p.body.includes('share-btn'));
-  assert.equal(teamRows(p).length, 20);
+  assert.equal(teamRows(p).length, teams(newest()));
 });
 
 test('a button under each finding, ready at once', async () => {
@@ -194,4 +195,22 @@ test('a button under each finding, ready at once', async () => {
 test('a link to the teams scrolls there', async () => {
   const p = await load('', {}, { location: { search: '', hash: '#teams', pathname: '/the-bonus.html' } });
   assert.ok(p.el('teams').scrolls.length >= 1);
+});
+
+test('an index without fixed figures still shows the teams, without points and extremes', async () => {
+  const d = data();
+  // team_fouls.fixed([]) and its findings
+  Object.assign(d, { span: null, fts: [], reach: null, value: [], limit: null, steps: [], line: null, spread: null, repeat: null,
+    high: [], low: [], coaches: [], carry: null, lede: null, parts: { price: null, value: null, size: null, habit: null } });
+  const p = await load('', { [INDEX]: d }), table = p.el('tb-table').innerHTML;
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(IDS.filter(id => p.body.includes(' id="' + id + '"')), ['teams']);
+  assert.equal(teamRows(p).length, teams(newest()));
+  const heads = [...table.matchAll(/<th scope="col">([^<]*)</g)].map(m => m[1]);
+  assert.equal(heads.length, 6);
+  assert.ok(!heads.includes('About points a game'));
+  assert.equal((teamRows(p)[0].match(/<td>/g) || []).length, 5);
+  assert.ok(!/Points are|highest balances|lowest balances|Finished seasons only|tb-duo/.test(p.body + table));
+  assert.ok(table.includes('Balance = attacks') && table.includes('Beyond chance'));
+  assert.ok(!/undefined|NaN|>null</.test(p.body + table));
 });

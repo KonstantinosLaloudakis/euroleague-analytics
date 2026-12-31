@@ -8,7 +8,7 @@ Writes: docs/data/team_fouls/{S}.json and docs/data/team_fouls/index.json
   python build_team_fouls.py --all  # every season, and the fixed figures of the finished ones
 
 Rules in team_fouls.py. Only --all computes the fixed figures (from finished seasons alone); the default run keeps them
-from the index on disk. Files are rewritten only when their bytes change. Trouble with the current season keeps the old
+from the index on disk, and leaves an index it cannot use as it is, for --all to repair. Files are rewritten only when their bytes change. Trouble with the current season keeps the old
 files (a message, exit 0); a finished season without data stops --all, and so does one whose fifth foul does not bring
 two free throws far more often than the fourth (exit 1, nothing written). A season file is not replaced by one with
 fewer games (a partial play-by-play): that is trouble like the above.
@@ -139,13 +139,12 @@ def current_finished(cache_dir, out_dir):
 
 
 def stored_fixed(out_dir):
-    """The fixed figures of the index on disk; all empty without a readable one."""
+    """The fixed figures of the index on disk; None without a readable one that has them all."""
     try:
         index = read_json(out_dir, 'index.json')
         return {k: index[k] for k in team_fouls.FIXED_KEYS}
     except (KeyError, TypeError):
-        print('build_team_fouls: no readable index, its figures of the finished seasons stay empty until --all')
-        return team_fouls.fixed([])
+        return None
 
 
 def season_numbers(out_dir):
@@ -195,6 +194,7 @@ def main(argv=None):
     if not built and not season_numbers(args.out):
         return 0
 
+    had_files = bool(season_numbers(args.out))
     os.makedirs(args.out, exist_ok=True)
     changed = 0
     for season, r in built.items():
@@ -204,10 +204,17 @@ def main(argv=None):
                                  coaches.coach_names(args.cache_dir))
     else:
         fixed = stored_fixed(args.out)
-    on_disk = season_numbers(args.out)
-    index = {'seasons': on_disk, 'open': bps.is_open(on_disk[0], args.cache_dir), **fixed,
-             **team_fouls.findings(fixed)}
-    changed += write_if_changed(os.path.join(args.out, 'index.json'), index)
+        if fixed is None and had_files:
+            print('build_team_fouls: the index cannot be used and is left as it is; repair it with '
+                  '`build_team_fouls.py --all`')
+        elif fixed is None:
+            print('build_team_fouls: no index yet, its figures of the finished seasons stay empty until --all')
+            fixed = team_fouls.fixed([])
+    if fixed is not None:
+        on_disk = season_numbers(args.out)
+        index = {'seasons': on_disk, 'open': bps.is_open(on_disk[0], args.cache_dir), **fixed,
+                 **team_fouls.findings(fixed)}
+        changed += write_if_changed(os.path.join(args.out, 'index.json'), index)
     print(f'{len(built)} season(s) built; {changed} files changed')
     return 0
 

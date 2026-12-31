@@ -1,6 +1,6 @@
 # The Bonus
 
-Status: approved by the owner on 2026-12-31, including the three choices. Nothing is built. Corrected while planning: annulled games left out, and offensive fouls listed after their turnover (older seasons) counted in time; figures moved slightly, no conclusion changed.
+Status: built on 2026-12-31 on the branch feat/bonus, not published. Approved by the owner on 2026-12-31, including the three choices. Corrected while planning: annulled games left out, and offensive fouls listed after their turnover (older seasons) counted in time; figures moved slightly, no conclusion changed.
 
 ## Why
 From a team's fifth foul of a quarter, fouls that used to cost nothing bring two free throws. Commentators talk about it every night, and nothing on the site says what it is worth, who gets into trouble with it, or whether it decides anything.
@@ -38,11 +38,11 @@ The step comes exactly where the rule changes, and there is none where it does n
 **How often.** 62% of quarters see a given team commit a fifth foul (46% of first quarters, 74% of fourth), typically with under three minutes left. A team defends about 21 attacks a game at the limit.
 
 **Teams differ, beyond luck.** Balance = attacks a game against a team at the limit, less the attacks its opponents get against it at the limit.
-- Two halves of a season agree (r 0.59 between the halves, 0.74 for a whole season), and one season says something about the next (r 0.49, 292 pairs).
+- Two halves of a season agree (r 0.59 between the halves, 0.74 for a whole season), and one season says something about the next (r 0.48, 292 pairs).
 - Nine team-seasons in ten lie between −7.7 and +6.4 attacks: at 0.05 points an attack, less than half a point a game.
 - Extremes: Galatasaray 2014-15 +11.2, Ljubljana 2007-08 −15.0.
 - This season after 20 games: Hapoel Tel Aviv +8.6 (luck ±4.7), Paris −10.0 (±3.6). Five of 20 teams are outside their own luck range; the site's "Beyond chance" mark, which allows for looking at 20 teams at once, goes to these two (seven in 2025-26).
-- Better teams tend to have a better balance (r 0.42 with the point difference). That is no proof that it makes them better.
+- Better teams tend to have a better balance (r 0.41 with the point difference, finished seasons). That is no proof that it makes them better.
 - Deliberate fouls of the last two minutes do not make the ranking: without them it is the same (r 0.99).
 
 **Coaches carry the habit with them.** Attacks a game a team defends at the limit, less the league's average that season:
@@ -56,14 +56,14 @@ The step comes exactly where the rule changes, and there is none where it does n
 Jasikevicius' teams were above the average at all three clubs (Zalgiris +4.7, Fenerbahce +4.2, Barcelona +3.9), and Ataman's below it at all three (Galatasaray −5.0, Efes −4.1, Panathinaikos −3.8). A club that keeps its coach also keeps more of its players, so the first two rows overstate the coach's part. The third is the fair test, and its range is wide.
 
 ## The page
-`docs/the-bonus.html`, "The Bonus", in the Teams menu after How Possessions Start. Menu text: "What a team's fifth foul costs". One paragraph on top explains the rule in plain words.
+`docs/the-bonus.html`, "The Bonus", in the Teams menu after How Possessions Start. Menu text: "What a team’s fifth foul changes". One paragraph on top explains the rule in plain words.
 
 1. **The fifth foul changes the price.** Share of personal fouls that bring two free throws, by the team's foul number in the quarter. Columns.
 2. **An attack becomes worth more.** Points an attack by the defence's fouls when it starts, with luck ranges. The sentence gives the four-against-three step and says that there is none between two and three.
 3. **It decides little.** What the balance is worth for the middle nine in ten teams, in points a game, beside what a team scores at the line after these fouls (almost 7 a game): many of those attacks would have scored anyway.
-4. **The habit moves with the coach.** One dot for each coach and club, as the difference from the league, in rows by coach. Seasons with at least 10 games at a club count; coaches with at least 100 such games at two or more clubs are listed: 25 today, in alphabetical order with luck ranges, without marks.
+4. **The habit partly moves with the coach.** One dot for each coach and club, as the difference from the league, in rows by coach. Seasons with at least 10 games at a club count; coaches with at least 100 such games at two or more clubs are listed: 25 today, in alphabetical order with luck ranges, without marks.
 
-**The teams** (`#teams`): a season picker, this season first. Columns: fouls a game, attacks defended at the limit, attacks against a team at the limit, balance with its luck range, and about how many points a game that is. Sorted by balance, "Beyond chance" marked as elsewhere on the site. `?season=2014` links to a season. Below it, the five highest and five lowest balances of any finished season.
+**The teams** (`#teams`): a season picker, this season first. Columns: team, balance with its luck range, about how many points a game that is, attacks against a team at the limit, attacks defended at the limit, fouls a game, games. Sorted by balance, "Beyond chance" marked as elsewhere on the site. `?season=2014` links to a season. Below it, the five highest and five lowest balances of any finished season.
 
 Each finding has the "Download image" button, with its note at most 185 characters. Club and coach names link to their pages. Links to the page: How Possessions Start, Timeouts, and Coaches.
 

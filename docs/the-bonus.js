@@ -12,7 +12,7 @@ const byId = id => document.getElementById(id);
 /* files = season -> its file, null when it did not load. */
 const tb = { data: null, season: null, files: new Map() };
 
-const RULE = 'Each team can commit four fouls in a quarter. From the fifth on, a foul on a player who is not shooting brings two free throws.';
+const RULE = 'Each team can commit four fouls in a quarter. From the fifth on, a foul by the defence on a player who is not shooting brings two free throws.';
 const WORDS = 'An attack is one team’s turn with the ball; an offensive rebound keeps it going. A team is “at the limit” when it '
   + 'already has four or more fouls in the quarter as the other team’s attack starts.';
 
@@ -22,6 +22,8 @@ const caption = text => '<p class="tb-caption">' + said(text) + '</p>';
 const pct = x => (100 * x).toFixed(2) + '%';
 const at = (cls, left) => '<span class="' + cls + '" style="left:' + pct(left) + '"></span>';
 const yearSpan = () => seasonLabel(tb.data.span.from) + ' to ' + seasonLabel(tb.data.span.to);
+/* An index without the finished seasons' figures (no --all yet) has a team table and nothing about points. */
+const hasWorth = () => !!(tb.data.span && tb.data.limit && tb.data.limit.v !== null);
 
 /* Text for a screen reader only: what the eye reads from the drawing. */
 const hidden = text => '<span class="tb-hidden">' + text + '</span>';
@@ -100,19 +102,21 @@ const seasonText = s => seasonLabel(s) + (tb.data.open && s === tb.data.seasons[
 const chip = '<a class="tb-chip" href="about.html#the-bonus"><span>Beyond chance</span></a>';
 const clubName = (code, season) => ClubLinks.link(code, season, TeamLogos.html(code, { decorative: true }) + ' ' + TeamLogos.name(code));
 
-const HEAD = ['Team', 'Balance, ± luck range', 'About points a game', 'Attacks against a team at the limit, a game',
+const POINTS = 'About points a game';
+const HEAD = ['Team', 'Balance, ± luck range', POINTS, 'Attacks against a team at the limit, a game',
   'Attacks defended at the limit, a game', 'Fouls a game', 'Games'];
 
 function tableHtml(file) {
+  const worth = hasWorth(), head = HEAD.filter(h => worth || h !== POINTS);
   const rows = B.teamRows(file, tb.data.limit, TEAM_NAMES).map(r => '<tr><th scope="row" class="sticky-col">' + clubName(r.code, tb.season)
-    + (r.beyond ? chip : '') + '</th><td><b>' + r.balance + '</b><span class="tb-sub">' + r.range + '</span></td><td>' + r.about
-    + '</td><td>' + r.e + '</td><td>' + r.d + '</td><td>' + r.fouls + '</td><td>' + r.g + '</td></tr>').join('');
+    + (r.beyond ? chip : '') + '</th><td><b>' + r.balance + '</b><span class="tb-sub">' + r.range + '</span></td>'
+    + (worth ? '<td>' + r.about + '</td>' : '') + '<td>' + r.e + '</td><td>' + r.d + '</td><td>' + r.fouls + '</td><td>' + r.g + '</td></tr>').join('');
   return '<h3 class="tb-h3">' + said(seasonText(tb.season)) + '</h3><p class="tb-caption">Sorted by balance, highest first.</p>'
     + '<div class="scroll-x" tabindex="0" role="region" aria-label="Teams, ' + esc(seasonText(tb.season)) + '"><table class="standings-tbl tb-table" data-sticky-cols="1"><thead><tr>'
-    + HEAD.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<p class="tb-note">Balance = attacks against a team at the limit less attacks defended at it. Above 0, a team’s opponents reached '
-    + 'the limit more than it did. Points are the balance times ' + tb.data.limit.v.toFixed(2)
-    + ', the league’s average worth of such an attack, not something measured for the team.</p>'
+    + 'the limit more than it did.' + (worth ? ' Points are the balance times ' + tb.data.limit.v.toFixed(2)
+      + ', the league’s average worth of such an attack, not something measured for the team.' : '') + '</p>'
     + '<p class="tb-note">“Beyond chance” can go to fewer teams than have a range clear of 0, because it allows for looking at all teams at once.</p>';
 }
 
@@ -154,14 +158,18 @@ function extremes(title, rows) {
     + '</span><b>' + esc(B.rangeText(r.net, null)) + '</b></li>').join('') + '</ol></div>';
 }
 
+function extremesHtml(data) {
+  const since = ' since ' + seasonLabel(data.span.from);
+  return '<div class="tb-duo">' + extremes('Five highest balances' + since, data.high) + extremes('Five lowest balances' + since, data.low)
+    + '</div>' + caption('Finished seasons only.');
+}
+
 function teamsHtml(data) {
   const options = data.seasons.map(s => '<option value="' + s + '"' + (s === tb.season ? ' selected' : '') + '>' + esc(seasonText(s)) + '</option>').join('');
-  const since = ' since ' + seasonLabel(data.span.from);
   return '<section class="stat-card tb-card" id="teams" aria-labelledby="h-teams"><h2 class="tb-title" id="h-teams">The teams</h2>'
     + '<div class="tb-pick"><label for="tb-season">Season</label><select id="tb-season">' + options + '</select></div>'
     + '<p class="tb-hidden" id="tb-status" role="status"></p><div id="tb-table"></div>'
-    + '<div class="tb-duo">' + extremes('Five highest balances' + since, data.high) + extremes('Five lowest balances' + since, data.low)
-    + '</div>' + caption('Finished seasons only.') + '</section>';
+    + (hasWorth() ? extremesHtml(data) : '') + '</section>';
 }
 
 /* ── The page ── */

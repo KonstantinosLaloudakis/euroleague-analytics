@@ -57,11 +57,15 @@ def test_about_has_the_section_listed_and_linked():
 
 def test_the_rule_is_said_in_the_words_of_the_page():
     page = (DOCS / 'the-bonus.js').read_text(encoding='utf-8')
-    for words in ('From the fifth on, a foul on a player who is not shooting brings two free throws.',
+    for words in ('From the fifth on, a foul by the defence on a player who is not shooting brings two free throws.',
                   'an offensive rebound keeps it going',
                   'already has four or more fouls in the quarter as the other team’s attack starts'):
         assert words in page, words
         has(words.replace('’', "'"))
+
+
+def test_offensive_fouls():
+    has('Offensive fouls count towards the four, but bring no free throws.')
 
 
 def test_the_seasons_are_those_of_the_fixed_figures():
@@ -124,6 +128,7 @@ def test_the_coaches():
     carry = INDEX['carry']
     club, same, new = carry['club'], carry['same'], carry['new']
     has(f"at least {tf.MIN_STINT} games",
+        f"for the same club use every coach with {tf.MIN_STINT} or more games at a club in a season",
         f"all {club['coaches']} coaches with {tf.MIN_STINT} or more games in a season at two or more clubs",
         f"the {len(INDEX['coaches'])} with {tf.MIN_COACH} or more such games at two or more clubs",
         f"the {same['r']:.2f} overstates the coach's part",

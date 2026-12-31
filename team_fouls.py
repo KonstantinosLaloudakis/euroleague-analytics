@@ -412,7 +412,7 @@ def _habit(f):
     if not club or club['r'] is None or club['lo'] is None:
         return None
     note = 'Clubs that keep a coach also keep players, so only the same coach at another club is a fair test.'
-    card = (f'Attacks a game defended with four or more fouls (at the limit), against the league’s average, {_seasons(f)}. '
+    card = (f'Attacks a game defended with four or more fouls in the quarter (at the limit), against average, {_seasons(f)}. '
             'By family name; lines show the luck range.')
     over = f"Over {club['coaches']} coaches"
     if club['lo'] <= 0:
@@ -428,7 +428,7 @@ def _habit(f):
                     'we can compare')
     first = ', and '.join(said)
     first = f'{first[0].upper()}{first[1:]}. ' if first else ''
-    return _part('The habit moves with the coach', f"{first}{over} the link between one club and the next is "
+    return _part('The habit partly moves with the coach', f"{first}{over} the link between one club and the next is "
                  f"{_strength(club['r'])}, but beyond luck.", note, card)
 
 
@@ -441,8 +441,8 @@ def findings(f):
         if fifth >= 2 * fourth and fifth >= 75:
             lede = 'From a team’s fifth foul in a quarter, most personal fouls bring two free throws.'
             if _clean_step(f) and _small(f):
-                lede += (f" An attack is then worth about {_signed(f['limit']['v'], 2)} points more, which adds up to "
-                         'little over a game.')
+                lede += (f" Once a team has four, an attack against it is worth about {_signed(f['limit']['v'], 2)} points "
+                         'more, which adds up to little over a game.')
         else:
             lede = (f'From a team’s fifth foul in a quarter, {_whole(fifth)}% of personal fouls bring two free throws.')
     return {'lede': lede, 'parts': parts}

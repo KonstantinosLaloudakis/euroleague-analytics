@@ -331,7 +331,7 @@ def test_size_when_it_is_large(spread):
 
 def test_habit():
     found = part('habit')
-    assert found['title'] == 'The habit moves with the coach'
+    assert found['title'] == 'The habit partly moves with the coach'
     assert found['text'] == (
         'Teams coached by Far Up defended more attacks at the limit than average at all three clubs we can compare, '
         'and teams coached by Low Down fewer at all four. Over 47 coaches the link between one club and the next is '
@@ -359,7 +359,7 @@ def test_habit_without_a_link():
 
 def test_the_pictures_say_what_their_figures_are():
     habit, value = part('habit')['card'], part('value')['card']
-    assert habit == ('Attacks a game defended with four or more fouls (at the limit), against the league’s average, '
+    assert habit == ('Attacks a game defended with four or more fouls in the quarter (at the limit), against average, '
                      '2007-08 to 2008-09. By family name; lines show the luck range.')
     assert 'Lines show the luck range.' in value
 
@@ -367,14 +367,14 @@ def test_the_pictures_say_what_their_figures_are():
 def test_the_coaches_picture_says_what_is_counted_without_the_named_sentence():
     found = part('habit', lambda f: f.update(coaches=[]))
     assert 'Teams coached by' not in found['text']
-    assert found['card'].startswith('Attacks a game defended with four or more fouls (at the limit)')
+    assert found['card'].startswith('Attacks a game defended with four or more fouls in the quarter (at the limit)')
     assert len('10 or more clubs only. ' + found['card']) <= 185
 
 
 def test_the_lede():
     assert said()['lede'] == (
-        'From a team’s fifth foul in a quarter, most personal fouls bring two free throws. An attack is then worth '
-        'about 0.05 points more, which adds up to little over a game.')
+        'From a team’s fifth foul in a quarter, most personal fouls bring two free throws. Once a team has four, an '
+        'attack against it is worth about 0.05 points more, which adds up to little over a game.')
 
 
 @pytest.mark.parametrize('change', [lambda f: f['steps'][3].update(v=0), lambda f: f['spread'].update(hi=30)])
