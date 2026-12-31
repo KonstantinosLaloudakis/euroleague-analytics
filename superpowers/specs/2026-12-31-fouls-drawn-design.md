@@ -68,10 +68,10 @@ Names link to player pages, clubs to club pages. The player page and The Bonus l
 - **Fouls drawn:** `fd` in the box score (`player_games`), all phases. **Per 40 minutes:** fouls drawn / minutes x 40.
 - **Minimum:** a season, 10 minutes for each game of the club that played most (440 in 2025-26, 250 in 2007-08, 200 today): 133 to 231 players a season. A career, 2,000 minutes.
 - **Expected from role:** a linear fit on all listed finished seasons. Each input is per 40 minutes less the league's average that season. One fit for all seasons, stored in the index and refitted by `--all` only. A career's figure is the average of his listed seasons, weighted by minutes.
-- **Luck range:** 95%, from how much his fouls drawn vary from game to game.
+- **Luck range:** 95%, from how much his fouls drawn vary from game to game around his own rate.
 - **Kinds,** from the play-by-play since 2007-08:
   - *Offensive foul drawn:* each offensive foul (`OF`) is matched to one foul drawn (`RV`) by the other team at the same clock time, at most four rows away. This finds 95% to 100% of them in each season.
-  - *Free throws:* the player himself shoots right after. **To settle in the first build step:** asking for the same clock time gives 45% of fouls, not asking gives 48%, and the gap is widest in 2011-12 to 2015-16. The rule must not jump between seasons for reasons of recording.
+  - *Free throws:* the player himself shoots next. Matched by the order of plays, one foul for each trip to the line, not by clock: the feed stamps whole minutes before 2011-12 and is some seconds off in later seasons (settled while planning).
   - *Neither:* the rest.
 
 ## Limits, said on the page or in About
