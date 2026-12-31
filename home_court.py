@@ -579,7 +579,7 @@ def _abroad(payload):
     older = any(r['s'] < ABROAD_SINCE for r in a['rows'])
     unsure = 'for some of the older games we found no second source'
     edge = f"The edge comes from the group-stage games ({a['rs']} of the {a['n']})."
-    order = f"Since {season_label(payload['first'])}, in the order of each club's first."
+    order = f"Since {season_label(payload['first'])}, by the season of each club's first game abroad."
     return _part('Home games far from home', text,
                  f"{edge} Where they were played is from {records} records{'; ' + unsure if older else ''}.",
                  f'{order} {edge}' + (f' {unsure[0].upper()}{unsure[1:]}.' if older else ''))

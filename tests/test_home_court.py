@@ -573,8 +573,8 @@ def test_the_short_notes_of_the_pictures():
         'closed': STEEP_LUCK,
         'crowds': ('Since 2000-01, without 2020-21 and 2021-22. Points a game against the usual crowd, allowing for '
                    'the opponent. ± = luck. An effect of about a point could still hide in the range.'),
-        'abroad': ("Since 1991-92, in the order of each club's first. The edge comes from the group-stage games (132 of "
-                   'the 137). For some of the older games we found no second source.'),
+        'abroad': ("Since 1991-92, by the season of each club's first game abroad. The edge comes from "
+                   'the group-stage games (132 of the 137). For some of the older games we found no second source.'),
         'clubs': ('In alphabetical order. Points a game that home is worth more or less to a club than to the league. '
                   '± = how far luck could have moved the figure.'),
         'attendance': ('Crowds as reported by the clubs and the league; many before 2009 are estimates. Games with an '
@@ -586,7 +586,7 @@ def test_the_figures_of_the_short_notes_are_those_of_the_payload():
     assert cards(spans=spans, no_crowds=2019)['worth'].endswith('the average since 2001-02 leaves out 2019-20.')
     abroad = {**payload()['abroad'], 'n': 90, 'rs': 80}
     assert 'The edge comes from the group-stage games (80 of the 90).' in cards(abroad=abroad)['abroad']
-    assert cards(first=2000)['abroad'].startswith("Since 2000-01, in the order of each club's first. ")
+    assert cards(first=2000)['abroad'].startswith("Since 2000-01, by the season of each club's first game abroad. ")
     wide = cards(double=est(-.55, 2.4))['crowds']
     assert wide.endswith('An effect of about 2 points could still hide in the range.')
     assert cards(no_crowds=2018)['crowds'].startswith('Since 2000-01, without 2018-19 and 2019-20. ')
@@ -594,8 +594,8 @@ def test_the_figures_of_the_short_notes_are_those_of_the_payload():
 
 def test_the_second_sentence_abroad_only_with_an_older_game():
     new = {**payload()['abroad'], 'rows': [{'c': 'DUB', 's': hc.ABROAD_SINCE}]}
-    assert cards(abroad=new)['abroad'] == ("Since 1991-92, in the order of each club's first. The edge comes from the "
-                                           'group-stage games (132 of the 137).')
+    assert cards(abroad=new)['abroad'] == ("Since 1991-92, by the season of each club's first game abroad. The edge comes "
+                                           'from the group-stage games (132 of the 137).')
 
 
 def test_the_note_of_a_picture_when_the_crowds_matter():

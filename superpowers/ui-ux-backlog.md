@@ -50,6 +50,9 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
+- **Images to share** (2026-12-31, built, not published): a "Download image" button on every finding of the three story
+  pages and at the top of Careers; logos on the images sit on a light tile. Spec:
+  `superpowers/specs/2026-12-31-share-cards-design.md`.
 - **Home Court** (2026-12-31, published): a new page in the Teams menu, linked from Seasons, Clubs and How the
   Game Changed, with a section on About. Spec: `superpowers/specs/2026-12-31-home-court-design.md`.
 - **Comebacks on small phones, item 47** (2026-12-31): its tables take the narrower cell padding of Game Highs, so they fit their
