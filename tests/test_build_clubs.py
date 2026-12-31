@@ -385,12 +385,11 @@ def test_season_rows_add_up_to_the_totals(built):
 
 
 def test_roster_points_are_the_team_points(built):
-    # The league's box scores of these seasons leave out a player with points. At the season rollover, add the clubs of the
-    # newly completed season here when its box scores are incomplete too.
-    short = {('BAM', 2007): 2, ('LIE', 2007): 2, ('PAN', 2007): 2, ('ZAL', 2009): 1, ('OLY', 2010): 14, ('UNK', 2011): 2}
+    # A club whose players miss points has a player with points but no playing time in the league's box score: add his
+    # line to `player_games.NO_TIME`.
     found = {k: sum(g['pf'] for g in p['games']) - sum(r['pts'] for r in p['roster'])
              for k, p in built[2].items() if k[1] in COMPLETED_SEASONS}
-    assert {k: v for k, v in found.items() if v} == short
+    assert {k: v for k, v in found.items() if v} == {}
 
 
 def test_story_names(built):

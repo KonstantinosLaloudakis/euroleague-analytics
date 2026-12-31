@@ -33,6 +33,7 @@ _AVERAGES = {'ppg': ('pts', 1), 'rpg': ('reb', 1), 'oreb': ('oreb', 1), 'dreb': 
              'spg': ('stl', 1), 'bpg': ('blk', 1), 'tpg': ('tov', 1), 'pir': ('pir', 1), 'fg2_made': ('fg2m', 2),
              'fg2_att': ('fg2a', 2), 'fg3_made': ('fg3m', 2), 'fg3_att': ('fg3a', 2), 'ft_made': ('ftm', 2),
              'ft_att': ('fta', 2)}
+_TOTALS = ('ppg', 'rpg', 'apg', 'spg')      # the averages whose exact sums a season row keeps in `tot`
 
 # Game Finder season files: one list per column; 'p' is the player code, 'sec' is minutes in whole seconds
 FINDER_COLS = ['p', 'gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'sec', 'pts',
@@ -50,11 +51,18 @@ def _pct(made, att):
     return round(made / att * 100, 1) if att > 0 else None
 
 
+def season_totals(games):
+    """The sums behind the averages of points, rebounds, assists and steals, by the key of the average; without those no
+    game has."""
+    sums = {key: games[_AVERAGES[key][0]].sum(min_count=1) for key in _TOTALS}
+    return {key: int(v) for key, v in sums.items() if pd.notna(v)}
+
+
 def box_season_row(games, season, team_names, comp=None):
     """One player's games in one season and competition -> season row shaped like an API row, with source 'box' and
-    `comp` when given. An average uses the games that have the figure; with none it is None. A row of FIBA's seasons
-    says in `have` how many games that is, for each average that misses some games but not all, and in `tot` the sums
-    of points, rebounds, assists and steals: its career totals add those up, not the rounded averages."""
+    `comp` when given. An average uses the games that have the figure; with none it is None. `tot` = `season_totals`:
+    career totals add those up, not the rounded averages. A row of FIBA's seasons says in `have` how many games have
+    the figure, for each average that misses some games but not all."""
     g = games.sort_values(['date', 'gamecode'], kind='stable')
     gp = len(g)
     codes = list(dict.fromkeys(g['team']))
@@ -68,7 +76,7 @@ def box_season_row(games, season, team_names, comp=None):
 
     fiba = season in FIBA_SEASONS and not comp
     have = {key: n for key, n in counts.items() if 0 < n < gp} if fiba else {}
-    tot = {key: int(g[_AVERAGES[key][0]].sum()) for key in ('ppg', 'rpg', 'apg', 'spg') if counts[key]} if fiba else {}
+    tot = season_totals(g)
     sums = {c: float(g[c].sum()) for c in ('fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta')}
     return {
         'season': season_label(code),
@@ -134,7 +142,8 @@ def add_codes(name_to_code, players):
 
 
 def fill_gaps(career_players, games, team_names_by_season, comp=None):
-    """Add (player, season) pairs present in the box scores but absent from career data.
+    """Add (player, season) pairs present in the box scores but absent from career data, and give the rows that are
+    there the exact totals of their games (`tot`); their averages stay the league's.
 
     comp: `games` are the second competition's; its rows carry `comp`, stand beside the league's row of the same season
     and come first of the two.
@@ -144,12 +153,14 @@ def fill_gaps(career_players, games, team_names_by_season, comp=None):
     players = copy.deepcopy(career_players)
     report = []
     for code, pg in games.groupby('player_id', sort=True):
-        existing = {s['season_code'] for s in players[code]['seasons'] if s.get('comp') == comp} \
-            if code in players else set()
+        existing = {s['season_code']: s for s in players[code]['seasons'] if s.get('comp') == comp} \
+            if code in players else {}
         touched = False
         for season, sg in pg.groupby('season', sort=True):
             season_code = f'E{int(season)}'
             if season_code in existing:
+                existing[season_code]['tot'] = season_totals(sg)
+                touched = True
                 continue
             if code not in players:
                 last = pg.sort_values(['date', 'gamecode'], kind='stable').iloc[-1]

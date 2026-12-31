@@ -12,6 +12,7 @@ import fetch_suproleague
 import fiba_seasons
 import greatest_teams
 import suproleague
+import team_totals
 from page_data import load_games
 from player_games import FORFEITS
 from season_config import (BOX_SEASONS, COMPLETED_BOX_SEASONS, CURRENT_SEASON, EARLY_SEASONS, FIBA_SEASONS,
@@ -97,10 +98,22 @@ def test_the_odds_check(box):
 
 
 def test_game_highs_says_that_early_steals_can_be_short():
-    """The seasons are those of the Finder's note on steals credited to the team alone."""
-    assert ("Up to 2008-09 the league credited some steals to the team and to no player, so a few players' steals games "
-            'of those years may be too low.') in section('all-time-records')
+    """The seasons are those of the Finder's note on steals credited to the team alone; the shares are the data's."""
+    assert ("Up to 2008-09 the league credited some steals to the team and to no player, about 1 in 7 before 2007-08, so a "
+            "player's steals and PIR in a game of those years can be too low.") in section('all-time-records')
     assert 'in the seasons up to 2008-09 about' in section('game-finder')
+    assert ('about 1 steal in 7 of these seasons to the team and to no player, 1 in 11 in 2007-08 and 1 in 18 in 2008-09; '
+            'none since.') in section('early-seasons')
+
+    def one_in(seasons):
+        teams = team_totals.frame(seasons)
+        players = pd.concat([pd.read_csv(ROOT / 'data_cache' / f'player_games_{s}.csv', usecols=['season', 'gamecode', 'team', 'stl'])
+                             for s in seasons]).groupby(['season', 'gamecode', 'team'], as_index=False)['stl'].sum()
+        both = players.merge(teams, on=['season', 'gamecode', 'team'], suffixes=('', '_team'))
+        lost = both['stl_team'].sum() - both['stl'].sum()
+        return round(both['stl_team'].sum() / lost) if lost else None
+
+    assert [one_in(s) for s in (list(EARLY_SEASONS), [2007], [2008], [2009])] == [7, 11, 18, None]
 
 
 def test_about_tells_of_the_best_team_games():

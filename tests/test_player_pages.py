@@ -1,4 +1,5 @@
 import copy
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -47,6 +48,47 @@ def test_career_summary_matches_previous_inline_result():
     assert c['fg3_pct'] is None and c['ft_pct'] is None
 
 
+def _api_row(season, gp, ppg, **kw):
+    row = dict.fromkeys(('rpg', 'oreb', 'dreb', 'apg', 'spg', 'bpg', 'tpg', 'pir', 'fg2_pct', 'fg3_pct', 'ft_pct', 'fg2_made',
+                         'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_att'), 1.0)
+    return {**row, 'season': f'{season}-0', 'season_code': f'E{season}', 'team_code': 'IST', 'team_name': 'Istanbul',
+            'gp': gp, 'ppg': ppg, **kw}
+
+
+def test_a_league_row_gets_the_exact_totals_of_its_games_and_keeps_its_averages():
+    games = _df(*[dict(player_id='AAA', season=2024, gamecode=n, pts=11 if n == 1 else 10) for n in range(1, 4)])
+    api = _api_row(2024, 3, 10.3)
+    players = {'AAA': {'name': 'A', 'seasons': [api], 'career': {}}}
+    out, report = fill_gaps(players, games, {2024: NAMES})
+    row = out['AAA']['seasons'][0]
+    assert row['tot']['ppg'] == 31 and out['AAA']['career']['total_pts'] == 31        # not 30.9
+    assert {k: v for k, v in row.items() if k != 'tot'} == api and report == []
+    assert 'tot' not in players['AAA']['seasons'][0]        # the input stays as it was
+
+
+def test_old_totals_of_a_league_row_are_replaced_and_a_season_without_games_keeps_its_average():
+    games = _df(dict(player_id='AAA', season=2024, gamecode=1, pts=12))
+    seasons = [_api_row(2024, 1, 12.0, tot={'ppg': 5}), _api_row(2023, 10, 4.0)]
+    out, _ = fill_gaps({'AAA': {'name': 'A', 'seasons': seasons, 'career': {}}}, games, {2024: NAMES})
+    assert out['AAA']['seasons'][0]['tot']['ppg'] == 12 and 'tot' not in out['AAA']['seasons'][1]
+    assert out['AAA']['career']['total_pts'] == 52
+
+
+def test_published_career_totals_are_the_sums_of_the_published_games():
+    data = Path(__file__).resolve().parents[1] / 'docs' / 'data'
+    players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']
+    wrong = []
+    for code, player in players.items():
+        log = json.loads((data / 'players' / f'{code}.json').read_text(encoding='utf-8'))
+        games = [g for rows in log['seasons'].values() for g in rows]
+        for total, col in (('total_pts', 'pts'), ('total_reb', 'reb'), ('total_ast', 'ast'), ('total_stl', 'stl')):
+            i = log['cols'].index(col)
+            have = [g[i] for g in games if g[i] is not None]
+            if player['career'][total] != (sum(have) if have else None):
+                wrong.append((code, total, player['career'][total], sum(have)))
+    assert wrong == []
+
+
 def test_box_season_row_basic():
     df = _df({'pts': 10, 'fg2m': 3, 'fg2a': 4}, {'gamecode': 2, 'date': '2008-10-27', 'pts': 20,
                                                   'fg2m': 1, 'fg2a': 2})
@@ -87,7 +129,7 @@ def test_fill_gaps_adds_only_missing_season():
     out, report = fill_gaps(players, _two_seasons(), {2008: NAMES, 2009: NAMES})
     seasons = out['P1']['seasons']
     assert [s['season_code'] for s in seasons] == ['E2009', 'E2008']
-    assert seasons[0] == api_row
+    assert {k: v for k, v in seasons[0].items() if k != 'tot'} == api_row        # only its exact totals are added
     assert seasons[1]['source'] == 'box' and seasons[1]['gp'] == 2
     assert out['P1']['career']['gp'] == 12
     assert report == [{'code': 'P1', 'season': 'E2008'}]

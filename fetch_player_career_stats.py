@@ -64,8 +64,8 @@ def games_with(season, key):
 
 
 def _total(seasons, key):
-    """The sum behind the averages `key`; None where no season with games has the figure. A row of FIBA's seasons has
-    the exact sum in `tot`."""
+    """The sum behind the averages `key`; None where no season with games has the figure. `tot` of a row has the
+    exact sum (`player_pages.season_totals`); a row without it, before build_player_pages.py has run, only its average."""
     played = [s for s in seasons if s['gp']]
     if played and all(s[key] is None for s in played):
         return None

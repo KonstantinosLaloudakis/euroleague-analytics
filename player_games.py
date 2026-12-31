@@ -45,6 +45,29 @@ CODE_FIXES = {
 }
 
 
+# Reviewed: (season, gamecode, code) -> (code, name) of the teammate who played that game. The live feeds note it under
+# the wrong player of the club; the league's v2 game stats and its season statistics have the one given here. Applied like
+# `CODE_FIXES`.
+LINE_FIXES = {
+    (2007, 219, 'TFS'): ('AOU', 'SHARP, DERRICK'),          # Maccabi - Barcelona; Fizer was injured since February
+    (2014, 110, '000134'): ('000738', 'KINSEY, TARENCE'),   # Nizhny Novgorod - Kazan; Dijon Thompson never played for them
+}
+
+
+# Reviewed: (season, gamecode, code) -> 'mm:ss' of a player with statistics but no playing time in the live box score,
+# from the league's v2 game stats; None where those have no time either (the row's minutes stay empty). Everybody else
+# without playing time did not play and gets no row.
+NO_TIME = {
+    (2007, 32, 'LGQ'): None,        # Jeremy Leloup, Le Mans: 1 assist
+    (2007, 141, 'LKE'): '00:19',    # Mark Dickel, Brose: 2 points
+    (2007, 163, 'AWI'): None,       # Roberts Stelmahers, Liege: 2 points, his only game that season
+    (2007, 209, 'APH'): None,       # Fragiskos Alvertis, Panathinaikos: 2 points
+    (2009, 74, 'LXL'): '14:10',     # Siim-Sander Vene, Zalgiris: 1 point, 4 rebounds
+    (2010, 127, 'JUO'): '34:48',    # Vassilis Spanoulis, Olympiacos: 14 points, 4 assists
+    (2011, 72, 'ALR'): '02:00',     # Aleksey Savrasenko, Kazan: 2 points
+}
+
+
 # Reviewed: codes of players who share their full name with another player (different birth dates): never merged by name.
 NAMESAKES = {
     '012711',       # Marko Simonovic, born 1999 (Red Star 2023-24); LRU is the one born 1986
@@ -128,10 +151,17 @@ def fix_code(season, value, prefix='P'):
 
 
 def fix_codes(df, season, column):
-    """`df` (play-by-play or shots of one season) with `CODE_FIXES` applied to `column`."""
+    """`df` (play-by-play or shots of one season) with `CODE_FIXES` applied to `column`, and `LINE_FIXES` to it and the
+    player's name."""
     if df is None or df.empty or column not in df.columns:
         return df
-    return df.assign(**{column: df[column].map(lambda v: fix_code(season, v))})
+    out = df.assign(**{column: df[column].map(lambda v: fix_code(season, v))})
+    for (s, gamecode, old), (new, name) in LINE_FIXES.items():
+        if s == int(season) and 'Gamecode' in out.columns:
+            rows = (pd.to_numeric(out['Gamecode'], errors='coerce') == gamecode) & (out[column].astype(str).str.strip() == f'P{old}')
+            if rows.any():
+                out.loc[rows, [column, 'PLAYER']] = [f'P{new}', name]
+    return out
 
 
 def parse_minutes(value):
@@ -197,7 +227,7 @@ def schedule_context(schedule_rows):
 
 
 def game_rows(box, season, gamecode, context):
-    """One row per player who played (minutes > 0), columns exactly ``COLUMNS``."""
+    """One row per player who played (minutes > 0, or a line of `NO_TIME`), columns exactly ``COLUMNS``."""
     context = context or {}
     ids = box['Player_ID'].astype(str).str.strip()
     totals = box[ids == 'Total']
@@ -206,7 +236,14 @@ def game_rows(box, season, gamecode, context):
 
     players = box[~ids.isin(['Team', 'Total'])].copy()
     players['minutes'] = players['Minutes'].map(parse_minutes)
-    players = players[players['minutes'].notna()]
+    lines = [(int(season), int(gamecode), normalize_player_id(v)) for v in players['Player_ID']]
+    no_time = pd.Series([line in NO_TIME for line in lines], index=players.index, dtype=bool) & players['minutes'].isna()
+    given = pd.Series([parse_minutes(NO_TIME.get(line)) for line in lines], index=players.index, dtype=float)
+    players['minutes'] = players['minutes'].astype(float).fillna(given)
+    owners = pd.Series([LINE_FIXES.get(line) for line in lines], index=players.index, dtype=object)
+    for i in owners.dropna().index:
+        players.loc[i, ['Player_ID', 'Player']] = owners[i]
+    players = players[players['minutes'].notna() | no_time]
 
     home = players['Home'].astype(int)
     out = pd.DataFrame(index=players.index)
