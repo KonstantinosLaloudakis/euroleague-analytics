@@ -181,7 +181,8 @@ function pageHtml(data, cards) {
     + '<p class="tb-text">' + esc(RULE) + '</p><p class="tb-text">' + esc(WORDS) + '</p>'
     + part('price', priceHtml) + part('value', valueHtml) + part('size', sizeHtml) + part('habit', habitHtml)
     + teamsHtml(data)
-    + '<p class="tb-more"><a href="about.html#the-bonus">How it works</a></p>';
+    + '<p class="tb-more"><a href="about.html#the-bonus">How it works</a></p>'
+    + '<p class="tb-more">Who draws the most fouls: <a href="fouls-drawn.html">Fouls Drawn</a></p>';
 }
 
 async function init() {

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>Fouls Drawn — EuroLeague Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Who gets fouled most in the EuroLeague since 2000-01, how that compares with the role, and what the fouls lead to.">
+  <meta property="og:title" content="Fouls Drawn — EuroLeague Analytics">
+  <meta property="og:description" content="Who gets fouled most, and how.">
+  <meta property="og:image" content="https://konstantinoslaloudakis.github.io/euroleague-analytics/og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .fd-finding { font-size: 0.95rem; line-height: 1.55; max-width: 75ch; margin: 0 0 0.75rem; }
+    .fd-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 1rem 0 0.75rem; }
+    .fd-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .fd-pick label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    main .fd-pick select, main .fd-pick input[type="text"] {
+      width: 200px; max-width: 100%; min-height: 44px; padding: 0 12px; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 16px;
+    }
+    main .fd-pick input[type="text"] { width: 260px; }
+    main .fd-pick input[type="text"]:focus { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
+    .fd-button {
+      min-height: 44px; padding: 0 16px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    #fd-more { display: none; }
+    #fd-more[aria-pressed="true"] { border-color: var(--accent-blue); color: var(--text-blue); }
+    #fd-more[aria-pressed="true"]::before { content: "✓ "; }
+    .fd-state { font-size: 14px; color: var(--text-secondary); margin: 0.75rem 0; }
+    .fd-note { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); max-width: 90ch; margin: 0.75rem 0 0; }
+    .fd-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #fd-list > .fd-button { margin-top: 0.75rem; }
+    .fd-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 1rem 0 0; font-size: 0.9rem; }
+    .fd-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    .subtitle a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+
+    .fd-table { font-variant-numeric: tabular-nums; }
+    #fd-list .scroll-x { scrollbar-width: thin; scrollbar-color: var(--border-hover) transparent; }
+    .standings-tbl.fd-table th, .standings-tbl.fd-table td { text-align: right; padding: 0.4rem 0.5rem; vertical-align: middle; }
+    .standings-tbl.fd-table thead th { font-size: 12px; text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: bottom; }
+    .standings-tbl.fd-table thead th button {
+      min-height: 44px; min-width: 44px; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit;
+      text-align: inherit; cursor: pointer;
+    }
+    .standings-tbl.fd-table thead th[aria-sort] { color: var(--text-purple); }
+    .standings-tbl.fd-table .l { text-align: left; }
+    .standings-tbl.fd-table .rk { color: var(--text-muted); width: 2.2rem; padding-right: 0; }
+    .standings-tbl.fd-table thead th.sticky-col { background: var(--bg-secondary); }
+    .standings-tbl.fd-table tbody th {
+      background: var(--sticky-bg, var(--bg-card)); color: var(--text-primary); font-size: inherit; font-weight: 600;
+      text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--border);
+    }
+    .standings-tbl.fd-table td.sorted { font-weight: 700; }
+    .standings-tbl.fd-table thead th.fd-per40 { min-width: 4.4rem; }
+    .fd-range { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+    .fd-who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+    .fd-clubs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+    .standings-tbl.fd-table tbody tr.fd-under th { text-align: left; font-size: 12px; color: var(--text-secondary); padding-top: 0.9rem; }
+    .fd-under span { position: sticky; left: 0.5rem; }
+
+    @media (max-width: 860px) {
+      .fd-clubs { gap: 0; }
+      .fd-clubs a, .fd-clubs > .team-logo-wrap, .fd-name a {
+        display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+      .fd-name a { justify-content: flex-start; }
+      /* several clubs: the name first, their logos in a row under it */
+      .fd-who.fd-many { flex-direction: column-reverse; align-items: flex-start; }
+      .fd-many .fd-name a { align-items: flex-end; min-height: 44px; padding-bottom: 4px; }
+      .fd-table .club-link::after, .fd-table .player-link::after { content: none; }
+      .standings-tbl.fd-table th, .standings-tbl.fd-table td { padding-left: 0.3rem; padding-right: 0.3rem; }
+    }
+    @media (max-width: 640px) {
+      #fd-more { display: inline-block; }
+      .fd-pick { flex: 1 1 130px; }
+      main .fd-pick select, main .fd-pick input[type="text"] { width: 100%; }
+      .fd-table .fd-extra { display: none; }
+      .fd-table.show-more .fd-extra { display: table-cell; }
+      .standings-tbl.fd-table .rk { width: 1.8rem; }
+      /* the player's column takes what the two numbers leave; more columns scroll beside it */
+      .standings-tbl.fd-table .l { width: 100%; white-space: normal; }
+      .standings-tbl.fd-table.show-more .l { width: auto; min-width: 11rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main"></nav>
+  <script src="names.js"></script>
+  <script src="nav.js"></script>
+  <script src="scroll-hint.js"></script>
+
+  <main>
+    <header class="page-head">
+      <div class="page-head-row">
+        <h1>Fouls Drawn</h1>
+        <p id="last-updated" class="last-updated" hidden></p>
+      </div>
+      <p class="subtitle">Who gets fouled most, and how. <a href="about.html#fouls-drawn">How it works</a></p>
+    </header>
+
+    <div id="fd-body" aria-busy="true"></div>
+  </main>
+
+  <script src="constants.js"></script>
+  <script src="team-logos.js"></script>
+  <script src="player-links.js"></script>
+  <script src="club-links.js"></script>
+  <script src="error-state.js"></script>
+  <script src="fouls-drawn-core.js"></script>
+  <script src="fouls-drawn.js"></script>
+  <script src="updated-stamp.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f641b8c23db459fa52246a9414adfb3"}'></script>
+</body>
+</html>
