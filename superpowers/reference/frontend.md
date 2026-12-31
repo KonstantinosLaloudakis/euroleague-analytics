@@ -19,11 +19,20 @@ The site in `docs/`: shared code, conventions and every page.
 - Honours on the Careers, Coaches, Clubs and Seasons pages come from `docs/honours.js` (`Honours.player/coach(code)`, `club(code)`, `clubSeason(code, season)`, `season(season)`, after `Honours.ready`; needs `clubs-core.js` and `awards-core.js`); pages fill them in afterwards, nothing waits for them and they read the same without the file. Player codes and coach codes are separate: the same code can be both (`ADG`)
 - Player names go through `docs/names.js` (`PlayerNames.full/short/surname/responsiveHtml/chartLabels/matches`); never format names ad hoc
 - Team logos go through `docs/team-logos.js` (`TeamLogos.html(code, {size})`), 64px thumbnails in `docs/logos/64/`; `TeamLogos.name(code)` is the club's name beside a logo in a table (its code on phones)
-- Spell the competition "EuroLeague" in all text (`tests/test_league_spelling.py`); URLs, the `euroleague_api` package and `EUROLEAGUE_*` variables keep their names. The link-preview image is drawn by `make_og_image.py`
+- Spell the competition "EuroLeague" in all text (`tests/test_league_spelling.py`); URLs, the `euroleague_api` package and `EUROLEAGUE_*` variables keep their names.
 - WPA is stored in percentage points and shown as 1.0 = 100 of them, like Scoring WPA: `wpaText` in `constants.js` (percentile card: `formatValue`)
 - Shot Lab (`shot_stats.json`): zone `A`, "At Rim", is a two within `shot_quality.RIM_CM`, as on Shot Quality, not the league's own zone A
 - Title Race shows the last playoffs until the new ones start: links to "this season's odds" go to `index.html#tab-standings`
 - About: a new section goes into its group in the contents (`.toc-group`, with its count) and at the same place in the page; a new page also into Dashboard Pages, folded under its name (`tests/test_about_contents.py`)
+
+## Link previews
+
+`make_previews.py` (Pillow, fonts in `fonts/`) draws what a shared link shows: `docs/previews/{page}.png` for each page in `STORIES` (the four story pages), from that page's JSON and finished seasons only, and `docs/og-image.png` for every other page. It runs last in the charts phase of `refresh_all.py`, so nightly.
+
+- **Drawn again** only when the picture's description (its words, figures and chart values, and `STYLE`) differs from the one stored inside the PNG, or the PNG is missing or damaged. A change of the drawing code or of a font is in no description: raise `STYLE`.
+- **The old picture stays** when a story's data is missing or damaged or its finding no longer holds; the other pictures are still drawn and the exit code is 0, so the only sign is a `WARNING {page}` line in the nightly log. If the finding has really changed, the story's function needs a new line and rule.
+- **After running a story's builder by hand** (`build_league_history.py`, `build_aging.py`, `build_home_court.py`, `build_team_fouls.py`) a figure may have changed: run `make_previews.py` and commit the picture, or `tests/test_make_previews.py` fails.
+- **A new page** needs the tags `og:image` (full address), `og:image:width`, `og:image:height` and `og:image:alt` (no figures in it), or `tests/test_link_previews.py` fails. A new story page also needs its function and entry in `STORIES` and its own picture, named after the page.
 
 ## Pictures to share
 

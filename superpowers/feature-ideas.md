@@ -62,6 +62,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **Preview pictures** (built 2026-12-31 on `feat/preview-pictures`, not published): a shared link to one of the four
+  story pages shows a picture with that page's main figure, redrawn by the nightly run when it changes; every page
+  names its picture, size and alt text. `make_previews.py`. Spec:
+  `superpowers/specs/2026-12-31-preview-pictures-design.md`.
 - **The Bonus** (published 2026-12-31): `the-bonus.html`, in the Teams menu after How
   Possessions Start: what a team's fifth foul of a quarter changes, what an attack is then worth, and which teams and
   coaches get there more often, since 2007-08. `team_fouls.py` / `build_team_fouls.py` write `docs/data/team_fouls/`.

@@ -50,6 +50,9 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
+- **Preview pictures** (built 2026-12-31 on `feat/preview-pictures`, not published): shared links to the four story
+  pages show pictures of their own instead of the site's one. Spec:
+  `superpowers/specs/2026-12-31-preview-pictures-design.md`.
 - **The Bonus** (published 2026-12-31): a new page in the Teams menu, linked from How
   Possessions Start, Timeouts and Coaches, with a section on About. Spec: `superpowers/specs/2026-12-31-the-bonus-design.md`.
 - **Exact career totals** (2026-12-31, published): points, rebounds, assists and steals of a career are the sums of the
