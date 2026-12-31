@@ -62,6 +62,10 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **Home Court** (2026-12-31, built, not published): `home-court.html`, last in the Teams menu: what playing at home is
+  worth since 1991-92 and where the points come from, the year without crowds, whether bigger crowds help, the home
+  games played in another country, the home edge by club (no ranking) and the crowds. `home_court.py` /
+  `build_home_court.py` write `docs/data/home_court.json`. Spec: `superpowers/specs/2026-12-31-home-court-design.md`.
 - **How Players Age** (2026-12-30, published): `how-players-age.html`, last in the
   Players menu: how the league became older, when players peak and what fades most, the youngest and oldest since
   1991-92, the best scorer at every age and the clubs by age. `aging.py` / `build_aging.py` write `docs/data/aging.json`;

@@ -93,3 +93,10 @@ Everybody says that a loud arena wins games. The site has every result since 199
 
 ## Left to the builder
 Chart sizes, colours from the site's palette, exact wording within the rules.
+
+## Changed while building
+- New wording, so that it reads plainly: the lede, `worth`, the note of `sources`, `crowds`, `abroad`, `clubs` and the captions of the ± ranges. The range is "how far luck could have moved the figure", never "the range that luck alone gives".
+- Shares of games won are whole numbers everywhere (a second decimal place would be rounded twice).
+- The nightly update warns about every arena new to a club, checked ones being listed in `home_court.AT_HOME`: the planned rule missed most real moves.
+- A finished season without its games list stops the build of this file with exit 1, the current season too once it has a champion.
+- The `clubs` sentence names the one club beyond luck (Baskonia), so that nobody hunts for it in the list.
