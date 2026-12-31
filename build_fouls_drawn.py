@@ -133,9 +133,11 @@ def write_careers_and_index(out_dir, cache_dir, fixed):
               'repair it with `build_fouls_drawn.py --all`')
         return 0
     changed = write_if_changed(os.path.join(out_dir, 'career.json'), fouls_drawn.careers(seasons.values()))
+    span = fixed.get('span')        # the finished seasons; `most` is of these alone
+    most = span and fouls_drawn.most([p for s, p in seasons.items() if s <= span['to']])
     index = {'seasons': [s for s, p in seasons.items() if any(x['l'] for x in p['players'])],
              'all': list(seasons), 'open': bps.is_open(max(seasons), cache_dir), **fixed,
-             'findings': fouls_drawn.findings(fixed)}
+             'most': most, 'findings': fouls_drawn.findings(fixed)}
     return changed + write_if_changed(os.path.join(out_dir, 'index.json'), index)
 
 

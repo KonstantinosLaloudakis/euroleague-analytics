@@ -66,6 +66,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
   story pages shows a picture with that page's main figure, redrawn by the nightly run when it changes; every page
   names its picture, size and alt text. `make_previews.py`. Spec:
   `superpowers/specs/2026-12-31-preview-pictures-design.md`.
+  Fouls Drawn has one too (published 2026-12-31).
 - **Fouls Drawn** (published 2026-12-31): `fouls-drawn.html`, in the Players menu: who is fouled most, by
   season since 2000-01 and over careers, per 40 minutes, beside what the role explains, and what the fouls lead to.
   `fouls_drawn.py` / `build_fouls_drawn.py` write `docs/data/fouls_drawn/`. Spec:

@@ -56,3 +56,15 @@ One script, `make_previews.py`, with Pillow (already installed in the nightly ru
 ## Notes to update
 
 `about.html` needs nothing (no figure or method is new). `frontend.md`, `season-rollover.md` (step 17 names `make_og_image.py`), `tests/test_since_texts.py`, `feature-ideas.md`, `ui-ux-backlog.md`.
+
+## Added: Fouls Drawn (2026-12-31)
+
+The owner asked for the same picture for Fouls Drawn, which was published after the four. The page's question is who is fouled most, so the picture names a player.
+
+| Figure | Line | Chart |
+|---|---|---|
+| 10.2 fouls | Drawn per 40 minutes by Schortsanitis, the most in any career | bars: the five highest careers by surname, then the average in grey, from 0 |
+
+- Beside the source: "Careers of 2,000+ minutes, 2000-01 to 2025-26". Finished seasons only, as in the other pictures. The page's own career list includes this season, so active players can stand higher there: today Hifi is 2nd, Shorts 4th and Maledon 5th, each past the minimum of 2,000 minutes only this season. The period says why.
+- The figures are a new entry `most` in `docs/data/fouls_drawn/index.json`, worked out from the season files at every run. No other file of the page changes.
+- The finding holds when five careers are listed, the first is ahead of the second as shown (one decimal) and above the average. Otherwise the old picture stays.

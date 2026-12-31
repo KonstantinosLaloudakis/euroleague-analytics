@@ -196,6 +196,19 @@ def careers(seasons):
     return {'min': CAREER_MINUTES, 'players': players}
 
 
+def most(seasons):
+    """{'min', 'avg', 'players': [{'c', 'n', 'v'}]}: the `TOP` careers of `seasons` by fouls drawn per 40 minutes, the
+    highest first, and the rate of everybody over the same seasons; None without a listed career."""
+    seasons = list(seasons)
+    listed = careers(seasons)['players']
+    if not listed:
+        return None
+    best = sorted(listed, key=lambda p: -_per40(p['fd'], p['m']))[:TOP]
+    lines = [p for s in seasons for p in s['players']]
+    return {'min': CAREER_MINUTES, 'avg': round(_per40(sum(p['fd'] for p in lines), sum(p['m'] for p in lines)), 2),
+            'players': [{'c': p['c'], 'n': p['n'], 'v': round(_per40(p['fd'], p['m']), 2)} for p in best]}
+
+
 def _r(pairs):
     """{'r', 'n'} of (this season, next season) pairs; a pair with a missing side is left out."""
     pairs = [(a, b) for a, b in pairs if a is not None and b is not None]

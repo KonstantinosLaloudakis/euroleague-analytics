@@ -27,11 +27,11 @@ The site in `docs/`: shared code, conventions and every page.
 
 ## Link previews
 
-`make_previews.py` (Pillow, fonts in `fonts/`) draws what a shared link shows: `docs/previews/{page}.png` for each page in `STORIES` (the four story pages), from that page's JSON and finished seasons only, and `docs/og-image.png` for every other page. It runs last in the charts phase of `refresh_all.py`, so nightly.
+`make_previews.py` (Pillow, fonts in `fonts/`) draws what a shared link shows: `docs/previews/{page}.png` for each page in `STORIES` (the five story pages: How the Game Changed, How Players Age, Home Court, The Bonus, Fouls Drawn), from that page's JSON and finished seasons only, and `docs/og-image.png` for every other page. It runs last in the charts phase of `refresh_all.py`, so nightly.
 
 - **Drawn again** only when the picture's description (its words, figures and chart values, and `STYLE`) differs from the one stored inside the PNG, or the PNG is missing or damaged. A change of the drawing code or of a font is in no description: raise `STYLE`.
 - **The old picture stays** when a story's data is missing or damaged or its finding no longer holds; the other pictures are still drawn and the exit code is 0, so the only sign is a `WARNING {page}` line in the nightly log. If the finding has really changed, the story's function needs a new line and rule.
-- **After running a story's builder by hand** (`build_league_history.py`, `build_aging.py`, `build_home_court.py`, `build_team_fouls.py`) a figure may have changed: run `make_previews.py` and commit the picture, or `tests/test_make_previews.py` fails.
+- **After running a story's builder by hand** (`build_league_history.py`, `build_aging.py`, `build_home_court.py`, `build_team_fouls.py`, `build_fouls_drawn.py`) a figure may have changed: run `make_previews.py` and commit the picture, or `tests/test_make_previews.py` fails.
 - **A new page** needs the tags `og:image` (full address), `og:image:width`, `og:image:height` and `og:image:alt` (no figures in it), or `tests/test_link_previews.py` fails. A new story page also needs its function and entry in `STORIES` and its own picture, named after the page.
 
 ## Pictures to share
