@@ -445,7 +445,7 @@
                     </ul>
                 </details>
                 <details class="toc-group" open>
-                    <summary>Players <span class="toc-count">9</span></summary>
+                    <summary>Players <span class="toc-count">10</span></summary>
                     <ul>
                         <li><a href="#player-career-pages">Player Career Pages</a></li>
                         <li><a href="#scoring-clock">When He Scores</a></li>
@@ -456,6 +456,7 @@
                         <li><a href="#projections">Projections</a></li>
                         <li><a href="#shot-quality">Shot Quality</a></li>
                         <li><a href="#how-players-age">How Players Age</a></li>
+                        <li><a href="#fouls-drawn">Fouls Drawn</a></li>
                     </ul>
                 </details>
                 <details class="toc-group" open>
@@ -503,6 +504,7 @@
                 <li><details><summary><span class="metric-name">Compare Players</span></summary>Pick any two players from every season since 1991-92 and compare career averages side-by-side via a dual-bar Tale of the Tape (PPG, RPG, APG, SPG, BPG, PIR, FG%), plus full per-season stat tables for each. Shareable via URL params.</details></li>
                 <li><details><summary><span class="metric-name">Scouting Report</span></summary><a href="scouting.html">How a player would look beside any club&rsquo;s players</a>: how he plays, what usually lasts after a change of club and what happened after earlier moves. A what-if, not transfer news. Each listed player&rsquo;s Careers page links to it. <a href="#scouting">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Projections</span></summary><a href="projections.html">What to expect of each player</a> this season and, once it is over, the next one: who is beating or missing expectations, every player with a range, and how often such projections have been wrong. Each Careers page shows the player&rsquo;s own. <a href="#projections">Method</a>.</details></li>
+                <li><details><summary><span class="metric-name">Fouls Drawn</span></summary><a href="fouls-drawn.html">Who gets fouled most, and how</a>: every season since 2000-01 and whole careers, per 40 minutes, beside what is expected from the player&rsquo;s role, and what the fouls lead to. <a href="#fouls-drawn">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">How Players Age</span></summary><a href="how-players-age.html">How old EuroLeague players are</a>, when they are at their best, and the youngest and oldest since 1991-92. <a href="#how-players-age">Method</a>.</details></li>
                 <li><details><summary><span class="metric-name">Title Race</span></summary>Tracks how every team's title probability evolved through the most recent playoffs, round by round. Line chart, hero stat strip, and a scrollable odds table.</details></li>
                 <li><details><summary><span class="metric-name">Head-to-Head</span></summary>Compare any two teams: Rivalry Notes (the all-time series since 1991-92, SuproLeague games included, and a few ranked facts about the matchup, each with a Copy button that adds a link back to the page), season series results, rating differentials, recent form, and Oracle predictions for upcoming matchups.</details></li>
@@ -1420,6 +1422,8 @@
                 Career pages and Compare Players show a card of colored bars: each bar is where a season ranks among
                 peers, and 100 is the best. Choose between this season and all completed seasons since 2007-08; players
                 need a minimum number of games and shooting percentages a minimum number of attempts to be ranked.
+                Counts such as points and fouls drawn are per game here; the <a href="fouls-drawn.html">Fouls Drawn</a>
+                page counts them per 40 minutes, so a player&rsquo;s place can differ between the two.
                 The impact rows and the position switch are available for this season only. The Download image button
                 saves the card as a picture.
             </p>
@@ -1749,6 +1753,62 @@
                 <li><span class="metric-name">Left out</span> &mdash; Players with no known birth date; the page says how many. A birth date of 1 January is often a stand-in, so such a player is in the youngest and oldest lists only when a second source has the same day.</li>
                 <li><span class="metric-name">Causes</span> &mdash; The page shows how ages changed and how players&rsquo; numbers change with age. It does not say why, and it does not say that age is the cause of anything.</li>
             </ul>
+            <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
+        </div>
+
+        <div class="about-section" id="fouls-drawn">
+            <h3>Fouls Drawn</h3>
+            <p>
+                <a href="fouls-drawn.html">Fouls Drawn</a> shows who is fouled most, season by season since 2000-01 and over whole careers. It gives the fouls drawn, the same per 40 minutes, what is expected from the player&rsquo;s role, the difference between the two and, since 2007-08, three kinds of drawn foul. On a phone, &ldquo;More columns&rdquo; shows the rest.
+            </p>
+            <ul>
+                <li><span class="metric-name">What is counted</span> &mdash; The fouls drawn of the box score, in every game the player played. Careers include the season being played.</li>
+                <li><span class="metric-name">Who is listed</span> &mdash; For a season, 10 minutes for each game of the club that played most, and at least 5 games. In 2025-26 that was 440 minutes. In a season, a search also finds those below. A career needs 2,000 minutes.</li>
+                <li><span class="metric-name">The &plusmn; range</span> &mdash; The figure after &plusmn; says how far luck could have moved a figure per 40 minutes: Nadir Hifi&rsquo;s 10.1 &plusmn;1.3 in 2025-26 means that the true figure is very likely between 8.8 and 11.4 (19 times in 20). A difference smaller than its range may be no difference at all. The range comes from how much the player&rsquo;s fouls drawn change from game to game.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Expected from role</h4>
+            <p>
+                What players with a similar box score draw on average. It looks at five things per 40 minutes, each against the league of that season: two-point shots, three-point shots, assists, turnovers and offensive rebounds. How much each counts was worked out on the listed players of the finished seasons 2000-01 to 2025-26 (4,158 player-seasons). Together they account for about 38% of the differences between players. It is an average, not a target. In a career, the difference is the average over the seasons in which the player was listed, weighted by minutes.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Does it last?</h4>
+            <p>
+                We compare each listed player with the same player one season later, over the finished seasons (2,115 pairs of seasons). The figure is a correlation: 1 means that one season tells the next exactly, and 0 means no connection. Figures are per 40 minutes unless they are percentages.
+            </p>
+            <ul>
+                <li><span class="metric-name">Assists</span> &mdash; 0.89</li>
+                <li><span class="metric-name">Fouls drawn</span> &mdash; 0.74</li>
+                <li><span class="metric-name">Points</span> &mdash; 0.71</li>
+                <li><span class="metric-name">Fouls drawn beyond the role</span> &mdash; 0.65</li>
+                <li><span class="metric-name">Offensive fouls drawn</span> &mdash; 0.58 (since 2007-08, 1,481 pairs)</li>
+                <li><span class="metric-name">Three-point percentage</span> &mdash; 0.29 (60 or more attempts in both seasons, 814 pairs)</li>
+            </ul>
+            <p>
+                Fouls drawn also carry over to a new club: after a change of club the figure for fouls drawn is 0.69 (606 pairs). Of the five players fouled most per 40 minutes each season, those listed again the next season had been 4.4 fouls per 40 minutes above the league and were still 3.2 above. That was 80 of 125, and every one of them was still above the league.
+            </p>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Three kinds of foul</h4>
+            <p>
+                The play-by-play, since 2007-08, tells what a drawn foul led to. In the finished seasons, about 47% of drawn fouls bring the player free throws, 7% are offensive fouls by an opponent and the rest bring neither. A career&rsquo;s three kinds count only seasons since 2007-08, so for a career that began earlier they need not add up to the figure per 40 minutes.
+            </p>
+            <ul>
+                <li><span class="metric-name">Led to free throws</span> &mdash; The fouled player is the one who shoots the free throws that follow.</li>
+                <li><span class="metric-name">Offensive fouls</span> &mdash; The drawn foul goes with an opponent&rsquo;s offensive foul, listed close to it at the same time on the game clock.</li>
+                <li><span class="metric-name">Neither</span> &mdash; All other drawn fouls.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">Limits</h4>
+            <ul>
+                <li><span class="metric-name">From 2000-01</span> &mdash; We have no counts of fouls drawn for the 1990s or the SuproLeague. Those games are left out of careers, their minutes too.</li>
+                <li><span class="metric-name">The first two seasons</span> &mdash; In 2000-01 and 2001-02 about one drawn foul in twenty is missing, so totals and figures per 40 minutes are a little low, also in careers that include them. The difference from the role is less affected, because it is measured against the same season&rsquo;s league.</li>
+                <li><span class="metric-name">Fouled shots</span> &mdash; A missed shot with a foul on it does not count as a shot in the box score. A player who is fouled often therefore shows fewer shots than were tried, and the expected figure is a little low.</li>
+                <li><span class="metric-name">Offensive fouls rose</span> &mdash; They were between 4.3% and 6.8% of all drawn fouls in each season from 2007-08 to 2016-17, and between 7.3% and 9.9% in each finished season since. So a career&rsquo;s three kinds depend on when the player played.</li>
+                <li><span class="metric-name">Why a dash</span> &mdash; One game of 2012-13 and one of 2018-19 have no play-by-play, so the players of those games have no three kinds for that season. A player below the minimum has no expected figure. A career has no split into kinds if fewer than 2,000 of its minutes are in seasons with complete play-by-play.</li>
+            </ul>
+            <h4 style="margin-top:1.2rem;color:var(--text-primary);">No &ldquo;Beyond chance&rdquo; mark</h4>
+            <p>
+                Other pages mark a player whose figure is too large for luck. Here the difference from the role is larger than the luck range for most careers, and for about four in ten listed players of a finished season. A mark that so many carry would not single anyone out, so there is none.
+            </p>
+            <p>
+                The page says how often a player is fouled, not why. Style, strength and how referees see a player may all play a part, and the numbers cannot separate them.
+            </p>
             <p class="about-back"><a href="#about-contents">Back to contents &uarr;</a></p>
         </div>
 

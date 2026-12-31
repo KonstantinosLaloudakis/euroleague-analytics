@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const PC = require('../../docs/percentile-card.js');
 const HeatShade = require('../../docs/heat-shade.js');
 
-const STATS = ['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fg2_pct', 'fg3_pct', 'ft_pct', 'ts_pct', 'pir'];
+const STATS = ['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fd', 'fg2_pct', 'fg3_pct', 'ft_pct', 'ts_pct', 'pir'];
 const seq = f => STATS.map((_, i) => f(i));
 
 function makeFile(current) {
@@ -16,7 +16,7 @@ function makeFile(current) {
       B: { name: 'A<B, TEST', team: 'PAN', gp: 3, ok: false,
         v: seq(i => 5 + i), s: seq(() => null), a: seq(() => null) },
       C: { name: 'MIROTIC, NIKOLA', team: 'BAR', gp: 20, ok: true,
-        v: seq(i => 1 + i), s: seq(i => (i === 8 ? null : 60 + i)), a: seq(() => 40) },
+        v: seq(i => 1 + i), s: seq(i => (i === 9 ? null : 60 + i)), a: seq(() => 40) },
     },
   };
   if (current) {
@@ -38,9 +38,10 @@ const deps = {
 
 test('model returns rows in stat order with labels', () => {
   const m = PC.model(makeFile(false), 'A', { mode: 'season' });
-  assert.strictEqual(m.rows.length, 12);
+  assert.strictEqual(m.rows.length, 13);
   assert.strictEqual(m.rows[0].label, 'Minutes');
-  assert.strictEqual(m.rows[10].label, 'True shooting');
+  assert.strictEqual(m.rows[7].label, 'Fouls drawn');
+  assert.strictEqual(m.rows[11].label, 'True shooting');
   assert.strictEqual(m.label, '2009-10');
 });
 
@@ -67,7 +68,7 @@ test('canPosition only for current file, season mode, player with pos', () => {
 });
 
 test('null rank row', () => {
-  const r = PC.model(makeFile(true), 'C', { mode: 'season' }).rows[8];
+  const r = PC.model(makeFile(true), 'C', { mode: 'season' }).rows[9];
   assert.strictEqual(r.pct, null);
   assert.strictEqual(r.note, 'Too few attempts to rank');
   assert.strictEqual(PC.model(makeFile(true), 'C', { mode: 'season' }).rows[7].note, null);
@@ -165,6 +166,19 @@ test('drawImage: single player draws the name', async () => {
   assert.strictEqual(canvas.width, 1200);
   assert.strictEqual(canvas.height, 1350);
   assert.ok(texts.some(t => t.includes('VEZENKOV') || t.includes('Vezenkov')), texts.join('|'));
+});
+
+test('drawImage: every row of a card with impact ends above the footer', async () => {
+  for (const codes of [['A'], ['A', 'C'], ['B', 'B']]) {
+    const f = makeFile(true);
+    Object.assign(f.players.B, { iv: [1, 2, 3, 4], is: [null, null, null, null], ip: [null, null, null, null] });
+    const at = {};
+    const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (s, x, y) => { if (k === 'fillText') at[s] = y; }) });
+    await PC.drawImage({ getContext: () => ctx }, codes.map(c => PC.model(f, c, {})), { colors: ['#111', '#222'] });
+    assert.ok(at['Fouls drawn'] > at.Turnovers && at['Fouls drawn'] < at['2P%'], codes.join());
+    assert.ok(at['MVP score'] < 1350 - 90, codes.join() + ' ' + at['MVP score']);
+    assert.ok(at['Fouls drawn'] - at.Turnovers >= 48, codes.join());   // two bars and a gap
+  }
 });
 
 test('drawImage: pair draws both names', async () => {

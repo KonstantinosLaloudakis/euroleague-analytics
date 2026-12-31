@@ -7,14 +7,15 @@ import pandas as pd
 from fetch_player_career_stats import normalize_name
 from season_config import season_label
 
-STATS = ['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fg2_pct', 'fg3_pct', 'ft_pct', 'ts_pct', 'pir']
+STATS = ['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fd', 'fg2_pct', 'fg3_pct', 'ft_pct', 'ts_pct', 'pir']
 IMPACT = ['rapm', 'wpa', 'tpm40', 'mvp']
 LOWER_BETTER = {'tov'}
 
 # stat -> (per-game attempts column, minimum attempts per game)
 SHOOTING_LIMITS = {'fg2_pct': ('fg2a_pg', 1.5), 'fg3_pct': ('fg3a_pg', 1.0), 'ft_pct': ('fta_pg', 1.0),
                    'ts_pct': ('fga_pg', 2.0)}
-_COUNT_STATS = {'pts': 'pts', 'reb': 'reb', 'ast': 'ast', 'stl': 'stl', 'blk': 'blk', 'tov': 'tov', 'pir': 'pir'}
+_COUNT_STATS = {'pts': 'pts', 'reb': 'reb', 'ast': 'ast', 'stl': 'stl', 'blk': 'blk', 'tov': 'tov', 'fd': 'fd',
+                'pir': 'pir'}
 
 
 def _ratio(num, den):
@@ -28,7 +29,7 @@ def season_totals(games):
     g = g.sort_values(['date', 'gamecode'], kind='stable')
     key = ['season', 'player_id']
     sums = g.groupby(key)[['minutes', 'pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta',
-                           'reb', 'ast', 'stl', 'blk', 'tov', 'pir']].sum()
+                           'reb', 'ast', 'stl', 'blk', 'tov', 'fd', 'pir']].sum()
     gp = g.groupby(key).size()
     last = g.groupby(key)[['team', 'player_name']].last()
     out = pd.DataFrame({'name': last['player_name'], 'team': last['team'], 'gp': gp})

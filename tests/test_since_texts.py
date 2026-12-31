@@ -21,6 +21,7 @@ SWITCHED = [
     'awards-core.js', 'honours.js', 'index.html', 'hub-hooks.js', 'nav.js', 'playoffs.html', 'team.js',
     'how-players-age.html', 'how-players-age.js', 'how-players-age-core.js',
     'home-court.html', 'home-court.js', 'home-court-core.js',
+    'fouls-drawn.html', 'fouls-drawn.js', 'fouls-drawn-core.js',
 ]
 OLD = re.compile(r'2007(?:-|–|&ndash;)08|since 2007\b|from 2007\b|\b20 seasons')
 PERCENTILES = 'percentiles come from seasons with play-by-play'
@@ -58,9 +59,11 @@ SUPRO_NAME = re.compile(r'(?<!since the )(?<!from the )(?<!to the )(?:SuproLeagu
 COACHES = 'FIBA names no coaches'
 AVERAGES = "the league averages stand on the league's team totals, which FIBA's seasons do not have"
 COMMENT = 'a comment about the code, not text of a page'
+FOULS = 'fouls drawn are in no box score of the seasons before'
 KEPT_BOX = {
     ('README.md', 'head coach since 2000-01'): COACHES,
     ('coaches.html', 'head coach since 2000-01'): COACHES,
+    ('fouls-drawn.html', 'fouled most in the EuroLeague since 2000-01'): FOULS,
     ('how-the-game-changed.html', 'since 2000-01'): AVERAGES,
     ('how-the-game-changed.js', '2000-01: many of Europe'): AVERAGES,
     ('nav.js', 'League trends and averages since 2000-01'): AVERAGES,

@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOnOffLink(code);   // not awaited
     loadMomentsLine(code);   // not awaited
     loadShotsLine(code);   // not awaited
+    loadFoulsLine(code);   // not awaited
     loadScoutingLink(code);   // not awaited
     const projection = loadProjectionCard(code);   // not awaited
     const impact = loadImpactCard(code);   // not awaited
@@ -85,6 +86,7 @@ function renderHero(player) {
         <a class="hero-onoff" id="hero-onoff" hidden>On/off</a>
         <a class="hero-moments" id="hero-moments" hidden></a>
         <a class="hero-shots" id="hero-shots" hidden></a>
+        <a class="hero-fouls" id="hero-fouls" hidden></a>
         <a class="hero-scouting" id="hero-scouting" hidden>What would he bring to another club?</a>
       </div>
       <div class="hero-card-stats">
@@ -488,6 +490,20 @@ async function loadShotsLine(code) {
         if (!s || !(s.fga >= 100) || !a) return;
         a.textContent = ShotQualityCore.careerShotLine(s);
         a.href = 'shotquality.html?season=career';
+        a.hidden = false;
+    } catch { /* no line */ }
+}
+
+// "Fouled 8.2 times per 40 minutes, career" in the hero, for the careers Fouls Drawn lists; silent on any failure.
+async function loadFoulsLine(code) {
+    try {
+        const r = await fetch('data/fouls_drawn/career.json');
+        if (!r.ok) return;
+        const p = (await r.json()).players.find(x => x.c === code);
+        const a = document.getElementById('hero-fouls');
+        if (!p || !a) return;
+        a.textContent = FoulsDrawnCore.careerLine(p);
+        a.href = FoulsDrawnCore.careerHref(p);
         a.hidden = false;
     } catch { /* no line */ }
 }
