@@ -22,6 +22,7 @@ URL = 'https://api-live.euroleague.net/v2/competitions/E/seasons/{code}/games'
 HEADERS = {'Accept': 'application/json', 'User-Agent': 'stats-client/1.0'}
 LIMIT = 500             # games a request
 RETRY_WAIT = 5          # seconds
+MOST = 30000            # no arena holds more: a larger figure is a slip
 
 QUARTERS = ['h1', 'h2', 'h3', 'h4', 'a1', 'a2', 'a3', 'a4']
 COLUMNS = ['gamecode', 'arena', 'arena_code', 'capacity', 'crowd', *QUARTERS]
@@ -52,15 +53,24 @@ def _quarters(game):
     return cells
 
 
+def _crowd(game):
+    """The reported crowd; None, and said, for one that cannot be."""
+    crowd = game.get('audience')
+    if crowd is None or 1 <= crowd <= MOST:
+        return crowd
+    print(f"WARNING game {game.get('gameCode')}: a crowd of {crowd} is not from 1 to {MOST:,}, taken as not known")
+    return None
+
+
 def rows(payload):
-    """The played games of a games list in `COLUMNS`, by game code. A capacity or crowd of 0 is not known."""
+    """The played games of a games list in `COLUMNS`, by game code. A capacity of 0 is not known."""
     out = []
     for game in payload['data']:
         if not game.get('played'):
             continue
         venue = _mapping(game.get('venue'))
-        out.append([game['gameCode'], venue.get('name'), venue.get('code'), venue.get('capacity') or None,
-                    game.get('audience') or None, *_quarters(game)])
+        out.append([game.get('gameCode'), venue.get('name'), venue.get('code'), venue.get('capacity') or None,
+                    _crowd(game), *_quarters(game)])
     table = pd.DataFrame(out, columns=COLUMNS).sort_values('gamecode', ignore_index=True)
     return table.astype(dict.fromkeys([c for c in COLUMNS if c not in TEXT], 'Int64'))
 
@@ -103,12 +113,19 @@ def fetch(season):
     return payload
 
 
+def odd_codes(table):
+    """Whether a game has no code or a code comes twice: games are joined to the box scores by it."""
+    return bool(table['gamecode'].isna().any() or table['gamecode'].duplicated().any())
+
+
 def store(season, payload, cache_dir):
     """Writes the season's file when its bytes change. Raises ValueError, leaving the file as it is, for a list short of
-    its own total or of fewer games than the file has."""
+    its own total, with a game without its code or a code twice, or of fewer games than the file has."""
     if len(payload['data']) < payload['total']:
         raise ValueError(f"{len(payload['data'])} of {payload['total']} games in the list")
     table = rows(payload)
+    if odd_codes(table):
+        raise ValueError('a played game without its code, or a code twice')
     old = load(season, cache_dir)
     if old is not None and len(table) < len(old):
         raise ValueError(f'{len(table)} played games, the file has {len(old)}')

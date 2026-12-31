@@ -66,6 +66,24 @@ test('the edge by season: one point a finished season, the season being played a
   assert.equal(H.edgeSpec(d).layout.shapes.filter(s => s.type === 'line').length, 1);
 });
 
+test('the average of the season without crowds says which games it is of, in the tooltip and the tile', () => {
+  const d = data();
+  const row = league(d).find(r => r.s === d.no_crowds);
+  const share = 'of the ' + Math.floor(row.known) + '% of games that report a crowd';
+  const said = x => {
+    const line = trace(H.crowdSpec(x), 'completed');
+    return line.customdata[line.x.indexOf(seasonLabel(x.no_crowds))];
+  };
+  assert.ok(said(d).includes(share), said(d));
+  assert.equal(trace(H.crowdSpec(d), 'completed').customdata.filter(t => t.includes('report a crowd')).length, 1);
+  /* the tile shows it only when that season is the last finished one */
+  d.rows = d.rows.filter(r => r.s <= d.no_crowds);
+  d.current = null;
+  assert.equal(H.headTiles(d).find(t => t.label === 'Average crowd').sub, seasonLabel(d.no_crowds) + ', ' + share);
+  row.known = 51.9;
+  assert.ok(said(d).includes('of the 51% of games'));
+});
+
 test('crowds by season: an unknown one is a gap, never 0', () => {
   const d = playing(), spec = H.crowdSpec(d), line = trace(spec, 'completed');
   const done = league(d).filter(r => r.s !== d.current);

@@ -220,13 +220,13 @@ def spans(games, current):
 
 # ── The model ────────────────────────────────────────────────────────────────
 
-def fit(games, effects):
-    """{name: (value, range)} of each column of `effects`, fitted together with everything else by least squares:
+def _solve(games, effects):
+    """(values, covariance) of the columns of `effects`, fitted together with everything else by least squares:
     margin = strength of the home club that season - strength of the visitor + the season's home edge + the effects.
 
     All in one solution: strengths rated first, from the same games, would take over half of the effect of a club whose
-    home games all have it. A season and competition is a season here. Range = 95%, None when no game is left to measure
-    luck with; (None, None) for an effect no game has."""
+    home games all have it. A season and competition is a season here. The covariance is NaN when no game is left to
+    measure luck with."""
     names = list(effects)
     columns = [np.asarray(effects[k], dtype=float) for k in names]
     n = len(games)
@@ -250,14 +250,24 @@ def fit(games, effects):
     rest = y - x @ b
     free = n - len(strength) - len(names)       # a season's home edge costs what its strengths give back
     variance = rest @ rest / free if free > 0 else np.nan
+    return b[first:], inverse[first:, first:] * variance
+
+
+def _ranges(covariance):
+    """The 95% range of each figure with this covariance."""
+    return 1.96 * np.sqrt(np.maximum(np.diag(covariance), 0))
+
+
+def fit(games, effects):
+    """{name: (value, range)} of each column of `effects` (see `_solve`). Range = 95%, None when no game is left to
+    measure luck with; (None, None) for an effect no game has."""
+    values, covariance = _solve(games, effects)
     out = {}
-    for i, name in enumerate(names):
-        at = first + i
-        if not columns[i].any():
+    for (name, column), value, width in zip(effects.items(), values, _ranges(covariance)):
+        if not np.asarray(column, dtype=float).any():
             out[name] = None, None
-            continue
-        width = 1.96 * np.sqrt(max(inverse[at, at], 0) * variance)
-        out[name] = float(b[at]), float(width) if np.isfinite(width) else None
+        else:
+            out[name] = float(value), float(width) if np.isfinite(width) else None
     return out
 
 
@@ -293,16 +303,23 @@ def crowd_groups(games):
 
 
 def club_edges(games):
-    """[{c, n, v, e}] of the clubs with MIN_CLUB_GAMES home games in the finished seasons of `games`: the points their
-    home adds to the season's home edge, all clubs in one fit. In alphabetical order, as an order by v would mostly rank
-    luck."""
+    """[{c, n, v, e}] of the clubs with MIN_CLUB_GAMES home games in the finished seasons of `games`: how many more
+    points home is worth to each than to the league in its own seasons, all clubs in one fit. The league of a season is
+    the mean of all its home games, a club that is not listed counting as 0; the seasons count as often as the club
+    played at home in them. In alphabetical order, as an order by v would mostly rank luck."""
     games = _edge_games(_league(games))
     number = games['home'].value_counts()
     clubs = sorted(number[number >= MIN_CLUB_GAMES].index, key=lambda c: (team_name(c).casefold(), c))
     if not clubs:
         return []
-    found = fit(games, {c: games['home'] == c for c in clubs})
-    return [{'c': c, 'n': int(number[c]), 'v': _r(found[c][0]), 'e': _r(found[c][1])} for c in clubs]
+    values, covariance = _solve(games, {c: games['home'] == c for c in clubs})
+    season = games['season']
+    league = pd.crosstab(season, games['home'], normalize='index').reindex(columns=clubs, fill_value=0)
+    own = pd.crosstab(games['home'], season, normalize='index').reindex(index=clubs, columns=league.index)
+    contrast = np.eye(len(clubs)) - own.to_numpy() @ league.to_numpy()      # each club minus the league of its seasons
+    widths = _ranges(contrast @ covariance @ contrast.T)
+    return [{'c': c, 'n': int(number[c]), 'v': _r(v), 'e': _r(e)}
+            for c, v, e in zip(clubs, contrast @ values, widths)]
 
 
 def club_crowds(games, current):
@@ -469,6 +486,35 @@ def _sources(payload):
     return _part('Where the points come from', text, note)
 
 
+def _verdict(closed, around):
+    """What the fall in home wins and in points a game, from `around` to `closed`, carries: each is more than luck
+    explains or not, or there is no fall in the figures as shown."""
+    def beyond(key, range_key, show):
+        a, b = closed[key], around[key]
+        if show(b) <= show(a):
+            return None
+        return (closed[range_key] is not None and around[range_key] is not None
+                and b - a > np.hypot(closed[range_key], around[range_key]))
+
+    wins, points = beyond('win', 'win_e', _whole), beyond('v', 'e', shown)
+    open_ = ', so that season does not settle whether crowds matter.'
+    more = lambda x: 'more' if x else 'not more'
+    if wins is None and points is None:
+        return 'Neither home wins nor points fell' + open_
+    if wins is None:
+        return f'Home teams did not win less often. The fall in points is {more(points)} than luck explains' + open_
+    if points is None:
+        return (f"The fall in wins is {more(wins)} than luck explains, {'but' if wins else 'and'} points did not fall"
+                + open_)
+    if wins and points:
+        return 'The falls in wins and in points are both more than luck explains.'
+    if wins:
+        return 'The fall in wins is more than luck explains, the fall in points is not' + open_
+    if points:
+        return 'The fall in points is more than luck explains, the fall in wins is not' + open_
+    return 'Neither the fall in wins nor the fall in points is more than luck explains' + open_
+
+
 def _closed(payload):
     closed, around = payload['spans'].get('closed'), payload['spans'].get('around')
     if not closed or not around:
@@ -477,13 +523,11 @@ def _closed(payload):
     start = f"In {season_label(closed['from'])} most games had no spectators. "
     if not _above(closed):
         return _part('A year without crowds', start + f'Home teams won {a}%, against {b}% in the seasons around it. The '
-                     f"difference in points between home and away, {_signed(closed['v'])}, is within the range of luck.")
+                     f"difference in points between home and away, {_signed(closed['v'])}, is within the range of luck. "
+                     + _verdict(closed, around))
     text = start + (f"Home teams won {'only ' if a < b else ''}{a}%, against {b}% in the seasons around it, but they "
                     f"were still {_one(closed['v'])} points better than away.")
-    fall = around['v'] - closed['v']
-    if 0 < fall <= np.hypot(closed['e'], around['e']):
-        text += f' The fall in points, {_one(fall)}, is within the range of luck.'
-    return _part('A year without crowds: home still counted', text)
+    return _part('A year without crowds: home still counted', f'{text} {_verdict(closed, around)}')
 
 
 def _crowds(payload):
@@ -516,7 +560,7 @@ def _abroad(payload):
     if not a['n'] or a['v'] is None or a['e'] is None:
         return None
     clubs = len({r['c'] for r in a['rows']})
-    text = (f"{clubs} clubs played {a['n']} home games in another country, because they could not play at home. They won "
+    text = (f"{clubs} clubs played {a['n']} home games in another country, mostly because they could not play at home. They won "
             f"{a['w']}. Their edge was {_one(a['v'])} points {'smaller' if a['v'] < 0 else 'larger'} than at home")
     text += (f". Luck could have moved that by {_one(a['e'])} points, so it may well have been the same." if _within(a)
              else ', more than luck explains.')
@@ -527,22 +571,33 @@ def _abroad(payload):
                  f"{a['n']}). Where they were played is from {records} records{unsure}.")
 
 
+def _sides(rows, out):
+    """The clubs `out` by name, with whether home is worth more or less to them than to the league."""
+    said = []
+    for size, up in (('bigger', True), ('smaller', False)):
+        names = [team_name(r['c']) for r in rows if r['c'] in out and (r['v'] > 0) == up]
+        if names:
+            listed = ' and '.join(filter(None, [', '.join(names[:-1]), names[-1]]))
+            said.append(f"{listed} with a {size} {'one' if said else 'home edge'}")
+    return ', '.join(said)
+
+
 def _clubs(payload):
     rows = payload['clubs']
     if not rows:
         return None
     n = len(rows)
-    out = [r['c'] for r in rows if r['e'] is not None and abs(r['v']) > r['e']]
-    beyond = len(out)
+    out = {r['c'] for r in rows if r['e'] is not None and abs(r['v']) > r['e']}
+    beyond = sum(r['c'] in out for r in rows)
     chance = _whole(0.05 * n)
     chance = 'one' if chance == 1 else chance
     start = f'Of {n} clubs with at least {MIN_CLUB_GAMES} home games, '
     further = 'further from the average than luck explains'
     if not out:
         text = f'{start}none is {further}.'
-    elif beyond == 1:
-        text = (f'{start}only one, {team_name(out[0])}, is {further}. With so many clubs, luck alone would give about '
-                f'{chance}.')
+    elif beyond <= 3:
+        count = 'only one is' if beyond == 1 else f'{beyond} are'
+        text = f'{start}{count} {further}: {_sides(rows, out)}. With so many clubs, luck alone would give about {chance}.'
     else:
         text = f'{start}{beyond} are {further}; luck alone would give about {chance}.'
     if beyond > 0.05 * n + 1:
@@ -559,8 +614,8 @@ def _attendance(payload):
             f"{season_label(last['s'])}. The largest was {top['crowd']:,}: {team_name(top['c'])} against "
             f"{team_name(top['o'])} on {_day(top['dt'])}.")
     return _part('Crowds have grown' if last['crowd'] > first['crowd'] else 'Attendance', text,
-                 'Crowds as reported by the clubs and the league; many before 2009 are estimates. Games with an unknown '
-                 'crowd are left out.')
+                 'Crowds as reported by the clubs and the league; many before 2009 are estimates, and some are above the '
+                 'arena’s listed capacity. Games with an unknown crowd are left out.')
 
 
 def findings(payload):

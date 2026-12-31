@@ -7,7 +7,7 @@ import pytest
 import build_home_court as bh
 import fetch_game_info
 import home_court as hc
-from season_config import CURRENT_SEASON as NOW
+from season_config import CURRENT_SEASON as NOW, FIRST_BOX_SEASON
 from tests.test_build_clubs import coach_file, game, put, round_robin, write
 
 SEASONS = [2016, 2017, 2018]
@@ -161,6 +161,40 @@ def test_a_broken_games_list_of_the_current_season_keeps_the_old_file(root, caps
     stops(root, capsys, f'game_info_{CURRENT}.csv', code=0)
 
 
+@pytest.mark.parametrize('code', [1, None])
+def test_an_odd_code_in_the_current_games_list_keeps_the_old_file(root, capsys, code):
+    path = root / 'data_cache' / f'game_info_{CURRENT}.csv'
+    table = pd.read_csv(path).astype({'gamecode': 'Int64'})
+    table.loc[1, 'gamecode'] = code                 # game 1 twice, or a game without its code
+    table.to_csv(path, index=False)
+    stops(root, capsys, f'game_info_{CURRENT}.csv: a game without its code, or a code twice', code=0)
+
+
+def drop_last_game(root, season):
+    path = root / 'data_cache' / f'game_info_{season}.csv'
+    pd.read_csv(path).iloc[:-1].to_csv(path, index=False)
+
+
+def test_a_current_games_list_behind_the_box_scores_is_a_warning(root, capsys):
+    drop_last_game(root, CURRENT)
+    assert bh.main([]) == 0
+    assert f"game_info_{CURRENT}.csv lacks 1 of the season's games in the box scores" in capsys.readouterr().out
+    assert read(root)['rows'][-1]['known'] < 100
+
+
+def test_a_finished_games_list_behind_the_box_scores_stops_the_build(root, capsys):
+    drop_last_game(root, 2017)
+    stops(root, capsys, "game_info_2017.csv lacks 1 of the season's games in the box scores")
+
+
+def test_the_list_of_a_season_just_finished_may_not_lag(root, capsys):
+    final_four = [r for gc, (a, b) in enumerate([('AAA', 'BBB'), ('CCC', 'DDD'), ('AAA', 'CCC')], 7)
+                  for r in game(CURRENT, gc, a, b, 90, 80, 'FF')]
+    season_files(root, CURRENT, round_robin(CURRENT) + final_four)
+    drop_last_game(root, CURRENT)
+    stops(root, capsys, f"game_info_{CURRENT}.csv lacks 1 of the season's games")
+
+
 def test_box_scores_behind_the_schedule_keep_the_old_file(root, capsys):
     put(root / f'schedule_{CURRENT}.json', [{'played': 'true'}] * 9)
     stops(root, capsys, f'WARNING {CURRENT}', code=0)
@@ -218,8 +252,20 @@ def test_the_real_file(payload):
     assert payload['double']['v'] == pytest.approx(-0.55, abs=.02)
     assert [g['win'] for g in payload['groups']] == [to(x, 1) for x in (69.4, 69.5, 64.7, 53.9, 47.4)]
     assert (payload['abroad']['n'], payload['abroad']['w']) == (137, 82)
-    assert [c['c'] for c in payload['clubs'] if abs(c['v']) > c['e']] == ['BAS'] and len(payload['clubs']) == 29
+    clubs = {c['c']: (c['v'], c['e']) for c in payload['clubs']}
+    assert [c for c, (v, e) in clubs.items() if abs(v) > e] == ['BAS', 'CSK'] and len(clubs) == 29
+    for code, v, e in [('BAS', 2.36, 1.73), ('CSK', -2.05, 1.84), ('CIB', 1.70, 2.55)]:
+        assert clubs[code] == (to(v, 2), to(e, 2)), code
     assert payload['largest'][0]['crowd'] == 22567
+
+
+def test_the_clubs_of_the_league_alone(real):
+    games = real[0]
+    rows = hc.club_edges(games[(games['season'] >= FIRST_BOX_SEASON) & (games['season'] < PINNED_CURRENT)])
+    clubs = {c['c']: (c['v'], c['e']) for c in rows}
+    assert len(clubs) == 25
+    for code, v, e in [('BAS', 2.23, 1.76), ('CIB', 5.04, 3.32), ('CSK', -3.04, 2.02)]:
+        assert clubs[code] == (to(v, 2), to(e, 2)), code
 
 
 @pytest.mark.parametrize('season', [2023, 2024, 2025])
@@ -245,9 +291,16 @@ def test_every_arena_abroad_since_then_is_new_in_one_of_those_seasons(real, monk
 
 
 def test_todays_files_give_no_warning(real):
-    games, _, _, current = real
-    if current is not None:
-        assert hc.unlisted(games) == []
+    """Up to the day the arenas were checked: a newcomer's own hall must not fail every night. The builder's warning
+    in the log is for those."""
+    games = real[0]
+    assert hc.unlisted(games[games['date'] <= DAY]) == []
+
+
+def test_the_stored_games_lists_are_not_behind(capsys):
+    if not bh.load(CACHE):
+        pytest.skip(f'the box scores of {NOW} are behind its schedule')
+    assert 'lacks' not in capsys.readouterr().out
 
 
 def test_the_slips_are_games_of_the_league(real):
@@ -278,4 +331,5 @@ def test_the_committed_file_is_that_of_the_data(payload):
         return [r for r in rows if r['s'] < PINNED_CURRENT]
 
     assert finished(committed['rows']) == finished(payload['rows'])
-    assert committed['current'] in (None, NOW) and committed['rows'][-1]['s'] <= NOW
+    # the season before: after a rollover, until the file is rebuilt
+    assert committed['current'] in (None, NOW - 1, NOW) and committed['rows'][-1]['s'] <= NOW

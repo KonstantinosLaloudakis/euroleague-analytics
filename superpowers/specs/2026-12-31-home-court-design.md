@@ -50,7 +50,7 @@ Everybody says that a loud arena wins games. The site has every result since 199
 
 **Home games far from home.** 137 games, 10 clubs, in another country: Partizan, Cibona and Split in Spain in 1991-92 (Partizan became champion), Crvena zvezda and Buducnost in 1999-2000, Maccabi in 2003 and since 2023, Hapoel in Bulgaria, Dubai in Bosnia, single games of others. They won 82 (60%). The edge was the same as at home: -0.2 ±2.4 points. The range is wide.
 
-**Fortresses.** 29 clubs with 80 home games or more. The edge above the league's runs from -2.2 (Pau) to +3.1 (Treviso), and only one is beyond luck (Baskonia, +2.4 ±2.0), which is what luck alone gives among 29. A club's edge in odd and in even seasons is unrelated (correlation 0.06). Two corrections to what the owner was told before: Cibona does not stand out, and neither does any other club for certain.
+**Fortresses.** 29 clubs with 80 home games or more. The edge above the league's in the same seasons runs from -2.3 (Pau) to +3.0 (Treviso), and two are beyond their range (Baskonia +2.4 ±1.7, CSKA Moscow -2.0 ±1.8; luck alone gives two or more among 29 about four times in ten). A club's edge in odd and in even seasons is unrelated (correlation 0.06). Two corrections to what the owner was told before: Cibona does not stand out, and neither does any other club for certain.
 
 **Crowds have doubled.** 4,700 on average in 1991-92, 3,900 in 2000-01, 8,600 in 2019-20, 10,400 in 2023-24, 9,500 in 2025-26. The largest: 22,567, Partizan against Panathinaikos on 5 March 2009.
 
@@ -99,4 +99,8 @@ Chart sizes, colours from the site's palette, exact wording within the rules.
 - Shares of games won are whole numbers everywhere (a second decimal place would be rounded twice).
 - The nightly update warns about every arena new to a club, checked ones being listed in `home_court.AT_HOME`: the planned rule missed most real moves.
 - A finished season without its games list stops the build of this file with exit 1, the current season too once it has a champion.
-- The `clubs` sentence names the one club beyond luck (Baskonia), so that nobody hunts for it in the list.
+- The `clubs` sentence names the clubs beyond luck, up to three, with the side each is on, so that nobody hunts for them in the list.
+- Each club is compared with the league of its own seasons: the mean effect of all home games of a season, a club that is not listed counting as 0, the seasons weighted by the club's home games. Before, the figures stood against the clubs that are not listed. Now Baskonia and CSKA Moscow are beyond their range. Since 2000-01 alone, Cibona and CSKA are further out than luck usually gives, but in the 1990s Cibona's edge was smaller than the average, so there is still no fortress to name.
+- The 2020-21 sentence says what each fall carries: the fall in wins is more than luck explains, the fall in points is not.
+- Clubs abroad "mostly" could not play at home: for some games of the 1990s the reason is not documented.
+- A games list that lags behind the box scores is a warning for the season being played and stops the build for a finished one, like a missing list.

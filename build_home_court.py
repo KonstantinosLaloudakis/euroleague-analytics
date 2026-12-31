@@ -11,12 +11,14 @@ Results, scores and home clubs come from the box scores; the games lists only ad
 game. The season being played is the current one while it has no champion: it is in `rows`, the games abroad, the crowds
 and the largest crowds, but in no average over seasons, and `current` names it.
 
-A completed season with missing results, or without its games list, is an error (exit 1, nothing written); the current
-season's list counts as such once that season has a champion, as the season is then in the averages. So is a
+A completed season with missing results, or whose games list is missing or lacks games of the box scores, is an error
+(exit 1, nothing written); the current season's list counts as such once that season has a champion, as the season is
+then in the averages. So is a
 FIBA folder without its crowds.csv: without them the games abroad are not recognised and the averages move. Trouble with
-the current season alone keeps the old file (a message, exit 0); its missing games list is only a warning: those games
-have no crowd, and none counts as abroad.
-A broken games list of the current season keeps the old file too (exit 0), even once it has a champion.
+the current season alone keeps the old file (a message, exit 0); a games list of it that is missing or lags behind is
+only a warning: those games have no crowd, and none of them counts as abroad.
+A broken games list of the current season (also a game without its code, or a code twice) keeps the old file too
+(exit 0), even once it has a champion.
 """
 import argparse
 import os
@@ -48,22 +50,31 @@ def _games(rows, comp=None):
     return out.assign(**{'as': mine['opp_pts'].astype(int)})
 
 
-def load_info(cache_dir, seasons, current):
-    """The stored games lists of `seasons`. ValueError for a season without its file, unless it is `current`, the one
-    being played: that is a warning."""
+def load_info(cache_dir, played, current):
+    """The stored games lists of the seasons of `played`, {season: the game codes of its box scores}. ValueError for a
+    season whose list is missing or lacks some of those games, unless it is `current`, the one being played: that is a
+    warning. ValueError also for a game without its code or a code twice."""
     frames = []
-    for s in seasons:
+    for s in sorted(played):
+        path = fetch_game_info.path(s, cache_dir)
         try:
             table = fetch_game_info.load(s, cache_dir)
+            if table is not None and fetch_game_info.odd_codes(table):
+                raise ValueError(f'{path}: a game without its code, or a code twice')
         except ValueError as e:
             e.seasons = [s]
             raise
         if table is None:
-            path = fetch_game_info.path(s, cache_dir)
             if s != current:        # no `seasons` on the error: main would forgive it for a finished current season
                 raise ValueError(f'{path} is missing')
             print(f'WARNING {path} is missing: no crowds of {s}, and games abroad are not recognised')
         else:
+            missing = len(played[s] - set(table['gamecode']))
+            if missing:
+                said = f"{path} lacks {missing} of the season's games in the box scores"
+                if s != current:
+                    raise ValueError(said)
+                print(f'WARNING {said}: no crowds of them, and games abroad are not recognised among them')
             frames.append(table.assign(season=s))
     return pd.concat(frames, ignore_index=True)[INFO] if frames else pd.DataFrame(columns=INFO)
 
@@ -85,7 +96,8 @@ def load(cache_dir):
     pg = loaded[0]
     games = [_games(pg)]
     current = clubs.open_season(coach_pages.team_games(pg), CURRENT_SEASON)
-    info = load_info(cache_dir, sorted(int(s) for s in pg['season'].unique()), current)
+    played = {int(s): set(codes.astype(int)) for s, codes in pg.groupby('season')['gamecode']}
+    info = load_info(cache_dir, played, current)
     crowds = [info[CROWDS]]
     supro = load_supro(cache_dir, clubs.USECOLS)
     if supro:

@@ -1,7 +1,7 @@
 """Home Court: its About section and the figures quoted there."""
 import json
 import re
-from math import comb
+from math import comb, erfc, hypot
 from pathlib import Path
 
 import pytest
@@ -10,6 +10,7 @@ import build_home_court as bh
 import home_court as hc
 from calculate_elo import ELO_HCA
 from season_config import FIRST_BOX_SEASON, season_label
+from simulate_monte_carlo import HCA_PTS
 
 DOCS = Path(__file__).resolve().parent.parent / 'docs'
 ABOUT = (DOCS / 'about.html').read_text(encoding='utf-8')
@@ -112,6 +113,25 @@ def test_the_games_abroad_are_those_up_to_the_named_season():
         assert unsure in text, unsure
 
 
+def short(code):
+    return {'Cibona Zagreb': 'Cibona'}.get(hc.team_name(code), hc.team_name(code))
+
+
+def beyond(rows):
+    return [r for r in rows if abs(r['v']) > r['e']]
+
+
+def sides(rows):
+    """The clubs of `rows` as About names them with their direction."""
+    bigger, smaller = ([short(r['c']) for r in rows if (r['v'] > 0) == up] for up in (True, False))
+    return f'{" and ".join(bigger)} with a bigger home edge, {" and ".join(smaller)} with a smaller one'
+
+
+def at_least(k, n):
+    """How often luck alone puts k or more of n clubs beyond their range."""
+    return 1 - sum(comb(n, i) * .05 ** i * .95 ** (n - i) for i in range(k))
+
+
 def test_the_clubs_are_those_of_the_named_seasons():
     """The list holds every finished season, so once a later one is finished it is not the one About names, and is not
     checked until About is updated (season-rollover.md)."""
@@ -122,11 +142,11 @@ def test_the_clubs_are_those_of_the_named_seasons():
     if season(to) != latest:
         assert season(to) < latest
         pytest.skip("About's clubs are from before the latest finished season")
-    out = [hc.team_name(c['c']) for c in DATA['clubs'] if abs(c['v']) > c['e']]
-    assert len(out) == 1, 'the sentence names one club'
-    assert (f"there are {len(DATA['clubs'])} such clubs, and only {out[0]} is further from the league than its "
-            'range') in text
-    assert hc._whole(.05 * len(DATA['clubs'])) == 1 and 'luck alone would put about one club that far out' in text
+    out = beyond(DATA['clubs'])
+    assert (f"there are {len(DATA['clubs'])} such clubs, and {len(out)} are further from the league than their range: "
+            f'{sides(out)}.') in text
+    assert len(out) == 2 and round(10 * at_least(2, len(DATA['clubs']))) == 4
+    assert 'Luck alone gives two or more such clubs about four times in ten.' in text
 
 
 def test_the_range_is_explained_with_that_of_the_average(stored):
@@ -141,16 +161,43 @@ def test_the_clubs_since_the_league_alone(stored):
     text = section()
     to = season(CLUBS.search(text)[2])
     rows = hc.club_edges(stored[(stored['season'] >= FIRST_BOX_SEASON) & (stored['season'] <= to)])
-    out = [r for r in rows if abs(r['v']) > r['e']]
-    short = {'Cibona Zagreb': 'Cibona'}
-    bigger, smaller = ([short.get(hc.team_name(r['c']), hc.team_name(r['c'])) for r in out if (r['v'] > 0) == up]
-                       for up in (True, False))
-    assert len(smaller) == 1, 'the sentence names one club with a smaller home edge'
-    assert (f'Since {season_label(FIRST_BOX_SEASON)} alone, {len(out)} of {len(rows)} clubs are further out than their '
-            f'range: {" and ".join(bigger)} with a bigger home edge, {smaller[0]} with a smaller one.') in text
-    chance = 1 - sum(comb(len(rows), k) * .05 ** k * .95 ** (len(rows) - k) for k in range(len(out)))
-    assert len(out) == 3 and round(1 / chance) == 8
-    assert 'Luck alone gives three or more such clubs about one time in eight, so this proves no fortress either' in text
+    out = beyond(rows)
+    assert (f'Since {season_label(FIRST_BOX_SEASON)} alone, {len(out)} of {len(rows)} clubs are beyond their range: '
+            f'{sides(out)}.') in text
+    # as far out as these two, luck would put less than one club in five such lists
+    for code in ('CIB', 'CSK'):
+        r = next(r for r in out if r['c'] == code)
+        assert len(rows) * erfc(1.96 * abs(r['v']) / r['e'] / 2 ** .5) < .2, code
+    assert (f"Cibona and {hc.team_name('CSK')} are further out than luck usually gives, so some clubs' home edge may "
+            'really differ.') in text
+
+
+def test_the_1990s_speak_against_a_fortress_in_zagreb(stored):
+    games = hc._edge_games(hc._league(stored[stored['season'] < FIRST_BOX_SEASON])).reset_index(drop=True)
+    value, width = hc.fit(games, {'CIB': games['home'] == 'CIB'})['CIB']
+    assert value < 0 and abs(value) <= width
+    assert (f"But in the 1990s Cibona's edge was, over {(games['home'] == 'CIB').sum()} home games and within its range, "
+            'if anything smaller than the average, so the page names no fortress.') in section()
+
+
+def test_the_season_without_crowds_settles_nothing():
+    closed, around = DATA['spans']['closed'], DATA['spans']['around']
+    assert around['win'] - closed['win'] > hypot(closed['win_e'], around['win_e'])
+    assert 0 < around['v'] - closed['v'] <= hypot(closed['e'], around['e'])
+    said = ('The fall in wins is more than luck explains, the fall in points is not, so that season does not settle '
+            'whether crowds matter.')
+    assert said in section() and said in DATA['parts']['closed']['text']
+
+
+def test_a_model_setting_is_not_an_average_margin():
+    wp = json.loads((DOCS.parent / 'wp_model_coefs.json').read_text(encoding='utf-8'))
+    assert (f"a model's setting is not an average margin: the win probability formula gives the home team "
+            f"{wp['home']:.1f} points before the game, the season simulation {HCA_PTS:g} points and the Elo ratings "
+            f'{ELO_HCA} extra rating points') in section()
+
+
+def test_the_older_entry_claims_no_cause():
+    assert 'and what is left over.' in ABOUT and 'crowd/travel' not in ABOUT
 
 
 def test_the_season_being_played_is_said_to_be_where_it_is():
@@ -164,7 +211,8 @@ def test_the_short_wording():
     for quoted in ('shows what playing at home is worth since 1991-92, and how many come to watch.',
                    "Clubs meet different opponents.", 'all worked out at once. Rating the clubs first would not work',
                    'Every game counts, playoffs and games abroad too; only the Final Four does not.',
-                   'Whether the home edge changes abroad is worked out from the group-stage games only.'):
+                   'Whether the home edge changes abroad is worked out from the group-stage games only.',
+                   'They did so mostly because they could not play at home.'):
         assert quoted in text, quoted
     assert 'whole numbers' not in text and 'One chart shows' not in text
 

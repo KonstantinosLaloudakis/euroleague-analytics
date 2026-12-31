@@ -30,6 +30,9 @@
   const completed = data => data.rows.filter(r => !r.comp && r.s !== data.current);
   const playing = data => data.rows.find(r => !r.comp && r.s === data.current) || null;
 
+  /* Said wherever the average of the season without crowds stands alone: most of its games report none. */
+  const fromFew = r => 'of the ' + Math.floor(r.known) + '% of games that report a crowd';
+
   /* ── Tiles ── */
 
   function headTiles(data) {
@@ -40,7 +43,10 @@
       tiles.push({ label: 'Home wins', value: winText(span.win), sub: since },
         { label: 'Points a game more than the visitors', value: rangeText(span.v, span.e), sub: since });
     }
-    if (last) tiles.push({ label: 'Average crowd', value: crowdText(last.crowd), sub: K.seasonLabel(last.s) });
+    if (last) {
+      const few = last.s === data.no_crowds && last.crowd !== null ? ', ' + fromFew(last) : '';
+      tiles.push({ label: 'Average crowd', value: crowdText(last.crowd), sub: K.seasonLabel(last.s) + few });
+    }
     if (top) tiles.push({ label: 'Largest crowd', value: crowdText(top.crowd), sub: K.seasonLabel(top.s), club: top.c });
     return tiles;
   }
@@ -115,7 +121,8 @@
   function crowdSpec(data, { width = 1100 } = {}) {
     const rows = completed(data), now = playing(data);
     const labels = (now ? rows.concat(now) : rows).map(r => K.seasonLabel(r.s));
-    const said = r => crowdText(r.crowd) + (r.s === data.no_crowds ? '<br>' + NO_SPECTATORS : '');
+    const said = r => crowdText(r.crowd) + (r.s !== data.no_crowds ? '' : '<br>' + NO_SPECTATORS
+      + (r.crowd === null ? '' : '<br>average ' + fromFew(r)));
     const traces = [{ name: 'completed', x: labels.slice(0, rows.length), y: rows.map(r => r.crowd), type: 'scatter',
       mode: 'lines+markers', connectgaps: false, line: { color: COLOR, width: 2.5 },
       marker: { color: COLOR, size: width < 640 ? 4 : 6, symbol: rows.map(r => (r.s === data.no_crowds ? 'diamond-open' : 'circle')) },

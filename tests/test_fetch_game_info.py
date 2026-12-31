@@ -48,6 +48,24 @@ def test_rows():
     assert out.loc[6, 'h1':'a4'].isna().all()                   # both sides' cells
 
 
+@pytest.mark.parametrize('audience', [-1, 0, 30001])
+def test_an_impossible_crowd_is_not_known_and_said(capsys, audience):
+    out = fgi.rows(_payload(_game(7, audience=audience), _game(8, audience=30000), _game(9, audience=None)))
+    assert out['crowd'].isna().tolist() == [True, False, True] and out.loc[1, 'crowd'] == 30000
+    said = capsys.readouterr().out.splitlines()
+    assert said == [f'WARNING game 7: a crowd of {audience} is not from 1 to 30,000, taken as not known']
+
+
+@pytest.mark.parametrize('games', [
+    [_game(1), _game(1)], [_game(1), _game(None)], [{k: v for k, v in _game(1).items() if k != 'gameCode'}]])
+def test_a_list_with_an_odd_game_code_is_not_stored(tmp_path, games):
+    fgi.store(CURRENT_SEASON, _payload(_game(1)), str(tmp_path))
+    before = _file(tmp_path).read_bytes()
+    with pytest.raises(ValueError, match='code'):
+        fgi.store(CURRENT_SEASON, _payload(*games), str(tmp_path))
+    assert _file(tmp_path).read_bytes() == before
+
+
 @pytest.mark.parametrize('partials', [None, 'missing', {'partials1': 20}])
 def test_a_game_without_its_quarters_keeps_its_row(partials):
     odd = _game(1)
