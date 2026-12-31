@@ -425,8 +425,22 @@ test('career: a bar a season, oldest first, the best finished one marked and the
 });
 
 test('career: a season without a points average keeps its label and is never the best', () => {
-  const bars = model(player([season(1997, 'BAR', null), season(1998, 'BAR', 0)])).bars;
-  assert.deepStrictEqual(bars, [{ label: "'98", v: null, now: false, best: false }, { label: "'99", v: 0, now: false, best: true }]);
+  const bars = model(player([season(1997, 'BAR', null), season(1998, 'BAR', 0), season(1999, 'BAR', 0)])).bars;
+  assert.deepStrictEqual(bars, [{ label: "'98", v: null, now: false, best: false }, { label: "'99", v: 0, now: false, best: true },
+    { label: "'00", v: 0, now: false, best: false }]);
+});
+
+test('career: no best season without two finished ones to compare', () => {
+  const gold = (seasons, extra) => model(player(seasons), extra).bars.filter(b => b.best).length;
+  assert.strictEqual(gold([season(2024, 'PAN', 8)]), 0);
+  assert.strictEqual(gold([season(2025, 'PAN', 8), season(2026, 'PAN', 12)]), 0);
+  assert.strictEqual(gold([season(2024, 'PAN', null), season(2025, 'PAN', 8)]), 0);
+  assert.strictEqual(gold([season(2024, 'PAN', 8), season(2025, 'PAN', 9)]), 1);
+});
+
+test('career: while the season being played is unknown, no season is the best', () => {
+  const p = player([season(2024, 'PAN', 8), season(2025, 'PAN', 9), season(2026, 'PAN', 30)]);
+  assert.ok(model(p, { current: null }).bars.every(b => !b.best && !b.now));
 });
 
 test('career: a season of two competitions has two bars', () => {
@@ -557,12 +571,37 @@ test('drawCareer: a long list of seasons is written smaller, inside the margins'
 });
 
 test('drawCareer: without awards no gap is left', async () => {
-  const without = await drawnCareer(), with1 = await drawnCareer({ awards: ['MVP'] });
+  const years = [2022, 2023, 2024, 2025];
+  const without = await drawnCareer({ years }), with1 = await drawnCareer({ years, awards: ['MVP'] });
   const gap = d => d.said('Points a game by season').y - Math.max(...d.tiles.map(b => b.y + b.h));
   assert.ok(gap(without) <= 60, String(gap(without)));
   assert.ok(gap(with1) >= gap(without) + 44);
   const top = d => d.bars[d.bars.length - 1].y;
   assert.ok(top(without) < top(with1), 'the chart takes the room');
+});
+
+test('drawCareer: up to 3 bars are at most 300 px high and stay under their heading; from 4 they take the room', async () => {
+  const drawn = async (n, extra) => {
+    const d = await drawnCareer(Object.assign({ years: Array.from({ length: n }, (_, i) => 2020 + i) }, extra));
+    const top = Math.min(...d.bars.map(b => b.y)), bottom = Math.max(...d.bars.map(b => b.y + b.h));
+    return { top: top - d.said('Points a game by season').y, height: bottom - top, label: d.said("'21").y - bottom, bottom };
+  };
+  const [one, three, four] = [await drawn(1), await drawn(3), await drawn(4)];
+  for (const d of [one, three]) assert.ok(Math.abs(d.height - 300) < 1e-9, String(d.height));
+  assert.ok(four.height > 450, String(four.height));
+  for (const d of [one, three]) assert.ok(Math.abs(d.top - four.top) < 1e-9, 'right under the heading');
+  assert.deepStrictEqual([one.label, three.label], [four.label, four.label]);
+  assert.ok(one.bottom < four.bottom - 150, 'the empty room is at the bottom');
+  // where the awards leave less than that, the bars have what there is
+  const full = await drawn(3, { clubs: EIGHT, awards: SIX });
+  assert.ok(full.height < 300 && full.bottom <= 1200, String(full.height));
+});
+
+test('drawCareer: a single finished season is not gold', async () => {
+  for (const years of [[2025], [2025, 2026]]) {
+    const d = await drawnCareer({ years });
+    assert.ok(d.bars.every(b => (b.fill || b.stroke) === '#a855f7'), years.join());
+  }
 });
 
 test('drawCareer: the season being played is an outline that says "so far", the best one gold', async () => {

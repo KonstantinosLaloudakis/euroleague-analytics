@@ -8,7 +8,7 @@
 
   // the season helpers of constants.js, which the page loads first
   const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
-    : { seasonName, seasonCount, totalsNote, hasFibaSeason, hasSuproSeason };
+    : { seasonCount, totalsNote, hasFibaSeason, hasSuproSeason };
 
   const W = 1200, H = 1350, M = 60, INNER = W - 2 * M;
   const BG = '#0f1117', TRACK = '#252630', TEXT = '#f0f0f5', MUTED = '#9ca3af', BORDER = '#2d2e3a', TILE = '#f0f0f5';
@@ -284,12 +284,16 @@
 
   const AVERAGES = [['ppg', 'points'], ['rpg', 'rebounds'], ['apg', 'assists'], ['spg', 'steals'], ['bpg', 'blocks']];
   const LOGO = 92, LOGO_GAP = 12, TILE_HEIGHT = 140, TILE_GAP = 20;
+  const VALUE_ROOM = 34, SHORT = 3, SHORT_HEIGHT = 300;   // over a bar its figure; a career of few bars is not stretched
+
+  // an award's name and seasons as the chips of the page say them (honours.js, which the Careers page loads)
+  const awardWords = h => (typeof module !== 'undefined' && module.exports ? require('./honours.js') : window.Honours).words(h);
 
   const yearOf = s => Number(s.season_code.slice(1));
   const counted = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
   /* What the picture of a career says. player = as in data/careers (seasons newest first); honours = Honours.player(code);
-     early = Honours.early(code) or ''; current = the season code of the season being played. */
+     early = Honours.early(code) or ''; current = the season code of the season being played, null when unknown. */
   function careerModel(player, { name, honours, early, current }) {
     // oldest first, the SuproLeague after the EuroLeague of its season
     const seasons = player.seasons.slice().sort((a, b) => yearOf(a) - yearOf(b) || !!a.comp - !!b.comp);
@@ -308,7 +312,8 @@
     });
     const finished = bars.filter(b => !b.now && b.v !== null);
     const top = Math.max(...finished.map(b => b.v));
-    const best = finished.find(b => b.v === top);
+    // the best of a season or of an open one says nothing, and unknown `current` could make an open season the best
+    const best = current && finished.length > 1 && finished.find(b => b.v === top);
     if (best) best.best = true;
 
     return {
@@ -316,11 +321,7 @@
       span: counted(count, 'season') + ', ' + (first === last ? first : first + ' to ' + last),
       clubs: [...new Set(seasons.flatMap(s => String(s.team_code || '').split(/[;/]/)).filter(Boolean))],
       tiles,
-      // worded as the chips of the page (honours.js)
-      honours: honours.map(h => ({
-        label: (h.seasons.length > 1 ? h.seasons.length + '\u00d7 ' : '') + h.label,
-        seasons: h.seasons.map(s => K.seasonName(s, h.comps && h.comps[s]) + (h.one.includes(s) ? ' (one source)' : '')).join(', '),
-      })),
+      honours: honours.map(awardWords).map(said => ({ label: said.label, seasons: said.seasons.join(', ') })),
       bars,
       note: [K.totalsNote(seasons), early].filter(Boolean).join(' '),
       fiba: K.hasFibaSeason(seasons) || K.hasSuproSeason(seasons),
@@ -377,7 +378,7 @@
       const mid = M + step * (i + 0.5);
       write(ctx, bar.label, mid, bottom + 30, font(400, 20), MUTED, { align: 'center', width: step * 1.2 });
       if (bar.v === null) return;
-      const height = Math.max(4, highest ? (bottom - top - 34) * bar.v / highest : 0);
+      const height = Math.max(4, highest ? (bottom - top - VALUE_ROOM) * bar.v / highest : 0);
       const edge = bar.now ? 2 : 0;   // the outline stays as wide as the bars
       roundRect(ctx, mid - width / 2 + edge, bottom - height + edge, width - 2 * edge, height - 2 * edge, Math.min(6, height / 4));
       if (bar.now) { ctx.strokeStyle = ACCENT; ctx.lineWidth = 4; ctx.stroke(); }
@@ -400,7 +401,8 @@
     const end = noteAbove(ctx, model.note);
     if (model.bars.some(b => b.v !== null)) {
       groupLabel(ctx, 'Points a game by season', y);
-      drawBars(ctx, model.bars, y + HEAD, end - 42);
+      const top = y + HEAD, lowest = end - 42;
+      drawBars(ctx, model.bars, top, model.bars.length > SHORT ? lowest : Math.min(lowest, top + VALUE_ROOM + SHORT_HEIGHT));
     }
     footer(ctx, model.fiba, updated);
   }

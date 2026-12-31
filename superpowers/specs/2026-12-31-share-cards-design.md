@@ -40,8 +40,10 @@ sentence are those of the page, word for word, from its data file, so a picture 
 - Games, then the career averages of points, rebounds, assists, steals and blocks. Blocks are left out where they are not
   known (734 players of the 1990s).
 - His awards and titles with their seasons, as on the page. Without any, the chart takes the room.
-- Points a game by season, the best season in gold. The season being played is an outline that says "so far" and is never the
-  best one.
+- Points a game by season, the best season in gold, when there are two finished seasons to compare. The season being played is
+  an outline that says "so far" and is never the best one; while it is unknown, no season is gold.
+- With at most three bars the highest is at most 300 px and the room left is under the chart, so that a short career does not
+  draw one giant bar.
 - The page's notes on what is included: FIBA's seasons, the SuproLeague, awards known only since a certain season.
 
 ## Rules
