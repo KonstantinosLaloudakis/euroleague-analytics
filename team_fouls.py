@@ -388,7 +388,7 @@ def _size(f):
         return _part('What the balance is worth', f'{start}. For nine in ten teams the balance is worth between '
                      f'{_signed(lo, 1)} and {_signed(hi, 1)} points a game.', note, card)
     return _part('It decides little', f'{start}, but many of those attacks would have scored anyway. For nine in ten teams, '
-                 'reaching the limit more or less often than the opponent is worth between '
+                 'playing more or fewer attacks against a team at the limit than their opponents do is worth between '
                  f'{abs(lo):.1f} points a game lost and {hi:.1f} gained.', note, card)
 
 
@@ -412,8 +412,8 @@ def _habit(f):
     if not club or club['r'] is None or club['lo'] is None:
         return None
     note = 'Clubs that keep a coach also keep players, so only the same coach at another club is a fair test.'
-    card = (f'At the limit = four or more fouls in the quarter. Attacks a game against the league’s average, {_seasons(f)}, '
-            'by family name; lines show the luck range.')
+    card = (f'Attacks a game defended with four or more fouls (at the limit), against the league’s average, {_seasons(f)}. '
+            'By family name; lines show the luck range.')
     over = f"Over {club['coaches']} coaches"
     if club['lo'] <= 0:
         return _part('Coaches and team fouls', f'{over} we find no clear link between one club and the next.', note, card)

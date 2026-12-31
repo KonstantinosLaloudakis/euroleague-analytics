@@ -316,8 +316,8 @@ def test_size():
     assert found['title'] == 'It decides little'
     assert found['text'] == (
         'Teams make about 7 free throws a game after the other team’s fifth and later fouls of a quarter, but many of '
-        'those attacks would have scored anyway. For nine in ten teams, reaching the limit more or less often than the '
-        'opponent is worth between 0.4 points a game lost and 0.3 gained.')
+        'those attacks would have scored anyway. For nine in ten teams, playing more or fewer attacks against a team at '
+        'the limit than their opponents do is worth between 0.4 points a game lost and 0.3 gained.')
     assert found['note'].startswith('A balance is a habit, not a mistake')
 
 
@@ -359,8 +359,16 @@ def test_habit_without_a_link():
 
 def test_the_pictures_say_what_their_figures_are():
     habit, value = part('habit')['card'], part('value')['card']
-    assert habit.startswith('At the limit = four or more fouls in the quarter. ')
-    assert 'lines show the luck range.' in habit and 'Lines show the luck range.' in value
+    assert habit == ('Attacks a game defended with four or more fouls (at the limit), against the league’s average, '
+                     '2007-08 to 2008-09. By family name; lines show the luck range.')
+    assert 'Lines show the luck range.' in value
+
+
+def test_the_coaches_picture_says_what_is_counted_without_the_named_sentence():
+    found = part('habit', lambda f: f.update(coaches=[]))
+    assert 'Teams coached by' not in found['text']
+    assert found['card'].startswith('Attacks a game defended with four or more fouls (at the limit)')
+    assert len('10 or more clubs only. ' + found['card']) <= 185
 
 
 def test_the_lede():

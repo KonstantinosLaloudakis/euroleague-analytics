@@ -58,7 +58,7 @@ function sizeHtml(data) {
   const bars = rows => list('tb-size', rows.map(r => row('', esc(r.label), bar(r.share), r.text)));
   const extremes = B.sizeExtremes(data, TEAM_NAMES);
   return caption('Points a team a game, ' + yearSpan() + '. A team’s balance is the attacks it gets against a team at the limit, less those '
-    + 'it defends at the limit. In nine of ten seasons a team’s balance is worth between the two ends below.')
+    + 'it defends at the limit. Nine in ten teams end a season with a balance worth between the two ends below.')
     + bars(B.sizeRows(data))
     + (extremes.length ? '<h3 class="tb-h3">' + esc(B.EXTREMES) + '</h3>' + bars(extremes) : '');
 }
@@ -113,7 +113,7 @@ function tableHtml(file) {
     + '<p class="tb-note">Balance = attacks against a team at the limit less attacks defended at it. Above 0, a team’s opponents reached '
     + 'the limit more than it did. Points are the balance times ' + tb.data.limit.v.toFixed(2)
     + ', the league’s average worth of such an attack, not something measured for the team.</p>'
-    + '<p class="tb-note">“Beyond chance” goes to fewer teams than have a range clear of 0, because it allows for looking at all teams at once.</p>';
+    + '<p class="tb-note">“Beyond chance” can go to fewer teams than have a range clear of 0, because it allows for looking at all teams at once.</p>';
 }
 
 function drawTable() {

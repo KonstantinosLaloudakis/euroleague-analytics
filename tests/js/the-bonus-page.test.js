@@ -78,7 +78,7 @@ test('a change of season is said in a short line, not by reading the table', asy
 
 test('the size of it: the nine in ten and the two extremes, or without them', async () => {
   const d = data(), h = part((await load()).body, 'size');
-  assert.ok(h.includes('In nine of ten seasons a team\u2019s balance is worth between the two ends below.'));
+  assert.ok(h.includes('Nine in ten teams end a season with a balance worth between the two ends below.'));
   assert.ok(h.includes('Highest and lowest of any season'));
   assert.equal((h.match(/class="tb-row[ "]/g) || []).length, 5);
   d.low = [];
@@ -141,7 +141,7 @@ test('the team table: by balance, with range and about points, and the mark', as
     codes.filter(c => file.teams[c].beyond).sort());
   assert.match(rows[0], /<a class="tb-chip" href="about\.html#the-bonus">/);
   const after = p.el('tb-table').innerHTML;
-  assert.match(after, /fewer teams/);
+  assert.match(after, /can go to fewer teams than have a range clear of 0/);
   for (const [list, title] of [[d.high, 'highest'], [d.low, 'lowest']]) {
     assert.ok(p.body.includes(title), title);
     for (const r of list) assert.ok(p.body.includes('clubs.html?team=' + r.c + '&amp;season=' + r.s), r.c);
