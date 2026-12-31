@@ -1,15 +1,20 @@
 /* Pictures to save and post: a 1200x1350 canvas image of a finding (page name, title, sentence, charts or rows, note,
-   footer), and what the images of the site share: logos on a light tile, the download and its button.
+   footer) or of a player's career (name, clubs, averages, awards, points a game by season), and what the images of the site
+   share: logos on a light tile, the download and its button.
    Defines one browser global, ShareCard; also exported for Node. Needs constants.js and team-logos.js in the browser. */
 
 (function () {
   'use strict';
 
+  // the season helpers of constants.js, which the page loads first
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
+    : { seasonName, seasonCount, totalsNote, hasFibaSeason, hasSuproSeason };
+
   const W = 1200, H = 1350, M = 60, INNER = W - 2 * M;
   const BG = '#0f1117', TRACK = '#252630', TEXT = '#f0f0f5', MUTED = '#9ca3af', BORDER = '#2d2e3a', TILE = '#f0f0f5';
-  const ACCENT = '#a855f7', LIGHT = '#c084fc';
+  const ACCENT = '#a855f7', LIGHT = '#c084fc', GOLD = '#f59e0b';
   const TITLE = '"Outfit", "Inter", sans-serif', BODY = '"Inter", sans-serif';
-  const FONTS = ['800 64px Outfit', '700 26px Outfit', '400 32px Inter', '600 24px Inter'];
+  const FONTS = ['800 64px Outfit', '700 26px Outfit', '400 32px Inter', '600 24px Inter', '700 28px Inter'];
   const SITE = 'EuroLeague Analytics';
   const SITE_URL = 'konstantinoslaloudakis.github.io/euroleague-analytics';
   const LABEL = 'Download image', FAILED = "Couldn't create image";
@@ -127,9 +132,11 @@
     write(ctx, sourceText(fiba, updated), M, H - 20, '400 20px ' + BODY, MUTED);
   }
 
+  const pageName = (ctx, page) => write(ctx, String(page).toUpperCase(), M, 80, '600 24px ' + BODY, ACCENT, { width: INNER });
+
   /* Page name, title and sentence from the top down; returns where they end. */
   function heading(ctx, card) {
-    write(ctx, String(card.page).toUpperCase(), M, 80, '600 24px ' + BODY, ACCENT, { width: INNER });
+    pageName(ctx, card.page);
 
     let size = 64, title;
     const font = () => '800 ' + size + 'px ' + TITLE;
@@ -250,21 +257,152 @@
     });
   }
 
+  /* The empty picture: the dark background with the stripe on top. */
+  function blank(canvas) {
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = ACCENT; ctx.fillRect(0, 0, W, 10);
+    return ctx;
+  }
+
   /* card = { page, title, text, note, fiba, plots | groups }:
        plots  [{ label, spec(width, height) -> { data, layout } }]
        groups [{ label, rows: [{ label, sub, text, share, gain | dot, from, to, zero }] }]
      updated = when the data was last updated (ISO), or null. */
   async function drawFinding(canvas, card, { plotly, updated } = {}) {
     await loadFonts(JSON.stringify(card) + SITE);   // every string of the card
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = ACCENT; ctx.fillRect(0, 0, W, 10);
+    const ctx = blank(canvas);
     const top = heading(ctx, card);
     const bottom = noteAbove(ctx, card.note);
     if (card.plots) await drawPlots(ctx, card.plots, top, bottom, plotly || window.Plotly);
     else drawGroups(ctx, card.groups, top, bottom);
     footer(ctx, card.fiba, updated);
+  }
+
+  // ---------- A career ----------
+
+  const AVERAGES = [['ppg', 'points'], ['rpg', 'rebounds'], ['apg', 'assists'], ['spg', 'steals'], ['bpg', 'blocks']];
+  const LOGO = 92, LOGO_GAP = 12, TILE_HEIGHT = 140, TILE_GAP = 20;
+
+  const yearOf = s => Number(s.season_code.slice(1));
+  const counted = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+  /* What the picture of a career says. player = as in data/careers (seasons newest first); honours = Honours.player(code);
+     early = Honours.early(code) or ''; current = the season code of the season being played. */
+  function careerModel(player, { name, honours, early, current }) {
+    // oldest first, the SuproLeague after the EuroLeague of its season
+    const seasons = player.seasons.slice().sort((a, b) => yearOf(a) - yearOf(b) || !!a.comp - !!b.comp);
+    const first = seasons[0].season, last = seasons[seasons.length - 1].season;
+    const count = K.seasonCount(seasons);
+
+    const { gp } = player.career;
+    const tiles = [[String(gp), gp === 1 ? 'game' : 'games']].concat(AVERAGES
+      .filter(([key]) => has(player.career[key])).map(([key, label]) => [player.career[key].toFixed(1), label]));
+
+    const bars = seasons.map(s => {
+      const now = s.season_code === current;
+      // the year a season ends in: '97 for 1996-97
+      const year = "'" + String(yearOf(s) + 1).slice(-2) + (s.comp ? ' ' + s.comp : '');
+      return { label: now ? 'so far' : year, v: has(s.ppg) ? s.ppg : null, now, best: false };
+    });
+    const finished = bars.filter(b => !b.now && b.v !== null);
+    const top = Math.max(...finished.map(b => b.v));
+    const best = finished.find(b => b.v === top);
+    if (best) best.best = true;
+
+    return {
+      name,
+      span: counted(count, 'season') + ', ' + (first === last ? first : first + ' to ' + last),
+      clubs: [...new Set(seasons.flatMap(s => String(s.team_code || '').split(/[;/]/)).filter(Boolean))],
+      tiles,
+      // worded as the chips of the page (honours.js)
+      honours: honours.map(h => ({
+        label: (h.seasons.length > 1 ? h.seasons.length + '\u00d7 ' : '') + h.label,
+        seasons: h.seasons.map(s => K.seasonName(s, h.comps && h.comps[s]) + (h.one.includes(s) ? ' (one source)' : '')).join(', '),
+      })),
+      bars,
+      note: [K.totalsNote(seasons), early].filter(Boolean).join(' '),
+      fiba: K.hasFibaSeason(seasons) || K.hasSuproSeason(seasons),
+    };
+  }
+
+  /* The name on one line, smaller when it is long, and the seasons under it. */
+  function careerHeading(ctx, model) {
+    pageName(ctx, 'Career in the EuroLeague');
+    let size = 76;
+    const font = () => '800 ' + size + 'px ' + TITLE;
+    for (ctx.font = font(); ctx.measureText(model.name).width > INNER && size > 40; ctx.font = font()) size -= 2;
+    write(ctx, model.name, M, 160, font(), TEXT, { width: INNER });
+    write(ctx, model.span, M, 208, '400 28px ' + BODY, MUTED, { width: INNER });
+  }
+
+  /* The clubs' logos in a row from `y`, smaller when there are too many for the width. */
+  function drawClubs(ctx, clubs, images, y) {
+    const size = Math.min(LOGO, Math.floor((INNER - LOGO_GAP * (clubs.length - 1)) / clubs.length));
+    clubs.forEach((code, i) => drawLogo(ctx, images[i], code, M + i * (size + LOGO_GAP), y, size));
+  }
+
+  function drawTiles(ctx, tiles, y) {
+    const width = (INNER - TILE_GAP * (tiles.length - 1)) / tiles.length;
+    tiles.forEach(([value, label], i) => {
+      const x = M + i * (width + TILE_GAP), mid = x + width / 2;
+      ctx.fillStyle = TRACK; roundRect(ctx, x, y, width, TILE_HEIGHT, 14); ctx.fill();
+      write(ctx, value, mid, y + 76, '800 58px ' + TITLE, TEXT, { align: 'center', width: width - 16 });
+      write(ctx, label, mid, y + 114, '400 22px ' + BODY, MUTED, { align: 'center', width: width - 16 });
+    });
+  }
+
+  /* One line an award from `y`: its name, then its seasons, written smaller when they do not fit. Returns where they end. */
+  function drawAwards(ctx, honours, y) {
+    const tight = honours.length > 6, step = tight ? 34 : 44;
+    const label = '700 ' + (tight ? 24 : 28) + 'px ' + BODY;
+    honours.forEach((award, i) => {
+      const at = y + step * i + (tight ? 24 : 30);
+      write(ctx, award.label, M, at, label, GOLD, { width: INNER / 2 });
+      const x = M + Math.min(ctx.measureText(award.label).width, INNER / 2) + 14, room = M + INNER - x;
+      let size = tight ? 21 : 24;
+      const font = () => '400 ' + size + 'px ' + BODY;
+      for (ctx.font = font(); ctx.measureText(award.seasons).width > room && size > 18; ctx.font = font()) size -= 1;
+      write(ctx, award.seasons, x, at, font(), MUTED, { width: room });
+    });
+    return y + step * honours.length;
+  }
+
+  /* Points a game, a bar a season between `top` and `bottom`, with the seasons' labels under `bottom`. */
+  function drawBars(ctx, bars, top, bottom) {
+    const step = INNER / bars.length, width = Math.min(70, step * 0.7), highest = Math.max(...bars.map(b => b.v || 0));
+    const font = (weight, size) => weight + ' ' + Math.min(size, Math.floor(step * 0.4)) + 'px ' + BODY;
+    bars.forEach((bar, i) => {
+      const mid = M + step * (i + 0.5);
+      write(ctx, bar.label, mid, bottom + 30, font(400, 20), MUTED, { align: 'center', width: step * 1.2 });
+      if (bar.v === null) return;
+      const height = Math.max(4, highest ? (bottom - top - 34) * bar.v / highest : 0);
+      const edge = bar.now ? 2 : 0;   // the outline stays as wide as the bars
+      roundRect(ctx, mid - width / 2 + edge, bottom - height + edge, width - 2 * edge, height - 2 * edge, Math.min(6, height / 4));
+      if (bar.now) { ctx.strokeStyle = ACCENT; ctx.lineWidth = 4; ctx.stroke(); }
+      else { ctx.fillStyle = bar.best ? GOLD : ACCENT; ctx.fill(); }
+      write(ctx, bar.v.toFixed(1), mid, bottom - height - 10, font(600, 22), TEXT, { align: 'center', width: step });
+    });
+  }
+
+  /* model = careerModel(); logo(code) -> Promise<Image|null>; updated as for drawFinding. */
+  async function drawCareer(canvas, model, { logo = loadLogo, updated } = {}) {
+    const [images] = await Promise.all([Promise.all(model.clubs.map(logo)),
+      loadFonts(JSON.stringify(model) + SITE)]);   // every string of the career
+    const ctx = blank(canvas);
+    careerHeading(ctx, model);
+    drawClubs(ctx, model.clubs, images, 240);
+    groupLabel(ctx, 'Career averages a game', 354);
+    drawTiles(ctx, model.tiles, 402);
+    let y = 402 + TILE_HEIGHT + 18;
+    if (model.honours.length) y = drawAwards(ctx, model.honours, y) + 18;
+    const end = noteAbove(ctx, model.note);
+    if (model.bars.some(b => b.v !== null)) {
+      groupLabel(ctx, 'Points a game by season', y);
+      drawBars(ctx, model.bars, y + HEAD, end - 42);
+    }
+    footer(ctx, model.fiba, updated);
   }
 
   // ---------- The file and its button ----------
@@ -313,7 +451,8 @@
     });
   }
 
-  const api = { wrap, sourceText, updatedDay, roundRect, loadLogo, drawLogo, drawFinding, fileName, download, buttonHtml, wire };
+  const api = { wrap, sourceText, updatedDay, roundRect, loadLogo, drawLogo, drawFinding,
+    careerModel, drawCareer, fileName, download, buttonHtml, wire };
   if (typeof window !== 'undefined') window.ShareCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

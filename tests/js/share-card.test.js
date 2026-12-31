@@ -12,7 +12,7 @@ function mockCanvas() {
     get(t, k) {
       if (k in t) return t[k];
       if (k === 'measureText') return s => ({ width: 0.5 * size() * String(s).length });
-      return (...args) => { log.push({ op: k, args, font: t.font, fill: t.fillStyle, align: t.textAlign }); };
+      return (...args) => { log.push({ op: k, args, font: t.font, fill: t.fillStyle, stroke: t.strokeStyle, align: t.textAlign }); };
     },
   });
   const canvas = { width: 0, height: 0, getContext: () => ctx };
@@ -367,4 +367,230 @@ test('updatedDay: null for a failed request and for a file without a date', asyn
   }
   global.fetch = () => Promise.reject(new Error('offline'));
   assert.strictEqual(await S.updatedDay(), null);
+});
+
+// ---------- A career ----------
+
+const season = (year, team, ppg, comp) => Object.assign({ season: year + '-' + String((year + 1) % 100).padStart(2, '0'),
+  season_code: 'E' + year, team_code: team, ppg }, comp ? { comp } : {});
+const AVERAGES = { gp: 291, ppg: 8.7, rpg: 3.4, apg: 4.4, spg: 1.5, bpg: 0.4 };
+/* A player as in data/careers: the seasons newest first. */
+const player = (seasons, career = AVERAGES) => ({ name: 'TEST, PLAYER', seasons: seasons.slice().reverse(), career });
+const model = (p, extra) => S.careerModel(p, Object.assign({ name: 'Player Test', honours: [], early: '', current: 'E2026' }, extra));
+const honour = (label, seasons, extra) => Object.assign({ label, seasons, one: [] }, extra);
+
+test('career: name, and the seasons counted from the first to the last', () => {
+  const years = [2000, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015];
+  const long = model(player(years.map(y => season(y, 'PAN', 8))));
+  assert.strictEqual(long.name, 'Player Test');
+  assert.strictEqual(long.span, '13 seasons, 2000-01 to 2015-16');
+  assert.strictEqual(model(player([season(1998, 'VIR', 8)])).span, '1 season, 1998-99');
+  // one season played in two competitions is one season
+  assert.strictEqual(model(player([season(2000, 'BUD', 8), season(2000, 'PAR', 6, 'S')])).span, '1 season, 2000-01');
+});
+
+test('career: clubs in the order he joined them, each once', () => {
+  const p = player([season(2010, 'PAM', 1), season(2014, 'CSK', 1), season(2019, 'ULK', 1), season(2022, 'ASV', 1),
+    season(2025, 'ASV;ULK', 1)]);
+  assert.deepStrictEqual(model(p).clubs, ['PAM', 'CSK', 'ULK', 'ASV']);
+  assert.deepStrictEqual(model(player([season(2010, 'BAS;MIL', 1)])).clubs, ['BAS', 'MIL']);
+  assert.deepStrictEqual(model(player([season(2001, 'BAS/MIL', 1)])).clubs, ['BAS', 'MIL']);
+});
+
+test('career: games and averages; a figure that is missing has no tile', () => {
+  assert.deepStrictEqual(model(player([season(2010, 'PAN', 8.7)])).tiles,
+    [['291', 'games'], ['8.7', 'points'], ['3.4', 'rebounds'], ['4.4', 'assists'], ['1.5', 'steals'], ['0.4', 'blocks']]);
+  const none = model(player([season(1996, 'NIO', 4.5)], { gp: 1, ppg: 4, rpg: 0, apg: null, spg: 1, bpg: null }));
+  assert.deepStrictEqual(none.tiles, [['1', 'game'], ['4.0', 'points'], ['0.0', 'rebounds'], ['1.0', 'steals']]);
+});
+
+test('career: awards with their seasons, said as on the page', () => {
+  const { honours } = model(player([season(2010, 'PAN', 8)]), { honours: [
+    honour('Best Defender', [2004, 2005], { one: [2005] }), honour('MVP', [2010]),
+    honour('Champion', [2000, 2006], { comps: { 2000: 'S' } })] });
+  assert.deepStrictEqual(honours, [
+    { label: '2× Best Defender', seasons: '2004-05, 2005-06 (one source)' },
+    { label: 'MVP', seasons: '2010-11' },
+    { label: '2× Champion', seasons: '2000-01 SuproLeague, 2006-07' }]);
+});
+
+test('career: a bar a season, oldest first, the best finished one marked and the season being played apart', () => {
+  const p = player([season(2000, 'IRA', 2.2), season(2024, 'PAN', 12), season(2025, 'PAN', 12), season(2026, 'PAN', 30)]);
+  assert.deepStrictEqual(model(p).bars, [
+    { label: "'01", v: 2.2, now: false, best: false },
+    { label: "'25", v: 12, now: false, best: true },
+    { label: "'26", v: 12, now: false, best: false },
+    { label: 'so far', v: 30, now: true, best: false }]);
+  assert.deepStrictEqual(model(player([season(2026, 'PAN', 30)])).bars, [{ label: 'so far', v: 30, now: true, best: false }]);
+});
+
+test('career: a season without a points average keeps its label and is never the best', () => {
+  const bars = model(player([season(1997, 'BAR', null), season(1998, 'BAR', 0)])).bars;
+  assert.deepStrictEqual(bars, [{ label: "'98", v: null, now: false, best: false }, { label: "'99", v: 0, now: false, best: true }]);
+});
+
+test('career: a season of two competitions has two bars', () => {
+  const p = player([season(1999, 'BUD', 11.9), season(2000, 'BUD', 10), season(2000, 'PAR', 6, 'S')]);
+  assert.deepStrictEqual(model(p).bars.map(b => b.label), ["'00", "'01", "'01 S"]);
+});
+
+test('career: the notes on what is included, and whether FIBA is a source', () => {
+  const early = 'Awards since 2000-01, titles since 2000-01';
+  const plain = model(player([season(2010, 'PAN', 8)]));
+  assert.deepStrictEqual([plain.note, plain.fiba], ['', false]);
+  assert.deepStrictEqual([model(player([season(2001, 'PAN', 8)]), { early }).note], [early]);
+  const old = model(player([season(1999, 'BAR', 8), season(2001, 'BAR', 8)]), { early });
+  assert.strictEqual(old.note, 'Includes FIBA’s seasons, 1991-92 to 1999-2000. ' + early);
+  assert.strictEqual(old.fiba, true);
+  const supro = model(player([season(2000, 'IRA', 8, 'S')]));
+  assert.deepStrictEqual([supro.note, supro.fiba], ['Includes the SuproLeague, 2000-01.', true]);
+});
+
+/* The boxes drawn with roundRect or strokes of one: { x, y, w, h, fill, stroke } in the order painted. */
+function boxes(log) {
+  const found = [];
+  let box = null, arcs = 0;
+  for (const e of log) {
+    if (e.op === 'beginPath') { box = null; arcs = 0; } else if (e.op === 'moveTo') box = { y: e.args[1] };
+    else if (e.op === 'arcTo' && box) {
+      const [x1, y1, , , r] = e.args;
+      if (arcs === 0) box.right = x1;
+      if (arcs === 1) box.bottom = y1;
+      if (arcs === 2) Object.assign(box, { x: x1, w: box.right - x1, h: box.bottom - box.y, r });
+      arcs++;
+    } else if ((e.op === 'fill' || e.op === 'stroke') && box && arcs === 4) {
+      found.push(Object.assign({}, box, e.op === 'fill' ? { fill: e.fill } : { stroke: e.stroke }));
+    }
+  }
+  return found;
+}
+
+const BARS = ['#a855f7', '#f59e0b'];
+const picture8 = { width: 100, height: 100 };
+const EIGHT = ['NTR', 'BAR', 'IST', 'TEL', 'PAN', 'MUN', 'MIL', 'ASV'];
+const SIX = ['MVP', 'Final Four MVP', 'All-EuroLeague First Team', 'All-EuroLeague Second Team', 'Top Scorer', 'Champion'];
+
+async function drawnCareer({ clubs = ['PAN'], awards = [], name = 'Player Test', years = [2024, 2025], p, early = '' } = {}) {
+  const m = mockCanvas(), asked = [];
+  const seasons = years.map((y, i) => season(y, clubs.join(';'), 5 + i));
+  const career = S.careerModel(p || player(seasons), { name, early, current: 'E2026',
+    honours: awards.map(a => honour(a, [2015, 2016])) });
+  await S.drawCareer(m.canvas, career, { updated: UPDATED, logo: code => { asked.push(code); return Promise.resolve(picture8); } });
+  const all = m.texts(), painted = boxes(m.log);
+  const said = text => all.find(e => e.text === text);
+  return Object.assign(m, { model: career, asked, all, said, painted,
+    tiles: painted.filter(b => b.fill === '#252630'), bars: painted.filter(b => b.stroke === '#a855f7' || (BARS.includes(b.fill) && b.y > 300)),
+    logos: painted.filter(b => b.fill === '#f0f0f5') });
+}
+
+test('drawCareer says the name, seasons, figures, awards, notes, source and address', async () => {
+  const d = await drawnCareer({ awards: ['MVP'], years: [1999, 2015], early: 'Awards since 2000-01, titles since 2000-01' });
+  assert.deepStrictEqual([d.canvas.width, d.canvas.height], [1200, 1350]);
+  const said = d.all.map(e => e.text).join(' ');
+  for (const part of ['CAREER IN THE EUROLEAGUE', 'Player Test', '2 seasons, 1999-00 to 2015-16', 'Career averages a game',
+    '291', 'games', '8.7', 'points', 'blocks', '2× MVP', '2015-16, 2016-17', 'Points a game by season', "'00", "'16", '5.0', '6.0',
+    'Includes FIBA’s seasons, 1991-92 to 1999-2000.', 'titles since 2000-01', 'EuroLeague Analytics',
+    'konstantinoslaloudakis.github.io/euroleague-analytics', 'Data: euroleague.net and FIBA, 31 December 2026'])
+    assert.ok(said.includes(part), part);
+  assert.strictEqual(d.said('2× MVP').fill, '#f59e0b');
+});
+
+test('drawCareer: a name of 36 letters is at most 1080 px wide', async () => {
+  const name = 'Alexey Martins Rodrigues Carvalhoooo';
+  assert.strictEqual(name.length, 36);
+  const d = await drawnCareer({ name });
+  const size = Number(/(\d+)px/.exec(d.said(name).font)[1]);
+  assert.ok(0.5 * size * name.length <= 1080, d.said(name).font);
+  const short = await drawnCareer({ name: 'Nando De Colo' });
+  assert.ok(/800 76px/.test(short.said('Nando De Colo').font));
+});
+
+test('drawCareer: the logos of the clubs in the order joined, inside the margins', async () => {
+  const d = await drawnCareer({ clubs: EIGHT });
+  assert.deepStrictEqual(d.asked, EIGHT);
+  assert.strictEqual(d.logos.length, 8);
+  assert.ok(d.logos.every((b, i) => b.x >= 60 && b.x + b.w <= 1140 && (!i || b.x >= d.logos[i - 1].x + d.logos[i - 1].w)));
+  const many = await drawnCareer({ clubs: EIGHT.concat('OLY', 'PAM', 'ULK', 'CSK') });
+  assert.ok(many.logos.length === 12 && many.logos.every(b => b.x + b.w <= 1140));
+});
+
+test('drawCareer: the heading of the averages is above the tiles and touches nothing', async () => {
+  const d = await drawnCareer({ clubs: EIGHT });
+  const label = d.said('Career averages a game');
+  assert.ok(label.y - 24 >= Math.max(...d.logos.map(b => b.y + b.h)) + 10, 'clear of the logos');
+  assert.ok(label.y + 8 <= Math.min(...d.tiles.map(b => b.y)), 'clear of the tiles');
+  assert.strictEqual(d.tiles.length, 6);
+  assert.ok(d.tiles.every(b => b.x >= 60 && b.x + b.w <= 1140 + 1e-9));
+});
+
+test('drawCareer: 8 clubs and 6 awards stay above the chart, the chart above the notes', async () => {
+  const d = await drawnCareer({ clubs: EIGHT, awards: SIX, years: [1999, 2000, 2015],
+    early: 'Awards since 2000-01, titles since 2000-01' });
+  const heading = d.said('Points a game by season');
+  const awards = SIX.map(a => d.said('2× ' + a));
+  assert.strictEqual(awards[1].y - awards[0].y, 44);
+  assert.ok(awards[0].y - 28 >= Math.max(...d.tiles.map(b => b.y + b.h)));
+  assert.ok(Math.max(...awards.map(e => e.y)) + 8 <= heading.y - 24);
+  assert.strictEqual(d.bars.length, 3);
+  assert.ok(Math.min(...d.bars.map(b => b.y)) - 34 >= heading.y, 'room for the figure over a bar');
+  assert.ok(Math.max(...d.bars.map(b => b.h)) >= 150, 'the chart keeps some height');
+  const note = d.all.filter(e => e.y > d.said("'00").y && e.y < 1250 && e.fill === '#9ca3af');
+  assert.ok(note.length >= 1);
+  assert.ok(d.said("'00").y <= note[0].y - 26);
+});
+
+test('drawCareer: more than six awards take 34 px a line', async () => {
+  const d = await drawnCareer({ awards: SIX.concat('Best Defender', 'Rising Star') });
+  assert.strictEqual(d.said('2× Final Four MVP').y - d.said('2× MVP').y, 34);
+});
+
+test('drawCareer: a long list of seasons is written smaller, inside the margins', async () => {
+  const m = mockCanvas();
+  const years = Array.from({ length: 11 }, (_, i) => 2002 + i);
+  const career = model(player([season(2002, 'PAN', 8)]), { honours: [honour('MVP', years)] });
+  await S.drawCareer(m.canvas, career, { logo: () => Promise.resolve(null) });
+  const list = m.ops('fillText').find(e => String(e.args[0]).startsWith('2002-03, '));
+  const [text, x, , max] = list.args;
+  const size = Number(/(\d+)px/.exec(list.font)[1]);
+  assert.ok(x + max <= 1140);
+  assert.ok(size < 24 && 0.5 * size * text.length <= max, list.font + ' is not squeezed');
+});
+
+test('drawCareer: without awards no gap is left', async () => {
+  const without = await drawnCareer(), with1 = await drawnCareer({ awards: ['MVP'] });
+  const gap = d => d.said('Points a game by season').y - Math.max(...d.tiles.map(b => b.y + b.h));
+  assert.ok(gap(without) <= 60, String(gap(without)));
+  assert.ok(gap(with1) >= gap(without) + 44);
+  const top = d => d.bars[d.bars.length - 1].y;
+  assert.ok(top(without) < top(with1), 'the chart takes the room');
+});
+
+test('drawCareer: the season being played is an outline that says "so far", the best one gold', async () => {
+  const d = await drawnCareer({ years: [2024, 2025, 2026] });
+  assert.deepStrictEqual(d.bars.map(b => b.fill || b.stroke), ['#a855f7', '#f59e0b', '#a855f7']);
+  assert.ok(d.bars[2].stroke && !d.bars[2].fill);
+  assert.ok(d.said('so far').x > d.said("'26").x);
+});
+
+test('drawCareer: a season without an average has its label and no bar; 20 seasons fit', async () => {
+  const gap = await drawnCareer({ p: player([season(2001, 'PAN', 3), season(2002, 'PAN', null), season(2003, 'PAN', 0)]) });
+  assert.strictEqual(gap.bars.length, 2);
+  assert.ok(gap.said("'03") && !gap.all.some(e => e.text === 'null' || e.text === 'NaN'));
+  const d = await drawnCareer({ years: Array.from({ length: 20 }, (_, i) => 2007 + i) });
+  assert.strictEqual(d.bars.length, 20);
+  assert.ok(d.bars.every((b, i) => b.x >= 60 && b.x + b.w <= 1140 && (!i || b.x >= d.bars[i - 1].x + d.bars[i - 1].w)));
+});
+
+test('drawCareer: no heading over an empty chart', async () => {
+  const d = await drawnCareer({ p: player([season(2002, 'PAN', null)]) });
+  assert.ok(!d.said('Points a game by season'));
+});
+
+test('drawCareer: the fonts are asked for the letters of the career', async t => {
+  const calls = [];
+  global.document = { fonts: { load: (font, text) => { calls.push({ font, text }); return Promise.resolve([]); } } };
+  t.after(() => { delete global.document; });
+  await drawnCareer({ name: 'Šarūnas Jasikevičius', awards: ['MVP'] });
+  assert.ok(calls.some(c => c.font === '700 28px Inter'));
+  assert.ok(calls.every(c => c.text.includes('Šarūnas Jasikevičius')));
 });
