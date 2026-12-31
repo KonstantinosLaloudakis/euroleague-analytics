@@ -23,7 +23,7 @@ Play-by-play of all 20 seasons since 2007-08. Fixed figures come from the 19 fin
 
 | Fouls of the defence | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7+ |
 |---|---|---|---|---|---|---|---|---|
-| Points an attack | 1.077 | 1.108 | 1.105 | 1.108 | **1.167** | 1.139 | 1.121 | 1.118 |
+| Points an attack | 1.079 | 1.107 | 1.105 | 1.108 | **1.167** | 1.139 | 1.121 | 1.118 |
 
 | Comparison | Points an attack |
 |---|---|
@@ -31,14 +31,14 @@ Play-by-play of all 20 seasons since 2007-08. Fixed figures come from the 19 fin
 | The same, and allowing for how good both teams are | +0.045 ±0.008 |
 | The same, within one game | +0.041 ±0.009 |
 | Four fouls against three | +0.062 ±0.012 |
-| Three against two; two against one (the limit plays no part) | +0.007 ±0.011; −0.001 ±0.011 |
+| Three against two; two against one (the limit plays no part) | +0.008 ±0.011; −0.001 ±0.011 |
 
 The step comes exactly where the rule changes, and there is none where it does not. That makes the limit itself the likely reason. Within a single quarter the difference is only +0.014 ±0.011. That comparison is biased downwards: the attacks before the limit are the ones in which the fouls were made, and fouls bring points. About says so. After the fifth foul an attack is worth a little less than after the fourth (−0.025 ±0.014). We do not know why, and the page gives no reason.
 
 **How often.** 62% of quarters see a given team commit a fifth foul (46% of first quarters, 74% of fourth), typically with under three minutes left. A team defends about 21 attacks a game at the limit.
 
 **Teams differ, beyond luck.** Balance = attacks a game against a team at the limit, less the attacks its opponents get against it at the limit.
-- Two halves of a season agree (reliability 0.74), and one season says something about the next (r 0.49, 292 pairs).
+- Two halves of a season agree (r 0.59 between the halves, 0.74 for a whole season), and one season says something about the next (r 0.49, 292 pairs).
 - Nine team-seasons in ten lie between −7.7 and +6.4 attacks: at 0.05 points an attack, less than half a point a game.
 - Extremes: Galatasaray 2014-15 +11.2, Ljubljana 2007-08 −15.0.
 - This season after 20 games: Hapoel Tel Aviv +8.6 (luck ±4.7), Paris −10.0 (±3.6). Five of 20 teams are outside their own luck range; the site's "Beyond chance" mark, which allows for looking at 20 teams at once, goes to these two (seven in 2025-26).
@@ -75,7 +75,7 @@ Each finding has the "Download image" button, with its note at most 185 characte
 
 ## Definitions
 - **Team fouls:** personal, technical and unsportsmanlike fouls of players, and offensive fouls, which `play_codes.FOULS` leaves out on purpose. Fouls of the coach and the bench do not count. The builder keeps a list of its own on top of `play_codes`, and a new unknown code fails the existing test.
-- A foul counts from the next attack on. An offensive foul counts before the attack it gives the other team, also where the feed lists it after the turnover (2007-08 to the early 2010s).
+- A foul counts from the next attack on, so the attack that opens a quarter starts at 0. The free throws of a foul run up to the next shot, turnover, defensive rebound, steal or foul on the court: the feed can list an offensive rebound or a bench foul in between. An offensive foul counts before the attack it gives the other team, also where the feed lists it after the turnover (2007-08 to the early 2010s).
 - The count starts again each quarter. Overtime goes on with the fourth quarter's fouls under the rules; it is left out everywhere, so that games compare.
 - **Attack:** `possessions.game_possessions`, the only place that cuts a game into possessions, in file order (`in_play_order`).
 - **Worth** (finding 2) leaves out one-sided endings, the last two minutes of the fourth quarter, and attacks that start with 15 seconds or less left in a quarter. **Counts** (finding 4, the teams) use every attack of the four quarters.
