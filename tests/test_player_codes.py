@@ -122,3 +122,11 @@ def test_no_roster_lists_one_person_twice():
             games = g.groupby('player_id')['gamecode'].agg(set)
             found += [(s, t, key, a, b) for a, b in itertools.combinations(games.index, 2) if not games[a] & games[b]]
     assert found == []
+
+
+def test_about_counts_the_corrected_lines():
+    with open(os.path.join(ROOT, 'docs', 'about.html'), encoding='utf-8') as f:
+        about = f.read()
+    assert (len(NO_TIME), len(LINE_FIXES), sum(m is None for m in NO_TIME.values())) == (7, 2, 3)
+    assert 'Nine lines of the league' in about and 'Seven players have figures but no playing time' in about
+    assert 'three of them have no minutes here either. Two games were noted under a teammate' in about

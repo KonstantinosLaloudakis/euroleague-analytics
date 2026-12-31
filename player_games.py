@@ -60,7 +60,7 @@ LINE_FIXES = {
 NO_TIME = {
     (2007, 32, 'LGQ'): None,        # Jeremy Leloup, Le Mans: 1 assist
     (2007, 141, 'LKE'): '00:19',    # Mark Dickel, Brose: 2 points
-    (2007, 163, 'AWI'): None,       # Roberts Stelmahers, Liege: 2 points, his only game
+    (2007, 163, 'AWI'): None,       # Roberts Stelmahers, Liege: 2 points, his only game that season
     (2007, 209, 'APH'): None,       # Fragiskos Alvertis, Panathinaikos: 2 points
     (2009, 74, 'LXL'): '14:10',     # Siim-Sander Vene, Zalgiris: 1 point, 4 rebounds
     (2010, 127, 'JUO'): '34:48',    # Vassilis Spanoulis, Olympiacos: 14 points, 4 assists
