@@ -1,6 +1,6 @@
 # The Bonus
 
-Status: written 2026-12-31, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-31, including the three choices. Nothing is built. Corrected while planning: annulled games left out, and offensive fouls listed after their turnover (older seasons) counted in time; figures moved slightly, no conclusion changed.
 
 ## Why
 From a team's fifth foul of a quarter, fouls that used to cost nothing bring two free throws. Commentators talk about it every night, and nothing on the site says what it is worth, who gets into trouble with it, or whether it decides anything.
@@ -15,7 +15,7 @@ From a team's fifth foul of a quarter, fouls that used to cost nothing bring two
 3. A section on How Possessions Start or Timeouts. No new page, but the question is a different one and nobody would look for it there.
 
 ## What the test found
-Play-by-play of all 20 seasons since 2007-08. Fixed figures come from the 19 finished seasons (5,038 games); the build recomputes everything. Scripts: `.superpowers/sdd/bonus/` (not in git).
+Play-by-play of all 20 seasons since 2007-08. Fixed figures come from the 19 finished seasons (4,970 games); the build recomputes everything. Scripts: `.superpowers/sdd/bonus/` (not in git).
 
 **The rule shows in the data in every season.** Personal fouls that bring two or more free throws: about 24% of a team's first three in a quarter, 25% of the fourth, 86% of the fifth.
 
@@ -23,25 +23,25 @@ Play-by-play of all 20 seasons since 2007-08. Fixed figures come from the 19 fin
 
 | Fouls of the defence | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7+ |
 |---|---|---|---|---|---|---|---|---|
-| Points an attack | 1.076 | 1.108 | 1.106 | 1.107 | **1.168** | 1.140 | 1.118 | 1.120 |
+| Points an attack | 1.077 | 1.108 | 1.105 | 1.108 | **1.167** | 1.139 | 1.121 | 1.118 |
 
 | Comparison | Points an attack |
 |---|---|
 | At the limit against not, same season, quarter and minute | +0.052 ±0.008 |
 | The same, and allowing for how good both teams are | +0.045 ±0.008 |
-| The same, within one game | +0.042 ±0.009 |
-| Four fouls against three | +0.063 ±0.012 |
-| Three against two; two against one (the limit plays no part) | +0.006 ±0.011; 0.000 ±0.011 |
+| The same, within one game | +0.041 ±0.009 |
+| Four fouls against three | +0.062 ±0.012 |
+| Three against two; two against one (the limit plays no part) | +0.007 ±0.011; −0.001 ±0.011 |
 
 The step comes exactly where the rule changes, and there is none where it does not. That makes the limit itself the likely reason. Within a single quarter the difference is only +0.014 ±0.011. That comparison is biased downwards: the attacks before the limit are the ones in which the fouls were made, and fouls bring points. About says so. After the fifth foul an attack is worth a little less than after the fourth (−0.025 ±0.014). We do not know why, and the page gives no reason.
 
 **How often.** 62% of quarters see a given team commit a fifth foul (46% of first quarters, 74% of fourth), typically with under three minutes left. A team defends about 21 attacks a game at the limit.
 
 **Teams differ, beyond luck.** Balance = attacks a game against a team at the limit, less the attacks its opponents get against it at the limit.
-- Two halves of a season agree (reliability 0.74), and one season says something about the next (r 0.49).
-- Nine team-seasons in ten lie between −7.6 and +6.3 attacks: at 0.05 points an attack, less than half a point a game.
-- Extremes: Galatasaray 2014-15 +11.3, Ljubljana 2007-08 −14.8.
-- This season after 20 games: Hapoel Tel Aviv +8.5 (luck ±4.7), Paris −9.9 (±3.6). Five of 20 teams are beyond luck.
+- Two halves of a season agree (reliability 0.74), and one season says something about the next (r 0.49, 292 pairs).
+- Nine team-seasons in ten lie between −7.7 and +6.4 attacks: at 0.05 points an attack, less than half a point a game.
+- Extremes: Galatasaray 2014-15 +11.2, Ljubljana 2007-08 −15.0.
+- This season after 20 games: Hapoel Tel Aviv +8.6 (luck ±4.7), Paris −10.0 (±3.6). Five of 20 teams are outside their own luck range; the site's "Beyond chance" mark, which allows for looking at 20 teams at once, goes to these two (seven in 2025-26).
 - Better teams tend to have a better balance (r 0.42 with the point difference). That is no proof that it makes them better.
 - Deliberate fouls of the last two minutes do not make the ranking: without them it is the same (r 0.99).
 
@@ -49,11 +49,11 @@ The step comes exactly where the rule changes, and there is none where it does n
 
 | | Seasons compared | r |
 |---|---|---|
-| Same club, next season, same coach | 171 | 0.62 |
+| Same club, next season, same coach | 169 | 0.62 |
 | Same club, next season, new coach | 158 | 0.21 |
-| Same coach at another club | 160 pairs, 47 coaches | 0.36 (0.09 to 0.53) |
+| Same coach at another club | 156 pairs, 47 coaches | 0.37 (0.10 to 0.53) |
 
-Jasikevicius' teams were above the average at all three clubs (Zalgiris +4.7, Fenerbahce +4.1, Barcelona +4.0), and Ataman's below it at all three (Galatasaray −5.0, Efes −4.1, Panathinaikos −3.8). A club that keeps its coach also keeps more of its players, so the first two rows overstate the coach's part. The third is the fair test, and its range is wide.
+Jasikevicius' teams were above the average at all three clubs (Zalgiris +4.7, Fenerbahce +4.2, Barcelona +3.9), and Ataman's below it at all three (Galatasaray −5.0, Efes −4.1, Panathinaikos −3.8). A club that keeps its coach also keeps more of its players, so the first two rows overstate the coach's part. The third is the fair test, and its range is wide.
 
 ## The page
 `docs/the-bonus.html`, "The Bonus", in the Teams menu after How Possessions Start. Menu text: "What a team's fifth foul costs". One paragraph on top explains the rule in plain words.
@@ -61,7 +61,7 @@ Jasikevicius' teams were above the average at all three clubs (Zalgiris +4.7, Fe
 1. **The fifth foul changes the price.** Share of personal fouls that bring two free throws, by the team's foul number in the quarter. Columns.
 2. **An attack becomes worth more.** Points an attack by the defence's fouls when it starts, with luck ranges. The sentence gives the four-against-three step and says that there is none between two and three.
 3. **It decides little.** What the balance is worth for the middle nine in ten teams, in points a game, beside what a team scores at the line after these fouls (almost 7 a game): many of those attacks would have scored anyway.
-4. **The habit moves with the coach.** One dot for each coach and club, as the difference from the league, in rows by coach. Coaches with at least 100 games and two clubs of at least 10 games each: 25 today, in alphabetical order with luck ranges.
+4. **The habit moves with the coach.** One dot for each coach and club, as the difference from the league, in rows by coach. Seasons with at least 10 games at a club count; coaches with at least 100 such games at two or more clubs are listed: 25 today, in alphabetical order with luck ranges, without marks.
 
 **The teams** (`#teams`): a season picker, this season first. Columns: fouls a game, attacks defended at the limit, attacks against a team at the limit, balance with its luck range, and about how many points a game that is. Sorted by balance, "Beyond chance" marked as elsewhere on the site. `?season=2014` links to a season. Below it, the five highest and five lowest balances of any finished season.
 
@@ -75,6 +75,7 @@ Each finding has the "Download image" button, with its note at most 185 characte
 
 ## Definitions
 - **Team fouls:** personal, technical and unsportsmanlike fouls of players, and offensive fouls, which `play_codes.FOULS` leaves out on purpose. Fouls of the coach and the bench do not count. The builder keeps a list of its own on top of `play_codes`, and a new unknown code fails the existing test.
+- A foul counts from the next attack on. An offensive foul counts before the attack it gives the other team, also where the feed lists it after the turnover (2007-08 to the early 2010s).
 - The count starts again each quarter. Overtime goes on with the fourth quarter's fouls under the rules; it is left out everywhere, so that games compare.
 - **Attack:** `possessions.game_possessions`, the only place that cuts a game into possessions, in file order (`in_play_order`).
 - **Worth** (finding 2) leaves out one-sided endings, the last two minutes of the fourth quarter, and attacks that start with 15 seconds or less left in a quarter. **Counts** (finding 4, the teams) use every attack of the four quarters.
