@@ -9,7 +9,7 @@ import pytest
 
 import fetch_all_seasons
 from fetch_player_career_stats import normalize_name
-from player_games import CODE_FIXES, DTYPES, fix_code, fix_codes, game_rows
+from player_games import CODE_FIXES, DTYPES, LINE_FIXES, NO_TIME, STAT_COLUMNS, fix_code, fix_codes, game_rows
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 RAW = [('data_cache/pbp_{}.csv', 'PLAYER_ID'), ('data/shot_data_{0}_{0}.csv', 'ID_PLAYER'),
@@ -35,12 +35,58 @@ def test_fix_codes_returns_the_frame_with_the_column_fixed():
 
 def test_box_scores_are_saved_under_the_main_code():
     base = {'Home': 1, 'Team': 'PAR', 'Player': 'MILOSEVIC, STRAHINJA', 'IsStarter': 0, 'Minutes': '14:08', 'Plusminus': 0}
-    from player_games import STAT_COLUMNS
     stats = {src: 0 for src in STAT_COLUMNS.values()}
     box = pd.DataFrame([{**base, **stats, 'Player_ID': 'PTGY'}, {**base, **stats, 'Player_ID': 'Total', 'Points': 70},
                         {**base, **stats, 'Home': 0, 'Team': 'XXX', 'Player_ID': 'Total', 'Points': 60}])
     assert list(game_rows(box, 2008, 12, {})['player_id']) == ['THY']
     assert list(game_rows(box, 2010, 12, {})['player_id']) == ['TGY']
+
+
+def _box(gamecode_player, minutes, **stats):
+    base = {'Home': 1, 'Team': 'OLY', 'IsStarter': 0, 'Plusminus': 0, **{src: 0 for src in STAT_COLUMNS.values()}}
+    return pd.DataFrame([{**base, 'Player_ID': gamecode_player, 'Player': 'X, Y', 'Minutes': minutes, **stats},
+                         {**base, 'Player_ID': 'Total', 'Points': 70},
+                         {**base, 'Home': 0, 'Team': 'XXX', 'Player_ID': 'Total', 'Points': 60}])
+
+
+def test_a_game_noted_under_a_teammate_goes_to_the_one_who_played_it():
+    rows = game_rows(_box('PTFS', '07:40', Points=4), 2007, 219, {})
+    assert rows[['player_id', 'player_name', 'pts']].values.tolist() == [['AOU', 'SHARP, DERRICK', 4]]
+    assert list(game_rows(_box('PTFS', '07:40', Points=4), 2007, 8, {})['player_id']) == ['TFS']      # his own games stay
+    df = pd.DataFrame({'Gamecode': [219, 219, 8], 'PLAYER_ID': ['PTFS ', 'PAPB', 'PTFS'], 'PLAYER': ['FIZER, MARCUS', 'V', 'F']})
+    out = fix_codes(df, 2007, 'PLAYER_ID')
+    assert out['PLAYER_ID'].tolist() == ['PAOU', 'PAPB', 'PTFS'] and out['PLAYER'].tolist() == ['SHARP, DERRICK', 'V', 'F']
+    assert fix_codes(df, 2008, 'PLAYER_ID').equals(df) and df['PLAYER_ID'][0] == 'PTFS '
+
+
+def test_a_reviewed_line_without_playing_time_is_kept():
+    row = game_rows(_box('PJUO', 'DNP', Points=14, Assistances=4), 2010, 127, {}).iloc[0]
+    assert (row['player_id'], row['pts'], row['ast'], row['minutes']) == ('JUO', 14, 4, 34.8)
+    row = game_rows(_box('PAPH', '', Points=2), 2007, 209, {}).iloc[0]
+    assert row['pts'] == 2 and pd.isna(row['minutes'])          # the league has no time for him anywhere
+    assert game_rows(_box('PJUO', 'DNP'), 2010, 128, {}).empty   # anybody else who did not play has no row
+
+
+def test_stored_box_scores_have_the_reviewed_lines():
+    for (season, gamecode, code), minutes in NO_TIME.items():
+        g = pd.read_csv(os.path.join(ROOT, f'data_cache/player_games_{season}.csv'), dtype=DTYPES)
+        g = g[g['gamecode'] == gamecode]
+        mine = g[g['player_id'] == code]
+        assert len(mine) == 1 and mine['minutes'].notna().all() == (minutes is not None), (season, gamecode, code)
+        assert (g.groupby('team')['pts'].sum() == g.groupby('team')['team_pts'].first()).all(), (season, gamecode)
+
+
+@pytest.mark.parametrize('season', sorted({s for s, _, _ in LINE_FIXES}))
+def test_stored_files_have_no_game_under_a_teammate(season):
+    for pattern, col in RAW:
+        path = os.path.join(ROOT, pattern.format(season))
+        if os.path.exists(path):
+            game = 'gamecode' if col == 'player_id' else 'Gamecode'
+            df = pd.read_csv(path, usecols=[game, col], dtype={col: str})
+            for (s, gc, old), (new, _) in LINE_FIXES.items():
+                if s == season:
+                    codes = set(df.loc[df[game] == gc, col].dropna().str.strip().str.replace(r'^P', '', regex=True))
+                    assert old not in codes and new in codes, path
 
 
 def test_a_completed_season_is_downloaded_with_the_fixes(tmp_path, monkeypatch):
