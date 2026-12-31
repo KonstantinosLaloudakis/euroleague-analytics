@@ -641,6 +641,30 @@
 "ka": "CWX",
 "kb": "KOW"
 },
+"196": {
+"ca": "PARKER, TONY",
+"cb": "BARTZOKAS, GEORGIOS",
+"ka": "003550",
+"kb": "001869"
+},
+"197": {
+"ca": "LASO, PABLO",
+"cb": "SEKULIC, ALEKSANDER",
+"ka": "BSS",
+"kb": "003516"
+},
+"198": {
+"ca": "GAVEL, ANTON",
+"cb": "ALIMPIJEVIC, DUSAN",
+"ka": "001252",
+"kb": "008017"
+},
+"199": {
+"ca": "MUMBRU, ALEX",
+"cb": "BANCHI, LUCA",
+"ka": "BFJ",
+"kb": "LMQ"
+},
 "2": {
 "ca": "PASCUAL, XAVI",
 "cb": "MARTINEZ, PEDRO",
@@ -652,6 +676,12 @@
 "cb": "PARKER, TONY",
 "ka": "WBC",
 "kb": "003550"
+},
+"200": {
+"ca": "LEFEVRE, MAXIME",
+"cb": "NAVARRO, IBON",
+"ka": "015170",
+"kb": "000019"
 },
 "21": {
 "ca": "NAVARRO, IBON",

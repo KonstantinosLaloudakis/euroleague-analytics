@@ -5,7 +5,7 @@
   2026
  ],
  "current_season": 2026,
- "games_scanned": 8464,
+ "games_scanned": 8469,
  "all": {
   "points": [
    {
@@ -10690,6 +10690,32 @@
     "tied": true,
     "season": 2026,
     "phase": "RS",
+    "round": 20,
+    "gamecode": 196,
+    "team": "OLY",
+    "opp": "ASV",
+    "home": false,
+    "won": true,
+    "final": "109-83",
+    "ot": 0,
+    "line": {
+     "points": 109,
+     "rebounds": 39,
+     "assists": 30,
+     "threes": 16,
+     "steals": 7,
+     "blocks": 3,
+     "pir": 145
+    },
+    "value": 30,
+    "season_label": "2026-27",
+    "has_replay": true
+   },
+   {
+    "rank": 10,
+    "tied": true,
+    "season": 2026,
+    "phase": "RS",
     "round": 18,
     "gamecode": 172,
     "team": "DUB",
@@ -10816,7 +10842,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2026,
     "phase": "RS",
@@ -10842,7 +10868,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2025,
     "phase": "PO",
@@ -10868,7 +10894,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -10894,7 +10920,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -10920,7 +10946,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -10946,7 +10972,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -10972,7 +10998,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2023,
     "phase": "RS",
@@ -10998,7 +11024,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2023,
     "phase": "RS",
@@ -11024,7 +11050,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2020,
     "phase": "RS",
@@ -11050,7 +11076,7 @@
     "has_replay": true
    },
    {
-    "rank": 15,
+    "rank": 16,
     "tied": true,
     "season": 2020,
     "phase": "RS",
@@ -11073,32 +11099,6 @@
     },
     "value": 29,
     "season_label": "2020-21",
-    "has_replay": true
-   },
-   {
-    "rank": 15,
-    "tied": true,
-    "season": 2019,
-    "phase": "RS",
-    "round": 16,
-    "gamecode": 143,
-    "team": "ZAL",
-    "opp": "MUN",
-    "home": false,
-    "won": true,
-    "final": "98-73",
-    "ot": 0,
-    "line": {
-     "points": 98,
-     "rebounds": 27,
-     "assists": 29,
-     "threes": 13,
-     "steals": 9,
-     "blocks": 4,
-     "pir": 127
-    },
-    "value": 29,
-    "season_label": "2019-20",
     "has_replay": true
    }
   ],
@@ -13244,6 +13244,32 @@
    },
    {
     "rank": 8,
+    "tied": false,
+    "season": 2026,
+    "phase": "RS",
+    "round": 20,
+    "gamecode": 196,
+    "team": "OLY",
+    "opp": "ASV",
+    "home": false,
+    "won": true,
+    "final": "109-83",
+    "ot": 0,
+    "line": {
+     "points": 109,
+     "rebounds": 39,
+     "assists": 30,
+     "threes": 16,
+     "steals": 7,
+     "blocks": 3,
+     "pir": 145
+    },
+    "value": 145,
+    "season_label": "2026-27",
+    "has_replay": true
+   },
+   {
+    "rank": 9,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -13269,7 +13295,7 @@
     "has_replay": true
    },
    {
-    "rank": 8,
+    "rank": 9,
     "tied": true,
     "season": 2023,
     "phase": "RS",
@@ -13295,7 +13321,7 @@
     "has_replay": true
    },
    {
-    "rank": 8,
+    "rank": 9,
     "tied": true,
     "season": 2015,
     "phase": "RS",
@@ -13321,7 +13347,7 @@
     "has_replay": true
    },
    {
-    "rank": 11,
+    "rank": 12,
     "tied": false,
     "season": 2018,
     "phase": "RS",
@@ -13347,7 +13373,7 @@
     "has_replay": true
    },
    {
-    "rank": 12,
+    "rank": 13,
     "tied": true,
     "season": 2024,
     "phase": "RS",
@@ -13373,7 +13399,7 @@
     "has_replay": true
    },
    {
-    "rank": 12,
+    "rank": 13,
     "tied": true,
     "season": 2008,
     "phase": "TS",
@@ -13399,7 +13425,7 @@
     "has_replay": true
    },
    {
-    "rank": 14,
+    "rank": 15,
     "tied": true,
     "season": 2026,
     "phase": "RS",
@@ -13425,7 +13451,7 @@
     "has_replay": true
    },
    {
-    "rank": 14,
+    "rank": 15,
     "tied": true,
     "season": 2020,
     "phase": "RS",
@@ -13451,7 +13477,7 @@
     "has_replay": true
    },
    {
-    "rank": 14,
+    "rank": 15,
     "tied": true,
     "season": 2004,
     "phase": "PO",
@@ -13477,7 +13503,7 @@
     "has_replay": false
    },
    {
-    "rank": 17,
+    "rank": 18,
     "tied": true,
     "season": 2025,
     "phase": "PO",
@@ -13503,7 +13529,7 @@
     "has_replay": true
    },
    {
-    "rank": 17,
+    "rank": 18,
     "tied": true,
     "season": 2020,
     "phase": "RS",
@@ -13529,7 +13555,7 @@
     "has_replay": true
    },
    {
-    "rank": 17,
+    "rank": 18,
     "tied": true,
     "season": 2004,
     "phase": "RS",
@@ -13555,7 +13581,7 @@
     "has_replay": false
    },
    {
-    "rank": 17,
+    "rank": 18,
     "tied": true,
     "season": 2003,
     "phase": "RS",
@@ -13581,7 +13607,7 @@
     "has_replay": false
    },
    {
-    "rank": 21,
+    "rank": 22,
     "tied": true,
     "season": 2026,
     "phase": "RS",
@@ -13607,7 +13633,7 @@
     "has_replay": true
    },
    {
-    "rank": 21,
+    "rank": 22,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -13633,7 +13659,7 @@
     "has_replay": true
    },
    {
-    "rank": 21,
+    "rank": 22,
     "tied": true,
     "season": 2025,
     "phase": "RS",
@@ -13659,7 +13685,7 @@
     "has_replay": true
    },
    {
-    "rank": 21,
+    "rank": 22,
     "tied": true,
     "season": 2020,
     "phase": "RS",
@@ -13682,32 +13708,6 @@
     },
     "value": 138,
     "season_label": "2020-21",
-    "has_replay": true
-   },
-   {
-    "rank": 25,
-    "tied": true,
-    "season": 2025,
-    "phase": "RS",
-    "round": 29,
-    "gamecode": 285,
-    "team": "PAM",
-    "opp": "BAS",
-    "home": false,
-    "won": true,
-    "final": "108-79",
-    "ot": 0,
-    "line": {
-     "points": 108,
-     "rebounds": 44,
-     "assists": 24,
-     "threes": 15,
-     "steals": 7,
-     "blocks": 3,
-     "pir": 137
-    },
-    "value": 137,
-    "season_label": "2025-26",
     "has_replay": true
    }
   ]

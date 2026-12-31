@@ -3083,10 +3083,10 @@
       {
         "code": "OLY",
         "position": 1,
-        "wins": 15,
+        "wins": 16,
         "losses": 4,
-        "points_diff": 164,
-        "points_for": 1644
+        "points_diff": 190,
+        "points_for": 1753
       },
       {
         "code": "ULK",
@@ -3123,10 +3123,10 @@
       {
         "code": "RED",
         "position": 6,
-        "wins": 12,
+        "wins": 13,
         "losses": 7,
-        "points_diff": 90,
-        "points_for": 1655
+        "points_diff": 97,
+        "points_for": 1735
       },
       {
         "code": "PAR",
@@ -3137,24 +3137,8 @@
         "points_for": 1586
       },
       {
-        "code": "VIR",
-        "position": 8,
-        "wins": 10,
-        "losses": 9,
-        "points_diff": 10,
-        "points_for": 1724
-      },
-      {
-        "code": "PRS",
-        "position": 9,
-        "wins": 10,
-        "losses": 9,
-        "points_diff": -38,
-        "points_for": 1664
-      },
-      {
         "code": "MAD",
-        "position": 10,
+        "position": 8,
         "wins": 10,
         "losses": 10,
         "points_diff": 80,
@@ -3162,11 +3146,27 @@
       },
       {
         "code": "HTA",
-        "position": 11,
+        "position": 9,
         "wins": 10,
         "losses": 10,
         "points_diff": 34,
         "points_for": 1804
+      },
+      {
+        "code": "MIL",
+        "position": 10,
+        "wins": 10,
+        "losses": 10,
+        "points_diff": -1,
+        "points_for": 1686
+      },
+      {
+        "code": "VIR",
+        "position": 11,
+        "wins": 10,
+        "losses": 10,
+        "points_diff": -6,
+        "points_for": 1808
       },
       {
         "code": "ZAL",
@@ -3177,36 +3177,36 @@
         "points_for": 1759
       },
       {
-        "code": "BAR",
+        "code": "PRS",
         "position": 13,
-        "wins": 9,
+        "wins": 10,
         "losses": 10,
-        "points_diff": -5,
-        "points_for": 1641
+        "points_diff": -45,
+        "points_for": 1737
       },
       {
-        "code": "MIL",
+        "code": "BAR",
         "position": 14,
         "wins": 9,
-        "losses": 10,
-        "points_diff": -17,
-        "points_for": 1586
+        "losses": 11,
+        "points_diff": -31,
+        "points_for": 1716
       },
       {
         "code": "IST",
         "position": 15,
-        "wins": 7,
+        "wins": 8,
         "losses": 12,
-        "points_diff": -10,
-        "points_for": 1620
+        "points_diff": 16,
+        "points_for": 1721
       },
       {
         "code": "BES",
         "position": 16,
-        "wins": 6,
+        "wins": 7,
         "losses": 13,
-        "points_diff": -135,
-        "points_for": 1583
+        "points_diff": -133,
+        "points_for": 1657
       },
       {
         "code": "BAS",
@@ -3217,28 +3217,28 @@
         "points_for": 1668
       },
       {
-        "code": "MUN",
-        "position": 18,
-        "wins": 5,
-        "losses": 14,
-        "points_diff": -143,
-        "points_for": 1619
-      },
-      {
         "code": "TEL",
-        "position": 19,
+        "position": 18,
         "wins": 5,
         "losses": 15,
         "points_diff": -144,
         "points_for": 1675
       },
       {
+        "code": "MUN",
+        "position": 19,
+        "wins": 5,
+        "losses": 15,
+        "points_diff": -145,
+        "points_for": 1691
+      },
+      {
         "code": "ASV",
         "position": 20,
         "wins": 4,
-        "losses": 15,
-        "points_diff": -197,
-        "points_for": 1642
+        "losses": 16,
+        "points_diff": -223,
+        "points_for": 1725
       }
     ]
   }
