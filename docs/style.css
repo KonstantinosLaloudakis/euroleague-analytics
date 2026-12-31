@@ -2249,13 +2249,20 @@ footer {
   .team-name-code { display: inline; }
   /* small controls: tall enough for a thumb */
   .pct-select, .gc-select, .pct-download, .pct-seg button, .pos-btn, .rivalry-copy, .forecast-toggle-btn,
-  .bracket-ctrl-btn, .share-btn,
+  .bracket-ctrl-btn,
   .tab-bar .tab-btn, .show-more-btn, main select, main input[type="text"] { min-height: 40px; }
 }
 @media (max-width: 640px) {
   .pn-full { display: none; }
   .pn-short { display: inline; }
 }
+
+/* "Download image" under a finding or a career (share-card.js) */
+.share-btn { min-height: 44px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+.share-btn:hover { border-color: var(--accent-purple); }
+.share-btn:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.share-btn[hidden] { display: none; }
 
 /* Team logos (docs/team-logos.js) */
 .team-logo { object-fit: contain; vertical-align: middle; flex-shrink: 0;

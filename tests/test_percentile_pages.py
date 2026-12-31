@@ -16,6 +16,8 @@ def _check(page, script):
         assert s.index(name) < s.index(script), (page, name)
     assert s.index("constants.js") < s.index("team-logos.js")
     assert s.index("heat-shade.js") < s.index("percentile-card.js")
+    assert "share-card.js" in s, page
+    assert s.index("share-card.js") < s.index("percentile-card.js")
     assert "PercentileCard" in (DOCS / script).read_text(encoding="utf-8")
 
 

@@ -220,3 +220,24 @@ test('image labels the percentile column', async () => {
   await PC.drawImage(canvas, [PC.model(makeFile(true), 'A', {})], {});
   assert.ok(texts.includes('PERCENTILE'), texts.join('|'));
 });
+
+// ---- logos ----
+async function drawnWithLogo(logo) {
+  const log = [];
+  const ctx = new Proxy({}, {
+    get(t, k) { return k in t ? t[k] : () => { log.push({ op: k, fill: t.fillStyle }); }; },
+  });
+  await PC.drawImage({ getContext: () => ctx }, [PC.model(makeFile(true), 'A', {})], { logo });
+  return log;
+}
+
+test('drawImage: a logo is drawn on a light tile', async () => {
+  const log = await drawnWithLogo(() => Promise.resolve({ width: 64, height: 64 }));
+  const tile = log.findIndex(e => e.op === 'fill' && e.fill === '#f0f0f5');
+  assert.ok(tile >= 0 && tile < log.findIndex(e => e.op === 'drawImage'));
+});
+
+test('drawImage: without a logo there is no tile and no badge', async () => {
+  const log = await drawnWithLogo(() => Promise.resolve(null));
+  assert.ok(!log.some(e => e.op === 'drawImage' || (e.op === 'fill' && e.fill === '#f0f0f5')));
+});
