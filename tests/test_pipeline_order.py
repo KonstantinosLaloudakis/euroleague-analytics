@@ -94,7 +94,7 @@ def test_home_court_runs_right_after_aging_and_after_what_it_reads():
 def test_commit_flag_stages_the_history_pages():
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     staged = re.findall(r"'docs/data/([a-z_]+)'", src[src.index('PHASE 5: GIT AUTOMATION'):])
-    assert {'assists', 'awards', 'clubs', 'coaches', 'local_players', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
+    assert {'assists', 'awards', 'team_fouls', 'clubs', 'coaches', 'local_players', 'season_pages', 'series', 'starts', 'timeouts', 'transfers', 'twins'} <= set(staged)
     assert "'docs/data/aging.json'" in src[src.index('PHASE 5: GIT AUTOMATION'):]
     assert "'docs/data/home_court.json'" in src[src.index('PHASE 5: GIT AUTOMATION'):]
 
@@ -159,7 +159,14 @@ def test_assists_are_built_right_after_the_possession_starts():
     order = _step_order()
     for step in ('fetch_shot_data.py', 'build_shot_quality.py'):
         assert order.index(step) < order.index('build_assists.py')
-    assert order.index('build_assists.py') == order.index('build_possession_starts.py') + 1
+    assert order.index('build_assists.py') == order.index('build_team_fouls.py') + 1
+
+
+def test_team_fouls_are_built_right_after_the_possession_starts():
+    order = _step_order()
+    for step in ('fetch_player_games.py', 'fetch_coaches.py'):
+        assert order.index(step) < order.index('build_team_fouls.py')
+    assert order.index('build_team_fouls.py') == order.index('build_possession_starts.py') + 1
 
 
 def test_the_scoring_clock_is_built_right_after_the_assists():
