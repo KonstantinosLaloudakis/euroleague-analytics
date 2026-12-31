@@ -74,7 +74,7 @@ test('a club row has the FIBA mark, its totals the note, and Barcelona 1996-97 s
   assert.match(all.body, /Includes FIBA’s seasons, 1991-92 to 1999-2000\./);
   assert.match(all.body, /since 1991-92/);
   assert.match(all.body, /FIBA’s seasons name no coaches\./);
-  assert.match(all.body, /FIBA’s games have no PIR/);
+  assert.match(all.body, /FIBA’s games have no blocks and no PIR/);
   assert.match(all.el('cl-sub').textContent, /since 1991-92$/);
   const one = await clubs('?team=BAR&season=1996');
   assert.match(one.body, /FIBA has no figures for Ramon Rivas, one of the club’s players, so the team figures are left out\./);

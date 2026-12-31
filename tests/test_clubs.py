@@ -273,7 +273,7 @@ def test_records():
     assert r['biggest_win'] == {'season': 2012, 'gamecode': 1, 'date': '2012-10-01', 'opp': 'BBB', 'home': True,
                                 'score': [90, 70]}      # the first of two 20-point wins
     assert r['biggest_loss']['score'] == [50, 71] and r['biggest_loss']['home'] is False
-    assert r['most_points']['score'] == [95, 75] and r['fewest_allowed']['score'] == [90, 70]
+    assert r['fewest_allowed']['score'] == [90, 70] and 'most_points' not in r
     w, l = r['win_run'], r['loss_run']
     assert (w['n'], w['from']['gamecode'], w['to']['gamecode']) == (2, 3, 4)        # across two seasons
     assert (l['n'], l['from']['gamecode'], l['to']['gamecode']) == (2, 5, 6)
@@ -287,7 +287,7 @@ def test_records():
 def test_voided_games_are_out_of_team_records_and_in_player_bests():
     pg, tg = frames([(2020, 80, 70), (2021, 120, 50), (2021, 40, 90), (2022, 81, 80)], opp='CSK')
     r = clubs.records(pg, tg, 'AAA')
-    assert r['biggest_win']['score'] == [80, 70] and r['most_points']['score'] == [81, 80]
+    assert r['biggest_win']['score'] == [80, 70]
     assert r['biggest_loss'] is None and r['loss_run'] is None
     assert (r['win_run']['n'], r['win_run']['to']['season']) == (2, 2022)       # the annulled loss does not end it
     assert r['players']['pts']['v'] == 120
@@ -296,7 +296,7 @@ def test_voided_games_are_out_of_team_records_and_in_player_bests():
 def test_records_of_a_club_with_only_voided_games():
     pg, tg = frames([(2021, 80, 70)], team='UNK')
     r = clubs.records(pg, tg, 'UNK')
-    assert [r[k] for k in list(r)[:-1]] == [None] * 6 and r['players']['pts']['v'] == 80
+    assert [r[k] for k in list(r)[:-1]] == [None] * 5 and r['players']['pts']['v'] == 80
 
 
 # ── coaches ──
@@ -631,7 +631,7 @@ def test_leaders_and_records_agree_with_the_rows(real):
         mine = pg[pg['team'] == t]
         assert lead['pts'][0]['v'] == mine.groupby('player_id')['pts'].sum().max()
         assert rec['players']['pts']['v'] == mine['pts'].max()
-        for k in ('biggest_win', 'biggest_loss', 'most_points', 'fewest_allowed'):
+        for k in ('biggest_win', 'biggest_loss', 'fewest_allowed'):
             assert not clubs.is_void(rec[k]['season'], t, rec[k]['opp'])
         assert sum(c['gp'] for c in clubs.coaches_at(tg, t)) <= clubs.totals(by_team[t])['gp']
 

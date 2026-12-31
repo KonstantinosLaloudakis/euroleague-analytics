@@ -7,6 +7,7 @@ import pytest
 
 import build_clubs as bc
 import clubs
+import team_highs
 import team_totals
 from season_config import COMPLETED_SEASONS
 
@@ -132,6 +133,35 @@ def test_club_file(root):
     assert last['coaches'] == [{'code': 'X1', 'name': 'John Smith', 'gp': 2, 'w': 2},
                                {'code': 'Y1', 'name': 'Ann Roe', 'gp': 2, 'w': 2}]
     assert [(c['code'], c['name'], c['gp']) for c in club['coaches']] == [('X1', 'John Smith', 8), ('Y1', 'Ann Roe', 8)]
+
+
+def finder(root, season=2018):
+    """The Game Finder's team files of one round robin, the file build_player_pages.py writes."""
+    games = pd.DataFrame(round_robin(season)).drop_duplicates(['gamecode', 'team'])
+    cols = {'team': 'team', 'opp': 'opp', 'gc': 'gamecode', 'date': 'date', 'ph': 'phase', 'home': 'home',
+            'tp': 'team_pts', 'op': 'opp_pts'}
+    data = {c: games[source].tolist() for c, source in cols.items()}
+    data.update({c: [0] * len(games) for c in ('ot', 'stl', 'blk', 'pir', 'fg3m', 'reb')})
+    data['ast'] = [20 + gc for gc in data['gc']]
+    put(root / 'docs' / 'data' / 'finder' / 'index.json', {'seasons': [season]})
+    put(root / 'docs' / 'data' / 'finder' / 'teams' / f'{season}.json',
+        {'season': season, 'cols': list(data), 'data': list(data.values())})
+
+
+def test_a_club_file_has_the_best_team_games(root):
+    finder(root)
+    assert bc.main([]) == 0
+    best = read(root, 'AAA.json')['records']['team_games']
+    assert best == team_highs.club_bests(team_highs.load(str(root / 'docs' / 'data')))['AAA']
+    assert best['all']['ast'] == {'v': 25, 'n': 1, 'season': 2018, 'gamecode': 5, 'date': '2018-10-05', 'opp': 'CCC',
+                                  'home': False, 'score': [90, 80], 'ot': 0}
+    assert best['home']['ast']['v'] == 22 and best['home']['pts']['n'] == 2 and 'blk' not in best['all']
+
+
+def test_without_the_finder_files_the_club_pages_are_still_built(root, capsys):
+    assert bc.main([]) == 0
+    assert read(root, 'AAA.json')['records']['team_games'] == {}
+    assert 'no best team games' in capsys.readouterr().err
 
 
 def test_team_stats_use_the_official_totals(root):

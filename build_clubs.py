@@ -2,6 +2,7 @@
 
 Reads:  data_cache/player_games_{S}.csv, data_cache/coaches_{S}.json, data_cache/coach_people.json,
         data_cache/final_standings.json, standings_{S}.json (current season), schedule_{S}.json,
+        docs/data/finder/ (the Game Finder's team files: the best team games),
         docs/data/series/, docs/data/impact/{S}.json, dashboard.json (archived and current: numbering of the series),
         docs/data/{S}/{gamecode}.json (only whether it exists: `replay` of completed seasons),
         data_cache/suproleague/ (the second competition of 2000-01, when the folder is there),
@@ -15,7 +16,7 @@ longer exist are removed. A completed season without box scores or coach codes i
 The current season never stops the nightly refresh: with an unknown game phase, a game without a score or an unreadable
 file the old files stay (a message, exit 0), and also with box scores of fewer than page_data.MIN_SHARE of the games
 its schedule has as played, so a lost cache cannot delete or shrink its pages. A missing standings, series or impact
-file only leaves gaps (a warning).
+file only leaves gaps (a warning), and so do the Finder's team files: the clubs then have no best team games.
 
 `replay` is true for every game of the current season: the replay files come hours or days after the box scores, and the
 Replay page says so until then.
@@ -42,6 +43,7 @@ import coach_pages
 import coaches
 import fiba_seasons
 import suproleague
+import team_highs
 import team_totals
 from page_data import (DATA_DIR, load_fiba, load_games, load_impact, load_series, load_standings, load_supro, read_json,
                        replay_check, write_files)
@@ -73,7 +75,16 @@ def _own_finals(rows, finals):
     return {**out, suproleague.SEASON: supro} if supro else out
 
 
-def club_page(code, rows, pg, tg, names, finals, playing, latest):
+def _team_games(data_dir):
+    """{club: its best team games} from the Game Finder's team files, {} when they cannot be read."""
+    try:
+        return team_highs.club_bests(team_highs.load(data_dir))
+    except ValueError as e:
+        print(f'build_clubs: {e}; no best team games', file=sys.stderr)
+        return {}
+
+
+def club_page(code, rows, pg, tg, names, finals, playing, latest, team_games):
     """The club's file; `rows` = its season rows with `top`, ratings not rounded."""
     leaders = clubs.leaders(pg, code)
     # a title of the SuproLeague or of FIBA's seasons is counted by its season row, so it is not among the earlier ones
@@ -86,7 +97,7 @@ def club_page(code, rows, pg, tg, names, finals, playing, latest):
             'totals': clubs.totals(rows), 'earlier': [e for e in club_history.earlier(code) if e['year'] not in counted],
             'story': story,
             'best': clubs.best(rows, without=clubs.open_season(tg, CURRENT_SEASON)), 'seasons': rows, 'leaders': leaders,
-            'records': clubs.records(pg, tg, code),
+            'records': {**clubs.records(pg, tg, code), 'team_games': team_games},
             'coaches': [{**c, 'name': names.get(c['code'])} for c in clubs.coaches_at(tg, code, CURRENT_SEASON, playing)],
             'players': dict(sorted(clubs.player_names(pg, told).items()))}
 
@@ -168,6 +179,8 @@ def build(pg, codes, schedule, cache_dir, data_dir):
     impact = {s: {r['code']: (r['rapm'], r['wins']) for r in load_impact(s, data_dir)} for s in seasons}
     replay = replay_check(data_dir, CURRENT_SEASON)
 
+    bests = _team_games(data_dir)
+
     pages, files = {}, {}
     for code in sorted(rows):
         mine = rows[code]
@@ -177,7 +190,7 @@ def build(pg, codes, schedule, cache_dir, data_dir):
             if (r['season'], code) in fiba_seasons.INCOMPLETE:
                 r['incomplete'] = fiba_seasons.INCOMPLETE[r['season'], code]
         pages[code] = files[f'{code}.json'] = club_page(code, mine, pg, tg, names, _own_finals(mine, finals), playing,
-                                                        seasons[-1])
+                                                        seasons[-1], bests.get(code, {}))
         for i, r in enumerate(mine):
             s = r['season']
             r['rating'] = None if r['rating'] is None else round(r['rating'], 2) + 0.0      # after `best` has used it

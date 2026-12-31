@@ -218,14 +218,14 @@ test('leaderRows: marks who played for the club this season, only while it is in
 
 const G = (o) => Object.assign({ season: 2010, gamecode: 172, date: '2011-03-22', opp: 'SIE', home: true, score: [89, 41] }, o);
 const RECORDS = {
-  biggest_win: G(), biggest_loss: G({ score: [64, 96] }), most_points: G({ score: [117, 71] }), fewest_allowed: G(),
+  biggest_win: G(), biggest_loss: G({ score: [64, 96] }), fewest_allowed: G(),
   win_run: { n: 14, from: G({ date: '2013-04-26' }), to: G({ date: '2014-01-03' }) }, loss_run: { n: 2, from: G(), to: G() },
   players: { pts: Object.assign({ code: '1', name: 'A, B', v: 45 }, G()), reb: null },
 };
 
 test('recordRows: values, no home or away claim, short runs hidden', () => {
   const r = C.recordRows(RECORDS);
-  assert.deepEqual(r.team.map(x => [x.label, x.value]), [['Biggest win', '89–41'], ['Biggest loss', '64–96'], ['Most points', '117'], ['Fewest points allowed', '41']]);
+  assert.deepEqual(r.team.map(x => [x.label, x.value]), [['Biggest win', '89–41'], ['Biggest loss', '64–96'], ['Fewest points allowed', '41']]);
   assert.deepEqual(r.runs, [{ label: 'Longest winning run', value: '14 games', detail: '26 Apr 2013 to 3 Jan 2014' }]);
   assert.deepEqual(r.players.map(x => [x.label, x.value, x.code]), [['Points', 45, '1']]);
   assert.equal(C.replayUrl(r.team[0].game), 'replay.html?season=2010&game=172');
@@ -245,7 +245,49 @@ test('mainCoach: the one with most games, and how many others', () => {
 
 test('recordRows: says itself which values need the score printed next to the opponent', () => {
   const r = C.recordRows(RECORDS);
-  assert.deepEqual(r.team.map(x => x.showScore), [false, false, true, true]);
+  assert.deepEqual(r.team.map(x => x.showScore), [false, false, true]);
+});
+
+const best = (v, n) => Object.assign({ v, n, ot: 0 }, G());
+
+test('teamGameRows: stat order, how many other games had as many, nothing for missing data', () => {
+  const games = { all: { pir: best(150, 1), pts: best(117, 3), fg3m: best(20, 1), ast: best(30, 2), reb: best(50, 1), blk: best(9, 1), stl: best(18, 1) }, home: { ast: best(28, 1) } };
+  const rows = C.teamGameRows(games, 'all');
+  assert.deepEqual(rows.map(r => [r.key, r.label]), [['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['fg3m', 'Three-pointers'], ['stl', 'Steals'], ['blk', 'Blocks'], ['pir', 'PIR']]);
+  assert.deepEqual(rows[0], { key: 'pts', label: 'Points', value: 117, more: 2, game: games.all.pts });
+  assert.deepEqual(C.teamGameRows(games, 'home').map(r => [r.key, r.value, r.more]), [['ast', 28, 0]]);
+  for (const [data, venue] of [[undefined, 'all'], [{}, 'all'], [games, 'away']]) assert.deepEqual(C.teamGameRows(data, venue), []);
+});
+
+test('finderUrl: the Finder search of one club, stat and venue', () => {
+  assert.equal(C.finderUrl('OLY', 'ast', 'all'), 'finder.html?who=team&team=OLY&sort=ast:desc');
+  assert.equal(C.finderUrl('OLY', 'ast', 'home'), 'finder.html?who=team&team=OLY&ha=home&sort=ast:desc');
+  assert.equal(C.finderUrl('OLY', 'pts', 'away'), 'finder.html?who=team&team=OLY&ha=away&sort=pts:desc');
+});
+
+test('finderUrl opens a Finder list that starts with the value on the card', () => {
+  const FC = require('../../docs/finder-core.js');
+  const finder = f => JSON.parse(fs.readFileSync(path.join(DATA, '../finder', f), 'utf8'));
+  const { seasons, current } = finder('index.json');
+  // without the season being played, whose Finder file can be newer than the club's
+  const rows = seasons.filter(y => y !== current).flatMap(y => FC.decodeTeamSeason(finder('teams/' + y + '.json')));
+  const games = read('OLY.json').records.team_games;
+  let checked = 0;
+  for (const venue of ['all', 'home', 'away']) {
+    for (const r of C.teamGameRows(games, venue)) {
+      const s = FC.decodeSearch(C.finderUrl('OLY', r.key, venue).split('?')[1], seasons, current);
+      const first = FC.sortRows(FC.filterRows(rows, s), s.sort)[0][r.key];
+      if (r.game.season === current) assert.ok(r.value > first, venue + ' ' + r.key);
+      else { assert.equal(first, r.value, venue + ' ' + r.key); checked++; }
+    }
+  }
+  assert.ok(checked > 10, String(checked));
+});
+
+test('overtimeText and the Final Four sentence', () => {
+  const K = require('../../docs/constants.js');
+  assert.deepEqual([0, null, undefined, 1, 2, 3].map(K.overtimeText), ['', '', '', 'OT', '2 OT', '3 OT']);
+  assert.equal(K.NEUTRAL_NOTE, 'Final Four games count only under All: they are played on neutral ground.');
 });
 
 test('coachSplit: the main coach and how many others', () => {

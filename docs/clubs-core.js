@@ -276,10 +276,22 @@
   const TEAM_RECORDS = [   // the last one: is the value only part of the score, so that the page prints the score too?
     ['biggest_win', 'Biggest win', g => wl(g.score[0], g.score[1]), false],
     ['biggest_loss', 'Biggest loss', g => wl(g.score[0], g.score[1]), false],
-    ['most_points', 'Most points', g => String(g.score[0]), true],
     ['fewest_allowed', 'Fewest points allowed', g => String(g.score[1]), true],
   ];
   const PLAYER_RECORDS = [['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['fg3m', 'Three-pointers'], ['pir', 'PIR']];
+  // `records.team_games` of a club file (team_highs.club_bests); the keys are also the Game Finder's sort keys
+  const TEAM_GAMES = [['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['fg3m', 'Three-pointers'], ['stl', 'Steals'],
+    ['blk', 'Blocks'], ['pir', 'PIR']];
+
+  /* The club's best games of one venue ('all', 'home', 'away'); `more` = how many other games had as many. */
+  function teamGameRows(teamGames, venue) {
+    const bests = (teamGames && teamGames[venue]) || {};
+    return TEAM_GAMES.filter(([k]) => bests[k]).map(([key, label]) => ({ key, label, value: bests[key].v, more: bests[key].n - 1, game: bests[key] }));
+  }
+
+  /* The Game Finder's list behind such a row. */
+  const finderUrl = (team, key, venue) => 'finder.html?who=team&team=' + encodeURIComponent(team)
+    + (venue === 'all' ? '' : '&ha=' + venue) + '&sort=' + key + ':desc';
 
   /* score = [club, opponent]. Final Four games have only a listed home side, so nothing here says home or away. */
   function recordRows(rec) {
@@ -436,7 +448,7 @@
   const api = {
     since, stageWord, DEFAULT_SORT, LEADERS, SIENA_NOTE: K.SIENA_NOTE, parseQuery, url, replayUrl, season, seasonCellText, span, count, wl, pctTxt, signed, ordinal, date, listRows, filterRows, sortRows,
     FOUR, finishText, coachFinishSeason, onlySeriesFinal, headline, earlierText, penaltyText, placeText, rankText, coachList, coachSplit, mainCoach, uncoachedText, storyHtml, mark, chart, bestFinish, tiles, bestRows,
-    leaderRows, recordRows, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
+    leaderRows, recordRows, teamGameRows, finderUrl, ROSTER, seasonTiles, seasonNotes, rosterRows, statRows, gameRows, hasAnnulled, lineupRows, playerFinder, seriesRows,
   };
   if (typeof window !== 'undefined') window.ClubsCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

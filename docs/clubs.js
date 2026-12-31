@@ -5,7 +5,7 @@
 
 const CL_DIR = 'data/clubs/';
 
-const cl = { index: null, rows: [], activeOnly: false, sort: Object.assign({}, ClubsCore.DEFAULT_SORT), club: null };
+const cl = { index: null, rows: [], activeOnly: false, sort: Object.assign({}, ClubsCore.DEFAULT_SORT), club: null, bestRows: null };
 
 const C = ClubsCore;
 const { $, esc, teamName, logo, card, cellLink, table, markSvg, finishHtml, SHAPES, storyList, winnerHtml, oneSourceNote, topRow, steps, tabs, bindTabs,
@@ -16,6 +16,14 @@ const winner = w => winnerHtml(w, p => PlayerLinks.link(p.name, null, { code: p.
 const firstSeason = () => firstDataSeason(cl.index.seasons);
 const NO_COACHES = 'FIBA\u2019s seasons name no coaches.';
 const NO_PIR = 'FIBA\u2019s games have no PIR.';
+const LOW_REBOUNDS = ', and their team rebounds add up the players\u2019 figures, so they are slightly low.';
+const FIBA_TEAM_LIMITS = 'FIBA\u2019s games have no blocks and no PIR' + LOW_REBOUNDS;
+const SUPRO_NO_PIR = 'The SuproLeague\u2019s games have no PIR.';
+const SUPRO_TEAM_LIMITS = 'The SuproLeague\u2019s games have no PIR' + LOW_REBOUNDS;
+const VENUES = [['all', 'All'], ['home', 'Home'], ['away', 'Away']];
+/* A season of the club that only Points of the best team games can count: no team figure but the score. */
+const pointsOnly = (season, why) => 'The ' + season + ' season counts only for points in the best team games: ' + why + '.';
+const SIENA_GAP = 'the game logs of Ron Rowan of Siena are missing';
 
 /* "2009-10 to 2026-27", breaking only around "to". */
 const spanHtml = (f, l) => C.span(f, l).replace(/\d{4}-\d{2}/g, '<span class="cl-nb">$&</span>');
@@ -268,22 +276,54 @@ function recordsCard(club) {
     return ' ' + SUPRO_MARK;
   };
   const game = (g, score) => {
-    const text = (score ? C.wl(g.score[0], g.score[1]) + ' ' : '') + 'vs ' + esc(teamName(g.opp)) + ', ' + C.date(g.date) + mark(g);
+    const ot = overtimeText(g.ot);
+    const text = (score ? C.wl(g.score[0], g.score[1]) + ' ' : '') + 'vs ' + esc(teamName(g.opp)) + ', ' + C.date(g.date) + (ot ? ', ' + ot : '') + mark(g);
     return hasReplay(g.season) ? '<a class="game" href="' + esc(C.replayUrl(g)) + '">' + text + '</a>' : '<span class="game">' + text + '</span>';
   };
-  const games = r.team.concat(r.players).map(x => x.game);
+  const teamGames = club.records.team_games;
+  // of every venue: the sentences about Replay and the SuproLeague's mark hold whichever is chosen
+  const venueGames = VENUES.flatMap(([v]) => C.teamGameRows(teamGames, v)).map(x => x.game);
+  venueGames.forEach(mark);
+  const games = r.team.concat(r.players).map(x => x.game).concat(venueGames);
   const opens = games.every(g => hasReplay(g.season)) ? ' Each game opens in Replay.'
     : games.some(g => hasReplay(g.season)) ? ' Games from ' + seasonLabel(FIRST_PBP_SEASON) + ' on open in Replay.' : '';
   const li = (label, value, detail) => '<li><span class="what">' + label + '</span><span class="val">' + value + '</span>' + detail + '</li>';
   const team = r.team.map(x => li(x.label, x.value, '<div>' + game(x.game, x.showScore) + '</div>')).join('')
     + r.runs.map(x => li(x.label, x.value, '<div><span class="game">' + x.detail + (x.from ? mark(x.from) : '') + (x.note ? ', ' + x.note : '') + '</span></div>')).join('');
   const players = r.players.map(x => li(x.label, x.value, '<div class="who">' + playerLink(x) + '</div><div>' + game(x.game, false) + '</div>')).join('');
+  const bestRows = venue => {
+    const rows = C.teamGameRows(teamGames, venue).map(x => li(x.label, x.value, '<div class="cl-tg-line"><span>' + game(x.game, x.key === 'pts') + '</span>'
+      + (x.more > 0 ? '<span class="more">and ' + x.more + ' more</span>' : '')
+      + '<a class="all" href="' + esc(C.finderUrl(club.code, x.key, venue)) + '" aria-label="All games sorted by ' + x.label + '">All games</a></div>')).join('');
+    return (venue === 'all' ? '' : '<p class="cl-note">' + NEUTRAL_NOTE + '</p>') + '<ul class="cl-rec cl-tg-list">' + rows + '</ul>';
+  };
+  const hasBest = C.teamGameRows(teamGames, 'all').length > 0;
+  const best = hasBest ? '<div class="cl-head cl-tg-head"><h3>Best team games</h3><div class="cl-tg-venues" role="group" aria-label="Venue">'
+    + VENUES.map(([v, label]) => '<button type="button" class="cl-btn" id="cl-tg-' + v + '" aria-pressed="' + (v === 'all') + '">' + label + '</button>').join('')
+    + '</div></div><div id="cl-tg">' + bestRows('all') + '</div>' : '';
+  cl.bestRows = hasBest ? bestRows : null;
   const note = totalsNote(club.seasons);
-  return card('cl-records-h', 'Club records', '<p class="cl-lead">Best single games ' + C.since(firstSeason()) + '.' + opens
-    + (note ? ' ' + note : '') + (hasFibaSeason(club.seasons) ? ' ' + NO_PIR : '') + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
-    + '</ul></div><div><h3>Players</h3><ul class="cl-rec">' + players + '</ul></div></div>'
+  // with the team games, the longer sentences about FIBA's and the SuproLeague's games say what NO_PIR says
+  const limits = !hasBest ? [hasFibaSeason(club.seasons) && NO_PIR]
+    : [hasFibaSeason(club.seasons) && FIBA_TEAM_LIMITS,
+      // Siena has no team figures there, so nothing of it is added up
+      hasSuproSeason(club.seasons) && (club.code === 'SIE' ? SUPRO_NO_PIR : SUPRO_TEAM_LIMITS),
+      ...club.seasons.filter(s => s.incomplete).map(s => pointsOnly(C.season(s.season), s.incomplete)),
+      ...club.seasons.filter(s => club.code === 'SIE' && s.comp === SUPRO.comp).map(s => pointsOnly(seasonName(s.season, s.comp), SIENA_GAP))];
+  return card('cl-records-h', 'Club records', '<p class="cl-lead">' + ['Best single games ' + C.since(firstSeason()) + '.' + opens, note, ...limits]
+    .filter(Boolean).join(' ') + '</p><div class="cl-two"><div><h3>Team</h3><ul class="cl-rec">' + team
+    + '</ul></div><div><h3>Players</h3><ul class="cl-rec">' + players + '</ul></div></div>' + best
     + (marked ? '<p class="cl-note">' + SUPRO_KEY + '</p>' : '')
     + (club.seasons.some(s => s.finish === 'expelled') ? '<p class="cl-note">Player totals and player records include the games that were annulled; team records do not.</p>' : ''));
+}
+
+/* The venue buttons of the best team games: only the list is redrawn, so the pressed button keeps the focus. */
+function bindBestGames() {
+  if (!cl.bestRows) return;
+  VENUES.forEach(([venue]) => $('cl-tg-' + venue).addEventListener('click', () => {
+    VENUES.forEach(([v]) => $('cl-tg-' + v).setAttribute('aria-pressed', String(v === venue)));
+    $('cl-tg').innerHTML = cl.bestRows(venue);
+  }));
 }
 
 function coachesCard(club) {
@@ -305,6 +345,7 @@ function showClub(club) {
   const now = club.active && cl.index.current.includes(club.code);
   $('cl-body').innerHTML = topRow(C.url(), 'All clubs', now ? '<a class="cl-btn" href="team.html?team=' + encodeURIComponent(club.code) + '">This season &rarr;</a>' : '')
     + tilesHtml(C.tiles(club, first)) + (note ? '<p class="supro-note">' + note + '</p>' : '') + storyCard(club) + '<section class="cl-card" id="cl-honours" aria-labelledby="cl-honours-h" hidden></section>' + bestCard(club) + seasonsCard(club) + leadersCard(club) + recordsCard(club) + coachesCard(club);
+  bindBestGames();
   bindTabs('cl-leaders', 'cl-tab-', leaderTabs(club).map(([k]) => k), leadersTable);
   drawChart(club);
   Honours.ready.then(() => fillHonours(club.code));

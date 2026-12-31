@@ -224,3 +224,9 @@ def test_game_info_is_fetched_right_after_the_box_scores_and_committed():
     assert 'data_cache/game_info_*.csv' in src[src.index('PHASE 5: GIT AUTOMATION'):]
     flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     assert 'data_cache/game_info_*.csv' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+
+
+def test_team_highs_are_built_after_the_finder_files():
+    order = _step_order()
+    assert order.index('build_player_pages.py') < order.index('build_team_highs.py')
+    assert order.index('build_team_highs.py') == order.index('build_game_highs.py') + 1

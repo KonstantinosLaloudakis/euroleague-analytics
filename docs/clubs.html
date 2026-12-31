@@ -66,6 +66,15 @@
     .cl-rec a.game { text-decoration: underline; text-decoration-color: var(--border-hover); text-underline-offset: 3px; }
     .cl-rec a.game:hover, .cl-rec a.game:focus-visible { color: var(--text-purple); }
 
+    /* Best team games, below the two lists */
+    .cl-tg-head { margin: 18px 0 0; }
+    .cl-tg-head h3 { margin: 0; }
+    .cl-tg-venues { display: flex; gap: 8px; }
+    .cl-tg-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+    .cl-tg-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+    .cl-rec .more { color: var(--text-muted); font-size: 12px; }
+    .cl-rec a.all { color: var(--text-blue); font-size: 12px; font-weight: 600; }
+
     .cl-coach-main { display: none; }
 
     /* In and out */
@@ -106,7 +115,10 @@
     .cl-games .void td, .cl-games .void .cl-link { color: var(--text-muted); }
     .cl-games .void .team-logo { opacity: .5; }
 
-    @media (max-width: 760px) { .cl-two { grid-template-columns: minmax(0, 1fr); gap: 20px 0; } }
+    @media (max-width: 760px) {
+      .cl-two { grid-template-columns: minmax(0, 1fr); gap: 20px 0; }
+      .cl-tg-list { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 640px) {
       .cl-best { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .cl-best a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
@@ -130,7 +142,7 @@
       .cl-games td.opp { white-space: normal; }
       .cl-table.cl-games td, .cl-table.cl-games th { padding-left: 4px; padding-right: 4px; }
       .cl-games td.opp .cl-link { gap: 6px; }
-      .cl-rec a.game { display: inline-flex; align-items: center; min-height: 44px; }
+      .cl-rec a.game, .cl-rec a.all { display: inline-flex; align-items: center; min-height: 44px; }
       .cl-rec li { padding: 8px 0 2px; }
       /* the player's tap area grows upwards only: below it is the link to the game */
       .cl-rec .player-link::after { inset: -24px -6px 0; }
