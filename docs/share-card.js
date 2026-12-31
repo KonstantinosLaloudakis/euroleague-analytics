@@ -18,7 +18,7 @@
 
   const RULE = H - 100;            // the line above the footer
   const HEAD = 44;                 // the label above a chart or a group of rows
-  const ROW_MAX = 96, ONE_COLUMN = 12, GUTTER = 40;
+  const ROW_MAX = 96, ONE_COLUMN = 12, GUTTER = 40, TEXT_SHARE = 0.6;
   /* A row of one column or of two: font sizes, where its bar or dot sits (from the column's left) and how wide it is. */
   const ONE = { width: INNER, label: 28, sub: 22, text: 28, mark: 340, span: 520, dot: 10 };
   const TWO = { width: (INNER - GUTTER) / 2, label: 21, sub: 16, text: 20, mark: 225, span: 175, dot: 7 };
@@ -114,9 +114,10 @@
     ctx.restore();
   }
 
-  async function loadFonts() {
+  /* The site's fonts come in subsets: `text` = what will be written, so that the ones it needs are loaded. */
+  async function loadFonts(text) {
     if (typeof document === 'undefined' || !document.fonts) return;
-    try { await Promise.all(FONTS.map(f => document.fonts.load(f))); } catch (e) { /* draw with fallbacks */ }
+    try { await Promise.all(FONTS.map(f => document.fonts.load(f, text))); } catch (e) { /* draw with fallbacks */ }
   }
 
   function footer(ctx, fiba, updated) {
@@ -195,8 +196,9 @@
     const mid = y + height / 2, fit = (size, share) => Math.min(size, Math.floor(height * share));
     const textFont = '600 ' + fit(col.text, 0.55) + 'px ' + BODY;
     ctx.font = textFont;
-    const labelWidth = marks ? col.mark - 20 : col.width - ctx.measureText(row.text).width - 24;
-    const textWidth = marks ? col.width - col.mark - col.span - 8 : col.width;
+    // without a bar or a dot the text has at most this much of the row, and the label what is left
+    const textWidth = marks ? col.width - col.mark - col.span - 8 : col.width * TEXT_SHARE;
+    const labelWidth = marks ? col.mark - 20 : col.width - Math.min(ctx.measureText(row.text).width, textWidth) - 24;
     const size = fit(col.label, 0.55), labelFont = '400 ' + size + 'px ' + BODY;
     const put = (text, at) => write(ctx, text, x, at, labelFont, TEXT, { baseline: 'middle', width: labelWidth });
     // a long label takes two lines where there is no second line of its own and the row is high enough
@@ -253,7 +255,7 @@
        groups [{ label, rows: [{ label, sub, text, share, gain | dot, from, to, zero }] }]
      updated = when the data was last updated (ISO), or null. */
   async function drawFinding(canvas, card, { plotly, updated } = {}) {
-    await loadFonts();
+    await loadFonts(JSON.stringify(card) + SITE);   // every string of the card
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
@@ -267,15 +269,21 @@
 
   // ---------- The file and its button ----------
 
+  /* Saves the canvas as a PNG. Resolves once the file has been handed to the browser; rejects when there is none. */
   function download(canvas, name) {
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, 'image/png');
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (!blob) return reject(new Error('no image'));
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          resolve();
+        } catch (e) { reject(e); }
+      }, 'image/png');
+    });
   }
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -295,7 +303,7 @@
       clearTimeout(timer);
       button.textContent = LABEL;
       try {
-        download(await make(), name);
+        await download(await make(), name);
       } catch (e) {
         button.textContent = FAILED;
         timer = setTimeout(() => { button.textContent = LABEL; }, 2000);
@@ -305,7 +313,7 @@
     });
   }
 
-  const api = { wrap, sourceText, updatedDay, loadLogo, drawLogo, drawFinding, fileName, download, buttonHtml, wire };
+  const api = { wrap, sourceText, updatedDay, roundRect, loadLogo, drawLogo, drawFinding, fileName, download, buttonHtml, wire };
   if (typeof window !== 'undefined') window.ShareCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

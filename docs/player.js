@@ -880,7 +880,7 @@ function loadPercentileCard(player) {
             try {
                 const canvas = document.createElement('canvas');
                 await PercentileCard.drawImage(canvas, [state.model], { logo: PercentileCard.loadLogo });
-                PercentileCard.download(canvas, PercentileCard.fileName([PlayerNames.surname(state.model.name)], state.model.label));
+                await PercentileCard.download(canvas, PercentileCard.fileName([PlayerNames.surname(state.model.name)], state.model.label));
             } catch (e) {
                 console.error('percentile image', e);
                 const txt = dl.textContent;

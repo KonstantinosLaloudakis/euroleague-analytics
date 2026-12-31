@@ -104,12 +104,41 @@ test('more than 12 rows go in two columns, in the order given', async () => {
   assert.strictEqual(labels[15].y, labels[0].y);
 });
 
-test('12 rows stay in one column, at most 96 px apart', async () => {
+test('12 rows stay in one column, 13 go in two', async () => {
+  const columns = async n => {
+    const { canvas, texts } = mockCanvas();
+    await S.drawFinding(canvas, card({ groups: [{ rows: rows(n) }] }), {});
+    return new Set(texts().filter(e => /^Club \d+$/.test(e.text)).map(e => e.x)).size;
+  };
+  assert.deepStrictEqual([await columns(12), await columns(13)], [1, 2]);
+});
+
+test('rows are at most 96 px apart', async () => {
   const { canvas, texts } = mockCanvas();
   await S.drawFinding(canvas, card({ groups: [{ rows: rows(3) }] }), {});
   const labels = texts().filter(e => /^Club \d+$/.test(e.text));
-  assert.strictEqual(new Set(labels.map(e => e.x)).size, 1);
   assert.strictEqual(labels[1].y - labels[0].y, 96);
+});
+
+test('a long text without a bar or a dot leaves the label its room', async () => {
+  for (const n of [1, 13]) {   // one column, two columns
+    const { canvas, ops } = mockCanvas();
+    const list = Array.from({ length: n }, () => ({ label: 'Label', text: 'very long words '.repeat(12).trim() }));
+    await S.drawFinding(canvas, card({ groups: [{ rows: list }] }), {});
+    const [label, text] = ['Label', list[0].text].map(said => ops('fillText').find(e => e.args[0] === said));
+    const [, labelX, , labelMax] = label.args, [, right, , textMax] = text.args;
+    assert.ok(labelMax >= (right - labelX) * 0.3, 'label ' + labelMax);
+    assert.ok(labelX + labelMax < right - textMax, 'they do not overlap');
+  }
+});
+
+test('the fonts are asked for the letters of the card', async t => {
+  const calls = [];
+  global.document = { fonts: { load: (font, text) => { calls.push({ font, text }); return Promise.resolve([]); } } };
+  t.after(() => { delete global.document; });
+  await S.drawFinding(mockCanvas().canvas, card({ title: 'Šiškauskas', groups: [{ label: 'Peña', rows: [{ label: 'Dončić', text: '1' }] }] }), {});
+  assert.ok(calls.length >= 4);
+  for (const { font, text } of calls) for (const word of ['Šiškauskas', 'Peña', 'Dončić']) assert.ok(text.includes(word), font + ' ' + word);
 });
 
 test('a row label too long for its place takes two lines instead of being squeezed', async () => {
@@ -299,6 +328,31 @@ test('wire: a failure shows the message for 2 seconds, then the label again', as
   finish(picture);
   await settle();
   assert.deepStrictEqual(files, ['a.png']);
+});
+
+test('wire: a tap while the file is still being encoded makes no second file', async t => {
+  let made = 0, encoded;
+  const slow = { toBlob: done => { encoded = done; } };
+  const { files, tap } = wired(t, () => { made++; return Promise.resolve(slow); });
+  tap();
+  await settle();
+  tap();
+  await settle();
+  assert.deepStrictEqual([made, files.length], [1, 0]);
+  encoded({});
+  await settle();
+  assert.deepStrictEqual(files, ['a.png']);
+  tap();
+  await settle();
+  assert.strictEqual(made, 2);
+});
+
+test('wire: a picture that cannot be encoded shows the message', async t => {
+  const { button, files, tap } = wired(t, () => Promise.resolve({ toBlob: done => done(null) }));
+  tap();
+  await settle();
+  assert.strictEqual(button.textContent, "Couldn't create image");
+  assert.deepStrictEqual(files, []);
 });
 
 test('updatedDay: null for a failed request and for a file without a date', async t => {

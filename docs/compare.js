@@ -430,7 +430,7 @@ async function renderPercentiles() {
     try {
       const canvas = document.createElement('canvas');
       await PercentileCard.drawImage(canvas, shown, { colors: shown.length > 1 ? colors : undefined, logo: PercentileCard.loadLogo });
-      PercentileCard.download(canvas, PercentileCard.fileName(
+      await PercentileCard.download(canvas, PercentileCard.fileName(
         shown.map(m => PlayerNames.surname(m.name)), shown[0].label));
     } catch (e) {
       console.error('percentile image', e);

@@ -28,3 +28,10 @@ def test_careers_loads_percentile_card():
 
 def test_compare_loads_percentile_card():
     _check("compare.html", "compare.js")
+
+
+def test_the_pages_wait_for_the_percentile_file():
+    """A file that cannot be made reaches their `catch`, and no rejection is left unhandled."""
+    for script in ("player.js", "compare.js"):
+        js = (DOCS / script).read_text(encoding="utf-8")
+        assert "await PercentileCard.download(" in js, script
