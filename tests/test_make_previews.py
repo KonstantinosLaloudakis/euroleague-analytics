@@ -2,7 +2,6 @@
 import copy
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -35,13 +34,17 @@ def pictures(docs):
     return [docs / 'previews' / f'{n}.png' for n in NAMES] + [docs / 'og-image.png']
 
 
+def write_data(docs, name, data):
+    target = docs / 'data' / mp.STORIES[name][0]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(data), encoding='utf-8')
+
+
 @pytest.fixture
 def site_copy(tmp_path):
-    """A docs folder with the stories' JSON only."""
-    for name, (file, _) in mp.STORIES.items():
-        target = tmp_path / 'data' / file
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(DOCS / 'data' / file, target)
+    """A docs folder with made-up JSON for which all four findings hold, whatever today's data say."""
+    for name, data in zip(NAMES, (changed(), aged(), home(), bonus())):
+        write_data(tmp_path, name, data)
     return tmp_path
 
 
@@ -80,14 +83,14 @@ def test_pictures_have_the_size_that_sites_ask_for():
 
 
 def test_figures_come_from_finished_seasons():
-    for name, key in (('how-the-game-changed', 'sh3'), ('home-court', 'v')):
-        data, fn = load(name), mp.STORIES[name][1]
+    for fn, data, key in ((mp.game_changed, changed(), 'sh3'), (mp.home_court, home(), 'v')):
         other = copy.deepcopy(data)
-        rows = [r for r in other['rows'] if r['s'] == other['current']]
-        assert rows
-        for r in rows:
-            r[key] = 99.0
-        assert fn(other) == fn(data) is not None, name
+        row = next(r for r in other['rows'] if r['s'] == other['current'])
+        row[key] = 77.0
+        assert fn(other) == fn(data) is not None
+        # before a season starts there is no current one (current is null): every row is a finished one
+        other['current'] = None
+        assert fn(other)['values'] == fn(data)['values'] + [77.0]
 
 
 def test_the_figure_and_line_of_each_page():
@@ -136,6 +139,65 @@ def test_no_picture_without_its_finding():
     assert mp.the_bonus(gap) is None
 
 
+def damaged(data, *path, value):
+    """A copy of `data` with `value` at `path`."""
+    data = copy.deepcopy(data)
+    at = data
+    for key in path[:-1]:
+        at = at[key]
+    at[path[-1]] = value
+    return data
+
+
+@pytest.mark.parametrize('best', [[None, None], [18, 29], [24, 40], [29, 24], [24, 24], [24], [24, 27, 29]])
+def test_no_picture_for_best_years_that_are_not_two_of_the_ages(best):
+    assert mp.players_age(damaged(aged(), 'best', value=best)) is None
+
+
+def test_no_picture_from_damaged_values():
+    """What would break the drawing, or put a wrong season on it, gives no description."""
+    one_age = {'best': [24, 29], 'ages': [24], 'curves': {'min': {'v': [0]}}}
+    assert mp.players_age(one_age) is None
+    assert mp.players_age(damaged(aged(), 'ages', 3, value=None)) is None
+    assert mp.players_age(damaged(aged(), 'curves', 'min', 'v', 3, value=1e308)) is None
+    assert mp.game_changed(damaged(changed(), 'rows', value=changed()['rows'][::2])) is None      # one finished row
+    assert mp.game_changed(damaged(changed(), 'rows', 0, 's', value=None)) is None
+    assert mp.game_changed(damaged(changed(), 'rows', 1, 'sh3', value=1e300)) is None
+    assert mp.home_court(damaged(home(), 'spans', 'new', 'v', value=1e300)) is None
+    assert mp.the_bonus({'fts': bonus()['fts'][:3]}) is None
+    assert mp.the_bonus({'fts': [f for f in bonus()['fts'] if f['k'] != 4]}) is None
+    assert mp.the_bonus(damaged(bonus(), 'fts', 4, 'k', value=None)) is None
+    for path, value in ((('spans', 'new', 'from'), None), (('rows', 1, 's'), None)):
+        with pytest.raises(TypeError):      # main answers with the warning
+            mp.home_court(damaged(home(), *path, value=value))
+
+
+@pytest.mark.parametrize('name, data', [
+    ('how-players-age', damaged(aged(), 'best', value=[18, 29])),
+    ('how-players-age', damaged(aged(), 'best', value=[None, None])),
+    ('home-court', damaged(home(), 'spans', 'new', 'from', value=None)),
+    ('the-bonus', {'fts': bonus()['fts'][:3]}),
+], ids=['best outside', 'best null', 'from null', 'no fifth foul'])
+def test_damaged_values_warn_and_the_other_pictures_are_drawn(site_copy, capsys, name, data):
+    write_data(site_copy, name, data)
+    assert mp.main(docs=site_copy) == 0
+    assert [p.exists() for p in pictures(site_copy)] == [p.stem != name for p in pictures(site_copy)]
+    assert f'WARNING {name}' in capsys.readouterr().out
+
+
+def test_a_failed_save_leaves_no_temporary_file(tmp_path, monkeypatch):
+    def fail(self, path, *args, **kwargs):
+        Path(path).write_bytes(b'half a picture')
+        raise OSError('disk full')
+
+    old = tmp_path / 'old.png'
+    old.write_bytes(b'the old picture')
+    monkeypatch.setattr(Image.Image, 'save', fail)
+    with pytest.raises(OSError, match='disk full'):
+        mp.save(mp.site(), old)
+    assert list(tmp_path.iterdir()) == [old] and old.read_bytes() == b'the old picture'
+
+
 def test_a_second_run_writes_nothing(site_copy):
     assert mp.main(docs=site_copy) == 0
     before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in pictures(site_copy)]
@@ -149,7 +211,7 @@ def test_a_damaged_file_keeps_its_picture_and_only_its_own(site_copy, capsys, da
     data_file = site_copy / 'data' / mp.STORIES[name][0]
     (site_copy / 'previews').mkdir()
     old = site_copy / 'previews' / f'{name}.png'
-    mp.save(mp.game_changed(changed()), old)      # a picture whose figure differs from today's
+    mp.save(mp.game_changed(changed(25, 41)), old)      # a picture whose figure differs from the data's
     before = old.read_bytes()
     if damage is None:
         data_file.unlink()
@@ -200,7 +262,7 @@ def test_long_texts_stay_inside():
         assert margins_are_empty(mp.draw(spec)), path
 
 
-@pytest.mark.parametrize('best', [[20, 21], [35, 36], [27, 28], [21, 28], [24, 29], [27, 27]])
+@pytest.mark.parametrize('best', [[20, 21], [35, 36], [27, 28], [21, 28], [24, 29]])
 def test_labels_never_repeat_or_overlap(best):
     spec = mp.players_age(aged(best))
     mp.draw(spec)

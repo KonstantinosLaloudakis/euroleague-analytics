@@ -2,7 +2,6 @@
 
 Each PNG carries the description it was drawn from, and is drawn again only when that description changes."""
 import json
-import math
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -34,7 +33,8 @@ def _whole(v):
 
 
 def _numbers(values):
-    return bool(values) and all(isinstance(v, (int, float)) and math.isfinite(v) for v in values)
+    """Whether there are values and each is a number that can be drawn: no null, NaN or absurd size."""
+    return bool(values) and all(isinstance(v, (int, float)) and abs(v) <= 10_000 for v in values)
 
 
 def _finished(d):
@@ -48,7 +48,7 @@ def _story(kind, page, big, line, source, **chart):
 def game_changed(d):
     rows = _finished(d)
     values = [r['sh3'] for r in rows]
-    if not _numbers(values) or _whole(values[-1]) <= _whole(values[0]):
+    if not _numbers(values) or not _numbers([r['s'] for r in rows]) or _whole(values[-1]) <= _whole(values[0]):
         return None
     first, last = season_label(rows[0]['s']), season_label(rows[-1]['s'])
     return _story('line', 'How the Game Changed', f'{_whole(values[0])}% → {_whole(values[-1])}%',
@@ -57,7 +57,9 @@ def game_changed(d):
 
 def players_age(d):
     best, ages, values = d['best'], d['ages'], d['curves']['min']['v']
-    if not best or not _numbers(values) or len(values) != len(ages):
+    if not _numbers(values) or not _numbers(ages) or not len(values) == len(ages) >= 2:
+        return None
+    if not isinstance(best, list) or len(best) != 2 or not all(b in ages for b in best) or best[0] >= best[1]:
         return None
     return _story('ages', 'How Players Age', f'{best[0]} to {best[1]}',
                   'Roughly a player’s best years. Line: minutes a game by age', BOTH,
@@ -81,8 +83,8 @@ def home_court(d):
 
 
 def the_bonus(d):
-    values = [f['share'] for f in d['fts']]
-    if not _numbers(values):
+    numbers, values = [f['k'] for f in d['fts']], [f['share'] for f in d['fts']]
+    if not _numbers(values) or len(values) < 5 or numbers != list(range(1, len(numbers) + 1)):
         return None
     share = {f['k']: f['share'] for f in d['fts']}
     fourth, fifth = share[4], share[5]
@@ -298,8 +300,12 @@ def save(spec, path):
     info = PngInfo()
     info.add_text('preview', json.dumps(spec))      # ASCII escapes
     tmp = f'{path}.tmp'
-    draw(spec).save(tmp, format='PNG', pnginfo=info, optimize=True)
-    os.replace(tmp, path)
+    try:
+        draw(spec).save(tmp, format='PNG', pnginfo=info, optimize=True)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):      # a failed save: the nightly run would commit what is left
+            os.remove(tmp)
 
 
 def _update(spec, path):
