@@ -62,6 +62,11 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **The Bonus** (built 2026-12-31 on `feat/bonus`, not published): `the-bonus.html`, in the Teams menu after How
+  Possessions Start: what a team's fifth foul of a quarter changes, what an attack is then worth, and which teams and
+  coaches get there more often, since 2007-08. `team_fouls.py` / `build_team_fouls.py` write `docs/data/team_fouls/`.
+  Spec: `superpowers/specs/2026-12-31-the-bonus-design.md`. Left for later: players who draw or commit the fifth foul,
+  fouling on purpose at the end of games, and the bonus in Replay and the live win chances.
 - **Shareable cards** (2026-12-31, published): "Download image" saves a picture of every player's career
   (Careers) and of each finding of How the Game Changed, How Players Age and Home Court, with its source and the day of
   the data. `docs/share-card.js`. Spec: `superpowers/specs/2026-12-31-share-cards-design.md`.
