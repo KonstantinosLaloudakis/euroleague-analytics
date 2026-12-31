@@ -42,10 +42,7 @@ Ordered by impact.
 ## Fourth review (2026-12-26)
 
 All 38 pages at 360, 820 and 1024px, five everyday tasks on a phone, and names, units and links across pages. No page
-scrolls sideways, no script errors. Items 39-46 are done, see "Done".
-
-- **47. Comebacks on small phones** (seen 2026-12-31): the Comebacks table on All-Time Records is 41px wider than
-  its card at 320px (1px at 360px).
+scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Data gaps seen on the site (not UI, but visible)
 
@@ -55,6 +52,8 @@ scrolls sideways, no script errors. Items 39-46 are done, see "Done".
 
 - **Home Court** (2026-12-31, published): a new page in the Teams menu, linked from Seasons, Clubs and How the
   Game Changed, with a section on About. Spec: `superpowers/specs/2026-12-31-home-court-design.md`.
+- **Comebacks on small phones, item 47** (2026-12-31): its tables take the narrower cell padding of Game Highs, so they fit their
+  cards from 320px up (they were up to 41px too wide below 361px). Guarded in `tests/js/records-highs.test.js`.
 - **How Players Age** (2026-12-30, published): a new page in the Players menu, linked from
   How the Game Changed, Projections and All-Time Records, with a section on About.
   Spec: `superpowers/specs/2026-12-30-how-players-age-design.md`.

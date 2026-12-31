@@ -37,11 +37,11 @@ test('the small line wraps only between its pairs: the dots are CSS, and a phone
   assert.match(html, /@media \(max-width: 640px\) \{\s*\.stat-line > span \{ display: block; \}\s*\.stat-line > span:not\(:last-child\)::after \{ content: none; \}\s*\}/);
 });
 
-test('the Game Highs tables give up cell padding up to 900px, so that the unbroken pairs fit their card', async () => {
+test('the Game Highs and Comebacks tables give up cell padding up to 900px, so that the unbroken pairs fit their card', async () => {
   const w = (await records()).global;
   assert.equal((w.renderHighs(file(KEYS)).match(/<table class="lb-table gr-table hi-table">/g) || []).length, 7);
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
-  assert.match(html, /@media \(max-width: 900px\) \{\s*\.hi-table td, \.hi-table thead th \{ padding-left: 8px; padding-right: 8px; \}\s*\}/);
+  assert.match(html, /@media \(max-width: 900px\) \{\s*\.hi-table td, \.hi-table thead th, \.cb-table td, \.cb-table thead th \{ padding-left: 8px; padding-right: 8px; \}\s*\}/);
 });
 
 test('the text above the cards', async () => {
@@ -308,10 +308,10 @@ test('teams: the focus stays on a category tab when the file arrives', async () 
   assert.deepEqual(found, ['.cat-tab[data-tab="scoring"]']);
 });
 
-test('the Game Highs tables fit their cards: one column up to 720px, and narrower cells below 360px', () => {
+test('the Game Highs and Comebacks tables fit their cards: one column up to 720px, and narrower cells below 360px', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/records.html'), 'utf8');
   assert.match(html, /@media \(max-width: 720px\) \{ \.records-grid\.game-grid \{ grid-template-columns: 1fr; \} \}/);
-  assert.match(html, /@media \(max-width: 359px\) \{\s*\.hi-table td, \.hi-table thead th \{ padding-left: 4px; padding-right: 4px; \}\s*\}/);
+  assert.match(html, /@media \(max-width: 359px\) \{\s*\.hi-table td, \.hi-table thead th, \.cb-table td, \.cb-table thead th \{ padding-left: 4px; padding-right: 4px; \}\s*\}/);
   assert.ok(html.indexOf('(max-width: 359px)') > html.indexOf('padding-left: 8px; padding-right: 8px'));   // the later rule wins
   assert.match(html, /\.finder-all:focus-visible \{ outline-offset: -2px; \}/);   // the card hides what is outside it
 });
