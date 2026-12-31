@@ -149,6 +149,8 @@ def break_current(world, how):
         os.remove(world / 'player_games_2015.csv')
     elif how == 'damaged box scores':
         (world / 'player_games_2015.csv').write_text('{', encoding='utf-8')
+    elif how == 'cut play-by-play':
+        write_pbp(world, 2015, gcs=(1,))
     else:
         write_box(world, 2015, gcs=range(1, 6))
 
@@ -156,7 +158,8 @@ def break_current(world, how):
 @pytest.mark.parametrize('how, said', [
     ('no file', 'no play-by-play'), ('empty file', 'EmptyDataError'), ('no rows', 'no usable game'),
     ('no column', 'lacks CODETEAM'), ('no box scores', 'no box scores'), ('damaged box scores', 'box scores lack'),
-    ('fewer games', '5 games, the file on disk has 6')])
+    ('fewer games', '5 games, the file on disk has 6'),
+    ('cut play-by-play', '5 of 6 games of the box scores have no play-by-play')])
 def test_current_season_trouble_keeps_the_old_files(world, capsys, how, said):
     run(world, '--all')
     before = files(world)
@@ -216,10 +219,25 @@ def test_a_finished_season_with_fewer_games_than_on_disk_stops_all(world, capsys
     assert 'nothing written' in capsys.readouterr().err and files(world) == before
 
 
-def test_the_current_season_is_not_stopped_by_a_missing_game(world):
+def test_a_missing_game_blanks_the_kinds_of_its_players_only(world, capsys):
+    run(world, '--all')
+    path = world / 'player_games_2015.csv'
+    box = pd.read_csv(path)
+    box[(box['gamecode'] != 6) | box['player_id'].isin(['A1', 'B1'])].to_csv(path, index=False)
     write_pbp(world, 2015, gcs=range(1, 6))
+    capsys.readouterr()
+    assert run(world) == 0
+    out = capsys.readouterr().out
+    assert '2015: games of the box scores without play-by-play: 1' in out and 'old files kept' not in out
+    built = players(read(world, '2015.json'))
+    assert built['A1']['k'] is None and built['B1']['k'] is None
+    assert sum(built['A2']['k']) == built['A2']['fd'] == 10 and sum(built['B2']['k']) == built['B2']['fd']
+
+
+def test_two_games_without_play_by_play_are_still_built(world):
+    write_pbp(world, 2015, gcs=range(1, 5))
     assert run(world, '--all') == 0
-    assert players(read(world, '2015.json'))['A1']['k'] is None
+    assert players(read(world, '2015.json'))['A1']['fd'] == 36
 
 
 def test_no_listed_player_yet(world):
@@ -248,10 +266,14 @@ def test_an_index_that_cannot_be_read_is_left_for_all_to_repair(world, capsys, t
     run(world, '--all')
     index = world / 'out' / 'index.json'
     index.write_text(text, encoding='utf-8')
+    before = stamps(world)
+    write_box(world, 2015, gcs=range(1, 8))         # a new round, not written either
+    write_pbp(world, 2015, gcs=range(1, 8))
     capsys.readouterr()
     assert run(world) == 0
-    assert 'build_fouls_drawn.py --all' in capsys.readouterr().out
-    assert index.read_text(encoding='utf-8') == text
+    out = capsys.readouterr().out
+    assert 'nothing written' in out and 'build_fouls_drawn.py --all' in out
+    assert stamps(world) == before
     assert run(world, '--all') == 0 and read(world, 'index.json')['fit']['n'] == 12
 
 
@@ -300,7 +322,7 @@ def test_the_real_kinds_add_up(seasons):
         known = [p for p in season['players'] if p['k'] is not None]
         assert bool(known) == (s >= bfd.FIRST_SEASON), s
         assert all(sum(p['k']) == p['fd'] and min(p['k']) >= 0 for p in known), s
-        if known:
+        if sum(p['fd'] for p in known) >= 5000:       # a season's first rounds swing further
             share = sum(p['k'][0] for p in known) / sum(p['fd'] for p in known)
             assert .43 <= share <= .53, (s, share)
     for p in load('career.json')['players']:

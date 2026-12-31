@@ -11,7 +11,9 @@ default run keeps them from the index on disk, and leaves an index it cannot use
 are rewritten only when their bytes change. Trouble with the current season keeps the old files (a message, exit 0); a
 finished season without data stops --all, and so does one whose box scores and play-by-play differ by more than 1% in
 fouls drawn, or with more offensive fouls drawn than offensive fouls (exit 1, nothing written). A season file is not
-replaced by one with fewer games. A game without play-by-play keeps the totals and blanks its players' kinds.
+replaced by one with fewer games. A game without play-by-play keeps the totals and blanks its players' kinds; in a
+season still open, more than max(2, 1% of its games) of them is trouble. With an index that cannot be used the default
+run writes nothing at all.
 """
 import argparse
 import os
@@ -37,6 +39,13 @@ PBP_COLUMNS = ['Gamecode', 'CODETEAM', 'PLAYER_ID', 'PLAYER', 'PLAYTYPE', 'PERIO
                'POINTS_A']
 FIXED_KEYS = ('fit', 'span', 'kinds', 'repeat', 'top')
 MAX_APART = 0.01    # how far the fouls drawn of box scores and play-by-play may be apart in a finished season
+# games without play-by-play a season still open may have: this many, or this share of its games if that is more
+MAX_MISSING_GAMES, MAX_MISSING_SHARE = 2, 0.01
+
+
+def box_games(pg):
+    """The games of the box scores, those with minutes."""
+    return set(pg.loc[pg['minutes'] > 0, 'gamecode'])
 
 
 def play_by_play(season, pg):
@@ -49,7 +58,7 @@ def play_by_play(season, pg):
     lacking = [c for c in PBP_COLUMNS if c not in pbp]
     if lacking:
         return f'play-by-play lacks {", ".join(lacking)} ({path})'
-    pbp = pbp[pbp['Gamecode'].isin(set(pg.loc[pg['minutes'] > 0, 'gamecode']))]
+    pbp = pbp[pbp['Gamecode'].isin(box_games(pg))]
     if pbp.empty:
         return 'no usable game'
     pbp = in_play_order(fix_codes(pbp, season, 'PLAYER_ID'), by_game=True)
@@ -78,6 +87,13 @@ def build_season(season, cache_dir):
         if isinstance(found, str):
             return found
         kinds, drawn, offensive, offensive_fouls = found
+        games = len(box_games(pg))
+        missing = games - len(kinds)
+        if missing:
+            print(f'{season}: games of the box scores without play-by-play: {missing}')
+        # a finished season is held to the fouls themselves, below
+        if not finished and missing > max(MAX_MISSING_GAMES, MAX_MISSING_SHARE * games):
+            return f'{missing} of {games} games of the box scores have no play-by-play'
         box = int(pg.loc[pg['minutes'] > 0, 'fd'].sum())
         if finished and abs(box - drawn) > MAX_APART * box:
             return f'{box} fouls drawn in the box scores, {drawn} in the play-by-play'
@@ -108,8 +124,8 @@ def stored_fixed(out_dir):
 
 
 def write_careers_and_index(out_dir, cache_dir, fixed):
-    """career.json and, unless `fixed` is None, index.json from the season files on disk; the number of files changed.
-    With a season file that cannot be read both are left as they are."""
+    """career.json and index.json from the season files on disk; the number of files changed. With a season file that
+    cannot be read both are left as they are."""
     seasons = {s: btf.read_json(out_dir, f'{s}.json') for s in btf.season_numbers(out_dir)}
     damaged = [s for s, payload in seasons.items() if payload is None]
     if damaged:
@@ -117,12 +133,10 @@ def write_careers_and_index(out_dir, cache_dir, fixed):
               'repair it with `build_fouls_drawn.py --all`')
         return 0
     changed = write_if_changed(os.path.join(out_dir, 'career.json'), fouls_drawn.careers(seasons.values()))
-    if fixed is not None:
-        index = {'seasons': [s for s, p in seasons.items() if any(x['l'] for x in p['players'])],
-                 'all': list(seasons), 'open': bps.is_open(max(seasons), cache_dir), **fixed,
-                 'findings': fouls_drawn.findings(fixed)}
-        changed += write_if_changed(os.path.join(out_dir, 'index.json'), index)
-    return changed
+    index = {'seasons': [s for s, p in seasons.items() if any(x['l'] for x in p['players'])],
+             'all': list(seasons), 'open': bps.is_open(max(seasons), cache_dir), **fixed,
+             'findings': fouls_drawn.findings(fixed)}
+    return changed + write_if_changed(os.path.join(out_dir, 'index.json'), index)
 
 
 def main(argv=None):
@@ -168,11 +182,13 @@ def main(argv=None):
         fixed = {**dict.fromkeys(FIXED_KEYS), **fouls_drawn.fixed(finished, fit)}
     else:
         fixed = stored_fixed(args.out)
-        fit = fixed and fixed['fit']
         if fixed is None and os.path.exists(os.path.join(args.out, 'index.json')):
-            print('build_fouls_drawn: the index cannot be used and is left as it is; repair it with '
+            # without its fit, the expected figures of the good files would be blanked
+            print('build_fouls_drawn: the index cannot be used, nothing written; repair it with '
                   '`build_fouls_drawn.py --all`')
-        elif fixed is None:
+            return 0
+        fit = fixed and fixed['fit']
+        if fixed is None:
             print('build_fouls_drawn: no index yet, its figures of the finished seasons stay empty until '
                   '`build_fouls_drawn.py --all`')
             fixed = dict.fromkeys(FIXED_KEYS)
