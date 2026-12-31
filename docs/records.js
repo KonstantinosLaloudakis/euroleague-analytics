@@ -273,7 +273,7 @@ function renderComebackCard(rows, title, sub, titleCls, current) {
             <span class="p-meta meta-line">${meta}</span>
           </td>
           <td class="val-deficit">${r.deficit}
-            <span class="p-meta">trailed ${r.trailing} · ${periodLabel(r.quarter)} ${clockLabel(r.clock)}</span>
+            <span class="p-meta">trailed <span>${r.trailing} ·</span> <span>${periodLabel(r.quarter)} ${clockLabel(r.clock)}</span></span>
           </td>
           <td>${r.final}${r.ot ? ' OT' : ''}</td>
         </tr>`;
