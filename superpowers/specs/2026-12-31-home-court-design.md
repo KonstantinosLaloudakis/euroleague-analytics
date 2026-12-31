@@ -1,6 +1,6 @@
 # Home Court
 
-Status: approved by the owner on 2026-12-31, including the three choices. Nothing is built.
+Status: approved by the owner on 2026-12-31, including the three choices; published the same day.
 
 ## Why
 Everybody says that a loud arena wins games. The site has every result since 1991-92 and can now have the crowds, but it has no page on what playing at home is worth, and it shows no attendance at all.
