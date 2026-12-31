@@ -196,6 +196,15 @@ def test_a_lagging_list_of_a_season_just_finished_keeps_the_old_file(root, capsy
     stops(root, capsys, f"game_info_{CURRENT}.csv lacks 1 of the season's games", code=0)
 
 
+def test_an_older_list_behind_is_not_forgiven_along_with_the_season_just_finished(root, capsys):
+    final_four = [r for gc, (a, b) in enumerate([('AAA', 'BBB'), ('CCC', 'DDD'), ('AAA', 'CCC')], 7)
+                  for r in game(CURRENT, gc, a, b, 90, 80, 'FF')]
+    season_files(root, CURRENT, round_robin(CURRENT) + final_four)
+    drop_last_game(root, CURRENT)
+    drop_last_game(root, 2017)
+    stops(root, capsys, "game_info_2017.csv lacks 1 of the season's games")
+
+
 def test_box_scores_behind_the_schedule_keep_the_old_file(root, capsys):
     put(root / f'schedule_{CURRENT}.json', [{'played': 'true'}] * 9)
     stops(root, capsys, f'WARNING {CURRENT}', code=0)

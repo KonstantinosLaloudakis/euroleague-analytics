@@ -11,14 +11,13 @@ Results, scores and home clubs come from the box scores; the games lists only ad
 game. The season being played is the current one while it has no champion: it is in `rows`, the games abroad, the crowds
 and the largest crowds, but in no average over seasons, and `current` names it.
 
-A completed season with missing results, or whose games list is missing or lacks games of the box scores, is an error
-(exit 1, nothing written); the current season's list counts as such once that season has a champion, as the season is
-then in the averages. So is a
-FIBA folder without its crowds.csv: without them the games abroad are not recognised and the averages move. Trouble with
-the current season alone keeps the old file (a message, exit 0); a games list of it that is missing or lags behind is
-only a warning: those games have no crowd, and none of them counts as abroad.
-A broken games list of the current season (also a game without its code, or a code twice) keeps the old file too
-(exit 0), even once it has a champion.
+An older season with missing results, or whose games list is missing or lacks games of the box scores, is an error
+(exit 1, nothing written). So is a FIBA folder without its crowds.csv: without them the games abroad are not recognised
+and the averages move.
+Trouble with the current season alone never is: a games list that is missing or lags behind is only a warning while the
+season is being played (those games have no crowd, and none of them counts as abroad). Once the season has a champion it
+is in the averages, so such a list keeps the old file (a message, exit 0), as a broken one always does (also a game
+without its code, or a code twice).
 """
 import argparse
 import os
