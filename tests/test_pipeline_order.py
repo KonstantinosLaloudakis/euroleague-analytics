@@ -249,7 +249,8 @@ def test_team_highs_are_built_after_the_finder_files():
 def test_preview_pictures_are_drawn_after_the_stories_data_and_cannot_hold_it_back():
     # a picture that cannot be drawn must not stop the commit of the data
     order = _step_order()
-    for step in ('build_league_history.py', 'build_aging.py', 'build_home_court.py', 'build_team_fouls.py'):
+    for step in ('build_league_history.py', 'build_aging.py', 'build_home_court.py', 'build_team_fouls.py',
+                 'build_fouls_drawn.py'):
         assert order.index(step) < order.index('make_previews.py')
     src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
     assert src.index('n_core = len(results)') < src.index("'make_previews.py'")

@@ -12,7 +12,7 @@ SEASONS = [2006, 2013, 2014, 2015]
 PLAYERS = [('A1', 'AAA'), ('A2', 'AAA'), ('B1', 'BBB'), ('B2', 'BBB')]
 DRAWN = {'A1': 6, 'A2': 2, 'B1': 4, 'B2': 3}
 PBP_COLS = bfd.PBP_COLUMNS
-INDEX_KEYS = ['seasons', 'all', 'open', *bfd.FIXED_KEYS, 'findings']
+INDEX_KEYS = ['seasons', 'all', 'open', *bfd.FIXED_KEYS, 'most', 'findings']
 
 
 def write_box(root, season, gcs=range(1, 7), extra=0, minutes=30.0):
@@ -296,6 +296,35 @@ def test_no_season_being_played(world, monkeypatch):
     assert index['open'] is False and index['all'][0] == 2015
 
 
+def test_the_most_fouled_careers_of_the_index_are_of_finished_seasons(world):
+    run(world, '--all')
+    most = read(world, 'index.json')['most']
+    assert [p['c'] for p in most['players']] == ['A1', 'B1', 'B2', 'A2'] and most['min'] == 100
+    assert most['players'][0] == {'c': 'A1', 'n': 'NAME, A1', 'v': 8.0}
+    assert most['avg'] == 5.0
+    # the season being played changes nothing, however far above everybody
+    write_box(world, 2015, gcs=range(1, 8), extra=50)
+    write_pbp(world, 2015, gcs=range(1, 8))
+    assert run(world) == 0
+    assert players(read(world, '2015.json'))['A1']['fd'] == 392
+    assert read(world, 'index.json')['most'] == most
+
+
+def test_an_index_without_most_is_completed_by_the_default_run(world):
+    run(world, '--all')
+    path = world / 'out' / 'index.json'
+    index = read(world, 'index.json')
+    most = index.pop('most')
+    path.write_text(json.dumps(index), encoding='utf-8')
+    assert run(world) == 0
+    assert read(world, 'index.json')['most'] == most
+
+
+def test_no_most_without_fixed_figures(world):
+    assert run(world) == 0
+    assert read(world, 'index.json')['most'] is None
+
+
 # ── the real files ──
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -353,3 +382,4 @@ def test_the_committed_index_fits_its_figures_and_files(index, seasons):
     assert index['findings'] == fouls_drawn.findings(index)
     assert index['all'] == sorted(seasons, reverse=True)
     assert index['seasons'] == [s for s in index['all'] if any(p['l'] for p in seasons[s]['players'])]
+    assert index['most'] == fouls_drawn.most([s for y, s in seasons.items() if y <= index['span']['to']])

@@ -7,6 +7,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
+from coaches import display_name
 from season_config import FIRST_FIBA_SEASON, season_label
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -99,12 +100,40 @@ def the_bonus(d):
                   values=values, labels=labels, hot=[k >= 5 for k in share])
 
 
+def _surname(raw):
+    """The surname of "SURNAME, FIRST" as the pages write it; '' when there is none."""
+    words = (display_name(str(raw or '').partition(',')[0]) or '').split()
+    # suffixes, which title case gets wrong (the rule of docs/names.js)
+    suffixes = {'II': 'II', 'III': 'III', 'IV': 'IV', 'JR': 'Jr.', 'JR.': 'Jr.'}
+    return ' '.join(suffixes.get(w.upper(), w) for w in words)
+
+
+def fouls_drawn(d):
+    most, span = d.get('most'), d.get('span')
+    if not most or not span:
+        return None
+    players = most['players']
+    values = [p['v'] for p in players]
+    if len(players) != 5 or not _numbers([*values, most['avg'], most['min'], span['from'], span['to']]):
+        return None
+    surnames = [_surname(p['n']) for p in players]
+    first, second = (f'{v:.1f}' for v in values[:2])
+    if not all(surnames) or float(first) <= float(second) or values[0] <= most['avg']:
+        return None
+    seasons = f'{season_label(span["from"])} to {season_label(span["to"])}'
+    return _story('bars', 'Fouls Drawn', f'{first} fouls',
+                  f'Drawn per 40 minutes by {surnames[0]}, the most in any career',
+                  f'Careers of {most["min"]:,}+ minutes, {seasons}. {LEAGUE}',
+                  values=[*values, most['avg']], labels=[*surnames, 'Average'], hot=[True] * 5 + [False])
+
+
 # page name -> (file under docs/data, its description)
 STORIES = {
     'how-the-game-changed': ('league_history.json', game_changed),
     'how-players-age': ('aging.json', players_age),
     'home-court': ('home_court.json', home_court),
     'the-bonus': ('team_fouls/index.json', the_bonus),
+    'fouls-drawn': ('fouls_drawn/index.json', fouls_drawn),
 }
 
 
@@ -224,6 +253,28 @@ def bar_boxes(values, x, y, w, h):
     return boxes, zero
 
 
+def bar_labels(labels, boxes):
+    """(font, [(text, x, anchor)]) of the labels under the bars. Where every bar has one, the font is small enough for
+    each to stay within its bar; a lone wide label at an end lines up with the bar's outer edge, inside the chart."""
+    measure = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    font = _font('Inter', 22, 500)
+    if all(labels):
+        widest = max(labels, key=lambda text: _width(measure, text, font))
+        font = _fit(measure, widest, 'Inter', 22, 500, boxes[0][2] - boxes[0][0])
+    placed = []
+    for i, ((left, _, right, _), label) in enumerate(zip(boxes, labels)):
+        if not label:
+            continue
+        wider = _width(measure, label, font) > right - left
+        if wider and i == 0:
+            placed.append((label, left, 'ls'))
+        elif wider and i == len(boxes) - 1:
+            placed.append((label, right, 'rs'))
+        else:
+            placed.append((label, (left + right) / 2, 'ms'))
+    return font, placed
+
+
 def _draw_bars(draw, spec, x, y, w, h):
     labelled = any(spec['labels'])
     boxes, zero = bar_boxes(spec['values'], x, y, w, h - (34 if labelled else 0))
@@ -232,18 +283,9 @@ def _draw_bars(draw, spec, x, y, w, h):
         draw.rounded_rectangle(_xy(left, top, right, bottom), radius * SCALE, fill=PURPLE if hot else GREY)
     if min(spec['values']) < 0:
         draw.line(_xy(x, zero, x + w, zero), fill=MUTED, width=SCALE)
-    font = _font('Inter', 22, 500)
-    for i, ((left, _, right, _), label) in enumerate(zip(boxes, spec['labels'])):
-        if not label:
-            continue
-        # a label wider than an end bar lines up with the bar's outer edge, so that it stays inside the chart
-        wider = _width(draw, label, font) > right - left
-        if wider and i == 0:
-            _text(draw, left, y + h - 4, label, font, MUTED)
-        elif wider and i == len(boxes) - 1:
-            _text(draw, right, y + h - 4, label, font, MUTED, 'rs')
-        else:
-            _text(draw, (left + right) / 2, y + h - 4, label, font, MUTED, 'ms')
+    font, labels = bar_labels(spec['labels'], boxes)
+    for text, left, anchor in labels:
+        _text(draw, left, y + h - 4, text, font, MUTED, anchor)
 
 
 CHARTS = {'line': _draw_line, 'ages': _draw_ages, 'bars': _draw_bars}

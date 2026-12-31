@@ -320,3 +320,29 @@ def test_findings_say_only_what_holds():
     for r2 in (0.19, 0.61):
         assert set(fd.findings({**FIXED, 'fit': {'r2': r2}})) == {'lasts', 'kinds'}
     assert set(fd.findings({**FIXED, 'kinds': None})) == {'lasts', 'role'}
+
+
+def career_season(year, *rows):
+    """A season file of (code, name, minutes, fouls drawn), as far as `careers` reads it."""
+    return {'season': year, 'players': [{'c': c, 'n': n, 't': ['AAA'], 'g': 1, 'm': m, 'fd': drawn, 's': [0, 0, 0],
+                                         'k': None, 'exp': None} for c, n, m, drawn in rows]}
+
+
+def test_the_most_fouled_careers(monkeypatch):
+    monkeypatch.setattr(fd, 'CAREER_MINUTES', 100)
+    first = career_season(2015, ('A', 'AL, A', 60.0, 15), ('B', 'BO, B', 200.0, 30), ('C', 'CY, C', 200.0, 20),
+                          ('D', 'DEE, D', 200.0, 40), ('E', 'EE, E', 200.0, 10), ('F', 'FO, F', 200.0, 25),
+                          ('G', 'GEE, G', 99.0, 90))
+    second = career_season(2016, ('A', 'ALL, A', 60.0, 15))             # spelled another way: still one player
+    out = fd.most([second, first])
+    # G, below the minimum, is in the average and not in the list; A counts with both seasons
+    assert out == {'min': 100, 'avg': round(245 / 1219 * 40, 2),
+                   'players': [{'c': 'A', 'n': 'ALL, A', 'v': 10.0}, {'c': 'D', 'n': 'DEE, D', 'v': 8.0},
+                               {'c': 'B', 'n': 'BO, B', 'v': 6.0}, {'c': 'F', 'n': 'FO, F', 'v': 5.0},
+                               {'c': 'C', 'n': 'CY, C', 'v': 4.0}]}
+    json.dumps(out, allow_nan=False)
+
+
+def test_no_most_without_a_listed_career():
+    assert fd.most([career_season(2015, ('A', 'AL, A', 500.0, 90))]) is None
+    assert fd.most([]) is None

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 import make_previews as mp  # noqa: E402
 
 DOCS = ROOT / 'docs'
-NAMES = ['how-the-game-changed', 'how-players-age', 'home-court', 'the-bonus']
+NAMES = ['how-the-game-changed', 'how-players-age', 'home-court', 'the-bonus', 'fouls-drawn']
 BACKGROUND = (15, 17, 23)
 
 
@@ -42,8 +42,8 @@ def write_data(docs, name, data):
 
 @pytest.fixture
 def site_copy(tmp_path):
-    """A docs folder with made-up JSON for which all four findings hold, whatever today's data say."""
-    for name, data in zip(NAMES, (changed(), aged(), home(), bonus())):
+    """A docs folder with made-up JSON for which all five findings hold, whatever today's data say."""
+    for name, data in zip(NAMES, (changed(), aged(), home(), bonus(), drawn())):
         write_data(tmp_path, name, data)
     return tmp_path
 
@@ -66,6 +66,14 @@ def home(v=3.918, e=0.342, season_v=4.0):
 def bonus(fourth=24.6, fifth=86.1):
     shares = [23.4, 24.1, 24.5, fourth, fifth, 88.4, 89.2]
     return {'fts': [{'k': k, 'share': s} for k, s in enumerate(shares, 1)]}
+
+
+SURNAMES = ['SCHORTSANITIS', 'DE COLO', 'MCCALEBB', 'REYES', 'MOTLEY']
+
+
+def drawn(values=(10.16, 8.39, 8.2, 8.14, 7.59), surnames=SURNAMES, avg=4.16):
+    players = [{'c': f'P{i}', 'n': f'{s}, AL', 'v': v} for i, (s, v) in enumerate(zip(surnames, values))]
+    return {'span': {'from': 2000, 'to': 2001}, 'most': {'min': 2000, 'avg': avg, 'players': players}}
 
 
 def test_each_picture_shows_what_its_page_says():
@@ -128,7 +136,8 @@ def test_the_second_competition_of_a_season_is_not_on_the_picture():
 
 def test_the_line_of_each_page_fits_on_one_line():
     canvas = ImageDraw.Draw(Image.new('RGB', (1, 1)))
-    for spec in (mp.game_changed(changed()), mp.players_age(aged()), mp.home_court(home()), mp.the_bonus(bonus())):
+    for spec in (mp.game_changed(changed()), mp.players_age(aged()), mp.home_court(home()), mp.the_bonus(bonus()),
+                 mp.fouls_drawn(drawn())):
         font, lines = mp._fit_lines(canvas, spec['line'], 1080)
         assert lines == [spec['line']] and font.size == 36 * mp.SCALE, spec['page']
 
@@ -303,3 +312,89 @@ def test_a_negative_season_goes_down_from_zero():
     for values in ([3, 3, 3], [0, 0]):
         mp.draw(dict(mp.home_court(home()), values=values, labels=[''] * len(values), hot=[True] * len(values)))
     mp.draw(mp.game_changed(changed()) | {'values': [5, 5, 5]})
+
+
+def test_the_picture_of_fouls_drawn():
+    assert mp.fouls_drawn(drawn()) == {
+        'style': mp.STYLE, 'kind': 'bars', 'page': 'Fouls Drawn', 'big': '10.2 fouls',
+        'line': 'Drawn per 40 minutes by Schortsanitis, the most in any career',
+        'source': 'Careers of 2,000+ minutes, 2000-01 to 2001-02. Data: euroleague.net',
+        'values': [10.16, 8.39, 8.2, 8.14, 7.59, 4.16],
+        'labels': ['Schortsanitis', 'De Colo', 'McCalebb', 'Reyes', 'Motley', 'Average'],
+        'hot': [True] * 5 + [False]}
+    assert mp.STORIES['fouls-drawn'] == ('fouls_drawn/index.json', mp.fouls_drawn)
+
+
+@pytest.mark.parametrize('raw, said', [('DE COLO, NANDO', 'De Colo'), ('MCCALEBB, BO', 'McCalebb'),
+                                       ("O'BRYANT, JOHNNY", "O'Bryant"), ('WEBB III, JAMES', 'Webb III'),
+                                       ('BOSTON JR, BRANDON', 'Boston Jr.')])
+def test_surnames_read_as_on_the_site(raw, said):
+    data = drawn()
+    data['most']['players'][0]['n'] = raw
+    spec = mp.fouls_drawn(data)
+    assert spec['labels'][0] == said and f' by {said}, ' in spec['line']
+
+
+@pytest.mark.parametrize('data', [
+    drawn(values=(8.44, 8.36, 8.2, 8.14, 7.59)),        # both say 8.4
+    drawn(values=(10.16, 8.39, 8.2, 8.14)),
+    drawn(values=(10.16, 8.39, 8.2, 8.14, 7.59, 7.0), surnames=SURNAMES + ['SIXTH']),
+    drawn(values=(10.16, 8.39, None, 8.14, 7.59)),
+    drawn(values=(10.16, 8.39, 8.2, 8.14, float('nan'))),
+    drawn(avg=None),
+    drawn(avg=10.16),
+    drawn(surnames=['', 'DE COLO', 'MCCALEBB', 'REYES', 'MOTLEY']),
+    damaged(drawn(), 'most', value=None),
+    damaged(drawn(), 'span', value=None),
+], ids=['tie as shown', 'four', 'six', 'null value', 'nan', 'null average', 'not above average', 'no surname',
+        'no most', 'no span'])
+def test_no_picture_of_fouls_drawn_without_its_finding(data):
+    assert mp.fouls_drawn(data) is None
+
+
+@pytest.mark.parametrize('most', ['absent', 'null'])
+def test_an_index_without_most_keeps_the_old_picture(site_copy, capsys, most):
+    assert mp.main(docs=site_copy) == 0
+    old = site_copy / 'previews' / 'fouls-drawn.png'
+    before = old.read_bytes()
+    data = drawn()
+    if most == 'absent':
+        del data['most']
+    else:
+        data['most'], data['span'] = None, None
+    write_data(site_copy, 'fouls-drawn', data)
+    capsys.readouterr()
+    assert mp.main(docs=site_copy) == 0
+    assert old.read_bytes() == before
+    assert 'WARNING fouls-drawn' in capsys.readouterr().out
+
+
+def boxes_and_labels(spec):
+    boxes, _ = mp.bar_boxes(spec['values'], 60, 400, 1080, 100)
+    font, labels = mp.bar_labels(spec['labels'], boxes)
+    canvas = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    spans = []
+    for text, x, anchor in labels:
+        width = canvas.textlength(text, font=font) / mp.SCALE
+        left = x - width * {'ls': 0, 'ms': 0.5, 'rs': 1}[anchor]
+        spans.append((left, left + width))
+    return boxes, font, spans
+
+
+def test_long_surnames_stay_in_their_own_columns():
+    spec = mp.fouls_drawn(drawn(surnames=['PAPADOPOULOS-SCHORTSANITIS', 'GONZALEZ DE LAS CUEVAS', 'LOPEZ DE VINUESA',
+                                          'VAN DEN SPIEGEL', 'DE SOUSA MOREIRA FILHO']))
+    boxes, font, spans = boxes_and_labels(spec)
+    assert len(spans) == 6 and font.size < 22 * mp.SCALE
+    for (left, right), box in zip(spans, boxes):
+        assert box[0] - 0.01 <= left and right <= box[2] + 0.01
+    assert margins_are_empty(mp.draw(spec))
+
+
+def test_labels_that_fit_keep_their_size():
+    for spec in (mp.fouls_drawn(drawn()), mp.the_bonus(bonus()), mp.home_court(home())):
+        assert boxes_and_labels(spec)[1].size == 22 * mp.SCALE, spec['page']
+    # where only the end bars are labelled, a label may be wider than its bar and lines up with the outer edge
+    boxes, font, spans = boxes_and_labels({'values': [1] * 26, 'labels': ['2000-01'] + [''] * 24 + ['2025-26']})
+    assert font.size == 22 * mp.SCALE and len(spans) == 2
+    assert spans[0][0] == boxes[0][0] and spans[1][1] == pytest.approx(boxes[-1][2])
