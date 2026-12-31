@@ -1,6 +1,6 @@
 # Fouls Drawn
 
-Status: approved by the owner on 2026-12-31, with the three recommended choices. Built on the branch, not published.
+Status: approved by the owner on 2026-12-31, with the three recommended choices. Published the same day.
 
 ## Why
 Some players live at the free throw line and get opponents into foul trouble. The box score counts fouls drawn, but the site shows them nowhere. "Who draws the most fouls?" has no answer here.
