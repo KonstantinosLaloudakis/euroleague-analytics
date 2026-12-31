@@ -1,6 +1,6 @@
 # Fouls Drawn
 
-Status: approved by the owner on 2026-12-31, with the three recommended choices. Nothing is built.
+Status: approved by the owner on 2026-12-31, with the three recommended choices. Built on the branch, not published.
 
 ## Why
 Some players live at the free throw line and get opponents into foul trouble. The box score counts fouls drawn, but the site shows them nowhere. "Who draws the most fouls?" has no answer here.
@@ -51,12 +51,12 @@ Careers since 2000-01, this season included (417 of 2,000 or more minutes): Sofo
 
 1. **Three findings on top,** one sentence each: it lasts from season to season; role explains only part of it; what the fouls lead to. No charts: the table is the page.
 2. **Season menu:** this season first, back to 2000-01, and "Careers". In the address: `?season=2015`, `?season=career`.
-3. **Table:** player, club, fouls drawn, **per 40 minutes** with its luck range below, expected from role, difference. Then the three kinds per 40 minutes. Every number sorts; it opens sorted by per 40 minutes.
+3. **Table:** player, club, fouls drawn, **per 40 minutes** with its luck range below, expected from role, difference. Then the three kinds per 40 minutes (as built, the first kind's column is "Led to free throws"). Every number sorts; it opens sorted by per 40 minutes.
 4. **Phone:** player, per 40 minutes and difference; the rest under "More columns", as elsewhere.
 5. **Search box** for a name. A player below the minimum gets a line that says so.
 6. **Note below:** the minimum, what "expected from role" means, and "This says how often he is fouled, not why. His style, his strength and how referees see him all play a part, and the numbers cannot separate them."
 
-Names link to player pages, clubs to club pages. The player page and The Bonus link here, and this page links to The Bonus.
+Names link to player pages, clubs to club pages. As built: in Careers the club logos are pictures, not links, since a career's clubs belong to no one season. The player page and The Bonus link here, and this page links to The Bonus.
 
 **No "Beyond chance" mark.** About half of a season's players and 305 of the 417 careers would get it, because the differences are real. A mark that most players carry tells nobody anything. The luck range stays.
 

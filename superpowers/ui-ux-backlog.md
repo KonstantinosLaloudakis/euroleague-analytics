@@ -50,6 +50,8 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
+- **Fouls Drawn** (built 2026-12-31, not published): a new page in the Players menu, linked from The Bonus and the top
+  of Careers, with a section on About. Spec: `superpowers/specs/2026-12-31-fouls-drawn-design.md`.
 - **The Bonus** (published 2026-12-31): a new page in the Teams menu, linked from How
   Possessions Start, Timeouts and Coaches, with a section on About. Spec: `superpowers/specs/2026-12-31-the-bonus-design.md`.
 - **Exact career totals** (2026-12-31, published): points, rebounds, assists and steals of a career are the sums of the

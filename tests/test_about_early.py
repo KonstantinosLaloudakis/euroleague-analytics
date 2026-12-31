@@ -291,6 +291,9 @@ KEPT_ABOUT = {
     'Since 2000-01 only: group-stage games': "Home Court's comparison of crowds leaves FIBA's seasons out",
     "league's list of games since 2000-01": "Home Court: the league's list of arenas and crowds starts there",
     'Since 2000-01 alone': "Home Court: the clubs once more without FIBA's seasons, beside those of all seasons",
+    'every season since 2000-01 and whole careers': "Fouls Drawn: FIBA's box scores have no fouls drawn",
+    'season by season since 2000-01 and over whole careers': "Fouls Drawn: FIBA's box scores have no fouls drawn",
+    'Limits From 2000-01': "Fouls Drawn: the limit that says so",
 }
 
 

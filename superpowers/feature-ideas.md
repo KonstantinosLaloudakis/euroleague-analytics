@@ -62,6 +62,11 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
+- **Fouls Drawn** (built 2026-12-31, not published): `fouls-drawn.html`, in the Players menu: who is fouled most, by
+  season since 2000-01 and over careers, per 40 minutes, beside what the role explains, and what the fouls lead to.
+  `fouls_drawn.py` / `build_fouls_drawn.py` write `docs/data/fouls_drawn/`. Spec:
+  `superpowers/specs/2026-12-31-fouls-drawn-design.md`. Left for later: a row on the percentile card, foul trouble caused
+  to opponents, and players who draw the fifth team foul.
 - **The Bonus** (published 2026-12-31): `the-bonus.html`, in the Teams menu after How
   Possessions Start: what a team's fifth foul of a quarter changes, what an attack is then worth, and which teams and
   coaches get there more often, since 2007-08. `team_fouls.py` / `build_team_fouls.py` write `docs/data/team_fouls/`.
