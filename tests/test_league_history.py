@@ -1,4 +1,6 @@
+import json
 import math
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -173,7 +175,7 @@ def changed(**values):
 def test_all_seven_parts_have_a_title_a_text_and_a_note_or_none():
     found = lh.findings(HISTORY)
     assert list(found) == ['lede', 'parts'] and list(found['parts']) == KEYS
-    assert all(list(p) == ['title', 'text', 'note'] for p in found['parts'].values())
+    assert all(list(p) == ['title', 'text', 'note'] + ['card'] * (key == 'threes') for key, p in found['parts'].items())
 
 
 def test_threes():
@@ -294,3 +296,21 @@ def test_a_pace_just_under_a_tie_is_not_rounded_twice():
     found = rows(*season(games=games, extra=()))
     assert found[0]['pace'] == 75.2496
     assert lh.findings(found)['parts']['pace']['text'] == 'Possessions per 40 minutes: 75.2 in 2000-01, 75.2 in 2000-01.'
+
+
+def test_every_note_of_the_published_file_fits_two_lines_of_a_picture():
+    found = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'data' / 'league_history.json').read_text(encoding='utf-8'))
+    for key, p in found['parts'].items():
+        assert len(p.get('card') or p['note'] or '') <= 185, key
+
+
+def test_the_note_of_the_picture_of_the_threes_says_the_move_and_the_fall():
+    def card(shares):
+        found = lh.findings([{**FIRST, 's': s, 'sh3': v} for s, v in shares])
+        return found['parts']['threes']['card']
+
+    moved = 'The three-point line moved to 6.75 m for 2010-11'
+    assert card([(2009, 36.649), (2010, 32.6), (2015, 37.0)]) == moved + ': threes fell from 36.6% to 32.6% of shots.'
+    assert card([(2009, 36.6), (2010, 32.6)]) == moved + ': threes fell from 36.6% to 32.6% of shots.'
+    assert card([(2009, 30.0), (2010, 32.6)]) == moved + '.'
+    assert card([(2000, 30.0)]) == moved + '.'

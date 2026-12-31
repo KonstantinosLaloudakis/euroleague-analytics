@@ -1,9 +1,12 @@
-/* How Players Age: the head tiles, curves, change bars and record lists of docs/data/aging.json (build_aging.py).
-   No DOM, and no finding worked out. Browser global PlayersAgeCore, after constants.js; also exported for Node. */
+/* How Players Age: the head tiles, charts, change bars, record lists and pictures of docs/data/aging.json (build_aging.py).
+   No DOM, and no finding worked out. Browser global PlayersAgeCore, after constants.js and how-the-game-changed-core.js
+   (and share-card.js for the pictures); also exported for Node. */
 (function () {
   'use strict';
 
-  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { seasonLabel, PLOTLY_THEME };
+  const node = typeof module !== 'undefined' && module.exports;
+  const K = node ? require('./constants.js') : { seasonLabel, PLOTLY_THEME, isFiba, FIRST_PBP_SEASON };
+  const G = node ? require('./how-the-game-changed-core.js') : window.GameChangedCore;
 
   const COLOR = '#a855f7';
   const BAND = 'rgba(168,85,247,0.2)';
@@ -70,6 +73,44 @@
     return { data: traces, layout, text: label + ' against age ' + PEAK + '. ' + said.join('; ') + '.' };
   }
 
+  /* ── Charts by season, and the list of all charts ── */
+
+  const PHONE_BOX = 296;   // the width of a chart on a phone
+  const TICK_ROOM = 64;    // pixels a season's name needs under a chart
+
+  /* GameChangedCore's ticks are made for fewer seasons than go back to FIBA's: on a narrow box every second one. */
+  function thinTicks(axis, width) {
+    if (width / axis.tickvals.length >= TICK_ROOM) return;
+    axis.tickvals = axis.tickvals.filter((_, i) => i % 2 === 0);
+    axis.ticktext = axis.tickvals;
+  }
+
+  /* A trend chart c of chartsOf(). width and height = its box in pixels. */
+  function trendSpec(data, c, { small, width, height }) {
+    const spec = G.chartSpec({ rows: c.rows, current: data.current }, { field: c.id, label: c.label, unit: c.unit },
+      { small, width, height });
+    thinTicks(spec.layout.xaxis, width || PHONE_BOX);
+    return spec;
+  }
+
+  /* The charts of each part. A trend chart is drawn from the rows that have its field, a curve from data.curves. */
+  function chartsOf(data) {
+    const trend = (field, label, unit) => {
+      const rows = data.rows.filter(r => r[field] !== undefined);
+      return rows.length ? { id: field, label, unit: unit || '', rows } : null;
+    };
+    const ten = data.rows.find(r => r.ten !== undefined);
+    const curve = (key, label) => ({ id: key, label, curve: true });
+    return {
+      older: [trend('avg', 'Average age, all clubs'), ten && trend('ten', 'Average age of the ' + data.ten.length
+        + ' clubs that played every season since ' + K.seasonLabel(ten.s))].filter(Boolean),
+      shares: [trend('u24', 'Minutes of players up to 24, %', '%'), trend('o30', 'Minutes of players 30 and over, %', '%')].filter(Boolean),
+      peak: [curve('min', 'Minutes a game, since ' + K.seasonLabel(data.first)),
+        curve('pts', 'Points per minute, % of the league’s, since ' + K.seasonLabel(data.first)),
+        curve('impact', 'Impact per 100 possessions, since ' + K.seasonLabel(K.FIRST_PBP_SEASON))],
+    };
+  }
+
   /* ── The changes from 27 to 33 ── */
 
   const signed = (v, digits = 0, suffix = '%') => {
@@ -86,6 +127,34 @@
     return rows.map(r => ({ label: kind === 'skills' ? SKILL_LABELS[r.k] || r.k : K.seasonLabel(r.from) + ' to ' + K.seasonLabel(r.to),
       text: minutes ? signed(r.v, 1, '') + ' ±' + r.e.toFixed(1) : signed(r.v) + ' ±' + Math.round(r.e),
       share: Math.abs(r.v) / most, gain: r.v > 0 }));
+  }
+
+  const SKILLS_LABEL = 'Change per minute from 27 to 33, against the league of each season';
+  /* The two groups of bars of the periods, each with its own scale. */
+  const ERA_GROUPS = [['eraMin', 'Change in minutes a game'], ['eras', 'Change in points per minute']];
+
+  /* ── Pictures ── */
+
+  /* The picture of each finding (share-card.js), by its key, with the charts and bars of the page. */
+  function cards(data) {
+    const share = node ? require('./share-card.js') : window.ShareCard;
+    const charts = key => chartsOf(data)[key];
+    const trends = key => () => ({ plots: charts(key).map(c => ({ label: c.label,
+      spec: (width, height) => trendSpec(data, c, { small: true, width, height }) })) });
+    /* "Age" under each of three curves would take their room: the labels say what they are set against. */
+    const curve = c => () => {
+      const spec = curveSpec(data, c.id, { small: true });
+      delete spec.layout.xaxis.title;
+      return spec;
+    };
+    const fiba = K.isFiba(data.first);
+    return share.findingCards('How Players Age', data.parts, [
+      ['older', fiba, trends('older')],
+      ['shares', fiba, trends('shares')],
+      ['peak', fiba, () => ({ plots: charts('peak').map(c => ({ label: c.label + ', against age ' + PEAK, spec: curve(c) })) })],
+      ['skills', fiba, () => ({ groups: [{ label: SKILLS_LABEL, rows: changeRows(data, 'skills') }] })],
+      ['eras', fiba, () => ({ groups: ERA_GROUPS.map(([kind, label]) => ({ label, rows: changeRows(data, kind) })) })],
+    ]);
   }
 
   /* ── Youngest and oldest ── */
@@ -122,7 +191,7 @@
     return s ? '?' + s : '';
   }
 
-  const api = { LISTS, headTiles, curveSpec, changeRows, listRows, ageText, parseQuery, query };
+  const api = { LISTS, SKILLS_LABEL, ERA_GROUPS, headTiles, curveSpec, trendSpec, chartsOf, changeRows, listRows, ageText, parseQuery, query, cards };
   if (typeof window !== 'undefined') window.PlayersAgeCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

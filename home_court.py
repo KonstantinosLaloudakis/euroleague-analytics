@@ -400,8 +400,13 @@ def quarters(info, games):
 
 # ── Findings ─────────────────────────────────────────────────────────────────
 
-def _part(title, text, note=None):
-    return {'title': title, 'text': text, 'note': note}
+def _part(title, text, note=None, card=None):
+    """`card` = the note of the finding's picture, where `note` is too long for two lines there or the picture needs
+    words that the page says beside its chart."""
+    return {'title': title, 'text': text, 'note': note, **({'card': card} if card else {})}
+
+
+LUCK = '± = how far luck could have moved the figure.'
 
 
 def _whole(v):
@@ -456,9 +461,11 @@ def _worth(payload):
             f"forfeited games and games abroad are left out, and so is {season_label(payload['no_crowds'])} from the "
             f"averages since {since}. Single seasons jump around by luck: a season's figure can be off by about "
             f'{_one(typical)} points.')
+    card = ('The line through a dot shows how far luck could have moved the figure. Group stages and regular seasons '
+            f"only; the average since {since} leaves out {season_label(payload['no_crowds'])}.")
     if not _above(new):
         return _part('Home and away', f"Since {since} home teams have won {_whole(new['win'])}% of their games. The "
-                     f"difference in points, {_signed(new['v'])} a game, is within the range of luck.", note)
+                     f"difference in points, {_signed(new['v'])} a game, is within the range of luck.", note, card)
     text = (f"Since {since} home teams have won {_whole(new['win'])}% of their games, by {_one(new['v'])} points a game "
             'on average.')
     if old:
@@ -466,7 +473,7 @@ def _worth(payload):
         if old['v'] - new['v'] > np.hypot(old['e'], new['e']):
             after = f', but since {since} it has stayed about the same' if _steady_since(payload, new) else ''
             text += f' That is a real fall{after}.'
-    return _part(f"Home is worth about {_whole(new['v'])} points", text, note)
+    return _part(f"Home is worth about {_whole(new['v'])} points", text, note, card)
 
 
 def _sources(payload):
@@ -475,15 +482,17 @@ def _sources(payload):
     if not new or any(x['v'] is None for x in three):
         return None
     two, threes, free = (x['v'] for x in three)
+    period = f"Since {season_label(new['from'])}, without {season_label(payload['no_crowds'])}"
     note = 'Home teams outscore the visitors in every quarter.' if s['quarters'] and all(q['v'] > 0 for q in s['quarters']) else None
     if not all(_above(x) for x in three):
         return _part('Where the points come from', 'Points a game more than the visitors: two-pointers '
-                     f'{_signed(two)}, threes {_signed(threes)}, free throws {_signed(free)}.', note)
+                     f'{_signed(two)}, threes {_signed(threes)}, free throws {_signed(free)}.', note, f'{period}. {LUCK}')
     text = (f"Of the {_one(new['v'])} points, about {_one(two)} come from two-pointers, {_one(threes)} from threes and "
             f'{_one(free)} from free throws.')
     if s['tov']['v'] < 0:
         text += f" Home teams also lose the ball {_one(s['tov']['v'])} times less a game."
-    return _part('Where the points come from', text, note)
+    card = f"{period}, home teams score {_one(new['v'])} points a game more than the visitors. {LUCK}"
+    return _part('Where the points come from', text, note, card)
 
 
 def _verdict(closed, around):
@@ -524,10 +533,10 @@ def _closed(payload):
     if not _above(closed):
         return _part('A year without crowds', start + f'Home teams won {a}%, against {b}% in the seasons around it. The '
                      f"difference in points between home and away, {_signed(closed['v'])}, is within the range of luck. "
-                     + _verdict(closed, around))
+                     + _verdict(closed, around), card=LUCK)
     text = start + (f"Home teams won {'only ' if a < b else ''}{a}%, against {b}% in the seasons around it, but they "
                     f"were still {_one(closed['v'])} points better than away.")
-    return _part('A year without crowds: home still counted', f'{text} {_verdict(closed, around)}')
+    return _part('A year without crowds: home still counted', f'{text} {_verdict(closed, around)}', card=LUCK)
 
 
 def _crowds(payload):
@@ -543,16 +552,20 @@ def _crowds(payload):
             f"{_whole(big)}% in front of their largest{', because the best visitors fill the arena' if fills else ''}.")
     side = 'worse' if double['v'] < 0 else 'better'
     does = f"with twice its usual crowd a club does {_one(double['v'])} points {side}"
+    period = (f"Since {season_label(FIRST_BOX_SEASON)}, without {season_label(payload['no_crowds'])} and "
+              f"{season_label(payload['no_crowds'] + 1)}.")
+    against = f'{period} Points a game against the usual crowd, allowing for the opponent. '
     if not _within(double):
         return _part('Crowds and the home edge', f'{text} After allowing for the opponent, {does}, more than luck '
-                     'explains.', counted + 'A head count does not measure noise.')
+                     'explains.', counted + 'A head count does not measure noise.', against + LUCK)
     nothing = ' nothing is left of that' if fills else ''       # only a gap in that direction can vanish
     text += (f' After allowing for the opponent{nothing}: {does}, and luck could have moved that figure by '
              f"{_one(double['e'])} points either way.")
     points = max(_whole(double['e']), 1)
     size = 'a point' if points == 1 else f'{points} points'
-    return _part('Bigger crowds, no bigger edge', text, counted + 'This is no proof that crowds change nothing: an effect '
-                 f'of about {size} could hide in the range, and a head count does not measure noise.')
+    return _part('Bigger crowds, no bigger edge', text, f'{counted}This is no proof that crowds change nothing: an effect '
+                 f'of about {size} could hide in the range, and a head count does not measure noise.',
+                 f'{against}± = luck. An effect of about {size} could still hide in the range.')
 
 
 def _abroad(payload):
@@ -566,9 +579,12 @@ def _abroad(payload):
              else ', more than luck explains.')
     records = "the league's and FIBA's" if payload['first'] < FIRST_BOX_SEASON else "the league's"
     older = any(r['s'] < ABROAD_SINCE for r in a['rows'])
-    unsure = '; for some of the older games we found no second source' if older else ''
-    return _part('Home games far from home', text, f"The edge comes from the group-stage games ({a['rs']} of the "
-                 f"{a['n']}). Where they were played is from {records} records{unsure}.")
+    unsure = 'for some of the older games we found no second source'
+    edge = f"The edge comes from the group-stage games ({a['rs']} of the {a['n']})."
+    order = f"Since {season_label(payload['first'])}, by the season of each club's first game abroad."
+    return _part('Home games far from home', text,
+                 f"{edge} Where they were played is from {records} records{'; ' + unsure if older else ''}.",
+                 f'{order} {edge}' + (f' {unsure[0].upper()}{unsure[1:]}.' if older else ''))
 
 
 def _sides(rows, out):
@@ -600,9 +616,11 @@ def _clubs(payload):
         text = f'{start}{count} {further}: {_sides(rows, out)}. With so many clubs, luck alone would give about {chance}.'
     else:
         text = f'{start}{beyond} are {further}; luck alone would give about {chance}.'
+    card = f'In alphabetical order. Points a game that home is worth more or less to a club than to the league. {LUCK}'
     if beyond > 0.05 * n + 1:
-        return _part('Home edge by club', text, 'In alphabetical order.')
-    return _part('No fortress we can prove', text, 'In alphabetical order, because a ranking would mostly rank luck.')
+        return _part('Home edge by club', text, 'In alphabetical order.', card)
+    return _part('No fortress we can prove', text, 'In alphabetical order, because a ranking would mostly rank luck.',
+                 card)
 
 
 def _attendance(payload):
@@ -613,9 +631,10 @@ def _attendance(payload):
     text = (f"The average crowd went from {first['crowd']:,} in {season_label(first['s'])} to {last['crowd']:,} in "
             f"{season_label(last['s'])}. The largest was {top['crowd']:,}: {team_name(top['c'])} against "
             f"{team_name(top['o'])} on {_day(top['dt'])}.")
+    reported = 'Crowds as reported by the clubs and the league; many before 2009 are estimates'
+    unknown = 'Games with an unknown crowd are left out.'
     return _part('Crowds have grown' if last['crowd'] > first['crowd'] else 'Attendance', text,
-                 'Crowds as reported by the clubs and the league; many before 2009 are estimates, and some are above the '
-                 'arena’s listed capacity. Games with an unknown crowd are left out.')
+                 f'{reported}, and some are above the arena’s listed capacity. {unknown}', f'{reported}. {unknown}')
 
 
 def findings(payload):

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { json } = require('./page-harness.js');
-const { seasonLabel } = require('../../docs/constants.js');
+const { seasonLabel, TEAM_NAMES } = require('../../docs/constants.js');
 const H = require('../../docs/home-court-core.js');
 
 const data = () => json('home_court.json');
@@ -159,4 +159,103 @@ test('the clubs keep the order of the file, every range inside the scale', () =>
   assert.equal(rows[up].text, '+' + H.rangeText(d.clubs[up].v, d.clubs[up].e));
   const down = d.clubs.findIndex(c => c.v < -1);
   assert.equal(rows[down].text, H.rangeText(d.clubs[down].v, d.clubs[down].e));
+});
+
+/* ── The pictures ── */
+
+const KEYS = ['worth', 'sources', 'closed', 'crowds', 'abroad', 'clubs', 'attendance'];
+const groupsOf = card => card.groups.map(g => [g.label, g.rows.length]);
+
+test('a card a finding, in the page\'s words, with the short note where there is one', () => {
+  const d = data(), found = H.cards(d);
+  assert.deepEqual(Object.keys(found), KEYS);
+  for (const key of KEYS) {
+    const card = found[key], part = d.parts[key];
+    const note = (key === 'closed' ? 'The scale starts at 0. ' : '') + (part.card || part.note);
+    assert.deepEqual([card.page, card.title, card.text, card.note], ['Home Court', part.title, part.text, note], key);
+  }
+  assert.deepEqual(KEYS.filter(k => found[k].plots), ['worth', 'attendance']);
+});
+
+test('FIBA is a source of the charts by season, the abroad games and the clubs, never of the figures since 2000-01', () => {
+  const d = data();
+  const fiba = found => KEYS.filter(k => found[k].fiba);
+  assert.deepEqual(fiba(H.cards(d)), ['worth', 'abroad', 'clubs', 'attendance']);
+  d.first = 2000;
+  d.abroad.rows = d.abroad.rows.filter(r => r.s >= 2000);
+  assert.deepEqual(fiba(H.cards(d)), []);
+});
+
+test('the pictures of the charts by season are the page\'s charts', () => {
+  const d = data(), found = H.cards(d);
+  for (const [key, spec, label] of [['worth', H.edgeSpec, 'Points a game more than the visitors, by season'],
+    ['attendance', H.crowdSpec, 'Average crowd by season. A gap = not known.']]) {
+    assert.deepEqual(found[key].plots.map(p => p.label), [label]);
+    assert.deepEqual(found[key].plots[0].spec(540, 400), spec(d, { width: 540 }));
+  }
+});
+
+test('the pictures of the sources and of the season without crowds: two groups of rows', () => {
+  const d = data(), found = H.cards(d);
+  assert.deepEqual(found.sources.groups, [{ label: 'Points a game more than the visitors', rows: H.sourceRows(d).points },
+    { label: 'By quarter', rows: H.sourceRows(d).quarters }]);
+  assert.deepEqual(found.closed.groups, H.closedRows(d).map(p => ({ label: p.label, rows: p.rows })));
+  assert.deepEqual(found.closed.groups.map(g => g.label), ['Home wins', 'Points a game']);
+  d.sources.quarters = [];
+  assert.deepEqual(groupsOf(H.cards(d).sources), [['Points a game more than the visitors', 3]]);
+});
+
+test('the picture of the crowds: only the comparison that allows for the opponent', () => {
+  const d = data(), before = H.groupRows(d), rows = H.cards(d).crowds.groups[0].rows;
+  assert.equal(H.cards(d).crowds.groups.length, 1);
+  assert.deepEqual(rows.map(r => r.label), ['Under 70%', '70 to 90%', '90 to 110%', '110 to 130%', '130% and more']
+    .map(range => range + ' of the usual crowd'));
+  assert.deepEqual(rows.map(r => r.text), before.map(r => r.edgeText));
+  assert.deepEqual(rows.map(r => [r.dot, r.from, r.to, r.zero]), before.map(r => [r.dot, r.from, r.to, r.zero]));
+  assert.ok(rows.every(r => r.share === undefined && r.sub === undefined));
+  assert.deepEqual(H.groupRows(d), before);   // the page's own rows are as they were
+});
+
+test('the picture of the games abroad: a row a club, in the order of its first season', () => {
+  const d = data();
+  d.abroad.rows = [{ c: 'TEL', s: 2023, n: 19, w: 14, city: 'Belgrade' }, { c: 'CIB', s: 1991, n: 1, w: 0, city: 'Puerto Real' },
+    { c: 'TEL', s: 2002, n: 2, w: 1, city: 'Treviso' }, { c: 'TEL', s: 2024, n: 17, w: 9, city: 'Belgrade' }];
+  const card = H.cards(d).abroad;
+  assert.deepEqual(card.groups, [{ rows: [
+    { label: 'Cibona Zagreb', sub: 'Puerto Real', text: '1 game, 0 won' },
+    { label: 'Maccabi Tel Aviv', sub: 'Treviso, Belgrade', text: '38 games, 24 won' }] }]);
+  assert.equal(card.fiba, true);
+  d.abroad.rows = d.abroad.rows.filter(r => r.s >= 2000);
+  assert.equal(H.cards(d).abroad.fiba, false);
+});
+
+test('the picture of the clubs: every club by name, named in full', () => {
+  const d = data(), before = H.clubRows(d), rows = H.cards(d).clubs.groups[0].rows;
+  assert.deepEqual(rows.map(r => r.code), d.clubs.map(c => c.c));
+  assert.deepEqual(rows.map(r => r.label), d.clubs.map(c => TEAM_NAMES[c.c]));
+  assert.ok(rows.every((r, i) => r.text === before[i].text && r.dot === before[i].dot));
+  assert.ok(before.every(r => r.label === undefined));
+});
+
+test('a finding that is missing has no picture', () => {
+  const d = data();
+  for (const key of KEYS) d.parts[key] = null;
+  d.spans = {};
+  d.crowds = null;
+  assert.deepEqual(H.cards(d), {});
+});
+
+test('the picture of the season without crowds says where its scales start, when both start at 0', () => {
+  const d = data();
+  assert.ok(H.closedRows(d).every(p => p.fromZero));
+  assert.equal(H.cards(d).closed.note, 'The scale starts at 0. ' + d.parts.closed.card);
+  d.spans.closed.v = 0.5;   // its range reaches below 0
+  assert.equal(H.cards(d).closed.note, d.parts.closed.card);
+});
+
+test('a file without its games abroad has the other pictures', t => {
+  t.mock.method(console, 'error', () => {});
+  const d = data();
+  delete d.abroad;
+  assert.deepEqual(Object.keys(H.cards(d)), KEYS.filter(k => k !== 'abroad'));
 });

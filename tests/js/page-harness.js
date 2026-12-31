@@ -13,7 +13,7 @@ function element() {
   const el = {
     innerHTML: '', textContent: '', hidden: false, dataset: {}, clientWidth: 0, attrs: {}, listeners: {},
     style: { setProperty(k, v) { el.style[k] = v; } },
-    setAttribute(k, v) { el.attrs[k] = v; }, removeAttribute(k) { delete el.attrs[k]; },
+    setAttribute(k, v) { el.attrs[k] = v; }, removeAttribute(k) { delete el.attrs[k]; }, getAttribute: k => (k in el.attrs ? el.attrs[k] : null),
     appendChild(child) { (el.appended || (el.appended = [])).push(child); return child; },
     addEventListener(t, fn) { (el.listeners[t] || (el.listeners[t] = [])).push(fn); },
     classList: {

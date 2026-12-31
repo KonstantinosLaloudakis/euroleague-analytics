@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { json } = require('./page-harness.js');
 const A = require('../../docs/how-players-age-core.js');
+const GameChanged = require('../../docs/how-the-game-changed-core.js');
 
 const data = () => json('aging.json');
 
@@ -108,4 +109,69 @@ test('list rows', () => {
   assert.equal(A.listRows(d, 'play', 'young')[0].current, true);
   d.lists.play = { young: [], old: [] };
   assert.deepEqual(A.listRows(d, 'play', 'old'), []);
+});
+
+/* ── The pictures ── */
+
+const words = (card, part) => assert.deepEqual([card.page, card.title, card.text, card.note],
+  ['How Players Age', part.title, part.text, part.card || part.note]);
+const labels = card => card.plots.map(p => p.label);
+
+test('the charts of the page: two trends, two shares, three curves', () => {
+  const d = data(), charts = A.chartsOf(d);
+  assert.deepEqual(Object.keys(charts), ['older', 'shares', 'peak']);
+  assert.deepEqual(charts.older.map(c => c.id), ['avg', 'ten']);
+  assert.deepEqual(charts.shares.map(c => c.id), ['u24', 'o30']);
+  assert.deepEqual(charts.peak.map(c => [c.id, c.curve]), [['min', true], ['pts', true], ['impact', true]]);
+});
+
+test('a narrow box has every second tick of a trend chart, a wide one all of them', () => {
+  const d = data(), c = A.chartsOf(d).older[0];
+  const ticks = width => A.trendSpec(d, c, { small: false, width, height: 240 }).layout.xaxis.tickvals.length;
+  const all = GameChanged.chartSpec({ rows: c.rows, current: d.current }, { field: c.id, label: c.label, unit: c.unit },
+    { width: 296, height: 240 }).layout.xaxis.tickvals.length;
+  assert.equal(ticks(296), Math.ceil(all / 2));
+  assert.equal(ticks(1102), all);
+});
+
+test('the pictures: a card a finding, in the page\'s words', () => {
+  const d = data(), found = A.cards(d);
+  assert.deepEqual(Object.keys(found), ['older', 'shares', 'peak', 'skills', 'eras']);
+  for (const [key, card] of Object.entries(found)) {
+    words(card, d.parts[key]);
+    assert.equal(card.fiba, true, key);
+  }
+  assert.ok(Object.values(A.cards({ ...d, first: 2000 })).every(c => !c.fiba));
+});
+
+test('the pictures of the trends and the curves are the page\'s charts', () => {
+  const d = data(), found = A.cards(d), charts = A.chartsOf(d);
+  for (const key of ['older', 'shares']) {
+    assert.deepEqual(labels(found[key]), charts[key].map(c => c.label));
+    found[key].plots.forEach((plot, i) => assert.deepEqual(plot.spec(540, 300),
+      A.trendSpec(d, charts[key][i], { small: true, width: 540, height: 300 })));
+  }
+  assert.deepEqual(labels(found.peak), charts.peak.map(c => c.label + ', against age 27'));
+  found.peak.plots.forEach((plot, i) => {
+    const page = A.curveSpec(d, charts.peak[i].id, { small: true }), drawn = plot.spec(540, 200);
+    assert.equal(drawn.layout.xaxis.title, undefined);
+    delete page.layout.xaxis.title;
+    assert.deepEqual(drawn, page);
+  });
+});
+
+test('the pictures of the changes: one group of skills, two of periods', () => {
+  const d = data(), found = A.cards(d);
+  assert.deepEqual(found.skills.groups, [{ label: 'Change per minute from 27 to 33, against the league of each season',
+    rows: A.changeRows(d, 'skills') }]);
+  assert.deepEqual(found.eras.groups, [{ label: 'Change in minutes a game', rows: A.changeRows(d, 'eraMin') },
+    { label: 'Change in points per minute', rows: A.changeRows(d, 'eras') }]);
+});
+
+test('a finding that is missing or has nothing to draw has no picture', () => {
+  const d = data();
+  d.parts.eras = null;
+  d.eras = [];
+  d.skills = [];
+  assert.deepEqual(Object.keys(A.cards(d)), ['older', 'shares', 'peak']);
 });

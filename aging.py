@@ -290,6 +290,13 @@ def best_by_age(pg):
 
 # ── Findings ─────────────────────────────────────────────────────────────────
 
+# the notes of the findings' pictures
+BETTER_YEARS = ('The falls look steeper than they are: players who have just had a good year are more likely to get '
+                'another season.')
+BAND_CARD = f'{BETTER_YEARS} The band is the range that luck alone gives.'
+CHANGE_CARD = f'± = the range that luck alone gives. {BETTER_YEARS}'
+
+
 def _whole(v):
     return int(abs(v) + 0.5)
 
@@ -302,8 +309,10 @@ def _joined(items, word='and'):
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} {word} {items[-1]}"
 
 
-def _part(title, text, note=None):
-    return {'title': title, 'text': text, 'note': note}
+def _part(title, text, note=None, card=None):
+    """`card` = the note of the finding's picture, where `note` is too long for two lines there or the picture needs
+    words that the page says beside its chart."""
+    return {'title': title, 'text': text, 'note': note, **({'card': card} if card else {})}
 
 
 def _older(first, last, rows, clubs):
@@ -344,9 +353,9 @@ def _peak(payload):
     if best:
         text = ('At these ages a player loses less than a minute a game, 5% of his points per minute and half a point of impact '
                 f"against age {PEAK}. At 31 he plays {less(31, ' minutes')} than at {PEAK}; at 35, {less(35, '')}.")
-        return _part(f'The best years are about {best[0]} to {best[1]}', text, note)
+        return _part(f'The best years are about {best[0]} to {best[1]}', text, note, BAND_CARD)
     text = f"Against age {PEAK}, a player plays {less(31, ' minutes')} at 31 and {less(35, ' minutes')} at 35."
-    return _part('How players change with age', text, note)
+    return _part('How players change with age', text, note, BAND_CARD)
 
 
 def _skills(skills):
@@ -362,7 +371,7 @@ def _skills(skills):
         text = f'From 27 to 33 the change per minute is: {listed}.'
         if not clear(max(skills, key=lambda s: abs(s['v']))):
             text += ' The largest of these changes is within the range that luck alone gives.'
-        return _part('From 27 to 33', text)
+        return _part('From 27 to 33', text, card=CHANGE_CARD)
     text = f"From 27 to 33 a player loses {_whole(first['v'])}% of his {name(first)}"
     unclear = [f'his {name(s)}' for s in (second, last) if not clear(s)]
     if clear(second):
@@ -376,7 +385,7 @@ def _skills(skills):
         text += f", but only {_whole(last['v'])}% of his {name(last)}."
     else:
         text += f", but gains {_whole(last['v'])}% in {name(last)}."
-    return _part('What fades most', text)
+    return _part('What fades most', text, card=CHANGE_CARD)
 
 
 def _moved(v):
@@ -418,7 +427,7 @@ def _eras(periods):
     if minutes and not points and x < y < 0 and shown(-y):
         text = (f'From 27 to 33 a player lost {shown(-x)} minutes a game in the seasons {_seasons(a)}, and {shown(-y)} '
                 f'in {_seasons(c)}. Points per minute {said}: the ranges are too wide to say whether that changed.')
-        return _part('Older players keep more of their minutes', text)
+        return _part('Older players keep more of their minutes', text, card=CHANGE_CARD)
     first, second = _moved_minutes(x), _moved_minutes(y)
     if first == second == 'did not change':
         lost = f'did not change in the seasons {_seasons(a)} or in {_seasons(c)}'
@@ -433,11 +442,12 @@ def _eras(periods):
     elif not (minutes and points):
         unclear = 'points per minute' if minutes else 'minutes a game'
         text += f' For {unclear}, the ranges are too wide to say whether it changed from one period to the other.'
-    return _part('From 27 to 33, then and now', text)
+    return _part('From 27 to 33, then and now', text, card=CHANGE_CARD)
 
 
 def findings(payload):
-    """{'lede', 'parts': {key: {'title', 'text', 'note'}}} from the finished seasons of the payload.
+    """{'lede', 'parts': {key: {'title', 'text', 'note'} and, where the picture needs its own note, 'card'}} from the
+    finished seasons of the payload.
 
     When what a part's title says does not hold, a neutral title (and text, where the text says it too) takes its
     place."""

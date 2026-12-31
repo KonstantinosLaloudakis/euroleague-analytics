@@ -1,9 +1,11 @@
-/* Home Court: the head tiles, rows and chart specs of docs/data/home_court.json (build_home_court.py).
-   No DOM, and no finding worked out. Browser global HomeCourtCore, after constants.js; also exported for Node. */
+/* Home Court: the head tiles, rows, chart specs and pictures of docs/data/home_court.json (build_home_court.py).
+   No DOM, and no finding worked out. Browser global HomeCourtCore, after constants.js (and share-card.js for the
+   pictures); also exported for Node. */
 (function () {
   'use strict';
 
-  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js') : { seasonLabel, PLOTLY_THEME };
+  const K = typeof module !== 'undefined' && module.exports ? require('./constants.js')
+    : { seasonLabel, PLOTLY_THEME, isFiba, TEAM_NAMES };
 
   const COLOR = '#a855f7';
   const TEXT = '#f0f0f5';
@@ -13,6 +15,11 @@
   const NOT_KNOWN = 'not known';
   const NO_SPECTATORS = 'mostly without spectators';
   const TICK_ROOM = 64;   // pixels a season's name needs under a chart
+  /* What the page and the pictures call their charts and groups of rows. */
+  const EDGE_LABEL = 'Points a game more than the visitors, by season';
+  const CROWD_LABEL = 'Average crowd by season. A gap = not known.';
+  const SOURCE_LABELS = { points: 'Points a game more than the visitors', quarters: 'By quarter' };
+  const FROM_ZERO = 'The scale starts at 0.';
 
   /* ── Numbers: the file has more decimals than are shown, so each is rounded once, here ── */
 
@@ -189,7 +196,50 @@
     return data.clubs.map(c => Object.assign({ code: c.c, n: c.n, text: againstText(c.v, c.e) }, place(c.v, c.e, -most, most)));
   }
 
-  const api = { rangeText, winText, crowdText, headTiles, edgeSpec, crowdSpec, sourceRows, closedRows, groupRows, clubRows };
+  /* ── Pictures ── */
+
+  /* One row a club that played at home games abroad, in the order of its first season. */
+  function abroadRows(data) {
+    const clubs = new Map();
+    for (const r of data.abroad.rows.slice().sort((a, b) => a.s - b.s)) {
+      if (!clubs.has(r.c)) clubs.set(r.c, { n: 0, w: 0, cities: new Set() });
+      const club = clubs.get(r.c);
+      club.n += r.n;
+      club.w += r.w;
+      club.cities.add(r.city);
+    }
+    return [...clubs].map(([code, c]) => ({ label: K.TEAM_NAMES[code] || code, sub: [...c.cities].join(', '),
+      text: c.n + (c.n === 1 ? ' game, ' : ' games, ') + c.w + ' won' }));
+  }
+
+  /* The picture of each finding (share-card.js), by its key. The figures that start with the box scores are the league's
+     alone, whatever the first season of the file. */
+  function cards(data) {
+    const share = typeof module !== 'undefined' && module.exports ? require('./share-card.js') : window.ShareCard;
+    const chart = (label, spec) => () => ({ plots: [{ label, spec: width => spec(data, { width }) }] });
+    const fiba = K.isFiba(data.first);
+    return share.findingCards('Home Court', data.parts, [
+      ['worth', fiba, chart(EDGE_LABEL, edgeSpec)],
+      ['sources', false, () => {
+        const rows = sourceRows(data);
+        return { groups: ['points', 'quarters'].map(key => ({ label: SOURCE_LABELS[key], rows: rows[key] })) };
+      }],
+      ['closed', false, () => {
+        const pairs = closedRows(data);
+        return { lead: pairs.every(p => p.fromZero) ? FROM_ZERO : '', groups: pairs.map(p => ({ label: p.label, rows: p.rows })) };
+      }],
+      /* only the comparison that allows for the opponent: home wins alone would mislead without the page beside them */
+      ['crowds', false, () => ({ groups: [{ rows: groupRows(data).map(g => Object.assign({}, g,
+        { label: g.label + ' of the usual crowd', text: g.edgeText })) }] })],
+      ['abroad', ((data.abroad || {}).rows || []).some(r => K.isFiba(r.s)), () => ({ groups: [{ rows: abroadRows(data) }] })],
+      ['clubs', fiba, () => ({ groups: [{ rows: clubRows(data).map(r => Object.assign({}, r,
+        { label: K.TEAM_NAMES[r.code] || r.code })) }] })],
+      ['attendance', fiba, chart(CROWD_LABEL, crowdSpec)],
+    ]);
+  }
+
+  const api = { EDGE_LABEL, CROWD_LABEL, SOURCE_LABELS, FROM_ZERO, rangeText, winText, crowdText, headTiles, edgeSpec, crowdSpec,
+    sourceRows, closedRows, groupRows, clubRows, cards };
   if (typeof window !== 'undefined') window.HomeCourtCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();

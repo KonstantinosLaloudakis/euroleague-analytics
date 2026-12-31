@@ -1,4 +1,6 @@
+import json
 from datetime import date, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -266,6 +268,12 @@ STEEPER = ('Players who have just had a good year are more likely to get another
            'works).')
 
 
+LUCK_AND_FALLS = ('± = the range that luck alone gives. The falls look steeper than they are: players who have just had '
+                  'a good year are more likely to get another season.')
+BAND_AND_FALLS = ('The falls look steeper than they are: players who have just had a good year are more likely to get '
+                  'another season. The band is the range that luck alone gives.')
+
+
 def payload():
     first = {'s': 1991, 'avg': 26.70, 'u24': 40.9, 'mid': 35.0, 'o30': 24.1, 'n35': 5, 'ch': []}
     mid = {**first, 's': 2007, 'ten': 27.43}
@@ -309,10 +317,10 @@ def test_the_findings():
     assert p['peak']['note'] == (
         'These changes compare only players with at least 200 minutes in two seasons in a row. Players who did not reach '
         '200 minutes again the next season scored 6% less per minute than those who did. ' + STEEPER)
-    assert p['skills'] == {'title': 'What fades most', 'note': None, 'text': (
+    assert p['skills'] == {'title': 'What fades most', 'note': None, 'card': LUCK_AND_FALLS, 'text': (
         'From 27 to 33 a player loses 31% of his blocks and 24% of his free throws tried per minute, but there is no '
         'clear change in his threes tried.')}
-    assert p['eras'] == {'title': 'Older players keep more of their minutes', 'note': None, 'text': (
+    assert p['eras'] == {'title': 'Older players keep more of their minutes', 'note': None, 'card': LUCK_AND_FALLS, 'text': (
         'From 27 to 33 a player lost 7.6 minutes a game in the seasons 1991-92 to 2003-04, and 3.4 in 2015-16 to '
         '2025-26. Points per minute fell by 22% and by 19%: the ranges are too wide to say whether that changed.')}
 
@@ -415,7 +423,7 @@ def test_a_difference_is_clear_beyond_both_ranges_together():
 
 def test_periods_where_the_fall_in_minutes_grew():
     e = periods_said([(-3.4, 1.0), (-7.6, 1.0)], POINTS_SAME)
-    assert e == {'title': THEN_NOW, 'note': None, 'text': (
+    assert e == {'title': THEN_NOW, 'note': None, 'card': LUCK_AND_FALLS, 'text': (
         'From 27 to 33, minutes a game fell by 3.4 in the seasons 1991-92 to 2003-04, and by 7.6 in 2015-16 to '
         '2025-26. In the same two periods points per minute fell by 22% and by 19%. For points per minute, the ranges '
         'are too wide to say whether it changed from one period to the other.')}
@@ -471,3 +479,26 @@ def test_the_season_being_played_is_in_no_sentence():
     d['rows'] = d['rows'][:-1]
     d['current'] = None
     assert aging.findings(d) == before
+
+
+def test_the_short_notes_of_the_pictures():
+    p = parts(payload())
+    assert {k: x.get('card') for k, x in p.items()} == {
+        'older': None, 'shares': None, 'peak': BAND_AND_FALLS, 'skills': LUCK_AND_FALLS, 'eras': LUCK_AND_FALLS}
+    assert ['card' in x for x in p.values()] == [False, False, True, True, True]
+    assert all(len(x.get('card') or x['note'] or '') <= 185 for x in p.values())
+
+
+def test_the_neutral_findings_have_their_notes_too():
+    d = payload()
+    d['best'] = None
+    d['skills'][0]['e'] = 40.0
+    p = parts(d)
+    assert (p['peak']['card'], p['skills']['card']) == (BAND_AND_FALLS, LUCK_AND_FALLS)
+
+
+def test_every_note_of_the_published_file_fits_two_lines_of_a_picture():
+    found = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'data' / 'aging.json').read_text(encoding='utf-8'))
+    for key, p in found['parts'].items():
+        if p:
+            assert len(p.get('card') or p['note'] or '') <= 185, key

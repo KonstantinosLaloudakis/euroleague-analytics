@@ -286,5 +286,6 @@ def test_the_committed_file_is_that_of_the_data(real, committed):
     found = aging.findings(committed)
     assert (committed['lede'], committed['parts']) == (found['lede'], found['parts'])
     assert committed['first'] == fresh['first'] and committed['ages'] == list(range(20, 37))
-    assert committed['current'] in (None, NOW) and committed['rows'][-1]['s'] <= NOW
+    # the season before: after a rollover, until the file is rebuilt
+    assert committed['current'] in (None, NOW - 1, NOW) and committed['rows'][-1]['s'] <= NOW
     assert all(('ten' in r) == (r['s'] >= FIRST_SEASON) for r in committed['rows'])

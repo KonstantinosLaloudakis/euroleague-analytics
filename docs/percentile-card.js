@@ -1,10 +1,13 @@
 /* Percentile card: turns a per-season percentile file (data/percentiles/{S}.json) into card HTML,
    a two-player Compare view and a downloadable 1200x1350 canvas image.
-   Defines one browser global, PercentileCard; also exported for Node (deps are passed in there).
+   Defines one browser global, PercentileCard; also exported for Node (deps are passed in there). Load share-card.js first.
    deps = { heat: HeatShade, names: PlayerNames, logo: (code, size) => html }. */
 
 (function () {
   'use strict';
+
+  const Share = typeof window !== 'undefined' && window.ShareCard ? window.ShareCard : require('./share-card.js');
+  const { roundRect } = Share;
 
   const LABELS = {
     min: 'Minutes', pts: 'Points', reb: 'Rebounds', ast: 'Assists', stl: 'Steals', blk: 'Blocks',
@@ -167,16 +170,6 @@
 
   const purple = pct => 'rgba(168,85,247,' + ((Math.max(0, Math.min(100, pct)) / 100) * 0.6).toFixed(3) + ')';
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
   function surnameOf(name) {
     const g = typeof window !== 'undefined' ? window : {};
     return g.PlayerNames ? g.PlayerNames.surname(name) : String(name).split(',')[0];
@@ -208,7 +201,7 @@
       const x = 60 + i * 600;
       let tx = x;
       if (logos[i]) {
-        try { ctx.drawImage(logos[i], x, 56, 84, 84); tx = x + 104; } catch (e) { /* skip logo */ }
+        try { Share.drawLogo(ctx, logos[i], m.team, x, 56, 84); tx = x + 104; } catch (e) { /* skip logo */ }
       }
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = pair ? colors[i] : TEXT;
@@ -296,29 +289,7 @@
     ctx.textAlign = 'left';
   }
 
-  // Loads logos/{CODE}.png for the canvas; resolves null when missing.
-  function loadLogo(code) {
-    return new Promise(resolve => {
-      if (window.TeamLogos && !window.TeamLogos.has(code)) return resolve(null);
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = 'logos/' + encodeURIComponent(code) + '.png';
-    });
-  }
-
-  function download(canvas, name) {
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, 'image/png');
-  }
-
-  const api = { model, formatValue, pairColors, fileName, cardHtml, compareHtml, unavailableHtml, drawImage, download, loadLogo };
+  const api = { model, formatValue, pairColors, fileName, cardHtml, compareHtml, unavailableHtml, drawImage, download: Share.download, loadLogo: Share.loadLogo };
   if (typeof window !== 'undefined') window.PercentileCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -47,3 +47,21 @@ def test_projection_card_loads_its_core_first_and_sits_before_impact():
     assert s.index("projections-core.js") < s.index("player.js")
     assert JS.index('id="pct-card"') < JS.index('id="projection-card"') < JS.index('id="impact-card"')
     assert "#projection-card[hidden]" in HTML
+
+
+def test_career_image_button_is_the_last_thing_in_the_hero():
+    s = _srcs()
+    assert s.index("constants.js") < s.index("share-card.js") < s.index("player.js")
+    hero = JS[JS.index("function renderHero"):JS.index("function renderChart")]
+    assert re.search(r"ShareCard\.buttonHtml\('hero-card-image'.*\}\s*</div>`;\s*}", hero, re.S)
+    assert hero.index("ShareCard.buttonHtml") > hero.index('class="hero-card-stats"')
+    assert ".hero-card > .share-btn" in HTML
+
+
+def test_career_image_waits_for_the_honours_and_is_named_for_the_player():
+    wiring = JS[JS.index("function setupCareerImage"):JS.index("function renderChart")]
+    assert "ShareCard.wire(" in wiring
+    assert "Honours.ready" in wiring and "ShareCard.updatedDay()" in wiring
+    assert "ShareCard.fileName(PlayerNames.surname(player.name), 'career')" in wiring
+    assert "setupCareerImage(player, code)" in JS
+    assert "player.code" not in wiring   # a career file has none

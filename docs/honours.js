@@ -12,6 +12,13 @@
   const INDEX_URL = 'data/awards/index.json';
   const LABELS = new Map(A.AWARDS);
 
+  /* What an entry of player() or coach() says: its name with the count, and each season as text. For the chips and for the picture
+     of a career (share-card.js). */
+  const words = h => ({
+    label: (h.seasons.length > 1 ? h.seasons.length + '\u00d7 ' : '') + h.label,
+    seasons: h.seasons.map(s => K.seasonName(s, h.comps && h.comps[s]) + (h.one.includes(s) ? ' (one source)' : '')),
+  });
+
   function createHonours(index) {
     const data = index && Array.isArray(index.rows) ? index : {};   // a file without its winners counts as no file
     const rows = (data.rows || []).map(r => ({
@@ -48,12 +55,14 @@
       ? 'Awards since ' + C.season(data.first) + ', titles since ' + C.season(data.numbers_from) : '');
 
     /* The list items of an entry's chips: "MVP 2010-11", "5× Best Defender" with the seasons in small text. */
-    const chips = list => list.map(h => '<li><a class="hon-chip" href="' + h.url + '"><b>' + (h.seasons.length > 1 ? h.seasons.length + '\u00d7 ' : '')
-      + h.label + '</b> <small>' + h.seasons.map(s => '<span>' + K.seasonName(s, h.comps && h.comps[s]) + (h.one.includes(s) ? ' (one source)' : '') + '</span>').join(', ')
-      + '</small></a></li>').join('');
+    const chips = list => list.map(h => {
+      const said = words(h);
+      return '<li><a class="hon-chip" href="' + h.url + '"><b>' + said.label + '</b> <small>'
+        + said.seasons.map(s => '<span>' + s + '</span>').join(', ') + '</small></a></li>';
+    }).join('');
 
     return {
-      player, chips, early,
+      player, chips, words, early,
       coach: code => held(code, true),
       club: code => rows.filter(r => r.club === code),                                       // newest season first
       clubSeason: (code, season) => rows.filter(r => r.club === code && r.season === season),
@@ -76,5 +85,5 @@
     };
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { createHonours };
+  if (typeof module === 'object' && module.exports) module.exports = { createHonours, words };
 })();

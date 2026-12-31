@@ -7,6 +7,11 @@
   <title>Player Careers — EuroLeague Analytics</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="description" content="EuroLeague player career statistics">
+  <meta property="og:title" content="Player Careers — EuroLeague Analytics">
+  <meta property="og:description" content="Seasons, games, records and awards of every EuroLeague player since 1991-92.">
+  <meta property="og:image" content="https://konstantinoslaloudakis.github.io/euroleague-analytics/og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
@@ -37,6 +42,7 @@
       .hero-card .hero-honours, .hero-honours:not([hidden]) ~ :is(p, a) { margin-left: -108px; }   /* avatar + gap; the links below line up with them */
     }
     .hero-honours { margin-top: 12px; }
+    .hero-card > .share-btn { grid-column: 1 / -1; justify-self: start; }
     #moves-card { margin-top: 20px; }
     #moves-card[hidden] { display: none; }
     #moves-card .card-title { margin-top: 0; }
@@ -348,6 +354,7 @@
   <script src="shotquality-core.js"></script>
   <script src="error-state.js"></script>
   <script src="heat-shade.js"></script>
+  <script src="share-card.js"></script>
   <script src="percentile-card.js"></script>
   <script src="greatest-core.js"></script>
   <script src="projections-core.js"></script>

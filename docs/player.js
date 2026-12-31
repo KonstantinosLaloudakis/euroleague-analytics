@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.innerHTML = renderHero(player) + CareerJumps.rowHtml() + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + '<div class="card" id="moves-card" hidden></div>';
     setupTabs(player);
     setupSort(player);
+    setupCareerImage(player, code);
     Honours.ready.then(() => fillHonours(code));   // not awaited
     const moves = Moves.ready.then(() => fillMoves(code));   // not awaited
     const percentiles = loadPercentileCard(player);   // not awaited
@@ -95,7 +96,24 @@ function renderHero(player) {
           <div class="hero-stat"><div class="val green">${fmt(current?.pir)}</div><div class="lbl">PIR</div></div>
         </div>
       </div>
+      ${ShareCard.buttonHtml('hero-card-image', PlayerNames.full(player.name) + ', career')}
     </div>`;
+}
+
+// The picture of the career (share-card.js). The awards are waited for; without their file the picture has none. Not the
+// dashboard's season: it stays the same from the final to the next season, so the season list says whether one is open.
+function setupCareerImage(player, code) {
+    ShareCard.wire(document.getElementById('hero-card-image'), () => Honours.ready.then(async () => {
+        const honours = Honours.player(code);
+        const [current, updated] = await Promise.all([ShareCard.openSeason(), ShareCard.updatedDay()]);
+        const model = ShareCard.careerModel(player, {
+            name: PlayerNames.full(player.name), honours, current,
+            early: honours.length ? Honours.early(code) : '',   // as the line under the chips
+        });
+        const canvas = document.createElement('canvas');
+        await ShareCard.drawCareer(canvas, model, { updated });
+        return canvas;
+    }), ShareCard.fileName(PlayerNames.surname(player.name), 'career'));
 }
 
 // ── PIR trend chart ────────────────────────────────────────────────────────────
@@ -880,7 +898,7 @@ function loadPercentileCard(player) {
             try {
                 const canvas = document.createElement('canvas');
                 await PercentileCard.drawImage(canvas, [state.model], { logo: PercentileCard.loadLogo });
-                PercentileCard.download(canvas, PercentileCard.fileName([PlayerNames.surname(state.model.name)], state.model.label));
+                await PercentileCard.download(canvas, PercentileCard.fileName([PlayerNames.surname(state.model.name)], state.model.label));
             } catch (e) {
                 console.error('percentile image', e);
                 const txt = dl.textContent;

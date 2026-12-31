@@ -2,7 +2,7 @@
    The winners are made up; the pages' own numbers come from finished seasons. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createHonours } = require('../../docs/honours.js');
+const { createHonours, words } = require('../../docs/honours.js');
 const { json, open } = require('./page-harness.js');
 
 const row = (s, a, c, n, t, more) => ({ s, a, c, n, t, ...more });
@@ -22,6 +22,19 @@ const INDEX = {
 const many = n => ({ ...INDEX, rows: Array.from({ length: n }, (_, i) => row(2020 - i, 'mvp', 'JKO', 'DIAMANTIDIS, DIMITRIS', 'OLY')) });
 
 /* ── The helper ───────────────────────────────────────────────── */
+
+test('words: the count before the name, each season as text, one source and the SuproLeague said', () => {
+  const entry = { label: 'Champion', seasons: [2000, 2004], one: [2004], comps: { 2000: 'S' } };
+  assert.deepEqual(words(entry), { label: '2\u00d7 Champion', seasons: ['2000-01 SuproLeague', '2004-05 (one source)'] });
+  assert.deepEqual(words({ label: 'MVP', seasons: [2012], one: [] }), { label: 'MVP', seasons: ['2012-13'] });
+  assert.equal(createHonours(INDEX).words, words);
+});
+
+test('chips: the HTML of an entry', () => {
+  assert.equal(createHonours(INDEX).chips([{ label: 'Best Defender', seasons: [2004, 2011], one: [2004], url: 'awards.html?award=defender' }]),
+    '<li><a class="hon-chip" href="awards.html?award=defender"><b>2\u00d7 Best Defender</b> <small><span>2004-05 (one source)</span>, '
+    + '<span>2011-12</span></small></a></li>');
+});
 
 test('player: awards grouped, in award order, then titles', () => {
   assert.deepEqual(createHonours(INDEX).player('JKO'), [

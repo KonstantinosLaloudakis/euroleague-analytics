@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -551,3 +554,78 @@ def test_nothing_abroad_and_no_crowds():
               clubs=[], largest=[], rows=[])
     assert [k for k, v in p.items() if v is None] == ['crowds', 'abroad', 'clubs', 'attendance']
     assert hc.findings(payload(double=est(None, None)))['lede'].endswith('in the EuroLeague.')
+
+
+# ── the notes of the pictures ──
+
+STEEP_LUCK = '± = how far luck could have moved the figure.'
+
+
+def cards(**changes):
+    return {k: p.get('card') for k, p in parts(**changes).items() if p}
+
+
+def test_the_short_notes_of_the_pictures():
+    assert cards() == {
+        'worth': ('The line through a dot shows how far luck could have moved the figure. Group stages and regular '
+                  'seasons only; the average since 2000-01 leaves out 2020-21.'),
+        'sources': ('Since 2000-01, without 2020-21, home teams score 3.9 points a game more than the visitors. '
+                    + STEEP_LUCK),
+        'closed': STEEP_LUCK,
+        'crowds': ('Since 2000-01, without 2020-21 and 2021-22. Points a game against the usual crowd, allowing for '
+                   'the opponent. ± = luck. An effect of about a point could still hide in the range.'),
+        'abroad': ("Since 1991-92, by the season of each club's first game abroad. The edge comes from "
+                   'the group-stage games (132 of the 137). For some of the older games we found no second source.'),
+        'clubs': ('In alphabetical order. Points a game that home is worth more or less to a club than to the league. '
+                  '± = how far luck could have moved the figure.'),
+        'attendance': ('Crowds as reported by the clubs and the league; many before 2009 are estimates. Games with an '
+                       'unknown crowd are left out.')}
+
+
+def test_the_figures_of_the_short_notes_are_those_of_the_payload():
+    spans = {**payload()['spans'], 'new': span(2001, 3.92, 0.34)}
+    assert cards(spans=spans, no_crowds=2019)['worth'].endswith('the average since 2001-02 leaves out 2019-20.')
+    abroad = {**payload()['abroad'], 'n': 90, 'rs': 80}
+    assert 'The edge comes from the group-stage games (80 of the 90).' in cards(abroad=abroad)['abroad']
+    assert cards(first=2000)['abroad'].startswith("Since 2000-01, by the season of each club's first game abroad. ")
+    wide = cards(double=est(-.55, 2.4))['crowds']
+    assert wide.endswith('An effect of about 2 points could still hide in the range.')
+    assert cards(no_crowds=2018)['crowds'].startswith('Since 2000-01, without 2018-19 and 2019-20. ')
+
+
+def test_the_second_sentence_abroad_only_with_an_older_game():
+    new = {**payload()['abroad'], 'rows': [{'c': 'DUB', 's': hc.ABROAD_SINCE}]}
+    assert cards(abroad=new)['abroad'] == ("Since 1991-92, by the season of each club's first game abroad. The edge comes "
+                                           'from the group-stage games (132 of the 137).')
+
+
+def test_the_note_of_a_picture_when_the_crowds_matter():
+    assert cards(double=est(2.0, 1.0))['crowds'] == (
+        'Since 2000-01, without 2020-21 and 2021-22. Points a game against the usual crowd, allowing for the opponent. '
+        '± = how far luck could have moved the figure.')
+
+
+def test_the_neutral_findings_have_their_notes_too():
+    spans = {**payload()['spans'], 'new': span(2000, 0.2, 0.34), 'closed': span(2020, 1.0, 1.5, 55.0)}
+    found = cards(spans=spans, sources={**payload()['sources'], 'three': est(-.1, .32)},
+                  clubs=[{'c': 'AAA', 'n': 90, **est(3, 2)}] * 4 + [{'c': 'BBB', 'n': 90, **est(1, 2)}] * 25)
+    usual = cards()
+    for key in ('worth', 'closed', 'clubs', 'attendance'):
+        assert found[key] == usual[key], key
+    assert found['sources'] == 'Since 2000-01, without 2020-21. ' + STEEP_LUCK
+    assert all(len(c) <= 185 for c in found.values())
+
+
+def test_every_note_of_the_published_file_fits_two_lines_of_a_picture():
+    found = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'data' / 'home_court.json').read_text(encoding='utf-8'))
+    for key, p in found['parts'].items():
+        if p:
+            assert len(p.get('card') or p['note'] or '') <= 185, key
+
+
+def test_the_note_of_the_picture_of_the_points_takes_its_seasons_and_figure_from_the_payload():
+    spans = {**payload()['spans'], 'new': span(2001, 4.25, 0.34)}
+    found = parts(spans=spans, no_crowds=2019)['sources']
+    assert found['card'].startswith(
+        'Since 2001-02, without 2019-20, home teams score 4.3 points a game more than the visitors. ')
+    assert found['text'].startswith('Of the 4.3 points')
