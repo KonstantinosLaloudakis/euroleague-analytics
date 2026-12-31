@@ -74,7 +74,7 @@ function sourcesHtml(data) {
 function closedHtml(data) {
   const pairs = H.closedRows(data);
   return duo(...pairs.map(p => column(p.label, list('hc-pairs', p.rows.map(r => row(said(r.label), dot(r), r.text))))))
-    + (pairs.length ? caption(LUCK + (pairs.every(p => p.fromZero) ? ' The scale starts at 0.' : '')) : '');
+    + (pairs.length ? caption(LUCK + (pairs.every(p => p.fromZero) ? ' ' + H.FROM_ZERO : '')) : '');
 }
 
 /* Two charts of the same groups. The first is what one sees; the second is the comparison that counts. */

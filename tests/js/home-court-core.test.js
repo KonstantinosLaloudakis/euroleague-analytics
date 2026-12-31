@@ -171,7 +171,8 @@ test('a card a finding, in the page\'s words, with the short note where there is
   assert.deepEqual(Object.keys(found), KEYS);
   for (const key of KEYS) {
     const card = found[key], part = d.parts[key];
-    assert.deepEqual([card.page, card.title, card.text, card.note], ['Home Court', part.title, part.text, part.card || part.note], key);
+    const note = (key === 'closed' ? 'The scale starts at 0. ' : '') + (part.card || part.note);
+    assert.deepEqual([card.page, card.title, card.text, card.note], ['Home Court', part.title, part.text, note], key);
   }
   assert.deepEqual(KEYS.filter(k => found[k].plots), ['worth', 'attendance']);
 });
@@ -242,4 +243,19 @@ test('a finding that is missing has no picture', () => {
   d.spans = {};
   d.crowds = null;
   assert.deepEqual(H.cards(d), {});
+});
+
+test('the picture of the season without crowds says where its scales start, when both start at 0', () => {
+  const d = data();
+  assert.ok(H.closedRows(d).every(p => p.fromZero));
+  assert.equal(H.cards(d).closed.note, 'The scale starts at 0. ' + d.parts.closed.card);
+  d.spans.closed.v = 0.5;   // its range reaches below 0
+  assert.equal(H.cards(d).closed.note, d.parts.closed.card);
+});
+
+test('a file without its games abroad has the other pictures', t => {
+  t.mock.method(console, 'error', () => {});
+  const d = data();
+  delete d.abroad;
+  assert.deepEqual(Object.keys(H.cards(d)), KEYS.filter(k => k !== 'abroad'));
 });

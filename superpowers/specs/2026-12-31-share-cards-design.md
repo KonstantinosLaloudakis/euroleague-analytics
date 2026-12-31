@@ -25,7 +25,7 @@ sentence are those of the page, word for word, from its data file, so a picture 
 | Page | Finding | Drawn |
 |---|---|---|
 | How the Game Changed | threes, scoring, pace, line, assists, stars | its chart |
-| | shooting | its three charts, one above the other |
+| | shooting | its three charts, one above the other, a season at the same place in each; first and last value labelled, or none |
 | How Players Age | older, shares | its two charts |
 | | peak | its three curves |
 | | skills, eras | its bars; eras in two groups |
@@ -49,8 +49,10 @@ sentence are those of the page, word for word, from its data file, so a picture 
 ## Rules
 - **A picture must stand alone.** It is seen without the page, so a warning that belongs to the finding goes with it: the falls
   with age look steeper than they are, luck ranges are explained, crowds of old seasons are estimates.
-  Notes too long for two lines get a short version, `card`, beside `note` in the data file. The builders write it, so its
-  figures stay correct. Today: peak, skills, eras, worth, crowds, abroad, attendance.
+  Where a note is too long for two lines, or the picture needs words that the page says beside its chart (the period, what
+  `±` means, the order), the finding has a short version, `card`, beside `note` in the data file. The builders write it, so
+  its figures stay correct. Today: peak, skills, eras, worth, sources, closed, crowds, abroad, clubs, attendance. The closed
+  picture's note starts with "The scale starts at 0." when the page says so.
 - **Source and date on every picture:** "Data: euroleague.net" or "euroleague.net and FIBA" when any of its figures are FIBA's,
   then the day the data was last updated. The figures change every round; a posted picture doesn't. Without a known update day
   the date is left out.

@@ -19,6 +19,7 @@
   const EDGE_LABEL = 'Points a game more than the visitors, by season';
   const CROWD_LABEL = 'Average crowd by season. A gap = not known.';
   const SOURCE_LABELS = { points: 'Points a game more than the visitors', quarters: 'By quarter' };
+  const FROM_ZERO = 'The scale starts at 0.';
 
   /* ── Numbers: the file has more decimals than are shown, so each is rounded once, here ── */
 
@@ -223,18 +224,21 @@
         const rows = sourceRows(data);
         return { groups: ['points', 'quarters'].map(key => ({ label: SOURCE_LABELS[key], rows: rows[key] })) };
       }],
-      ['closed', false, () => ({ groups: closedRows(data).map(p => ({ label: p.label, rows: p.rows })) })],
+      ['closed', false, () => {
+        const pairs = closedRows(data);
+        return { lead: pairs.every(p => p.fromZero) ? FROM_ZERO : '', groups: pairs.map(p => ({ label: p.label, rows: p.rows })) };
+      }],
       /* only the comparison that allows for the opponent: home wins alone would mislead without the page beside them */
       ['crowds', false, () => ({ groups: [{ rows: groupRows(data).map(g => Object.assign({}, g,
         { label: g.label + ' of the usual crowd', text: g.edgeText })) }] })],
-      ['abroad', data.abroad.rows.some(r => K.isFiba(r.s)), () => ({ groups: [{ rows: abroadRows(data) }] })],
+      ['abroad', ((data.abroad || {}).rows || []).some(r => K.isFiba(r.s)), () => ({ groups: [{ rows: abroadRows(data) }] })],
       ['clubs', fiba, () => ({ groups: [{ rows: clubRows(data).map(r => Object.assign({}, r,
         { label: K.TEAM_NAMES[r.code] || r.code })) }] })],
       ['attendance', fiba, chart(CROWD_LABEL, crowdSpec)],
     ]);
   }
 
-  const api = { EDGE_LABEL, CROWD_LABEL, SOURCE_LABELS, rangeText, winText, crowdText, headTiles, edgeSpec, crowdSpec,
+  const api = { EDGE_LABEL, CROWD_LABEL, SOURCE_LABELS, FROM_ZERO, rangeText, winText, crowdText, headTiles, edgeSpec, crowdSpec,
     sourceRows, closedRows, groupRows, clubRows, cards };
   if (typeof window !== 'undefined') window.HomeCourtCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

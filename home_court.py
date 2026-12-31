@@ -550,7 +550,9 @@ def _crowds(payload):
             f"{_whole(big)}% in front of their largest{', because the best visitors fill the arena' if fills else ''}.")
     side = 'worse' if double['v'] < 0 else 'better'
     does = f"with twice its usual crowd a club does {_one(double['v'])} points {side}"
-    against = 'Points a game against the usual crowd, allowing for the opponent. '
+    period = (f"Since {season_label(FIRST_BOX_SEASON)}, without {season_label(payload['no_crowds'])} and "
+              f"{season_label(payload['no_crowds'] + 1)}.")
+    against = f'{period} Points a game against the usual crowd, allowing for the opponent. '
     if not _within(double):
         return _part('Crowds and the home edge', f'{text} After allowing for the opponent, {does}, more than luck '
                      'explains.', counted + 'A head count does not measure noise.', against + LUCK)
@@ -559,9 +561,9 @@ def _crowds(payload):
              f"{_one(double['e'])} points either way.")
     points = max(_whole(double['e']), 1)
     size = 'a point' if points == 1 else f'{points} points'
-    unproven = f'This is no proof that crowds change nothing: an effect of about {size} could hide in the range'
-    return _part('Bigger crowds, no bigger edge', text, f'{counted}{unproven}, and a head count does not measure noise.',
-                 f'{against}± = luck. {unproven}.')
+    return _part('Bigger crowds, no bigger edge', text, f'{counted}This is no proof that crowds change nothing: an effect '
+                 f'of about {size} could hide in the range, and a head count does not measure noise.',
+                 f'{against}± = luck. An effect of about {size} could still hide in the range.')
 
 
 def _abroad(payload):
@@ -577,9 +579,10 @@ def _abroad(payload):
     older = any(r['s'] < ABROAD_SINCE for r in a['rows'])
     unsure = 'for some of the older games we found no second source'
     edge = f"The edge comes from the group-stage games ({a['rs']} of the {a['n']})."
+    order = f"Since {season_label(payload['first'])}, in the order of each club's first."
     return _part('Home games far from home', text,
                  f"{edge} Where they were played is from {records} records{'; ' + unsure if older else ''}.",
-                 f'{edge} {unsure[0].upper()}{unsure[1:]}.' if older else edge)
+                 f'{order} {edge}' + (f' {unsure[0].upper()}{unsure[1:]}.' if older else ''))
 
 
 def _sides(rows, out):

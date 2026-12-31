@@ -677,9 +677,9 @@ test('the buttons of a page: each saves its own picture, and those of charts sho
   Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} });
   const plotly = mockPlotly();
   global.window = { Plotly: plotly };
+  const { fetch } = global;
   global.fetch = async () => ({ ok: true, json: async () => ({ updated: UPDATED }) });
-  const fetched = global.fetch;
-  t.after(() => { delete global.document; delete global.window; if (global.fetch === fetched) delete global.fetch;
+  t.after(() => { delete global.document; delete global.window; global.fetch = fetch;
     Object.assign(URL, { createObjectURL, revokeObjectURL }); });
   withImage(t);
 
@@ -694,4 +694,20 @@ test('the buttons of a page: each saves its own picture, and those of charts sho
   assert.deepStrictEqual(files, ['home-court-plots.png', 'home-court-rows.png']);
   assert.strictEqual(plotly.calls.length, 1);
   for (const m of made) assert.ok(m.texts().some(e => e.text === 'Data: euroleague.net and FIBA, 31 December 2026'));
+});
+
+test('a card that cannot be built is left out and the others are there', t => {
+  const said = [];
+  t.mock.method(console, 'error', (...args) => said.push(args));
+  const broken = () => { throw new TypeError('no rows'); };
+  const groups = () => ({ groups: [{ label: 'G', rows: someRows }] });
+  const found = S.findingCards('Home Court', PARTS, [['a', false, broken], ['b', false, groups]]);
+  assert.deepStrictEqual(Object.keys(found), ['b']);
+  assert.strictEqual(said.length, 1);
+});
+
+test('words to go before the note of a finding', () => {
+  const found = S.findingCards('Home Court', PARTS, [['a', false, () => ({ lead: 'First.', groups: [{ rows: someRows }] })],
+    ['d', false, () => ({ lead: 'First.', groups: [{ rows: someRows }] })]]);
+  assert.deepStrictEqual([found.a.note, found.d.note], ['First. Short note.', 'First.']);
 });

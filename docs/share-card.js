@@ -456,17 +456,23 @@
   // ---------- The findings of a story page ----------
 
   /* The pictures of a page's findings, by key. parts = those of the page's data file; contents = [[key, fiba, content]] with
-     content() -> { plots } or { groups }, asked for only when the finding is there. A finding that the file does not have, or
-     with nothing to draw, has no picture. */
+     content() -> { plots } or { groups }, and `lead`, words that go before the finding's note; asked for only when the
+     finding is there. A finding that the file does not have, with nothing to draw, or whose picture cannot be built has
+     none: the page draws without that button. */
   function findingCards(page, parts, contents) {
     const cards = {};
     for (const [key, fiba, content] of contents) {
-      const part = parts[key];
-      if (!part) continue;
-      const { plots, groups } = content();
-      const drawn = plots ? { plots } : { groups: groups.filter(g => g.rows.length) };
-      if (!(drawn.plots || drawn.groups).length) continue;
-      cards[key] = Object.assign({ page, title: part.title, text: part.text, note: part.card || part.note, fiba }, drawn);
+      try {
+        const part = parts[key];
+        if (!part) continue;
+        const { plots, groups, lead } = content();
+        const drawn = plots ? { plots } : { groups: groups.filter(g => g.rows.length) };
+        if (!(drawn.plots || drawn.groups).length) continue;
+        const note = lead ? [lead, part.card || part.note].filter(Boolean).join(' ') : part.card || part.note;
+        cards[key] = Object.assign({ page, title: part.title, text: part.text, note, fiba }, drawn);
+      } catch (e) {
+        console.error('No picture for ' + key + ':', e);
+      }
     }
     return cards;
   }

@@ -162,7 +162,8 @@ test('the pictures of the trends and the curves are the page\'s charts', () => {
 
 test('the pictures of the changes: one group of skills, two of periods', () => {
   const d = data(), found = A.cards(d);
-  assert.deepEqual(found.skills.groups, [{ rows: A.changeRows(d, 'skills') }]);
+  assert.deepEqual(found.skills.groups, [{ label: 'Change per minute from 27 to 33, against the league of each season',
+    rows: A.changeRows(d, 'skills') }]);
   assert.deepEqual(found.eras.groups, [{ label: 'Change in minutes a game', rows: A.changeRows(d, 'eraMin') },
     { label: 'Change in points per minute', rows: A.changeRows(d, 'eras') }]);
 });

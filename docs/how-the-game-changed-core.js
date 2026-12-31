@@ -93,28 +93,32 @@
   }
 
   /* The first place for point i's label inside `area` that no line runs through, that is nearer to its own point than to
-     any other and that covers no earlier label; null where there is none. */
-  function place(points, i, text, side, area, taken, lines) {
+     any other and that covers no earlier label; null where there is none. led = a label on a leader line may be nearer to
+     another point: the line says whose it is. */
+  function place(points, i, text, side, area, taken, lines, led) {
     const p = points[i];
     return places(p, textWidth(text), side).find(({ box, leader }) => {
       if (box.l < area.l || box.r > area.r || box.t < area.t || box.b > area.b) return false;
       if (taken.some(other => overlap(box, other)) || lines.some(([a, b]) => enters(box, a, b))) return false;
       const own = away(box, p);
-      if (points.some((q, j) => j !== i && away(box, q) <= own + CLEAR)) return false;
+      if (!(led && leader) && points.some((q, j) => j !== i && away(box, q) <= own + CLEAR)) return false;
       /* a leader passes no other point and no label */
       return !leader || !(taken.some(other => enters(other, ...leader))
         || points.some((q, j) => j !== i && away(rect(q.x, q.y, 8, 8), { x: (leader[0].x + leader[1].x) / 2, y: (leader[0].y + leader[1].y) / 2 }) < 1));
     }) || null;
   }
 
-  /* The seasons to label, most wanted first: the first, the last, and the marked or lowest one. */
-  function wanted(values, moved) {
-    return values.length ? [...new Set([0, values.length - 1, moved > 0 ? moved : values.indexOf(Math.min(...values))])] : [];
+  /* The seasons to label, most wanted first: the first, the last, and the marked or lowest one; only the first two with
+     labels = 'ends', none with 'none'. */
+  function wanted(values, moved, labels) {
+    if (!values.length || labels === 'none') return [];
+    const ends = [0, values.length - 1];
+    return [...new Set(labels === 'ends' ? ends : ends.concat(moved > 0 ? moved : values.indexOf(Math.min(...values))))];
   }
 
   /* The layout of a chart and the seasons it labels. points = every season's value, the one being played last; room =
      seasons of space left of the first one. */
-  function arrange(c, { values, now, all, moved, width, height, small, room }) {
+  function arrange(c, { values, now, all, moved, width, height, small, room, labels }) {
     const margin = { t: 24, r: now ? 48 : 14, b: 34, l: 40 };
     const xRange = [-room, all.length - 0.5];
     const range = yRange(now ? values.concat(now) : values);
@@ -153,10 +157,10 @@
     const mid = moved > 0 ? moved : values.indexOf(Math.min(...values));
     const area = { l: 0, r: plotWidth + margin.r, t: -margin.t, b: plotHeight };
     const labelled = new Set();
-    for (const i of wanted(values, moved)) {
+    for (const i of wanted(values, moved, labels)) {
       const near = values.slice(Math.max(0, i - 3), i + 4);
       const side = i !== mid && values[i] >= near.reduce((a, b) => a + b, 0) / near.length ? -1 : 1;
-      const text = one(values[i], c.unit), found = place(points, i, text, side, area, taken, lines);
+      const text = one(values[i], c.unit), found = place(points, i, text, side, area, taken, lines, labels === 'ends');
       if (!found) continue;
       const { box, leader } = found, dx = box.cx - points[i].x, dy = box.cy - points[i].y;
       taken.push(box);
@@ -168,8 +172,10 @@
     return { layout, labelled };
   }
 
-  /* small = a narrow chart: a phone, or one of three side by side. width and height = its box in pixels, for the labels. */
-  function chartSpec(data, c, { small = false, width = small ? 296 : 1102, height = small ? 240 : 280 } = {}) {
+  /* small = a narrow chart: a phone, or one of three side by side. width and height = its box in pixels, for the labels.
+     labels = 'ends' or 'none' for charts stacked in one picture: they label their first and last season or nothing, and
+     all keep the same room on the left, so that a season is at the same place in each. */
+  function chartSpec(data, c, { small = false, width = small ? 296 : 1102, height = small ? 240 : 280, labels } = {}) {
     const rows = completed(data), now = playing(data);
     const x = rows.map(r => K.seasonLabel(r.s));
     const all = (now ? rows.concat(now) : rows).map(r => K.seasonLabel(r.s));
@@ -178,9 +184,9 @@
 
     /* A narrow chart with no place for a label tries more room left of its first season, and keeps it only if that
        places one more: the room is blank otherwise. */
-    const arranged = room => arrange(c, { values, now: now && now[c.field], all, moved, width, height, small, room });
+    const arranged = room => arrange(c, { values, now: now && now[c.field], all, moved, width, height, small, room, labels });
     let drawn = arranged(0.7);
-    if (drawn.labelled.size < wanted(values, moved).length) {
+    if (!labels && drawn.labelled.size < wanted(values, moved).length) {
       const wider = arranged(4);
       if (wider.labelled.size > drawn.labelled.size) drawn = wider;
     }
@@ -211,11 +217,22 @@
       cells: COLUMNS.map(c => (c.field === 'gp' ? String(r.gp) : one(r[c.field]))) }));
   }
 
+  /* The specs of charts drawn one above the other: the first and last value of each labelled, or, when one of them has no
+     room for a label, none of any. */
+  function stackedSpecs(data, charts, width, height) {
+    const specs = labels => charts.map(c => chartSpec(data, c, { small: true, width, height, labels }));
+    const ends = specs('ends');
+    const placed = s => s.layout.annotations.filter(a => a.yref === 'y').length;
+    return ends.every(s => placed(s) === 2) ? ends : specs('none');
+  }
+
   /* The picture of each finding (share-card.js), by its key: its charts, each as narrow as a phone's. */
   function cards(data) {
     const share = typeof module !== 'undefined' && module.exports ? require('./share-card.js') : window.ShareCard;
+    const spec = (charts, i) => (width, height) => (charts.length > 1 ? stackedSpecs(data, charts, width, height)[i]
+      : chartSpec(data, charts[i], { small: true, width, height }));
     return share.findingCards('How the Game Changed', data.parts, PARTS.map(({ key, charts }) => [key, false, () => ({
-      plots: charts.map(c => ({ label: c.label, spec: (width, height) => chartSpec(data, c, { small: true, width, height }) })),
+      plots: charts.map((c, i) => ({ label: c.label, spec: spec(charts, i) })),
     })]));
   }
 

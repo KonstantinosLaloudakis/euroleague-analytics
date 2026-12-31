@@ -235,12 +235,59 @@ test('the pictures: a card a finding, with the page\'s words and charts, never F
     assert.deepEqual([card.page, card.title, card.text, card.note, card.fiba],
       ['How the Game Changed', part.title, part.text, part.card || part.note, false], key);
     assert.deepEqual(card.plots.map(p => p.label), charts.map(c => c.label), key);
+    /* stacked charts are drawn alike, with their ends labelled */
+    const labels = charts.length > 1 ? 'ends' : undefined;
     card.plots.forEach((plot, i) => assert.deepEqual(plot.spec(540, 300),
-      G.chartSpec(real, charts[i], { small: true, width: 540, height: 300 }), key));
+      G.chartSpec(real, charts[i], { small: true, width: 540, height: 300, labels }), key));
   }
 });
 
 test('a finding that is missing has no picture', () => {
   const found = G.cards({ ...real, parts: { ...real.parts, pace: null, stars: undefined } });
   assert.deepEqual(Object.keys(found), ['threes', 'scoring', 'shooting', 'line', 'assists']);
+});
+
+/* Free throws made, %: the last value has near neighbours, so a label there is not nearer to its own point than to any. */
+const FT = [72.4, 72.2, 72.2, 73.1, 72.9, 70.9, 72.7, 73.2, 74.5, 74.0, 74.2, 75.1, 73.8, 73.6, 73.9, 74.4, 75.7, 76.4, 76.6,
+  77.3, 79.4, 77.4, 78.3, 77.8, 78.0, 78.5, 77.1];
+const stacked = { current: 2026, rows: FT.map((ft, i) => ({ s: 2000 + i, ft })) };
+const drawn = spec => [spec.layout.margin, spec.layout.xaxis.range, spec.layout.yaxis.range.map(v => +v.toFixed(3)),
+  spec.layout.annotations.map(a => [a.x, a.text, Math.round(a.showarrow ? a.ax : a.xshift), Math.round(a.showarrow ? a.ay : -a.yshift), a.showarrow]),
+  named(spec, 'completed').marker.size.join('')];
+const ftSpec = (width, height, labels) => G.chartSpec(stacked, { field: 'ft', label: 'x', unit: '%' }, { small: true, width, height, labels });
+const MARGIN = { t: 24, r: 48, b: 34, l: 40 }, Y = [69.195, 81.105];
+
+test('without the option a chart is as it was', () => {
+  assert.deepEqual(drawn(ftSpec(296, 240)), [MARGIN, [-0.7, 26.5], Y,
+    [[25, '78.5%', 0, -13, false], [5, '70.9%', 0, 13, false]], '44444844444444444444444448']);
+  assert.deepEqual(drawn(ftSpec(540, 121)), [MARGIN, [-4, 26.5], Y,
+    [[0, '72.4%', -12, -13, false], [25, '78.5%', 0, -13, false]], '84444444444444444444444448']);
+  assert.deepEqual(drawn(ftSpec(540, 300)), [MARGIN, [-0.7, 26.5], Y,
+    [[0, '72.4%', 12, -13, false], [25, '78.5%', 0, -13, false], [5, '70.9%', 0, 13, false]], '84444844444444444444444448']);
+});
+
+test('a stacked chart labels its ends, or nothing, with the same room on the left', () => {
+  for (const [width, height] of [[296, 240], [540, 121], [540, 300]]) {
+    const ends = ftSpec(width, height, 'ends'), none = ftSpec(width, height, 'none');
+    assert.deepEqual(ends.layout.xaxis.range, [-0.7, 26.5]);
+    assert.deepEqual(ends.layout.annotations.map(a => a.text), ['72.4%', '78.5%'], width + ' ' + height);
+    assert.deepEqual(none.layout.xaxis.range, [-0.7, 26.5]);
+    assert.deepEqual(none.layout.annotations, []);
+    assert.ok(named(none, 'completed').marker.size.every(v => v === 4));
+  }
+});
+
+test('the charts of one picture have their seasons at the same places, and their ends labelled or none', () => {
+  const plots = G.cards(real).shooting.plots;
+  const last = real.rows.filter(r => r.s !== real.current).length - 1;
+  const seen = new Set();
+  for (let height = 40; height <= 300; height++) {
+    const specs = plots.map(p => p.spec(540, height));
+    assert.equal(new Set(specs.map(s => JSON.stringify([s.layout.xaxis.range, s.layout.margin, s.layout.xaxis.categoryarray]))).size, 1);
+    const labelled = specs.map(s => s.layout.annotations.map(a => a.x).join());
+    assert.equal(new Set(labelled).size, 1, height + ': ' + labelled.join(' '));
+    assert.ok(['0,' + last, ''].includes(labelled[0]), height + ': ' + labelled[0]);
+    seen.add(labelled[0]);
+  }
+  assert.equal(seen.size, 2);   // where there is no room for all six, none
 });

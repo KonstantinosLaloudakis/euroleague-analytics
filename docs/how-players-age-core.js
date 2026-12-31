@@ -129,6 +129,7 @@
       share: Math.abs(r.v) / most, gain: r.v > 0 }));
   }
 
+  const SKILLS_LABEL = 'Change per minute from 27 to 33, against the league of each season';
   /* The two groups of bars of the periods, each with its own scale. */
   const ERA_GROUPS = [['eraMin', 'Change in minutes a game'], ['eras', 'Change in points per minute']];
 
@@ -137,8 +138,8 @@
   /* The picture of each finding (share-card.js), by its key, with the charts and bars of the page. */
   function cards(data) {
     const share = node ? require('./share-card.js') : window.ShareCard;
-    const charts = chartsOf(data);
-    const trends = key => () => ({ plots: charts[key].map(c => ({ label: c.label,
+    const charts = key => chartsOf(data)[key];
+    const trends = key => () => ({ plots: charts(key).map(c => ({ label: c.label,
       spec: (width, height) => trendSpec(data, c, { small: true, width, height }) })) });
     /* "Age" under each of three curves would take their room: the labels say what they are set against. */
     const curve = c => () => {
@@ -150,8 +151,8 @@
     return share.findingCards('How Players Age', data.parts, [
       ['older', fiba, trends('older')],
       ['shares', fiba, trends('shares')],
-      ['peak', fiba, () => ({ plots: charts.peak.map(c => ({ label: c.label + ', against age ' + PEAK, spec: curve(c) })) })],
-      ['skills', fiba, () => ({ groups: [{ rows: changeRows(data, 'skills') }] })],
+      ['peak', fiba, () => ({ plots: charts('peak').map(c => ({ label: c.label + ', against age ' + PEAK, spec: curve(c) })) })],
+      ['skills', fiba, () => ({ groups: [{ label: SKILLS_LABEL, rows: changeRows(data, 'skills') }] })],
       ['eras', fiba, () => ({ groups: ERA_GROUPS.map(([kind, label]) => ({ label, rows: changeRows(data, kind) })) })],
     ]);
   }
@@ -190,7 +191,7 @@
     return s ? '?' + s : '';
   }
 
-  const api = { LISTS, ERA_GROUPS, headTiles, curveSpec, trendSpec, chartsOf, changeRows, listRows, ageText, parseQuery, query, cards };
+  const api = { LISTS, SKILLS_LABEL, ERA_GROUPS, headTiles, curveSpec, trendSpec, chartsOf, changeRows, listRows, ageText, parseQuery, query, cards };
   if (typeof window !== 'undefined') window.PlayersAgeCore = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })();
