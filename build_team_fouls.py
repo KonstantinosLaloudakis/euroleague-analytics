@@ -10,7 +10,8 @@ Writes: docs/data/team_fouls/{S}.json and docs/data/team_fouls/index.json
 Rules in team_fouls.py. Only --all computes the fixed figures (from finished seasons alone); the default run keeps them
 from the index on disk. Files are rewritten only when their bytes change. Trouble with the current season keeps the old
 files (a message, exit 0); a finished season without data stops --all, and so does one whose fifth foul does not bring
-two free throws far more often than the fourth (exit 1, nothing written).
+two free throws far more often than the fourth (exit 1, nothing written). A season file is not replaced by one with
+fewer games (a partial play-by-play): that is trouble like the above.
 """
 import argparse
 import json
@@ -61,6 +62,10 @@ def build_season(season, cache_dir):
         index=False))
 
     games, notes = [], []
+    gone = set(score) - set(pbp['Gamecode'].dropna().astype(int))
+    gone = sum(len(score[gc]) == 2 and not clubs.is_void(season, *score[gc]) for gc in gone)
+    if gone:
+        notes.append(f'{season}: games of the box scores without play-by-play: {gone}')
     for gc, g in pbp.groupby('Gamecode', sort=True):
         gc = int(gc)
         final = score.get(gc, {})
@@ -70,10 +75,14 @@ def build_season(season, cache_dir):
         if clubs.is_void(season, *final):
             continue
         g = timeouts.prepare_game(g)
-        host = home[gc]
-        away = next(t for t in final if t != host)
-        games.append({'gc': gc, 'teams': (host, away),
-                      'coaches': dict(zip((host, away), coaches.game_codes(entries.get(gc)))),
+        host = home.get(gc)
+        if host in final:
+            teams = (host, next(t for t in final if t != host))
+            by_team = dict(zip(teams, coaches.game_codes(entries.get(gc))))
+        else:
+            notes.append(f'{season}: game {gc} has no home team in the box scores, left without coaches')
+            teams, by_team = tuple(final), {}
+        games.append({'gc': gc, 'teams': teams, 'coaches': by_team,
                       **team_fouls.count_game(g, final, _garbage_rows(g, wp))})
     if not games:
         return 'no usable game'
@@ -98,13 +107,43 @@ def miscounted(record):
     return None
 
 
+def read_json(out_dir, name):
+    """The file of the output folder, None without a readable one."""
+    try:
+        with open(os.path.join(out_dir, name), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def games_on_disk(out_dir, season):
+    try:
+        return int(read_json(out_dir, f'{season}.json')['games'])
+    except (KeyError, TypeError, ValueError):
+        return 0
+
+
+def current_finished(cache_dir, out_dir):
+    """Is the current season over? When its box scores cannot tell: does the index on disk count it as finished?"""
+    try:
+        pg = bps.load_box(CURRENT_SEASON, cache_dir)
+        if pg is not None:
+            return clubs.open_season(coach_pages.team_games(pg), CURRENT_SEASON) != CURRENT_SEASON
+    except ValueError:
+        pass
+    try:
+        span = read_json(out_dir, 'index.json')['span']
+        return span['from'] <= CURRENT_SEASON <= span['to']
+    except (KeyError, TypeError):
+        return False
+
+
 def stored_fixed(out_dir):
     """The fixed figures of the index on disk; all empty without a readable one."""
     try:
-        with open(os.path.join(out_dir, 'index.json'), encoding='utf-8') as f:
-            index = json.load(f)
+        index = read_json(out_dir, 'index.json')
         return {k: index[k] for k in team_fouls.FIXED_KEYS}
-    except (OSError, ValueError, KeyError, TypeError):
+    except (KeyError, TypeError):
         print('build_team_fouls: no readable index, its figures of the finished seasons stay empty until --all')
         return team_fouls.fixed([])
 
@@ -135,7 +174,15 @@ def main(argv=None):
 
     built = {s: r for s, r in results.items() if not isinstance(r, str)}
     failed = {s: r for s, r in results.items() if isinstance(r, str)}
-    broken = {s: r for s, r in failed.items() if s != CURRENT_SEASON}
+    for s, r in list(built.items()):
+        for note in r['notes']:
+            print(note)
+        new, old = r['payload']['games'], games_on_disk(args.out, s)
+        if new < old:
+            failed[s] = f'{new} games, the file on disk has {old}'
+            del built[s]
+    broken = {s: r for s, r in failed.items()
+              if s != CURRENT_SEASON or args.all and current_finished(args.cache_dir, args.out)}
     broken.update({s: miscounted(r['record']) for s, r in built.items() if r['finished'] and miscounted(r['record'])})
     if broken:
         for s, why in sorted(broken.items()):
@@ -151,8 +198,6 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     changed = 0
     for season, r in built.items():
-        for note in r['notes']:
-            print(note)
         changed += write_if_changed(os.path.join(args.out, f'{season}.json'), r['payload'])
     if args.all:
         fixed = team_fouls.fixed([r['record'] for r in built.values() if r['finished']],

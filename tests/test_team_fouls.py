@@ -68,6 +68,25 @@ def test_a_row_the_feed_puts_inside_a_trip_does_not_end_it(between):
     assert (found['fouls'][0]['fts'], found['fouls'][0]['made']) == (2, 1)
 
 
+def test_a_turnover_listed_before_the_free_throws_at_the_same_clock_does_not_end_them():
+    g = frame([('CM', B), ('TO', A), ('ST', B), ('RV', A), ('FTM', A), ('FTM', A)])
+    g['MARKERTIME'] = '05:00'
+    found = F.count_game(g, {A: 0, B: 0}, np.zeros(len(g), dtype=bool))
+    assert (found['fouls'][0]['fts'], found['fouls'][0]['made']) == (2, 2)
+
+
+@pytest.mark.parametrize('play', ['TO', 'ST'])
+def test_a_turnover_later_on_the_clock_ends_them(play):
+    found = count([('CM', B), (play, A), ('FTM', A), ('FTM', A)])
+    assert found['fouls'][0]['fts'] == 0
+
+
+def test_a_defensive_rebound_ends_them_at_the_same_clock():
+    g = frame([('CM', B), ('D', A), ('FTM', A)])
+    g['MARKERTIME'] = '05:00'
+    assert F.count_game(g, {A: 0, B: 0}, np.zeros(len(g), dtype=bool))['fouls'][0]['fts'] == 0
+
+
 def test_a_new_quarter_starts_at_zero():
     found = count([('BP', '')] + FOUR + [('2FGM', A), ('2FGA', B), ('D', A), ('2FGM', A), ('PERIOD', 2), ('BP', ''),
                                          ('2FGM', A), ('CM', B), ('2FGA', B), ('D', A), ('2FGM', A)])
@@ -139,8 +158,9 @@ def test_attacks_at_the_limit_agree_between_the_two_teams():
 
 
 def test_every_foul_code_is_a_team_foul_or_a_bench_foul():
-    assert play_codes.FOULS <= F.TEAM_FOULS | F.BENCH
-    assert not F.TEAM_FOULS & F.BENCH and F.BENCH <= play_codes.FOULS and 'OF' in F.TEAM_FOULS
+    # written out: a new code in play_codes.FOULS has to be sorted into one of the two here
+    assert F.TEAM_FOULS == {'CM', 'CMT', 'CMT1', 'CMT2', 'CMU', 'CMU_FL', 'CMU_DI', 'CMD', 'CMTI', 'OF'}
+    assert F.BENCH == {'C', 'B', 'F', 'BF'} and F.BENCH <= play_codes.FOULS
 
 
 def attack(team, opp, fouls, pts, per=1, left=300, garbage=False):
@@ -265,7 +285,7 @@ def part(key, change=None):
 def test_price():
     assert part('price')['title'] == 'The fifth foul changes the price'
     assert part('price')['text'] == (
-        'Of the personal fouls among a team’s first four fouls in a quarter, about one in 4 brings two free throws. Of '
+        'Of the personal fouls among a team’s first four fouls in a quarter, about one in four brings two free throws. Of '
         'those that are its fifth, 86% do. A team gets that far in 62% of quarters, typically with about 3 minutes left.')
 
 
@@ -313,7 +333,12 @@ def test_habit():
     assert found['text'] == (
         'Teams coached by Far Up defended more attacks at the limit than average at all three clubs we can compare, '
         'and teams coached by Low Down fewer at all four. Over 47 coaches the link between one club and the next is '
-        'moderate (r 0.37, luck range 0.10 to 0.53).')
+        'moderate, but beyond luck.')
+
+
+@pytest.mark.parametrize('r, word', [(.29, 'weak'), (.3, 'moderate'), (.49, 'moderate'), (.5, 'strong')])
+def test_how_strong_the_link_is(r, word):
+    assert f'is {word}, but beyond luck.' in part('habit', lambda f: f['carry']['club'].update(r=r))['text']
 
 
 @pytest.mark.parametrize('gone, kept, missing', [
@@ -327,22 +352,22 @@ def test_habit_with_one_side_only(gone, kept, missing):
 def test_habit_without_a_link():
     found = part('habit', lambda f: f['carry']['club'].update(lo=-.05))
     assert found['title'] == 'Coaches and team fouls'
-    assert 'Teams coached by' not in found['text'] and '-0.05' not in found['text'] and '−0.05' in found['text']
+    assert found['text'] == 'Over 47 coaches we find no clear link between one club and the next.'
 
 
 def test_the_lede():
     assert said()['lede'] == (
-        'From a team’s fifth foul in a quarter, almost every foul brings two free throws. An attack is then worth '
+        'From a team’s fifth foul in a quarter, most personal fouls bring two free throws. An attack is then worth '
         'about 0.05 points more, which adds up to little over a game.')
 
 
 @pytest.mark.parametrize('change', [lambda f: f['steps'][3].update(v=0), lambda f: f['spread'].update(hi=30)])
 def test_the_lede_drops_what_no_longer_holds(change):
-    assert said(change)['lede'] == ('From a team’s fifth foul in a quarter, almost every foul brings two free throws.')
+    assert said(change)['lede'] == 'From a team’s fifth foul in a quarter, most personal fouls bring two free throws.'
 
 
 def test_the_lede_without_a_jump():
-    assert 'almost every' not in said(lambda f: f['fts'][4].update(share=48.9))['lede']
+    assert 'most personal fouls' not in said(lambda f: f['fts'][4].update(share=48.9))['lede']
 
 
 def failing(f):

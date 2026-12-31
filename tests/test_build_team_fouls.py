@@ -196,6 +196,80 @@ def test_an_annulled_game_is_left_out(world, monkeypatch):
     assert bt.build_season(2013, str(world)) == 'no usable game'
 
 
+def two_games(world, season):
+    write_pbp(world, season, gcs=(1, 2))
+    write_box(world, season, gcs=(1, 2))
+    write_coaches(world, season, gcs=(1, 2))
+
+
+@pytest.mark.parametrize('args', [(), ('--all',)])
+def test_a_partial_play_by_play_keeps_the_fuller_file(world, capsys, args):
+    two_games(world, 2015)
+    run(world, '--all')
+    before = files(world)
+    write_pbp(world, 2015)
+    assert run(world, *args) == 0
+    out = capsys.readouterr().out
+    assert '2015: games of the box scores without play-by-play: 1' in out and 'old files kept' in out
+    assert files(world) == before
+
+
+def test_a_finished_season_with_fewer_games_than_on_disk_stops_all(world, capsys):
+    two_games(world, 2014)
+    run(world, '--all')
+    before = files(world)
+    write_pbp(world, 2014)
+    assert run(world, '--all') == 1
+    assert 'nothing written' in capsys.readouterr().err and files(world) == before
+
+
+def test_a_game_without_play_by_play_is_noted_and_an_annulled_one_is_not(world, capsys, monkeypatch):
+    write_box(world, 2014, gcs=(1, 2))
+    assert run(world, '--all') == 0
+    assert '2014: games of the box scores without play-by-play: 1' in capsys.readouterr().out
+    monkeypatch.setattr(bt.clubs, 'is_void', lambda s, a, b: False)
+    write_box(world, 2014, gcs=(1,))
+    assert run(world, '--all') == 0
+    assert 'without play-by-play' not in capsys.readouterr().out
+    write_box(world, 2014, gcs=(1, 2))
+    write_pbp(world, 2014, gcs=(1,))
+    monkeypatch.setattr(bt.clubs, 'is_void', lambda s, a, b: s == 2014)
+    assert bt.build_season(2014, str(world)) == 'no usable game'
+
+
+def test_a_game_without_a_home_flag_counts_without_coaches(world):
+    path = world / 'player_games_2014.csv'
+    pd.read_csv(path).assign(home=False).to_csv(path, index=False)
+    found = bt.build_season(2014, str(world))
+    assert found['payload']['games'] == 1 and found['payload']['teams']['BBB']['fouls'] == 5
+    assert found['record']['teams']['coach'].isna().all()
+    assert found['notes'] == ['2014: game 1 has no home team in the box scores, left without coaches']
+
+
+def finish(monkeypatch):
+    monkeypatch.setattr(bt.clubs, 'open_season', lambda tg, current: None)
+
+
+def test_trouble_in_a_finished_current_season_stops_all(world, capsys, monkeypatch):
+    run(world, '--all')
+    before = files(world)
+    finish(monkeypatch)
+    os.remove(world / 'pbp_2015.csv')
+    assert run(world, '--all') == 1
+    assert 'nothing written' in capsys.readouterr().err and files(world) == before
+    assert run(world) == 0                  # the nightly run goes on
+
+
+@pytest.mark.parametrize('to, code', [(2015, 1), (2014, 0)])
+def test_unreadable_box_scores_and_the_span_on_disk(world, to, code):
+    run(world, '--all')
+    index = read(world, 'index.json')
+    index['span']['to'] = to
+    (world / 'out' / 'index.json').write_text(json.dumps(index), encoding='utf-8')
+    (world / 'player_games_2015.csv').write_text('{', encoding='utf-8')
+    assert run(world, '--all') == code
+
+
 # ── the real files ──
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -220,7 +294,8 @@ def season():
 def test_the_real_files(index, season):
     if index['span']['to'] == 2025:             # the seasons finished on 2026-12-31; a later --all moves these
         assert index['span']['games'] == 4970
-        assert [f['share'] for f in index['fts']] == [23.4, 24.1, 24.5, 24.6, 86.1, 88.4, 89.0]
+        assert [f['share'] for f in index['fts']] == [23.4, 24.1, 24.5, 24.6, 86.1, 88.4, 89.2]
+        assert index['line'] == 6.96
         assert [v['pts'] for v in index['value']] == [1.079, 1.107, 1.105, 1.108, 1.167, 1.139, 1.121, 1.118]
         assert index['limit'] == {'v': .052, 'e': .008}
         assert [s['v'] for s in index['steps']][2:4] == [.008, .062]

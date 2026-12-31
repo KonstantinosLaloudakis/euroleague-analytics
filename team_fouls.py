@@ -15,7 +15,9 @@ import play_codes
 from possessions import SHOTS, game_possessions
 from season_config import season_label
 from shot_quality import LUCK_Z, luck_range, mark_beyond
+from story_text import _n
 from timeouts import FT_TYPES, row_clock
+from xpts_eval import pearson
 
 LIMIT = 4
 BENCH = frozenset({'C', 'B', 'F', 'BF'})                    # coach and bench fouls: not the team's
@@ -24,6 +26,8 @@ QUARTER = 600
 # A foul's free throws are looked for up to the next of these. Not 'O' and not a bench foul: the feed lists both between
 # a foul and its free throws (the shooting team's rebound of a missed one, a technical called at the same stoppage).
 FT_STOP = SHOTS | TEAM_FOULS | {'TO', 'D', 'ST', 'EP', 'BP'}
+# These two do not end it at the foul's own clock: the older feed lists a turnover and its steal before the free throws.
+SAME_CLOCK = {'TO', 'ST'}
 # What the older feed can list between a turnover and the offensive foul that caused it.
 AFTER_TURNOVER = {'OF', 'RV', 'AS', 'ST', 'FV', 'AG'}
 LATE_LEFT = 120             # seconds of the 4th quarter left out of what an attack is worth
@@ -63,7 +67,7 @@ def count_game(g, score, garbage):
         mine.append(i)
         fts = made = 0
         for j in range(i + 1, n):
-            if per[j] != per[i] or ptype[j] in FT_STOP:
+            if per[j] != per[i] or ptype[j] in FT_STOP and not (ptype[j] in SAME_CLOCK and rem[j] == rem[i]):
                 break
             if ptype[j] in FT_TYPES and codes[j] != team:
                 fts += 1
@@ -181,10 +185,7 @@ def _slope(a, x):
 
 
 def _correlation(pairs):
-    x = np.array(pairs, dtype=float)
-    if len(x) < 3 or not x[:, 0].std() or not x[:, 1].std():
-        return None
-    return float(np.corrcoef(x[:, 0], x[:, 1])[0, 1])
+    return pearson(*np.array(pairs, dtype=float).reshape(-1, 2).T)
 
 
 def _repeat(teams):
@@ -296,9 +297,6 @@ def fixed(records, names=None):
 
 # ── Findings ─────────────────────────────────────────────────────────────────
 
-WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
-
-
 def _part(title, text, note=None, card=None):
     return {'title': title, 'text': text, 'note': note, **({'card': card} if card else {})}
 
@@ -310,10 +308,6 @@ def _whole(v):
 def _signed(v, nd):
     text = f'{abs(v):.{nd}f}'
     return f'−{text}' if v < 0 and float(text) else text
-
-
-def _word(n):
-    return WORDS[n] if n < len(WORDS) else str(n)
 
 
 def _seasons(f):
@@ -340,7 +334,7 @@ def _price(f):
                      'quarters.', card=card)
     minutes = max(_whole(reach['left'] / 60), 1)
     return _part('The fifth foul changes the price', 'Of the personal fouls among a team’s first four fouls in a quarter, '
-                 f'about one in {_whole(100 / fourth)} brings two free throws. Of those that are its fifth, '
+                 f'about one in {_n(_whole(100 / fourth))} brings two free throws. Of those that are its fifth, '
                  f"{_whole(fifth)}% do. A team gets that far in {_whole(reach['all'])}% of quarters, typically with about "
                  f"{minutes} minute{'' if minutes == 1 else 's'} left.", card=card)
 
@@ -408,7 +402,7 @@ def _most(coaches, sign):
 
 
 def _strength(r):
-    return 'strong' if abs(r) >= .6 else 'moderate' if abs(r) >= .3 else 'weak'
+    return 'strong' if r >= .5 else 'moderate' if r >= .3 else 'weak'
 
 
 def _habit(f):
@@ -418,23 +412,22 @@ def _habit(f):
     note = 'Clubs that keep a coach also keep players, so only the same coach at another club is a fair test.'
     card = (f'Attacks a game defended at the limit, against the league’s average, {_seasons(f)}. By family name; lines '
             'show luck.')
-    link = f"Over {club['coaches']} coaches the link between one club and the next is"
-    span = f"luck range {_signed(club['lo'], 2)} to {_signed(club['hi'], 2)}"
+    over = f"Over {club['coaches']} coaches"
     if club['lo'] <= 0:
-        return _part('Coaches and team fouls', f"{link} r {_signed(club['r'], 2)}, {span}.", note, card)
+        return _part('Coaches and team fouls', f'{over} we find no clear link between one club and the next.', note, card)
     said = []
     for sign, word in ((1, 'more'), (-1, 'fewer')):
         found = _most(f['coaches'], sign)
         if not found:
             continue
         name, n = found
-        said.append(f'teams coached by {name} fewer at all {_word(n)}' if word == 'fewer' and said else
-                    f'teams coached by {name} defended {word} attacks at the limit than average at all {_word(n)} clubs '
+        said.append(f'teams coached by {name} fewer at all {_n(n)}' if word == 'fewer' and said else
+                    f'teams coached by {name} defended {word} attacks at the limit than average at all {_n(n)} clubs '
                     'we can compare')
     first = ', and '.join(said)
     first = f'{first[0].upper()}{first[1:]}. ' if first else ''
-    return _part('The habit moves with the coach',
-                 f"{first}{link} {_strength(club['r'])} (r {_signed(club['r'], 2)}, {span}).", note, card)
+    return _part('The habit moves with the coach', f"{first}{over} the link between one club and the next is "
+                 f"{_strength(club['r'])}, but beyond luck.", note, card)
 
 
 def findings(f):
@@ -444,7 +437,7 @@ def findings(f):
     if jump:
         fourth, fifth = jump
         if fifth >= 2 * fourth and fifth >= 75:
-            lede = 'From a team’s fifth foul in a quarter, almost every foul brings two free throws.'
+            lede = 'From a team’s fifth foul in a quarter, most personal fouls bring two free throws.'
             if _clean_step(f) and _small(f):
                 lede += (f" An attack is then worth about {_signed(f['limit']['v'], 2)} points more, which adds up to "
                          'little over a game.')
