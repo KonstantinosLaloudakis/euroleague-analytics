@@ -101,7 +101,8 @@ def the_bonus(d):
 
 
 def _surname(raw):
-    """The surname of "SURNAME, FIRST" as the pages write it; '' when there is none."""
+    """The surname of "SURNAME, FIRST" as the pages write it; '' when there is none.
+    The special spellings of docs/names.js (OVERRIDES: LeDay, da Silva ...) are not applied."""
     words = (display_name(str(raw or '').partition(',')[0]) or '').split()
     # suffixes, which title case gets wrong (the rule of docs/names.js)
     suffixes = {'II': 'II', 'III': 'III', 'IV': 'IV', 'JR': 'Jr.', 'JR.': 'Jr.'}
@@ -364,7 +365,7 @@ def main(docs=DOCS):
         try:
             with open(os.path.join(docs, 'data', file), encoding='utf-8') as f:
                 spec = describe(json.load(f))
-        except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
             print(f'WARNING {name}: cannot read {file} ({type(e).__name__}); the old picture stays')
             continue
         if spec is None:

@@ -229,13 +229,15 @@ def test_a_second_run_writes_nothing(site_copy):
     assert [(p.read_bytes(), p.stat().st_mtime_ns) for p in pictures(site_copy)] == before
 
 
-@pytest.mark.parametrize('damage', [None, '{"rows": [', '[]', '{}'], ids=['missing', 'cut off', 'list', 'empty'])
-def test_a_damaged_file_keeps_its_picture_and_only_its_own(site_copy, capsys, damage):
-    name = 'how-the-game-changed'
+@pytest.mark.parametrize('damage', [None, '{"rows": [', '[]', '{}', 'null'],
+                         ids=['missing', 'cut off', 'list', 'empty', 'null'])
+@pytest.mark.parametrize('name', ['how-the-game-changed', 'fouls-drawn'])
+def test_a_damaged_file_keeps_its_picture_and_only_its_own(site_copy, capsys, name, damage):
     data_file = site_copy / 'data' / mp.STORIES[name][0]
     (site_copy / 'previews').mkdir()
     old = site_copy / 'previews' / f'{name}.png'
-    mp.save(mp.game_changed(changed(25, 41)), old)      # a picture whose figure differs from the data's
+    other = {'how-the-game-changed': changed(25, 41), 'fouls-drawn': drawn(avg=3.0)}[name]
+    mp.save(mp.STORIES[name][1](other), old)      # a picture that differs from what the data say
     before = old.read_bytes()
     if damage is None:
         data_file.unlink()
