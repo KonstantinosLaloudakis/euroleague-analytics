@@ -1,6 +1,6 @@
 # The Bonus
 
-Status: built on 2026-12-31 on the branch feat/bonus, not published. Approved by the owner on 2026-12-31, including the three choices. Corrected while planning: annulled games left out, and offensive fouls listed after their turnover (older seasons) counted in time; figures moved slightly, no conclusion changed.
+Status: built and published on 2026-12-31. Approved by the owner on 2026-12-31, including the three choices. Corrected while planning: annulled games left out, and offensive fouls listed after their turnover (older seasons) counted in time; figures moved slightly, no conclusion changed.
 
 ## Why
 From a team's fifth foul of a quarter, fouls that used to cost nothing bring two free throws. Commentators talk about it every night, and nothing on the site says what it is worth, who gets into trouble with it, or whether it decides anything.

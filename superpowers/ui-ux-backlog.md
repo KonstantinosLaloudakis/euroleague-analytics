@@ -50,7 +50,7 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
-- **The Bonus** (built 2026-12-31 on `feat/bonus`, not published): a new page in the Teams menu, linked from How
+- **The Bonus** (published 2026-12-31): a new page in the Teams menu, linked from How
   Possessions Start, Timeouts and Coaches, with a section on About. Spec: `superpowers/specs/2026-12-31-the-bonus-design.md`.
 - **Exact career totals** (2026-12-31, published): points, rebounds, assists and steals of a career are the sums of the
   box scores, as in the game log, no longer average x games (up to 24 points off). About says how many early steals have no player.
