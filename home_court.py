@@ -494,7 +494,7 @@ def _crowds(payload):
                f"{MIN_KNOWN}% of the crowds known, without {season_label(payload['no_crowds'])} and "
                f"{season_label(payload['no_crowds'] + 1)}. ")
     small, big = groups[0]['win'], groups[-1]['win']
-    fills = small > big
+    fills = _whole(small) > _whole(big)     # as shown: 60.4 and 59.8 are both 60%
     text = (f"Home teams win {_whole(small)}% in front of their smallest crowds and {'only ' if fills else ''}"
             f"{_whole(big)}% in front of their largest{', because the best visitors fill the arena' if fills else ''}.")
     side = 'worse' if double['v'] < 0 else 'better'

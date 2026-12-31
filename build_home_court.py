@@ -16,6 +16,7 @@ season's list counts as such once that season has a champion, as the season is t
 FIBA folder without its crowds.csv: without them the games abroad are not recognised and the averages move. Trouble with
 the current season alone keeps the old file (a message, exit 0); its missing games list is only a warning: those games
 have no crowd, and none counts as abroad.
+A broken games list of the current season keeps the old file too (exit 0), even once it has a champion.
 """
 import argparse
 import os

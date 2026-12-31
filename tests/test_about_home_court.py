@@ -1,10 +1,12 @@
 """Home Court: its About section and the figures quoted there."""
 import json
 import re
+from math import comb
 from pathlib import Path
 
 import pytest
 
+import build_home_court as bh
 import home_court as hc
 from calculate_elo import ELO_HCA
 from season_config import FIRST_BOX_SEASON, season_label
@@ -48,6 +50,15 @@ def last():
     return season(to)
 
 
+@pytest.fixture(scope='module')
+def stored():
+    """The games of the stored files, for the figures the page's file does not hold."""
+    loaded = bh.load(str(DOCS.parent / 'data_cache'))
+    if not loaded:
+        pytest.skip('the box scores of the season being played are behind its schedule')
+    return loaded[0]
+
+
 def test_about_has_the_section_listed_and_linked():
     contents = ABOUT.split('id="about-contents"')[1].split('</nav>')[0]
     assert contents.count('href="#home-court"') == 1
@@ -76,12 +87,15 @@ def test_the_season_without_crowds_and_what_it_is_compared_with():
     assert f'{season_label(hc.NO_CROWDS)} is left out of these averages' in text
     assert (f'{season_label(a)} to {season_label(hc.NO_CROWDS - 1)} and {season_label(b)} to '
             f'{season_label(b + hc.AROUND - 1)}') in text
-    assert ROWS[hc.NO_CROWDS]['known'] < 25 and 'Fewer than 1 game in 4' in text
+    assert ROWS[hc.NO_CROWDS]['known'] < 25
+    assert (f'{season_label(hc.NO_CROWDS)} is shown all the same, from the fewer than 1 game in 4 that report one'
+            in text)
 
 
 def test_the_seasons_without_a_crowd_figure_are_those_of_the_data():
     unknown = [season_label(s) for s, r in ROWS.items() if r['crowd'] is None and s <= last()]
-    assert f"{' and '.join(unknown)} have too few known crowds" in section()
+    assert (f'A season shows "not known" when fewer than half of its crowds are known ({" and ".join(unknown)}).'
+            in section())
 
 
 def test_the_games_abroad_are_those_up_to_the_named_season():
@@ -115,13 +129,52 @@ def test_the_clubs_are_those_of_the_named_seasons():
     assert hc._whole(.05 * len(DATA['clubs'])) == 1 and 'luck alone would put about one club that far out' in text
 
 
+def test_the_range_is_explained_with_that_of_the_average(stored):
+    games = stored[stored['season'] <= last()]
+    new = hc._home_edge(hc.new_games(games, DATA['current']))
+    v, e = round(new['v'], 1), round(new['e'], 1)
+    assert (f'{v:.1f} ±{e:.1f} means that the true figure is very likely between {v - e:.1f} and {v + e:.1f} '
+            '(19 times in 20)') in section()
+
+
+def test_the_clubs_since_the_league_alone(stored):
+    text = section()
+    to = season(CLUBS.search(text)[2])
+    rows = hc.club_edges(stored[(stored['season'] >= FIRST_BOX_SEASON) & (stored['season'] <= to)])
+    out = [r for r in rows if abs(r['v']) > r['e']]
+    short = {'Cibona Zagreb': 'Cibona'}
+    bigger, smaller = ([short.get(hc.team_name(r['c']), hc.team_name(r['c'])) for r in out if (r['v'] > 0) == up]
+                       for up in (True, False))
+    assert len(smaller) == 1, 'the sentence names one club with a smaller home edge'
+    assert (f'Since {season_label(FIRST_BOX_SEASON)} alone, {len(out)} of {len(rows)} clubs are further out than their '
+            f'range: {" and ".join(bigger)} with a bigger home edge, {smaller[0]} with a smaller one.') in text
+    chance = 1 - sum(comb(len(rows), k) * .05 ** k * .95 ** (len(rows) - k) for k in range(len(out)))
+    assert len(out) == 3 and round(1 / chance) == 8
+    assert 'Luck alone gives three or more such clubs about one time in eight, so this proves no fortress either' in text
+
+
+def test_the_season_being_played_is_said_to_be_where_it_is():
+    assert ('The season being played is in the season-by-season chart and table (marked "so far"), in the games '
+            "abroad, in this season's crowds and in the largest crowds. The averages, the points breakdown, the crowd "
+            'comparison and the clubs use finished seasons only.') in section()
+
+
+def test_the_short_wording():
+    text = section()
+    for quoted in ('shows what playing at home is worth since 1991-92, and how many come to watch.',
+                   "Clubs meet different opponents.", 'all worked out at once. Rating the clubs first would not work',
+                   'Every game counts, playoffs and games abroad too; only the Final Four does not.',
+                   'Whether the home edge changes abroad is worked out from the group-stage games only.'):
+        assert quoted in text, quoted
+    assert 'whole numbers' not in text and 'One chart shows' not in text
+
+
 def test_the_rules_are_those_of_the_build():
     text = section()
     for quoted in (f'at least {hc.MIN_KNOWN}% of the crowds are known', f'at least {hc.MIN_HOME_CROWDS} known home crowds',
                    f'at least {hc.MIN_CLUB_GAMES} home games', f'{hc.MIN_SEASON_CROWDS} home games with a known crowd',
                    f'without {season_label(hc.NO_CROWDS)} and {season_label(hc.NO_CROWDS + 1)}',
-                   f'Since {season_label(FIRST_BOX_SEASON)} only', f'{ELO_HCA} extra points', 'This page changes none',
-                   'about 95 of 100 such samples'):
+                   f'Since {season_label(FIRST_BOX_SEASON)} only', f'{ELO_HCA} extra rating points', 'This page changes none'):
         assert quoted in text, quoted
 
 

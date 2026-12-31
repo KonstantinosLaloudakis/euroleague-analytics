@@ -268,6 +268,7 @@ KEPT_ABOUT = {
     'breakdown covers the seasons since 2000-01': "Home Court splits the points of the league's own seasons only",
     'Since 2000-01 only: group-stage games': "Home Court's comparison of crowds leaves FIBA's seasons out",
     "league's list of games since 2000-01": "Home Court: the league's list of arenas and crowds starts there",
+    'Since 2000-01 alone': "Home Court: the clubs once more without FIBA's seasons, beside those of all seasons",
 }
 
 

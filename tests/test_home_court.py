@@ -392,12 +392,14 @@ def test_the_findings_that_hold():
     (69.4, 47.4, ' After allowing for the opponent nothing is left of that: with twice'),
     (47.4, 69.4, ' After allowing for the opponent: with twice'),
     (60.0, 60.0, ' After allowing for the opponent: with twice'),
+    (60.4, 59.8, ' After allowing for the opponent: with twice'),       # both are shown as 60%
 ])
 def test_nothing_is_left_only_of_a_gap_that_was_there(small, big, start):
     groups = payload()['groups']
     groups[0]['win'], groups[-1]['win'] = small, big
     text = parts(groups=groups)['crowds']['text']
-    assert start in text and ('nothing is left' in text) == (small > big)
+    more = round(small) > round(big)
+    assert start in text and ('nothing is left' in text) == ('only ' in text) == ('fill the arena' in text) == more
 
 
 def test_the_neutral_findings():
