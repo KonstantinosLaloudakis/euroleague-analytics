@@ -1,0 +1,416 @@
+{
+ "F102229": {
+  "code": "BML",
+  "name": "JOFRESA, RAFAEL",
+  "born": "1966-09-02",
+  "why": "name and birth date"
+ },
+ "F102231": {
+  "code": "BSS",
+  "name": "LASO BIURRUN, PABLO",
+  "born": "1967-10-13",
+  "why": "league's passport name Laso Biurrun, Pablo, and birth date"
+ },
+ "F102307": {
+  "code": "CKA",
+  "name": "BOSGANAS, GEORGE",
+  "born": "1968-05-20",
+  "why": "birth date and family name; George and Georgios are one first name"
+ },
+ "F102380": {
+  "code": "CTO",
+  "name": "NICCOLAI, ANDREA",
+  "born": "1968-11-09",
+  "why": "name and birth date"
+ },
+ "F104673": {
+  "code": "JQL",
+  "name": "KULLAMAE, GERT",
+  "born": "1971-06-03",
+  "why": "name and birth date"
+ },
+ "F104684": {
+  "code": "JUU",
+  "name": "POPOVIC, OLIVER",
+  "born": "1970-03-18",
+  "why": "name and birth date"
+ },
+ "F104843": {
+  "code": "BRE",
+  "name": "CANTARELLO, DAVIDE",
+  "born": "1968-05-10",
+  "why": "name and birth date"
+ },
+ "F105015": {
+  "code": "BQW",
+  "name": "MILLER, CEDRIC",
+  "born": "1964-08-08",
+  "why": "name and birth date"
+ },
+ "F105434": {
+  "code": "BNX",
+  "name": "SARICA, UFUK",
+  "born": "1972-06-13",
+  "why": "name and birth date"
+ },
+ "F106683": {
+  "code": "KGU",
+  "name": "MACHOWSKI, SEBASTIAN",
+  "born": "1972-01-18",
+  "why": "name and birth date"
+ },
+ "F106783": {
+  "code": "CLP",
+  "name": "MUTAVDZIC, MILADIN",
+  "born": "1972-10-23",
+  "why": "name and birth date"
+ },
+ "F107615": {
+  "code": "BQB",
+  "name": "VESCOVI, FRANCESCO",
+  "born": "1964-10-10",
+  "why": "name and birth date"
+ },
+ "F107639": {
+  "code": "BNF",
+  "name": "ANTUNEZ, JOSE MIGUEL",
+  "born": "1967-02-21",
+  "why": "name and birth date"
+ },
+ "F107804": {
+  "code": "KQX",
+  "name": "TEKINALP, TOLGA",
+  "born": "1974-12-28",
+  "why": "name and birth date"
+ },
+ "F108209": {
+  "code": "KSW",
+  "name": "BOLIC, ZLATKO",
+  "born": "1974-02-06",
+  "why": "name and birth date"
+ },
+ "F108293": {
+  "code": "000555",
+  "name": "REBRACA, ZELJKO",
+  "born": "1972-04-09",
+  "why": "name and birth date"
+ },
+ "F108317": {
+  "code": "LSG",
+  "name": "KUDELIN, IGOR",
+  "born": "1972-08-10",
+  "why": "name and birth date"
+ },
+ "F109040": {
+  "code": "JNC",
+  "name": "NAGLIC, ARAMIS",
+  "born": "1965-08-28",
+  "why": "name and birth date"
+ },
+ "F109116": {
+  "code": "BLV",
+  "name": "KELECEVIC, SINISA",
+  "born": "1970-04-10",
+  "why": "name and birth date"
+ },
+ "F110151": {
+  "code": "KXY",
+  "name": "DUPONT, YVES",
+  "born": "1975-01-28",
+  "why": "name and birth date"
+ },
+ "F110340": {
+  "code": "KEW",
+  "name": "SCOTT, BRENT",
+  "born": "1971-06-15",
+  "why": "name and birth date"
+ },
+ "F110351": {
+  "code": "KYD",
+  "name": "BAERT, HERBERT",
+  "born": "1975-08-09",
+  "why": "name and birth date"
+ },
+ "F110534": {
+  "code": "LTB",
+  "name": "KOUVELAS, NIKOLAOS",
+  "born": "1973-05-03",
+  "why": "name and birth date"
+ },
+ "F110614": {
+  "code": "BTN",
+  "name": "TVRDIC, DAMIR",
+  "born": "1968-07-11",
+  "why": "name and birth date"
+ },
+ "F111747": {
+  "code": "JWV",
+  "name": "DIAS DA SILVA, LUIS",
+  "born": "1974-10-01",
+  "why": "birth date, family name and first name; Benfica in both"
+ },
+ "F111952": {
+  "code": "LRS",
+  "name": "WUCHERER, DENIS",
+  "born": "1973-05-07",
+  "why": "name and birth date"
+ },
+ "F112198": {
+  "code": "JVF",
+  "name": "BAS, SEMSETTIN",
+  "born": "1973-01-04",
+  "why": "name and birth date"
+ },
+ "F112715": {
+  "code": "BLC",
+  "name": "TOMIC, DRAZAN",
+  "born": "1974-04-27",
+  "why": "name and birth date"
+ },
+ "F112808": {
+  "code": "JUR",
+  "name": "KARAGKOUTIS, GEORGIOS",
+  "born": "1976-02-15",
+  "why": "name and birth date"
+ },
+ "F112940": {
+  "code": "BJF",
+  "name": "PLUVY, LAURENT",
+  "born": "1973-07-12",
+  "why": "name and birth date"
+ },
+ "F115681": {
+  "code": "DIF",
+  "name": "MARTIN, ROBERT",
+  "born": "1969-08-18",
+  "why": "name and birth date"
+ },
+ "F115987": {
+  "code": "BLX",
+  "name": "CASOLI, ROBERTO",
+  "born": "1972-09-05",
+  "why": "name and birth date"
+ },
+ "F116205": {
+  "code": "CPE",
+  "name": "DESPOS, DIMITRIOS",
+  "born": "1976-03-30",
+  "why": "name and birth date"
+ },
+ "F116308": {
+  "code": "KHW",
+  "name": "TABAY, SERDAR",
+  "born": "1976-10-03",
+  "why": "name and birth date"
+ },
+ "F116343": {
+  "code": "CNJ",
+  "name": "SESTOKAS, KESTUTIS",
+  "born": "1976-04-15",
+  "why": "name and birth date"
+ },
+ "F117008": {
+  "code": "BOA",
+  "name": "IAILO, LEONID",
+  "born": "1973-08-31",
+  "why": "birth date; Iailo and Yailo are two spellings of one family name"
+ },
+ "F117785": {
+  "code": "CMP",
+  "name": "LARKIO, MARKKU",
+  "born": "1972-09-04",
+  "why": "name and birth date"
+ },
+ "F118003": {
+  "code": "BHS",
+  "name": "HAYES, DERON",
+  "born": "1970-04-13",
+  "why": "name and birth date"
+ },
+ "F118192": {
+  "code": "BLE",
+  "name": "BOGOJEVIC, VLADIMIR",
+  "born": "1976-04-20",
+  "why": "name and birth date"
+ },
+ "F118577": {
+  "code": "KSJ",
+  "name": "MASINGUE, VINCENT",
+  "born": "1976-01-31",
+  "why": "name and birth date"
+ },
+ "F119155": {
+  "code": "JFY",
+  "name": "KANTOR, GUY",
+  "born": "1974-02-06",
+  "why": "name and birth date"
+ },
+ "F119457": {
+  "code": "BSQ",
+  "name": "SAMBWE-LUNKAMBA TSHOMBA, D.",
+  "born": "1978-04-28",
+  "why": "birth date and name; Charleroi in both"
+ },
+ "F119871": {
+  "code": "CSU",
+  "name": "EDWARDS, WILLIAM",
+  "born": "1971-08-22",
+  "why": "name and birth date"
+ },
+ "F119975": {
+  "code": "BNP",
+  "name": "SCOTT, RICHARD",
+  "born": "1971-07-12",
+  "why": "name and birth date"
+ },
+ "F121577": {
+  "code": "BRP",
+  "name": "TOMELJAK, IVAN",
+  "born": "1979-02-02",
+  "why": "name and birth date"
+ },
+ "F121737": {
+  "code": "LQJ",
+  "name": "VETOULAS, NIKOLAOS",
+  "born": "1974-02-06",
+  "why": "name and birth date"
+ },
+ "F121912": {
+  "code": "CLS",
+  "name": "MARKOVIC, DRAGAN",
+  "born": "1974-04-24",
+  "why": "name and birth date"
+ },
+ "F122282": {
+  "code": "BLK",
+  "name": "KHRYAPA, NIKOLAY",
+  "born": "1979-06-07",
+  "why": "birth date; Nikolay and Nikolai are two spellings of one first name"
+ },
+ "F122852": {
+  "code": "LTM",
+  "name": "BIBO, ERDAL",
+  "born": "1977-01-08",
+  "why": "name and birth date"
+ },
+ "F123653": {
+  "code": "BKS",
+  "name": "MILETIC, DRAGAN",
+  "born": "1982-05-06",
+  "why": "name and birth date"
+ },
+ "F123913": {
+  "code": "001336",
+  "name": "ICHAKI, ORI",
+  "born": "1981-02-27",
+  "why": "name and birth date"
+ },
+ "F123952": {
+  "code": "JMN",
+  "name": "TICA, VLADIMIR",
+  "born": "1981-06-11",
+  "why": "name and birth date"
+ },
+ "F124427": {
+  "code": "CLJ",
+  "name": "PESTIC, MARIN",
+  "born": "1978-04-26",
+  "why": "name and birth date"
+ },
+ "F124537": {
+  "code": "LQL",
+  "name": "NIKOLAIDIS, PRODROMOS",
+  "born": "1978-07-13",
+  "why": "name and birth date"
+ },
+ "F125358": {
+  "code": "BTU",
+  "name": "DUMAS, STEPHANE",
+  "born": "1978-09-14",
+  "why": "name and birth date"
+ },
+ "F125680": {
+  "code": "BQC",
+  "name": "ZANUS-FORTES, CRISTIANO",
+  "born": "1971-07-20",
+  "why": "birth date, family name and first name; Varese in both"
+ },
+ "F125697": {
+  "code": "BSB",
+  "name": "KING, FRANKIE",
+  "born": "1972-06-06",
+  "why": "name and birth date"
+ },
+ "F126121": {
+  "code": "000398",
+  "name": "ZDRAVKOVIC, RADISA",
+  "born": "1976-06-30",
+  "why": "name and birth date"
+ },
+ "F128467": {
+  "code": "DGR",
+  "name": "BOSKOVIC, GORAN",
+  "born": "1972-01-21",
+  "why": "name and birth date"
+ },
+ "F128580": {
+  "code": "BPU",
+  "name": "RENCHER, TERRENCE",
+  "born": "1973-02-19",
+  "why": "name and birth date"
+ },
+ "F129334": {
+  "code": "JWN",
+  "name": "JARUTIS, ROLANDAS",
+  "born": "1976-05-22",
+  "why": "name and birth date"
+ },
+ "F129424": {
+  "code": "JPY",
+  "name": "BARDET, OLIVIER",
+  "born": "1980-02-28",
+  "why": "name and birth date"
+ },
+ "F131029": {
+  "code": "000704",
+  "name": "MOTT, TERQUIN",
+  "born": "1974-01-30",
+  "why": "name and birth date"
+ },
+ "F131048": {
+  "code": "BPY",
+  "name": "ALLEGRETTI, MARCO",
+  "born": "1981-04-30",
+  "why": "name and birth date"
+ },
+ "F134170": {
+  "code": "BPW",
+  "name": "KNEZEVIC, SASA",
+  "born": "1981-08-28",
+  "why": "name and birth date"
+ },
+ "F136998": {
+  "code": "CKF",
+  "name": "RODOSTOGLOU, IOANNIS",
+  "born": "1983-02-13",
+  "why": "name and birth date"
+ },
+ "F21402": {
+  "code": "BIK",
+  "name": "RIDL, ZVONIMIR",
+  "born": "1972-03-20",
+  "why": "name and birth date"
+ },
+ "F22587": {
+  "code": "JPZ",
+  "name": "GAUTIER, DAVID",
+  "born": "1980-01-08",
+  "why": "name and birth date"
+ },
+ "F23630": {
+  "code": "BLG",
+  "name": "KADZIULIS, GINTARAS",
+  "born": "1980-03-29",
+  "why": "name and birth date"
+ }
+}

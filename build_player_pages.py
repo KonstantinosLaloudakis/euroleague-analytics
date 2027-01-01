@@ -6,6 +6,7 @@ import sys
 
 import pandas as pd
 
+import eurocup
 import fiba_seasons
 import player_games
 import suproleague
@@ -123,10 +124,13 @@ def strip_box_rows(players, index):
 def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, csv_glob=CSV_GLOB,
           schedule_loader=default_schedule_loader, search_path=OUT_SEARCH, required_seasons=None,
           finder_dir=FINDER_DIR, careers_dir=CAREERS_DIR, records_path=RECORDS_PATH,
-          totals_loader=team_totals.load):
+          totals_loader=team_totals.load, eurocup_seasons=None):
     """The rows of the SuproLeague and of FIBA's seasons (`suproleague.load` and `fiba_seasons.load` from the folder of
     `csv_glob`) join the league's after the checks that are made on the league's alone, and before the careers are
-    built. The players they alone have never take over a name."""
+    built. The players they alone have never take over a name.
+
+    The EuroCup (`eurocup.careers`, from the same folder; `eurocup_seasons` are its `required`) goes into the career
+    files alone."""
     report = {'files_written': 0, 'files_unchanged': 0, 'gap_rows': 0, 'new_players': 0,
               'aliases': {}, 'unknown_phases': [], 'missing_seasons': [], 'error': None,
               'taken_over_names': [], 'finder_written': 0, 'finder_unchanged': 0,
@@ -204,7 +208,8 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
 
     _write_if_changed(career_path, _dump(career))
     if careers_dir:
-        _write_careers(careers_dir, new_players, report)
+        cups = eurocup.careers(os.path.dirname(csv_glob), aliases, eurocup_seasons)
+        _write_careers(careers_dir, new_players, cups, report)
     if records_path:
         _write_if_changed(records_path, _dump(records_rankings(new_players)))
     name_to_code, _ = build_name_index({c: p for c, p in new_players.items() if c not in added})
@@ -237,14 +242,19 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
     return report
 
 
-def _write_careers(careers_dir, players, report):
-    """One file per player ({code}.json: the player's object from player_career_stats.json), so the Careers
-    and Compare pages load only the players they show. Files for codes no longer in the career data go."""
+def _write_careers(careers_dir, players, cups, report):
+    """One file per player ({code}.json: the player's object from player_career_stats.json, plus `eurocup` from `cups`
+    for who played there), so the Careers and Compare pages load only the players they show. With `cups` None a file
+    keeps the `eurocup` it has. Files for codes no longer in the career data go."""
     os.makedirs(careers_dir, exist_ok=True)
     for code in sorted(players):
-        key = 'careers_written' if _write_if_changed(os.path.join(careers_dir, f'{code}.json'),
-                                                     _dump(players[code])) else 'careers_unchanged'
-        report[key] += 1
+        path = os.path.join(careers_dir, f'{code}.json')
+        cup = (cups or {}).get(code)
+        if cups is None and os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                cup = json.load(f).get('eurocup')
+        obj = {**players[code], 'eurocup': cup} if cup else players[code]
+        report['careers_written' if _write_if_changed(path, _dump(obj)) else 'careers_unchanged'] += 1
     for name in sorted(os.listdir(careers_dir)):
         if name.endswith('.json') and name[:-5] not in players:
             os.remove(os.path.join(careers_dir, name))
