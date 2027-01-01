@@ -26,7 +26,8 @@ def _json(path):
 def careers(cache_dir, aliases=None, required=None):
     """Our code -> {'seasons': rows newest first, 'career'}; `aliases` are the builder's. None without the folder, or a
     file of a `required` season (the finished ones by default): part of a history must not replace a whole one. The files
-    hold only games with playing time (`player_games.game_rows`)."""
+    hold games with playing time (`player_games.game_rows`), and a reviewed line without one (`fetch_eurocup.NO_TIME`),
+    which counts as a game."""
     folder = os.path.join(cache_dir, FOLDER)
     if required is None:
         required = [s for s in EUROCUP_SEASONS if s < CURRENT_SEASON]
