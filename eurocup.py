@@ -12,7 +12,7 @@ import pandas as pd
 
 import player_games
 from fetch_player_career_stats import career_summary
-from player_pages import box_season_row
+from player_pages import _pct, box_season_row
 from season_config import CURRENT_SEASON, EUROCUP_SEASONS
 
 FOLDER = 'eurocup'
@@ -47,10 +47,13 @@ def careers(cache_dir, aliases=None, required=None):
     joined = {v['code']: ours for ours, v in _json(same).items()} if os.path.isfile(same) else {}
     games = pd.concat([pd.read_csv(csv(s), dtype=player_games.DTYPES) for s in seasons], ignore_index=True)
     games['player_id'] = games['player_id'].replace({**joined, **(aliases or {})})
-    names = {s: _json(clubs(s)) for s in seasons}
+    names = {s: {code: name.strip() for code, name in _json(clubs(s)).items()} for s in seasons}
 
     out = {}
     for code, pg in games.groupby('player_id'):
         rows = [box_season_row(sg, int(s), names[int(s)]) for s, sg in reversed(list(pg.groupby('season')))]
-        out[code] = {'seasons': rows, 'career': career_summary(rows)}
+        career = career_summary(rows)
+        for kind in ('fg2', 'fg3', 'ft'):      # from the sums: the rows' rounded averages lose a few attempts
+            career[f'{kind}_pct'] = _pct(float(pg[f'{kind}m'].sum()), float(pg[f'{kind}a'].sum()))
+        out[code] = {'seasons': rows, 'career': career}
     return out
