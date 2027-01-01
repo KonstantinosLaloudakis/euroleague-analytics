@@ -50,6 +50,8 @@ scrolls sideways, no script errors. Items 39-47 are done, see "Done".
 
 ## Done
 
+- **EuroCup on Careers** (built 2027-01-01 on `feat/eurocup-careers`, not published): the seasons a EuroLeague career
+  seems to miss are often there. Spec: `superpowers/specs/2027-01-01-eurocup-careers-design.md`.
 - **Preview pictures** (published 2026-12-31): shared links to the four story
   pages show pictures of their own instead of the site's one. Spec:
   `superpowers/specs/2026-12-31-preview-pictures-design.md`.

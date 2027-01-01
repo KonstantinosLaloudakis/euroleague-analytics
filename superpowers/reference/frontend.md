@@ -50,7 +50,7 @@ The site in `docs/`: shared code, conventions and every page.
 - next-round.html (Next Round, second in the Season menu; `#PAR-ZAL` = home-away lands on a game; the Season Hub forecast cards and Head-to-Head link to it through `previewHref` in `constants.js`; `next-round.js`/`next-round-core.js`)
 - team.html
 - players.html
-- player.html (Careers; `?code=`; the When he scores card; the row of shortcuts under the hero is `career-jumps.js`, a new card needs an entry in its `CARDS`, and `#clock-card`, `#gc-splits-card`… lands on a card)
+- player.html (Careers; `?code=`; the When he scores card; the EuroCup card under the season table, for a player with the `eurocup` key (`players.md`, "Careers"): the season table's columns, which its tabs switch too, no sorting, clubs as text, the ULEB Cup note only with a season up to `LAST_ULEB_SEASON`; the row of shortcuts under the hero is `career-jumps.js`, a new card needs an entry in its `CARDS`, and `#clock-card`, `#gc-splits-card`… lands on a card)
 - h2h.html
 - recap.html
 - shots.html

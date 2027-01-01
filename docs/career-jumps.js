@@ -10,7 +10,8 @@
   const CALM = 5000;   // ms after the last card: lines in the hero and the web font can still come
   // The cards in page order: element id, name on the link.
   const CARDS = [['pct-card', 'Percentiles'], ['projection-card', 'Projection'], ['impact-card', 'Impact'], ['twins-card', 'Twins'],
-    ['trend-card', 'PIR trend'], ['seasons-card', 'Seasons'], ['moves-card', 'Moves'], ['highs-card', 'Career highs'],
+    ['trend-card', 'PIR trend'], ['seasons-card', 'Seasons'], ['eurocup-card', 'EuroCup'],
+    ['moves-card', 'Moves'], ['highs-card', 'Career highs'],
     ['gc-log-card', 'Game log'], ['gc-splits-card', 'Splits'], ['clock-card', 'When he scores']];
   const BACK = `<p class="pj-back"><a href="#${ROW}">Back to shortcuts &uarr;</a></p>`;
 

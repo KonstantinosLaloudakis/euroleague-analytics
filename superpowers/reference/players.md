@@ -25,6 +25,8 @@ Careers, game logs, Records, the Game Finder and the name search cover 1991-92 o
 
 `docs/data/careers/{code}.json` — Per-player career object (season rows and career totals, the player's entry in `player_career_stats.json`), written by `build_player_pages.py`; Careers and Compare load these one at a time via `docs/career-data.js`, with the search list from `search_index.json`
 
+A player with EuroCup games also has the key `eurocup` = `{seasons, career}` there (rows newest first, in the form of `seasons`; `source: "box"`), made by `eurocup.careers` from `data_cache/eurocup/` (`sources.md`, "EuroCup") and added only by `build_player_pages._write_careers`. No other file has it, and no total, record or list counts these games: `player_career_stats.json`, from which those are made, never sees them. No page for a player who was only in the EuroCup. Without the folder, or with a finished season's file missing, each career file keeps the key it has, and the run says so. Rebuild with `build_player_pages.py`.
+
 ## All-Time Records
 
 `docs/data/current/records.json` — All-Time Records top-25 lists (career totals and averages for each career minimum 0/50/100/200 GP, best seasons with 15+ GP), precomputed from the career data by `build_player_pages.py` (`player_pages.records_rankings`); no page loads `player_career_stats.json` whole any more

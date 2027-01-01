@@ -224,6 +224,8 @@ function seasonLabel(s) { return `${s}-${String(s + 1).slice(-2)}`; }
 const FIRST_BOX_SEASON = 2000;
 const FIRST_PBP_SEASON = 2007;
 const FIRST_FIBA_SEASON = 1991;     // the seasons before FIRST_BOX_SEASON, which FIBA ran and whose statistics are its
+const FIRST_EUROCUP_SEASON = 2002;     // of our EuroCup data, as season_config.py
+const LAST_ULEB_SEASON = 2007;         // the EuroCup was called the ULEB Cup up to this season
 const SERIES_FINAL = 2000;      // a final series instead of a Final Four
 // A game's number of overtimes, '' for none; and what a page says when only home or away games are chosen.
 function overtimeText(n) { return !n ? '' : n === 1 ? 'OT' : n + ' OT'; }
@@ -375,7 +377,7 @@ function fmtOdds(pct, clinched, eliminated, decimals) {
 // For the pure helpers of the pages, run in Node.
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FIRST_FIBA_SEASON, isFiba, lacksPir, FIBA_MARK, hasFibaSeason, totalsNote, gameTotalsNote, fibaCredit, firstDataSeason, FIBA_TOTALS_NOTE,
-        FIRST_BOX_SEASON, FIRST_PBP_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
+        FIRST_BOX_SEASON, FIRST_PBP_SEASON, FIRST_EUROCUP_SEASON, LAST_ULEB_SEASON, SERIES_FINAL, SERIES_FINAL_FINISH, seasonLabel, hasReplay, PLOTLY_THEME,
         SUPRO, isSupro, seasonId, seasonName, SIENA_NOTE, SUPRO_TOTALS_NOTE, SUPRO_MARK, SUPRO_KEY, hasSuproSeason, seasonCount,
         withSuproRow, competitionName, noFinalFourNote, SUPRO_CREDIT, overtimeText, NEUTRAL_NOTE, TEAM_NAMES };
 }

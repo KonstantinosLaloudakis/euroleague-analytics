@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = `${PlayerNames.full(player.name)} — EuroLeague Analytics`;
 
     const el = document.getElementById('player-content');
-    el.innerHTML = renderHero(player) + CareerJumps.rowHtml() + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + '<div class="card" id="moves-card" hidden></div>';
+    el.innerHTML = renderHero(player) + CareerJumps.rowHtml() + '<div id="pct-card"></div><div id="projection-card" hidden></div><div id="impact-card" hidden></div><div id="twins-card" hidden></div>' + renderChart(player.seasons) + renderTableSection(player) + renderEurocupCard(player) + '<div class="card" id="moves-card" hidden></div>';
     setupTabs(player);
     setupSort(player);
     setupCareerImage(player, code);
@@ -206,30 +206,61 @@ function clubCell(s) {
     return cells.length === 1 ? cells[0] : `<span class="szn-clubs">${cells.map(c => `<span>${c}</span>`).join('')}</span>`;
 }
 
-function buildTable(player, tabKey) {
+// A table of seasons, `rows` newest first and `total` in the last row, named `totalName`. `name` and `club` give a row's
+// first two cells. Only a `sortable` table has headers to sort by (setupSort); `label` names one for screen readers.
+function statTable(tabKey, rows, total, { totalName, name, club, sortable, label }) {
     const cols = TABS[tabKey].cols;
     const fmt  = (v) => (v != null ? v.toFixed(1) : '<span style="color:var(--text-muted)">—</span>');
     const hl   = c => c === 'ppg' ? 'val-gold' : c === 'pir' ? 'val-green' : '';
 
     const head = `<tr><th>Season</th><th>Team</th><th style="text-align:right">GP</th>${
-        cols.map(c => `<th data-col="${c}">${COL_LABELS[c]}</th>`).join('')}</tr>`;
+        cols.map(c => `<th${sortable ? ` data-col="${c}"` : ''}>${COL_LABELS[c]}</th>`).join('')}</tr>`;
 
-    const rows = player.seasons.map(s => {
+    const body = rows.map(s => {
         const isCur = s.season_code === CURRENT_SEASON_CODE;
         const cells = cols.map(c => `<td class="${hl(c)}">${fmt(s[c])}</td>`).join('');
         return `<tr class="${isCur ? 'current-szn' : ''}">
-          <td><span class="szn-link">${s.season}${hasDagger(s) ? '\u2020' : ''}${s.comp ? ` <span class="supro-word">${SUPRO.name}</span>` : ''}${hasFibaSeason([s]) ? ` ${FIBA_MARK}` : ''}</span></td>
-          <td>${clubCell(s)}</td>
+          <td><span class="szn-link">${name(s)}</span></td>
+          <td>${club(s)}</td>
           <td style="text-align:right">${s.gp ?? '—'}</td>${cells}</tr>`;
     }).join('');
 
-    const car = player.career;
-    const carCells = cols.map(c => `<td class="${hl(c)}">${fmt(car[c])}</td>`).join('');
-    const carRow = `<tr class="career-row">
-      <td>Career</td><td style="color:var(--text-muted)">—</td>
-      <td style="text-align:right">${car.gp}</td>${carCells}</tr>`;
+    const totalCells = cols.map(c => `<td class="${hl(c)}">${fmt(total[c])}</td>`).join('');
+    const totalRow = `<tr class="career-row">
+      <td>${totalName}</td><td style="color:var(--text-muted)">—</td>
+      <td style="text-align:right">${total.gp}</td>${totalCells}</tr>`;
 
-    return `<table class="stat-table"><thead>${head}</thead><tbody>${rows}${carRow}</tbody></table>`;
+    return `<table class="stat-table"${label ? ` aria-label="${label}"` : ''}><thead>${head}</thead><tbody>${body}${totalRow}</tbody></table>`;
+}
+
+function buildTable(player, tabKey) {
+    return statTable(tabKey, player.seasons, player.career, {
+        totalName: 'Career', sortable: true, club: clubCell,
+        name: s => `${s.season}${hasDagger(s) ? '\u2020' : ''}${s.comp ? ` <span class="supro-word">${SUPRO.name}</span>` : ''}${hasFibaSeason([s]) ? ` ${FIBA_MARK}` : ''}`,
+    });
+}
+
+// ── EuroCup ────────────────────────────────────────────────────────────────────
+// A table of its own: its seasons count in nothing else on the page. The clubs are text, their pages have no EuroCup.
+function buildCupTable(cup, tabKey) {
+    return statTable(tabKey, cup.seasons, cup.career, {
+        totalName: 'EuroCup', label: 'EuroCup seasons', name: s => s.season,
+        club: s => (s.team_name ? gcEsc(s.team_name) : '\u2014'),
+    });
+}
+
+// The tabs of the season table change its columns too (setupTabs). No card for a player without EuroCup games.
+function renderEurocupCard(player) {
+    const cup = player.eurocup;
+    if (!cup) return '';
+    const uleb = cup.seasons.some(s => Number(String(s.season_code).slice(1)) <= LAST_ULEB_SEASON);
+    return `
+    <div class="card" id="eurocup-card">
+      <div class="card-title">EuroCup</div>
+      <p class="card-sub">Europe\u2019s second competition. Not part of the career totals above or of any record on this site.</p>
+      <div id="eurocup-wrap" class="scroll-x">${buildCupTable(cup, 'scoring')}</div>
+      ${uleb ? `<p class="supro-note supro-inset">Called the ULEB Cup until ${seasonLabel(LAST_ULEB_SEASON)}. Our data starts in ${seasonLabel(FIRST_EUROCUP_SEASON)}.</p>` : ''}
+    </div>`;
 }
 
 function setupTabs(player) {
@@ -241,6 +272,7 @@ function setupTabs(player) {
             _sortCol = null; _sortAsc = false; // reset sort state on tab switch
             document.getElementById('table-wrap').innerHTML =
                 '<div style="padding:0">' + buildTable(player, btn.dataset.tab) + '</div>';
+            if (player.eurocup) document.getElementById('eurocup-wrap').innerHTML = buildCupTable(player.eurocup, btn.dataset.tab);
             setupSort(player);
         });
     });

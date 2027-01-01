@@ -31,7 +31,7 @@ test('the row names every card once, in page order, and links straight to it', (
   const html = J.rowHtml();
   const links = [...html.matchAll(/href="#([^"]+)">([^<]+)</g)].map(m => [m[1], m[2]]);
   assert.deepEqual(links, J.CARDS);
-  assert.equal(new Set(links.map(l => l[0])).size, 11);
+  assert.equal(new Set(links.map(l => l[0])).size, 12);
   assert.match(html, /^<nav [^>]*id="shortcuts" aria-label="Jump to a card">/);
   assert.match(J.BACK, /href="#shortcuts"/);
 });
@@ -208,7 +208,7 @@ test('Careers: a link for every card the player has, whichever file comes last',
   for (const slow of [null, 'percentiles/', 'transfers/players', 'impact/players', 'twins/', 'data/players/', 'scoring_clock', 'projections']) {
     const p = await career('JUO', slow);
     // the harness sees no content in cards written as part of something larger; the tests above cover those
-    for (const [id] of J.CARDS.filter(c => !['trend-card', 'seasons-card', 'highs-card'].includes(c[0]))) assert.equal(state(p, id), id === 'projection-card' ? 'gone' : 'shown', id + ' with a late ' + slow);
+    for (const [id] of J.CARDS.filter(c => !['trend-card', 'seasons-card', 'eurocup-card', 'highs-card'].includes(c[0]))) assert.equal(state(p, id), id === 'projection-card' ? 'gone' : 'shown', id + ' with a late ' + slow);
     assert.deepEqual(p.errors, []);
   }
 });
