@@ -79,9 +79,13 @@ def test_a_missing_finished_season_gives_nothing(tmp_path, capsys):
     assert _careers(tmp_path) is None
 
 
-def test_a_missing_current_season_does_not(tmp_path):
-    _cup(tmp_path, 2005, [{}])
-    assert list(eurocup.careers(str(tmp_path / 'cache'), required=[2005])) == ['P1']     # no file of a later season
+def test_a_missing_current_season_does_not(tmp_path, monkeypatch):
+    monkeypatch.setattr(eurocup, 'EUROCUP_SEASONS', [2004, 2005])
+    monkeypatch.setattr(eurocup, 'CURRENT_SEASON', 2005)
+    _cup(tmp_path, 2004, [{}])
+    assert list(eurocup.careers(str(tmp_path / 'cache'))) == ['P1']     # nothing of 2005 yet
+    os.remove(tmp_path / 'cache' / 'eurocup' / 'player_games_2004.csv')
+    assert eurocup.careers(str(tmp_path / 'cache')) is None
 
 
 def _files(folder):

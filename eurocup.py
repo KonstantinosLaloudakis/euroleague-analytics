@@ -25,7 +25,8 @@ def _json(path):
 
 def careers(cache_dir, aliases=None, required=None):
     """Our code -> {'seasons': rows newest first, 'career'}; `aliases` are the builder's. None without the folder, or a
-    file of a `required` season (the finished ones by default): part of a history must not replace a whole one."""
+    file of a `required` season (the finished ones by default): part of a history must not replace a whole one. The files
+    hold only games with playing time (`player_games.game_rows`)."""
     folder = os.path.join(cache_dir, FOLDER)
     if required is None:
         required = [s for s in EUROCUP_SEASONS if s < CURRENT_SEASON]
@@ -35,7 +36,8 @@ def careers(cache_dir, aliases=None, required=None):
     seasons = sorted({*required, *(s for s in EUROCUP_SEASONS if csv(s) in stored)})
     missing = [s for s in seasons if not (os.path.isfile(csv(s)) and os.path.isfile(clubs(s)))]
     if missing or not os.path.isdir(folder):
-        print(f'EuroCup: files of season(s) {missing} missing in {folder}; the published EuroCup tables stay')
+        what = f'files of season(s) {missing} missing in {folder}' if os.path.isdir(folder) else f'no folder {folder}'
+        print(f'EuroCup: {what}; the published EuroCup tables stay')
         return None
     if not seasons:
         return {}
