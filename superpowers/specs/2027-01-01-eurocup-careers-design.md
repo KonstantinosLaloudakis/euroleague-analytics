@@ -65,10 +65,10 @@ Called the ULEB Cup until 2007-08. Our data starts in 2002-03.
 ## Who is who
 
 - EuroCup and EuroLeague share player codes: 1,988 of our 4,003 careers were registered in both.
-- Players we know only from FIBA's seasons have our own `F…` code. 73 of them have the same name and birth date as a
-  EuroCup player, 17 more the same birth date and part of the name. A list in the repository joins the two codes: the
-  73, and of the 17 only those a second source or the clubs confirm. Each is looked at once by hand; a doubtful one
-  stays out.
+- Players we know only from FIBA's seasons or the SuproLeague have our own `F…` code. 62 of them have the same name and
+  birth date as a EuroCup player (an earlier count of 73 had 11 people twice), 17 more the same birth date and part of
+  the name. A list in the repository joins the two codes: the 62, and of the 17 only those a second source, the clubs or
+  another spelling of the same name confirm. Each is looked at once by hand; a doubtful one stays out.
 
 ## Every night
 
