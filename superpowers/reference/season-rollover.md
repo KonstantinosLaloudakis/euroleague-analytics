@@ -2,11 +2,11 @@
 
 The seasons before 2007-08 are finished: a rollover never fetches, refits or rebuilds anything for them by hand, and their files stay as committed. Do not run a fetch script with `--early` for it, and do not put them into `ALL_SEASONS`, forecasts or a `--all` of a play-by-play builder. A "since 2007-08" in About that speaks of play-by-play stays.
 
-The EuroCup table of the Careers page needs nothing by hand: the nightly fetch follows `CURRENT_SEASON`, and the last season's files in `data_cache/eurocup/` stay as committed.
+The EuroCup table of the Careers page needs one fetch by hand, before step 1 raises the season: after the season's last EuroCup game run `python fetch_eurocup.py --from {S} --to {S}` once (`{S}` = that season). It exits 1 and names the games it refused; look at them, then commit `data_cache/eurocup/`. From then on the season's files stay as committed, and the nightly fetch follows `CURRENT_SEASON`.
 
 Do the steps in order; `{prev}` = the season that ended. Done when every step is committed and `pytest tests/ -q` passes.
 
-1. Bump `CURRENT_SEASON` in `season_config.py`, and only after the previous season's final is in the box scores: `build_seasons.py` stops (exit 1, nothing written) when a completed season has no final (2019-20 aside). The previous season's `data_cache/player_games_{prev}.csv` (step 6) must be committed in the same change: once it is in `COMPLETED_SEASONS`, `build_player_pages.py` refuses to run (exit 1, nothing written) when its CSV is missing.
+1. First do the EuroCup fetch above. Then bump `CURRENT_SEASON` in `season_config.py`, and only after the previous season's final is in the box scores: `build_seasons.py` stops (exit 1, nothing written) when a completed season has no final (2019-20 aside). The previous season's `data_cache/player_games_{prev}.csv` (step 6) must be committed in the same change: once it is in `COMPLETED_SEASONS`, `build_player_pages.py` refuses to run (exit 1, nothing written) when its CSV is missing.
 2. Move every file in `outputs/rounds/` to `archive/{prev}/` (unsuffixed ones too, such as `gci_ratings.json` and `oracle_backtest_predictions.json`). (The MVP race timeline is rebuilt from the round-suffixed `mvp_rankings_{S}_R{N}.json` files, so archiving those resets it.)
    Also copy `schedule_{prev}.json` to `data_cache/schedule_{prev}.json` (past seasons' schedules live in data_cache).
 3. Copy `docs/data/current/dashboard.json` to `docs/data/archive/{prev}/dashboard.json`.

@@ -1,4 +1,16 @@
 {
+ "BZW": {
+  "code": "JQY",
+  "name": "GKAGKALOUDIS, IOANNIS",
+  "born": "1978-08-22",
+  "why": "two codes of the league (the other: Gagaloudes, Ioannis): born 1978-08-22 under both, AEK Athens 2006-07 under both"
+ },
+ "F102218": {
+  "code": "BKC",
+  "name": "BOSCH BIFET, MANUEL",
+  "born": "1967-09-19",
+  "why": "birth date and family name, Manel for Manuel; en.wikipedia.org/wiki/Manel_Bosch: Barcelona 1995-97, Lleida 2001-03"
+ },
  "F102229": {
   "code": "BML",
   "name": "JOFRESA, RAFAEL",
@@ -22,6 +34,12 @@
   "name": "NICCOLAI, ANDREA",
   "born": "1968-11-09",
   "why": "name and birth date"
+ },
+ "F104640": {
+  "code": "BPG",
+  "name": "PIERI, FEDERICO",
+  "born": "1970-06-16",
+  "why": "full name; the dates differ by a slip (FIBA 1970-06-16, EuroCup 1970-01-16); it.wikipedia.org/wiki/Federico_Pieri: born 1970-06-16, Pesaro, Panionios, PAOK, Roseto 2002-03"
  },
  "F104673": {
   "code": "JQL",
@@ -94,6 +112,12 @@
   "name": "REBRACA, ZELJKO",
   "born": "1972-04-09",
   "why": "name and birth date"
+ },
+ "F108296": {
+  "code": "KDZ",
+  "name": "HORVAT, ROMAN",
+  "born": "1971-11-21",
+  "why": "full name; the dates differ by a slip (FIBA 1971-11-21, EuroCup 1971-11-12); FIBA's player page 108296: born 1971-11-21, Olimpija and Debreceni Vadkakasok"
  },
  "F108317": {
   "code": "LSG",
@@ -173,6 +197,12 @@
   "born": "1976-02-15",
   "why": "name and birth date"
  },
+ "F112881": {
+  "code": "CRH",
+  "name": "MILACIC, DAMIR",
+  "born": "1975-02-25",
+  "why": "full name; the dates differ by a slip (FIBA 1975-02-25, EuroCup 1975-07-25); en.wikipedia.org/wiki/Damir_Milačić: born 1975-02-25, Olimpija 1999-2000, Pepinster 2002-04, Charleroi 2004-05"
+ },
  "F112940": {
   "code": "BJF",
   "name": "PLUVY, LAURENT",
@@ -233,6 +263,12 @@
   "born": "1976-04-20",
   "why": "name and birth date"
  },
+ "F118482": {
+  "code": "BMN",
+  "name": "ESPIL VANOTTI, JUAN",
+  "born": "1968-01-05",
+  "why": "birth date, family name and first name; en.wikipedia.org/wiki/Juan_Alberto_Espil: Baskonia and Joventut"
+ },
  "F118577": {
   "code": "KSJ",
   "name": "MASINGUE, VINCENT",
@@ -263,6 +299,12 @@
   "born": "1971-07-12",
   "why": "name and birth date"
  },
+ "F121483": {
+  "code": "CMG",
+  "name": "BLOM, JOAKIM",
+  "born": "1976-03-16",
+  "why": "full name; the dates differ by a slip (FIBA 1976-03-16, EuroCup 1976-08-16); FIBA's player page 121483: born 1976-03-16, ASVEL and BS Energy Braunschweig"
+ },
  "F121577": {
   "code": "BRP",
   "name": "TOMELJAK, IVAN",
@@ -274,6 +316,12 @@
   "name": "VETOULAS, NIKOLAOS",
   "born": "1974-02-06",
   "why": "name and birth date"
+ },
+ "F121846": {
+  "code": "000519",
+  "name": "MONTANEZ MARTIN, ROMAN",
+  "born": "1979-02-18",
+  "why": "birth date, family name and first name; en.wikipedia.org/wiki/Román_Montañez: Manresa, and Girona 2007-08"
  },
  "F121912": {
   "code": "CLS",
@@ -346,6 +394,18 @@
   "name": "ZDRAVKOVIC, RADISA",
   "born": "1976-06-30",
   "why": "name and birth date"
+ },
+ "F126156": {
+  "code": "BQF",
+  "name": "LA RUE, RUSTY",
+  "born": "1973-12-10",
+  "why": "full name; the dates differ by a slip (FIBA 1973-12-10, EuroCup 1973-10-12); en.wikipedia.org/wiki/Rusty_LaRue: CSKA Moscow 2000-01, Varese 2002-03"
+ },
+ "F128428": {
+  "code": "CHV",
+  "name": "DOZET, MILAN",
+  "born": "1979-05-12",
+  "why": "full name; the dates differ by a slip (FIBA 1979-05-12, EuroCup 1979-05-15); en.wikipedia.org/wiki/Milan_Dozet: born 1979-05-12, Partizan, Crvena zvezda, Panellinios, Igokea"
  },
  "F128467": {
   "code": "DGR",

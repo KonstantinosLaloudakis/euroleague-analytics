@@ -31,6 +31,11 @@ def test_what_the_table_is_and_since_when():
     assert f'Until {season_label(constant("LAST_ULEB_SEASON"))} it was called the ULEB Cup' in said
 
 
+def test_that_older_players_may_miss_the_table():
+    assert ('For players of the 1990s and the SuproLeague the table shows where the two sets of records can be matched '
+            'with certainty.') in ' '.join(part().split())
+
+
 def test_that_it_counts_nowhere_else_and_why_the_others_do():
     said = part()
     assert 'count nowhere else' in said

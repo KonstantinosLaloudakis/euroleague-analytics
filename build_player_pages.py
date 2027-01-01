@@ -208,7 +208,11 @@ def build(players_dir=PLAYERS_DIR, career_path=OUT_FULL, index_path=OUT_INDEX, c
 
     _write_if_changed(career_path, _dump(career))
     if careers_dir:
-        cups = eurocup.careers(os.path.dirname(csv_glob), aliases, eurocup_seasons)
+        try:
+            cups = eurocup.careers(os.path.dirname(csv_glob), aliases, eurocup_seasons)
+        except Exception as e:      # fetched data: whatever is wrong with it must not stop the EuroLeague's pages
+            print(f'WARNING: EuroCup not read, the published EuroCup tables stay: {e!r}')
+            cups = None
         _write_careers(careers_dir, new_players, cups, report)
     if records_path:
         _write_if_changed(records_path, _dump(records_rankings(new_players)))

@@ -243,13 +243,13 @@ def game_rows(box, season, gamecode, context, fixes=True, no_time=None):
     players = box[~ids.isin(['Team', 'Total'])].copy()
     players['minutes'] = players['Minutes'].map(parse_minutes)
     lines = [(int(season), int(gamecode), normalize_player_id(v)) for v in players['Player_ID']]
-    no_time = pd.Series([line in no_time_lines for line in lines], index=players.index, dtype=bool) & players['minutes'].isna()
+    untimed = pd.Series([line in no_time_lines for line in lines], index=players.index, dtype=bool) & players['minutes'].isna()
     given = pd.Series([parse_minutes(no_time_lines.get(line)) for line in lines], index=players.index, dtype=float)
     players['minutes'] = players['minutes'].astype(float).fillna(given)
     owners = pd.Series([line_fixes.get(line) for line in lines], index=players.index, dtype=object)
     for i in owners.dropna().index:
         players.loc[i, ['Player_ID', 'Player']] = owners[i]
-    players = players[players['minutes'].notna() | no_time]
+    players = players[players['minutes'].notna() | untimed]
 
     home = players['Home'].astype(int)
     out = pd.DataFrame(index=players.index)

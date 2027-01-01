@@ -215,6 +215,36 @@ def test_club_names_are_the_seasons(tmp_path):
         assert clubs == {'BBB': 'Beta', 'DYR': name}
 
 
+def test_a_club_struck_from_the_list_keeps_its_name(tmp_path):
+    run(League({CURRENT_SEASON: [game(1), game(2, local=('CCC', 'Gamma', 10))]},
+               {(CURRENT_SEASON, 2): stats(local=('CCC', 10))}), tmp_path, CURRENT_SEASON)
+    run(League({CURRENT_SEASON: [game(2, local=('DDD', 'Delta', 10)), game(1, local=('AAA', 'Alpha Two', 10))]}),
+        tmp_path, CURRENT_SEASON)
+    clubs = json.loads((tmp_path / 'eurocup' / f'clubs_{CURRENT_SEASON}.json').read_text(encoding='utf-8'))
+    assert clubs == {'AAA': 'Alpha Two', 'BBB': 'Beta', 'CCC': 'Gamma', 'DDD': 'Delta'}
+
+
+@pytest.mark.parametrize('side', ['local', 'road'])
+@pytest.mark.parametrize('club', [(None, 'Alpha'), ('ZZZ', None), ('ZZZ', ' '), ('', 'Alpha')])
+def test_a_listed_game_without_a_club_code_or_name_is_refused(tmp_path, side, club):
+    sides = {side: (*club, 10 if side == 'local' else 8)}
+    league = League({PAST: [game(1), game(2, **sides)]})
+    assert run(league, tmp_path) == [2]
+    assert set(table(tmp_path)['gamecode']) == {1}
+    clubs = json.loads((tmp_path / 'eurocup' / f'clubs_{PAST}.json').read_text(encoding='utf-8'))
+    assert clubs == {'AAA': 'Alpha', 'BBB': 'Beta'}
+
+
+@pytest.mark.parametrize('side', ['local', 'road'])
+@pytest.mark.parametrize('code', [None, ''])
+def test_a_box_score_without_a_club_code_is_refused(tmp_path, side, code):
+    box = stats()
+    for p in box[side]['players']:
+        p['player']['club']['code'] = code
+    assert run(League({PAST: [game(1), game(2)]}, {(PAST, 2): box}), tmp_path) == [2]
+    assert set(table(tmp_path)['gamecode']) == {1}
+
+
 def test_only_the_current_season_is_refreshed(tmp_path):
     for season in (PAST, CURRENT_SEASON):
         run(League({season: [game(1)]}), tmp_path, season)

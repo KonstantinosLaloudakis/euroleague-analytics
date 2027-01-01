@@ -4,7 +4,7 @@ data_cache/eurocup/: player_games_{S}.csv (player_games.COLUMNS) and clubs_{S}.j
     python fetch_eurocup.py                  # the current season: new games, and the recent ones again
     python fetch_eurocup.py --from S --to S  # these seasons, by hand
 
-A game whose players' points miss a team's total, or whose totals miss the score of the games list, gets no rows,
+A game without a club code or name, whose players' points miss a team's total, or whose totals miss the score of the games list, gets no rows,
 unless it is in `SCORE_DIFFERENCES`: its rows carry the list's score and the players keep the points the league gives
 them. The games of `NOT_PLAYED` are not asked for, and the lines of `NO_TIME` are kept with empty minutes. A list
 that fails, is short of its own total or has fewer played games than the stored file changes nothing. After a 401 or 403
@@ -106,8 +106,24 @@ def _games(season, ask, sleep):
     return {code: g for code, g in games.items() if (season, code) not in NOT_PLAYED}
 
 
+def _blank(value):
+    return not str(value or '').strip()
+
+
+def _named(game):
+    """Both sides of a listed game have a club code and name."""
+    return not any(_blank((game[side].get('club') or {}).get(key)) for side in ('local', 'road')
+                   for key in ('code', 'name'))
+
+
 def _write_clubs(games, path):
-    clubs = {g[side]['club']['code']: g[side]['club']['name'] for g in games.values() for side in ('local', 'road')}
+    """Merged into the file: a club the list no longer has keeps its name for the games stored."""
+    clubs = {}
+    if os.path.isfile(path):
+        with open(path, encoding='utf-8') as f:
+            clubs = json.load(f)
+    clubs.update({g[side]['club']['code']: g[side]['club']['name'] for g in games.values() if _named(g)
+                  for side in ('local', 'road')})
     text = json.dumps(clubs, ensure_ascii=False, indent=0, sort_keys=True) + '\n'
     if os.path.isfile(path):
         with open(path, encoding='utf-8') as f:
@@ -137,11 +153,15 @@ def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep, bud
     _write_clubs(games, os.path.join(folder, f'clubs_{season}.json'))
 
     def fetch_one(code):
+        if not _named(games[code]):
+            raise NoRetry('a club without a code or name in the games list')
         payload = ask(f'{URL.format(season=season)}/{code}/stats')
         listed = (season, code) in SCORE_DIFFERENCES
         box = v2_box(payload, check=not listed)
         if box is None:
             raise NoRetry("blank, or the players' points miss the team total")
+        if box['Team'].map(_blank).any():
+            raise NoRetry('a club without a code in the box score')
         game = games[code]
         score = {1: game['local']['score'], 0: game['road']['score']}
         totals = box[box['Player_ID'] == 'Total']

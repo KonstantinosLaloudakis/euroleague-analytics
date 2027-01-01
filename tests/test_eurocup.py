@@ -4,10 +4,13 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 import eurocup
 import player_games
-from build_player_pages import build
+from build_player_pages import build, strip_box_rows
+from player_pages import find_aliases
+from season_config import BOX_SEASONS, CURRENT_SEASON
 sys.path.insert(0, os.path.dirname(__file__))
 from test_build_player_pages import _g, _setup  # noqa: E402
 
@@ -65,6 +68,22 @@ def test_career_percentages_come_from_the_sums(tmp_path):
 def test_club_names_are_stripped(tmp_path):
     _cup(tmp_path, 2005, [{}], {'AAA': 'Alpha '})
     assert _careers(tmp_path)['P1']['seasons'][0]['team_name'] == 'Alpha'
+
+
+def test_career_averages_come_from_the_sums(tmp_path):
+    # 29 points in 6 games and 34 in 7: the rows say 4.8 and 4.9, which would weigh to 4.9; 63 in 13 is 4.8
+    _cup(tmp_path, 2004, [{'gamecode': g, 'pts': 4 if g == 1 else 5} for g in range(1, 7)])
+    _cup(tmp_path, 2005, [{'gamecode': g, 'pts': 4 if g == 1 else 5} for g in range(1, 8)])
+    assert _careers(tmp_path, (2004, 2005))['P1']['career']['ppg'] == 4.8
+
+
+def test_two_league_codes_of_one_person_give_one_table(tmp_path):
+    _cup(tmp_path, 2005, [{'player_id': 'OWN', 'gamecode': 1}, {'player_id': 'OTHER', 'gamecode': 2}])
+    _cup(tmp_path, 2004, [{'player_id': 'OTHER', 'gamecode': 1}])
+    _same(tmp_path, {'OWN': 'OTHER'})
+    found = _careers(tmp_path, (2004, 2005))
+    assert list(found) == ['OWN'] and found['OWN']['career']['gp'] == 3
+    assert [(r['season_code'], r['gp']) for r in found['OWN']['seasons']] == [('E2005', 2), ('E2004', 1)]
 
 
 def test_a_joined_f_code_gets_the_other_codes_games(tmp_path):
@@ -151,6 +170,21 @@ def test_build_keeps_the_published_key_without_the_folder(tmp_path, capsys):
     assert len([line for line in capsys.readouterr().out.splitlines() if 'EuroCup' in line]) == 1
 
 
+@pytest.mark.parametrize('fault', [{'clubs': {'AAA': None}}, {'rows': [{'team': None}]}], ids=['name', 'code'])
+def test_odd_eurocup_data_never_stops_the_build(tmp_path, capsys, fault):
+    kw = _built(tmp_path, [{}], [{}])
+    published = (tmp_path / 'careers' / 'P1.json').read_bytes()
+    _cup(tmp_path, CURRENT_SEASON, fault.get('rows', [{}]), fault.get('clubs'))
+    for name in ('records.json', 'index.json', 'search.json'):
+        (tmp_path / name).unlink()
+    capsys.readouterr()
+    report = build(**kw, eurocup_seasons=[2005])
+    assert not report['error'] and report['careers_unchanged'] == 1
+    assert (tmp_path / 'careers' / 'P1.json').read_bytes() == published
+    assert all((tmp_path / name).exists() for name in ('records.json', 'index.json', 'search.json'))
+    assert 'WARNING' in capsys.readouterr().out
+
+
 # ── on the published data ─────────────────────────────────────────────────────
 def _published():
     return {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in (DATA / 'careers').glob('*.json')}
@@ -171,29 +205,52 @@ def test_published_eurocup_rows_are_one_a_season_and_add_up():
         assert cup['career']['gp'] == sum(r['gp'] for r in cup['seasons']) > 0, code
 
 
-def test_published_eurocup_percentages_are_those_of_the_box_scores():
+def _box_scores():
+    """The EuroCup's rows under the codes of the career files: the joined ones and the builder's aliases."""
     folder = ROOT / 'data_cache' / 'eurocup'
     games = pd.concat([pd.read_csv(p, dtype=player_games.DTYPES) for p in sorted(folder.glob('player_games_*.csv'))])
     joined = {v['code']: ours for ours, v in json.loads((folder / 'same_person.json').read_text(encoding='utf-8')).items()}
-    games['player_id'] = games['player_id'].replace(joined)
-    cols = ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
-    careers = games.groupby('player_id')[cols].sum()
-    seasons = games.groupby(['player_id', 'season'])[cols].sum()
+    league = pd.concat([pd.read_csv(p, dtype=player_games.DTYPES) for p in
+                        player_games.of_seasons(sorted(map(str, (ROOT / 'data_cache').glob('player_games_*.csv'))),
+                                                BOX_SEASONS)])
+    latest = league.sort_values(['date', 'gamecode'], kind='stable').drop_duplicates('player_id', keep='last')
+    career = json.loads((DATA / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))
+    players, _ = strip_box_rows(career['players'], career['index'])
+    aliases = find_aliases(dict(zip(latest['player_id'], latest['player_name'])), players)
+    games['player_id'] = games['player_id'].replace({**joined, **aliases})
+    return games
 
-    def wrong(block, sums):
-        return [kind for kind in ('fg2', 'fg3', 'ft') if block[f'{kind}_pct'] !=
-                (round(float(sums[f'{kind}m']) / float(sums[f'{kind}a']) * 100, 1) if sums[f'{kind}a'] else None)]
 
-    bad_careers, bad_seasons = [], []
+def test_published_eurocup_figures_are_those_of_the_box_scores():
+    games = _box_scores()
+    averages = {'ppg': 'pts', 'rpg': 'reb', 'oreb': 'oreb', 'dreb': 'dreb', 'apg': 'ast', 'spg': 'stl',
+                'bpg': 'blk', 'tpg': 'tov', 'pir': 'pir'}
+    shots = ['fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta']
+    cols = [*averages.values(), *shots]
+    sums_of = lambda keys: (games.groupby(keys)[cols].sum().to_dict('index'),
+                            games.groupby(keys)[cols].count().to_dict('index'), games.groupby(keys).size().to_dict())
+    careers, seasons = sums_of('player_id'), sums_of(['player_id', 'season'])
+
+    def expected(key, found):
+        sums, counts, size = (d[key] for d in found)
+        out = {'gp': size}
+        out.update({k: round(float(sums[c]) / counts[c], 1) if counts[c] else None for k, c in averages.items()})
+        out.update({f'{k}_pct': round(float(sums[f'{k}m']) / float(sums[f'{k}a']) * 100, 1) if sums[f'{k}a'] else None
+                    for k in ('fg2', 'fg3', 'ft')})
+        return out
+
+    bad = []
     for code, p in _published().items():
         if 'eurocup' not in p:
             continue
-        if wrong(p['eurocup']['career'], careers.loc[code]):
-            bad_careers.append(code)
-        bad_seasons += [(code, r['season_code']) for r in p['eurocup']['seasons']
-                        if wrong(r, seasons.loc[(code, int(r['season_code'][1:]))])]
-    assert not bad_seasons, f'{len(bad_seasons)} season rows: {bad_seasons[:5]}'
-    assert not bad_careers, f'{len(bad_careers)} careers: {bad_careers[:5]}'
+        want = expected(code, careers)
+        want.update({f'total_{k}': int(careers[0][code][c]) for k, c in
+                     (('pts', 'pts'), ('ast', 'ast'), ('reb', 'reb'), ('stl', 'stl'))})
+        bad += [(code, 'career', k) for k, v in p['eurocup']['career'].items() if v != want[k]]
+        for r in p['eurocup']['seasons']:
+            want = expected((code, int(r['season_code'][1:])), seasons)
+            bad += [(code, r['season_code'], k) for k, v in want.items() if r[k] != v]
+    assert not bad, f'{len(bad)} figures: {bad[:8]}'
 
 
 def test_joined_codes_are_career_files_used_once():
