@@ -1,6 +1,6 @@
 # EuroCup on the Careers Page
 
-Status: written 2027-01-01, waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2027-01-01, including the three choices. Nothing is built.
 
 ## Why
 
