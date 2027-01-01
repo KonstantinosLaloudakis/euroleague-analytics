@@ -3,16 +3,16 @@
   "round": 20,
   "teams": {
     "ASV": {
-      "gci": 28.3,
-      "dominance_avg": -0.1427,
-      "control_pct": 0.2164,
-      "crunch_swing_avg": -0.0158,
-      "killer_instinct": -0.0041,
-      "drama_avg": 3.9889,
+      "gci": 27.4,
+      "dominance_avg": -0.1548,
+      "control_pct": 0.2056,
+      "crunch_swing_avg": -0.015,
+      "killer_instinct": -0.0039,
+      "drama_avg": 3.8893,
       "comeback_rating": 0.752,
       "comeback_count": 2,
-      "home_gci": 48.0,
-      "away_gci": 6.4,
+      "home_gci": 43.2,
+      "away_gci": 8.1,
       "win_quality_hist": [
         2,
         0,
@@ -24,7 +24,7 @@
         4,
         1,
         3,
-        5,
+        6,
         2
       ],
       "game_log": [
@@ -217,20 +217,30 @@
           "drama": 4.925,
           "home_score": 85,
           "away_score": 93
+        },
+        {
+          "gamecode": 196,
+          "opponent": "OLY",
+          "is_home": true,
+          "is_win": false,
+          "dominance": -0.384,
+          "drama": 1.998,
+          "home_score": 83,
+          "away_score": 109
         }
       ]
     },
     "BAR": {
-      "gci": 39.3,
-      "dominance_avg": -0.0358,
-      "control_pct": 0.2765,
-      "crunch_swing_avg": 0.0347,
-      "killer_instinct": -0.1053,
-      "drama_avg": 5.3798,
+      "gci": 37.4,
+      "dominance_avg": -0.054,
+      "control_pct": 0.2627,
+      "crunch_swing_avg": 0.033,
+      "killer_instinct": -0.1,
+      "drama_avg": 5.1839,
       "comeback_rating": 0.7132,
       "comeback_count": 3,
-      "home_gci": 24.9,
-      "away_gci": 52.4,
+      "home_gci": 25.8,
+      "away_gci": 46.8,
       "win_quality_hist": [
         3,
         4,
@@ -243,7 +253,7 @@
         1,
         2,
         1,
-        0
+        1
       ],
       "game_log": [
         {
@@ -435,11 +445,21 @@
           "drama": 4.925,
           "home_score": 85,
           "away_score": 93
+        },
+        {
+          "gamecode": 197,
+          "opponent": "IST",
+          "is_home": false,
+          "is_win": false,
+          "dominance": -0.401,
+          "drama": 1.462,
+          "home_score": 101,
+          "away_score": 75
         }
       ]
     },
     "BAS": {
-      "gci": 30.6,
+      "gci": 31.3,
       "dominance_avg": -0.105,
       "control_pct": 0.2418,
       "crunch_swing_avg": -0.0389,
@@ -447,8 +467,8 @@
       "drama_avg": 3.5255,
       "comeback_rating": 0.6591,
       "comeback_count": 0,
-      "home_gci": 51.0,
-      "away_gci": 5.7,
+      "home_gci": 50.8,
+      "away_gci": 7.5,
       "win_quality_hist": [
         1,
         2,
@@ -667,18 +687,18 @@
       ]
     },
     "BES": {
-      "gci": 32.4,
-      "dominance_avg": -0.1155,
-      "control_pct": 0.2214,
-      "crunch_swing_avg": -0.0128,
-      "killer_instinct": 0.0176,
-      "drama_avg": 4.0718,
-      "comeback_rating": 0.6638,
-      "comeback_count": 2,
-      "home_gci": 22.8,
-      "away_gci": 43.1,
+      "gci": 34.8,
+      "dominance_avg": -0.1122,
+      "control_pct": 0.222,
+      "crunch_swing_avg": 0.0293,
+      "killer_instinct": 0.0041,
+      "drama_avg": 4.1346,
+      "comeback_rating": 0.6935,
+      "comeback_count": 3,
+      "home_gci": 23.8,
+      "away_gci": 45.8,
       "win_quality_hist": [
-        1,
+        2,
         2,
         0,
         3,
@@ -881,11 +901,21 @@
           "drama": 2.229,
           "home_score": 71,
           "away_score": 90
+        },
+        {
+          "gamecode": 198,
+          "opponent": "MUN",
+          "is_home": false,
+          "is_win": true,
+          "dominance": -0.05,
+          "drama": 5.327,
+          "home_score": 72,
+          "away_score": 74
         }
       ]
     },
     "DUB": {
-      "gci": 76.5,
+      "gci": 75.2,
       "dominance_avg": 0.101,
       "control_pct": 0.5066,
       "crunch_swing_avg": 0.0387,
@@ -893,8 +923,8 @@
       "drama_avg": 3.4625,
       "comeback_rating": 0.6564,
       "comeback_count": 2,
-      "home_gci": 74.2,
-      "away_gci": 78.3,
+      "home_gci": 73.1,
+      "away_gci": 77.0,
       "win_quality_hist": [
         2,
         3,
@@ -1113,7 +1143,7 @@
       ]
     },
     "HTA": {
-      "gci": 50.8,
+      "gci": 50.7,
       "dominance_avg": 0.0144,
       "control_pct": 0.3416,
       "crunch_swing_avg": 0.0296,
@@ -1121,8 +1151,8 @@
       "drama_avg": 4.4858,
       "comeback_rating": 0.6452,
       "comeback_count": 3,
-      "home_gci": 71.1,
-      "away_gci": 26.1,
+      "home_gci": 70.0,
+      "away_gci": 27.0,
       "win_quality_hist": [
         3,
         1,
@@ -1341,22 +1371,22 @@
       ]
     },
     "IST": {
-      "gci": 46.0,
-      "dominance_avg": 0.006,
-      "control_pct": 0.3894,
-      "crunch_swing_avg": -0.106,
-      "killer_instinct": -0.0516,
-      "drama_avg": 4.1548,
-      "comeback_rating": 0.5084,
+      "gci": 49.9,
+      "dominance_avg": 0.0258,
+      "control_pct": 0.4178,
+      "crunch_swing_avg": -0.1007,
+      "killer_instinct": -0.049,
+      "drama_avg": 4.0201,
+      "comeback_rating": 0.5103,
       "comeback_count": 0,
-      "home_gci": 67.6,
-      "away_gci": 22.0,
+      "home_gci": 71.9,
+      "away_gci": 23.1,
       "win_quality_hist": [
         0,
         0,
         3,
         4,
-        0
+        1
       ],
       "loss_quality_hist": [
         4,
@@ -1555,11 +1585,21 @@
           "drama": 5.636,
           "home_score": 103,
           "away_score": 94
+        },
+        {
+          "gamecode": 197,
+          "opponent": "BAR",
+          "is_home": true,
+          "is_win": true,
+          "dominance": 0.401,
+          "drama": 1.462,
+          "home_score": 101,
+          "away_score": 75
         }
       ]
     },
     "MAD": {
-      "gci": 54.7,
+      "gci": 54.4,
       "dominance_avg": 0.0363,
       "control_pct": 0.43,
       "crunch_swing_avg": -0.1052,
@@ -1567,8 +1607,8 @@
       "drama_avg": 4.1845,
       "comeback_rating": 0.5792,
       "comeback_count": 1,
-      "home_gci": 77.4,
-      "away_gci": 32.0,
+      "home_gci": 76.1,
+      "away_gci": 32.6,
       "win_quality_hist": [
         0,
         1,
@@ -1787,21 +1827,21 @@
       ]
     },
     "MIL": {
-      "gci": 45.9,
-      "dominance_avg": -0.0197,
-      "control_pct": 0.3172,
-      "crunch_swing_avg": 0.0072,
-      "killer_instinct": -0.0304,
-      "drama_avg": 4.2196,
-      "comeback_rating": 0.663,
+      "gci": 50.2,
+      "dominance_avg": -0.0022,
+      "control_pct": 0.3513,
+      "crunch_swing_avg": 0.0071,
+      "killer_instinct": -0.0185,
+      "drama_avg": 4.1731,
+      "comeback_rating": 0.635,
       "comeback_count": 1,
       "home_gci": 45.5,
-      "away_gci": 46.4,
+      "away_gci": 54.9,
       "win_quality_hist": [
         1,
         3,
         5,
-        0,
+        1,
         0
       ],
       "loss_quality_hist": [
@@ -2001,20 +2041,30 @@
           "drama": 4.097,
           "home_score": 103,
           "away_score": 94
+        },
+        {
+          "gamecode": 199,
+          "opponent": "VIR",
+          "is_home": false,
+          "is_win": true,
+          "dominance": 0.331,
+          "drama": 3.291,
+          "home_score": 84,
+          "away_score": 100
         }
       ]
     },
     "MUN": {
-      "gci": 24.5,
-      "dominance_avg": -0.124,
-      "control_pct": 0.2193,
-      "crunch_swing_avg": -0.0912,
-      "killer_instinct": -0.0378,
-      "drama_avg": 4.3166,
+      "gci": 22.2,
+      "dominance_avg": -0.1153,
+      "control_pct": 0.2296,
+      "crunch_swing_avg": -0.1282,
+      "killer_instinct": -0.0948,
+      "drama_avg": 4.3671,
       "comeback_rating": 0.673,
       "comeback_count": 0,
-      "home_gci": 9.0,
-      "away_gci": 38.4,
+      "home_gci": 5.6,
+      "away_gci": 38.8,
       "win_quality_hist": [
         1,
         2,
@@ -2023,7 +2073,7 @@
         0
       ],
       "loss_quality_hist": [
-        2,
+        3,
         2,
         3,
         5,
@@ -2219,25 +2269,35 @@
           "drama": 1.728,
           "home_score": 71,
           "away_score": 94
+        },
+        {
+          "gamecode": 198,
+          "opponent": "BES",
+          "is_home": true,
+          "is_win": false,
+          "dominance": 0.05,
+          "drama": 5.327,
+          "home_score": 72,
+          "away_score": 74
         }
       ]
     },
     "OLY": {
-      "gci": 74.3,
-      "dominance_avg": 0.1374,
-      "control_pct": 0.5643,
-      "crunch_swing_avg": 0.0605,
-      "killer_instinct": -0.1238,
-      "drama_avg": 4.3423,
-      "comeback_rating": 0.6509,
+      "gci": 75.6,
+      "dominance_avg": 0.1497,
+      "control_pct": 0.5845,
+      "crunch_swing_avg": 0.0575,
+      "killer_instinct": -0.1176,
+      "drama_avg": 4.2251,
+      "comeback_rating": 0.64,
       "comeback_count": 2,
-      "home_gci": 87.4,
-      "away_gci": 62.5,
+      "home_gci": 85.7,
+      "away_gci": 67.4,
       "win_quality_hist": [
         3,
         4,
         3,
-        5,
+        6,
         0
       ],
       "loss_quality_hist": [
@@ -2437,11 +2497,21 @@
           "drama": 1.728,
           "home_score": 71,
           "away_score": 94
+        },
+        {
+          "gamecode": 196,
+          "opponent": "ASV",
+          "is_home": false,
+          "is_win": true,
+          "dominance": 0.384,
+          "drama": 1.998,
+          "home_score": 83,
+          "away_score": 109
         }
       ]
     },
     "PAM": {
-      "gci": 72.2,
+      "gci": 71.1,
       "dominance_avg": 0.1266,
       "control_pct": 0.5357,
       "crunch_swing_avg": 0.0246,
@@ -2449,8 +2519,8 @@
       "drama_avg": 4.7937,
       "comeback_rating": 0.6587,
       "comeback_count": 4,
-      "home_gci": 69.1,
-      "away_gci": 75.4,
+      "home_gci": 68.1,
+      "away_gci": 74.2,
       "win_quality_hist": [
         3,
         3,
@@ -2669,7 +2739,7 @@
       ]
     },
     "PAN": {
-      "gci": 60.9,
+      "gci": 60.3,
       "dominance_avg": 0.1073,
       "control_pct": 0.4743,
       "crunch_swing_avg": -0.0072,
@@ -2677,8 +2747,8 @@
       "drama_avg": 4.2875,
       "comeback_rating": 0.6198,
       "comeback_count": 1,
-      "home_gci": 64.3,
-      "away_gci": 57.5,
+      "home_gci": 63.6,
+      "away_gci": 57.0,
       "win_quality_hist": [
         3,
         2,
@@ -2897,7 +2967,7 @@
       ]
     },
     "PAR": {
-      "gci": 54.2,
+      "gci": 53.9,
       "dominance_avg": -0.0044,
       "control_pct": 0.354,
       "crunch_swing_avg": 0.0186,
@@ -2905,8 +2975,8 @@
       "drama_avg": 4.0615,
       "comeback_rating": 0.6918,
       "comeback_count": 2,
-      "home_gci": 79.9,
-      "away_gci": 33.3,
+      "home_gci": 78.5,
+      "away_gci": 33.9,
       "win_quality_hist": [
         4,
         3,
@@ -3125,16 +3195,16 @@
       ]
     },
     "PRS": {
-      "gci": 46.2,
-      "dominance_avg": -0.0362,
-      "control_pct": 0.3119,
-      "crunch_swing_avg": 0.1012,
-      "killer_instinct": -0.0839,
-      "drama_avg": 5.0935,
+      "gci": 43.3,
+      "dominance_avg": -0.0438,
+      "control_pct": 0.2963,
+      "crunch_swing_avg": 0.0775,
+      "killer_instinct": -0.0854,
+      "drama_avg": 5.0643,
       "comeback_rating": 0.7358,
       "comeback_count": 4,
-      "home_gci": 36.9,
-      "away_gci": 54.5,
+      "home_gci": 32.4,
+      "away_gci": 54.2,
       "win_quality_hist": [
         5,
         3,
@@ -3144,7 +3214,7 @@
       ],
       "loss_quality_hist": [
         1,
-        2,
+        3,
         3,
         3,
         0
@@ -3339,23 +3409,33 @@
           "drama": 4.097,
           "home_score": 103,
           "away_score": 94
+        },
+        {
+          "gamecode": 200,
+          "opponent": "RED",
+          "is_home": true,
+          "is_win": false,
+          "dominance": -0.188,
+          "drama": 4.511,
+          "home_score": 73,
+          "away_score": 80
         }
       ]
     },
     "RED": {
-      "gci": 62.9,
-      "dominance_avg": 0.0522,
-      "control_pct": 0.42,
-      "crunch_swing_avg": 0.0697,
-      "killer_instinct": -0.023,
-      "drama_avg": 3.9477,
-      "comeback_rating": 0.617,
+      "gci": 64.8,
+      "dominance_avg": 0.059,
+      "control_pct": 0.4338,
+      "crunch_swing_avg": 0.0849,
+      "killer_instinct": -0.0149,
+      "drama_avg": 3.9759,
+      "comeback_rating": 0.6119,
       "comeback_count": 2,
-      "home_gci": 79.5,
-      "away_gci": 47.8,
+      "home_gci": 78.1,
+      "away_gci": 53.9,
       "win_quality_hist": [
         2,
-        3,
+        4,
         2,
         4,
         1
@@ -3557,11 +3637,21 @@
           "drama": 3.252,
           "home_score": 82,
           "away_score": 73
+        },
+        {
+          "gamecode": 200,
+          "opponent": "PRS",
+          "is_home": false,
+          "is_win": true,
+          "dominance": 0.188,
+          "drama": 4.511,
+          "home_score": 73,
+          "away_score": 80
         }
       ]
     },
     "TEL": {
-      "gci": 32.0,
+      "gci": 32.7,
       "dominance_avg": -0.1058,
       "control_pct": 0.2528,
       "crunch_swing_avg": -0.0533,
@@ -3570,7 +3660,7 @@
       "comeback_rating": 0.6548,
       "comeback_count": 0,
       "home_gci": 47.8,
-      "away_gci": 19.1,
+      "away_gci": 20.3,
       "win_quality_hist": [
         2,
         2,
@@ -3789,7 +3879,7 @@
       ]
     },
     "ULK": {
-      "gci": 78.2,
+      "gci": 76.9,
       "dominance_avg": 0.1201,
       "control_pct": 0.5387,
       "crunch_swing_avg": 0.0539,
@@ -3798,7 +3888,7 @@
       "comeback_rating": 0.6203,
       "comeback_count": 2,
       "home_gci": 100.0,
-      "away_gci": 29.1,
+      "away_gci": 29.9,
       "win_quality_hist": [
         2,
         2,
@@ -4017,16 +4107,16 @@
       ]
     },
     "VIR": {
-      "gci": 48.9,
-      "dominance_avg": 0.0312,
-      "control_pct": 0.4077,
-      "crunch_swing_avg": -0.0456,
-      "killer_instinct": -0.1229,
-      "drama_avg": 4.912,
+      "gci": 46.4,
+      "dominance_avg": 0.0131,
+      "control_pct": 0.3873,
+      "crunch_swing_avg": -0.0435,
+      "killer_instinct": -0.1168,
+      "drama_avg": 4.8309,
       "comeback_rating": 0.6216,
       "comeback_count": 1,
-      "home_gci": 54.6,
-      "away_gci": 42.5,
+      "home_gci": 49.4,
+      "away_gci": 42.7,
       "win_quality_hist": [
         2,
         3,
@@ -4038,7 +4128,7 @@
         2,
         5,
         0,
-        2,
+        3,
         0
       ],
       "game_log": [
@@ -4231,11 +4321,21 @@
           "drama": 5.974,
           "home_score": 113,
           "away_score": 105
+        },
+        {
+          "gamecode": 199,
+          "opponent": "MIL",
+          "is_home": true,
+          "is_win": false,
+          "dominance": -0.331,
+          "drama": 3.291,
+          "home_score": 84,
+          "away_score": 100
         }
       ]
     },
     "ZAL": {
-      "gci": 41.1,
+      "gci": 41.4,
       "dominance_avg": -0.056,
       "control_pct": 0.2852,
       "crunch_swing_avg": 0.0373,
@@ -4243,8 +4343,8 @@
       "drama_avg": 4.1869,
       "comeback_rating": 0.6884,
       "comeback_count": 2,
-      "home_gci": 29.9,
-      "away_gci": 50.3,
+      "home_gci": 30.7,
+      "away_gci": 50.2,
       "win_quality_hist": [
         3,
         4,
@@ -7388,6 +7488,81 @@
       "control_away": 0.9604,
       "crunch_home": -0.0004,
       "crunch_away": 0.0004
+    },
+    {
+      "gamecode": 196,
+      "home": "ASV",
+      "away": "OLY",
+      "home_score": 83,
+      "away_score": 109,
+      "winner": "OLY",
+      "dominance": -0.3835,
+      "drama": 1.9983,
+      "comeback": 0.4764,
+      "control_home": 0.0,
+      "control_away": 0.9688,
+      "crunch_home": -0.0002,
+      "crunch_away": 0.0002
+    },
+    {
+      "gamecode": 197,
+      "home": "IST",
+      "away": "BAR",
+      "home_score": 101,
+      "away_score": 75,
+      "winner": "IST",
+      "dominance": 0.401,
+      "drama": 1.4621,
+      "comeback": 0.5238,
+      "control_home": 0.956,
+      "control_away": 0.0,
+      "crunch_home": 0.0,
+      "crunch_away": -0.0
+    },
+    {
+      "gamecode": 198,
+      "home": "MUN",
+      "away": "BES",
+      "home_score": 72,
+      "away_score": 74,
+      "winner": "BES",
+      "dominance": 0.0502,
+      "drama": 5.3268,
+      "comeback": 0.8717,
+      "control_home": 0.4247,
+      "control_away": 0.2329,
+      "crunch_home": -0.8297,
+      "crunch_away": 0.8297
+    },
+    {
+      "gamecode": 199,
+      "home": "VIR",
+      "away": "MIL",
+      "home_score": 84,
+      "away_score": 100,
+      "winner": "MIL",
+      "dominance": -0.3307,
+      "drama": 3.2905,
+      "comeback": 0.3837,
+      "control_home": 0.0,
+      "control_away": 1.0,
+      "crunch_home": -0.0043,
+      "crunch_away": 0.0043
+    },
+    {
+      "gamecode": 200,
+      "home": "PRS",
+      "away": "RED",
+      "home_score": 73,
+      "away_score": 80,
+      "winner": "RED",
+      "dominance": -0.1875,
+      "drama": 4.5106,
+      "comeback": 0.5505,
+      "control_home": 0.0,
+      "control_away": 0.6962,
+      "crunch_home": -0.3728,
+      "crunch_away": 0.3728
     }
   ],
   "storylines": [
@@ -7396,7 +7571,7 @@
       "team": "ULK",
       "color": "#4ecdc4",
       "text": "Controlled 54% of game time on average. 12 dominant wins this season.",
-      "stat_label": "GCI 78.2",
+      "stat_label": "GCI 76.9",
       "stat_sub": "#1 Overall"
     },
     {
@@ -7404,7 +7579,7 @@
       "team": "BAR",
       "color": "#ff6b6b",
       "text": "Highest drama index in the league. 18 high-drama games this season.",
-      "stat_label": "Drama 5.38",
+      "stat_label": "Drama 5.18",
       "stat_sub": "#1 Volatility"
     },
     {
@@ -7427,8 +7602,8 @@
       "label": "Fortress",
       "team": "ASV",
       "color": "#a855f7",
-      "text": "Strongest home court advantage. Dominance gap of 0.33 between home and away.",
-      "stat_label": "Gap 0.33",
+      "text": "Strongest home court advantage. Dominance gap of 0.29 between home and away.",
+      "stat_label": "Gap 0.29",
       "stat_sub": "#1 Home Court"
     }
   ],
