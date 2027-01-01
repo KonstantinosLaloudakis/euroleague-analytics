@@ -4,7 +4,9 @@ data_cache/eurocup/: player_games_{S}.csv (player_games.COLUMNS) and clubs_{S}.j
     python fetch_eurocup.py                  # the current season: new games, and the recent ones again
     python fetch_eurocup.py --from S --to S  # these seasons, by hand
 
-A game whose players' points miss a team's total, or whose totals miss the score of the games list, gets no rows. A list
+A game whose players' points miss a team's total, or whose totals miss the score of the games list, gets no rows,
+unless it is in `SCORE_DIFFERENCES`: its rows carry the list's score and the players keep the points the league gives
+them. The games of `NOT_PLAYED` are not asked for. A list
 that fails, is short of its own total or has fewer played games than the stored file changes nothing. After a 401 or 403
 nothing more is asked. Without --from the run ends well whatever happens and in about five minutes at most: it must
 not stop the nightly update, whose step has a time limit; what it did not get, it gets another night. With --from it
@@ -30,6 +32,26 @@ LIMIT = 500             # games a request
 PAUSE = 1.0             # seconds before every request
 RETRY_WAIT = 5          # seconds before the second try of a page of the games list
 NIGHT = 240             # seconds after which the nightly run starts no request; the last one may still time out
+
+# Reviewed: (season, gamecode) -> why the players' points miss the final score. The game is kept and the score of the
+# games list counts; any other such game is refused.
+SCORE_DIFFERENCES = {
+    (2003, 40): 'Cologne: players 56 of 66, a line missing (179 of 200 minutes)',
+    (2004, 14): 'Chalon: players 85, final score 83',
+    (2004, 49): 'Maroussi: players 74 of 76, a line missing (183 of 200 minutes)',
+    (2004, 81): 'Makedonikos: players 81 of 86, a line missing (203.5 of 225 minutes)',
+    (2004, 103): 'Lietuvos Rytas: players 62 of 85, minutes complete',
+    (2004, 110): 'Liege: players 59 of 74, a line missing (178 of 200 minutes)',
+    (2004, 125): 'Benfica: players 56 of 68, a line missing (168 of 200 minutes)',
+    (2004, 138): 'Dynamo Moscow: players 88, final score 83; Fetisov has 4 points without playing time',
+    (2005, 4): 'Asvel: players 69, final score 58',
+    (2005, 21): 'Charleroi: players 59 of 63, minutes complete',
+    (2005, 91): 'Alicante: players 56 of 62, a line missing (173.5 of 200 minutes)',
+    (2005, 113): 'Panionios: players 51 of 58, a line missing (179 of 200 minutes)',
+}
+
+# Reviewed: games the list calls played although nobody was on court. Not asked for and not counted.
+NOT_PLAYED = {(2008, 72): 'Turk Telekom - Bnei Hasharon, 20-0 by forfeit: every line is empty'}
 
 
 class Stop(BaseException):
@@ -75,7 +97,7 @@ def _games(season, ask, sleep):
     games = {int(g['gameCode']): g for g in played}
     if len(games) < len(played):
         raise ValueError('a game code twice in the list')
-    return games
+    return {code: g for code, g in games.items() if (season, code) not in NOT_PLAYED}
 
 
 def _write_clubs(games, path):
@@ -110,13 +132,16 @@ def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep, bud
 
     def fetch_one(code):
         payload = ask(f'{URL.format(season=season)}/{code}/stats')
-        box = v2_box(payload)
+        listed = (season, code) in SCORE_DIFFERENCES
+        box = v2_box(payload, check=not listed)
         if box is None:
             raise NoRetry("blank, or the players' points miss the team total")
         game = games[code]
         score = {1: game['local']['score'], 0: game['road']['score']}
         totals = box[box['Player_ID'] == 'Total']
-        if any(points != score[home] for home, points in zip(totals['Home'], totals['Points'])):
+        if listed:
+            box.loc[totals.index, 'Points'] = totals['Home'].map(score)        # `game_rows` takes the score from here
+        elif any(points != score[home] for home, points in zip(totals['Home'], totals['Points'])):
             raise NoRetry('the team totals miss the score of the games list')
         context = {'date': game['date'][:10], 'phase': game['phaseType']['code'], 'round': game['round']}
         rows = game_rows(box, season, code, context, fixes=False)

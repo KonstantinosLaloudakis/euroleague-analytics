@@ -136,6 +136,35 @@ def test_a_wrong_total_is_refused(tmp_path):
     assert len(league.asked) == 4                       # the answer will not change: not asked again
 
 
+def test_a_reviewed_score_difference_takes_the_lists_score(tmp_path):
+    assert (2004, 14) in fetch_eurocup.SCORE_DIFFERENCES
+    games = [game(code, local=('AAA', 'Alpha', 83), road=('BBB', 'Beta', 84)) for code in (14, 15)]
+    box = stats(local=('AAA', 85), road=('BBB', 74))        # the players: 85 of 83, and 74 of 84 (a line missing)
+    assert run(League({2004: games}, {(2004, 14): box, (2004, 15): box}), tmp_path, 2004) == [15]   # 15 is not listed
+    rows = table(tmp_path, 2004)
+    assert set(rows['gamecode']) == {14}
+    home, road = rows[rows['team'] == 'AAA'], rows[rows['team'] == 'BBB']
+    assert set(zip(home['team_pts'], home['opp_pts'], home['won'])) == {(83, 84, False)}
+    assert set(zip(road['team_pts'], road['opp_pts'], road['won'])) == {(84, 83, True)}
+    assert (home['pts'].sum(), road['pts'].sum()) == (85, 74)          # the players keep their points
+
+
+@pytest.mark.parametrize('box', [{}, stats(local=('AAA', 0)), dict(stats(), local={'players': [], 'total': {'points': 85.0}})])
+def test_a_blank_game_is_refused_even_when_listed(tmp_path, box):
+    league = League({2004: [game(14)]}, {(2004, 14): box or {'local': {}, 'road': {}}})
+    assert run(league, tmp_path, 2004) == [14]
+
+
+def test_a_forfeit_is_not_asked_for(tmp_path, capsys):
+    league = League({2008: [game(71), game(72, local=('AAA', 'Alpha', 20), road=('BBB', 'Beta', 0))]})
+    argv = ['--cache-dir', str(tmp_path), '--from', '2008', '--to', '2008']
+    assert fetch_eurocup.main(argv, get=league, sleep=lambda s: None) == 0
+    assert not any(url.endswith('/games/72/stats') for url in league.asked)
+    out = capsys.readouterr().out
+    assert 'EuroCup 2008: 1 played games' in out and 'failed' not in out
+    assert set(table(tmp_path, 2008)['gamecode']) == {71}
+
+
 def test_the_euroleagues_fixes_stay_out(tmp_path):
     people = {'local': [player('LGQ', 'AAA', 0, seconds=0), player('X', 'AAA', 10)]}
     run(League({2007: [game(32)]}, {(2007, 32): stats(players=people)}), tmp_path, 2007)
