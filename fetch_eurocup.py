@@ -43,7 +43,8 @@ def _requester(get, sleep, deadline, clock):
         if deadline is not None and clock() >= deadline:
             raise Stop("the night's time is used up")
         sleep(PAUSE)
-        answer = (get or requests.get)(url, params=params, headers=HEADERS, timeout=30)
+        # the league's cache keeps one answer per address whatever Accept says, so XML somebody else asked for comes back
+        answer = (get or requests.get)(url, params={**(params or {}), 'format': 'json'}, headers=HEADERS, timeout=30)
         if answer.status_code in (401, 403):
             raise Stop(f'the league refused with {answer.status_code}: {url}')
         answer.raise_for_status()

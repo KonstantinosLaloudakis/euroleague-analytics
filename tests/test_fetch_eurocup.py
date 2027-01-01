@@ -115,6 +115,18 @@ def test_one_pause_before_every_request(tmp_path):
     assert [p for p in pauses if p] == [1.0] * len(league.asked)
 
 
+def test_every_request_asks_for_json_in_the_address(tmp_path):
+    league = League({PAST: [game(1), game(2)]})
+    sent = []
+
+    def get(url, params=None, **kwargs):
+        sent.append(params)
+        return league(url, params=params, **kwargs)
+    run(get, tmp_path)
+    assert len(sent) == 3 and all(p['format'] == 'json' for p in sent)
+    assert (sent[0]['limit'], sent[0]['offset']) == (fetch_eurocup.LIMIT, 0)
+
+
 def test_a_wrong_total_is_refused(tmp_path):
     league = League({PAST: [game(1), game(2), game(3)]},
                     {(PAST, 2): stats(total={'local': 11}),             # the players have 10
