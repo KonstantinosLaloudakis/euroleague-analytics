@@ -226,8 +226,11 @@ def schedule_context(schedule_rows):
     return context
 
 
-def game_rows(box, season, gamecode, context):
-    """One row per player who played (minutes > 0, or a line of `NO_TIME`), columns exactly ``COLUMNS``."""
+def game_rows(box, season, gamecode, context, fixes=True):
+    """One row per player who played (minutes > 0, or a line of `NO_TIME`), columns exactly ``COLUMNS``.
+    fixes=False leaves out `NO_TIME` and `LINE_FIXES`, which name games of the EuroLeague: another competition has the
+    same season and game numbers. `CODE_FIXES` applies to both: it joins two codes of one person."""
+    no_time_lines, line_fixes = (NO_TIME, LINE_FIXES) if fixes else ({}, {})
     context = context or {}
     ids = box['Player_ID'].astype(str).str.strip()
     totals = box[ids == 'Total']
@@ -237,10 +240,10 @@ def game_rows(box, season, gamecode, context):
     players = box[~ids.isin(['Team', 'Total'])].copy()
     players['minutes'] = players['Minutes'].map(parse_minutes)
     lines = [(int(season), int(gamecode), normalize_player_id(v)) for v in players['Player_ID']]
-    no_time = pd.Series([line in NO_TIME for line in lines], index=players.index, dtype=bool) & players['minutes'].isna()
-    given = pd.Series([parse_minutes(NO_TIME.get(line)) for line in lines], index=players.index, dtype=float)
+    no_time = pd.Series([line in no_time_lines for line in lines], index=players.index, dtype=bool) & players['minutes'].isna()
+    given = pd.Series([parse_minutes(no_time_lines.get(line)) for line in lines], index=players.index, dtype=float)
     players['minutes'] = players['minutes'].astype(float).fillna(given)
-    owners = pd.Series([LINE_FIXES.get(line) for line in lines], index=players.index, dtype=object)
+    owners = pd.Series([line_fixes.get(line) for line in lines], index=players.index, dtype=object)
     for i in owners.dropna().index:
         players.loc[i, ['Player_ID', 'Player']] = owners[i]
     players = players[players['minutes'].notna() | no_time]

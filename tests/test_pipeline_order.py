@@ -263,3 +263,16 @@ def test_preview_pictures_are_committed():
     flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
     add = next(x for x in flow.splitlines() if 'git add docs/data/' in x)
     assert ' docs/previews/ ' in add and ' docs/og-image.png ' in add
+
+
+def test_eurocup_is_fetched_before_the_player_pages_and_committed():
+    order = _step_order()
+    assert order.index('fetch_eurocup.py') == order.index('fetch_game_info.py') + 1
+    assert order.index('fetch_eurocup.py') < order.index('build_player_pages.py')
+    src = open(os.path.join(ROOT, 'refresh_all.py'), encoding='utf-8').read()
+    assert 'data_cache/eurocup/' in src[src.index('PHASE 5: GIT AUTOMATION'):]
+    flow = open(os.path.join(ROOT, '.github', 'workflows', 'refresh_data.yml'), encoding='utf-8').read()
+    assert ' data_cache/eurocup/ ' in next(x for x in flow.splitlines() if 'git add docs/data/' in x)
+    # the path list of a cache step is part of the cache's identity
+    paths = re.findall(r'^ +path: \|\n((?: {10}.*\n)+)', flow, re.M)
+    assert len(paths) == 2 and not any('eurocup' in p for p in paths)

@@ -1,0 +1,191 @@
+"""fetch_eurocup with a fake `get`: no network."""
+import json
+
+import pandas as pd
+import pytest
+import requests
+
+import fetch_eurocup
+from player_games import COLUMNS, DTYPES, LINE_FIXES, STAT_COLUMNS
+from season_config import CURRENT_SEASON
+
+PAST = CURRENT_SEASON - 3
+
+
+class Answer:
+    def __init__(self, body, status=200):
+        self.body, self.status_code = body, status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(str(self.status_code))
+
+    def json(self):
+        return self.body
+
+
+def game(code, local=('AAA', 'Alpha', 10), road=('BBB', 'Beta', 8), played=True, phase='RS', rnd=3,
+         date='2013-01-05T20:00:00'):
+    sides = {side: {'club': {'code': c, 'name': n}, 'score': s} for side, (c, n, s) in (('local', local),
+                                                                                        ('road', road))}
+    return {'gameCode': code, 'played': played, 'date': date, 'phaseType': {'code': phase}, 'round': rnd, **sides}
+
+
+def player(code, team, points, seconds=1200):
+    stats = {src[0].lower() + src[1:]: 0.0 for src in STAT_COLUMNS.values()}
+    stats.update(points=float(points), timePlayed=float(seconds), startFive=True, plusMinus=1.0)
+    return {'player': {'person': {'code': code, 'name': f'NAME, {code}'}, 'club': {'code': team}}, 'stats': stats}
+
+
+def stats(local=('AAA', 10), road=('BBB', 8), players=None, total=None):
+    """Two players with minutes a side and one without."""
+    out = {}
+    for side, (team, points) in (('local', local), ('road', road)):
+        people = (players or {}).get(side) or [player(f'{team}1', team, points - 2), player(f'{team}2', team, 2),
+                                               player(f'{team}3', team, 0, seconds=0)]
+        totals = {src[0].lower() + src[1:]: 0.0 for src in STAT_COLUMNS.values()}
+        totals['points'] = float((total or {}).get(side, points))
+        out[side] = {'players': people, 'total': totals}
+    return out
+
+
+class League:
+    """`get` for a games list and the stats of its games, per season; keeps what was asked."""
+
+    def __init__(self, lists, boxes=None, refuse=None, total=None, down=False):
+        self.lists, self.boxes, self.refuse, self.total, self.down = lists, boxes or {}, refuse, total, down
+        self.asked = []
+
+    def __call__(self, url, params=None, headers=None, timeout=None):
+        assert headers['User-Agent'] == 'stats-client/1.0'
+        self.asked.append(url)
+        parts = url.split('/seasons/U')[1].split('/')
+        season = int(parts[0])
+        if self.refuse and url.endswith(self.refuse):
+            return Answer(None, 403)
+        if self.down:
+            return Answer(None, 500)
+        if parts[-1] == 'games':
+            games = self.lists[season]
+            page = games[params['offset']:params['offset'] + params['limit']]
+            return Answer({'total': self.total or len(games), 'data': page})
+        return Answer(self.boxes.get((season, int(parts[2]))) or stats())
+
+
+def run(league, root, season=PAST):
+    return fetch_eurocup.fetch_season(season, str(root), get=league, sleep=lambda s: None)
+
+
+def table(root, season=PAST):
+    return pd.read_csv(root / 'eurocup' / f'player_games_{season}.csv', dtype=DTYPES)
+
+
+def files(root):
+    return {p.name: p.read_bytes() for p in (root / 'eurocup').iterdir()}
+
+
+def test_rows_of_a_game(tmp_path):
+    league = League({PAST: [game(1, phase='TS', rnd=4), game(2, played=False)]})
+    assert run(league, tmp_path) == []
+    rows = table(tmp_path)
+    assert list(rows.columns) == COLUMNS
+    assert list(rows['player_id']) == ['AAA1', 'AAA2', 'BBB1', 'BBB2']          # AAA3 and BBB3 did not play
+    first, last = rows.iloc[0], rows.iloc[-1]
+    assert (first['team'], first['opp'], bool(first['home']), bool(first['won'])) == ('AAA', 'BBB', True, True)
+    assert (last['team'], last['opp'], bool(last['home']), bool(last['won'])) == ('BBB', 'AAA', False, False)
+    assert (first['season'], first['gamecode'], first['date'], first['phase'], first['round']) == (
+        PAST, 1, '2013-01-05', 'TS', 4)
+    assert (first['team_pts'], first['opp_pts'], first['pts'], first['minutes']) == (10, 8, 8, 20.0)
+    assert len(league.asked) == 2
+
+
+def test_plus_minus_nobody_has_is_missing(tmp_path):
+    people = {'local': [player('A', 'AAA', 10)], 'road': [player('B', 'BBB', 8)]}
+    for side in people.values():
+        side[0]['stats']['plusMinus'] = 0.0             # not recorded: a decided game cannot have only zeros
+    run(League({PAST: [game(1), game(2)]}, {(PAST, 1): stats(players=people)}), tmp_path)
+    rows = table(tmp_path).set_index('gamecode')
+    assert rows.loc[1, 'plus_minus'].isna().all() and (rows.loc[2, 'plus_minus'] == 1).all()
+
+
+def test_one_pause_before_every_request(tmp_path):
+    league = League({PAST: [game(1), game(2)]})
+    pauses = []
+    fetch_eurocup.fetch_season(PAST, str(tmp_path), get=league, sleep=pauses.append)
+    assert [p for p in pauses if p] == [1.0] * len(league.asked)
+
+
+def test_a_wrong_total_is_refused(tmp_path):
+    league = League({PAST: [game(1), game(2), game(3)]},
+                    {(PAST, 2): stats(total={'local': 11}),             # the players have 10
+                     (PAST, 3): stats(road=('BBB', 9))})                # the games list says 8
+    assert run(league, tmp_path) == [2, 3]
+    assert set(table(tmp_path)['gamecode']) == {1}
+    assert len(league.asked) == 4                       # the answer will not change: not asked again
+
+
+def test_the_euroleagues_fixes_stay_out(tmp_path):
+    people = {'local': [player('LGQ', 'AAA', 0, seconds=0), player('X', 'AAA', 10)]}
+    run(League({2007: [game(32)]}, {(2007, 32): stats(players=people)}), tmp_path, 2007)
+    assert 'LGQ' not in set(table(tmp_path, 2007)['player_id'])          # NO_TIME would give a row
+    for i, (season, gamecode, code) in enumerate(LINE_FIXES):
+        people = {'local': [player(code, 'AAA', 10)]}
+        root = tmp_path / str(i)
+        run(League({season: [game(gamecode)]}, {(season, gamecode): stats(players=people)}), root, season)
+        assert code in set(table(root, season)['player_id'])
+
+
+@pytest.mark.parametrize('trouble', [{'down': True}, {'total': 5}])
+def test_a_failed_list_keeps_the_file(tmp_path, capsys, trouble):
+    run(League({CURRENT_SEASON: [game(1)]}), tmp_path, CURRENT_SEASON)
+    before = files(tmp_path)
+    league = League({CURRENT_SEASON: [game(1), game(2)]}, **trouble)
+    assert fetch_eurocup.main(['--cache-dir', str(tmp_path)], get=league, sleep=lambda s: None) == 0
+    assert files(tmp_path) == before
+    assert 'WARNING' in capsys.readouterr().out
+    assert not any(url.endswith('/stats') for url in league.asked)
+
+
+def test_no_file_shrinks(tmp_path):
+    run(League({CURRENT_SEASON: [game(1), game(2)]}), tmp_path, CURRENT_SEASON)
+    before = files(tmp_path)
+    league = League({CURRENT_SEASON: [game(1, local=('AAA', 'Renamed', 10)), game(2, played=False)]})
+    assert fetch_eurocup.main(['--cache-dir', str(tmp_path)], get=league, sleep=lambda s: None) == 0
+    assert files(tmp_path) == before and len(league.asked) == 1
+
+
+def test_club_names_are_the_seasons(tmp_path):
+    for season, name in ((PAST, 'BC Triumph Lyubertsy'), (PAST + 1, 'Zenit St Petersburg')):
+        run(League({season: [game(1, local=('DYR', name, 10))]}, {(season, 1): stats(local=('DYR', 10))}),
+            tmp_path, season)
+    for season, name in ((PAST, 'BC Triumph Lyubertsy'), (PAST + 1, 'Zenit St Petersburg')):
+        clubs = json.loads((tmp_path / 'eurocup' / f'clubs_{season}.json').read_text(encoding='utf-8'))
+        assert clubs == {'BBB': 'Beta', 'DYR': name}
+
+
+def test_only_the_current_season_is_refreshed(tmp_path):
+    for season in (PAST, CURRENT_SEASON):
+        run(League({season: [game(1)]}), tmp_path, season)
+        league = League({season: [game(1)]})
+        run(league, tmp_path, season)
+        assert len(league.asked) == (2 if season == CURRENT_SEASON else 1)
+    assert sorted(p.name for p in (tmp_path / 'eurocup').glob('*_fetched.json')) == [
+        f'player_games_{CURRENT_SEASON}_fetched.json']
+
+
+@pytest.mark.parametrize('by_hand', [False, True])
+def test_refused_stops(tmp_path, capsys, by_hand):
+    league = League({s: [game(1), game(2), game(3)] for s in (PAST, PAST + 1, CURRENT_SEASON)},
+                    refuse='/games/2/stats')
+    argv = ['--cache-dir', str(tmp_path)] + (['--from', str(PAST), '--to', str(PAST + 1)] if by_hand else [])
+    assert fetch_eurocup.main(argv, get=league, sleep=lambda s: None) == (1 if by_hand else 0)
+    assert league.asked[-1].endswith('/games/2/stats') and len(league.asked) == 3
+    assert set(table(tmp_path, PAST if by_hand else CURRENT_SEASON)['gamecode']) == {1}     # what came is kept
+    assert '403' in capsys.readouterr().out
+
+
+def test_by_hand_failed_games_are_listed(tmp_path, capsys):
+    league = League({PAST: [game(1), game(2)]}, {(PAST, 2): stats(total={'local': 11})})
+    argv = ['--cache-dir', str(tmp_path), '--from', str(PAST), '--to', str(PAST)]
+    assert fetch_eurocup.main(argv, get=league, sleep=lambda s: None) == 1
+    assert f'{PAST}: failed games [2]' in capsys.readouterr().out
