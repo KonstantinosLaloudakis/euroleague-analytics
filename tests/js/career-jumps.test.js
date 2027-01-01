@@ -57,6 +57,14 @@ test('a link waits for its card and goes when there is none', async () => {
   assert.equal(p.state('clock-card'), 'gone');   // never drawn
 });
 
+test('the EuroCup link shows for a card with content and goes when there is none', async () => {
+  for (const [cards, want] of [[{ 'eurocup-card': '<table></table>' }, 'shown'], [{}, 'gone']]) {
+    const p = page(cards);
+    await J.start(p.doc, p.win, []);
+    assert.equal(p.state('eurocup-card'), want);
+  }
+});
+
 test('a card that fails to load loses its link, the others stay', async () => {
   const p = page({ 'trend-card': 'x' });
   await J.start(p.doc, p.win, [[Promise.reject(new Error('no')), ['impact-card']], [undefined, ['pct-card']]]);
