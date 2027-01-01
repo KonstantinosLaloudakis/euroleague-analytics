@@ -5,7 +5,7 @@ Status: written 2027-01-01, waiting for the owner's approval. Nothing is built.
 ## Why
 
 A EuroLeague career often has holes that are not holes: the player was in the EuroCup that year. Sergey Monia has 243
-EuroLeague games and seven seasons missing in between, all seven spent in the EuroCup. Of the 884 players with missing
+EuroLeague games and eight seasons missing in between; for seven of them the player was registered in the EuroCup. Of the 884 players with missing
 years, EuroCup fills at least one for 556. The Careers page should show those seasons, without touching a single
 EuroLeague number.
 
@@ -29,7 +29,7 @@ Called the ULEB Cup until 2007-08. Our data starts in 2002-03.
 - Newest season first, this season marked as in the table above. No sorting by column: few players have more than a
   handful of rows.
 - The club has the name it used that season (Triumph Lyubertsy, not Zenit, which has the same code today). Plain text:
-  club pages have no EuroCup seasons and 115 EuroCup clubs have no page at all.
+  club pages have no EuroCup seasons and 103 of the 188 EuroCup clubs have no page at all.
 - The ULEB Cup sentence appears only when the player has such a season.
 - A shortcut "EuroCup" in the row under the hero, after "Seasons". Players without EuroCup games see no card and no
   shortcut.
