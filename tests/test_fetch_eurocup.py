@@ -52,9 +52,9 @@ def stats(local=('AAA', 10), road=('BBB', 8), players=None, total=None):
 class League:
     """`get` for a games list and the stats of its games, per season; keeps what was asked."""
 
-    def __init__(self, lists, boxes=None, refuse=None, total=None, down=False):
+    def __init__(self, lists, boxes=None, refuse=None, total=None, down=False, broken=False):
         self.lists, self.boxes, self.refuse, self.total, self.down = lists, boxes or {}, refuse, total, down
-        self.asked = []
+        self.broken, self.asked = broken, []
 
     def __call__(self, url, params=None, headers=None, timeout=None):
         assert headers['User-Agent'] == 'stats-client/1.0'
@@ -63,7 +63,7 @@ class League:
         season = int(parts[0])
         if self.refuse and url.endswith(self.refuse):
             return Answer(None, 403)
-        if self.down:
+        if self.down or self.broken and parts[-1] == 'stats':
             return Answer(None, 500)
         if parts[-1] == 'games':
             games = self.lists[season]
@@ -189,3 +189,68 @@ def test_by_hand_failed_games_are_listed(tmp_path, capsys):
     argv = ['--cache-dir', str(tmp_path), '--from', str(PAST), '--to', str(PAST)]
     assert fetch_eurocup.main(argv, get=league, sleep=lambda s: None) == 1
     assert f'{PAST}: failed games [2]' in capsys.readouterr().out
+
+
+class Clock:
+    """Seconds that pass in `sleep` and in each request (`takes`: 30 = the request hangs to its timeout)."""
+
+    def __init__(self, league, takes):
+        self.now, self.league, self.takes = 0.0, league, takes
+
+    def __call__(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def get(self, *args, **kwargs):
+        self.now += self.takes
+        return self.league(*args, **kwargs)
+
+
+def night(clock, root):
+    return fetch_eurocup.main(['--cache-dir', str(root)], get=clock.get, sleep=clock.sleep, clock=clock)
+
+
+@pytest.mark.parametrize('takes', [0.5, 30])
+def test_a_night_with_failing_stats_ends_in_five_minutes(tmp_path, capsys, takes):
+    run(League({CURRENT_SEASON: [game(1)]}), tmp_path, CURRENT_SEASON)
+    before = table(tmp_path, CURRENT_SEASON)
+    clock = Clock(League({CURRENT_SEASON: [game(c) for c in range(1, 41)]}, broken=True), takes)
+    assert night(clock, tmp_path) == 0
+    assert clock.now <= 300
+    assert table(tmp_path, CURRENT_SEASON).equals(before)
+    assert 'WARNING' in capsys.readouterr().out
+
+
+def test_a_night_that_runs_out_of_time_keeps_what_came(tmp_path, capsys):
+    clock = Clock(League({CURRENT_SEASON: [game(c) for c in range(1, 41)]}), 29)        # 30 s a game
+    assert night(clock, tmp_path) == 0
+    assert clock.now <= 300
+    assert list(table(tmp_path, CURRENT_SEASON)['gamecode'].unique()) == list(range(1, 8))
+    assert 'time is used up' in capsys.readouterr().out
+
+
+def test_a_normal_night_gets_every_game(tmp_path):
+    clock = Clock(League({CURRENT_SEASON: [game(c) for c in range(1, 41)]}), 2)
+    assert night(clock, tmp_path) == 0
+    assert table(tmp_path, CURRENT_SEASON)['gamecode'].nunique() == 40
+
+
+def test_by_hand_asks_a_failing_game_five_times(tmp_path):
+    league = League({PAST: [game(1)]}, broken=True)
+    clock = Clock(league, 30)
+    argv = ['--cache-dir', str(tmp_path), '--from', str(PAST), '--to', str(PAST)]
+    assert fetch_eurocup.main(argv, get=clock.get, sleep=clock.sleep, clock=clock) == 1
+    assert sum(url.endswith('/stats') for url in league.asked) == 5
+
+
+@pytest.mark.parametrize('trouble', [{'broken': True}, {'boxes': {(CURRENT_SEASON, 1): stats(total={'local': 11})}}])
+def test_a_failed_refetch_keeps_the_stored_rows(tmp_path, capsys, trouble):
+    run(League({CURRENT_SEASON: [game(1)]}), tmp_path, CURRENT_SEASON)
+    before = table(tmp_path, CURRENT_SEASON)
+    league = League({CURRENT_SEASON: [game(1)]}, **trouble)
+    assert run(league, tmp_path, CURRENT_SEASON) == []
+    assert any(url.endswith('/stats') for url in league.asked)
+    assert table(tmp_path, CURRENT_SEASON).equals(before)
+    assert 'refetch failed, keeping cached rows' in capsys.readouterr().out

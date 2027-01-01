@@ -6,8 +6,9 @@ data_cache/eurocup/: player_games_{S}.csv (player_games.COLUMNS) and clubs_{S}.j
 
 A game whose players' points miss a team's total, or whose totals miss the score of the games list, gets no rows. A list
 that fails, is short of its own total or has fewer played games than the stored file changes nothing. After a 401 or 403
-nothing more is asked. Without --from the run ends well whatever happens: it must not stop the nightly update. With
---from it exits 1 on any trouble.
+nothing more is asked. Without --from the run ends well whatever happens and in about five minutes at most: it must
+not stop the nightly update, whose step has a time limit; what it did not get, it gets another night. With --from it
+retries for longer and exits 1 on any trouble.
 """
 import argparse
 import json
@@ -28,26 +29,32 @@ HEADERS = {'Accept': 'application/json', 'User-Agent': 'stats-client/1.0'}
 LIMIT = 500             # games a request
 PAUSE = 1.0             # seconds before every request
 RETRY_WAIT = 5          # seconds before the second try of a page of the games list
+NIGHT = 240             # seconds after which the nightly run starts no request; the last one may still time out
 
 
-class Refused(BaseException):
-    """The league answered 401 or 403. Not an Exception, so that no retry on the way up asks again."""
+class Stop(BaseException):
+    """Nothing more is asked: a 401 or 403, or the night's time is used up. Not an Exception, so that no retry on the way
+    up asks again."""
 
 
-def _ask(url, get, sleep, params=None):
-    """The one function that makes requests."""
-    sleep(PAUSE)
-    answer = (get or requests.get)(url, params=params, headers=HEADERS, timeout=30)
-    if answer.status_code in (401, 403):
-        raise Refused(f'{answer.status_code} for {url}')
-    answer.raise_for_status()
-    return answer.json()
+def _requester(get, sleep, deadline, clock):
+    """The one function that makes requests, as ask(url, params=None)."""
+    def ask(url, params=None):
+        if deadline is not None and clock() >= deadline:
+            raise Stop("the night's time is used up")
+        sleep(PAUSE)
+        answer = (get or requests.get)(url, params=params, headers=HEADERS, timeout=30)
+        if answer.status_code in (401, 403):
+            raise Stop(f'the league refused with {answer.status_code}: {url}')
+        answer.raise_for_status()
+        return answer.json()
+    return ask
 
 
-def _page(season, offset, get, sleep):
+def _page(season, offset, ask, sleep):
     for last in (False, True):
         try:
-            found = _ask(URL.format(season=season), get, sleep, {'limit': LIMIT, 'offset': offset})
+            found = ask(URL.format(season=season), {'limit': LIMIT, 'offset': offset})
             return int(found['total']), list(found['data'])
         except (requests.RequestException, ValueError, KeyError, TypeError):
             if last:
@@ -55,11 +62,11 @@ def _page(season, offset, get, sleep):
             sleep(RETRY_WAIT)
 
 
-def _games(season, get, sleep):
+def _games(season, ask, sleep):
     """{gamecode: game} of the played games of a season's list."""
-    total, data = _page(season, 0, get, sleep)
+    total, data = _page(season, 0, ask, sleep)
     while len(data) < total:
-        more = _page(season, len(data), get, sleep)[1]
+        more = _page(season, len(data), ask, sleep)[1]
         if not more:
             raise ValueError(f'{len(data)} of {total} games in the list')
         data += more
@@ -81,12 +88,15 @@ def _write_clubs(games, path):
         f.write(text)
 
 
-def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep):
+def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep, budget=None, clock=time.monotonic):
     """Fetches the season's missing games (of the current season also the ones the league may have corrected) and returns
-    the codes of the new games that failed. Raises when the games list cannot be used, and Refused."""
+    the codes of the new games that failed. Raises when the games list cannot be used, and Stop. With a `budget` of
+    seconds (the nightly run) no request starts after it and a failing game is asked twice, not five times, so that a few
+    of them do not use up the time of the others."""
+    ask = _requester(get, sleep, None if budget is None else clock() + budget, clock)
     folder = os.path.join(cache_dir, 'eurocup')
     path = os.path.join(folder, f'player_games_{season}.csv')
-    games = _games(season, get, sleep)
+    games = _games(season, ask, sleep)
     if os.path.isfile(path):
         stored = pd.read_csv(path, usecols=['gamecode'])['gamecode'].nunique()
         if len(games) < stored:
@@ -98,7 +108,7 @@ def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep):
     _write_clubs(games, os.path.join(folder, f'clubs_{season}.json'))
 
     def fetch_one(code):
-        payload = _ask(f'{URL.format(season=season)}/{code}/stats', get, sleep)
+        payload = ask(f'{URL.format(season=season)}/{code}/stats')
         box = v2_box(payload)
         if box is None:
             raise NoRetry("blank, or the players' points miss the team total")
@@ -116,13 +126,14 @@ def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep):
     dates = None
     if season == CURRENT_SEASON:
         dates = {code: date.fromisoformat(g['date'][:10]) for code, g in games.items()}
-    # delay=0: the pause is in `_ask`. flush_every=1: a refusal ends the run, and what came before it is kept.
+    # delay=0: the pause is in `ask`. flush_every=1: after a Stop what came before it is kept.
     _, failed = fetch_missing_games(path, sorted(games), fetch_one, gamecode_col='gamecode', dtype=DTYPES,
-                                    delay=0, flush_every=1, sleep=sleep, refresh_dates=dates)
+                                    delay=0, flush_every=1, sleep=sleep, refresh_dates=dates,
+                                    max_retries=4 if budget is None else 1)
     return failed
 
 
-def main(argv=None, get=None, sleep=time.sleep):
+def main(argv=None, get=None, sleep=time.sleep, clock=time.monotonic):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--from', dest='first', type=int, metavar='S', help='first season, by hand')
     parser.add_argument('--to', dest='last', type=int, metavar='S', help='last season, by hand')
@@ -134,9 +145,9 @@ def main(argv=None, get=None, sleep=time.sleep):
     trouble = False
     for season in range(args.first, args.last + 1) if by_hand else [CURRENT_SEASON]:
         try:
-            failed = fetch_season(season, args.cache_dir, get, sleep)
-        except Refused as e:
-            print(f'WARNING: the league refused the request, nothing more is asked: {e}')
+            failed = fetch_season(season, args.cache_dir, get, sleep, None if by_hand else NIGHT, clock)
+        except Stop as e:
+            print(f'WARNING: nothing more is asked, what came is kept: {e}')
             trouble = True
             break
         except Exception as e:      # whatever the answer holds: the nightly update must go on
