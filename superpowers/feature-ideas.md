@@ -62,7 +62,7 @@ CARMELO (similarity), FBref and Baseball Savant (percentile cards), Understat an
 
 ## Done
 
-- **EuroCup on Careers** (built 2027-01-01 on `feat/eurocup-careers`, not published): a second table of a player's
+- **EuroCup on Careers** (published 2027-01-02): a second table of a player's
   EuroCup (ULEB Cup) seasons since 2002-03 under the season table; they count nowhere else.
   Spec: `superpowers/specs/2027-01-01-eurocup-careers-design.md`.
 - **Preview pictures** (published 2026-12-31): a shared link to one of the four
