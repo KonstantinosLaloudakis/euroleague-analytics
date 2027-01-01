@@ -2,7 +2,7 @@
 
 The seasons before 2007-08 are finished: a rollover never fetches, refits or rebuilds anything for them by hand, and their files stay as committed. Do not run a fetch script with `--early` for it, and do not put them into `ALL_SEASONS`, forecasts or a `--all` of a play-by-play builder. A "since 2007-08" in About that speaks of play-by-play stays.
 
-The EuroCup table of the Careers page needs one fetch by hand, before step 1 raises the season: after the season's last EuroCup game run `python fetch_eurocup.py --from {S} --to {S}` once (`{S}` = that season). It exits 1 and names the games it refused; look at them, then commit `data_cache/eurocup/`. From then on the season's files stay as committed, and the nightly fetch follows `CURRENT_SEASON`.
+The EuroCup table of the Careers page needs one fetch by hand, before step 1 raises the season: after the season's last EuroCup game run `python fetch_eurocup.py --from {S} --to {S}` once (`{S}` = that season). If it exits 1, it names the games it refused: look at them. Then commit `data_cache/eurocup/`. From then on the season's files stay as committed, and the nightly fetch follows `CURRENT_SEASON`.
 
 Do the steps in order; `{prev}` = the season that ended. Done when every step is committed and `pytest tests/ -q` passes.
 

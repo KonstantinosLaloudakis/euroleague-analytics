@@ -1,7 +1,7 @@
 """The EuroCup seasons (the ULEB Cup at first) of every player of data_cache/eurocup/ (`fetch_eurocup.py`), for the
 career files. No network.
 
-`same_person.json` there, kept by hand, joins our `F` codes (FIBA's seasons, the SuproLeague) to the league's code of the
+`same_person.json` there, kept by hand, joins our code (most are `F` codes: FIBA's seasons, the SuproLeague) to the league's code of the
 same person: our code -> {code, name, born, why}.
 """
 import glob
