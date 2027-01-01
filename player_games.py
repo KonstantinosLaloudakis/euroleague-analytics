@@ -226,11 +226,14 @@ def schedule_context(schedule_rows):
     return context
 
 
-def game_rows(box, season, gamecode, context, fixes=True):
+def game_rows(box, season, gamecode, context, fixes=True, no_time=None):
     """One row per player who played (minutes > 0, or a line of `NO_TIME`), columns exactly ``COLUMNS``.
     fixes=False leaves out `NO_TIME` and `LINE_FIXES`, which name games of the EuroLeague: another competition has the
-    same season and game numbers. `CODE_FIXES` applies to both: it joins two codes of one person."""
+    same season and game numbers. `CODE_FIXES` applies to both: it joins two codes of one person. `no_time` is another
+    competition's own table in the shape of `NO_TIME`, used in its place."""
     no_time_lines, line_fixes = (NO_TIME, LINE_FIXES) if fixes else ({}, {})
+    if no_time is not None:
+        no_time_lines = no_time
     context = context or {}
     ids = box['Player_ID'].astype(str).str.strip()
     totals = box[ids == 'Total']

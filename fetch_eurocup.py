@@ -6,7 +6,7 @@ data_cache/eurocup/: player_games_{S}.csv (player_games.COLUMNS) and clubs_{S}.j
 
 A game whose players' points miss a team's total, or whose totals miss the score of the games list, gets no rows,
 unless it is in `SCORE_DIFFERENCES`: its rows carry the list's score and the players keep the points the league gives
-them. The games of `NOT_PLAYED` are not asked for. A list
+them. The games of `NOT_PLAYED` are not asked for, and the lines of `NO_TIME` are kept with empty minutes. A list
 that fails, is short of its own total or has fewer played games than the stored file changes nothing. After a 401 or 403
 nothing more is asked. Without --from the run ends well whatever happens and in about five minutes at most: it must
 not stop the nightly update, whose step has a time limit; what it did not get, it gets another night. With --from it
@@ -52,6 +52,12 @@ SCORE_DIFFERENCES = {
 
 # Reviewed: games the list calls played although nobody was on court. Not asked for and not counted.
 NOT_PLAYED = {(2008, 72): 'Turk Telekom - Bnei Hasharon, 20-0 by forfeit: every line is empty'}
+
+# Reviewed, like `player_games.NO_TIME`: (season, gamecode, code) -> 'mm:ss' of a player with statistics but no playing
+# time; None where the league has no time for the line either (the row's minutes stay empty).
+NO_TIME = {
+    (2024, 106, '009299'): None,        # Mantas Rubstavicius, Lietkabelis: 19 points, 3 rebounds, started
+}
 
 
 class Stop(BaseException):
@@ -144,7 +150,7 @@ def fetch_season(season, cache_dir='data_cache', get=None, sleep=time.sleep, bud
         elif any(points != score[home] for home, points in zip(totals['Home'], totals['Points'])):
             raise NoRetry('the team totals miss the score of the games list')
         context = {'date': game['date'][:10], 'phase': game['phaseType']['code'], 'round': game['round']}
-        rows = game_rows(box, season, code, context, fixes=False)
+        rows = game_rows(box, season, code, context, fixes=False, no_time=NO_TIME)
         if (rows['plus_minus'] == 0).all():         # the older games give 0 for everybody: missing, not zero
             rows.loc[:, 'plus_minus'] = pd.NA        # .loc keeps the column's Int64
         return rows

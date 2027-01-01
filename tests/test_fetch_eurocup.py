@@ -165,6 +165,17 @@ def test_a_forfeit_is_not_asked_for(tmp_path, capsys):
     assert set(table(tmp_path, 2008)['gamecode']) == {71}
 
 
+def test_a_reviewed_line_without_playing_time_is_kept(tmp_path):
+    people = {'local': [player('009299', 'AAA', 19, seconds=0), player('X', 'AAA', 10)]}
+    box = stats(local=('AAA', 29), players=people)
+    games = [game(code, local=('AAA', 'Alpha', 29)) for code in (106, 107)]
+    assert run(League({2024: games}, {(2024, 106): box, (2024, 107): box}), tmp_path, 2024) == []
+    rows = table(tmp_path, 2024)
+    listed = rows[rows['player_id'] == '009299']
+    assert list(listed['gamecode']) == [106]                    # the same line in another game gets no row
+    assert listed['pts'].iloc[0] == 19 and pd.isna(listed['minutes'].iloc[0])
+
+
 def test_the_euroleagues_fixes_stay_out(tmp_path):
     people = {'local': [player('LGQ', 'AAA', 0, seconds=0), player('X', 'AAA', 10)]}
     run(League({2007: [game(32)]}, {(2007, 32): stats(players=people)}), tmp_path, 2007)
