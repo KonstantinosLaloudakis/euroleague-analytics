@@ -12,7 +12,7 @@ import pandas as pd
 
 import player_games
 from fetch_player_career_stats import career_summary
-from player_pages import _AVERAGES, _pct, box_season_row
+from player_pages import _AVERAGES, box_season_row
 from season_config import CURRENT_SEASON, EUROCUP_SEASONS
 
 FOLDER = 'eurocup'
@@ -53,11 +53,9 @@ def careers(cache_dir, aliases=None, required=None):
     for code, pg in games.groupby('player_id'):
         rows = [box_season_row(sg, int(s), names[int(s)]) for s, sg in reversed(list(pg.groupby('season')))]
         career = career_summary(rows)
-        # from the games' sums, not from the rows' rounded averages
+        # averages from the games' sums, not from the rows' rounded ones
         for key, (col, decimals) in _AVERAGES.items():
             if key in career and (count := int(pg[col].count())):
                 career[key] = round(float(pg[col].sum()) / count, decimals)
-        for kind in ('fg2', 'fg3', 'ft'):
-            career[f'{kind}_pct'] = _pct(float(pg[f'{kind}m'].sum()), float(pg[f'{kind}a'].sum()))
         out[code] = {'seasons': rows, 'career': career}
     return out

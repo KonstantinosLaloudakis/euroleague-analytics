@@ -185,8 +185,11 @@ def test_have_is_written_only_where_games_miss():
     row = box_season_row(_frame(rows), OLD_SEASON, {})
     assert row['have'] == {'rpg': 2, 'apg': 1, 'spg': 1, 'fg2_made': 2, 'fg2_att': 2}
     assert (row['rpg'], row['apg'], row['pir'], row['bpg']) == (5.5, 2.0, None, None)
-    assert row['tot'] == {'ppg': 30, 'rpg': 11, 'apg': 2, 'spg': 1}
-    assert box_season_row(_frame([_old_row(stl=None)]), OLD_SEASON, {})['tot'] == {'ppg': 10, 'rpg': 3, 'apg': 2}
+    assert row['tot'] == {'ppg': 30, 'rpg': 11, 'apg': 2, 'spg': 1, 'fg2_made': 6, 'fg2_att': 8, 'fg3_made': 0,
+                          'fg3_att': 0, 'ft_made': 12, 'ft_att': 12}
+    assert box_season_row(_frame([_old_row(stl=None)]), OLD_SEASON, {})['tot'] == {
+        'ppg': 10, 'rpg': 3, 'apg': 2, 'fg2_made': 3, 'fg2_att': 4, 'fg3_made': 0, 'fg3_att': 0, 'ft_made': 4,
+        'ft_att': 4}
     career = career_summary([row])
     assert (career['total_reb'], career['total_ast'], career['total_pts']) == (11.0, 2.0, 30.0)
     assert (career['rpg'], career['fg2_pct'], career['pir'], career['bpg']) == (5.5, 75.0, None, None)
@@ -201,6 +204,13 @@ def test_a_total_is_the_sum_of_the_games_not_of_rounded_averages():
     rows = [_old_row(gamecode=n, ast=2 if n <= 3 else 1) for n in range(1, 26)]     # 28 assists, 1.12 a game
     row = box_season_row(_frame(rows), OLD_SEASON, {})
     assert (row['apg'], career_summary([row])['total_ast']) == (1.1, 28)
+
+
+def test_career_percentages_count_only_what_the_games_have():
+    rows = [_old_row(fg2m=1, fg2a=1), _old_row(gamecode=2, fg2m=2, fg2a=6, ftm=None, fta=None),
+            _old_row(gamecode=3, fg2m=None, fg2a=None, ftm=1, fta=3)]
+    career = career_summary([box_season_row(_frame(rows), OLD_SEASON, {})])
+    assert (career['fg2_pct'], career['ft_pct']) == (42.9, 71.4)        # 3 of 7 and 5 of 7
 
 
 def test_a_total_nobody_counted_is_not_zero():

@@ -42,9 +42,10 @@ def pct_to_float(val):
 
 
 def attempt_weighted_pct(seasons, made_key, att_key):
-    """True career shooting %: Σ(made×gp) / Σ(attempts×gp) × 100."""
-    total_made = sum((s.get(made_key) or 0) * games_with(s, made_key) for s in seasons if s.get('gp'))
-    total_att  = sum((s.get(att_key)  or 0) * games_with(s, att_key) for s in seasons if s.get('gp'))
+    """True career shooting %: all makes over all attempts, × 100."""
+    played = [s for s in seasons if s.get('gp')]
+    total_made = sum(_season_sum(s, made_key) for s in played)
+    total_att = sum(_season_sum(s, att_key) for s in played)
     return round(total_made / total_att * 100, 1) if total_att > 0 else None
 
 
@@ -63,14 +64,20 @@ def games_with(season, key):
     return (season.get('have') or {}).get(key, season['gp'] or 0)
 
 
+def _season_sum(season, key):
+    """The sum behind a season row's average `key`. `tot` of a row has the exact sum (`player_pages.season_totals`); a
+    row without it (before build_player_pages.py has run, or no box scores) only its average."""
+    if key in season.get('tot', {}):
+        return season['tot'][key]
+    return (season.get(key) or 0) * games_with(season, key)
+
+
 def _total(seasons, key):
-    """The sum behind the averages `key`; None where no season with games has the figure. `tot` of a row has the
-    exact sum (`player_pages.season_totals`); a row without it, before build_player_pages.py has run, only its average."""
+    """The sum behind the averages `key`; None where no season with games has the figure."""
     played = [s for s in seasons if s['gp']]
     if played and all(s[key] is None for s in played):
         return None
-    return round(sum(s['tot'][key] if key in s.get('tot', {}) else (s[key] or 0) * games_with(s, key)
-                     for s in seasons), 1)
+    return round(sum(_season_sum(s, key) for s in seasons), 1)
 
 
 def career_summary(seasons):

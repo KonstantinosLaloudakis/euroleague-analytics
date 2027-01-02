@@ -74,6 +74,49 @@ def test_old_totals_of_a_league_row_are_replaced_and_a_season_without_games_keep
     assert out['AAA']['career']['total_pts'] == 52
 
 
+def test_career_percentages_of_a_league_row_come_from_its_games_not_its_rounded_averages():
+    games = _df(dict(player_id='AAA', season=2024, gamecode=1, fg3m=1, fg3a=1),
+                dict(player_id='AAA', season=2024, gamecode=2, fg3m=2, fg3a=6))
+    api = _api_row(2024, 2, 10.0, fg3_made=1.5, fg3_att=1.8, fg3_pct=83.6)
+    out, _ = fill_gaps({'AAA': {'name': 'A', 'seasons': [api], 'career': {}}}, games, {2024: NAMES})
+    row = out['AAA']['seasons'][0]
+    assert (row['tot']['fg3_made'], row['tot']['fg3_att']) == (3, 7)
+    assert (row['tot']['fg2_made'], row['tot']['fg2_att'], row['tot']['ft_made'], row['tot']['ft_att']) == (6, 8, 2, 4)
+    assert out['AAA']['career']['fg3_pct'] == 42.9        # not 83.3
+    assert (row['fg3_pct'], row['fg3_made'], row['fg3_att']) == (83.6, 1.5, 1.8)        # the season row stays
+
+
+def test_a_row_without_exact_totals_still_adds_its_average_times_games():
+    exact = _api_row(2024, 2, 10.0, fg2_made=9.0, fg2_att=9.0, tot={'fg2_made': 3, 'fg2_att': 7})
+    rounded = _api_row(2023, 10, 4.0, fg2_made=2.0, fg2_att=3.0)
+    assert career_summary([exact, rounded])['fg2_pct'] == round((3 + 20) / (7 + 30) * 100, 1)
+
+
+def test_no_attempts_give_no_career_percentage():
+    games = _df(dict(player_id='AAA', season=2024, fg3m=0, fg3a=0))
+    row = box_season_row(games, 2024, NAMES)
+    assert (row['tot']['fg3_att'], career_summary([row])['fg3_pct']) == (0, None)
+
+
+def test_published_career_percentages_are_those_of_the_published_games():
+    data = ROOT / 'docs' / 'data'
+    players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']
+    wrong, exact = [], 0
+    for code, player in players.items():
+        if not all('tot' in s for s in player['seasons']):
+            continue
+        exact += 1
+        log = json.loads((data / 'players' / f'{code}.json').read_text(encoding='utf-8'))
+        games = [g for rows in log['seasons'].values() for g in rows]
+        for kind in ('fg2', 'fg3', 'ft'):
+            made, att = (sum(g[i] or 0 for g in games) for i in (log['cols'].index(f'{kind}{c}') for c in 'ma'))
+            want = round(made / att * 100, 1) if att else None
+            if player['career'][f'{kind}_pct'] != want:
+                wrong.append((code, kind, player['career'][f'{kind}_pct'], want))
+    assert wrong == []
+    assert exact > 0.99 * len(players)
+
+
 def test_published_career_totals_are_the_sums_of_the_published_games():
     data = Path(__file__).resolve().parents[1] / 'docs' / 'data'
     players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']

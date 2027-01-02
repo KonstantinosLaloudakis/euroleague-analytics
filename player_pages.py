@@ -33,7 +33,8 @@ _AVERAGES = {'ppg': ('pts', 1), 'rpg': ('reb', 1), 'oreb': ('oreb', 1), 'dreb': 
              'spg': ('stl', 1), 'bpg': ('blk', 1), 'tpg': ('tov', 1), 'pir': ('pir', 1), 'fg2_made': ('fg2m', 2),
              'fg2_att': ('fg2a', 2), 'fg3_made': ('fg3m', 2), 'fg3_att': ('fg3a', 2), 'ft_made': ('ftm', 2),
              'ft_att': ('fta', 2)}
-_TOTALS = ('ppg', 'rpg', 'apg', 'spg')      # the averages whose exact sums a season row keeps in `tot`
+_TOTALS = ('ppg', 'rpg', 'apg', 'spg',      # the averages whose exact sums a season row keeps in `tot`
+           'fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_att')
 
 # Game Finder season files: one list per column; 'p' is the player code, 'sec' is minutes in whole seconds
 FINDER_COLS = ['p', 'gc', 'date', 'ph', 'rd', 'team', 'opp', 'home', 'won', 'tp', 'op', 'st', 'sec', 'pts',
@@ -52,8 +53,8 @@ def _pct(made, att):
 
 
 def season_totals(games):
-    """The sums behind the averages of points, rebounds, assists and steals, by the key of the average; without those no
-    game has."""
+    """The sums behind the averages of points, rebounds, assists, steals, makes and attempts, by the key of the average;
+    without those no game has."""
     sums = {key: games[_AVERAGES[key][0]].sum(min_count=1) for key in _TOTALS}
     return {key: int(v) for key, v in sums.items() if pd.notna(v)}
 
@@ -143,7 +144,7 @@ def add_codes(name_to_code, players):
 
 def fill_gaps(career_players, games, team_names_by_season, comp=None):
     """Add (player, season) pairs present in the box scores but absent from career data, and give the rows that are
-    there the exact totals of their games (`tot`); their averages stay the league's.
+    there the exact totals of their games (`tot`); their averages and percentages stay the league's.
 
     comp: `games` are the second competition's; its rows carry `comp`, stand beside the league's row of the same season
     and come first of the two.
