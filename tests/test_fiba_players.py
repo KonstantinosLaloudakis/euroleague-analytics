@@ -185,11 +185,11 @@ def test_have_is_written_only_where_games_miss():
     row = box_season_row(_frame(rows), OLD_SEASON, {})
     assert row['have'] == {'rpg': 2, 'apg': 1, 'spg': 1, 'fg2_made': 2, 'fg2_att': 2}
     assert (row['rpg'], row['apg'], row['pir'], row['bpg']) == (5.5, 2.0, None, None)
-    assert row['tot'] == {'ppg': 30, 'rpg': 11, 'apg': 2, 'spg': 1, 'fg2_made': 6, 'fg2_att': 8, 'fg3_made': 0,
-                          'fg3_att': 0, 'ft_made': 12, 'ft_att': 12}
+    assert row['tot'] == {'ppg': 30, 'rpg': 11, 'oreb': 3, 'dreb': 6, 'apg': 2, 'spg': 1, 'tpg': 3, 'fg2_made': 6,
+                          'fg2_att': 8, 'fg3_made': 0, 'fg3_att': 0, 'ft_made': 12, 'ft_att': 12}
     assert box_season_row(_frame([_old_row(stl=None)]), OLD_SEASON, {})['tot'] == {
-        'ppg': 10, 'rpg': 3, 'apg': 2, 'fg2_made': 3, 'fg2_att': 4, 'fg3_made': 0, 'fg3_att': 0, 'ft_made': 4,
-        'ft_att': 4}
+        'ppg': 10, 'rpg': 3, 'oreb': 1, 'dreb': 2, 'apg': 2, 'tpg': 1, 'fg2_made': 3, 'fg2_att': 4, 'fg3_made': 0,
+        'fg3_att': 0, 'ft_made': 4, 'ft_att': 4}
     career = career_summary([row])
     assert (career['total_reb'], career['total_ast'], career['total_pts']) == (11.0, 2.0, 30.0)
     assert (career['rpg'], career['fg2_pct'], career['pir'], career['bpg']) == (5.5, 75.0, None, None)
@@ -211,6 +211,16 @@ def test_career_percentages_count_only_what_the_games_have():
             _old_row(gamecode=3, fg2m=None, fg2a=None, ftm=1, fta=3)]
     career = career_summary([box_season_row(_frame(rows), OLD_SEASON, {})])
     assert (career['fg2_pct'], career['ft_pct']) == (42.9, 71.4)        # 3 of 7 and 5 of 7
+
+
+def test_a_career_average_counts_the_games_that_have_the_figure():
+    first = [_old_row(season=OLD_SEASON - 1, gamecode=n, reb=reb) for n, reb in enumerate((1, 1, 0, None), 1)]
+    second = [_old_row(gamecode=n, reb=reb) for n, reb in enumerate((3, None), 1)]
+    rows = [box_season_row(_frame(r), season, {}) for r, season in ((second, OLD_SEASON), (first, OLD_SEASON - 1))]
+    assert [r['rpg'] for r in rows] == [3.0, 0.7]
+    career = career_summary(rows)
+    assert career['rpg'] == 1.2        # 5 in the 4 games with rebounds; the rounded rows give 1.3, all 6 games 0.8
+    assert (career['bpg'], career['pir']) == (None, None)
 
 
 def test_a_total_nobody_counted_is_not_zero():

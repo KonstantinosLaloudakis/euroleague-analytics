@@ -7,7 +7,7 @@ import pytest
 
 import coach_pages
 import player_games
-from fetch_player_career_stats import career_summary
+from fetch_player_career_stats import career_summary, games_with
 from player_pages import (
     FINDER_COLS, FINDER_TEAM_COLS, GAME_COLS, box_season_row, fill_gaps, find_aliases, finder_season,
     finder_team_season, game_file, season_mismatches,
@@ -117,6 +117,56 @@ def test_published_career_percentages_are_those_of_the_published_games():
     assert exact > 0.99 * len(players)
 
 
+def _six_and_seven_games():
+    """29 points in 6 games and 34 in 7: the rows say 4.8 and 4.9, which would weigh to 4.9; 63 in 13 is 4.8."""
+    return _df(*[dict(player_id='AAA', season=season, gamecode=n, pts=4 if n == 1 else 5, pir=4 if n == 1 else 5)
+                 for season, games in ((2023, 6), (2024, 7)) for n in range(1, games + 1)])
+
+
+def test_career_averages_of_league_rows_come_from_the_games_not_the_rounded_averages():
+    seasons = [_api_row(2024, 7, 4.9, pir=4.9), _api_row(2023, 6, 4.8, pir=4.8)]
+    out, _ = fill_gaps({'AAA': {'name': 'A', 'seasons': seasons, 'career': {}}}, _six_and_seven_games(), {})
+    career = out['AAA']['career']
+    assert (career['ppg'], career['pir']) == (4.8, 4.8)
+    assert career['ppg'] == round(career['total_pts'] / career['gp'], 1)
+    assert [(s['ppg'], s['pir']) for s in out['AAA']['seasons']] == [(4.9, 4.9), (4.8, 4.8)]        # the rows stay
+    assert career['rpg'] == 3.0 and out['AAA']['seasons'][0]['tot']['rpg'] == 21        # the row says 1.0
+
+
+def test_career_averages_mix_rows_with_and_without_exact_totals():
+    exact = _api_row(2024, 3, 10.3, oreb=1.0, tot={'ppg': 31, 'oreb': 9})
+    rounded = _api_row(2023, 10, 4.0, oreb=2.0)
+    career = career_summary([exact, rounded])
+    assert (career['ppg'], career['oreb']) == (5.5, 2.2)        # 29 / 13; the averages alone give 1.8
+
+
+def test_a_career_average_is_divided_by_the_games_of_the_rows():
+    games = _df(*[dict(player_id='AAA', season=2024, gamecode=n) for n in range(1, 4)])
+    out, _ = fill_gaps({'AAA': {'name': 'A', 'seasons': [_api_row(2024, 2, 10.0)], 'career': {}}}, games, {})
+    assert (out['AAA']['career']['gp'], out['AAA']['career']['ppg']) == (2, 15.0)        # the league counts 2 games
+
+
+def test_published_career_averages_are_the_published_games_divided_by_the_rows_games():
+    data = ROOT / 'docs' / 'data'
+    players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']
+    columns = {'ppg': 'pts', 'rpg': 'reb', 'oreb': 'oreb', 'dreb': 'dreb', 'apg': 'ast', 'spg': 'stl', 'bpg': 'blk',
+               'tpg': 'tov', 'pir': 'pir'}
+    wrong = []
+    for code, player in players.items():
+        log = json.loads((data / 'players' / f'{code}.json').read_text(encoding='utf-8'))
+        games = [g for rows in log['seasons'].values() for g in rows]
+        for key, col in columns.items():
+            have = [g[log['cols'].index(col)] for g in games if g[log['cols'].index(col)] is not None]
+            counted = sum(games_with(s, key) for s in player['seasons'])
+            want = round(sum(have) / counted, 1) if counted else None
+            if player['career'][key] != want:
+                wrong.append((code, key, player['career'][key], want))
+        career = player['career']
+        if career['ppg'] is not None and career['ppg'] != round(career['total_pts'] / career['gp'], 1):
+            wrong.append((code, 'ppg x gp', career['ppg'], career['total_pts']))
+    assert wrong == []
+
+
 def test_published_career_totals_are_the_sums_of_the_published_games():
     data = Path(__file__).resolve().parents[1] / 'docs' / 'data'
     players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']
@@ -136,6 +186,12 @@ def test_the_career_2p_card_says_makes_over_attempts_not_gp_weighted():
     js = (ROOT / 'docs' / 'records.js').read_text(encoding='utf-8')
     card = next(line for line in js.splitlines() if "key: 'efficiency'" in line)
     assert "avgLabel: 'Career Avg 2P%', avgSub: 'All makes ÷ all attempts'" in card
+
+
+def test_no_text_says_career_figures_are_gp_weighted():
+    for page in ('records.js', 'about.html'):
+        text = (ROOT / 'docs' / page).read_text(encoding='utf-8')
+        assert 'GP-weighted' not in text and 'season&rsquo;s average by its games' not in text, page
 
 
 def test_box_season_row_basic():
