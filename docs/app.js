@@ -369,7 +369,7 @@ function renderLineups(file, taName, tbName) {
     const note = text => `<div style="color:var(--text-muted); font-size: 0.9rem; padding: 1rem 0;">${text}</div>`;
     const list = document.getElementById('lineups-list');
     const rows = RotationCore.lineups(file);
-    if (!rows) { list.innerHTML = note('The lineups of this game are not known.'); return; }
+    if (!rows) { list.innerHTML = note('The lineups of this game are not available.'); return; }
     if (!rows.length) { list.innerHTML = note('No five played 1.5 minutes or more together.'); return; }
     list.innerHTML = (file.approx ? '<p class="rot-approx">Approximate times: this season\'s feed recorded only whole minutes.</p>' : '') +
         rows.map(lu => {

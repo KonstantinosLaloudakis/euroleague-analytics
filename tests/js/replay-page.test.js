@@ -73,8 +73,8 @@ test('Replay lineups: approximate clocks are said, and so is a game without a ro
   const { draw } = await lineupsOf({ 'rotations/2012/1.json': rotation({ approx: true }), 'rotations/2012/2.json': null,
     'rotations/2012/3.json': rotation({ lu: undefined }), 'rotations/2012/4.json': rotation({ lu: { a: [], b: [] } }) });
   assert.match(await draw(1), /Approximate/);
-  assert.match(await draw(2), /lineups of this game are not known/);
-  assert.match(await draw(3), /lineups of this game are not known/);
+  assert.match(await draw(2), /lineups of this game are not available/);
+  assert.match(await draw(3), /lineups of this game are not available/);
   assert.match(await draw(4), /No five played 1\.5 minutes/);
 });
 

@@ -327,10 +327,11 @@ def minute_period(minute):
 
 
 def published_shots(game_file):
-    """The shots in the game file already on disk: kept when the shot data lacks the game."""
+    """The shots in the game file already on disk: kept when the shot data lacks the game. Names without the feed's
+    spaces."""
     try:
         with open(game_file, encoding='utf-8') as f:
-            return json.load(f)['adv']['s']
+            return [dict(shot, n=shot['n'].strip()) for shot in json.load(f)['adv']['s']]
     except (OSError, ValueError, KeyError):
         return []
 
@@ -342,11 +343,13 @@ def extract_shot_data(year, gamecode, team_a, team_b, labels=None):
         shots_df = shots_df[shots_df['Gamecode'] == gamecode]
         if shots_df.empty: return []
         
-        shots_df = shots_df[shots_df['ID_ACTION'].str.contains('2FG|3FG', na=False)].copy()
+        from possessions import MAKE_POINTS        # here for the reason given in play_figures
+        action = shots_df['ID_ACTION'].fillna('').astype(str).str.strip()
+        shots_df = shots_df[action.isin(FGA_TYPES)].copy()       # every feed's field goals, layups and dunks too
         shots_df['COORD_X'] = pd.to_numeric(shots_df['COORD_X'], errors='coerce')
         shots_df['COORD_Y'] = pd.to_numeric(shots_df['COORD_Y'], errors='coerce')
         shots_df = shots_df.dropna(subset=['COORD_X', 'COORD_Y'])
-        shots_df['MADE'] = shots_df['ID_ACTION'].str.contains('2FGM|3FGM', na=False).astype(int)
+        shots_df['MADE'] = action.isin(MAKE_POINTS).astype(int)      # aligned by row
         
         shots_list = []
         for _, r in shots_df.iterrows():

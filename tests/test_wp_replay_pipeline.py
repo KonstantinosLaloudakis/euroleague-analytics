@@ -184,3 +184,19 @@ def test_shots_carry_the_name_the_box_score_shows(tmp_path, monkeypatch):
 
 def test_the_game_file_has_no_lineups_of_its_own():
     assert set(preprocess_wp_data.extract_advanced_stats(_every_code(), 'AAA', 'BBB')) == {'q', 'i', 'f', 'b'}
+
+
+@pytest.mark.parametrize('code, made', [('2FGM', 1), ('LAYUPMD', 1), ('DUNK', 1), ('3FGM', 1), ('2FGA', 0), ('LAYUPATT', 0),
+                                        ('2FGAB', 0), ('3FGA', 0), ('3FGAB', 0), ('FTM', None), ('FTA', None)])
+def test_the_shot_chart_has_every_field_goal_code_and_no_free_throw(tmp_path, monkeypatch, code, made):
+    monkeypatch.chdir(tmp_path)
+    _shot_csv([(7, 'ZAL', f'{code}   ', 5)])        # the feed pads its codes
+    shots = preprocess_wp_data.extract_shot_data(2026, 7, 'ZAL', 'RED')
+    assert [s['m'] for s in shots] == ([] if made is None else [made])
+    preprocess_wp_data.season_shots.cache_clear()
+
+
+def test_kept_shots_lose_the_spaces_around_their_names(tmp_path):
+    game_file = tmp_path / '7.json'
+    game_file.write_text(json.dumps({'adv': {'s': [{'t': 'ZAL', 'n': 'Alston Jr. ', 'x': 1.0, 'y': 2.0, 'm': 1, 'q': 2}]}}))
+    assert preprocess_wp_data.published_shots(str(game_file))[0]['n'] == 'Alston Jr.'
