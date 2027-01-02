@@ -4,11 +4,13 @@ import os
 import sys
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import fetch_all_seasons
 import preprocess_wp_data
-from season_config import ALL_SEASONS
+from pbp_order import in_play_order
+from season_config import ALL_SEASONS, CURRENT_SEASON
 
 
 def test_schedule_lookup_and_phase_round():
@@ -100,3 +102,67 @@ def test_the_daily_replay_run_downloads_shots_before_building():
     assert 0 < text.index('actions/cache/restore') < text.index('python fetch_shot_data.py') \
         < text.index('python preprocess_wp_data.py')
     assert text.index('python fetch_shot_data.py') < text.index('actions/cache/save')
+
+
+def _game(rows):
+    """Play-by-play rows (team, player id, player, play code) of one game, padded with spaces as the feed does."""
+    return pd.DataFrame([{'Gamecode': 7, 'CODETEAM': f'{t} ', 'PLAYER_ID': f'{i}   ' if i else None,
+                          'PLAYER': n or None, 'PLAYTYPE': f'{p} ', 'DORSAL': 5 if i.startswith('P') else None,
+                          'PERIOD': 1, 'MARKERTIME': '05:00', 'POINTS_A': 0, 'POINTS_B': 0} for t, i, n, p in rows])
+
+
+def _every_code():
+    shooter = ['2FGM', 'LAYUPMD', 'DUNK', '3FGM', '2FGA', 'LAYUPATT', '2FGAB', '3FGA', '3FGAB', 'FTM', 'FTM', 'FTA',
+               'O', 'D', 'D', 'AS', 'ST', 'FV', 'AG', 'AG', 'TO', 'RV', 'RV', 'RV', 'CM', 'OF']
+    rows = [('AAA', 'P1', 'JONES, CARLIK', p) for p in shooter]
+    rows += [('AAA', 'P2', 'JONES, TYRIQUE', p) for p in ('2FGM', 'CMT', 'CMU')]
+    rows += [('BBB', 'P3', 'CARTER, JOSH', 'D'), ('BBB', 'P4', 'CARTER, JUSTIN', 'IN'),
+             ('BBB', 'C1', 'COACH, THE', 'C'), ('BBB', 'C1', 'COACH, THE', 'TOUT'),   # no dorsal: not a player
+             ('BBB', '', '', 'O'),                                                    # a team rebound
+             ('AAA', 'X9', 'NOBODY, A', 'TO'), ('AAA', 'X9', 'NOBODY, A', 'O'),       # 2007-08: ids without a number
+             ('BBB', 'P5', 'BENCH, FIGHT', 'CMD'), ('BBB', 'P5', 'BENCH, FIGHT', 'F')]   # fouled on the bench only
+    return _game(rows)
+
+
+def test_every_play_code_counts_in_box_score_and_impact():
+    adv = preprocess_wp_data.extract_advanced_stats(_every_code(), 'AAA', 'BBB')
+    lines = {p['n']: p for p in adv['b']}
+    assert set(lines) == {'C. Jones', 'T. Jones', 'Jo. Carter', 'Ju. Carter'}
+    assert lines['C. Jones'] == {'t': 'AAA', 'n': 'C. Jones', 'pts': 11, 'reb': 3, 'ast': 1, 'stl': 1, 'blk': 1,
+                                 'to': 1, 'fgm': 4, 'fga': 9, 'fg3m': 1, 'fg3a': 3, 'ftm': 2, 'fta': 3,
+                                 # 11+3+1+1+1+3 drawn - 5 missed - 1 missed FT - 1 TO - 2 blocked - 2 fouls
+                                 'pir': 9}
+    assert (lines['T. Jones']['pts'], lines['T. Jones']['pir']) == (2, 0)
+    assert {p['n']: (p['p'], p['h'], p['t']) for p in adv['i']} == {
+        'C. Jones': (11, 5, 'AAA'), 'T. Jones': (2, 0, 'AAA'), 'Jo. Carter': (0, 1, 'BBB')}
+
+
+def test_every_play_code_counts_in_the_four_factors():
+    factors = preprocess_wp_data.extract_advanced_stats(_every_code(), 'AAA', 'BBB')['f']
+    # AAA: 10 shots, 5 made, 1 a three, 3 free throws, 1 turnover, 1 offensive rebound against 1 defensive
+    assert factors[0] == {'t': 'AAA', 'eFG': 55.0, 'TOV': 8.1, 'ORB': 50.0, 'FTR': 30.0}
+    assert factors[1] == {'t': 'BBB', 'eFG': 0, 'TOV': 0, 'ORB': 33.3, 'FTR': 0}
+
+
+def test_a_part_that_fails_is_named(capsys):
+    game = _every_code().drop(columns=['PLAYER_ID'])
+    assert preprocess_wp_data.extract_advanced_stats(game, 'AAA', 'BBB')['b'] == []
+    assert 'game 7: box score' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('season', [2007, 2010, 2016, CURRENT_SEASON])    # one game of each kind of feed
+def test_box_score_equals_the_official_one(season):
+    root = os.path.join(os.path.dirname(__file__), '..', 'data_cache')
+    pbp, box = (os.path.join(root, f'{name}_{season}.csv') for name in ('pbp', 'player_games'))
+    if not (os.path.exists(pbp) and os.path.exists(box)):
+        pytest.skip('no cached season')
+    df, official = pd.read_csv(pbp, low_memory=False), pd.read_csv(box)
+    game = in_play_order(df[df['Gamecode'] == 1])
+    official = official[official['gamecode'] == 1]
+    teams = [t.strip() for t in official['team'].unique()]
+    ours = preprocess_wp_data.extract_advanced_stats(game, *teams)['b']
+    keys = ('pts', 'reb', 'ast', 'stl', 'blk', 'to', 'fgm', 'fga', 'fg3m', 'fg3a', 'ftm', 'fta', 'pir')
+    theirs = official.assign(to=official['tov'], fgm=official['fg2m'] + official['fg3m'], fga=official['fg2a'] + official['fg3a'])
+    played = lambda lines: sorted(x for x in lines if any(x[1:]))
+    assert played((p['t'].strip(), *(p[k] for k in keys)) for p in ours) == played(
+        (r['team'], *(int(r[k]) for k in keys)) for r in theirs.to_dict('records'))

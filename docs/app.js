@@ -1043,10 +1043,9 @@ function renderChart(data, taName, tbName) {
 
                 teamPlayers.forEach(p => {
                     const ptsCls = p.pts === maxPts && p.pts > 0 ? ' class="highlight-pts"' : '';
-                    const pir = p.pts + p.reb + p.ast + p.stl + p.blk - p.to
-                        - (p.fga - p.fgm) - Math.round((p.fta - p.ftm) * 0.5);
-                    const pirCls = pir >= 15 ? ' style="color:var(--accent-green);font-weight:700"'
-                        : pir < 0 ? ' style="color:var(--text-red)"' : '';
+                    const pir = p.pir ?? '-';   // the league's figure, from the game file
+                    const pirCls = p.pir >= 15 ? ' style="color:var(--accent-green);font-weight:700"'
+                        : p.pir < 0 ? ' style="color:var(--text-red)"' : '';
                     html += `<tr>
                         <td>${p.n}</td>
                         <td${ptsCls}>${p.pts}</td>
@@ -1067,8 +1066,8 @@ function renderChart(data, taName, tbName) {
                     return acc;
                 }, { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fgm: 0, fga: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0 });
 
-                const teamPIR = teamPlayers.reduce((sum, p) =>
-                    sum + p.pts + p.reb + p.ast + p.stl + p.blk - p.to - (p.fga - p.fgm) - Math.round((p.fta - p.ftm) * 0.5), 0);
+                const teamPIR = teamPlayers.every(p => p.pir != null)
+                    ? teamPlayers.reduce((sum, p) => sum + p.pir, 0) : '-';
 
                 html += `<tr style="border-top: 2px solid var(--border); font-weight: 700;">
                     <td>TOTAL</td>

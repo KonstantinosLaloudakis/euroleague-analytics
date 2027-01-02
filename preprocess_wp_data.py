@@ -12,9 +12,12 @@ import json
 import os
 import argparse
 import functools
+from collections import Counter
 from bisect import bisect_right
 
+from lineup_utils import FGA_TYPES, FTA_TYPES
 from pbp_order import in_play_order
+from play_codes import FOULS
 from season_config import ALL_SEASONS, season_label
 
 from wp_model_utils import game_edge, predict_wp, predict_wp_batch, seconds_elapsed, OVERTIME, REGULATION
@@ -166,8 +169,106 @@ def scoring_runs(timeline, team_a, team_b, minimum=8):
     return runs
 
 
+@functools.lru_cache(maxsize=1)
+def play_figures():
+    """Play code -> the figures it adds to, as the official box score counts them (every feed since 2007-08)."""
+    from possessions import MAKE_POINTS        # here: possessions imports this module (through big_moments)
+    table = {code: {'fga': 1} for code in FGA_TYPES}
+    for code in ('3FGM', '3FGA', '3FGAB'):
+        table[code]['fg3a'] = 1
+    for code, points in MAKE_POINTS.items():
+        table[code].update(pts=points, fgm=1, **({'fg3m': 1} if points == 3 else {}))
+    table.update({code: {'fta': 1} for code in FTA_TYPES})
+    table['FTM'].update(pts=1, ftm=1)
+    table.update(O={'reb': 1, 'orb': 1}, D={'reb': 1, 'drb': 1}, AS={'ast': 1}, ST={'stl': 1}, TO={'to': 1},
+                 FV={'blk': 1}, AG={'blocked': 1}, RV={'drawn': 1})
+    table.update({code: {'fouls': 1} for code in FOULS | {'OF'}})     # an offensive foul counts here too
+    return table
+
+
+def count_plays(codes):
+    """The figures of a set of plays."""
+    total, table = Counter(), play_figures()
+    for code in codes:
+        total.update(table.get(code, {}))
+    return total
+
+
+def pir(s):
+    """The league's Performance Index Rating of one line."""
+    return (s['pts'] + s['reb'] + s['ast'] + s['stl'] + s['blk'] + s['drawn']
+            - (s['fga'] - s['fgm']) - (s['fta'] - s['ftm']) - s['to'] - s['blocked'] - s['fouls'])
+
+
+def short_names(players):
+    """(team, full name) of each player -> surname, with as much of the first name as tells two of a team apart."""
+    split = [(team, *[part.strip() for part in (name.split(',', 1) + [''])[:2]]) for team, name in players]
+    names = []
+    for (team, last, first), (_, full) in zip(split, players):
+        others = [f for t, l, f in split if (t, l) == (team, last) and f != first]
+        if ',' not in full:
+            names.append(full)
+        elif not others:
+            names.append(last.title())
+        else:
+            size = next((n for n in range(1, len(first)) if not any(f.startswith(first[:n]) for f in others)), len(first))
+            names.append(f'{first[:size].title()}. {last.title()}')
+    return names
+
+
+def without_nobody(plays):
+    """Drops the feed's ids for nobody (coaches, and in 2007-08 players who were not in the game), whose plays the
+    official figures do not count: they have no shirt number and never shoot or come on. Team plays (no id) stay."""
+    real = plays['DORSAL'].notna() | plays['PLAYTYPE'].isin(FGA_TYPES | FTA_TYPES | {'IN', 'OUT'})
+    return plays[(plays['PLAYER_ID'] == '') | real.groupby(plays['PLAYER_ID']).transform('any')]
+
+
+def box_lines(plays, team_a, team_b):
+    """One line per player id, team A first and by points; with them the impact list, which shows the same names."""
+    codes = {team_a.strip(): team_a, team_b.strip(): team_b}      # as the game file names them
+    plays = plays[plays['CODETEAM'].isin(codes)]
+    lines = []
+    for _, own in plays[(plays['PLAYER_ID'] != '') & (plays['PLAYER'] != '')].groupby('PLAYER_ID', sort=False):
+        if own['PLAYTYPE'].isin(FOULS).all():       # fouled on the bench only: no line, as in the official box score
+            continue
+        lines.append((codes[own['CODETEAM'].iloc[0]], own['PLAYER'].iloc[0], count_plays(own['PLAYTYPE'])))
+    names = short_names([(team, player) for team, player, _ in lines])
+    keys = ('pts', 'reb', 'ast', 'stl', 'blk', 'to', 'fgm', 'fga', 'fg3m', 'fg3a', 'ftm', 'fta')
+    box = [{'t': team, 'n': name, **{k: s[k] for k in keys}, 'pir': pir(s)}
+           for (team, _, s), name in zip(lines, names)]
+    impact = [{'n': name, 'p': s['pts'], 'h': s['reb'] + s['ast'] + s['stl'], 't': team}
+              for (team, _, s), name in sorted(zip(lines, names), key=lambda x: x[0][1])]
+    return (sorted(box, key=lambda x: (x['t'] != team_a, -x['pts'])),
+            [p for p in impact if p['p'] > 0 or p['h'] > 0])
+
+
+def four_factors(plays, team_a, team_b):
+    """eFG%, TOV%, ORB% and FT rate of both teams, team rebounds and turnovers included."""
+    totals = {team: count_plays(plays.loc[plays['CODETEAM'] == team.strip(), 'PLAYTYPE']) for team in (team_a, team_b)}
+    factors = []
+    for team, other in ((team_a, team_b), (team_b, team_a)):
+        s = totals[team]
+        possessions = s['fga'] + 0.44 * s['fta'] + s['to']
+        rebounds = s['orb'] + totals[other]['drb']
+        factors.append({'t': team,
+                        'eFG': round((s['fgm'] + 0.5 * s['fg3m']) / s['fga'] * 100, 1) if s['fga'] else 0,
+                        'TOV': round(s['to'] / possessions * 100, 1) if possessions else 0,
+                        'ORB': round(s['orb'] / rebounds * 100, 1) if rebounds else 0,
+                        'FTR': round(s['fta'] / s['fga'] * 100, 1) if s['fga'] else 0})
+    return factors
+
+
+def stripped(game_df):
+    """The plays the box score counts, without the spaces the feed puts around codes, ids and names."""
+    columns = ['CODETEAM', 'PLAYER_ID', 'PLAYER', 'PLAYTYPE']
+    plays = game_df[columns].fillna('').astype(str).apply(lambda column: column.str.strip())
+    plays['DORSAL'] = game_df.get('DORSAL')
+    return without_nobody(plays)
+
+
 def extract_advanced_stats(game_df, team_a, team_b):
     stats = {}
+    gc = game_df['Gamecode'].iloc[0] if 'Gamecode' in game_df else '?'      # for the error messages
     
     # Calculate Quarter Margins
     try:
@@ -183,65 +284,20 @@ def extract_advanced_stats(game_df, team_a, team_b):
                 'b': int(row['Q_PTS_B'])
             })
         stats['q'] = q_margins
-    except:
+    except Exception as e:
+        print(f'    [Error] game {gc}: quarters: {e}')
         stats['q'] = []
         
-    # Player Impact
+    # Box score, player impact and four factors
     try:
-        player_events = game_df[pd.notna(game_df['PLAYER'])].copy()
-        impacts = []
-        if not player_events.empty:
-            for player, pdf in player_events.groupby('PLAYER'):
-                pts = (len(pdf[pdf['PLAYTYPE'] == '2FGM']) * 2 + 
-                       len(pdf[pdf['PLAYTYPE'] == '3FGM']) * 3 + 
-                       len(pdf[pdf['PLAYTYPE'] == 'FTM']) * 1)
-                
-                hustle = (len(pdf[pdf['PLAYTYPE'] == 'D']) + 
-                          len(pdf[pdf['PLAYTYPE'] == 'O']) + 
-                          len(pdf[pdf['PLAYTYPE'] == 'AS']) + 
-                          len(pdf[pdf['PLAYTYPE'] == 'ST']))
-                          
-                if pts > 0 or hustle > 0:
-                    team = pdf['CODETEAM'].iloc[0]
-                    name_parts = str(player).split(',')
-                    clean_name = name_parts[0].title() if len(name_parts) > 0 else str(player)
-                    impacts.append({'n': clean_name, 'p': pts, 'h': hustle, 't': team})
-        stats['i'] = impacts
-    except:
-        stats['i'] = []
-        
-    # Four Factors
+        stats['b'], stats['i'] = box_lines(stripped(game_df), team_a, team_b)
+    except Exception as e:
+        print(f'    [Error] game {gc}: box score and player impact: {e}')
+        stats['b'], stats['i'] = [], []
     try:
-        ff_stats = {
-            team_a: {'2FGM': 0, '2FGA': 0, '3FGM': 0, '3FGA': 0, 'FTA': 0, 'TO': 0, 'ORB': 0, 'DRB': 0},
-            team_b: {'2FGM': 0, '2FGA': 0, '3FGM': 0, '3FGA': 0, 'FTA': 0, 'TO': 0, 'ORB': 0, 'DRB': 0}
-        }
-        for _, row in game_df.iterrows():
-            team, ptype = row.get('CODETEAM'), row.get('PLAYTYPE')
-            if team not in ff_stats: continue
-            if ptype == '2FGM': ff_stats[team]['2FGM'] += 1; ff_stats[team]['2FGA'] += 1
-            elif ptype == '2FGA': ff_stats[team]['2FGA'] += 1
-            elif ptype == '3FGM': ff_stats[team]['3FGM'] += 1; ff_stats[team]['3FGA'] += 1
-            elif ptype == '3FGA': ff_stats[team]['3FGA'] += 1
-            elif ptype == 'FTA' or ptype == 'FTM': ff_stats[team]['FTA'] += 1
-            elif ptype == 'TO': ff_stats[team]['TO'] += 1
-            elif ptype == 'O': ff_stats[team]['ORB'] += 1
-            elif ptype == 'D': ff_stats[team]['DRB'] += 1
-            
-        factors = []
-        for team in [team_a, team_b]:
-            s = ff_stats[team]
-            opp_s = ff_stats[team_b if team == team_a else team_a]
-            FGA = s['2FGA'] + s['3FGA']
-            efg = round(((s['2FGM'] + 1.5 * s['3FGM']) / FGA) * 100, 1) if FGA > 0 else 0
-            possessions = FGA + 0.44 * s['FTA'] + s['TO']
-            tov = round((s['TO'] / possessions) * 100, 1) if possessions > 0 else 0
-            orb_opp = s['ORB'] + opp_s['DRB']
-            orb = round((s['ORB'] / orb_opp) * 100, 1) if orb_opp > 0 else 0
-            ftr = round((s['FTA'] / FGA) * 100, 1) if FGA > 0 else 0
-            factors.append({'t': team, 'eFG': efg, 'TOV': tov, 'ORB': orb, 'FTR': ftr})
-        stats['f'] = factors
-    except:
+        stats['f'] = four_factors(stripped(game_df), team_a, team_b)
+    except Exception as e:
+        print(f'    [Error] game {gc}: four factors: {e}')
         stats['f'] = []
 
     # Top Lineups
@@ -307,40 +363,11 @@ def extract_advanced_stats(game_df, team_a, team_b):
                     top_lu.append({'t': bot.iloc[0]['t'], 'l': bot.iloc[0]['l_str'], 'd': round(bot.iloc[0]['d'], 1), 'n': int(bot.iloc[0]['net'])})
             stats['l'] = top_lu
         else: stats['l'] = []
-    except:
+    except Exception as e:
+        print(f'    [Error] game {gc}: lineups: {e}')
         stats['l'] = []
 
-    # Box Score
-    try:
-        box = {}
-        for _, row in game_df.iterrows():
-            team = row.get('CODETEAM')
-            ptype = row.get('PLAYTYPE')
-            p = str(row.get('PLAYER', '')) if pd.notna(row.get('PLAYER')) else None
-            if not p or team not in [team_a, team_b]: continue
-            clean = p.split(',')[0].title() if ',' in p else p
-            key = (team, clean)
-            if key not in box:
-                box[key] = {'t': team, 'n': clean, 'pts': 0, 'reb': 0, 'ast': 0, 'stl': 0, 'blk': 0, 'to': 0,
-                            'fgm': 0, 'fga': 0, 'fg3m': 0, 'fg3a': 0, 'ftm': 0, 'fta': 0}
-            s = box[key]
-            if ptype == '2FGM': s['pts'] += 2; s['fgm'] += 1; s['fga'] += 1
-            elif ptype == '2FGA': s['fga'] += 1
-            elif ptype == '3FGM': s['pts'] += 3; s['fgm'] += 1; s['fga'] += 1; s['fg3m'] += 1; s['fg3a'] += 1
-            elif ptype == '3FGA': s['fg3a'] += 1; s['fga'] += 1
-            elif ptype == 'FTM': s['pts'] += 1; s['ftm'] += 1; s['fta'] += 1
-            elif ptype == 'FTA': s['fta'] += 1
-            elif ptype == 'D': s['reb'] += 1
-            elif ptype == 'O': s['reb'] += 1
-            elif ptype == 'AS': s['ast'] += 1
-            elif ptype == 'ST': s['stl'] += 1
-            elif ptype == 'FV': s['blk'] += 1
-            elif ptype == 'TO': s['to'] += 1
-        stats['b'] = sorted(box.values(), key=lambda x: (x['t'] != team_a, -x['pts']))
-    except:
-        stats['b'] = []
-        
-    return stats
+    return {k: stats[k] for k in ('q', 'i', 'f', 'l', 'b')}
 
 
 @functools.lru_cache(maxsize=1)
