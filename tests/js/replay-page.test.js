@@ -42,3 +42,8 @@ test('Replay box score: PIR is the one in the file, for the total too', async ()
 test('Replay box score: a dash where the file has no PIR', async () => {
   assert.deepEqual(lastCells(await boxScore([line('Jones', 17), line('Smith')])), ['17', '-', '-']);
 });
+
+test('Replay box score: a game without one says so, and the sum is called what it is', async () => {
+  assert.match(await boxScore([]), /No box score for this game/);
+  assert.match(await boxScore([line('Jones', 17)]), /<td>ALL PLAYERS<\/td>/);
+});

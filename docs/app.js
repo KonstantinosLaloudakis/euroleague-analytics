@@ -1070,7 +1070,7 @@ function renderChart(data, taName, tbName) {
                     ? teamPlayers.reduce((sum, p) => sum + p.pir, 0) : '-';
 
                 html += `<tr style="border-top: 2px solid var(--border); font-weight: 700;">
-                    <td>TOTAL</td>
+                    <td>ALL PLAYERS</td>
                     <td>${totals.pts}</td><td>${totals.reb}</td><td>${totals.ast}</td>
                     <td>${totals.stl}</td><td>${totals.blk}</td><td>${totals.to}</td>
                     <td>${pct(totals.fgm, totals.fga)}</td>
@@ -1090,6 +1090,9 @@ function renderChart(data, taName, tbName) {
             btnBoxTb.textContent = tbName;
             btnBoxTa.onclick = () => { btnBoxTa.classList.add('active'); btnBoxTb.classList.remove('active'); renderBoxScore(ta); };
             btnBoxTb.onclick = () => { btnBoxTb.classList.add('active'); btnBoxTa.classList.remove('active'); renderBoxScore(tb); };
+        } else {        // not the table of the game shown before
+            document.getElementById('box-score-container').innerHTML = '<p>No box score for this game.</p>';
+            document.getElementById('btn-box-ta').onclick = document.getElementById('btn-box-tb').onclick = null;
         }
 
     } else {

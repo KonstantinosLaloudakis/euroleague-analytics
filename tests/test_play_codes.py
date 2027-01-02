@@ -40,4 +40,5 @@ def test_no_unknown_code_in_the_current_season():
         pytest.skip('no play-by-play yet')
     seen = set(pd.read_csv(path, usecols=['PLAYTYPE'], dtype=str)['PLAYTYPE'].fillna('').str.strip())
     unknown = sorted(seen - OTHER)
-    assert not unknown, f'new play codes {unknown}: a foul goes into play_codes.FOULS, anything else into OTHER here'
+    assert not unknown, (f'new play codes {unknown}: a foul goes into play_codes.FOULS, anything else into OTHER here; '
+                         'one that counts in the box score also into preprocess_wp_data.play_figures')
