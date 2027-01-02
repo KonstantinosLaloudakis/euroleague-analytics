@@ -28,7 +28,7 @@ const TABS = [
     { key: 'playmaking', label: 'Playmaking', careerLabel: 'Career Assists',  careerSub: 'Accumulated total',   avgLabel: 'Career Avg APG', avgSub: 'GP-weighted average', avgStat: 'apg',     avgFmt: v => v.toFixed(1), seasonLabel: 'Best Season APG', seasonSub: 'Per-game average',   fmtC: v => Math.round(v).toLocaleString(), fmtS: v => v.toFixed(1) },
     { key: 'rebounding', label: 'Rebounding', careerLabel: 'Career Rebounds', careerSub: 'Accumulated total',   avgLabel: 'Career Avg RPG', avgSub: 'GP-weighted average', avgStat: 'rpg',     avgFmt: v => v.toFixed(1), seasonLabel: 'Best Season RPG', seasonSub: 'Per-game average',   fmtC: v => Math.round(v).toLocaleString(), fmtS: v => v.toFixed(1) },
     { key: 'defense',    label: 'Defense',    careerLabel: 'Career Steals',   careerSub: 'Accumulated total',   avgLabel: 'Career Avg SPG', avgSub: 'GP-weighted average', avgStat: 'spg',     avgFmt: v => v.toFixed(1), seasonLabel: 'Best Season SPG', seasonSub: 'Per-game average',   fmtC: v => Math.round(v).toLocaleString(), fmtS: v => v.toFixed(1) },
-    { key: 'efficiency', label: 'Efficiency', careerLabel: 'Career Avg PIR',  careerSub: 'GP-weighted average', avgLabel: 'Career Avg 2P%', avgSub: 'GP-weighted average', avgStat: 'fg2_pct', avgFmt: v => v.toFixed(1) + '%', seasonLabel: 'Best Season PIR', seasonSub: 'Per-game average',   fmtC: v => v.toFixed(1),                   fmtS: v => v.toFixed(1) },
+    { key: 'efficiency', label: 'Efficiency', careerLabel: 'Career Avg PIR',  careerSub: 'GP-weighted average', avgLabel: 'Career Avg 2P%', avgSub: 'All makes ÷ all attempts', avgStat: 'fg2_pct', avgFmt: v => v.toFixed(1) + '%', seasonLabel: 'Best Season PIR', seasonSub: 'Per-game average',   fmtC: v => v.toFixed(1),                   fmtS: v => v.toFixed(1) },
     { key: 'comebacks',  label: 'Comebacks' },
     { key: 'highs',      label: 'Game Highs' },
     { key: 'winners',    label: 'Game-Winners' },
@@ -123,7 +123,7 @@ function tabHtml(data, tabKey, minGp) {
         ${option(200, '200 GP')}
         ${option(0, 'No minimum')}
       </select>
-      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = sums of the games &nbsp;·&nbsp; Career averages = GP-weighted &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
+      <span class="filter-legend">· Seasons since ${seasonLbl(data.first_season)} &nbsp;·&nbsp; Career totals = sums of the games &nbsp;·&nbsp; Career averages = GP-weighted (2P% = makes ÷ attempts) &nbsp;·&nbsp; Season min: ${MIN_GP_SEASON} GP</span>
     </div>
     <div class="records-grid">
       ${renderCard(lists.career, tab.careerLabel, tab.careerSub, 'career', tab.fmtC, pir ? [] : supro, pir ? pirNote : note)}

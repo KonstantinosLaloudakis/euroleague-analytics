@@ -132,6 +132,12 @@ def test_published_career_totals_are_the_sums_of_the_published_games():
     assert wrong == []
 
 
+def test_the_career_2p_card_says_makes_over_attempts_not_gp_weighted():
+    js = (ROOT / 'docs' / 'records.js').read_text(encoding='utf-8')
+    card = next(line for line in js.splitlines() if "key: 'efficiency'" in line)
+    assert "avgLabel: 'Career Avg 2P%', avgSub: 'All makes ÷ all attempts'" in card
+
+
 def test_box_season_row_basic():
     df = _df({'pts': 10, 'fg2m': 3, 'fg2a': 4}, {'gamecode': 2, 'date': '2008-10-27', 'pts': 20,
                                                   'fg2m': 1, 'fg2a': 2})
