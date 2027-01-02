@@ -11,7 +11,7 @@ import coach_pages
 import fiba_seasons
 import suproleague
 from fetch_player_career_stats import (
-    build_name_index, career_summary, games_with, normalize_name, season_count, season_label, since_first_season,
+    build_name_index, career_summary, career_value, games_with, normalize_name, season_count, season_label, since_first_season,
 )
 from player_games import NAMESAKES
 from season_config import FIBA_SEASONS, FIRST_SEASON
@@ -334,7 +334,8 @@ def records_rankings(players):
     """Top-25 lists for the Records page, precomputed for each career-minimum option so the page
     needs no per-player data. Same rules and tie order as the browser code it replaces:
     career lists for players with career GP >= the minimum, season lists for seasons with GP >= 15,
-    each sorted by value (descending, stable).
+    each sorted by value (descending, stable). A career list of an average or a percentage is sorted by the unrounded
+    figure (`career_value`), so that players who show the same value stand in their true order.
 
     A per-game average counts only the games that have the figure, for the minimum too; where that is fewer than the
     career's or the season's games (the SuproLeague and FIBA's seasons miss some), its row holds them in place of the
@@ -346,7 +347,7 @@ def records_rankings(players):
     for min_gp in RECORDS_MIN_GP_OPTIONS:
         lists = {}
         for cat, (total_key, avg_key, _) in RECORDS_CATEGORIES.items():
-            tot, avg = [], []
+            tot, avg = [], []           # (what to sort by, row)
             for code in order:
                 c = players[code].get('career') or {}
                 gp = c.get('gp') or 0
@@ -356,16 +357,20 @@ def records_rankings(players):
                     have = gp - sum((s['gp'] or 0) - games_with(s, key) for s in seasons) if counts else gp
                     return (have, [code, value, *([have] if have != gp else [])])
 
+                def exact(key):             # the unrounded figure behind the shown one
+                    value = career_value(seasons, key)
+                    return c[key] if value is None else value
+
                 if c.get(total_key) is not None:
                     v = c[total_key]
                     have, found = row(total_key, v if total_key == 'pir' else _js_round(v), total_key == 'pir')
                     if have >= min_gp:
-                        tot.append(found)
+                        tot.append((exact(total_key) if total_key == 'pir' else found[1], found))
                 if c.get(avg_key) is not None:
                     have, found = row(avg_key, c[avg_key], avg_key in _PER_GAME)
                     if have >= min_gp:
-                        avg.append(found)
-            lists[cat] = {'career': top(tot), 'avg': top(avg)}
+                        avg.append((exact(avg_key), found))
+            lists[cat] = {name: [row for _, row in top(rows, 0)] for name, rows in (('career', tot), ('avg', avg))}
             used.update(r[0] for r in lists[cat]['career'] + lists[cat]['avg'])
         career[str(min_gp)] = lists
 

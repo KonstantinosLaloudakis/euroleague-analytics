@@ -7,7 +7,7 @@ import pytest
 
 import coach_pages
 import player_games
-from fetch_player_career_stats import career_summary, games_with
+from fetch_player_career_stats import career_summary
 from player_pages import (
     FINDER_COLS, FINDER_TEAM_COLS, GAME_COLS, box_season_row, fill_gaps, find_aliases, finder_season,
     finder_team_season, game_file, season_mismatches,
@@ -158,6 +158,11 @@ def test_a_league_row_says_when_its_box_scores_miss_a_figure():
     assert 'have' not in again['AAA']['seasons'][0]        # the corrected box scores take it away
 
 
+# season rows whose GP the league counts unlike the box scores: the average divides by the league's, as GP does
+_LEAGUE_GP = {('THY', 'E2007'), ('JNL', 'E2007'), ('BCS', 'E2007'), ('AJK', 'E2008'), ('001413', 'E2010'),
+              ('002506', 'E2016')}
+
+
 def test_published_career_averages_are_the_published_games_divided_by_the_rows_games():
     data = ROOT / 'docs' / 'data'
     players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']
@@ -169,7 +174,12 @@ def test_published_career_averages_are_the_published_games_divided_by_the_rows_g
         games = [g for rows in log['seasons'].values() for g in rows]
         for key, col in columns.items():
             have = [g[log['cols'].index(col)] for g in games if g[log['cols'].index(col)] is not None]
-            counted = sum(games_with(s, key) for s in player['seasons'])
+            counted = len(have)
+            for s in player['seasons']:
+                if (code, s['season_code']) in _LEAGUE_GP:
+                    rows = log['seasons'][s['season_code'][1:]]
+                    if all(g[log['cols'].index(col)] is not None for g in rows):
+                        counted += int(s['gp']) - len(rows)
             want = round(sum(have) / counted, 1) if counted else None
             if player['career'][key] != want:
                 wrong.append((code, key, player['career'][key], want))
@@ -371,6 +381,35 @@ def test_records_rankings_ties_follow_javascript_key_order():
     players = {'Z': _rec_player('Z, Z', 100, [], ppg=10.0), '7': _rec_player('S, S', 100, [], ppg=10.0),
                '3': _rec_player('T, T', 100, [], ppg=10.0), 'X': _rec_player('X, X', 100, [], ppg=10.0)}
     assert [c for c, _ in records_rankings(players)['career']['0']['scoring']['avg']] == ['3', '7', 'Z', 'X']
+
+
+def _summed(name, games=25, **sums):
+    """A career of one season with exact sums behind the averages, its career block made as the build makes it."""
+    keys = ('ppg', 'rpg', 'apg', 'spg', 'pir', 'fg2_made', 'fg2_att')
+    row = dict.fromkeys(('oreb', 'dreb', 'bpg', 'tpg', 'fg2_pct', 'fg3_pct', 'ft_pct', 'fg3_made', 'fg3_att',
+                         'ft_made', 'ft_att'))
+    row.update(_rec_season('2020-21', games, **{k: 1.0 for k in keys}), tot={k: sums.get(k, games) for k in keys})
+    return {'name': name, 'seasons': [row], 'career': career_summary([row])}
+
+
+def test_record_averages_are_ranked_by_their_exact_values_not_the_shown_ones():
+    from player_pages import records_rankings
+    low = dict(ppg=249, rpg=249, apg=249, spg=249, pir=249, fg2_made=2499, fg2_att=5000)       # shown 10.0 and 50.0
+    high = dict(ppg=251, rpg=251, apg=251, spg=251, pir=251, fg2_made=2501, fg2_att=5000)
+    lists = records_rankings({'A': _summed('A', **low), 'B': _summed('B', **high)})['career']['0']
+    for cat in ('scoring', 'playmaking', 'rebounding', 'defense'):
+        assert [c for c, _ in lists[cat]['avg']] == ['B', 'A'], cat
+    assert lists['efficiency']['avg'] == [['B', 50.0], ['A', 50.0]]        # 2P%: makes over attempts
+    assert lists['efficiency']['career'] == [['B', 10.0], ['A', 10.0]]     # PIR
+
+
+def test_record_averages_that_are_truly_equal_keep_the_code_order_and_the_cut_takes_the_higher():
+    from player_pages import records_rankings
+    same = records_rankings({'A': _summed('A', ppg=249), 'B': _summed('B', games=50, ppg=498)})
+    assert [c for c, _ in same['career']['0']['scoring']['avg']] == ['A', 'B']
+    players = {f'P{i:02d}': _summed(f'P{i}', ppg=500) for i in range(24)}
+    players.update(Y=_summed('Y', ppg=249), Z=_summed('Z', ppg=251))        # both shown 10.0, one place left
+    assert records_rankings(players)['career']['0']['scoring']['avg'][-1] == ['Z', 10.0]
 
 
 def test_records_rankings_keeps_top_25():

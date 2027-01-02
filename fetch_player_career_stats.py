@@ -41,14 +41,6 @@ def pct_to_float(val):
         return None
 
 
-def attempt_weighted_pct(seasons, made_key, att_key):
-    """True career shooting %: all makes over all attempts, × 100."""
-    played = [s for s in seasons if s.get('gp')]
-    total_made = sum(_season_sum(s, made_key) for s in played)
-    total_att = sum(_season_sum(s, att_key) for s in played)
-    return round(total_made / total_att * 100, 1) if total_att > 0 else None
-
-
 # Per-game display stats (rounded to 1 decimal for display)
 STAT_COLS = ['gp', 'ppg', 'rpg', 'oreb', 'dreb', 'apg',
              'spg', 'bpg', 'tpg', 'fg2_pct', 'fg3_pct', 'ft_pct', 'pir']
@@ -72,6 +64,22 @@ def _season_sum(season, key):
     return (season.get(key) or 0) * games_with(season, key)
 
 
+# career percentage -> the keys of its makes and attempts
+_PCT_SUMS = {'fg2_pct': ('fg2_made', 'fg2_att'), 'fg3_pct': ('fg3_made', 'fg3_att'), 'ft_pct': ('ft_made', 'ft_att')}
+
+
+def career_value(seasons, key):
+    """The unrounded career figure `key` of the season rows, None without one: a percentage is all makes over all
+    attempts x 100, an average the sum over the games that have the figure divided by them. `career_summary` rounds it;
+    the Records lists are ranked by it."""
+    played = [s for s in seasons if s.get('gp')]
+    if key in _PCT_SUMS:
+        made, att = (sum(_season_sum(s, k) for s in played) for k in _PCT_SUMS[key])
+        return made / att * 100 if att > 0 else None
+    have = [s for s in played if s.get(key) is not None]
+    return sum(_season_sum(s, key) for s in have) / sum(games_with(s, key) for s in have) if have else None
+
+
 def _total(seasons, key):
     """The sum behind the averages `key`; None where no season with games has the figure."""
     played = [s for s in seasons if s['gp']]
@@ -91,14 +99,9 @@ def career_summary(seasons):
               'total_reb': _total(seasons, 'rpg'),
               'total_stl': _total(seasons, 'spg')}
 
-    for c in [c for c in STAT_COLS if c not in ('gp', 'fg2_pct', 'fg3_pct', 'ft_pct')]:
-        have = [s for s in seasons if s[c] is not None and s['gp']]
-        career[c] = round(sum(_season_sum(s, c) for s in have) / sum(games_with(s, c) for s in have), 1) if have else None
-
-    # Career shooting %: attempt-weighted
-    career['fg2_pct'] = attempt_weighted_pct(seasons, 'fg2_made', 'fg2_att')
-    career['fg3_pct'] = attempt_weighted_pct(seasons, 'fg3_made', 'fg3_att')
-    career['ft_pct'] = attempt_weighted_pct(seasons, 'ft_made', 'ft_att')
+    for c in [c for c in STAT_COLS if c != 'gp' and c not in _PCT_SUMS] + list(_PCT_SUMS):
+        value = career_value(seasons, c)
+        career[c] = None if value is None else round(value, 1)
     return career
 
 
