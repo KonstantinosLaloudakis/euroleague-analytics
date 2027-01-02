@@ -262,6 +262,7 @@ gameSelect.addEventListener('change', async () => {
     placeholder.classList.add('hidden');
     document.getElementById('shot-battle-card').hidden = true;
     document.getElementById('rotation-card').hidden = true;
+    document.getElementById('lineups-list').innerHTML = '';
 
     try {
         const resp = await fetch(`${DATA_BASE}/${season}/${gc}.json`);
@@ -363,12 +364,37 @@ function _rotBindReadout() {
     });
 }
 
+// ── Top Lineups (from the same file) ─
+function renderLineups(file, taName, tbName) {
+    const note = text => `<div style="color:var(--text-muted); font-size: 0.9rem; padding: 1rem 0;">${text}</div>`;
+    const list = document.getElementById('lineups-list');
+    const rows = RotationCore.lineups(file);
+    if (!rows) { list.innerHTML = note('The lineups of this game are not known.'); return; }
+    if (!rows.length) { list.innerHTML = note('No five played 1.5 minutes or more together.'); return; }
+    list.innerHTML = (file.approx ? '<p class="rot-approx">Approximate times: this season\'s feed recorded only whole minutes.</p>' : '') +
+        rows.map(lu => {
+            const cls = lu.team === 'a' ? 'team-a' : 'team-b';
+            const name = (lu.team === 'a' ? taName : tbName) || TEAM_NAMES[lu.code] || lu.code;
+            return `<div class="lineup-item ${cls}">
+                <div class="lineup-meta">
+                    <strong>${_rotEsc(name)}</strong>
+                    <div class="lineup-score ${lu.n > 0 ? 'positive' : (lu.n < 0 ? 'negative' : '')}">${lu.n > 0 ? '+' : ''}${lu.n}</div>
+                </div>
+                <div class="lineup-names">${_rotEsc(lu.names.join(' + '))}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Played: ${(lu.sec / 60).toFixed(1)} mins</div>
+            </div>`;
+        }).join('');
+}
+
 async function renderRotation(season, gc, seq, taName, tbName) {
     const card = document.getElementById('rotation-card');
+    let file = null;
     try {
         const resp = await fetch(`${DATA_BASE}/rotations/${season}/${gc}.json`);
-        if (!resp.ok) { if (seq === _gameSeq) card.hidden = true; return; }   // no file: this game has no chart
-        const file = await resp.json();
+        if (resp.ok) file = await resp.json();
+        if (seq !== _gameSeq) return;
+        renderLineups(file, taName, tbName);
+        if (!file) { card.hidden = true; return; }   // no file: this game has no chart
         await PlayerLinks.ready;
         if (seq !== _gameSeq) return;
         const groups = RotationCore.groups(file);
@@ -381,7 +407,9 @@ async function renderRotation(season, gc, seq, taName, tbName) {
         card.hidden = false;
     } catch (err) {
         console.error('Rotation card failed:', err);
-        if (seq === _gameSeq) card.hidden = true;
+        if (seq !== _gameSeq) return;
+        card.hidden = true;
+        if (!file) renderLineups(null);
     }
 }
 
@@ -877,33 +905,7 @@ function renderChart(data, taName, tbName) {
             }, { displayModeBar: false });
         }
 
-        // 6. Top Lineups
-        const lineupsList = document.getElementById('lineups-list');
-        lineupsList.innerHTML = '';
-        if (data.adv.l && data.adv.l.length > 0) {
-            data.adv.l.forEach(lu => {
-                const isTeamA = lu.t === ta;
-                const teamName = isTeamA ? taName : tbName;
-                const cls = isTeamA ? 'team-a' : 'team-b';
-                const item = document.createElement('div');
-                item.className = `lineup-item ${cls}`;
-                const scoreClass = lu.n > 0 ? 'positive' : (lu.n < 0 ? 'negative' : '');
-                const scorePrefix = lu.n > 0 ? '+' : '';
-                item.innerHTML = `
-                    <div class="lineup-meta">
-                        <strong>${teamName}</strong>
-                        <div class="lineup-score ${scoreClass}">${scorePrefix}${lu.n}</div>
-                    </div>
-                    <div class="lineup-names">${lu.l}</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Played: ${lu.d} mins</div>
-                `;
-                lineupsList.appendChild(item);
-            });
-        } else {
-            lineupsList.innerHTML = '<div style="color:var(--text-muted); font-size: 0.9rem; padding: 1rem 0;">No significant 5-man lineups tracked for this game.</div>';
-        }
-
-        // 7. Shot Chart with Zone Efficiency
+        // 6. Shot Chart with Zone Efficiency
         const shotChartCard = document.getElementById('shot-chart-card');
         if (data.adv.s && data.adv.s.length > 0) {
             if (shotChartCard) shotChartCard.style.display = '';
@@ -1025,7 +1027,7 @@ function renderChart(data, taName, tbName) {
             if (shotChartCard) shotChartCard.style.display = 'none';
         }
 
-        // 8. Advanced Box Score
+        // 7. Advanced Box Score
         if (data.adv.b && data.adv.b.length > 0) {
             const boxData = data.adv.b;
 

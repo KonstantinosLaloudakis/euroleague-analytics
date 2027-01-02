@@ -52,3 +52,20 @@ test('runText: a run ending on a period boundary reads 0:00 of the period just p
   assert.strictEqual(runText([1200, 1800, 0], 2400), 'Q3 10:00 \u2013 Q3 0:00 \u00b7 0');
   assert.strictEqual(runText([1800, 2400, 1], 2400), 'Q4 10:00 \u2013 Q4 0:00 \u00b7 +1');
 });
+
+const { labels, lineups } = require('../../docs/rotation-core.js');
+
+test('labels: the surname, with an initial for two of a team who share one', () => {
+  assert.deepEqual(labels([
+    { t: 'a', name: 'JONES, CARLIK' }, { t: 'a', name: 'JONES, TYRIQUE' }, { t: 'b', name: 'JONES, KAI' },
+    { t: 'b', name: "O'NEAL, JERMAINE" }, { t: 'b', name: 'CARTER, JOSH' }, { t: 'b', name: 'CARTER, JUSTIN' },
+    { t: 'a', name: 'NONAME' },
+  ]), ['C. Jones', 'T. Jones', 'Jones', "O'Neal", 'Jo. Carter', 'Ju. Carter', 'NONAME']);
+});
+
+test('lineups: the file\u2019s entries with names in alphabetical order, home first', () => {
+  const players = ['E, X', 'D, X', 'C, X', 'B, X', 'A, X'].map(name => ({ t: 'a', name }));
+  const file = { ta: 'AAA', tb: 'BBB', players, lu: { a: [{ p: [0, 1, 2, 3, 4], s: 125, n: -3 }], b: [] } };
+  assert.deepEqual(lineups(file), [{ team: 'a', code: 'AAA', names: ['A', 'B', 'C', 'D', 'E'], sec: 125, n: -3 }]);
+  assert.equal(lineups({ ta: 'AAA', tb: 'BBB', players }), null);   // a file from before lineups
+});

@@ -224,14 +224,16 @@ def without_nobody(plays):
 
 
 def box_lines(plays, team_a, team_b):
-    """One line per player id, team A first and by points; with them the impact list, which shows the same names."""
+    """One line per player id, team A first and by points; with them the impact list and {player id: name shown},
+    so that impact and shots show the same names."""
     codes = {team_a.strip(): team_a, team_b.strip(): team_b}      # as the game file names them
     plays = plays[plays['CODETEAM'].isin(codes)]
-    lines = []
+    lines, ids = [], []
     for _, own in plays[(plays['PLAYER_ID'] != '') & (plays['PLAYER'] != '')].groupby('PLAYER_ID', sort=False):
         if own['PLAYTYPE'].isin(FOULS).all():       # fouled on the bench only: no line, as in the official box score
             continue
         lines.append((codes[own['CODETEAM'].iloc[0]], own['PLAYER'].iloc[0], count_plays(own['PLAYTYPE'])))
+        ids.append(own['PLAYER_ID'].iloc[0])
     names = short_names([(team, player) for team, player, _ in lines])
     keys = ('pts', 'reb', 'ast', 'stl', 'blk', 'to', 'fgm', 'fga', 'fg3m', 'fg3a', 'ftm', 'fta')
     box = [{'t': team, 'n': name, **{k: s[k] for k in keys}, 'pir': pir(s)}
@@ -239,7 +241,8 @@ def box_lines(plays, team_a, team_b):
     impact = [{'n': name, 'p': s['pts'], 'h': s['reb'] + s['ast'] + s['stl'], 't': team}
               for (team, _, s), name in sorted(zip(lines, names), key=lambda x: x[0][1])]
     return (sorted(box, key=lambda x: (x['t'] != team_a, -x['pts'])),
-            [p for p in impact if p['p'] > 0 or p['h'] > 0])
+            [p for p in impact if p['p'] > 0 or p['h'] > 0],
+            dict(zip(ids, names)))
 
 
 def four_factors(plays, team_a, team_b):
@@ -290,7 +293,7 @@ def extract_advanced_stats(game_df, team_a, team_b):
         
     # Box score, player impact and four factors
     try:
-        stats['b'], stats['i'] = box_lines(stripped(game_df), team_a, team_b)
+        stats['b'], stats['i'], _ = box_lines(stripped(game_df), team_a, team_b)
     except Exception as e:
         print(f'    [Error] game {gc}: box score and player impact: {e}')
         stats['b'], stats['i'] = [], []
@@ -300,74 +303,15 @@ def extract_advanced_stats(game_df, team_a, team_b):
         print(f'    [Error] game {gc}: four factors: {e}')
         stats['f'] = []
 
-    # Top Lineups
+    return {k: stats[k] for k in ('q', 'i', 'f', 'b')}
+
+
+def shot_labels(game_df, team_a, team_b):
+    """{player id: name in the box score}, for the shot chart; empty when the box score fails (said there)."""
     try:
-        def get_cont_time(period, clock):
-            if pd.isna(clock) or pd.isna(period): return 0.0
-            try:
-                m, s = map(int, str(clock).split(':'))
-                minutes_remaining = m + s/60.0
-                period = int(period)
-                if period <= 4: return (period - 1) * 10.0 + (10.0 - minutes_remaining)
-                else: return 40.0 + (period - 5) * 5.0 + (5.0 - minutes_remaining)
-            except: return 0.0
-
-        game_df['GameTimeMinute'] = game_df.apply(lambda row: get_cont_time(row['PERIOD'], row['MARKERTIME']), axis=1)
-        active_lineups = {team_a: set(), team_b: set()}
-        curr_a = {'l': frozenset(), 'st': 0.0, 'pf': 0, 'pa': 0}
-        curr_b = {'l': frozenset(), 'st': 0.0, 'pf': 0, 'pa': 0}
-        stints = []
-        pra, prb = 0, 0
-        
-        for i in range(len(game_df)):
-            row = game_df.iloc[i]
-            time, ptype, team = row['GameTimeMinute'], row['PLAYTYPE'], row['CODETEAM']
-            pa, pb = row.get('POINTS_A'), row.get('POINTS_B')
-            try: pa, pb = int(float(pa)), int(float(pb))
-            except: pa, pb = pra, prb
-            
-            p = str(row['PLAYER']) if pd.notna(row['PLAYER']) else None
-            if p and ptype in ['IN', 'OUT']:
-                clean = p.split(',')[0].title() if ',' in p else p
-                if team == team_a:
-                    stints.append({'t': team_a, 'l': frozenset(active_lineups[team_a]), 'd': time - curr_a['st'], 'pf': pa - curr_a['pf'], 'pa': pb - curr_a['pa']})
-                    if ptype == 'IN': active_lineups[team_a].add(clean)
-                    elif clean in active_lineups[team_a]: active_lineups[team_a].remove(clean)
-                    curr_a = {'l': frozenset(active_lineups[team_a]), 'st': time, 'pf': pa, 'pa': pb}
-                elif team == team_b:
-                    stints.append({'t': team_b, 'l': frozenset(active_lineups[team_b]), 'd': time - curr_b['st'], 'pf': pb - curr_b['pf'], 'pa': pa - curr_b['pa']})
-                    if ptype == 'IN': active_lineups[team_b].add(clean)
-                    elif clean in active_lineups[team_b]: active_lineups[team_b].remove(clean)
-                    curr_b = {'l': frozenset(active_lineups[team_b]), 'st': time, 'pf': pb, 'pa': pa}
-            pra, prb = pa, pb
-
-        final_time = game_df['GameTimeMinute'].iloc[-1] if not game_df.empty else 40.0
-        stints.append({'t': team_a, 'l': curr_a['l'], 'd': final_time - curr_a['st'], 'pf': pra - curr_a['pf'], 'pa': prb - curr_a['pa']})
-        stints.append({'t': team_b, 'l': curr_b['l'], 'd': final_time - curr_b['st'], 'pf': prb - curr_b['pf'], 'pa': pra - curr_b['pa']})
-        
-        sdf = pd.DataFrame(stints)
-        sdf = sdf[sdf['l'].apply(len) == 5].copy()
-        if not sdf.empty:
-            sdf['l_str'] = sdf['l'].apply(lambda x: ' + '.join(sorted(list(x))))
-            agg = sdf.groupby(['t', 'l_str']).agg({'d': 'sum', 'pf': 'sum', 'pa': 'sum'}).reset_index()
-            agg['net'] = agg['pf'] - agg['pa']
-            agg = agg[agg['d'] >= 1.5]
-            
-            top_lu = []
-            for t in [team_a, team_b]:
-                t_agg = agg[agg['t'] == t].sort_values('net', ascending=False)
-                for _, r in t_agg.head(2).iterrows():
-                    top_lu.append({'t': r['t'], 'l': r['l_str'], 'd': round(r['d'], 1), 'n': int(r['net'])})
-                bot = t_agg.tail(1)
-                if not bot.empty and bot.iloc[0]['net'] < 0:
-                    top_lu.append({'t': bot.iloc[0]['t'], 'l': bot.iloc[0]['l_str'], 'd': round(bot.iloc[0]['d'], 1), 'n': int(bot.iloc[0]['net'])})
-            stats['l'] = top_lu
-        else: stats['l'] = []
-    except Exception as e:
-        print(f'    [Error] game {gc}: lineups: {e}')
-        stats['l'] = []
-
-    return {k: stats[k] for k in ('q', 'i', 'f', 'l', 'b')}
+        return box_lines(stripped(game_df), team_a, team_b)[2]
+    except Exception:
+        return {}
 
 
 @functools.lru_cache(maxsize=1)
@@ -391,7 +335,7 @@ def published_shots(game_file):
         return []
 
 
-def extract_shot_data(year, gamecode, team_a, team_b):
+def extract_shot_data(year, gamecode, team_a, team_b, labels=None):
     try:
         shots_df = season_shots(year)
         if shots_df is None: return []
@@ -412,7 +356,7 @@ def extract_shot_data(year, gamecode, team_a, team_b):
             clean = p.split(',')[0].title() if ',' in p else p
             shots_list.append({
                 't': t,
-                'n': clean,
+                'n': (labels or {}).get(str(r.get('ID_PLAYER', '')).strip(), clean),
                 'x': float(r['COORD_X']),
                 'y': float(r['COORD_Y']),
                 'm': int(r['MADE']),
@@ -451,7 +395,7 @@ def process_season(year):
             timeline, team_a, team_b, score_a, score_b = process_game(game, teams, edge)
             adv = extract_advanced_stats(game, team_a, team_b)
             adv['r'] = scoring_runs(timeline, team_a, team_b)
-            shots = (extract_shot_data(year, gc, team_a, team_b)
+            shots = (extract_shot_data(year, gc, team_a, team_b, shot_labels(game, team_a, team_b))
                      or published_shots(os.path.join(out_dir, f'{gc}.json')))
             if shots: adv['s'] = shots
             

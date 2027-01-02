@@ -166,3 +166,21 @@ def test_box_score_equals_the_official_one(season):
     played = lambda lines: sorted(x for x in lines if any(x[1:]))
     assert played((p['t'].strip(), *(p[k] for k in keys)) for p in ours) == played(
         (r['team'], *(int(r[k]) for k in keys)) for r in theirs.to_dict('records'))
+
+
+def test_shots_carry_the_name_the_box_score_shows(tmp_path, monkeypatch):
+    labels = preprocess_wp_data.shot_labels(_every_code(), 'AAA', 'BBB')
+    assert (labels['P1'], labels['P2']) == ('C. Jones', 'T. Jones')
+    monkeypatch.chdir(tmp_path)
+    os.makedirs('data')
+    pd.DataFrame([{'Gamecode': 7, 'TEAM': 'AAA', 'ID_PLAYER': i, 'PLAYER': 'JONES, X', 'ID_ACTION': '2FGM',
+                   'COORD_X': 1, 'COORD_Y': 2, 'MINUTE': 1} for i in ('P1   ', 'P2', 'P99')]
+                 ).to_csv('data/shot_data_2026_2026.csv', index=False)
+    preprocess_wp_data.season_shots.cache_clear()
+    shots = preprocess_wp_data.extract_shot_data(2026, 7, 'AAA', 'BBB', labels)
+    assert [s['n'] for s in shots] == ['C. Jones', 'T. Jones', 'Jones']     # no box line: the surname
+    preprocess_wp_data.season_shots.cache_clear()
+
+
+def test_the_game_file_has_no_lineups_of_its_own():
+    assert set(preprocess_wp_data.extract_advanced_stats(_every_code(), 'AAA', 'BBB')) == {'q', 'i', 'f', 'b'}

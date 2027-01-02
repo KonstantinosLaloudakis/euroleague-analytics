@@ -3,10 +3,11 @@ import os
 import sys
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from lineup_utils import extract_stints, extract_stints_detailed
-from rotation import game_length, game_rotation
+from rotation import five_totals, game_length, game_rotation
 
 HOME = str(['H1', 'H2', 'H3', 'H4', 'H5'])
 HOME2 = str(['H1', 'H2', 'H3', 'H4', 'H6'])
@@ -201,3 +202,84 @@ def test_team_heat_ordering_and_traded_player():
     assert out['Y']['games'] == 2 and out['W']['games'] == 1
     assert [p['gp'] for p in out['Y']['players'] if p['name'] == 'One'] == [1]
     assert [p['gp'] for p in out['X']['players'] if p['name'] == 'One'] == [2]
+
+
+# ── Top Lineups (`lu`) ───────────────────────────────────
+
+def fives(rot, side):
+    """The file's lineups of a side as (names, seconds, margin)."""
+    return [({rot['players'][i]['name'] for i in x['p']}, x['s'], x['n']) for x in rot['lu'][side]]
+
+
+def five(n):
+    """The five H1-H4 plus one more."""
+    return ['H1', 'H2', 'H3', 'H4', n]
+
+
+def test_lineups_count_the_opening_stretch_and_add_up_a_five_that_returns():
+    st = [S(0, 600, HA, AA, 5, 0), S(600, 600, HB, AA, 1, 2), S(1200, 1200, HA, AA, 4, 1)]
+    rot = game_rotation(st, CODES, 2400, False)
+    assert fives(rot, 'a') == [(set(HA), 1800, 8), (set(HB), 600, -1)]
+    assert fives(rot, 'b') == [(set(AA), 2400, -7)]
+
+
+def test_teammates_with_one_surname_are_two_players():
+    one, two = five('JONES, CARLIK'), five('JONES, TYRIQUE')
+    rot = game_rotation([S(0, 1200, one, AA, 6, 0), S(1200, 1200, two, AA, 0, 2)], CODES, 2400, False)
+    assert fives(rot, 'a') == [(set(one), 1200, 6), (set(two), 1200, -2)]
+
+
+def test_lineups_listed_two_best_and_the_worst_from_ninety_seconds():
+    st = [S(0, 900, five('A'), AA, 9, 0), S(900, 700, five('B'), AA, 4, 0), S(1600, 500, five('C'), AA, 1, 2),
+          S(2100, 211, five('D'), AA, 0, 5), S(2311, 89, five('E'), AA, 0, 20)]
+    rot = game_rotation(st, CODES, 2400, False)
+    assert [x[2] for x in fives(rot, 'a')] == [9, 4, -5]      # the 89 seconds at -20 are not listed
+
+
+def test_equal_margins_go_to_the_longer_time_then_to_the_order_of_players():
+    st = [S(0, 300, five('A'), AA, 2, 0), S(300, 500, five('B'), AA, 2, 0), S(800, 300, five('C'), AA, 2, 0),
+          S(1100, 400, five('D'), AA, 0, 3), S(1500, 900, five('E'), AA, 0, 3)]
+    rot = game_rotation(st, CODES, 2400, False)
+    assert [(x[1], x[2]) for x in fives(rot, 'a')] == [(500, 2), (300, 2), (900, -3)]
+    assert 'A' in fives(rot, 'a')[1][0]      # A comes before C among the players
+
+
+def test_the_worst_is_not_listed_twice():
+    rot = game_rotation([S(0, 1200, HA, AA, 0, 4), S(1200, 1200, HB, AA, 0, 2)], CODES, 2400, False)
+    assert [x[2] for x in fives(rot, 'a')] == [-2, -4]
+
+
+def test_margin_follows_the_order_of_plays_at_one_clock():
+    # free throws after a substitution at the same clock belong to the five that came on
+    df = _game([('BP', None, None, 1, '10:00', HOME), ('2FGM', 2, 0, 1, '08:00', HOME),
+                ('CM', None, None, 1, '05:00', HOME), ('IN', None, None, 1, '05:00', HOME2),
+                ('FTM', 3, 0, 1, '05:00', HOME2), ('FTM', 4, 0, 1, '05:00', HOME2),
+                ('EP', None, None, 4, '00:00', HOME2)])
+    rot = game_rotation(extract_stints_detailed(df, 'Lineup_HOM', 'Lineup_AWY'), CODES, 2400, False)
+    assert [(x[1], x[2]) for x in fives(rot, 'a')] == [(2100, 2), (300, 2)]      # equal margins: the longer first
+
+
+@pytest.mark.parametrize('season', [2007, 2016])
+def test_lineups_add_up_to_the_players_and_the_final_margin(season):
+    path = os.path.join(os.path.dirname(__file__), '..', 'data_cache', f'pbp_lineups_{season}.csv')
+    if not os.path.exists(path):
+        pytest.skip('no cached season')
+    df = pd.read_csv(path, low_memory=False)
+    checked = 0
+    for _, game in df[df['Gamecode'] <= 30].groupby('Gamecode'):
+        cols = [c for c in game.columns if c.startswith('Lineup_') and game[c].notna().any()]
+        if len(cols) != 2:
+            continue
+        stints = extract_stints_detailed(game, *cols)
+        rot = game_rotation(stints, {}, game_length(game.loc[game['POINTS_A'].notna(), 'PERIOD']), False)
+        if rot is None or any(len(s[k]) != 5 for s in stints for k in ('lineup_a', 'lineup_b')):
+            continue
+        totals = five_totals(stints, rot['players'])
+        for i, p in enumerate(rot['players']):
+            assert sum(n for (_, who), (_, n) in totals.items() if i in who) == p['pm']
+            assert sum(sec for (_, who), (sec, _) in totals.items() if i in who) == p['sec']
+        margin = int(game['POINTS_A'].dropna().iloc[-1] - game['POINTS_B'].dropna().iloc[-1])
+        assert sum(n for (side, _), (_, n) in totals.items() if side == 'a') == (
+            margin if cols[0].endswith(rot['ta']) else -margin)
+        checked += 1
+    assert checked >= 20

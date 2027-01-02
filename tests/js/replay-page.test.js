@@ -47,3 +47,42 @@ test('Replay box score: a game without one says so, and the sum is called what i
   assert.match(await boxScore([]), /No box score for this game/);
   assert.match(await boxScore([line('Jones', 17)]), /<td>ALL PLAYERS<\/td>/);
 });
+
+/* Top Lineups, drawn from the rotation file. */
+const rotation = (extra = {}) => ({ gc: 1, ta: 'AAA', tb: 'BBB', len: 2400, approx: false, gt: null,
+  players: ['JONES, CARLIK', 'JONES, TYRIQUE', 'C, X', 'D, X', 'E<b>, X'].map(name =>
+    ({ code: null, name, t: 'a', st: 1, sec: 2400, pm: 0, iv: [[0, 2400, 0]] })),
+  lu: { a: [{ p: [0, 1, 2, 3, 4], s: 754, n: 6 }], b: [] }, ...extra });
+
+async function lineupsOf(files) {
+  const p = await open({ page: 'replay.html', body: 'replay-message', busy: false }, '', files, { CSS: { escape: s => s } });
+  const draw = async gc => { await p.global.renderRotation(2012, gc, 0, 'Home', 'Away'); return p.el('lineups-list').innerHTML; };
+  return { p, draw };
+}
+
+test('Replay lineups: names, time and margin from the rotation file, escaped', async () => {
+  const html = await (await lineupsOf({ 'rotations/2012/1.json': rotation() })).draw(1);
+  assert.match(html, /C \+ C\. Jones \+ D \+ E&lt;B&gt; \+ T\. Jones/);
+  assert.match(html, /Home/);
+  assert.match(html, /lineup-score positive">\+6</);
+  assert.match(html, /Played: 12\.6 mins/);
+  assert.doesNotMatch(html, /approximate/i);
+});
+
+test('Replay lineups: approximate clocks are said, and so is a game without a rotation file', async () => {
+  const { draw } = await lineupsOf({ 'rotations/2012/1.json': rotation({ approx: true }), 'rotations/2012/2.json': null,
+    'rotations/2012/3.json': rotation({ lu: undefined }), 'rotations/2012/4.json': rotation({ lu: { a: [], b: [] } }) });
+  assert.match(await draw(1), /Approximate/);
+  assert.match(await draw(2), /lineups of this game are not known/);
+  assert.match(await draw(3), /lineups of this game are not known/);
+  assert.match(await draw(4), /No five played 1\.5 minutes/);
+});
+
+test('Replay lineups: opening another game takes the last one\u2019s lineups away at once', async () => {
+  const { p, draw } = await lineupsOf({ 'rotations/2012/1.json': rotation() });
+  await draw(1);
+  Object.assign(p.el('season-select'), { value: '2012' });
+  Object.assign(p.el('game-select'), { value: '9', options: [{ dataset: {} }], selectedIndex: 0 });
+  p.el('game-select').listeners.change[0]();
+  assert.equal(p.el('lineups-list').innerHTML, '');
+});

@@ -7,6 +7,39 @@ def game_length(periods):
     return 2400 + 300 * (top - 4 if top > 4 else 0)
 
 
+LINEUP_SECONDS = 90    # a five is listed from 1.5 minutes together
+
+
+def five_totals(stints, players):
+    """{(side, the five's places in `players`): (seconds, margin from its side)} over all stints."""
+    place = {(p['t'], p['name']): i for i, p in enumerate(players)}
+    totals = {}
+    for s in stints:
+        margin = int(round(s['pts_a'] - s['pts_b']))
+        for side, sign in (('a', 1), ('b', -1)):
+            if len(s['lineup_' + side]) != 5:
+                continue
+            key = (side, tuple(sorted(place[side, name] for name in s['lineup_' + side])))
+            sec, net = totals.get(key, (0, 0))
+            totals[key] = (sec + s['sec'], net + sign * margin)
+    return totals
+
+
+def top_lineups(totals):
+    """Per side the fives Replay lists: the two best margins, and the worst when it is negative and another one.
+    Equal margins: the longer time first, then the order of players."""
+    out = {}
+    for side in 'ab':
+        rows = sorted(((net, sec, who) for (t, who), (sec, net) in totals.items()
+                       if t == side and sec >= LINEUP_SECONDS), key=lambda r: (-r[0], -r[1], r[2]))
+        listed = rows[:2]
+        worst = min(rows, key=lambda r: (r[0], -r[1], r[2]), default=None)
+        if worst and worst[0] < 0 and worst not in listed:
+            listed.append(worst)
+        out[side] = [{'p': list(who), 's': sec, 'n': net} for net, sec, who in listed]
+    return out
+
+
 def game_rotation(stints, codes, length, approx):
     """Per-game rotation dict (without `gc`), or None when the stints cover under 90% of `length`.
 
@@ -53,7 +86,8 @@ def game_rotation(stints, codes, length, approx):
                      key=lambda p: (p['t'], -p['st'], p['iv'][0][0], p['name']))
     gt_start = next((s['start'] for s in stints if s.get('gt')), None)
     return {'ta': first['team_a'], 'tb': first['team_b'], 'len': length, 'approx': bool(approx),
-            'gt': None if gt_start is None else [gt_start, length], 'players': ordered}
+            'gt': None if gt_start is None else [gt_start, length], 'players': ordered,
+            'lu': top_lineups(five_totals(stints, ordered))}
 
 
 def team_heat(games):

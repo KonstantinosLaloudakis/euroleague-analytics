@@ -4,6 +4,8 @@
 //   groups(file)      -> [{team: 'a'|'b', code, players}] in file order
 //   fmtMin(sec)       -> "34:12";  fmtPm(n) -> "+5" | "0" | "\u22123"
 //   runText(iv, len)  -> "Q1 10:00 \u2013 Q2 6:45 \u00b7 +4"
+//   labels(players)   -> surname of each, with an initial where two of a team share one (as Replay's box score)
+//   lineups(file)     -> [{team: 'a'|'b', code, names, sec, n}] from the file's `lu`, home first; null without `lu`
 (function () {
   const QLEN = 600, OTLEN = 300, REG = 2400;
 
@@ -54,7 +56,32 @@
     return clock(iv[0], len).label + ' \u2013 ' + endLabel(iv[1], len) + ' \u00b7 ' + fmtPm(iv[2]);
   }
 
-  const api = { clock, ticks, groups, fmtMin, fmtPm, runText };
+  // As preprocess_wp_data.short_names writes the box score.
+  const title = s => s.toLowerCase().replace(/(?<!\p{L})\p{L}/gu, c => c.toUpperCase());
+
+  function labels(players) {
+    const split = players.map(p => {
+      const [last, ...rest] = p.name.split(',');
+      return { t: p.t, last: last.trim(), first: rest.join(',').trim(), comma: rest.length > 0, name: p.name };
+    });
+    return split.map(p => {
+      if (!p.comma) return p.name;
+      const others = split.filter(o => o.t === p.t && o.last === p.last && o.first !== p.first).map(o => o.first);
+      if (!others.length) return title(p.last);
+      let n = 1;
+      while (n < p.first.length && others.some(f => f.startsWith(p.first.slice(0, n)))) n++;
+      return title(p.first.slice(0, n)) + '. ' + title(p.last);
+    });
+  }
+
+  function lineups(file) {
+    if (!file || !file.lu) return null;
+    const names = labels(file.players);
+    return ['a', 'b'].flatMap(team => file.lu[team].map(x =>
+      ({ team, code: team === 'a' ? file.ta : file.tb, names: x.p.map(i => names[i]).sort(), sec: x.s, n: x.n })));
+  }
+
+  const api = { clock, ticks, groups, fmtMin, fmtPm, runText, labels, lineups };
   if (typeof window !== 'undefined') window.RotationCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
