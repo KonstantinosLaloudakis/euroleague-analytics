@@ -147,8 +147,9 @@ def add_codes(name_to_code, players):
 
 def fill_gaps(career_players, games, team_names_by_season, comp=None):
     """Add (player, season) pairs present in the box scores but absent from career data, and give the rows that are
-    there the exact totals of their games (`tot`) and, where a figure misses in some of them, `have`; their averages
-    and percentages stay the league's.
+    there the exact totals of their games (`tot`), where a figure misses in some of them `have`, and where the row
+    counts another number of games than the box scores their number (`tot_gp`); their GP, averages and percentages stay
+    the league's.
 
     comp: `games` are the second competition's; its rows carry `comp`, stand beside the league's row of the same season
     and come first of the two.
@@ -169,6 +170,9 @@ def fill_gaps(career_players, games, team_names_by_season, comp=None):
                 row.pop('have', None)       # a league row stays from one build to the next
                 if have := games_missing(sg):
                     row['have'] = have
+                row.pop('tot_gp', None)
+                if len(sg) != row['gp']:
+                    row['tot_gp'] = len(sg)
                 touched = True
                 continue
             if code not in players:

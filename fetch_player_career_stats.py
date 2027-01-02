@@ -49,11 +49,16 @@ MADE_ATT_COLS = ['fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_at
 
 
 def games_with(season, key):
-    """The games of a season row that have the per-game figure `key`: 0 without the figure, else the row's `have[key]`
-    where it misses some games, else all of them."""
+    """The games of a season row that have the per-game figure `key`, of the row's GP: 0 without the figure, else the
+    row's `have[key]` where it misses some games, else all of them. `have` counts box-score games; on a row with `tot_gp`
+    (another number of those than GP) as many of the GP are taken to miss the figure."""
     if season.get(key) is None:
         return 0
-    return (season.get('have') or {}).get(key, season['gp'] or 0)
+    gp = season['gp'] or 0
+    have = (season.get('have') or {}).get(key)
+    if have is None:
+        return gp
+    return max(gp - (season['tot_gp'] - have), 0) if 'tot_gp' in season else have
 
 
 def _season_sum(season, key):
@@ -64,20 +69,28 @@ def _season_sum(season, key):
     return (season.get(key) or 0) * games_with(season, key)
 
 
+def _games_summed(season, key):
+    """The games `_season_sum` covers: with `tot`, the box-score games behind it (`have[key]`, else `tot_gp`, else GP),
+    which need not be the league's GP; without, `games_with`."""
+    if key in season.get('tot', {}):
+        return (season.get('have') or {}).get(key, season.get('tot_gp', season['gp'] or 0))
+    return games_with(season, key)
+
+
 # career percentage -> the keys of its makes and attempts
 _PCT_SUMS = {'fg2_pct': ('fg2_made', 'fg2_att'), 'fg3_pct': ('fg3_made', 'fg3_att'), 'ft_pct': ('ft_made', 'ft_att')}
 
 
 def career_value(seasons, key):
     """The unrounded career figure `key` of the season rows, None without one: a percentage is all makes over all
-    attempts x 100, an average the sum over the games that have the figure divided by them. `career_summary` rounds it;
+    attempts x 100, an average the sum divided by the games it covers (`_games_summed`). `career_summary` rounds it;
     the Records lists are ranked by it."""
     played = [s for s in seasons if s.get('gp')]
     if key in _PCT_SUMS:
         made, att = (sum(_season_sum(s, k) for s in played) for k in _PCT_SUMS[key])
         return made / att * 100 if att > 0 else None
     have = [s for s in played if s.get(key) is not None]
-    return sum(_season_sum(s, key) for s in have) / sum(games_with(s, key) for s in have) if have else None
+    return sum(_season_sum(s, key) for s in have) / sum(_games_summed(s, key) for s in have) if have else None
 
 
 def _total(seasons, key):

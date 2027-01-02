@@ -140,10 +140,48 @@ def test_career_averages_mix_rows_with_and_without_exact_totals():
     assert (career['ppg'], career['oreb']) == (5.5, 2.2)        # 29 / 13; the averages alone give 1.8
 
 
-def test_a_career_average_is_divided_by_the_games_of_the_rows():
-    games = _df(*[dict(player_id='AAA', season=2024, gamecode=n) for n in range(1, 4)])
-    out, _ = fill_gaps({'AAA': {'name': 'A', 'seasons': [_api_row(2024, 2, 10.0)], 'career': {}}}, games, {})
-    assert (out['AAA']['career']['gp'], out['AAA']['career']['ppg']) == (2, 15.0)        # the league counts 2 games
+def _league_row_with_box_games(league_gp, pts, **kw):
+    games = _df(*[dict(player_id='AAA', season=2024, gamecode=n, pts=p, **kw) for n, p in enumerate(pts, 1)])
+    players = {'AAA': {'name': 'A', 'seasons': [_api_row(2024, league_gp, 10.0)], 'career': {}}}
+    return fill_gaps(players, games, {})[0]
+
+
+@pytest.mark.parametrize('league_gp, pts', [(1, (10, 20)),           # the league's figures lag a game
+                                            (3, (10, 20))])          # it counts a game the box scores lack
+def test_a_sum_is_divided_by_the_box_games_it_covers_and_gp_stays_the_leagues(league_gp, pts):
+    player = _league_row_with_box_games(league_gp, pts)['AAA']
+    row = player['seasons'][0]
+    assert (row['tot_gp'], row['gp'], row['ppg']) == (2, league_gp, 10.0)
+    assert (player['career']['gp'], player['career']['ppg']) == (league_gp, 15.0)
+
+
+def test_the_box_game_count_goes_when_the_league_has_caught_up():
+    lagging = _league_row_with_box_games(1, (10, 20))
+    lagging['AAA']['seasons'][0]['gp'] = 2
+    games = _df(dict(player_id='AAA', season=2024, gamecode=1), dict(player_id='AAA', season=2024, gamecode=2))
+    player = fill_gaps(lagging, games, {})[0]['AAA']
+    assert 'tot_gp' not in player['seasons'][0] and player['career']['ppg'] == 10.0
+
+
+def test_a_season_the_league_has_no_row_for_is_divided_as_before():
+    out, _ = fill_gaps({}, _df(dict(player_id='AAA', season=2024, pts=10),
+                               dict(player_id='AAA', season=2024, gamecode=2, pts=20)), {})
+    assert 'tot_gp' not in out['AAA']['seasons'][0] and out['AAA']['career']['ppg'] == 15.0
+
+
+def test_records_count_the_leagues_games_for_a_row_with_another_box_count():
+    from player_pages import records_rankings
+    games = _df(*[dict(player_id='AAA', season=2024, gamecode=n, stl=None if n == 1 else 1) for n in range(1, 22)])
+    row = _api_row(2024, 20, 10.0, spg=1.0)
+    players = fill_gaps({'AAA': {'name': 'A', 'seasons': [row], 'career': {}}}, games, {})[0]
+    assert players['AAA']['seasons'][0]['have'] == {'spg': 20}
+    assert (players['AAA']['career']['gp'], players['AAA']['career']['spg']) == (20, 1.0)
+    lists = records_rankings(players)
+    assert lists['career']['0']['defense']['avg'] == [['AAA', 1.0, 19]]        # one of the league's 20 lacks it
+    assert lists['season']['defense'][0][4] == 19
+    whole = fill_gaps({'AAA': {'name': 'A', 'seasons': [_api_row(2024, 20, 10.0)], 'career': {}}},
+                      _df(*[dict(player_id='AAA', season=2024, gamecode=n) for n in range(1, 22)]), {})[0]
+    assert records_rankings(whole)['career']['0']['scoring']['avg'] == [['AAA', 10.0]]        # no third value
 
 
 def test_a_league_row_says_when_its_box_scores_miss_a_figure():
@@ -158,12 +196,7 @@ def test_a_league_row_says_when_its_box_scores_miss_a_figure():
     assert 'have' not in again['AAA']['seasons'][0]        # the corrected box scores take it away
 
 
-# season rows whose GP the league counts unlike the box scores: the average divides by the league's, as GP does
-_LEAGUE_GP = {('THY', 'E2007'), ('JNL', 'E2007'), ('BCS', 'E2007'), ('AJK', 'E2008'), ('001413', 'E2010'),
-              ('002506', 'E2016')}
-
-
-def test_published_career_averages_are_the_published_games_divided_by_the_rows_games():
+def test_published_career_averages_are_the_published_games_divided_by_their_number():
     data = ROOT / 'docs' / 'data'
     players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']
     columns = {'ppg': 'pts', 'rpg': 'reb', 'oreb': 'oreb', 'dreb': 'dreb', 'apg': 'ast', 'spg': 'stl', 'bpg': 'blk',
@@ -174,18 +207,9 @@ def test_published_career_averages_are_the_published_games_divided_by_the_rows_g
         games = [g for rows in log['seasons'].values() for g in rows]
         for key, col in columns.items():
             have = [g[log['cols'].index(col)] for g in games if g[log['cols'].index(col)] is not None]
-            counted = len(have)
-            for s in player['seasons']:
-                if (code, s['season_code']) in _LEAGUE_GP:
-                    rows = log['seasons'][s['season_code'][1:]]
-                    if all(g[log['cols'].index(col)] is not None for g in rows):
-                        counted += int(s['gp']) - len(rows)
-            want = round(sum(have) / counted, 1) if counted else None
+            want = round(sum(have) / len(have), 1) if have else None
             if player['career'][key] != want:
                 wrong.append((code, key, player['career'][key], want))
-        career = player['career']
-        if career['ppg'] is not None and career['ppg'] != round(career['total_pts'] / career['gp'], 1):
-            wrong.append((code, 'ppg x gp', career['ppg'], career['total_pts']))
     assert wrong == []
 
 
@@ -256,7 +280,8 @@ def test_fill_gaps_adds_only_missing_season():
     out, report = fill_gaps(players, _two_seasons(), {2008: NAMES, 2009: NAMES})
     seasons = out['P1']['seasons']
     assert [s['season_code'] for s in seasons] == ['E2009', 'E2008']
-    assert {k: v for k, v in seasons[0].items() if k != 'tot'} == api_row        # only its exact totals are added
+    added = {k: seasons[0].pop(k) for k in ('tot', 'tot_gp')}
+    assert seasons[0] == api_row and added['tot_gp'] == 1        # only what its box scores say is added
     assert seasons[1]['source'] == 'box' and seasons[1]['gp'] == 2
     assert out['P1']['career']['gp'] == 12
     assert report == [{'code': 'P1', 'season': 'E2008'}]
