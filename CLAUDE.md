@@ -38,6 +38,7 @@ node --test tests/js/*.test.js
 - `data/`: shots (`shot_data_{S}_{S}.csv`), one copy. `data_cache/`: play-by-play, box scores and the other fetched sources.
 - `data_cache/fiba/`: FIBA's seasons 1991-92 to 1999-2000, fetched once by hand and read only through `fiba_seasons.py`; the site builds without the folder.
 - `data_cache/suproleague/`: FIBA's SuproLeague of 2000-01, a second competition of that season (game codes above 1000, `comp: 'S'` in JSON), fetched once by hand and read only through `suproleague.py`.
+- `data_cache/eurocup/`: the EuroCup (the ULEB Cup until 2007-08), for the Careers page's second table alone; written by `fetch_eurocup.py` every night and read only through `eurocup.py`; the site builds without the folder.
 - `outputs/rounds/`: every output of a round, through `round_files.py` (`round_path` to read, `round_out` to write). The refresh workflow commits it.
 - `docs/`: the published site. Notes go to `superpowers/` (`specs/`, `plans/`, `reports/`, `reference/`), never to `docs/`.
 - `archive/{year}/`: past seasons' round outputs. `legacy/`: old experiments with their data and charts, used by nothing; never import or read from it.
