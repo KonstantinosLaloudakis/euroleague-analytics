@@ -56,11 +56,18 @@ def season_totals(games):
     return {key: int(v) for key, v in sums.items() if pd.notna(v)}
 
 
+def games_missing(games):
+    """A season row's `have`: by the key of the average, the games with the figure, for each figure that misses some of
+    `games` but not all."""
+    counts = {key: int(games[col].count()) for key, (col, _) in _AVERAGES.items()}
+    return {key: n for key, n in counts.items() if 0 < n < len(games)}
+
+
 def box_season_row(games, season, team_names, comp=None):
     """One player's games in one season and competition -> season row shaped like an API row, with source 'box' and
     `comp` when given. An average uses the games that have the figure; with none it is None. `tot` = `season_totals`:
-    career totals add those up, not the rounded averages. A row of FIBA's seasons says in `have` how many games have
-    the figure, for each average that misses some games but not all."""
+    career figures add those up, not the rounded averages. `have` = `games_missing`: a career average is divided by the
+    games it counts."""
     g = games.sort_values(['date', 'gamecode'], kind='stable')
     gp = len(g)
     codes = list(dict.fromkeys(g['team']))
@@ -72,8 +79,7 @@ def box_season_row(games, season, team_names, comp=None):
         col, nd = _AVERAGES[key]
         return round(float(g[col].sum()) / counts[key], nd) if counts[key] else None
 
-    fiba = season in FIBA_SEASONS and not comp
-    have = {key: n for key, n in counts.items() if 0 < n < gp} if fiba else {}
+    have = games_missing(g)
     tot = season_totals(g)
     sums = {c: float(g[c].sum()) for c in ('fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta')}
     return {
@@ -141,7 +147,8 @@ def add_codes(name_to_code, players):
 
 def fill_gaps(career_players, games, team_names_by_season, comp=None):
     """Add (player, season) pairs present in the box scores but absent from career data, and give the rows that are
-    there the exact totals of their games (`tot`); their averages and percentages stay the league's.
+    there the exact totals of their games (`tot`) and, where a figure misses in some of them, `have`; their averages
+    and percentages stay the league's.
 
     comp: `games` are the second competition's; its rows carry `comp`, stand beside the league's row of the same season
     and come first of the two.
@@ -157,7 +164,11 @@ def fill_gaps(career_players, games, team_names_by_season, comp=None):
         for season, sg in pg.groupby('season', sort=True):
             season_code = f'E{int(season)}'
             if season_code in existing:
-                existing[season_code]['tot'] = season_totals(sg)
+                row = existing[season_code]
+                row['tot'] = season_totals(sg)
+                row.pop('have', None)       # a league row stays from one build to the next
+                if have := games_missing(sg):
+                    row['have'] = have
                 touched = True
                 continue
             if code not in players:

@@ -58,7 +58,7 @@ MADE_ATT_COLS = ['fg2_made', 'fg2_att', 'fg3_made', 'fg3_att', 'ft_made', 'ft_at
 
 def games_with(season, key):
     """The games of a season row that have the per-game figure `key`: 0 without the figure, else the row's `have[key]`
-    where it misses some games (FIBA's seasons), else all of them."""
+    where it misses some games, else all of them."""
     if season.get(key) is None:
         return 0
     return (season.get('have') or {}).get(key, season['gp'] or 0)

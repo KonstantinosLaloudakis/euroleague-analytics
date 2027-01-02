@@ -180,6 +180,9 @@ def _frame(rows):
 
 
 def test_have_is_written_only_where_games_miss():
+    for season, comp in ((OLD_SEASON, None), (OLD_SEASON, 'S'), (FIRST_BOX_SEASON, None)):
+        whole = box_season_row(_frame([_row(season=season), _row(season=season, gamecode=2)]), season, {}, comp=comp)
+        assert 'have' not in whole, (season, comp)
     rows = [_old_row(), _old_row(gamecode=2, reb=None, ast=None, stl=None, fg2m=None, fg2a=None),
             _old_row(gamecode=3, reb=8, ast=None, stl=None)]
     row = box_season_row(_frame(rows), OLD_SEASON, {})
@@ -195,9 +198,16 @@ def test_have_is_written_only_where_games_miss():
     assert (career['rpg'], career['fg2_pct'], career['pir'], career['bpg']) == (5.5, 75.0, None, None)
     for season in (FIRST_BOX_SEASON, FIRST_BOX_SEASON + 10):
         league = box_season_row(_frame([_row(season=season), _row(season=season, reb=None)]), season, {})
-        assert 'have' not in league and league['tot']['ppg'] == 20
+        assert league['have'] == {'rpg': 1} and league['tot']['ppg'] == 20
     supro = box_season_row(_frame(rows), OLD_SEASON, {}, comp='S')
-    assert 'have' not in supro and supro['tot'] == row['tot']
+    assert supro['have'] == row['have'] and supro['tot'] == row['tot']
+
+
+@pytest.mark.parametrize('season, comp', [(OLD_SEASON, 'S'), (FIRST_BOX_SEASON, None), (FIRST_BOX_SEASON + 10, None)])
+def test_a_box_row_of_any_season_divides_by_the_games_with_the_figure(season, comp):
+    rows = [_row(season=season), _row(season=season, gamecode=2, reb=None)]
+    row = box_season_row(_frame(rows), season, {}, comp=comp)
+    assert (row['rpg'], career_summary([row])['rpg']) == (3.0, 3.0)        # not 1.5
 
 
 def test_a_total_is_the_sum_of_the_games_not_of_rounded_averages():

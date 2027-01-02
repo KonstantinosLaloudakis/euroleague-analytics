@@ -146,6 +146,18 @@ def test_a_career_average_is_divided_by_the_games_of_the_rows():
     assert (out['AAA']['career']['gp'], out['AAA']['career']['ppg']) == (2, 15.0)        # the league counts 2 games
 
 
+def test_a_league_row_says_when_its_box_scores_miss_a_figure():
+    games = _df(dict(player_id='AAA', season=2024, gamecode=1, reb=5),
+                dict(player_id='AAA', season=2024, gamecode=2, reb=None))
+    players = {'AAA': {'name': 'A', 'seasons': [_api_row(2024, 2, 10.0, rpg=4.9)], 'career': {}}}
+    out, _ = fill_gaps(players, games, {})
+    row = out['AAA']['seasons'][0]
+    assert (row['have'], row['rpg'], out['AAA']['career']['rpg']) == ({'rpg': 1}, 4.9, 5.0)        # not 2.5
+    again, _ = fill_gaps(out, _df(dict(player_id='AAA', season=2024, gamecode=1),
+                                  dict(player_id='AAA', season=2024, gamecode=2)), {})
+    assert 'have' not in again['AAA']['seasons'][0]        # the corrected box scores take it away
+
+
 def test_published_career_averages_are_the_published_games_divided_by_the_rows_games():
     data = ROOT / 'docs' / 'data'
     players = json.loads((data / 'current' / 'player_career_stats.json').read_text(encoding='utf-8'))['players']

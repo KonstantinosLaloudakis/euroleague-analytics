@@ -77,6 +77,12 @@ def test_career_averages_come_from_the_sums(tmp_path):
     assert _careers(tmp_path, (2004, 2005))['P1']['career']['ppg'] == 4.8
 
 
+def test_a_career_average_counts_the_games_that_have_the_figure(tmp_path):
+    _cup(tmp_path, 2005, [{'gamecode': 1, 'reb': 6}, {'gamecode': 2, 'reb': None}, {'gamecode': 3, 'reb': 3}])
+    player = _careers(tmp_path)['P1']
+    assert (player['seasons'][0]['rpg'], player['career']['rpg']) == (4.5, 4.5)        # 9 in 2, not in 3
+
+
 def test_two_league_codes_of_one_person_give_one_table(tmp_path):
     _cup(tmp_path, 2005, [{'player_id': 'OWN', 'gamecode': 1}, {'player_id': 'OTHER', 'gamecode': 2}])
     _cup(tmp_path, 2004, [{'player_id': 'OTHER', 'gamecode': 1}])
